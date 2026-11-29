@@ -265,19 +265,8 @@
                     <!-- Dynamic Rows Rendered by JS -->
                 </div>
 
-                <!-- Ongkir & Catatan Tambahan -->
+                <!-- Catatan Tambahan (ongkir diinput di Sales Invoice, bukan di SO — Ko Handy 29 Nov 2026) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-3 border-t border-gray-100">
-                    <div class="flex flex-col gap-1.5">
-                        <label class="text-xs font-semibold text-gray-700">Ongkos Kirim</label>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-gray-400 pointer-events-none">Rp</span>
-                            <input type="text" id="shippingCostDisplay" value="{{ old('shipping_cost', $copyFrom?->shipping_cost) ? number_format((float) old('shipping_cost', $copyFrom?->shipping_cost), 0, ',', '.') : '0' }}"
-                                   oninput="handleShippingCostInput(this.value)"
-                                   placeholder="0"
-                                   class="w-full pl-9 pr-3 py-2 text-sm text-right font-mono font-semibold text-gray-800 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
-                            <input type="hidden" name="shipping_cost" id="shippingCostInput" value="{{ old('shipping_cost', (float) ($copyFrom?->shipping_cost ?? 0)) }}">
-                        </div>
-                    </div>
                     <div class="flex flex-col gap-1.5">
                         <x-searchable-select
                             name="currency_id"
@@ -333,10 +322,6 @@
             <div class="flex justify-between text-sm text-gray-600" id="summaryPpnRow">
                 <span>PPN (12% × DPP)</span>
                 <span class="font-mono font-semibold text-gray-900" id="summaryPpn">Rp 0</span>
-            </div>
-            <div class="flex justify-between text-sm text-gray-600">
-                <span>Ongkos kirim</span>
-                <span class="font-mono font-semibold text-gray-900" id="summaryOngkir">Rp 0</span>
             </div>
 
             <div class="flex justify-between text-lg font-extrabold text-gray-900 border-t border-gray-100 pt-3">
@@ -511,14 +496,6 @@
     function expandAllSoItems() {
         document.querySelectorAll('[id^="item-body-"]').forEach(el => el.classList.remove('hidden'));
         document.querySelectorAll('[id^="chevron-"]').forEach(el => el.classList.add('rotate-180'));
-    }
-
-    function handleShippingCostInput(rawVal) {
-        const cleanDigits = String(rawVal).replace(/\D/g, '');
-        const numVal = parseFloat(cleanDigits) || 0;
-        document.getElementById('shippingCostInput').value = numVal;
-        document.getElementById('shippingCostDisplay').value = numVal > 0 ? Number(numVal).toLocaleString('id-ID') : '0';
-        calculateTotals();
     }
 
     function handleSoPriceInput(idx, rawVal) {
@@ -777,7 +754,6 @@
             updateSoItemSummary(idx);
         });
 
-        const ongkir = parseFloat(document.getElementById('shippingCostInput').value || 0);
         // Pajak: Eksklusif → PPN 11% ditambahkan; Inklusif → PPN sudah di dalam harga. DPP Nilai Lain = 11/12 × harga jual (PMK 131/2024).
         const taxType = document.getElementById('taxTypeSelect')?.value || 'None';
         let hargaJual = subtotalBarang, ppn = 0, barangTotal = subtotalBarang;
@@ -788,7 +764,7 @@
             hargaJual = subtotalBarang / 1.11;
             ppn = subtotalBarang - hargaJual;
         }
-        const grandTotal = barangTotal + ongkir;
+        const grandTotal = barangTotal;
         const taxed = taxType !== 'None';
         document.getElementById('summaryDppRow')?.classList.toggle('hidden', !taxed);
         document.getElementById('summaryPpnRow')?.classList.toggle('hidden', !taxed);
@@ -796,7 +772,6 @@
         if (document.getElementById('summaryPpn')) document.getElementById('summaryPpn').innerText = formatRupiah(ppn);
 
         document.getElementById('summarySubtotal').innerText = formatRupiah(subtotalBarang);
-        document.getElementById('summaryOngkir').innerText = formatRupiah(ongkir);
         document.getElementById('summaryTotal').innerText = formatRupiah(grandTotal);
         document.getElementById('itemCountLabel').innerText = `${rows.length} item`;
 

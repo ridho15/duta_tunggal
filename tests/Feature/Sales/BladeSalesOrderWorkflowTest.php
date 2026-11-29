@@ -126,6 +126,9 @@ class BladeSalesOrderWorkflowTest extends TestCase
         $response->assertSee('Customer & Pengiriman', false);
         $response->assertSee('Barang');
         $response->assertSee('Simpan & Ajukan Approve', false);
+        // Ongkir diinput di Sales Invoice, bukan di SO (Ko Handy 29 Nov 2026)
+        $response->assertDontSee('name="shipping_cost"', false);
+        $response->assertDontSee('summaryOngkir', false);
     }
 
     public function test_user_can_store_sales_order_as_draft()
