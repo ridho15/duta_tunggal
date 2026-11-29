@@ -50,8 +50,8 @@
   cat /tmp/res*.txt | sort > /tmp/after.txt
   scripts/regression/compare.sh scripts/regression/baseline-2026-11-29.txt /tmp/after.txt
   ```
-- Baseline `scripts/regression/baseline-2026-11-29.txt`: 485 files, **82 files with pre-existing failures** (not caused by recent work). A difference is only a regression if it reproduces when the file is run **alone** and does **not** fail the same way on the previous commit (check with a worktree of the old commit).
-- Known flaky (pass alone, fail in the parallel run — leftover data / random factory prices hitting the minimum-price rule): `Api/SaleOrderApiTest`, `Api/QuotationApiTest`, `InvoiceArFeatureTest`, `QuotationToSaleOrderPhase1Test`, `Api/QuotationAndSaleOrderSessionAuthTest`. `Sales/Adversarial/WarehouseCheckerUatAdversarialTest` only passes on DB `duta_tunggal_test` (it asserts the DB name).
+- Baseline `scripts/regression/baseline-2026-11-29.txt`: 484 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
+- Test-writing rules learned in the fix round: never rely on `User::first()` / `Product::first()` / leftover rows — create fixtures with the needed role, branch (`cabang_id`, CabangScope hides other branches) and fixed prices (minimum-price rule `ProductPriceLimitation`); set stock with `stkSetStock` (products auto-create one stock row per warehouse); `purchase_order_currencies.nominal` is the IDR rate (1 for IDR), not an amount; the DB-name guard is `toStartWith('duta_tunggal_test')`.
 
 ## 4. Feature map (what exists and where)
 
@@ -113,6 +113,7 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Purchase invoice "Ongkos Kirim / Biaya Lain" (`other_fee`) still posts to expense 6100 — intentionally unchanged; landed costs go through the Biaya Landed Cost menu.
 
 ## 8. Status (end of 29 Nov 2026)
+- Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
 
