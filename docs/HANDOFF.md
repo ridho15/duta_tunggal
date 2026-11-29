@@ -101,6 +101,11 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Cancel only while AP unpaid: reversal journal, cost_price lowered for stock still on hand (portion no longer on hand credited to HPP), invoice cancelled, AP closed.
 - Test: `tests/Feature/Purchasing/LandedCostTest.php` (3 tests incl. PPh 23 payment and cancel).
 
+### 4.7 Dashboard Owner (Ko Handy 29 Nov: "ringkas, termasuk persetujuan")
+- `DashboardController::executiveDashboard` (OWN/FIN) → `App\Services\Dashboard\ExecutiveDashboardService` + `PendingApprovalService`, view `resources/views/dashboard/executive.blade.php`. Operational (staff) dashboard unchanged.
+- Sections: Menunggu keputusan Anda (per user, not cached; 12 types: SO, penawaran, PO, OR, permintaan bayar, retur penjualan/pembelian, retur DO, penyesuaian stok, stock opname, pindah stok, mutasi aset; each gated by `Access::allowsRoute(<approve route>)` + the controller's own rule), Uang (kas/bank from ledger on `ChartOfAccount::cashBank()` + opening balance like Neraca, AR, AP ≤ 7 days), Laba bulan ini (`IncomeStatementService::getSummary`, vs same dates last month), Perlu dicek (stock < min, SO not yet in DO, SJ not invoiced). Direct "Setujui" only for PO, OR, permintaan bayar (not self). All mock fallbacks removed.
+- Test: `tests/Feature/Dashboard/OwnerDashboardTest.php`.
+
 ## 5. Key accounts (codes used by code/config)
 1112.01 Kas/Bank default · 1120 Piutang · 1140.10 Persediaan · 1140.20 Barang Terkirim · 1170.06 PPN Masukan · 2100.10 Pembelian belum ditagih · 2110 Hutang Dagang · 2120.02 Hutang PPh 23 · 2120.06 PPN Keluaran · 2160.04 Deposit Pelanggan · 4000 Penjualan · 5100.10 HPP · 5160 Selisih Pembelian · 6100.02 Biaya Pengiriman (old-style ongkir). Mapping: `config/coa.php`, Pengaturan Akuntansi (`AccountingSettings`).
 
@@ -116,6 +121,7 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
+- Owner dashboard rebuilt (section 4.7) in an agent worktree commit; needs `npm run build` on deploy (new Tailwind classes).
 
 ## 9. Open items
 1. **Ko Handy's answers on the 3 landed-cost / ongkir assumptions:**
@@ -134,4 +140,5 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
    g. PO completion only counts receipts visible to the user's branch (CabangScope) → a user of another branch finishing QC leaves the PO `approved`. Option: count receipts regardless of branch.
    h. Order request mixed approve/reject sets header `partial`, label "Diproses Sebagian" (= partly received). Option: show `approved` or add a "partly approved" status.
    i. Delete rights: tests now follow `RoleSeeder` (Owner/Super Admin + `access.master_data_roles`, incl. Admin & Sales Manager). If Admin/Sales Manager must not delete, change RoleSeeder.
+6. Owner dashboard follow-ups: material issue (SPK bahan) approval not listed (multi-step submit/confirm flow); credit notes have no approval step (draft → issue). Ask Ko Handy if either should appear.
 5. Real bugs fixed in the test-fix round (for the developer's release notes): draft SPK delete 500 (ambiguous `status`); import-PO invoice booked PPN impor as other expense; posted customer receipt / DO delete attempt silently removed their journals; multi-item QC put "wait next delivery"/"reduce PO" rejects into the supplier return; quotation API rejected price 0 before auto-fill; admin-fee error message now has a solution.
