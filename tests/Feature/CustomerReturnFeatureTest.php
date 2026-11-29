@@ -648,13 +648,8 @@ test('processCompletion restores inventory stock for replace decision', function
     $customerReturn = $result['customerReturn'];
 
     // Seed an existing stock entry with 10 units
-    InventoryStock::create([
-        'product_id'   => $data['product']->id,
-        'warehouse_id' => $warehouse->id,
-        'qty_available' => 10,
-        'qty_reserved'  => 0,
-        'qty_min'       => 0,
-    ]);
+    // Product::created sudah membuat baris stok 0 per gudang: atur SATU baris (bukan baris kedua yang membuat baris pertama terbaca 0).
+    stkSetStock($data['product'], $warehouse, 10);
 
     app(CustomerReturnService::class)->processCompletion($customerReturn);
 
@@ -697,13 +692,8 @@ test('processCompletion does NOT add repair items to saleable stock', function (
     $customerReturn = $result['customerReturn'];
 
     // Seed an existing stock entry with 10 units
-    InventoryStock::create([
-        'product_id'   => $data['product']->id,
-        'warehouse_id' => $warehouse->id,
-        'qty_available' => 10,
-        'qty_reserved'  => 0,
-        'qty_min'       => 0,
-    ]);
+    // Product::created sudah membuat baris stok 0 per gudang: atur SATU baris (bukan baris kedua yang membuat baris pertama terbaca 0).
+    stkSetStock($data['product'], $warehouse, 10);
 
     app(CustomerReturnService::class)->processCompletion($customerReturn);
 
@@ -723,13 +713,8 @@ test('processCompletion does NOT restore stock for reject decision', function ()
     $warehouse      = $result['warehouse'];
     $customerReturn = $result['customerReturn'];
 
-    InventoryStock::create([
-        'product_id'   => $data['product']->id,
-        'warehouse_id' => $warehouse->id,
-        'qty_available' => 10,
-        'qty_reserved'  => 0,
-        'qty_min'       => 0,
-    ]);
+    // Product::created sudah membuat baris stok 0 per gudang: atur SATU baris (bukan baris kedua yang membuat baris pertama terbaca 0).
+    stkSetStock($data['product'], $warehouse, 10);
 
     app(CustomerReturnService::class)->processCompletion($customerReturn);
 

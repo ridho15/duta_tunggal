@@ -166,7 +166,7 @@ it('Isu 3: contoh UAT — 12 dari 20 pcs terkirim => terkirim 12, sisa 8, status
     expect($so->status)->toBe('partially_delivered')->and($so->completed_at)->toBeNull();
 });
 
-it('Isu 3: status berubah ke completed hanya setelah SEMUA kuantitas terkirim', function () {
+it('Isu 3: status berubah ke received (Diterima) hanya setelah SEMUA kuantitas terkirim', function () {
     $ctx = phase2Context();
     [$so, $item] = phase2SaleOrder($ctx);
 
@@ -175,7 +175,8 @@ it('Isu 3: status berubah ke completed hanya setelah SEMUA kuantitas terkirim', 
 
     phase2DeliveryOrder($ctx, $so, $item, 8, 'completed');
     $so = $so->fresh();
-    expect($so->status)->toBe('completed')->and($so->completed_at)->not->toBeNull()
+    // Ko Handy 21 Nov (3904a9f0): semua terkirim -> 'received'; 'completed' + completed_at hanya lewat tombol Selesai sales.
+    expect($so->status)->toBe('received')->and($so->completed_at)->toBeNull()
         ->and((float) $item->fresh()->delivered_quantity)->toBe(20.0);
 });
 
@@ -215,17 +216,25 @@ it('Isu 3: pengiriman gagal mengembalikan terkirim ke 0 dan status SO mundur ke 
         ->and(phase2Progress($item)['in_process'])->toBe(12.0);   // tetap terikat: bisa dijadwalkan ulang
 });
 
-it('Isu 3: DO dihapus mengembalikan progres dan status SO', function () {
+it('Isu 3: DO yang sudah selesai tidak bisa dihapus (progres tetap); DO terbuka yang dihapus mengembalikan sisa ke SO', function () {
     $ctx = phase2Context();
     [$so, $item] = phase2SaleOrder($ctx);
-    $do = phase2DeliveryOrder($ctx, $so, $item, 12, 'completed');
+    $done = phase2DeliveryOrder($ctx, $so, $item, 12, 'completed');
     expect($so->fresh()->status)->toBe('partially_delivered');
 
-    $do->delete();
+    // Guard DeliveryOrder::deleting: barang sudah keluar gudang -> tidak boleh dihapus (pakai retur/pembatalan resmi).
+    expect(fn () => $done->delete())->toThrow(\Exception::class, 'tidak dapat dihapus');
+    expect((float) $item->fresh()->delivered_quantity)->toBe(12.0)
+        ->and($so->fresh()->status)->toBe('partially_delivered')
+        ->and(phase2Progress($item)['available'])->toBe(8.0);
 
-    expect((float) $item->fresh()->delivered_quantity)->toBe(0.0)
-        ->and($so->fresh()->status)->toBe('approved')
-        ->and(phase2Progress($item)['available'])->toBe(20.0);
+    $open = phase2DeliveryOrder($ctx, $so, $item, 8, 'approved');
+    expect(phase2Progress($item)['available'])->toBe(0.0);
+
+    $open->delete();
+
+    expect(phase2Progress($item))->toMatchArray(['delivered' => 12.0, 'in_process' => 0.0, 'available' => 8.0])
+        ->and($so->fresh()->status)->toBe('partially_delivered');
 });
 
 it('Isu 3: SO tanpa DO (Ambil Sendiri diselesaikan manual) TIDAK dimundurkan oleh sinkronisasi', function () {
@@ -276,6 +285,8 @@ it('Isu 5: SO tanpa sisa yang belum terikat DO ditolak; DO yang sedang diedit di
 it('Isu 5: menggabung SO hanya untuk customer DAN alamat kirim yang sama', function () {
     $ctx = phase2Context();
     $other = Customer::factory()->create(['cabang_id' => $ctx['cabang']->id]);
+    // SaleOrder::shippingAddress() memakai alamat customer bila shipped_to kosong; kosongkan agar kasus "alamat belum diisi" benar-benar kosong.
+    $ctx['customer']->update(['address' => '']);
 
     [$a] = phase2SaleOrder($ctx, ['shipped_to' => 'Jl. Sudirman No. 5, Jakarta']);
     [$sameAddr] = phase2SaleOrder($ctx, ['shipped_to' => '  jl. sudirman  no. 5,   JAKARTA. ']);   // beda spasi/kapital saja
@@ -377,18 +388,19 @@ it('Regresi: invoice dari SO Dikirim Sebagian tetap muncul di daftar penerimaan 
 
 // ───────────────────────────── Backfill data lama ─────────────────────────────
 
-it('Backfill: SO "completed" padahal baru 12/20 terkirim dibetulkan lewat --apply; dry-run tidak mengubah apa pun', function () {
+it('Backfill: SO "Diterima" padahal baru 12/20 terkirim dibetulkan lewat --apply; dry-run tidak mengubah apa pun', function () {
     $ctx = phase2Context();
     [$so, $item] = phase2SaleOrder($ctx);
     $do = phase2DeliveryOrder($ctx, $so, $item, 12, 'draft');
 
-    // Keadaan warisan aturan lama: DO selesai, SO 'completed', cache belum terisi (dibuat lewat query builder, tanpa observer)
+    // Keadaan data tidak konsisten: DO selesai, SO 'received' (semua terkirim), cache belum terisi (query builder, tanpa observer).
+    // SO 'completed' (Selesai) tidak lagi disentuh sinkronisasi/backfill sejak Ko Handy 21 Nov (3904a9f0): Selesai hanya lewat tombol sales.
     DB::table('delivery_orders')->where('id', $do->id)->update(['status' => 'completed']);
-    DB::table('sale_orders')->where('id', $so->id)->update(['status' => 'completed', 'completed_at' => now()]);
+    DB::table('sale_orders')->where('id', $so->id)->update(['status' => 'received']);
     DB::table('sale_order_items')->where('id', $item->id)->update(['delivered_quantity' => 0]);
 
     Artisan::call('sales:resync-so-status');   // dry-run
-    expect($so->fresh()->status)->toBe('completed')
+    expect($so->fresh()->status)->toBe('received')
         ->and((float) $item->fresh()->delivered_quantity)->toBe(0.0);
 
     Artisan::call('sales:resync-so-status', ['--apply' => true]);

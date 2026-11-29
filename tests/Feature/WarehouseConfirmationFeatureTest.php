@@ -329,8 +329,10 @@ describe('Warehouse Confirmation Feature', function () {
 
         expect($result)->toBeTrue();
 
+        // Penomoran DO per gudang per hari (E.1, feedback Ko Handy 11 Okt): DO-{KODE_GUDANG}-{YYYYMMDD}-{SEQ2}
         $this->assertDatabaseHas('delivery_orders', [
-            'do_number' => 'DO-' . now()->format('Ymd') . '-0001',
+            'do_number' => 'DO-' . $this->warehouse->kode . '-' . now()->format('Ymd') . '-01',
+            'warehouse_id' => $this->warehouse->id,
             'status' => 'draft'
         ]);
     });

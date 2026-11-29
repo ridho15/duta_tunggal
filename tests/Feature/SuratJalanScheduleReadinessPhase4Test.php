@@ -405,7 +405,9 @@ it('Isu 6: Terbitkan Ulang ditolak bila DO sudah tidak approved', function () {
     app(SuratJalanService::class)->cancel($old, 'Dokumen keliru');
 
     $do->update(['status' => 'sent']);
-    expect(fn () => app(SuratJalanService::class)->reissue($old->fresh()))->toThrow(ValidationException::class, 'approved');
+    // Pesan kini memakai label status berbahasa Indonesia (approved = "Siap dicek & dikirim") dan menyebut DO yang tidak memenuhi syarat.
+    expect(fn () => app(SuratJalanService::class)->reissue($old->fresh()))
+        ->toThrow(ValidationException::class, 'DO berikut belum memenuhi syarat: DO-P4-D01 (Status: '.\App\Models\DeliveryOrder::statusLabel('sent').')');
 });
 
 it('Isu 6: nomor Surat Jalan berurutan per hari, melanjutkan dari nomor terbesar (bukan acak)', function () {

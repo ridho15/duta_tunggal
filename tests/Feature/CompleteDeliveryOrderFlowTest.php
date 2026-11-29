@@ -283,11 +283,12 @@ class CompleteDeliveryOrderFlowTest extends TestCase
         $this->assertEquals($this->warehouse->id, $stockMovements->first()->warehouse_id);
 
         // ==========================================
-        // STEP 11: VERIFY SALES ORDER UPDATED TO COMPLETED
+        // STEP 11: VERIFY SALES ORDER UPDATED TO RECEIVED
+        // (Ko Handy 21 Nov, 3904a9f0: semua barang terkirim -> 'received'/Diterima; 'completed' hanya lewat tombol sales)
         // ==========================================
 
         $saleOrder->refresh();
-        $this->assertEquals('completed', $saleOrder->status);
+        $this->assertEquals('received', $saleOrder->status);
 
         // CHECK SALE ORDER ITEM DELIVERED QUANTITY UPDATED
         $saleOrderItem->refresh();
@@ -308,7 +309,7 @@ class CompleteDeliveryOrderFlowTest extends TestCase
         echo "\n✅ StockMovement created with shipping_start meta at sent";
         echo "\n✅ Only 1 StockMovement exists (not duplicated at completed)";
         echo "\n✅ Journal entries created at completed";
-        echo "\n✅ Sales order updated to completed";
+        echo "\n✅ Sales order updated to received";
         echo "\n✅ Invoice created with customer data";
     }
 }
