@@ -183,9 +183,11 @@ test('sales order self pickup approved does not create stock reservation', funct
     $saleOrder->refresh();
     expect($saleOrder->status)->toBe('completed');
 
-    // Check inventory after completion (stock reduced via stock movement)
+    // Alur SO → DO → SJ berlaku juga untuk Ambil Sendiri (SaleOrderObserver::updating): menyelesaikan SO tanpa DO
+    // tidak menggerakkan stok — barang keluar (dan stok terpotong) hanya lewat DO/SJ.
     $inventoryStock->refresh();
-    expect($inventoryStock->qty_available)->toEqual(45);
+    expect($inventoryStock->qty_available)->toEqual(50);
     expect($inventoryStock->qty_reserved)->toEqual(0);
-    expect($inventoryStock->qty_on_hand)->toEqual(45);
+    expect($inventoryStock->qty_on_hand)->toEqual(50);
+    expect(\App\Models\StockMovement::where('product_id', $product->id)->where('type', 'sales')->count())->toBe(0);
 });

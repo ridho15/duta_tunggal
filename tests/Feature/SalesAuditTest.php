@@ -418,6 +418,8 @@ class SalesAuditTest extends TestCase
             'status' => 'completed',
             'created_by' => $this->user->id,
         ]);
+        // DO tidak punya kolom sale_order_id/customer_id: SO (dan customer untuk piutang) ditaut lewat pivot delivery_sales_orders.
+        $deliveryOrder->salesOrders()->attach($salesOrder->id);
 
         // Create invoice
         $invoice = Invoice::create([
@@ -433,13 +435,14 @@ class SalesAuditTest extends TestCase
         ]);
 
         // Create invoice item
+        // Kolom baris invoice: price / subtotal (DPP) / total — jurnal pendapatan dibentuk dari subtotal baris.
         InvoiceItem::create([
             'invoice_id' => $invoice->id,
             'product_id' => $this->product->id,
             'quantity' => 30,
-            'unit_price' => 10000,
-            'total_amount' => 300000,
-            'created_by' => $this->user->id,
+            'price' => 10000,
+            'subtotal' => 300000,
+            'total' => 300000,
         ]);
 
         // Update invoice status
@@ -477,6 +480,8 @@ class SalesAuditTest extends TestCase
         $this->assertEquals(300000, $receipt->total_payment);
         $this->assertEquals(1, $invoice->invoiceItem()->count());
         $this->assertEquals(1, $receipt->customerReceiptItem()->count());
+        // Piutang terbit untuk customer SO (diturunkan dari DO → SO)
+        $this->assertDatabaseHas('account_receivables', ['invoice_id' => $invoice->id, 'customer_id' => $this->customer->id]);
     }
 
     #[Test]
@@ -826,13 +831,14 @@ class SalesAuditTest extends TestCase
             'created_by' => $this->user->id,
         ]);
 
+        // Kolom baris invoice: price / subtotal (DPP) / total — jurnal pendapatan dibentuk dari subtotal baris.
         InvoiceItem::create([
             'invoice_id' => $invoice->id,
             'product_id' => $this->product->id,
             'quantity' => 20,
-            'unit_price' => 10000,
-            'total_amount' => 200000,
-            'created_by' => $this->user->id,
+            'price' => 10000,
+            'subtotal' => 200000,
+            'total' => 200000,
         ]);
 
         $invoice->update(['status' => 'sent']);

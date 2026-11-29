@@ -472,7 +472,10 @@ describe('PDF generators include required item columns and totals', function () 
         assertPdfHasColumns($html, [
             'SKU', 'Produk', 'Qty', 'Harga Satuan', 'Jumlah', 'Diskon (%)', 'Diskon (Rp)', 'DPP', 'PPN (%)', 'PPN (Rp)', 'Total'
         ]);
-        expect($html)->toContain('11,00%');
+        // Sejak 15 Nov 2026 (348b1b89) ringkasan pajak mengikuti Faktur Pajak: DPP Nilai Lain 11/12 lalu PPN 12% × Nilai Lain.
+        expect($html)->toContain('DPP Nilai Lain (11/12):');
+        expect($html)->toContain('Rp 275.000,00');  // 11/12 × 300.000
+        expect($html)->toContain('PPN (12% × DPP Nilai Lain) :');
         expect($html)->toContain('Rp 33.000,00');   // 2 desimal konsisten dengan layar
     });
 
@@ -964,7 +967,7 @@ describe('Account Receivable — creation and branch scope', function () {
         $do->update(['status' => 'completed']);
         $do->update(['status' => 'completed']);
 
-        // sale order should have been marked received once all items delivered (Ko Handy 21 Nov)
+        // Ko Handy 21 Nov 2026 (3904a9f0): semua barang terkirim → SO "Diterima" (received); "Selesai" hanya lewat tombol sales.
         $so->refresh();
         expect($so->status)->toBe('received');
 

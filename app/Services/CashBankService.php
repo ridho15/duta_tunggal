@@ -142,7 +142,7 @@ class CashBankService
             if ($otherCosts > 0) {
                 $biayaAdminCoaId = $trf->other_costs_coa_id ?? \App\Models\ChartOfAccount::where('code', '8000.01')->first()?->id;
                 if (! $biayaAdminCoaId) {
-                    throw new \InvalidArgumentException('Akun biaya admin transfer wajib ditentukan untuk membukukan biaya transfer.');
+                    throw new \InvalidArgumentException('Akun biaya admin transfer wajib ditentukan untuk membukukan biaya transfer. Solusi: pilih akun beban biaya admin pada form transfer, atau aktifkan akun 8000.01 di Chart of Accounts.');
                 }
                 $this->createEntry(
                     $biayaAdminCoaId, 

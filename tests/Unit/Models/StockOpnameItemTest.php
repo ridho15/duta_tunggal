@@ -251,7 +251,9 @@ class StockOpnameItemTest extends TestCase
         $item = StockOpnameItem::factory()->create([
             'stock_opname_id' => $this->opname->id,
             'product_id' => $this->product->id,
-            'difference_qty' => 10,
+            // difference_qty dihitung ulang saat simpan (fisik − sistem), jadi skenario diatur lewat qty sistem & fisik.
+            'system_qty' => 40,
+            'physical_qty' => 50,
             'average_cost' => 7500,
         ]);
 
@@ -266,7 +268,9 @@ class StockOpnameItemTest extends TestCase
         $item = StockOpnameItem::factory()->create([
             'stock_opname_id' => $this->opname->id,
             'product_id' => $this->product->id,
-            'difference_qty' => -20,
+            // difference_qty dihitung ulang saat simpan (fisik − sistem), jadi skenario diatur lewat qty sistem & fisik.
+            'system_qty' => 70,
+            'physical_qty' => 50,
             'average_cost' => 6000,
         ]);
 
@@ -281,7 +285,9 @@ class StockOpnameItemTest extends TestCase
         $item = StockOpnameItem::factory()->create([
             'stock_opname_id' => $this->opname->id,
             'product_id' => $this->product->id,
-            'difference_qty' => 0,
+            // difference_qty dihitung ulang saat simpan (fisik − sistem), jadi skenario diatur lewat qty sistem & fisik.
+            'system_qty' => 30,
+            'physical_qty' => 30,
             'average_cost' => 10000,
         ]);
 
@@ -375,6 +381,7 @@ class StockOpnameItemTest extends TestCase
         $poItem = PurchaseOrderItem::factory()->create([
             'product_id' => $this->product->id,
             'unit_price' => 20000, // High price that should not be included
+            'quantity' => 50, // qty PO ≥ qty diterima (penerimaan melebihi sisa PO ditolak OrderRequestQuantityLock)
         ]);
 
         PurchaseReceiptItem::create([
@@ -394,6 +401,7 @@ class StockOpnameItemTest extends TestCase
         $pastPoItem = PurchaseOrderItem::factory()->create([
             'product_id' => $this->product->id,
             'unit_price' => 10000,
+            'quantity' => 100, // qty PO ≥ qty diterima (penerimaan melebihi sisa PO ditolak OrderRequestQuantityLock)
         ]);
 
         PurchaseReceiptItem::create([
@@ -452,6 +460,7 @@ class StockOpnameItemTest extends TestCase
         $poItem1 = PurchaseOrderItem::factory()->create([
             'product_id' => $this->product->id,
             'unit_price' => 15000,
+            'quantity' => 10, // qty PO ≥ qty diterima (penerimaan melebihi sisa PO ditolak OrderRequestQuantityLock)
         ]);
 
         PurchaseReceiptItem::create([
@@ -466,6 +475,7 @@ class StockOpnameItemTest extends TestCase
         $poItem2 = PurchaseOrderItem::factory()->create([
             'product_id' => $this->product->id,
             'unit_price' => 12000,
+            'quantity' => 90, // qty PO ≥ qty diterima (penerimaan melebihi sisa PO ditolak OrderRequestQuantityLock)
         ]);
 
         PurchaseReceiptItem::create([

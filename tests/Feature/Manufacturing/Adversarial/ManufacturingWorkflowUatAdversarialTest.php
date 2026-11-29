@@ -162,7 +162,8 @@ it('ADV-MFG-03: SPK yang telah selesai (completed) terkunci secara permanen dari
 
     // 1. Coba batalkan SPK yang sudah completed
     $cancelResponse = $this->post(route('manufaktur.spk.cancel', $mo));
-    $cancelResponse->assertSessionHas('error', 'SPK yang sudah selesai tidak dapat dibatalkan.');
+    // Pesan diperluas di 839daaf2 (14 Nov 2026): berlaku untuk SPK selesai maupun yang sudah dibatalkan.
+    $cancelResponse->assertSessionHas('error', 'SPK yang sudah selesai atau sudah dibatalkan tidak dapat diubah.');
     expect($mo->fresh()->status)->toEqual('completed');
 
     // 2. Coba perbarui data SPK yang sudah completed
@@ -290,11 +291,13 @@ it('UAT-MFG-01: End-to-End Manufaktur (SPK -> Pengeluaran Bahan -> Produksi -> Q
     $completeResponse->assertSessionHas('info', 'Dokumen ini sudah berstatus Selesai.');
 
     // Pembuktian Mutasi Bahan Baku:
-    // Stok fisik berkurang dari stok awal (100 pcs)
+    // Stok fisik berkurang dari stok awal (100 pcs) TEPAT sebesar bahan yang dikeluarkan (20 pcs), sesuai jurnal
+    // BDP 20 × 20.000 di bawah. Angka lama 60 mencerminkan potongan ganda per MaterialIssue yang sudah dicegah
+    // sejak ff470aff (11 Nov 2026, guard duplikat di MaterialIssueObserver::createStockMovements).
     $rawStockAfter = InventoryStock::where('product_id', $this->ctx['rawMaterial']->id)
         ->where('warehouse_id', $this->ctx['warehouse']->id)
         ->value('qty_available');
-    expect((float) $rawStockAfter)->toEqual(60.0);
+    expect((float) $rawStockAfter)->toEqual(80.0);
 
     // Jurnal Pengeluaran Bahan Baku (BDP / WIP):
     $issueJournals = JournalEntry::where('source_type', MaterialIssue::class)
@@ -349,7 +352,12 @@ it('UAT-MFG-01: End-to-End Manufaktur (SPK -> Pengeluaran Bahan -> Produksi -> Q
     $rawOutMovement = StockMovement::where('product_id', $this->ctx['rawMaterial']->id)
         ->where('type', 'manufacture_out')
         ->sum('quantity');
-    expect((float) $rawOutMovement)->toEqual(40.0);
+    expect((float) $rawOutMovement)->toEqual(20.0); // satu kali keluar bahan (2 × 10 unit), tidak ganda
+
+    // Produksi & QC barang jadi tidak memotong bahan baku lagi
+    expect((float) InventoryStock::where('product_id', $this->ctx['rawMaterial']->id)
+        ->where('warehouse_id', $this->ctx['warehouse']->id)
+        ->value('qty_available'))->toEqual(80.0);
 
     $fgInMovement = StockMovement::where('product_id', $this->ctx['finishedGood']->id)
         ->where('type', 'manufacture_in')

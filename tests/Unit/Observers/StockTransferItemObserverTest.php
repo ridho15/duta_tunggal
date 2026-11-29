@@ -75,7 +75,9 @@ class StockTransferItemObserverTest extends TestCase
         ]);
 
         $this->assertDatabaseCount('stock_movements', 0);
-        $this->assertEquals(100.0, InventoryStock::query()->value('qty_available'));
+        // Baca baris rak asal (Product::created juga membuat baris stok kosong tanpa rak per gudang).
+        $this->assertEquals(100.0, (float) InventoryStock::where('product_id', $this->product->id)
+            ->where('warehouse_id', $this->fromWarehouse->id)->where('rak_id', $this->fromRak->id)->value('qty_available'));
     }
 
     #[Test]

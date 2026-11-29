@@ -353,9 +353,9 @@ class SalesOrderToDeliveryOrderCompleteTest extends TestCase
         // VERIFICATION: COMPLETE FLOW
         // ==========================================
 
-        // Verify sales order status is completed (automatically updated when DO is completed)
+        // Semua barang terkirim -> SO 'received' (Diterima); 'completed' hanya lewat tombol sales (Ko Handy 21 Nov, 3904a9f0)
         $saleOrder->refresh();
-        $this->assertEquals('completed', $saleOrder->status);
+        $this->assertEquals('received', $saleOrder->status);
 
         // Verify delivery order is completed
         $deliveryOrder->refresh();

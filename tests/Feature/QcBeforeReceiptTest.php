@@ -319,7 +319,8 @@ class QcBeforeReceiptTest extends TestCase
         $poItem = PurchaseOrderItem::factory()->create([
             'purchase_order_id' => $po->id,
             'product_id' => $this->product->id,
-            'quantity' => 5,
+            // Total penerimaan di fixture = 5 + 1 + 1 + 2 = 9; penerimaan tidak boleh melebihi sisa PO.
+            'quantity' => 9,
             'unit_price' => 50.67,
             'currency_id' => $usd->id,
         ]);

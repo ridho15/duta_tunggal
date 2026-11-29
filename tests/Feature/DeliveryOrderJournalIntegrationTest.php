@@ -307,7 +307,7 @@ class DeliveryOrderJournalIntegrationTest extends TestCase
     }
 
     #[Test]
-    public function journal_entries_are_deleted_when_delivery_order_is_soft_deleted()
+    public function completed_delivery_order_with_journals_cannot_be_deleted_and_journals_stay()
     {
         // Create required data
         $cabang = Cabang::factory()->create(['kode' => 'CJ' . substr(uniqid(), -6)]);
@@ -354,18 +354,23 @@ class DeliveryOrderJournalIntegrationTest extends TestCase
         // Change status to 'completed' to create journal entries
         $deliveryOrder->update(['status' => 'completed']);
 
-        $initialJournalCount = JournalEntry::count();
-        $this->assertGreaterThan(0, $initialJournalCount);
+        $doJournalCount = JournalEntry::where('source_type', DeliveryOrder::class)->where('source_id', $deliveryOrder->id)->count();
+        $this->assertGreaterThan(0, $doJournalCount);
 
-        // Soft delete the delivery order
-        $deliveryOrder->delete();
+        // Guard DeliveryOrder::deleting: barang sudah keluar gudang -> DO tidak boleh dihapus. Penolakan harus membatalkan
+        // seluruh efek hapus: jurnal DO (yang dihapus trait CascadesJournalEntries lebih dulu) tidak boleh ikut hilang.
+        $message = null;
+        try {
+            $deliveryOrder->delete();
+        } catch (\Exception $e) {
+            $message = $e->getMessage();
+        }
+        $this->assertNotNull($message, 'DO berstatus completed seharusnya tidak dapat dihapus.');
+        $this->assertStringContainsString('tidak dapat dihapus', $message);
 
-        // Journal entries should be deleted
-        $this->assertEquals(0, JournalEntry::where('source_type', DeliveryOrder::class)
+        $this->assertNotSoftDeleted('delivery_orders', ['id' => $deliveryOrder->id]);
+        $this->assertSame($doJournalCount, JournalEntry::where('source_type', DeliveryOrder::class)
             ->where('source_id', $deliveryOrder->id)
             ->count());
-
-        // Total journal entries should be reduced
-        $this->assertLessThan($initialJournalCount, JournalEntry::count());
     }
 }

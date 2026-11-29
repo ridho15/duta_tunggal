@@ -56,7 +56,9 @@ class PurchaseOrderTest extends TestCase
         $this->productA   = Product::factory()->create(['cost_price' => 50000]);
         $this->productB   = Product::factory()->create(['cost_price' => 75000]);
 
+        // Item OR memakai cabang user (CabangScope) dan status Approved seperti hasil approve OR di aplikasi.
         $this->orderRequest = OrderRequest::factory()->create([
+            'cabang_id'   => $this->cabang->id,
             'currency_id' => $currency->id,
             'status'      => 'approved',
             'created_by'  => $this->user->id,
@@ -70,6 +72,8 @@ class PurchaseOrderTest extends TestCase
     {
         return OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $product->id,
             'quantity'         => $qty,
             'original_price'   => $price,
@@ -233,6 +237,8 @@ class PurchaseOrderTest extends TestCase
     {
         $item = OrderRequestItem::create([
             'order_request_id'  => $this->orderRequest->id,
+            'cabang_id'         => $this->cabang->id,
+            'status'            => OrderRequestItem::STATUS_APPROVED,
             'product_id'        => $this->productA->id,
             'quantity'          => 20,
             'original_price'    => 50000,
@@ -265,6 +271,8 @@ class PurchaseOrderTest extends TestCase
 
         $item = OrderRequestItem::create([
             'order_request_id'  => $this->orderRequest->id,
+            'cabang_id'         => $this->cabang->id,
+            'status'            => OrderRequestItem::STATUS_APPROVED,
             'product_id'        => $this->productA->id,
             'quantity'          => $totalQty,
             'original_price'    => 50000,

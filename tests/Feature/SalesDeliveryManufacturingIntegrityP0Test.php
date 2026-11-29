@@ -213,6 +213,13 @@ class SalesDeliveryManufacturingIntegrityP0Test extends TestCase
             'status' => 'draft',
             'delivery_date' => now()->toDateString(),
         ]);
+        // DO tidak punya kolom customer_id: customer invoice (untuk piutang) diturunkan dari SO yang ditaut lewat pivot.
+        $so = SaleOrder::create([
+            'so_number' => 'SO-DRAFT-001', 'customer_id' => $this->customerA->id, 'cabang_id' => $this->cabangA->id,
+            'order_date' => now()->toDateString(), 'tipe_pengiriman' => 'Kirim Langsung', 'status' => 'approved',
+            'currency_id' => $this->currency->id, 'exchange_rate' => 1.0, 'total_amount' => 500000,
+        ]);
+        $doDraft->salesOrders()->attach($so->id);
 
         // Link downstream invoice
         Invoice::create([
@@ -333,7 +340,11 @@ class SalesDeliveryManufacturingIntegrityP0Test extends TestCase
         $this->assertEquals(6, $stockAfterSoCompleted, 'Stock must NOT be double deducted for self-pickup when delivered via DO');
     }
 
-    public function test_self_pickup_sale_order_deducts_stock_once_when_completed_without_do(): void
+    /**
+     * Alur baku SO → DO → SJ → Invoice berlaku juga untuk Ambil Sendiri (SaleOrderObserver::updating: SO tidak memotong stok
+     * langsung; tombol Selesai mensyaratkan sudah ada SJ). Menandai SO selesai tanpa DO tidak boleh menggerakkan stok sama sekali.
+     */
+    public function test_self_pickup_sale_order_completed_without_do_does_not_move_stock(): void
     {
         $product = Product::factory()->create([
             'cost_price' => 20000,
@@ -380,14 +391,15 @@ class SalesDeliveryManufacturingIntegrityP0Test extends TestCase
         $stockAfter = \App\Models\InventoryStock::where('product_id', $product->id)
             ->where('warehouse_id', $this->warehouseA->id)
             ->value('qty_available');
-        $this->assertEquals(7, $stockAfter, 'Stock should be deducted from 10 to 7 on direct self-pickup');
+        $this->assertEquals(10, $stockAfter, 'Stok hanya keluar lewat DO/SJ — SO selesai tanpa DO tidak memotong stok');
+        $this->assertSame(0, \App\Models\StockMovement::where('product_id', $product->id)->where('type', 'sales')->count());
 
-        // Re-saving / re-updating should not deduct again (idempotent)
+        // Re-saving / re-updating tetap tidak menggerakkan stok
         $so->update(['total_amount' => 90000]);
         $stockAfterResave = \App\Models\InventoryStock::where('product_id', $product->id)
             ->where('warehouse_id', $this->warehouseA->id)
             ->value('qty_available');
-        $this->assertEquals(7, $stockAfterResave, 'Re-saving SO must be idempotent and not deduct again');
+        $this->assertEquals(10, $stockAfterResave, 'Menyimpan ulang SO tidak menggerakkan stok');
     }
 
     public function test_branch_isolation_on_quotation_and_production_plan(): void

@@ -109,7 +109,8 @@ it('nilai DO memakai LineAmounts (harga gross, diskon %, PPN eksklusif) — buka
     [$so, $soItem] = dovSaleOrder($ctx);
     $do = dovDeliveryOrder($ctx, $so, $soItem, 12);
 
-    $expected = LineAmounts::calculate(12, 8687, 5, 11, 'Eksklusif');
+    // Nilai DO = nilai invoice: baris faktur penjualan dalam rupiah bulat (10493344, selaras Coretax) → presisi invoiceDecimals()
+    $expected = LineAmounts::calculate(12, 8687, 5, 11, 'Eksklusif', \App\Services\SalesInvoiceLineBuilder::invoiceDecimals());
     $valuation = app(DeliveryOrderValuation::class)->forDeliveryOrder($do);
 
     expect($valuation['total'])->toBe(round($expected['total'], 2))

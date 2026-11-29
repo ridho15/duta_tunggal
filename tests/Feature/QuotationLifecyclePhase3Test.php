@@ -49,7 +49,9 @@ function phase3Context(string $status = 'draft', array $quotation = [], ?array $
         'tipe_pembayaran' => 'Bebas',
     ]);
 
-    $product = Product::factory()->create(['name' => 'Alat Medis Fase 3', 'sku' => 'AMD3-' . strtoupper(substr(uniqid(), -7)), 'sell_price' => 8687]);
+    // Harga deterministik: batas minimum = 8.687 × (1 − 10%) = 7.818,30 (≥ modal 5.000), jadi harga uji 8.687 sah
+    // dan penolakan 422 di tes API benar-benar karena aturan yang diuji, bukan batas harga acak dari factory.
+    $product = Product::factory()->create(['name' => 'Alat Medis Fase 3', 'sku' => 'AMD3-' . strtoupper(substr(uniqid(), -7)), 'sell_price' => 8687, 'cost_price' => 5000, 'harga_batas' => 10]);
 
     $model = Quotation::create(array_merge([
         'quotation_number' => 'QO-P3-' . strtoupper(substr(uniqid(), -8)),
@@ -246,9 +248,10 @@ it('Isu 4: API SO — getQuotation dan store menolak quotation kedaluwarsa; quot
             'quotation_id' => $expired['quotation']->id, 'order_date' => now()->format('Y-m-d'),
             'tipe_pengiriman' => 'Kirim Langsung', 'currency_id' => $expired['idr']->id, 'exchange_rate' => 1,
         ],
-        'items' => [['product_id' => $expired['product']->id, 'quantity' => 1, 'unit_price' => 1000, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
+        'items' => [['product_id' => $expired['product']->id, 'quantity' => 1, 'unit_price' => 8687, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
     ];
-    $this->actingAs($expired['user'])->postJson('/api/v1/sales-orders', $payload)->assertStatus(422);
+    $this->actingAs($expired['user'])->postJson('/api/v1/sales-orders', $payload)->assertStatus(422)
+        ->assertJsonValidationErrors('header.quotation_id');
     expect(SaleOrder::withoutGlobalScopes()->where('so_number', 'SO-P3-EXP')->exists())->toBeFalse();
 
     $expired['quotation']->update(['valid_until' => now()->addDay()->toDateString()]);
@@ -339,9 +342,10 @@ it('T1: API sales order — status "approved" dari klien ditolak; update SO yang
             'order_date' => now()->format('Y-m-d'), 'tipe_pengiriman' => 'Kirim Langsung',
             'currency_id' => $ctx['idr']->id, 'exchange_rate' => 1, 'status' => 'approved',
         ],
-        'items' => [['product_id' => $ctx['product']->id, 'quantity' => 1, 'unit_price' => 1000, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
+        'items' => [['product_id' => $ctx['product']->id, 'quantity' => 1, 'unit_price' => 8687, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
     ];
-    $this->actingAs($ctx['user'])->postJson('/api/v1/sales-orders', $payload)->assertStatus(422);
+    $this->actingAs($ctx['user'])->postJson('/api/v1/sales-orders', $payload)->assertStatus(422)
+        ->assertJsonValidationErrors('header.status');
     expect(SaleOrder::withoutGlobalScopes()->where('so_number', 'SO-P3-BYPASS')->exists())->toBeFalse();
 
     $so = SaleOrder::create([
@@ -365,7 +369,7 @@ it('T1: API sales order — store tanpa izin create sales order ditolak 403', fu
             'so_number' => 'SO-P3-NOPERM', 'customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id,
             'order_date' => now()->format('Y-m-d'), 'tipe_pengiriman' => 'Kirim Langsung', 'currency_id' => $ctx['idr']->id, 'exchange_rate' => 1,
         ],
-        'items' => [['product_id' => $ctx['product']->id, 'quantity' => 1, 'unit_price' => 1000, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
+        'items' => [['product_id' => $ctx['product']->id, 'quantity' => 1, 'unit_price' => 8687, 'discount' => 0, 'tax_type' => 'eksklusif', 'tax' => 11]],
     ];
 
     $this->actingAs($ctx['user'])->postJson('/api/v1/sales-orders', $payload)->assertStatus(403);

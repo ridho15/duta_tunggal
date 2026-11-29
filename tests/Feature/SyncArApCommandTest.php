@@ -147,7 +147,8 @@ test('ar-ap sync recalculates payable balances from vendor payment details and a
         'payment_date' => now()->toDateString(),
         'total_payment' => 300000,
         'payment_method' => 'Transfer',
-        'status' => 'Draft',
+        // Hanya pembayaran yang sudah diposting (Partial/Paid) yang mengurangi hutang; Draft diabaikan.
+        'status' => VendorPayment::STATUS_PARTIAL,
     ]));
 
     VendorPaymentDetail::withoutEvents(function () use ($payment, $invoice) {
@@ -160,6 +161,25 @@ test('ar-ap sync recalculates payable balances from vendor payment details and a
             'payment_date' => now()->toDateString(),
         ]);
     });
+
+    // Draft tidak ikut dihitung.
+    $draftPayment = VendorPayment::withoutEvents(fn () => VendorPayment::create([
+        'supplier_id' => $supplier->id,
+        'selected_invoices' => [$invoice->id],
+        'invoice_receipts' => [$invoice->id => 100000],
+        'payment_date' => now()->toDateString(),
+        'total_payment' => 100000,
+        'payment_method' => 'Transfer',
+        'status' => VendorPayment::STATUS_DRAFT,
+    ]));
+
+    VendorPaymentDetail::withoutEvents(fn () => VendorPaymentDetail::create([
+        'vendor_payment_id' => $draftPayment->id,
+        'invoice_id' => $invoice->id,
+        'method' => 'Transfer',
+        'amount' => 100000,
+        'payment_date' => now()->toDateString(),
+    ]));
 
     $this->artisan('ar-ap:sync', ['--force' => true, '--invoice-id' => $invoice->id])
         ->assertExitCode(0);

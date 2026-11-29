@@ -50,8 +50,8 @@
   cat /tmp/res*.txt | sort > /tmp/after.txt
   scripts/regression/compare.sh scripts/regression/baseline-2026-11-29.txt /tmp/after.txt
   ```
-- Baseline `scripts/regression/baseline-2026-11-29.txt`: 485 files, **82 files with pre-existing failures** (not caused by recent work). A difference is only a regression if it reproduces when the file is run **alone** and does **not** fail the same way on the previous commit (check with a worktree of the old commit).
-- Known flaky (pass alone, fail in the parallel run — leftover data / random factory prices hitting the minimum-price rule): `Api/SaleOrderApiTest`, `Api/QuotationApiTest`, `InvoiceArFeatureTest`, `QuotationToSaleOrderPhase1Test`, `Api/QuotationAndSaleOrderSessionAuthTest`. `Sales/Adversarial/WarehouseCheckerUatAdversarialTest` only passes on DB `duta_tunggal_test` (it asserts the DB name).
+- Baseline `scripts/regression/baseline-2026-11-29.txt`: 484 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
+- Test-writing rules learned in the fix round: never rely on `User::first()` / `Product::first()` / leftover rows — create fixtures with the needed role, branch (`cabang_id`, CabangScope hides other branches) and fixed prices (minimum-price rule `ProductPriceLimitation`); set stock with `stkSetStock` (products auto-create one stock row per warehouse); `purchase_order_currencies.nominal` is the IDR rate (1 for IDR), not an amount; the DB-name guard is `toStartWith('duta_tunggal_test')`.
 
 ## 4. Feature map (what exists and where)
 
@@ -113,15 +113,25 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Purchase invoice "Ongkos Kirim / Biaya Lain" (`other_fee`) still posts to expense 6100 — intentionally unchanged; landed costs go through the Biaya Landed Cost menu.
 
 ## 8. Status (end of 29 Nov 2026)
+- Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
 
 ## 9. Open items
-1. **Waiting for Ko Handy to confirm 3 assumptions** (WA sent via user):
-   a. On-hand stock is treated as coming from this GR first (FIFO); the rest counts as sold → goes to HPP.
-   b. Handling/freight from the goods supplier must be entered via Biaya Landed Cost (vendor = goods supplier) to reach HPP; the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.
-   c. SO `shipping_cost` is no longer used for invoices; ongkir only at Sales Invoice. (Could hide the SO field if confirmed.)
-   If any answer differs, adjust `LandedCostService::allocate` (a), purchase invoice flow (b) or SO form (c).
+1. **Ko Handy's answers on the 3 landed-cost / ongkir assumptions:**
+   a. ⏳ **Still waiting** — on-hand stock is treated as coming from this GR first (FIFO); the rest counts as sold → HPP. If he answers differently, change `LandedCostService::allocate`.
+   b. ✅ Confirmed (29 Nov) — handling/freight from the goods supplier is entered via Biaya Landed Cost (vendor = goods supplier); the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.
+   c. ✅ Confirmed (29 Nov) — ongkir is entered only at Sales Invoice; SO `shipping_cost` is not used for invoices. Done 29 Nov: the ongkir field is removed from the SO form; old SOs keep their stored `shipping_cost` (shown as "Ongkos kirim (SO lama)" only when > 0, preserved when a draft is edited). API still accepts `shipping_cost` for compatibility.
 2. Server security findings for the developer (documented in `docs/ops/SECURITY-BASELINE.md` §2): `docker-compose.override.yml` sets `APP_DEBUG=true`/`APP_ENV=local`; MySQL port published on all interfaces; default password fallbacks in compose; `.env` permissions. Install backup cron + offsite copy.
 3. Possible follow-ups not requested yet: credit note for new-style ongkir; landed cost PDF/print; more Pusat Laporan reports (client said more will come); 2FA / Cloudflare WAF (needs cost decision).
-4. Pre-existing failing tests (82 files in baseline) — not addressed; don't mistake them for regressions.
+4. Business questions raised while fixing the old failing tests (29 Nov, test-fix round) — code follows the option marked ✔ until Ko Handy decides:
+   a. SO approval when an item carries only `warehouse_id` and stock is short: ✔ not blocked at approval (FUNGSI §4: stock checked at DO). The 13 Nov branch in `SalesOrderService::assertAllocationStock` was removed. Alternative: block (revert c78e1b92 app part).
+   b. `DeliveryOrder` delete guard blocks `sent`/`completed` but NOT `received` → a received DO can still be deleted (stock returns, journals removed). Recommend adding `received`; not changed yet.
+   c. `sales:resync-so-status` no longer corrects old SOs wrongly marked `completed` (12/20 sent). Accept, or add a one-off `--include-completed`.
+   d. Self-pickup ("Ambil Sendiri"): ✔ stock leaves only via DO/SJ, never when the SO is completed. `docs/PEMAHAMAN-SISTEM.md` still describes the old rule.
+   e. Quotation API with unit price 0: ✔ auto-filled from product sell price, then min-price checked. Alternative: reject 0.
+   f. Foreign-currency SO invoiced from Surat Jalan: `SalesInvoiceLineBuilder::fromFormItems` copies SO unit price without IDR conversion — needs a decision on invoice currency. Not changed.
+   g. PO completion only counts receipts visible to the user's branch (CabangScope) → a user of another branch finishing QC leaves the PO `approved`. Option: count receipts regardless of branch.
+   h. Order request mixed approve/reject sets header `partial`, label "Diproses Sebagian" (= partly received). Option: show `approved` or add a "partly approved" status.
+   i. Delete rights: tests now follow `RoleSeeder` (Owner/Super Admin + `access.master_data_roles`, incl. Admin & Sales Manager). If Admin/Sales Manager must not delete, change RoleSeeder.
+5. Real bugs fixed in the test-fix round (for the developer's release notes): draft SPK delete 500 (ambiguous `status`); import-PO invoice booked PPN impor as other expense; posted customer receipt / DO delete attempt silently removed their journals; multi-item QC put "wait next delivery"/"reduce PO" rejects into the supplier return; quotation API rejected price 0 before auto-fill; admin-fee error message now has a solution.

@@ -282,6 +282,9 @@ class DeliveryOrderFeatureTest extends TestCase
     #[Test]
     public function it_updates_stock_on_delivery()
     {
+        // Proteksi stok minus (StockMovementObserver): pergerakan 'sales' butuh stok fisik. Siapkan 10 pcs (satu baris produk×gudang).
+        stkSetStock($this->product, $this->warehouse, 10);
+
         // Create DO with items
         $deliveryOrder = DeliveryOrder::factory()->create([
             'status' => 'approved',
@@ -316,6 +319,7 @@ class DeliveryOrderFeatureTest extends TestCase
             ->first();
 
         $this->assertNotNull($stockMovement);
+        $this->assertEquals(5, stkStock($this->product, $this->warehouse)['available']);
     }
 
     #[Test]
@@ -416,6 +420,9 @@ class DeliveryOrderFeatureTest extends TestCase
     #[Test]
     public function it_manages_stock_correctly_through_delivery_order_lifecycle()
     {
+        // Tes ini justru menguji efek stok DO (stok sudah disiapkan), jadi penundaan efek stok dari setUp() dimatikan.
+        \App\Observers\DeliveryOrderObserver::$deferStockDeduction = false;
+
         // Clean up any existing inventory stock for this product/warehouse
         InventoryStock::where('product_id', $this->product->id)
             ->where('warehouse_id', $this->warehouse->id)
@@ -487,31 +494,24 @@ class DeliveryOrderFeatureTest extends TestCase
         $stockAfterApproved = InventoryStock::where('product_id', $this->product->id)
             ->where('warehouse_id', $this->warehouse->id)
             ->first();
-        // New behavior: qty_available stays at 100, only qty_reserved increases
-        // Stock is reserved (moved from available to reserved) but not physically reduced yet
+        // Stok bebas dikunci sejak DO dibuat (0ab644d9): stok fisik tetap 100, terkunci 20
         $this->assertEquals(100, $stockAfterApproved->qty_available);
         $this->assertEquals(20, $stockAfterApproved->qty_reserved);
 
-        // 2. RESERVATION RELEASE: With the bug fix, stock movement is created
- // qty_available decreases (barang keluar gudang), qty_reserved remains for tracking
+        // 2. DIKIRIM: stok fisik dipotong, kunci DO dikonsumsi, jurnal pengiriman (Dr Barang Terkirim / Cr Persediaan) dicatat
         $this->deliveryOrderService->updateStatus($deliveryOrder, 'sent');
 
-        // Journal entries should not be created until the DO is completed
         $journalCount = \App\Models\JournalEntry::where('source_type', \App\Models\DeliveryOrder::class)
             ->where('source_id', $deliveryOrder->id)
             ->count();
-        $this->assertSame(0, $journalCount, 'Journals should not be created during reservation release');
+        $this->assertGreaterThan(0, $journalCount, 'Jurnal pengiriman dicatat saat barang berangkat');
 
         $stockAfterReservationRelease = InventoryStock::where('product_id', $this->product->id)
             ->where('warehouse_id', $this->warehouse->id)
             ->first();
 
-        // NEW BEHAVIOR (after bug fix):
-        // - StockMovement created, qty_available decreases by 20 (from 100 to 80)
-        // - Reservation NOT deleted, qty_reserved stays at 20 (for tracking)
-        // Note: If rak_id doesn't match, qty_available may stay at 100
-        // The key change is: reservation is NOT deleted anymore
-        $this->assertEquals(20, $stockAfterReservationRelease->qty_reserved); // Reservation still exists
+        $this->assertEquals(80, $stockAfterReservationRelease->qty_available);
+        $this->assertEquals(0, $stockAfterReservationRelease->qty_reserved);
 
         // 3. COMPLETED: Stock should be permanently reduced and journals should be created
         $this->deliveryOrderService->updateStatus($deliveryOrder, 'completed');
@@ -519,15 +519,14 @@ class DeliveryOrderFeatureTest extends TestCase
         $journalCountAfterCompleted = \App\Models\JournalEntry::where('source_type', \App\Models\DeliveryOrder::class)
             ->where('source_id', $deliveryOrder->id)
             ->count();
-        $this->assertGreaterThan(0, $journalCountAfterCompleted, 'Journals should be created when status changes to completed');
+        $this->assertSame($journalCount, $journalCountAfterCompleted, 'Jurnal pengiriman tidak dibuat ganda saat DO selesai (idempoten)');
 
         $stockAfterCompleted = InventoryStock::where('product_id', $this->product->id)
             ->where('warehouse_id', $this->warehouse->id)
             ->first();
-        // NEW BEHAVIOR (after bug fix): Reservation is NOT deleted after completion
-        // It stays for tracking purposes until DO is deleted or manually cancelled
-        // qty_reserved = 20 (reservation still exists)
-        $this->assertEquals(20, $stockAfterCompleted->qty_reserved);
+        // Selesai tidak memotong stok lagi (idempoten) dan tidak membuat kunci baru
+        $this->assertEquals(80, $stockAfterCompleted->qty_available);
+        $this->assertEquals(0, $stockAfterCompleted->qty_reserved);
 
         // Verify stock movements were created
         $stockMovements = StockMovement::where('product_id', $this->product->id)

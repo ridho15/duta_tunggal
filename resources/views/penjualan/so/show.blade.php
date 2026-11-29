@@ -236,10 +236,13 @@
                     <span>Subtotal barang{{ $soPpn > 0 ? ' (termasuk PPN)' : '' }}</span>
                     <span class="font-semibold text-gray-900">Rp {{ number_format($saleOrder->total_amount, 0, ',', '.') }}</span>
                 </div>
-                <div class="flex justify-between w-64 text-gray-600">
-                    <span>Ongkos kirim</span>
-                    <span class="font-semibold text-gray-900">Rp {{ number_format($saleOrder->shipping_cost, 0, ',', '.') }}</span>
-                </div>
+                @if ((float) $saleOrder->shipping_cost > 0)
+                    {{-- SO lama: ongkir dulu diisi di SO; kini ongkir diinput di Sales Invoice --}}
+                    <div class="flex justify-between w-64 text-gray-600">
+                        <span>Ongkos kirim (SO lama)</span>
+                        <span class="font-semibold text-gray-900">Rp {{ number_format($saleOrder->shipping_cost, 0, ',', '.') }}</span>
+                    </div>
+                @endif
                 <div class="flex justify-between w-64 text-base font-extrabold text-gray-900 pt-2 border-t border-gray-200">
                     <span>Total</span>
                     <span class="text-emerald-700">Rp {{ number_format($saleOrder->grandTotal(), 0, ',', '.') }}</span>

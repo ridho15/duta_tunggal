@@ -50,7 +50,9 @@ function phase1Context(array $customer = [], array $quotation = []): array
         'tipe_pembayaran' => 'Bebas',
     ], $customer));
 
-    $product = Product::factory()->create(['name' => 'Alat Medis Fase 1', 'sku' => 'AMD-' . strtoupper(substr(uniqid(), -7)), 'sell_price' => 8687]);
+    // Harga deterministik: batas minimum = 8.687 × (1 − 10%) = 7.818,30 (≥ modal 5.000), jadi 8.687 diskon 5%
+    // (= 8.252,65) sah. harga_batas acak dari factory (< 5%) membuat batas di atas harga uji dan tes gagal acak.
+    $product = Product::factory()->create(['name' => 'Alat Medis Fase 1', 'sku' => 'AMD-' . strtoupper(substr(uniqid(), -7)), 'sell_price' => 8687, 'cost_price' => 5000, 'harga_batas' => 10]);
 
     $quotationModel = Quotation::create(array_merge([
         'quotation_number' => 'QO-P1-' . uniqid(),

@@ -83,6 +83,9 @@ class CashFlowReportServiceTest extends TestCase
         $saleOrder = SaleOrder::factory()->state([
             'customer_id' => $customer->id,
             'status' => 'approved',
+            // Jurnal penerimaan mengambil cabang dari SO (JournalBranchResolver): tetapkan cabang A agar
+            // arus masuk 1.000 ikut filter cabang A (sebelumnya cabang acak dari factory → tes acak gagal).
+            'cabang_id' => $branchA->id,
         ])->create();
 
         $invoice = Invoice::withoutEvents(function () use ($saleOrder) {

@@ -114,7 +114,12 @@ test('ADV-SO-01: Sales Order rejects unit price below bottom price limit', funct
     }
 });
 
-test('ADV-SO-02: Sales Order flags warning on total amount exceeding customer credit limit and requires override', function () {
+// Aturan sejak 14 Nov 2026 (FUNGSI-SISTEM-ANALIS §Approve SO: gagal limit kredit → eskalasi ke atasan): SO melebihi
+// plafon tetap disimpan dengan peringatan, tetapi persetujuan biasa (kasir) ditolak dan butuh Credit Override.
+test('ADV-SO-02: Sales Order rejects total amount exceeding customer credit limit', function () {
+    // Nilai SO dijaga di bawah Rp 10 jt agar penolakan approve murni karena plafon kredit, bukan persetujuan bertingkat.
+    $this->customer->update(['kredit_limit' => 5000000]);
+
     $payload = [
         'customer_id' => $this->customer->id,
         'cabang_id' => $this->cabang1->id,
@@ -125,7 +130,7 @@ test('ADV-SO-02: Sales Order flags warning on total amount exceeding customer cr
         'items' => [
             [
                 'product_id' => $this->product->id,
-                'quantity' => 150, // 150 * 100.000 = 15.000.000 (melebihi limit kredit 10.000.000)
+                'quantity' => 80, // 80 * 100.000 = 8.000.000 (melebihi limit kredit 5.000.000)
                 'unit_price' => 100000,
                 'discount' => 0,
                 'tax_type' => 'None',
@@ -136,10 +141,21 @@ test('ADV-SO-02: Sales Order flags warning on total amount exceeding customer cr
     $response = $this->actingAs($this->salesUser)->post(route('penjualan.so.store'), $payload);
 
     $response->assertRedirect();
-    $response->assertSessionHas('warning');
-    $so = SaleOrder::where('customer_id', $this->customer->id)->first();
-    expect($so)->not->toBeNull();
-    expect($so->notes)->toContain('PERINGATAN PLAFON KREDIT');
+    $response->assertSessionHasNoErrors();
+    $response->assertSessionHas('warning', fn ($msg) => str_contains($msg, 'Peringatan Plafon Kredit') && str_contains($msg, 'Credit Override'));
+
+    $so = SaleOrder::where('customer_id', $this->customer->id)->sole();
+    expect($so->status)->toBe('request_approve')
+        ->and($so->notes)->toContain('[PERINGATAN PLAFON KREDIT]');
+
+    // Kasir (bukan Super Admin / Owner / Finance Manager) tidak boleh menyetujui SO yang melewati plafon.
+    $approve = $this->actingAs($this->kasirUser)->post(route('penjualan.so.approve', $so->id));
+
+    $approve->assertRedirect();
+    $approve->assertSessionHas('error', fn ($msg) => str_contains($msg, 'Plafon kredit pelanggan terlampaui'));
+    $so->refresh();
+    expect($so->status)->toBe('request_approve')
+        ->and($so->approve_by)->toBeNull();
 });
 
 test('ADV-SO-03: Sales Order validation rejects negative quantity and extreme discounts', function () {

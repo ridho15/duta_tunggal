@@ -92,8 +92,20 @@ test('AST-DEP-04: Underflow Guard: Nilai buku tidak boleh disusutkan di bawah ni
     $asset->book_value = 9050000.0;
     $asset->save();
 
-    // Sisa plafon hanya 50.000, sedangkan monthly_depreciation adalah 83.333,33
-    // Eksekusi penyusutan berikutnya akan menekan newBookValue menjadi 8.966.666,67 (< salvage_value 9.000.000)
-    expect(fn () => $this->service->generateMonthlyDepreciation($asset, Carbon::parse('2025-12-31')))
+    // Sisa plafon hanya 50.000, sedangkan monthly_depreciation adalah 83.333,33.
+    // Aturan BUG-NEW-06 (14 Nov 2026, docs/sdlc/DELTA-PRD-REMEDIASI-BUG-KRITIS-FASE-6.md): bulan terakhir dibukukan
+    // sebesar sisa plafon saja (bukan ditolak), nilai buku berhenti tepat di nilai residu, lalu aset berstatus fully_depreciated.
+    $last = $this->service->generateMonthlyDepreciation($asset, Carbon::parse('2025-12-31'));
+
+    expect((float) $last->amount)->toEqual(50000.0);
+    expect((float) $last->book_value)->toEqual(9000000.0);
+
+    $asset->refresh();
+    expect((float) $asset->book_value)->toEqual(9000000.0);
+    expect($asset->status)->toBe('fully_depreciated');
+
+    // Penyusutan berikutnya tidak boleh menekan nilai buku di bawah residu: ditolak tegas.
+    expect(fn () => $this->service->generateMonthlyDepreciation($asset, Carbon::parse('2026-01-31')))
         ->toThrow(\Exception::class, 'Aset sudah disusutkan penuh');
+    expect((float) AssetDepreciation::where('asset_id', $asset->id)->where('status', 'recorded')->sum('amount'))->toEqual(1000000.0);
 });

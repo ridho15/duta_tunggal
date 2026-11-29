@@ -98,14 +98,15 @@ class PurchaseOrderMixedCurrencyTest extends TestCase
 
         // Check TOP is displayed correctly
         $this->assertStringContainsString('Term of Payment', $html);
-        $this->assertStringContainsString('Credit 14 hari', $html);
+        $this->assertStringContainsString('Kredit 14 hari', $html); // label TOP berbahasa Indonesia
 
         // Check currency formatting with USD
         $this->assertStringContainsString('$ 0.50', $html);
         $this->assertStringContainsString('$ 5.00', $html);
 
-        // Check table structure (non-import has 11 columns for data cells)
-        $this->assertStringContainsString('colspan="11"', $html);
+        // Check table structure: sejak PDF PO seperti Faktur Pajak (24 Nov 2026: Tax 12%, Harga Jual,
+        // DPP Nilai Lain, PPN) baris ringkasan non-import merentang 12 kolom data.
+        $this->assertStringContainsString('colspan="12"', $html);
         $this->assertStringContainsString('PURCHASE ORDER', $html);
     }
 }

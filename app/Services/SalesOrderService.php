@@ -274,8 +274,8 @@ class SalesOrderService
     /** Perilaku lama (flag block_short_approval mati): hanya alokasi gudang yang diperiksa, item tanpa alokasi lolos. */
     private function assertAllocationStock($saleOrder): void
     {
-        // Validate warehouse free stock for all allocations or direct warehouse items
-        $saleOrder->loadMissing(['saleOrderItem.warehouseAllocations.warehouse', 'saleOrderItem.warehouse', 'saleOrderItem.product']);
+        // Validate warehouse free stock for all allocations
+        $saleOrder->loadMissing(['saleOrderItem.warehouseAllocations.warehouse', 'saleOrderItem.product']);
         $insufficientItems = [];
         foreach ($saleOrder->saleOrderItem as $item) {
             if ($item->warehouseAllocations->isNotEmpty()) {
@@ -289,16 +289,10 @@ class SalesOrderService
                         $insufficientItems[] = "{$prodName} di {$whName} (Dibutuhkan: {$whQty}, Stok bebas: {$freeStock})";
                     }
                 }
-            } elseif ($item->warehouse_id) {
-                $whId = (int) $item->warehouse_id;
-                $whQty = (float) $item->quantity;
-                $freeStock = app(\App\Services\StockAvailability::class)->freeForSaleOrders((int) $item->product_id, $whId, [(int) $saleOrder->id]);
-                if ($whQty > $freeStock) {
-                    $whName = $item->warehouse?->name ?? "Gudang #{$whId}";
-                    $prodName = $item->product?->name ?? "Produk #{$item->product_id}";
-                    $insufficientItems[] = "{$prodName} di {$whName} (Dibutuhkan: {$whQty}, Stok bebas: {$freeStock})";
-                }
             }
+            // Item yang hanya membawa warehouse_id (tanpa alokasi) TIDAK diblokir di sini: alur Ko Handy (FUNGSI-SISTEM-ANALIS §4) —
+            // approve SO memeriksa harga batas bawah & limit kredit; gudang & stok bebas diperiksa saat DO dibuat. Blokir stok kurang
+            // (dengan jalan keluar backorder beralasan) hanya lewat flag sales.stock.block_short_approval (assertStockOrBackorder).
         }
 
         if (! empty($insufficientItems)) {

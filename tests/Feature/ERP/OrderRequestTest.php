@@ -55,6 +55,7 @@ class OrderRequestTest extends TestCase
         $this->productA = Product::factory()->create(['cost_price' => 100000]);
         $this->productB = Product::factory()->create(['cost_price' => 200000]);
 
+        // Item OR di tes ini memakai cabang user (CabangScope) dan status Approved seperti hasil approve OR di aplikasi.
         $this->orderRequest = OrderRequest::factory()->create([
             'cabang_id'    => $this->cabang->id,
             'warehouse_id' => $this->warehouse->id,
@@ -76,6 +77,8 @@ class OrderRequestTest extends TestCase
     {
         $item = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 5,
             'original_price'   => 100000,  // price from master
@@ -108,6 +111,8 @@ class OrderRequestTest extends TestCase
 
         $item = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 10,
             'original_price'   => $masterPrice,
@@ -160,6 +165,8 @@ class OrderRequestTest extends TestCase
 
         $item = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 2,
             'original_price'   => 100000,
@@ -195,6 +202,8 @@ class OrderRequestTest extends TestCase
 
         $item = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productB->id,
             'quantity'         => 1,
             'original_price'   => 200000,
@@ -232,6 +241,8 @@ class OrderRequestTest extends TestCase
     {
         $itemA = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 5,
             'original_price'   => 100000,
@@ -241,6 +252,8 @@ class OrderRequestTest extends TestCase
 
         $itemB = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productB->id,
             'quantity'         => 3,
             'original_price'   => 200000,
@@ -309,6 +322,8 @@ class OrderRequestTest extends TestCase
     {
         $itemA = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 10,
             'original_price'   => 50000,
@@ -318,6 +333,8 @@ class OrderRequestTest extends TestCase
 
         $itemB = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productB->id,
             'quantity'         => 5,
             'original_price'   => 80000,
@@ -356,6 +373,8 @@ class OrderRequestTest extends TestCase
 
         $item = OrderRequestItem::create([
             'order_request_id' => $this->orderRequest->id,
+            'cabang_id'        => $this->cabang->id,
+            'status'           => OrderRequestItem::STATUS_APPROVED,
             'product_id'       => $this->productA->id,
             'quantity'         => 4,
             'original_price'   => 100000,

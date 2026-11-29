@@ -137,7 +137,8 @@ test('order request fillable attributes', function () {
     $orderRequest = OrderRequest::create($data);
 
     expect($orderRequest->request_number)->toBe($data['request_number']);
-    expect($orderRequest->request_date)->toBe($data['request_date']);
+    // request_date di-cast ke date (Carbon) oleh model.
+    expect($orderRequest->request_date->toDateString())->toBe($data['request_date']);
     expect($orderRequest->status)->toBe($data['status']);
     expect($orderRequest->note)->toBe($data['note']);
     expect($orderRequest->created_by)->toBe($data['created_by']);

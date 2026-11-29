@@ -40,7 +40,7 @@ test('quotation tax type options follow purchase request radio values', function
     expect(TaxTypeHelper::options())->toBe([
         'none' => 'Non Pajak',
         'inklusif' => 'Inklusif',
-        'eklusif' => 'Eklusif',
+        'eklusif' => 'Eksklusif',
     ]);
 });
 

@@ -110,15 +110,9 @@ class MaterialIssueTest extends TestCase
             'status' => 'in_progress',
         ]);
 
-        // Create initial inventory stock
-        InventoryStock::factory()->create([
-            'product_id' => $this->rawMaterial->id,
-            'warehouse_id' => $this->warehouse->id,
-            'rak_id' => $this->rak->id,
-            'qty_available' => 100,
-            'qty_reserved' => 0,
-            'qty_min' => 10,
-        ]);
+        // Create initial inventory stock. Product::created sudah membuat baris stok kosong per gudang; atur baris itu
+        // (bukan membuat baris kedua) karena reservasi/konsumsi membaca baris pertama produk×gudang (tests/Support/StockFixtures.php).
+        stkSetStock($this->rawMaterial, $this->warehouse, 100);
     }
 
     protected function confirmWarehouseForMaterialIssue(MaterialIssue $materialIssue): void
@@ -292,19 +286,7 @@ class MaterialIssueTest extends TestCase
         // Approve the material issue to create reservations
         $materialIssue->update(['status' => MaterialIssue::STATUS_APPROVED]);
 
-        // Ensure inventory stock values are present and reservations are created deterministically
-        InventoryStock::updateOrCreate(
-            [
-                'product_id' => $this->rawMaterial->id,
-                'warehouse_id' => $this->warehouse->id,
-                'rak_id' => $this->rak->id,
-            ],
-            [
-                'qty_available' => 100,
-                'qty_reserved' => 0,
-            ]
-        );
-
+        // Approve sudah mereservasi stok lewat observer; panggilan ulang harus idempoten (tidak menggandakan reservasi).
         app(\App\Services\StockReservationService::class)->reserveStockForMaterialIssue($materialIssue);
 
         $reservedStock = InventoryStock::where('product_id', $this->rawMaterial->id)
@@ -463,19 +445,7 @@ class MaterialIssueTest extends TestCase
         // Approve the material issue to trigger stock reservation
         $materialIssue->update(['status' => MaterialIssue::STATUS_APPROVED]);
 
-        // Ensure inventory stock values are present and reservations are created deterministically
-        InventoryStock::updateOrCreate(
-            [
-                'product_id' => $this->rawMaterial->id,
-                'warehouse_id' => $this->warehouse->id,
-                'rak_id' => $this->rak->id,
-            ],
-            [
-                'qty_available' => 100,
-                'qty_reserved' => 0,
-            ]
-        );
-
+        // Approve sudah mereservasi stok lewat observer; panggilan ulang harus idempoten (tidak menggandakan reservasi).
         app(\App\Services\StockReservationService::class)->reserveStockForMaterialIssue($materialIssue);
 
         // Check that stock reservation was created

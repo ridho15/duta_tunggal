@@ -475,6 +475,7 @@ class QualityControlWorkflowTest extends TestCase
             'from_model_type'   => 'App\\Models\\PurchaseOrderItem',
             'from_model_id'     => $this->poItem->id,
             'inspected_by'      => $this->user->id,
+            'quantity_received' => 10, // QC dari PO item wajib mencatat Qty Received (passed ≤ received)
             'passed_quantity'   => 10,
             'rejected_quantity' => 0,
             'status'            => 1,

@@ -436,7 +436,9 @@ test('service detects missing revenue accounts', function () {
 });
 
 test('service detects missing expense accounts', function () {
-    // Only create revenue, no expense
+    // Only create revenue, no expense. Migrasi 2026 menanam akun Expense 5160 Selisih Pembelian,
+    // jadi kosongkan dulu akun Expense bawaan agar skenario "tanpa akun beban" benar-benar terjadi.
+    ChartOfAccount::where('type', 'Expense')->forceDelete();
     ChartOfAccount::factory()->create(['type' => 'Revenue']);
 
     $validation = $this->service->validateCOAClassification();

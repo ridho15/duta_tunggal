@@ -473,6 +473,8 @@ class PaymentLedgerPostingTest extends TestCase
         $ppnMasukanCoa = ChartOfAccount::create(['code' => '1170.06', 'name' => 'PPN Masukan']);
 
         $unbilledPurchaseCoa = ChartOfAccount::create(['code' => '2100.10', 'name' => 'Penerimaan Barang Belum Tertagih']);
+        // Faktur PO tanpa GR mendebit Persediaan (config coa.inventory).
+        $inventoryCoa = ChartOfAccount::create(['code' => '1140.10', 'name' => 'Persediaan Barang Dagangan']);
 
         $supplier = Supplier::create([
             'code' => 'SUP-IMP',
@@ -521,6 +523,14 @@ class PaymentLedgerPostingTest extends TestCase
         $journals = JournalEntry::where('source_type', \App\Models\Invoice::class)->where('source_id', $invoice->id)->get();
         $ppnMasukanEntry = $journals->firstWhere('coa_id', $ppnMasukanCoa->id);
         $this->assertNull($ppnMasukanEntry, 'Import purchase invoice should not post PPN Masukan');
+
+        // PPN impor (11.000) di total faktur dijurnal saat pembayaran, bukan sebagai biaya lain-lain:
+        // hutang vendor = DPP, tidak ada baris "Biaya lainnya".
+        $this->assertSame('posted', $result['status']);
+        $this->assertEquals(100000.0, (float) $journals->where('coa_id', $apCoa->id)->sum('credit'));
+        $this->assertEquals(100000.0, (float) $journals->where('coa_id', $inventoryCoa->id)->sum('debit'));
+        $this->assertCount(0, $journals->filter(fn ($j) => str_starts_with((string) $j->description, 'Biaya lainnya')));
+        $this->assertEquals((float) $journals->sum('debit'), (float) $journals->sum('credit'));
     }
 
     public function test_import_payment_posts_ppn_masukan_and_other_import_taxes()

@@ -211,7 +211,9 @@ class AuditRemediationBugFixesPhase4And5Test extends TestCase
         $response->assertRedirect(route('gudang.transfer.show', $transfer));
         $response->assertSessionHas('error');
         $errorMsg = session('error');
-        $this->assertStringContainsString('Hanya transfer stok berstatus Draft yang dapat dihapus', $errorMsg);
+        // Pesan diperluas di 07e96021 (14 Nov 2026): Draft, Ditolak, atau Dibatalkan boleh dihapus; yang disetujui harus di-void.
+        $this->assertStringContainsString('Hanya transfer stok berstatus Draft, Ditolak, atau Dibatalkan yang dapat dihapus', $errorMsg);
+        $this->assertStringContainsString('harus di-void terlebih dahulu', $errorMsg);
 
         // Dokumen transfer wajib tetap ada di database
         $this->assertDatabaseHas('stock_transfers', [

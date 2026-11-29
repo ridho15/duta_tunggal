@@ -34,8 +34,14 @@ class QuotationAndSaleOrderSessionAuthTest extends TestCase
 
     private function createProduct(Cabang $cabang): Product
     {
-        return Product::first() ?? Product::factory()->create([
+        // Produk deterministik: batas harga minimum = 50.000 × (1 − 20%) = 40.000 (≥ modal 10.000),
+        // sehingga harga uji 45.000/50.000 sah. Jangan pakai Product::first() — data sisa tes lain
+        // bisa punya modal/batas harga acak di atas harga uji.
+        return Product::factory()->create([
+            'cabang_id' => $cabang->id,
             'sell_price' => 50000,
+            'cost_price' => 10000,
+            'harga_batas' => 20,
         ]);
     }
 

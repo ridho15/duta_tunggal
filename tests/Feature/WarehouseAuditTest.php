@@ -158,24 +158,28 @@ describe('Warehouse Audit Test Suite', function () {
         });
 
         it('detects low stock alerts', function () {
+            // Product::created sudah membuat SATU baris stok kosong per produk×gudang (qty 0, min 0); atur baris itu,
+            // bukan membuat baris kedua. Baris kosong gudang lain bukan bagian skenario, jadi cek dibatasi ke gudang ini.
             // Create product with low stock
-            $lowStockInventory = InventoryStock::factory()->create([
+            $lowStockInventory = InventoryStock::updateOrCreate([
                 'product_id' => $this->product1->id,
                 'warehouse_id' => $this->warehouse1->id,
+            ], [
                 'qty_available' => 5,
                 'qty_min' => 10
             ]);
 
             // Create normal stock
-            $normalStockInventory = InventoryStock::factory()->create([
+            $normalStockInventory = InventoryStock::updateOrCreate([
                 'product_id' => $this->product2->id,
                 'warehouse_id' => $this->warehouse1->id,
+            ], [
                 'qty_available' => 50,
                 'qty_min' => 10
             ]);
 
             // Query for low stock items
-            $lowStockItems = InventoryStock::whereColumn('qty_available', '<=', 'qty_min')->get();
+            $lowStockItems = InventoryStock::where('warehouse_id', $this->warehouse1->id)->whereColumn('qty_available', '<=', 'qty_min')->get();
 
             expect($lowStockItems)->toHaveCount(1);
             expect($lowStockItems->first()->product_id)->toBe($this->product1->id);
@@ -598,30 +602,35 @@ describe('Warehouse Audit Test Suite', function () {
     describe('Inventory Alerts and Monitoring', function () {
 
         it('detects low stock conditions', function () {
+            // Atur baris stok bawaan produk×gudang (dibuat otomatis oleh Product::created), bukan baris kedua;
+            // baris kosong di gudang lain bukan bagian skenario, jadi cek dibatasi ke gudang ini.
             // Create products with different stock levels
-            $criticalStock = InventoryStock::factory()->create([
+            $criticalStock = InventoryStock::updateOrCreate([
                 'product_id' => $this->product1->id,
                 'warehouse_id' => $this->warehouse1->id,
+            ], [
                 'qty_available' => 2,
                 'qty_min' => 10
             ]);
 
-            $warningStock = InventoryStock::factory()->create([
+            $warningStock = InventoryStock::updateOrCreate([
                 'product_id' => $this->product2->id,
                 'warehouse_id' => $this->warehouse1->id,
+            ], [
                 'qty_available' => 8,
                 'qty_min' => 10
             ]);
 
-            $normalStock = InventoryStock::factory()->create([
+            $normalStock = InventoryStock::updateOrCreate([
                 'product_id' => Product::factory()->create(['product_category_id' => $this->category->id])->id,
                 'warehouse_id' => $this->warehouse1->id,
+            ], [
                 'qty_available' => 50,
                 'qty_min' => 10
             ]);
 
             // Query low stock items
-            $lowStockItems = InventoryStock::whereColumn('qty_available', '<=', 'qty_min')->get();
+            $lowStockItems = InventoryStock::where('warehouse_id', $this->warehouse1->id)->whereColumn('qty_available', '<=', 'qty_min')->get();
 
             expect($lowStockItems)->toHaveCount(2);
             expect($lowStockItems->pluck('product_id'))->toContain($this->product1->id, $this->product2->id);
@@ -812,12 +821,8 @@ describe('Warehouse Audit Test Suite', function () {
         });
 
         it('tracks stock turnover rate', function () {
-            // Create initial stock
-            InventoryStock::factory()->create([
-                'product_id' => $this->product1->id,
-                'warehouse_id' => $this->warehouse1->id,
-                'qty_available' => 100
-            ]);
+            // Create initial stock pada baris stok bawaan produk×gudang (tanpa rak) yang dipakai gerakan stok tanpa rak.
+            stkSetStock($this->product1, $this->warehouse1, 100);
 
             // Record sales movements over time
             StockMovement::create([

@@ -625,7 +625,8 @@ class SaleOrderController extends Controller
         $currencyId = (int) $validated['currency_id'];
         $currency = Currency::find($currencyId);
         $exchangeRate = (float) ($validated['exchange_rate'] ?? ($currency?->to_rupiah ?? 1.0));
-        $shippingCost = (float) ($validated['shipping_cost'] ?? 0);
+        // Ongkir tidak lagi diisi di form SO (diinput di Sales Invoice); ubah SO lama tidak menghapus ongkir tersimpan
+        $shippingCost = (float) ($validated['shipping_cost'] ?? $saleOrder->shipping_cost ?? 0);
 
         $approvedQuotePrices = $this->approvedQuotationEffectivePrices($validated['quotation_id'] ?? $saleOrder->quotation_id);
         $ppnRate = (float) (\App\Models\TaxSetting::activeRate('PPN') ?: 11.0);

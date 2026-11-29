@@ -210,6 +210,16 @@ class DeliveryOrder extends Model
         return app(\App\Services\DeliveryOrderValuation::class)->forDeliveryOrder($this);
     }
 
+    /**
+     * Hapus DO dalam satu transaksi. Trait CascadesJournalEntries menghapus jurnal DO di event `deleting` SEBELUM penjaga di
+     * booted() (status sudah dikirim / sudah ada invoice) sempat menolak; tanpa transaksi, penolakan itu meninggalkan DO utuh
+     * tetapi jurnalnya terhapus. Dengan transaksi, penolakan membatalkan seluruh efek hapus (jurnal, stok, reservasi).
+     */
+    public function delete()
+    {
+        return \Illuminate\Support\Facades\DB::transaction(fn () => parent::delete());
+    }
+
     protected static function booted()
     {
         static::addGlobalScope(new CabangScope);

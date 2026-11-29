@@ -66,6 +66,12 @@ class StockTransferTest extends TestCase
         ]);
     }
 
+    /** Stok fisik di rak asal pada SATU baris produk×gudang (Product::created sudah membuat baris kosong tanpa rak). */
+    private function stockAtFromRak(float $qty): void
+    {
+        stkSetStock($this->product, $this->fromWarehouse, $qty)->forceFill(['rak_id' => $this->fromRak->id])->save();
+    }
+
     #[Test]
     public function it_can_create_stock_transfer()
     {
@@ -103,11 +109,12 @@ class StockTransferTest extends TestCase
     #[Test]
     public function it_handles_deleting_event_with_cascading_stock_movement_deletion()
     {
-        // Create stock transfer with items
+        // Alur mutasi 4 tahap (24 Nov 2026): stok bergerak saat Kirim & Terima, bukan saat item dibuat/disetujui.
+        $this->stockAtFromRak(100);
         $transfer = StockTransfer::factory()->create([
             'from_warehouse_id' => $this->fromWarehouse->id,
             'to_warehouse_id' => $this->toWarehouse->id,
-            'status' => 'Approved',
+            'status' => 'Draft',
         ]);
 
         // Create transfer items
@@ -121,8 +128,11 @@ class StockTransferTest extends TestCase
             'to_rak_id' => $this->toRak->id,
         ]);
 
-        // Verify stock movements exist
-        $this->assertDatabaseCount('stock_movements', 2);
+        $transfer = stkCompleteTransfer($transfer);
+        $this->assertEquals('Completed', $transfer->status);
+
+        // Verify stock movements exist: Kirim (asal → transit) + Terima (transit → tujuan) = 4 gerakan
+        $this->assertDatabaseCount('stock_movements', 4);
 
         // Delete the stock transfer
         $transfer->delete();
@@ -140,11 +150,12 @@ class StockTransferTest extends TestCase
     #[Test]
     public function it_handles_force_deleting_event_with_force_cascading_deletion()
     {
-        // Create stock transfer with items
+        // Alur mutasi 4 tahap (24 Nov 2026): stok bergerak saat Kirim & Terima, bukan saat item dibuat/disetujui.
+        $this->stockAtFromRak(100);
         $transfer = StockTransfer::factory()->create([
             'from_warehouse_id' => $this->fromWarehouse->id,
             'to_warehouse_id' => $this->toWarehouse->id,
-            'status' => 'Approved',
+            'status' => 'Draft',
         ]);
 
         // Create transfer items
@@ -158,8 +169,11 @@ class StockTransferTest extends TestCase
             'to_rak_id' => $this->toRak->id,
         ]);
 
-        // Verify stock movements exist
-        $this->assertDatabaseCount('stock_movements', 2);
+        $transfer = stkCompleteTransfer($transfer);
+        $this->assertEquals('Completed', $transfer->status);
+
+        // Verify stock movements exist: Kirim (asal → transit) + Terima (transit → tujuan) = 4 gerakan
+        $this->assertDatabaseCount('stock_movements', 4);
 
         // Force delete the stock transfer
         $transfer->forceDelete();
@@ -212,18 +226,13 @@ class StockTransferTest extends TestCase
     #[Test]
     public function it_handles_updating_event_for_quantity_changes()
     {
-        InventoryStock::factory()->create([
-            'product_id' => $this->product->id,
-            'warehouse_id' => $this->fromWarehouse->id,
-            'rak_id' => $this->fromRak->id,
-            'qty_available' => 100,
-        ]);
+        $this->stockAtFromRak(100);
 
-        // Create stock transfer with approved status
+        // Create stock transfer (Draft; qty boleh diubah sebelum disetujui)
         $transfer = StockTransfer::factory()->create([
             'from_warehouse_id' => $this->fromWarehouse->id,
             'to_warehouse_id' => $this->toWarehouse->id,
-            'status' => 'Approved',
+            'status' => 'Draft',
         ]);
 
         // Create transfer item
@@ -240,8 +249,11 @@ class StockTransferTest extends TestCase
         // Update the transfer item quantity directly (simulating a change)
         $item->update(['quantity' => 20]);
 
-        // The updating event should handle this through the StockTransferItemObserver
-        // Verify that stock movements were updated
+        // Mengubah item tidak memindahkan stok (sejak 24 Nov 2026); gerakan stok baru dibuat saat Kirim & Terima
+        // dan mengikuti qty item terbaru.
+        $this->assertDatabaseCount('stock_movements', 0);
+        stkCompleteTransfer($transfer);
+
         $transferOut = StockMovement::where('product_id', $this->product->id)
             ->where('warehouse_id', $this->fromWarehouse->id)
             ->where('type', 'transfer_out')
