@@ -35,6 +35,16 @@ class QuotationApiTest extends TestCase
         return $user;
     }
 
+    /** Produk uji dengan harga tetap: harga minimum (cost × (1 + harga_batas%)) jauh di bawah harga uji. */
+    private function testProduct(): Product
+    {
+        $product = Product::withoutGlobalScopes()->where('sku', 'SKU-TEST-01')->first()
+            ?? Product::factory()->create(['sku' => 'SKU-TEST-01', 'name' => 'Produk Test Quotation']);
+        $product->forceFill(['sell_price' => 100000, 'cost_price' => 20000, 'harga_batas' => 50])->save();
+
+        return $product;
+    }
+
     public function test_dependencies_returns_complete_master_data_and_next_quotation_number()
     {
         $user = $this->apiUser();
@@ -112,11 +122,7 @@ class QuotationApiTest extends TestCase
             'to_rupiah' => 1,
         ]);
 
-        $product = Product::withoutGlobalScope('product_cabang')->first() ?? Product::factory()->create([
-            'sku' => 'SKU-TEST-01',
-            'name' => 'Produk Test Quotation',
-            'sell_price' => 100000,
-        ]);
+        $product = $this->testProduct();
 
         $quotationNumber = 'QO-TEST-' . time() . '-' . rand(100, 999);
 
@@ -173,7 +179,7 @@ class QuotationApiTest extends TestCase
         $customer = Customer::first();
         $cabang = Cabang::first();
         $currency = Currency::first();
-        $product = Product::withoutGlobalScope('product_cabang')->first();
+        $product = $this->testProduct();
 
         $quotation = Quotation::create([
             'quotation_number' => 'QO-TEST-UPDATE-' . time(),

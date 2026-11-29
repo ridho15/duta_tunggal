@@ -50,7 +50,7 @@
   cat /tmp/res*.txt | sort > /tmp/after.txt
   scripts/regression/compare.sh scripts/regression/baseline-2026-11-29.txt /tmp/after.txt
   ```
-- Baseline `scripts/regression/baseline-2026-11-29.txt`: 484 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
+- Baseline `scripts/regression/baseline-2026-11-29.txt`: 486 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
 - Test-writing rules learned in the fix round: never rely on `User::first()` / `Product::first()` / leftover rows — create fixtures with the needed role, branch (`cabang_id`, CabangScope hides other branches) and fixed prices (minimum-price rule `ProductPriceLimitation`); set stock with `stkSetStock` (products auto-create one stock row per warehouse); `purchase_order_currencies.nominal` is the IDR rate (1 for IDR), not an amount; the DB-name guard is `toStartWith('duta_tunggal_test')`.
 
 ## 4. Feature map (what exists and where)
