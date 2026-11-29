@@ -261,6 +261,7 @@ class VendorPaymentController extends Controller
                         $totalPayment += $amount;
                     }
                 }
+                $pph23 = $this->pph23Allocations($request, $invoiceReceipts, (string) $validated['payment_method']);
 
                 // Ambil dan kunci baris Invoice & AccountPayable secara atomik untuk mencegah race condition double payment
                 $invoices = Invoice::whereIn('id', $selectedInvoices)->lockForUpdate()->get()->keyBy('id');
@@ -306,7 +307,7 @@ class VendorPaymentController extends Controller
                     ];
                 }
 
-                $payment = VendorPayment::withoutEvents(function () use ($validated, $proofFilePath, $selectedInvoicesDetails, $invoiceReceipts, $totalPayment, $exchangeRate, $currencyId, $status) {
+                $payment = VendorPayment::withoutEvents(function () use ($validated, $proofFilePath, $selectedInvoicesDetails, $invoiceReceipts, $totalPayment, $exchangeRate, $currencyId, $status, $pph23) {
                     return VendorPayment::create([
                         'payment_number' => VendorPayment::generatePaymentNumber(),
                         'supplier_id' => $validated['supplier_id'],
@@ -322,6 +323,7 @@ class VendorPaymentController extends Controller
                         'invoice_receipts' => $invoiceReceipts,
                         'total_payment' => $totalPayment,
                         'total_payment_idr' => round($totalPayment * $exchangeRate, 2),
+                        'pph23_total' => round(array_sum($pph23) * $exchangeRate, 2),
                         'currency_id' => $currencyId,
                         'exchange_rate' => $exchangeRate,
                         'status' => $status,
@@ -338,6 +340,7 @@ class VendorPaymentController extends Controller
                         'method' => $validated['payment_method'],
                         'amount' => $amt,
                         'amount_idr' => round($amt * $exchangeRate, 2),
+                        'pph23_amount' => $pph23[$invId] ?? 0,
                         'coa_id' => $validated['coa_id'],
                         'payment_date' => $validated['payment_date'],
                         'notes' => $validated['notes'] ?? null,
@@ -364,6 +367,38 @@ class VendorPaymentController extends Controller
         } catch (Throwable $e) {
             return back()->withInput()->with('error', 'Gagal memproses pembayaran vendor: '.$e->getMessage());
         }
+    }
+
+    /**
+     * PPh 23 dipotong saat bayar (Ko Handy 29 Nov 2026): hutang tetap lunas sebesar alokasi,
+     * Kas/Bank keluar = alokasi − PPh 23, PPh 23 menjadi Utang PPh 23.
+     *
+     * @param  array<int|string, float>  $invoiceReceipts
+     * @return array<int|string, float>
+     */
+    private function pph23Allocations(Request $request, array $invoiceReceipts, string $method): array
+    {
+        $raw = (array) $request->input('pph23', []);
+        $result = [];
+        foreach ($invoiceReceipts as $invId => $amount) {
+            $pph = round((float) MoneyHelper::safeParse($raw[$invId] ?? 0), 2);
+            if ($pph < 0) {
+                throw new \Exception('Potongan PPh 23 tidak boleh negatif. Solusi: isi 0 bila tidak ada potongan.');
+            }
+            if ($pph == 0) {
+                continue;
+            }
+            $number = Invoice::whereKey($invId)->value('invoice_number') ?? "#{$invId}";
+            if ($pph >= $amount) {
+                throw new \Exception("Potongan PPh 23 faktur {$number} (".MoneyHelper::rupiah($pph).') harus lebih kecil dari nominal pembayaran ('.MoneyHelper::rupiah($amount).'). Solusi: periksa nominal PPh 23 (umumnya 2% dari DPP jasa).');
+            }
+            if (strtolower($method) === 'deposit') {
+                throw new \Exception("Potongan PPh 23 tidak bisa dipakai dengan metode Deposit (faktur {$number}). Solusi: bayar dengan Kas/Bank, atau kosongkan PPh 23.");
+            }
+            $result[$invId] = $pph;
+        }
+
+        return $result;
     }
 
     /**
@@ -439,6 +474,7 @@ class VendorPaymentController extends Controller
                         $totalPayment += $amount;
                     }
                 }
+                $pph23 = $this->pph23Allocations($request, $invoiceReceipts, (string) $validated['payment_method']);
 
                 $invoices = Invoice::with('accountPayable')->whereIn('id', $selectedInvoices)->get();
                 $totalOutstanding = $invoices->sum(fn ($inv) => (float) ($inv->accountPayable?->remaining_original ?? $inv->accountPayable?->remaining ?? $inv->total));
@@ -470,6 +506,7 @@ class VendorPaymentController extends Controller
                     'invoice_receipts' => $invoiceReceipts,
                     'total_payment' => $totalPayment,
                     'total_payment_idr' => round($totalPayment * $exchangeRate, 2),
+                    'pph23_total' => round(array_sum($pph23) * $exchangeRate, 2),
                     'currency_id' => $currencyId,
                     'exchange_rate' => $exchangeRate,
                     'status' => $status,
@@ -488,6 +525,7 @@ class VendorPaymentController extends Controller
                         'method' => $validated['payment_method'],
                         'amount' => $amt,
                         'amount_idr' => round($amt * $exchangeRate, 2),
+                        'pph23_amount' => $pph23[$invId] ?? 0,
                         'coa_id' => $validated['coa_id'],
                         'payment_date' => $validated['payment_date'],
                         'notes' => $validated['notes'] ?? null,

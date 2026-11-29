@@ -319,6 +319,42 @@ class BladeVendorPaymentWorkflowTest extends TestCase
         $this->assertEquals(600000, $creditTotal);
     }
 
+    /** Ko Handy 29 Nov 2026: hutang = biaya + PPN; PPh 23 dipotong saat bayar → Kas keluar neto, Utang PPh 23, hutang lunas penuh. */
+    public function test_pph23_dipotong_saat_bayar_kas_neto_hutang_lunas_penuh(): void
+    {
+        $pph23Coa = ChartOfAccount::firstOrCreate(['code' => '2120.02'], ['name' => 'Hutang PPh 23', 'type' => 'Liability', 'is_active' => true]);
+        $invoice = $this->createPostedInvoice(1110000);   // biaya jasa 1.000.000 + PPN 110.000
+        $ref = 'REF-PPH23-' . uniqid();
+        $payload = [
+            'action' => 'save_and_post', 'supplier_id' => $this->supplier->id, 'cabang_id' => $this->cabang->id,
+            'payment_date' => now()->toDateString(), 'payment_method' => 'Bank Transfer', 'coa_id' => $this->cashBankCoa->id,
+            'transfer_reference_number' => $ref, 'selected_invoices' => [$invoice->id],
+            'allocations' => [$invoice->id => 1110000], 'pph23' => [$invoice->id => 20000],   // 2% × 1.000.000
+        ];
+
+        // PPh 23 tidak boleh ≥ nominal, dan tidak dengan Deposit
+        $this->actingAs($this->user)->post(route('pembelian.payments.store'), array_merge($payload, ['pph23' => [$invoice->id => 1110000]]))
+            ->assertSessionHas('error');
+        $this->assertNull(VendorPayment::where('transfer_reference_number', $ref)->first());
+
+        $this->actingAs($this->user)->post(route('pembelian.payments.store'), $payload)->assertRedirect()->assertSessionMissing('error');
+        $payment = VendorPayment::where('transfer_reference_number', $ref)->firstOrFail();
+        $this->assertEquals(VendorPayment::STATUS_PAID, $payment->status);
+        $this->assertEqualsWithDelta(20000, (float) $payment->pph23_total, 0.01);
+
+        $ap = AccountPayable::where('invoice_id', $invoice->id)->first();
+        $this->assertEqualsWithDelta(0, (float) $ap->remaining, 0.01, 'hutang lunas penuh');
+
+        $je = $payment->journalEntries()->get();
+        $this->assertEqualsWithDelta(1110000, (float) $je->where('coa_id', $this->apCoa->id)->sum('debit'), 0.01);
+        $this->assertEqualsWithDelta(1090000, (float) $je->where('coa_id', $this->cashBankCoa->id)->sum('credit'), 0.01, 'kas keluar neto');
+        $this->assertEqualsWithDelta(20000, (float) $je->where('coa_id', $pph23Coa->id)->sum('credit'), 0.01);
+        $this->assertEqualsWithDelta((float) $je->sum('debit'), (float) $je->sum('credit'), 0.01);
+
+        $this->actingAs($this->user)->get(route('pembelian.payments.show', $payment))->assertOk()->assertSee('PPh 23 dipotong');
+        $this->actingAs($this->user)->get(route('pembelian.payments.pdf', $payment))->assertOk();
+    }
+
     public function test_partial_payment_updates_invoice_status_to_partially_paid(): void
     {
         $invoice = $this->createPostedInvoice(1000000);
