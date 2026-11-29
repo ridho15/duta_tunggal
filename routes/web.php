@@ -636,6 +636,21 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         });
     });
 
+    // Biaya Landed Cost per GR: serap ke HPP, hutang vendor (biaya + PPN), PPh 23 dipotong saat bayar
+    Route::prefix('pembelian/biaya-landed-cost')->name('pembelian.landed-costs.')->controller(\App\Http\Controllers\Pembelian\LandedCostController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/buat', 'create')->name('create');
+        Route::get('/cari-gr', 'receiptSearch')->name('receipt-search');
+        Route::get('/cari-vendor', 'supplierSearch')->name('supplier-search');
+        Route::get('/gr/{receipt}', 'receiptInfo')->name('receipt-info');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{landedCost}', 'show')->name('show');
+        Route::get('/{landedCost}/ubah', 'edit')->name('edit');
+        Route::put('/{landedCost}', 'update')->name('update');
+        Route::post('/{landedCost}/posting', 'post')->name('post');
+        Route::post('/{landedCost}/batal', 'cancel')->name('cancel');
+    });
+
     // Permintaan Bayar non-barang (Keuangan) + tanda tangan digital pengguna
     Route::prefix('keuangan/permintaan-bayar')->name('keuangan.payment-requests.')->controller(\App\Http\Controllers\Keuangan\ExpenseRequestController::class)->group(function () {
         Route::get('/', 'index')->name('index');
