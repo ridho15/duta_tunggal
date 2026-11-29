@@ -213,7 +213,7 @@ class CustomerReceiptJournalIntegrationTest extends TestCase
         $this->assertGreaterThan(0, $updatedEntries->count());
     }
 
-    public function test_journal_entries_are_NOT_deleted_when_customer_receipt_is_soft_deleted()
+    public function test_journal_entries_are_NOT_deleted_when_deleting_posted_customer_receipt_is_blocked()
     {
         // Create test data
         $customer = Customer::factory()->create();
@@ -250,17 +250,27 @@ class CustomerReceiptJournalIntegrationTest extends TestCase
 
         // Get journal entries before deletion
         $journalEntryIds = $receipt->journalEntries->pluck('id');
+        $this->assertNotEmpty($journalEntryIds);
 
-        // Soft delete the receipt
-        $receipt->delete();
+        // Aturan saat ini (CustomerReceipt::booted / CustomerReceiptObserver): penerimaan yang sudah diproses atau
+        // berjurnal tidak boleh dihapus; pembalikan resmi lewat Batalkan Penerimaan (CustomerReceiptCancellation).
+        try {
+            $receipt->delete();
+            $this->fail('Penghapusan penerimaan customer yang sudah berjurnal seharusnya ditolak.');
+        } catch (\PHPUnit\Framework\AssertionFailedError $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            $this->assertStringContainsString('Gunakan fitur Batalkan Penerimaan', $e->getMessage());
+        }
 
-        // Check that journal entries are soft-deleted with the receipt
+        // Penerimaan dan jurnalnya tetap utuh (tidak ikut terhapus / soft-deleted)
+        $this->assertNotSoftDeleted('customer_receipts', ['id' => $receipt->id]);
         foreach ($journalEntryIds as $entryId) {
-            $entry = JournalEntry::withTrashed()->find($entryId);
+            $entry = JournalEntry::withoutGlobalScopes()->withTrashed()->find($entryId);
             $this->assertNotNull($entry);
+            $this->assertNull($entry->deleted_at, 'Jurnal penerimaan tidak boleh ikut terhapus saat penghapusan ditolak.');
             $this->assertEquals(CustomerReceipt::class, $entry->source_type);
             $this->assertEquals($receipt->id, $entry->source_id);
-            $this->assertSoftDeleted('journal_entries', ['id' => $entryId]);
         }
     }
 

@@ -18,6 +18,25 @@ class PurchaseReceiptItemObserver
 {
     protected $purchaseReturnService;
 
+    /**
+     * QC multi-item menentukan tindak lanjut reject PER ITEM (kurangi qty PO / retur supplier / tunggu kiriman)
+     * dan membuat retur sendiri. Selama penerimaannya dibuat, retur otomatis di observer ini dimatikan agar item
+     * "tunggu kiriman berikutnya" / "kurangi qty PO" tidak ikut masuk dokumen retur supplier.
+     */
+    private static bool $autoReturnSuspended = false;
+
+    public static function withoutAutoReturn(callable $callback): mixed
+    {
+        $previous = self::$autoReturnSuspended;
+        self::$autoReturnSuspended = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$autoReturnSuspended = $previous;
+        }
+    }
+
     public function __construct(PurchaseReturnService $purchaseReturnService)
     {
         $this->purchaseReturnService = $purchaseReturnService;
@@ -34,7 +53,7 @@ class PurchaseReceiptItemObserver
 
         // Auto-create PurchaseReturn for rejected items during receiving
         // Cast to integer for proper comparison since qty_rejected might be stored as string
-        if ((int) $receiptItem->qty_rejected > 0) {
+        if ((int) $receiptItem->qty_rejected > 0 && ! self::$autoReturnSuspended) {
             Log::info("PurchaseReceiptItemObserver: qty_rejected > 0 condition met, calling createPurchaseReturnForRejectedItem");
             $this->createPurchaseReturnForRejectedItem($receiptItem);
         } else {

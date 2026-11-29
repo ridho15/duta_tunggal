@@ -1114,7 +1114,8 @@ class QualityControlService
             $qtyAccepted = (float) $qcItem->passed_quantity;
             $qtyRejected = (float) $qcItem->rejected_quantity;
 
-            $receiptItem = \App\Models\PurchaseReceiptItem::create([
+            // Retur supplier untuk item reject dibuat di bawah sesuai failed_qc_action per item, bukan oleh observer.
+            $receiptItem = \App\Observers\PurchaseReceiptItemObserver::withoutAutoReturn(fn () => \App\Models\PurchaseReceiptItem::create([
                 'purchase_receipt_id'    => $purchaseReceipt->id,
                 'purchase_order_item_id' => $qcItem->purchase_order_item_id,
                 'product_id'             => $qcItem->product_id,
@@ -1125,7 +1126,7 @@ class QualityControlService
                 'warehouse_id'           => $qualityControl->warehouse_id,
                 'rak_id'                 => $qcItem->rak_id ?? $qualityControl->rak_id,
                 'status'                 => 'completed',
-            ]);
+            ]));
 
             // Update QC item status to completed
             $qcItem->update(['status' => 1]);

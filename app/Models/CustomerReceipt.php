@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CustomerReceipt extends Model
 {
-    use SoftDeletes, HasFactory, LogsGlobalActivity, CascadesJournalEntries, \App\Models\Concerns\SignsOnCreate;
+    use SoftDeletes, HasFactory, LogsGlobalActivity, \App\Models\Concerns\SignsOnCreate;
+    use CascadesJournalEntries {
+        deleteCascadedJournalEntries as private cascadeDeleteJournalEntries;
+    }
     protected $table = 'customer_receipts';
     protected $fillable = [
         'invoice_id',
@@ -120,11 +123,27 @@ class CustomerReceipt extends Model
     {
         static::addGlobalScope(new CabangScope);
 
-        static::deleting(function (CustomerReceipt $receipt) {
-            if (in_array(strtolower((string) $receipt->status), ['partial', 'paid'], true) || $receipt->journalEntries()->exists()) {
-                throw new \Exception('Penerimaan customer yang sudah diproses atau memiliki jurnal tidak dapat dihapus. Gunakan fitur Batalkan Penerimaan untuk melakukan pembalikan resmi.');
-            }
-        });
+        static::deleting(fn (CustomerReceipt $receipt) => $receipt->ensureDeletable());
+    }
+
+    private function ensureDeletable(): void
+    {
+        if (in_array(strtolower((string) $this->status), ['partial', 'paid'], true) || $this->journalEntries()->exists()) {
+            throw new \Exception('Penerimaan customer yang sudah diproses atau memiliki jurnal tidak dapat dihapus. Gunakan fitur Batalkan Penerimaan untuk melakukan pembalikan resmi.');
+        }
+    }
+
+    /**
+     * Listener cascade jurnal (trait) jalan SEBELUM penjaga hapus di booted(); tanpa cek di sini jurnal sudah
+     * terhapus lunak lalu penghapusan penerimaan ditolak — penerimaan tetap ada tetapi jurnalnya hilang.
+     */
+    protected function deleteCascadedJournalEntries(bool $forceDelete = false): void
+    {
+        if (! $forceDelete) {
+            $this->ensureDeletable();
+        }
+
+        $this->cascadeDeleteJournalEntries($forceDelete);
     }
 
     public function cabang()

@@ -36,6 +36,21 @@ class SaleOrderApiTest extends TestCase
         return $user;
     }
 
+    /**
+     * Produk uji deterministik. Aturan batas harga minimum (App\Support\ProductPriceLimitation)
+     * menolak harga di bawah batas, jadi produk sisa tes lain / harga acak factory tidak boleh dipakai.
+     * Batas = 200.000 × (1 − 50%) = 100.000 (≥ modal 50.000): harga uji 100.000 dan 190.000 sah.
+     */
+    private function testProduct(): Product
+    {
+        $product = Product::withoutGlobalScopes()->where('sku', 'SKU-TEST-SO-01')->first()
+            ?? Product::factory()->create(['sku' => 'SKU-TEST-SO-01', 'name' => 'Produk Test SO']);
+
+        $product->forceFill(['sell_price' => 200000, 'cost_price' => 50000, 'harga_batas' => 50])->save();
+
+        return $product;
+    }
+
     public function test_dependencies_returns_complete_master_data_and_next_so_number()
     {
         $user = $this->apiUser();
@@ -114,11 +129,7 @@ class SaleOrderApiTest extends TestCase
             'to_rupiah' => 1,
         ]);
 
-        $product = Product::withoutGlobalScope('product_cabang')->first() ?? Product::factory()->create([
-            'sku' => 'SKU-TEST-SO-01',
-            'name' => 'Produk Test SO',
-            'sell_price' => 200000,
-        ]);
+        $product = $this->testProduct();
 
         $soNumber = 'SO-TEST-' . time() . '-' . rand(100, 999);
 
@@ -177,7 +188,7 @@ class SaleOrderApiTest extends TestCase
         $customer = Customer::first();
         $cabang = Cabang::first();
         $currency = Currency::first();
-        $product = Product::withoutGlobalScope('product_cabang')->first();
+        $product = $this->testProduct();
 
         // Create an approved quotation
         $quotation = Quotation::create([
@@ -264,7 +275,7 @@ class SaleOrderApiTest extends TestCase
         $customer = Customer::first();
         $cabang = Cabang::first();
         $currency = Currency::first();
-        $product = Product::withoutGlobalScope('product_cabang')->first();
+        $product = $this->testProduct();
 
         $saleOrder = SaleOrder::create([
             'so_number' => 'SO-UPDATE-TEST-' . time(),

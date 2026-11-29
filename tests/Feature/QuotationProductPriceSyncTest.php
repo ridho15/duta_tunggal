@@ -226,7 +226,18 @@ class QuotationProductPriceSyncTest extends TestCase
             ->count();
         $this->assertEquals(1, $movementCountFirst);
 
-        // Reset status to approved and stock_restored_at to null to simulate retry / second completion pass
+        // Penyelesaian ulang tanpa reset ditolak oleh penjaga status (retur sudah diproses).
+        try {
+            $service->processCompletion($customerReturn);
+            $this->fail('Penyelesaian ulang retur yang sudah diproses seharusnya ditolak.');
+        } catch (\Exception $e) {
+            $this->assertStringContainsString('has already been processed', $e->getMessage());
+        }
+
+        // Reset status to approved and stock_restored_at to null to simulate retry / second completion pass.
+        // Service menandai selesai pada salinan record yang dikunci (lockForUpdate), jadi instance ini harus
+        // di-refresh dulu; tanpa refresh update() di bawah tidak dirty dan reset tidak pernah sampai ke database.
+        $customerReturn->refresh();
         $customerReturn->update([
             'status' => CustomerReturn::STATUS_APPROVED,
             'stock_restored_at' => null,
