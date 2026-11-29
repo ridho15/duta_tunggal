@@ -179,7 +179,7 @@ class FinancialReportPreviewControllerTest extends TestCase
         Excel::fake();
         \Carbon\Carbon::setTestNow(now());
 
-        $user = User::factory()->create();
+        $user = $this->exportUser();
 
         $response = $this->actingAs($user)->get(route('reports.profit-loss-multi-division.excel', [
             'startDate' => '2026-04-01',
@@ -511,7 +511,7 @@ class FinancialReportPreviewControllerTest extends TestCase
     {
         Excel::fake();
 
-        $user = User::factory()->create();
+        $user = $this->exportUser();
 
         $response = $this->actingAs($user)->get(route('reports.financial-statement.excel', [
             'start_date' => '2026-04-01',
@@ -536,7 +536,7 @@ class FinancialReportPreviewControllerTest extends TestCase
     {
         Excel::fake();
 
-        $user = User::factory()->create();
+        $user = $this->exportUser();
 
         $response = $this->actingAs($user)->get(route('reports.financial-statement.excel', [
             'start_date' => '2026-04-01',
@@ -561,7 +561,7 @@ class FinancialReportPreviewControllerTest extends TestCase
     {
         Excel::fake();
 
-        $user = User::factory()->create();
+        $user = $this->exportUser();
 
         $response = $this->actingAs($user)->get(route('reports.financial-statement.excel', [
             'start_date' => '2026-04-01',
@@ -612,5 +612,14 @@ class FinancialReportPreviewControllerTest extends TestCase
             'source_type' => self::class,
             'source_id' => 0,
         ]);
+    }
+
+    /** Export Excel/CSV khusus Owner / Super Admin (checklist akses 27 Nov, Access::canExportImport). */
+    private function exportUser(): User
+    {
+        $user = User::factory()->create();
+        $user->assignRole('Super Admin');
+
+        return $user;
     }
 }

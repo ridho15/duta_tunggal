@@ -72,12 +72,17 @@ class DrillDownFinancialReportPreviewControllerTest extends TestCase
         Excel::fake();
 
         [$user, $branch] = $this->seedFixtureData();
-
-        $response = $this->actingAs($user)->get(route('reports.drill-down-financial-report.excel', [
+        $params = [
             'start_date' => '2026-04-01',
             'end_date' => '2026-04-30',
             'cabang_id' => $branch->id,
-        ]));
+        ];
+
+        // Export Excel khusus Owner / Super Admin (checklist akses 27 Nov).
+        $this->actingAs($user)->get(route('reports.drill-down-financial-report.excel', $params))->assertForbidden();
+
+        $user->assignRole('Super Admin');
+        $response = $this->actingAs($user)->get(route('reports.drill-down-financial-report.excel', $params));
 
         $response->assertOk();
 

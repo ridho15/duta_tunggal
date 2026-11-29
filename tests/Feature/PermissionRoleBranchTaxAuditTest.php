@@ -572,7 +572,7 @@ test('QuotationService updateTotalAmount handles multiple items with mixed tax t
 // SECTION 9 — SALE ORDER ITEM: tipe_pajak column
 // ─────────────────────────────────────────────────────────────────────────────
 
-test('SaleOrderItem tipe_pajak column defaults to None', function () {
+test('SaleOrderItem tipe_pajak defaults to eklusif when omitted', function () {
     $cabang   = makeCabang('Cabang SOI');
     $customer = makeCustomer('CUST-SOI');
 
@@ -595,11 +595,11 @@ test('SaleOrderItem tipe_pajak column defaults to None', function () {
         'discount'       => 0,
         'tax'            => 12,
         'warehouse_id'   => 1,
-        // tipe_pajak omitted — DB default 'None'
+        // tipe_pajak omitted — SaleOrderItem::saving menormalkan ke kode internal; default sistem Eksklusif (harga + PPN)
     ]);
     $item->refresh();
 
-    expect($item->tipe_pajak)->toBe('None');
+    expect($item->tipe_pajak)->toBe('eklusif');
 });
 
 test('SaleOrderItem tipe_pajak can be set to Inclusive', function () {
@@ -629,7 +629,8 @@ test('SaleOrderItem tipe_pajak can be set to Inclusive', function () {
     ]);
     $item->refresh();
 
-    expect($item->tipe_pajak)->toBe('Inclusive');
+    // Disimpan dalam kode internal ternormalisasi (none / inklusif / eklusif)
+    expect($item->tipe_pajak)->toBe('inklusif');
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -806,8 +807,8 @@ test('Sale Order total reflects inherited Inclusive tax correctly', function () 
     $service->updateTotalAmount($so);
     $so->refresh();
 
-    // Inclusive (TaxService formula): total = base + (base × tax%) = 2,000,000 + 220,000 = 2,220,000
-    expect((float) $so->total_amount)->toBe(2220000.0);
+    // Inklusif (LineAmounts): PPN sudah termasuk harga → total tetap 2,000,000 (DPP = total × 100/111, tidak ditambah PPN)
+    expect((float) $so->total_amount)->toBe(2000000.0);
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

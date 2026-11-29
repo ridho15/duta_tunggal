@@ -71,15 +71,14 @@ class RolePermissionMappingTest extends TestCase
             }
         }
 
-        // Ensure non-privileged roles do NOT have destructive permissions
-        $allowedDestructive = [
-            'Owner',
-            'Super Admin',
-            'Admin',
-            'Purchasing Manager',
-            'Inventory Manager',
-            'Finance Manager',
-        ];
+        // Ensure non-privileged roles do NOT have destructive permissions.
+        // Aturan berlaku: hapus hanya untuk Owner / Super Admin + peran tingkat manajer (config access.master_data_roles:
+        // Admin, Sales Manager, Purchasing Manager, Inventory Manager, Finance Manager) — sama dengan RoleSeeder
+        // $allowedDestructiveRoles dan keputusan Ko Handy #4 (SO/DO dihapus hanya Manager/Super Admin).
+        $allowedDestructive = array_values(array_unique(array_merge(
+            (array) config('access.super_roles', ['Owner', 'Super Admin']),
+            (array) config('access.master_data_roles', []),
+        )));
 
         $rolesWithDestructive = \Spatie\Permission\Models\Role::whereNotIn('name', $allowedDestructive)
             ->whereHas('permissions', function($q) {

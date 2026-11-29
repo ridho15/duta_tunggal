@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 uses(Tests\TestCase::class);
@@ -8,35 +9,35 @@ beforeEach(function () {
     test()->disableBaseSeeding();
 });
 
-test('all 15 legacy hub routes have 301 redirects configured', function () {
-    $expectedRedirects = [
-        'admin/sales-hub' => 'admin/sale-orders',
-        'admin/purchase-hub' => 'admin/purchase-orders',
-        'admin/delivery-hub' => 'admin/delivery-orders',
-        'admin/accounting-hub' => 'admin/journal-entries',
-        'admin/inventory-hub' => 'admin/inventory-stocks',
-        'admin/master-data-hub' => 'admin/products',
-        'admin/user-roles-management-hub' => 'admin/users',
-        'admin/manufacturing-hub' => 'admin',
-        'admin/finance-sales-hub' => 'admin/sales-invoices',
-        'admin/finance-purchase-hub' => 'admin/purchase-invoices',
-        'admin/payment-hub' => 'admin/customer-receipts',
-        'admin/finance-reports' => 'admin/sales-report-page',
-        'admin/asset-management-hub' => 'admin/assets',
-        'admin/warehouse-hub' => 'admin/warehouse-confirmations',
-        'admin/dashboard-hub' => 'admin',
+/*
+ * Panel Filament /admin sudah dihapus (diganti Blade). Redirect 301 per hub (dihapus di fd168f71, 25 Okt) diganti
+ * satu route "admin.lockdown": semua URL /admin/* — termasuk bookmark hub lama — dialihkan ke /dashboard.
+ * Tes ini menjaga agar URL hub lama tidak berakhir 404.
+ */
+test('all 15 legacy hub urls are caught by the admin lockdown and redirected to dashboard', function () {
+    $legacyHubs = [
+        'admin/sales-hub',
+        'admin/purchase-hub',
+        'admin/delivery-hub',
+        'admin/accounting-hub',
+        'admin/inventory-hub',
+        'admin/master-data-hub',
+        'admin/user-roles-management-hub',
+        'admin/manufacturing-hub',
+        'admin/finance-sales-hub',
+        'admin/finance-purchase-hub',
+        'admin/payment-hub',
+        'admin/finance-reports',
+        'admin/asset-management-hub',
+        'admin/warehouse-hub',
+        'admin/dashboard-hub',
     ];
 
-    $routes = Route::getRoutes();
+    foreach ($legacyHubs as $uri) {
+        $matched = Route::getRoutes()->match(Request::create('/' . $uri, 'GET'));
 
-    foreach ($expectedRedirects as $uri => $target) {
-        $route = $routes->getByAction('Illuminate\Routing\RedirectController');
-        $matching = collect($routes->getRoutes())->first(function ($r) use ($uri) {
-            return trim($r->uri(), '/') === trim($uri, '/');
-        });
+        expect($matched->getName())->toBe('admin.lockdown', "URL {$uri} harus ditangani route admin.lockdown");
 
-        expect($matching)->not->toBeNull("Route for {$uri} should exist");
-        expect($matching->defaults['status'] ?? null)->toBe(301, "Redirect status for {$uri} should be 301");
-        expect(trim($matching->defaults['destination'] ?? '', '/'))->toBe(trim($target, '/'));
+        $this->get('/' . $uri)->assertRedirect(route('dashboard'));
     }
 });

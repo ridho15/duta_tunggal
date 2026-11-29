@@ -68,7 +68,8 @@ class PurchaseOrderApprovalGuardTest extends TestCase
             Permission::firstOrCreate(['name' => $p, 'guard_name' => 'web']);
         }
 
-        $roleStaff = Role::firstOrCreate(['name' => 'Staff Purchasing', 'guard_name' => 'web']);
+        // Peran staf pembelian yang nyata di sistem (RoleSeeder) — "Staff Purchasing" tidak dikenal MenuAccess sehingga ditolak melihat PO berharga.
+        $roleStaff = Role::firstOrCreate(['name' => 'Purchasing', 'guard_name' => 'web']);
         $roleStaff->syncPermissions($poPerms);
 
         $roleManager = Role::firstOrCreate(['name' => 'Purchasing Manager', 'guard_name' => 'web']);

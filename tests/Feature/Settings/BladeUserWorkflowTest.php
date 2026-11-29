@@ -41,8 +41,9 @@ class BladeUserWorkflowTest extends TestCase
                 'name' => 'Gudang Pengguna Test',
                 'cabang_id' => $this->cabang->id,
                 'kode' => 'G-USR-01',
-                'tipe' => 'utama',
-                'status' => 'aktif',
+                'location' => 'Jl. Gudang Test No. 1',
+                'tipe' => 'Besar',
+                'status' => 1,
             ]);
 
         $unique = uniqid();
