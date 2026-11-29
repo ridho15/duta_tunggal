@@ -490,6 +490,7 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $this->assertEqualsWithDelta(13200, (float) $inv->tax, 0.01);
         $this->assertEqualsWithDelta(133200, (float) $inv->total, 0.01);
         $this->assertSame(0, $inv->other_fee_total);
+        $this->assertSame($so->id, (int) $inv->sale_order_id, 'faktur dari Surat Jalan tertaut ke SO-nya (untuk laporan penjualan)');
 
         $lines = \App\Models\JournalEntry::where('source_type', Invoice::class)->where('source_id', $inv->id)->where('journal_type', 'sales')->with('coa')->get();
         $by = fn (string $code, string $side) => (float) $lines->filter(fn ($l) => $l->coa?->code === $code)->sum($side);
