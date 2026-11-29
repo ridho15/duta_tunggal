@@ -1,3 +1,6 @@
+# Session start
+Read `docs/HANDOFF.md` first (state, rules, open items). Update its "Status" and "Open items" sections before ending a session.
+
 # SDLC ProMax Project Guidelines
 Always follow the engineering rules established in docs/sdlc/sdlc-config.json:
 1. Ponytail: minimal working diff, no bloat.
