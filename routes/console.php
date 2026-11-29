@@ -72,3 +72,7 @@ if (config('training.enabled') && config('training.reset_daily')) {
         ->name('training-reset')
         ->withoutOverlapping();
 }
+
+// Detak scheduler untuk /api/ops/health (mendeteksi cron schedule:run berhenti).
+Schedule::call(fn () => \Illuminate\Support\Facades\Cache::put(\App\Support\HealthReport::HEARTBEAT_KEY, now()->toIso8601String(), 3600))
+    ->everyMinute()->name('ops-scheduler-heartbeat')->withoutOverlapping();

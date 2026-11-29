@@ -59,3 +59,6 @@ Route::prefix('v1')->middleware(['web', 'auth'])->group(function () {
         Route::put('/{id}', [\App\Http\Controllers\Api\SaleOrderApiController::class, 'update'])->name('api.sales-orders.update');
     });
 });
+
+// Observability: cek kesehatan mendalam untuk monitor eksternal (config/ops.php). Tanpa HEALTH_TOKEN = 404.
+Route::get('ops/health', \App\Http\Controllers\OpsHealthController::class)->middleware('throttle:30,1')->name('ops.health');
