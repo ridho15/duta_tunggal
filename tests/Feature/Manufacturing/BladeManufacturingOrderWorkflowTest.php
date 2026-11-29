@@ -462,7 +462,9 @@ class BladeManufacturingOrderWorkflowTest extends TestCase
         $response->assertRedirect(route('manufaktur.spk.index'));
         $response->assertSessionHas('success');
 
-        $this->assertSoftDeleted('manufacturing_orders', ['id' => $mo->id]);
+        // BUG-NEW-07 (14 Nov 2026, docs/sdlc/DELTA-PRD-REMEDIASI-BUG-KRITIS-FASE-6.md): batal SPK mengubah status
+        // menjadi cancelled tanpa menghapus record (jejak audit tetap ada).
+        $this->assertDatabaseHas('manufacturing_orders', ['id' => $mo->id, 'status' => 'cancelled', 'deleted_at' => null]);
         $this->assertEquals('cancelled', $plan->fresh()->status);
     }
 
@@ -520,6 +522,43 @@ class BladeManufacturingOrderWorkflowTest extends TestCase
         $response = $this->actingAs($this->user)->delete(route('manufaktur.spk.destroy', $mo));
         $response->assertRedirect(route('manufaktur.spk.index'));
         $this->assertSoftDeleted('manufacturing_orders', ['id' => $mo->id]);
+    }
+
+    public function test_cannot_delete_draft_spk_with_active_material_issue(): void
+    {
+        // Regresi: pengecekan bahan keluar memakai relasi hasManyThrough (join production_plans), kolom status harus
+        // dikualifikasi material_issues.status (dulu SQL error "Column 'status' in WHERE is ambiguous" → 500).
+        $plan = ProductionPlan::create([
+            'plan_number' => 'PLAN-' . uniqid(),
+            'name' => 'Rencana Hapus Dengan Bahan',
+            'source_type' => 'manual',
+            'bill_of_material_id' => $this->bom->id,
+            'product_id' => $this->finishedProduct->id,
+            'quantity' => 5,
+            'uom_id' => $this->uomPcs->id,
+            'cabang_id' => $this->cabang->id,
+            'warehouse_id' => $this->warehouse->id,
+            'status' => 'draft',
+            'created_by' => $this->user->id,
+        ]);
+
+        $mo = ManufacturingOrder::create([
+            'mo_number' => 'MO-DEL-MI-' . uniqid(),
+            'production_plan_id' => $plan->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => 'draft',
+        ]);
+
+        \App\Models\MaterialIssue::factory()->draft()->create([
+            'production_plan_id' => $plan->id,
+            'manufacturing_order_id' => $mo->id,
+            'warehouse_id' => $this->warehouse->id,
+        ]);
+
+        $response = $this->actingAs($this->user)->delete(route('manufaktur.spk.destroy', $mo));
+        $response->assertRedirect();
+        $response->assertSessionHas('error', 'SPK tidak dapat dihapus karena memiliki riwayat pengeluaran bahan atau catatan produksi.');
+        $this->assertNotSoftDeleted('manufacturing_orders', ['id' => $mo->id]);
     }
 
     public function test_cannot_delete_or_edit_in_progress_spk(): void

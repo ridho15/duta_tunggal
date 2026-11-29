@@ -50,15 +50,9 @@ function createMaterialIssueWorkflowContext(string $suffix): array
         'inventory_coa_id' => $rawCoa->id,
     ]);
 
-    // Create initial inventory stock
-    $initialStock = InventoryStock::create([
-        'product_id' => $rawMaterial->id,
-        'warehouse_id' => $warehouse->id,
-        'rak_id' => $rak->id,
-        'qty_available' => 100,
-        'qty_reserved' => 0,
-        'qty_min' => 0,
-    ]);
+    // Create initial inventory stock. Product::created sudah membuat baris stok kosong per gudang; atur baris itu
+    // (bukan membuat baris kedua) agar konsumsi bahan dan tes membaca baris yang sama (tests/Support/StockFixtures.php).
+    $initialStock = stkSetStock($rawMaterial, $warehouse, 100);
 
     // Create production plan and BOM
     $finishedProduct = Product::factory()->create([

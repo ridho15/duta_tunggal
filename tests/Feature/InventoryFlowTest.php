@@ -115,19 +115,22 @@ it('validates stock locations and relationships', function () {
     $rak1 = Rak::factory()->create(['warehouse_id' => $warehouse1->id]);
     $rak2 = Rak::factory()->create(['warehouse_id' => $warehouse2->id]);
 
-    // Create inventory stocks in different locations
-    $stock1 = InventoryStock::create([
+    // Create inventory stocks in different locations. Warehouse::created sudah membuat satu baris stok kosong per produk,
+    // jadi baris itu yang ditempatkan di rak (bukan membuat baris kedua untuk produk×gudang yang sama).
+    $stock1 = InventoryStock::updateOrCreate([
         'product_id' => $this->product->id,
         'warehouse_id' => $warehouse1->id,
+    ], [
         'rak_id' => $rak1->id,
         'qty_available' => 50,
         'qty_reserved' => 5,
         'qty_min' => 10,
     ]);
 
-    $stock2 = InventoryStock::create([
+    $stock2 = InventoryStock::updateOrCreate([
         'product_id' => $this->product->id,
         'warehouse_id' => $warehouse2->id,
+    ], [
         'rak_id' => $rak2->id,
         'qty_available' => 75,
         'qty_reserved' => 10,
@@ -322,10 +325,10 @@ it('covers the inventory management flow through finance posting', function () {
         'rak_id' => $rak->id,
     ]);
 
-    // Send item to QC first to create temporary procurement entries
+    // Alur jurnal penerimaan saat ini (docs/FUNGSI-SISTEM-ANALIS.md §7 "Perilaku yang sudah benar"):
+    // Dr Persediaan / Cr Penerimaan Barang Belum Tertagih saat posting. Jurnal "Temporary Procurement" saat kirim QC
+    // tidak lagi dipakai alur aplikasi (tidak ada pemanggil), jadi tidak dipanggil di sini.
     $service = app(PurchaseReceiptService::class);
-    $qcResult = $service->createTemporaryProcurementEntriesForReceiptItem($purchaseReceiptItem);
-    expect($qcResult['status'])->toBe('posted');
 
     $movementValue = 500;
 
@@ -345,12 +348,15 @@ it('covers the inventory management flow through finance posting', function () {
         'from_model_id' => $purchaseReceipt->id,
     ]);
 
+    // Gerakan stok ber-rak masuk ke baris stok rak tersebut; baris kosong tanpa rak (dibuat otomatis saat gudang dibuat) tetap 0.
     $inventorySnapshot = InventoryStock::where('product_id', $product->id)
         ->where('warehouse_id', $warehouse->id)
+        ->where('rak_id', $rak->id)
         ->first();
 
     expect($inventorySnapshot)->not()->toBeNull();
     expect((float) $inventorySnapshot->qty_available)->toBe(10.0);
+    expect(stkStock($product, $warehouse)['available'])->toBe(10.0);
 
     // Post purchase receipt after QC approval
     $result = $service->postPurchaseReceipt($purchaseReceipt->fresh('purchaseReceiptItem.purchaseOrderItem.product'));
@@ -359,12 +365,7 @@ it('covers the inventory management flow through finance posting', function () {
 
     $entries = JournalEntry::where('source_type', PurchaseReceiptItem::class)
         ->where('source_id', $purchaseReceiptItem->id)
-        ->where(function ($query) {
-            $query->where('description', 'like', '%Inventory Stock%')
-                  ->orWhere('description', 'like', '%Close Temporary Procurement%')
-                  ->orWhere('description', 'like', '%Debit inventory for receipt item%')
-                  ->orWhere('description', 'like', '%Credit temporary procurement for receipt item%');
-        })
+        ->where('journal_type', 'inventory')
         ->get();
 
     expect($entries)->toHaveCount(2);
@@ -372,13 +373,17 @@ it('covers the inventory management flow through finance posting', function () {
     expect((float) $entries->sum('credit'))->toBe(500.0);
 
     $inventoryEntry = $entries->firstWhere('coa_id', $inventoryCoa->id);
-    $tempProcurementEntry = $entries->firstWhere('coa_id', $tempProcurementCoa->id);
+    $unbilledEntry = $entries->firstWhere('coa_id', $unbilledCoa->id);
 
     expect($inventoryEntry)->not()->toBeNull();
     expect((float) $inventoryEntry->debit)->toBe(500.0);
     expect((float) $inventoryEntry->credit)->toBe(0.0);
 
-    expect($tempProcurementEntry)->not()->toBeNull();
-    expect((float) $tempProcurementEntry->credit)->toBe(500.0);
-    expect((float) $tempProcurementEntry->debit)->toBe(0.0);
+    expect($unbilledEntry)->not()->toBeNull();
+    expect((float) $unbilledEntry->credit)->toBe(500.0);
+    expect((float) $unbilledEntry->debit)->toBe(0.0);
+
+    // Posting ulang tidak menggandakan jurnal.
+    $service->postPurchaseReceipt($purchaseReceipt->fresh('purchaseReceiptItem.purchaseOrderItem.product'));
+    expect(JournalEntry::where('source_type', PurchaseReceiptItem::class)->where('source_id', $purchaseReceiptItem->id)->count())->toBe(2);
 });

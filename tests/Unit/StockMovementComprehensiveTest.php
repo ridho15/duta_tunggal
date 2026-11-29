@@ -235,7 +235,9 @@ class StockMovementComprehensiveTest extends TestCase
         $do = DeliveryOrder::factory()->create([
             'do_number' => 'DO-STOCKOUT-' . time(),
             'warehouse_id' => $this->warehouseFrom->id,
-            'status' => 'sent',
+            // DO yang sudah berangkat memotong stok saat item dibuat; buat sebagai draft, isi item + gudang/rak sumber,
+            // lalu berangkatkan (alur aplikasi) agar potongan stok diambil dari rak sumber.
+            'status' => 'draft',
             'cabang_id' => $this->warehouseFrom->cabang_id,
         ]);
         echo "✓ Created DO: {$do->do_number}\n";
@@ -260,8 +262,11 @@ class StockMovementComprehensiveTest extends TestCase
         ]);
         echo "✓ Created DO Item\n";
 
-        // Post delivery order to create stock movements
-        $this->deliveryOrderService->postDeliveryOrder($do);
+        // Berangkatkan DO: stok fisik terpotong dari rak sumber (DeliveryOrderObserver::deductShippedStock);
+        // postDeliveryOrder setelahnya idempoten (tidak memotong dua kali).
+        $do->update(['status' => 'sent']);
+        $this->deliveryOrderService->postDeliveryOrder($do->fresh());
+        $this->assertEquals(25.0, (float) StockMovement::where('from_model_type', DeliveryOrderItem::class)->where('from_model_id', $doItem->id)->where('type', 'sales')->sum('quantity'));
         echo "✓ Posted DO and created sales stock movement\n";
         echo "\n--- STOCK TRANSFER ---\n";
 

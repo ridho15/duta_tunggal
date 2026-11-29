@@ -111,34 +111,43 @@ test('postTransfer creates correct journal entries with admin fee and coa', func
     expect($debitExpense->credit)->toEqual(0.0);
 });
 
-test('postTransfer with admin fee but no coa only creates two entries', function () {
+// Aturan sejak 28426ccd (13 Nov 2026): biaya admin tanpa akun biaya tidak boleh menghasilkan jurnal timpang
+// (dulu Kr 502.500 vs Dr 500.000). Posting ditolak; bila akun 8000.01 ada, akun itu dipakai sebagai cadangan.
+test('postTransfer with admin fee but no coa is rejected without journal entries', function () {
     $transfer = CashBankTransfer::factory()->create([
         'from_coa_id' => $this->fromCoa->id,
         'to_coa_id' => $this->toCoa->id,
         'amount' => 500000,
         'other_costs' => 2500,
-        'other_costs_coa_id' => null, // No COA
+        'other_costs_coa_id' => null, // No COA, no fallback 8000.01
         'status' => 'draft',
     ]);
 
-    DB::beginTransaction();
+    expect(fn () => $this->service->postTransfer($transfer))
+        ->toThrow(InvalidArgumentException::class, 'Akun biaya admin transfer wajib ditentukan');
+
+    expect(JournalEntry::where('source_type', CashBankTransfer::class)->where('source_id', $transfer->id)->count())->toBe(0);
+    expect($transfer->fresh()->status)->toBe('draft');
+});
+
+test('postTransfer with admin fee but no coa falls back to account 8000.01', function () {
+    $fallback = ChartOfAccount::factory()->create(['code' => '8000.01', 'name' => 'Biaya Admin Bank', 'type' => 'Expense', 'is_active' => true]);
+    $transfer = CashBankTransfer::factory()->create([
+        'from_coa_id' => $this->fromCoa->id,
+        'to_coa_id' => $this->toCoa->id,
+        'amount' => 500000,
+        'other_costs' => 2500,
+        'other_costs_coa_id' => null,
+        'status' => 'draft',
+    ]);
+
     $this->service->postTransfer($transfer);
-    DB::commit();
 
-    $journals = JournalEntry::where('source_type', CashBankTransfer::class)
-        ->where('source_id', $transfer->id)
-        ->get();
-
-    // Should only create 2 entries (no separate admin fee entry)
-    expect($journals)->toHaveCount(2);
-
-    // Credit should be total
-    $credit = $journals->where('credit', '>', 0)->first();
-    expect($credit->credit)->toEqual(502500.0);
-
-    // Debit should be amount only
-    $debit = $journals->where('debit', '>', 0)->first();
-    expect($debit->debit)->toEqual(500000.0);
+    $journals = JournalEntry::where('source_type', CashBankTransfer::class)->where('source_id', $transfer->id)->get();
+    expect($journals)->toHaveCount(3);
+    expect((float) $journals->sum('debit'))->toEqual((float) $journals->sum('credit'));
+    expect((float) $journals->firstWhere('coa_id', $fallback->id)->debit)->toEqual(2500.0);
+    expect((float) $journals->firstWhere('coa_id', $this->fromCoa->id)->credit)->toEqual(502500.0);
 });
 
 test('postTransfer maintains double entry balance with admin fee', function () {

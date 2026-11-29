@@ -62,14 +62,8 @@ class StockOpnameTest extends TestCase
         // Create product category
         $category = ProductCategory::factory()->create();
 
-        // Create product
-        $this->product = Product::factory()->create([
-            'cabang_id' => $this->cabang->id,
-            'supplier_id' => $this->supplier->id,
-            'product_category_id' => $category->id,
-        ]);
-
-        // Create COAs needed for stock opname
+        // Create COAs needed for stock opname. Keputusan Ko Handy #4B (10 Nov 2026): selisih opname dijurnal ke
+        // COA Persediaan dan COA HPP produk (lebih: Dr Persediaan / Cr HPP; kurang: Dr HPP / Cr Persediaan).
         $this->inventoryCoa = ChartOfAccount::factory()->create([
             'code' => '1100',
             'name' => 'INVENTORY',
@@ -78,8 +72,18 @@ class StockOpnameTest extends TestCase
 
         $this->adjustmentCoa = ChartOfAccount::factory()->create([
             'code' => '5100',
-            'name' => 'INVENTORY ADJUSTMENT',
+            'name' => 'HPP / INVENTORY ADJUSTMENT',
             'type' => 'Expense'
+        ]);
+
+        // Create product. Nilai selisih opname dihitung ulang saat disetujui = selisih qty × HPP (cost_price) produk.
+        $this->product = Product::factory()->create([
+            'cabang_id' => $this->cabang->id,
+            'supplier_id' => $this->supplier->id,
+            'product_category_id' => $category->id,
+            'cost_price' => 5000,
+            'inventory_coa_id' => $this->inventoryCoa->id,
+            'cogs_coa_id' => $this->adjustmentCoa->id,
         ]);
 
         // Create initial inventory stock
@@ -285,7 +289,9 @@ class StockOpnameTest extends TestCase
         $item = StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $this->product->id,
-            'difference_qty' => -10,
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 30,
+            'physical_qty' => 20,
             'average_cost' => 5000,
         ]);
 
@@ -336,7 +342,9 @@ class StockOpnameTest extends TestCase
         StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $this->product->id,
-            'difference_value' => 50000, // Positive difference
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 90,
+            'physical_qty' => 100, // +10 × HPP 5.000 = 50.000 (positive difference)
         ]);
 
         // Approve the opname
@@ -378,7 +386,9 @@ class StockOpnameTest extends TestCase
         StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $this->product->id,
-            'difference_value' => -30000, // Negative difference
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 100,
+            'physical_qty' => 94, // −6 × HPP 5.000 = −30.000 (negative difference)
         ]);
 
         // Approve the opname
@@ -416,7 +426,9 @@ class StockOpnameTest extends TestCase
         StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $this->product->id,
-            'difference_value' => 0,
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 100,
+            'physical_qty' => 100,
         ]);
 
         // Approve the opname
@@ -444,19 +456,26 @@ class StockOpnameTest extends TestCase
         StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $this->product->id,
-            'difference_value' => 20000,
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 96,
+            'physical_qty' => 100, // +4 × 5.000 = 20.000
         ]);
 
         $product2 = Product::factory()->create([
             'cabang_id' => $this->cabang->id,
             'supplier_id' => $this->supplier->id,
             'product_category_id' => ProductCategory::factory()->create()->id,
+            'cost_price' => 5000,
+            'inventory_coa_id' => $this->inventoryCoa->id,
+            'cogs_coa_id' => $this->adjustmentCoa->id,
         ]);
 
         StockOpnameItem::factory()->create([
             'stock_opname_id' => $opname->id,
             'product_id' => $product2->id,
-            'difference_value' => -15000,
+            // difference_qty & difference_value dihitung dari qty sistem/fisik (StockOpnameItem::saving), bukan diisi langsung.
+            'system_qty' => 100,
+            'physical_qty' => 97, // −3 × 5.000 = −15.000
         ]);
 
         // Approve the opname

@@ -583,7 +583,7 @@ class ManufacturingOrderController extends Controller
                 ->with('error', 'SPK yang sedang berjalan atau sudah selesai tidak dapat dihapus.');
         }
 
-        if ($manufacturingOrder->materialIssues()->where('status', '!=', 'rejected')->exists() || $manufacturingOrder->productions()->exists()) {
+        if ($manufacturingOrder->materialIssues()->where('material_issues.status', '!=', 'rejected')->exists() || $manufacturingOrder->productions()->exists()) {
             return redirect()
                 ->back()
                 ->with('error', 'SPK tidak dapat dihapus karena memiliki riwayat pengeluaran bahan atau catatan produksi.');

@@ -53,7 +53,7 @@ function createIssueWithItems(string $type = 'issue', float $unitCost = 5000, fl
         'status' => 'draft',
     ]);
 
-    MaterialIssueItem::factory()->create([
+    $item = MaterialIssueItem::factory()->create([
         'material_issue_id' => $issue->id,
         'warehouse_id' => $warehouse->id,
         'rak_id' => $rak->id,
@@ -61,6 +61,9 @@ function createIssueWithItems(string $type = 'issue', float $unitCost = 5000, fl
         'cost_per_unit' => $unitCost,
         'total_cost' => $unitCost * $qty,
     ]);
+
+    // Approve mereservasi stok bebas gudang: sediakan stok pada SATU baris produk×gudang (lihat tests/Support/StockFixtures.php).
+    stkSetStock($item->product, $warehouse, $qty * 2);
 
     // Refresh to include relation & calculated total cost
     $issue->refresh();
@@ -72,22 +75,19 @@ function createIssueWithItems(string $type = 'issue', float $unitCost = 5000, fl
 test('auto journal generates once for material issue completion (idempotent)', function () {
     $user = User::factory()->create();
     $issue = createIssueWithItems('issue');
+    $issue->forceFill(['created_by' => $user->id])->saveQuietly();
 
     // Pre-condition: no journal entries yet
     expect(JournalEntry::where('source_type', MaterialIssue::class)->where('source_id', $issue->id)->count())->toBe(0);
 
-    // First approve the material issue
-    $issue->approved_by = $user->id;
-    $issue->approved_at = now();
-    $issue->status = 'approved';
-    $issue->save();
+    // Alur saat ini: pengambilan bahan wajib dikonfirmasi gudang per item; konfirmasi gudang lengkap langsung
+    // menyetujui DAN menyelesaikan pengambilan (MaterialIssue::approveFromWarehouseConfirmation), lalu jurnal terbentuk.
+    // Approve/selesai manual tanpa konfirmasi ditolak (warehouseConfirmationBlockingMessage).
+    mfgConfirmMaterialIssue($issue);
+    $issue->refresh();
 
-    // Still no journal entries after approval
-    expect(JournalEntry::where('source_type', MaterialIssue::class)->where('source_id', $issue->id)->count())->toBe(0);
-
-    // Then transition to completed triggers auto-generation
-    $issue->status = 'completed';
-    $issue->save();
+    expect($issue->status)->toBe(MaterialIssue::STATUS_COMPLETED);
+    expect((int) $issue->approved_by)->toBe($user->id);
 
     $entries = JournalEntry::where('source_type', MaterialIssue::class)->where('source_id', $issue->id)->get();
     expect($entries->count())->toBe(2); // Debit & Credit pair
