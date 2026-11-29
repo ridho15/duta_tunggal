@@ -1,0 +1,14 @@
+# Konfigurasi gitleaks: aturan bawaan + pengecualian file contoh yang memang berisi nilai palsu.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "File contoh / uji tanpa rahasia asli"
+paths = [
+  '''\.env\.example$''',
+  '''\.env\.testing$''',
+  '''\.env\.dusk\.local$''',
+  '''tests/''',
+  '''database/factories/''',
+  '''database/seeders/''',
+]
