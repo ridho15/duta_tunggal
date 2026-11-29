@@ -305,9 +305,14 @@
                     {{ ucfirst($full['label']) }} sebulan penuh: penjualan bersih {{ $rp($full['sales']) }}, laba kotor {{ $rp($full['gross_profit']) }}.
                 </p>
             @endif
-            @accessRoute('laporan.financial.income-statement')
-                <a href="{{ $profit['report_url'] }}" class="{{ $link }}">Buka Laporan Laba Rugi</a>
-            @endaccessRoute
+            <div class="flex flex-wrap gap-x-5 gap-y-2">
+                @accessRoute('laporan.ringkasan-bisnis.index')
+                    <a href="{{ route('laporan.ringkasan-bisnis.index') }}" class="{{ $link }}">Buka Ringkasan Bisnis (tren 12 bulan)</a>
+                @endaccessRoute
+                @accessRoute('laporan.financial.income-statement')
+                    <a href="{{ $profit['report_url'] }}" class="{{ $link }}">Buka Laporan Laba Rugi</a>
+                @endaccessRoute
+            </div>
         </section>
 
         {{-- 4. PERLU DICEK --}}
