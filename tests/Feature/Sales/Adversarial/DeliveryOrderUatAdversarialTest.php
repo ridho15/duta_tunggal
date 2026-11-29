@@ -24,7 +24,8 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     // Verifikasi database test terisolasi
-    expect(config('database.connections.mysql.database'))->toBe('duta_tunggal_test');
+    // Pengaman: hanya boleh jalan di database uji (duta_tunggal_test, _2, … untuk run paralel)
+    expect(config('database.connections.mysql.database'))->toStartWith('duta_tunggal_test');
 
     $this->cabang = Cabang::factory()->create(['nama' => 'Cabang Utama']);
 
