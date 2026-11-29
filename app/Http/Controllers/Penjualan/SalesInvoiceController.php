@@ -162,6 +162,22 @@ class SalesInvoiceController extends Controller
     }
 
     /**
+     * Ongkir = DPP (sebelum PPN). PPN memakai tarif & aturan DPP Nilai Lain yang sama dengan baris barang.
+     *
+     * @return array{dpp: float, ppn: float}
+     */
+    private function shippingAmounts(float $ongkir, array $taxData): array
+    {
+        if ($ongkir <= 0) {
+            return ['dpp' => 0.0, 'ppn' => 0.0];
+        }
+        $type = ! in_array($taxData['tipe_pajak'] ?? 'None', ['Inklusif', 'Eksklusif'], true) || (float) ($taxData['ppn_rate'] ?? 0) <= 0 ? 'Non Pajak' : 'Eksklusif';
+        $calc = \App\Support\LineAmounts::calculate(1, $ongkir, 0, (float) ($taxData['ppn_rate'] ?? 0), $type, SalesInvoiceLineBuilder::invoiceDecimals());
+
+        return ['dpp' => (float) $calc['dpp'], 'ppn' => (float) $calc['ppn']];
+    }
+
+    /**
      * Menyimpan dan menerbitkan Faktur Penjualan resmi.
      */
     public function store(Request $request): RedirectResponse
@@ -268,8 +284,11 @@ class SalesInvoiceController extends Controller
                 }
             }
 
-            $otherFee = (float) ($validated['other_fee'] ?? $primarySo->shipping_cost ?? 0);
-            $totalAmount = $subtotal + $totalTax + $otherFee;
+            // Ongkir (Ko Handy 29 Nov 2026): diinput di sini (bukan SO), nilai sebelum PPN, masuk DPP dan dikenai PPN
+            // seperti barang, dicatat ke akun penjualan barang. Ditagih sekali karena hanya diinput pada faktur ini.
+            $shipping = $this->shippingAmounts((float) ($validated['other_fee'] ?? 0), $taxData);
+            $totalAmount = $subtotal + $totalTax + $shipping['dpp'] + $shipping['ppn'];
+            $dpp = $subtotal + $shipping['dpp'];
 
             if ($totalAmount <= 0) {
                 throw ValidationException::withMessages([
@@ -292,11 +311,13 @@ class SalesInvoiceController extends Controller
                 'customer_name' => $customer->name ?? 'Customer Umum',
                 'customer_phone' => $customer->phone ?? null,
                 'subtotal' => $subtotal,
-                'dpp' => $subtotal,
+                'dpp' => $dpp,
                 // DPP Nilai Lain (PMK 131/2024) untuk Faktur Pajak; PPN baris = 12% × DPP Nilai Lain (= 11% × DPP)
-                'dpp_nilai_lain' => $taxable ? round($subtotal * 11 / 12, SalesInvoiceLineBuilder::invoiceDecimals()) : 0,
-                'tax' => $totalTax,
-                'other_fee' => $otherFee,
+                'dpp_nilai_lain' => $taxable ? round($dpp * 11 / 12, SalesInvoiceLineBuilder::invoiceDecimals()) : 0,
+                'tax' => $totalTax + $shipping['ppn'],
+                'other_fee' => [],
+                'shipping_dpp' => $shipping['dpp'],
+                'shipping_tax' => $shipping['ppn'],
                 'total' => $totalAmount,
                 'tipe_pajak' => $taxData['tipe_pajak'] ?? 'None',
                 'ppn_rate' => $taxData['ppn_rate'] ?? 0,

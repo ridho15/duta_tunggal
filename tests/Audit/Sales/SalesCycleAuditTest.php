@@ -174,20 +174,23 @@ it('A3 SJ dibatalkan lalu diterbitkan ulang: tidak ada potong stok / jurnal gand
 // ---------------------------------------------------------------- 3. Invoice
 
 it('B1 Invoice Eksklusif 11% + diskon 10% + ongkir: AR=total, Pendapatan=DPP, PPN 11% efektif, HPP melepas barang terkirim', function () {
-    $ctx = audSetup(['tax' => 11, 'tipe_pajak' => 'Eksklusif', 'discount' => 10], ['shipping_cost' => 50000]);
+    // Ongkir diinput di faktur (Ko Handy 29 Nov 2026); ongkir di SO tidak dipakai lagi
+    $ctx = audSetup(['tax' => 11, 'tipe_pajak' => 'Eksklusif', 'discount' => 10], ['shipping_cost' => 99000]);
     $sj = audSj($this, $ctx);
-    $inv = audInvoice($this, $ctx, $sj);
+    $inv = audInvoice($this, $ctx, $sj, ['other_fee' => 50000]);
 
     $je = JournalEntry::withoutGlobalScopes()->where('source_type', Invoice::class)->where('source_id', $inv->id)->get();
     audLog('B1 invoice', ['subtotal' => (float) $inv->subtotal, 'tax' => (float) $inv->tax, 'other_fee' => $inv->other_fee, 'total' => (float) $inv->total]);
     audLog('B1 jurnal', $je->map(fn ($e) => [$e->coa->code, (float) $e->debit, (float) $e->credit])->all());
 
-    // gross 100.000; diskon 10.000; DPP 90.000; PPN = 12% × (11/12 × 90.000) = 9.900; ongkir 50.000; total 149.900
-    expect((float) $inv->total)->toBe(149900.0)
-        ->and(audGl('1120'))->toBe(149900.0)
-        ->and(audGl('4000'))->toBe(-90000.0)
-        ->and(audGl('2120.06'))->toBe(-9900.0)
-        ->and(audGl('6100.02'))->toBe(-50000.0)
+    // gross 100.000; diskon 10.000; DPP barang 90.000 + ongkir 50.000 = 140.000 (ongkir masuk DPP, akun penjualan)
+    // PPN = 12% × 11/12: barang 9.900 + ongkir 5.500 = 15.400; total 155.400; tidak ada beban kirim
+    expect((float) $inv->total)->toBe(155400.0)
+        ->and((float) $inv->dpp)->toBe(140000.0)
+        ->and(audGl('1120'))->toBe(155400.0)
+        ->and(audGl('4000'))->toBe(-140000.0)
+        ->and(audGl('2120.06'))->toBe(-15400.0)
+        ->and(audGl('6100.02'))->toBe(0.0)
         ->and(audGl('5100.10'))->toBe(50000.0)
         ->and(audGl('1140.20'))->toBe(0.0)
         ->and(round((float) $je->sum('debit'), 2))->toBe(round((float) $je->sum('credit'), 2))
@@ -253,16 +256,16 @@ it('B7 Pembulatan PPN: header invoice.tax harus sama dengan PPN yang dijurnal (c
 // ---------------------------------------------------------------- 4. Penerimaan
 
 it('C1 Parsial lalu lunas dengan kelebihan → deposit; subledger AR = GL 1120; deposit subledger = GL 2160.04', function () {
-    $ctx = audSetup(['tax' => 11, 'tipe_pajak' => 'Eksklusif', 'discount' => 10], ['shipping_cost' => 50000]);
-    $inv = audInvoice($this, $ctx, audSj($this, $ctx));
+    $ctx = audSetup(['tax' => 11, 'tipe_pajak' => 'Eksklusif', 'discount' => 10]);
+    $inv = audInvoice($this, $ctx, audSj($this, $ctx), ['other_fee' => 50000]);   // total 155.400
 
     audPay($this, $ctx, $inv, 50000)->assertSessionHasNoErrors();
-    expect(audGl('1120'))->toBe(99900.0)->and(audArSub())->toBe(99900.0)->and($inv->fresh()->status)->toBe(Invoice::STATUS_PARTIALLY_PAID);
+    expect(audGl('1120'))->toBe(105400.0)->and(audArSub())->toBe(105400.0)->and($inv->fresh()->status)->toBe(Invoice::STATUS_PARTIALLY_PAID);
 
-    audPay($this, $ctx, $inv, 100000, ['overpayment_as_deposit' => 1])->assertSessionHasNoErrors();
+    audPay($this, $ctx, $inv, 105500, ['overpayment_as_deposit' => 1])->assertSessionHasNoErrors();
     audLog('C1 akhir', ['GL1120' => audGl('1120'), 'AR' => audArSub(), 'GLkas' => audGl('1111.01'), 'GL2160' => audGl('2160.04'), 'depSub' => audDepositSub($ctx), 'inv' => $inv->fresh()->status]);
     expect(audGl('1120'))->toBe(0.0)->and(audArSub())->toBe(0.0)
-        ->and(audGl('1111.01'))->toBe(150000.0)
+        ->and(audGl('1111.01'))->toBe(155500.0)
         ->and(audGl('2160.04'))->toBe(-100.0)->and(audDepositSub($ctx))->toBe(100.0)
         ->and($inv->fresh()->status)->toBe(Invoice::STATUS_PAID)
         ->and(audTrialBalance()[0])->toBe(audTrialBalance()[1]);

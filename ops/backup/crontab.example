@@ -1,0 +1,6 @@
+# Tambahkan lewat `crontab -e` (sesuaikan folder aplikasi). Tidak mengubah sistem yang berjalan; hanya membaca DB.
+# Backup penuh + binlog tiap hari 01:17, binlog saja tiap jam (memperkecil data yang bisa hilang, RPO <= 1 jam)
+17 1 * * * cd /var/www/duta_tunggal && ops/backup/backup.sh >/dev/null 2>&1
+41 * * * * cd /var/www/duta_tunggal && ops/backup/binlog-sync.sh >/dev/null 2>&1
+# Latihan pemulihan (DR exercise) otomatis tiap tanggal 1, 03:23: pulihkan ke database SEMENTARA lalu dihapus
+23 3 1 * * cd /var/www/duta_tunggal && ops/backup/verify-restore.sh >/dev/null 2>&1

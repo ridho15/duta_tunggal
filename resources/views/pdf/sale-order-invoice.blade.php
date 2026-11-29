@@ -207,6 +207,13 @@
         $sumDpp = (float) $rows->sum(fn ($r) => $r[1]['dpp']);
         $sumPpn = (float) $rows->sum(fn ($r) => $r[1]['ppn']);
         $sumLines = (float) $rows->sum(fn ($r) => $r[1]['total']);
+        // Ongkir faktur baru: baris tersendiri, masuk DPP & PPN
+        $shipDpp = (float) ($invoice->shipping_dpp ?? 0);
+        $shipPpn = (float) ($invoice->shipping_tax ?? 0);
+        $sumGross += $shipDpp;
+        $sumDpp += $shipDpp;
+        $sumPpn += $shipPpn;
+        $sumLines += $shipDpp + $shipPpn;
         $otherFees = round((float) $invoice->total - $sumLines, 2);
         $money = fn ($amount) => \App\Support\LineAmounts::money($amount);
     @endphp
@@ -246,6 +253,22 @@
                 <td class="text-right rupiah">{{ $money($line['total']) }}</td>
             </tr>
             @endforeach
+            @if($shipDpp > 0)
+            <tr>
+                <td class="text-center">{{ $rows->count() + 1 }}</td>
+                <td class="text-left">-</td>
+                <td class="text-left">Ongkos Kirim</td>
+                <td class="text-center">1</td>
+                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
+                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
+                <td class="text-right">0,00%</td>
+                <td class="text-right rupiah">{{ $money(0) }}</td>
+                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
+                <td class="text-right">{{ number_format($shipPpn > 0 ? (float) $invoice->ppn_rate : 0, 2, ',', '.') }}%</td>
+                <td class="text-right rupiah">{{ $money($shipPpn) }}</td>
+                <td class="text-right rupiah">{{ $money($shipDpp + $shipPpn) }}</td>
+            </tr>
+            @endif
         </tbody>
     </table>
 

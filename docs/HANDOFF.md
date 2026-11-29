@@ -1,0 +1,127 @@
+# HANDOFF — Duta Tunggal ERP (state as of 29 Nov 2026)
+
+> **Next session: read this file completely before doing anything.** It replaces the conversation history.
+> It is function-focused on purpose: no client data, passwords, server addresses or personal details belong here.
+> Update the "Status" and "Open items" sections at the end of every session (commit + push).
+
+---
+
+## 0. Start-of-session checklist
+
+1. `git fetch origin claude/sweet-maxwell-th20g8 && git status` — work only on branch **`claude/sweet-maxwell-th20g8`**.
+2. Read `CLAUDE.md` (SDLC rules) and this file. Domain background: `docs/FUNGSI-SISTEM-ANALIS.md`, `docs/PEMAHAMAN-SISTEM.md`.
+3. Start the database if tests fail with "Connection refused": `service mariadb start` (it stops on its own in this container).
+4. Check section 9 (open items) — some are waiting on the client's answers.
+
+## 1. Working rules (from the user, still in force)
+
+| Rule | Detail |
+|---|---|
+| Branch / push | Commit on `claude/sweet-maxwell-th20g8`; `git push -u origin claude/sweet-maxwell-th20g8`. **No pull request** unless asked. |
+| Commit trailer | Every commit message ends with the two lines `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and `Claude-Session: <session link>` (the harness supplies the link). |
+| Stop hook | The session cannot end with uncommitted changes — commit + push, or park unverified changes outside the repo. |
+| People | Requests come from **Ko Handy** (owner) and his accountant. Always write "Ko Handy", never "Bapak". |
+| Message format | User usually wants replies as **short WhatsApp (WA) text**, Indonesian: one for Ko Handy (business language), one for the developer (deploy steps). |
+| Safety | Never type a client password; never permanently delete client data; no personal/client details in external requests or committed docs. |
+| UI work | Use the anti-slop skill (github.com/miqdadbadjuber/anti-slop) "during" building: readable at a glance, semantic Tailwind, mobile width works. |
+| Engineering (CLAUDE.md) | Minimal diff, no placeholders, explicit errors with **cause + solution** text, UI contracts: server pagination, async combobox (`<x-searchable-select :remote-url>`), single alert, confirm modal (`<x-confirmation-modal>`). |
+| ElevenLabs | If ever used: never retry a generation call. |
+
+## 2. Stack & environment facts
+
+- Laravel 12 (12.74 after the 29 Nov security update), Blade + Alpine.js, Tailwind, MySQL 8 in production (Docker), MariaDB in this container.
+- UI/labels/messages are Indonesian. Money: IDR; PPN 12% × DPP Nilai Lain (11/12) = 11% effective (`app/Support/LineAmounts.php`).
+- Production runs Docker (`docker-compose.duta-tunggal.yml`). **Not yet deployed:** everything from 27 Nov onward (see section 8).
+- Test databases: `duta_tunggal_test`, `duta_tunggal_test_2` … `_11` (one process per DB). Demo DB for browser checks: `duta_tunggal_demo_test`.
+- Web rate limit 60 req/min → browser crawlers wait ~1.1 s between pages.
+- Pest cannot load tests from a path containing a folder that **starts with a digit** (e.g. scratchpad worktrees). Run tests from `/home/user/duta_tunggal` or a worktree under `/home/user/<name>`; reuse vendor with `cp -al vendor <worktree>/vendor`.
+- Browser screenshots in this container: Alpine/CDN assets are blocked by the network proxy, so pages render without Alpine unless CDN requests are routed to local files (Playwright `context.route` → `node_modules`). Without that, `x-for`/`x-text` content appears empty — not an app bug.
+- `php artisan tinker --execute=...` must get `< /dev/null` or it hangs waiting for stdin.
+- `composer install` may refuse because of a mode-only change in `vendor/nesbot/carbon`: use `COMPOSER_DISCARD_CHANGES=true composer install`.
+- Disk allowance is small (~11 GB free after cleanup). Remove old worktrees/scratch copies when done.
+
+## 3. Testing & regression
+
+- Single file: `DB_DATABASE=duta_tunggal_test php artisan test tests/Feature/...Test.php`
+- Full suite per file, 6 in parallel (~35 min):
+  ```bash
+  find tests -name '*Test.php' | sort > /tmp/all.txt && split -n r/6 -d /tmp/all.txt /tmp/part
+  for i in 0 1 2 3 4 5; do db=duta_tunggal_test$([ $i -gt 0 ] && echo _$((i+1))); scripts/regression/run-by-file.sh $db /tmp/part0$i /tmp/res$i.txt & done; wait
+  cat /tmp/res*.txt | sort > /tmp/after.txt
+  scripts/regression/compare.sh scripts/regression/baseline-2026-11-29.txt /tmp/after.txt
+  ```
+- Baseline `scripts/regression/baseline-2026-11-29.txt`: 485 files, **82 files with pre-existing failures** (not caused by recent work). A difference is only a regression if it reproduces when the file is run **alone** and does **not** fail the same way on the previous commit (check with a worktree of the old commit).
+- Known flaky (pass alone, fail in the parallel run — leftover data / random factory prices hitting the minimum-price rule): `Api/SaleOrderApiTest`, `Api/QuotationApiTest`, `InvoiceArFeatureTest`, `QuotationToSaleOrderPhase1Test`, `Api/QuotationAndSaleOrderSessionAuthTest`. `Sales/Adversarial/WarehouseCheckerUatAdversarialTest` only passes on DB `duta_tunggal_test` (it asserts the DB name).
+
+## 4. Feature map (what exists and where)
+
+### 4.1 Access checklist (Peran & Hak Akses) — 27 Nov
+- Catalog `config/access.php` (pages → actions → route names → legacy permissions). Keys are Spatie permissions prefixed `akses:`; sentinel `akses:__diatur` marks a configured role.
+- `App\Support\Access::keyForRoute` (export suffix → `route_overrides` → `shared_prefixes` → exact → longest prefix). Middleware `EnforceAccess`; `.view` keys on detail routes only need any key on the page.
+- Defaults `App\Support\AccessDefaults` (+ `database/data/access_default_views.php`, `default_from`, `default_all`, `manager_actions`). Unknown roles get all pages. Users with no roles and no overrides are unmanaged.
+- **The checklist only narrows**: legacy controller/policy rules still apply (no Gate::before bypass). Saving keys also grants mapped legacy permissions (`AccessManager`).
+- Master data restricted to manager-level roles; export/import (CSV/Excel) only Owner/Super Admin.
+- Adding a new page: add it to `config/access.php`, a migration that grants the keys to configured roles (pattern: `2026_11_28_100003_grant_payment_request_access.php`, `2026_11_29_100003_create_landed_costs.php`), and a sidebar entry in `resources/views/layouts/partials/sidebar.blade.php` using `$can('route.name')`.
+
+### 4.2 Cash/receipt vouchers & customer deposit (titip dana) — 27 Nov
+- Receipt vouchers printed by the cashier who recorded them; Finance Manager/Owner print all.
+- Titip dana tab, deposit voucher, "Bukti Pemakaian Saldo Titip"; deposits carry payment date/method/reference/branch.
+
+### 4.3 Pusat Laporan (Report Center) — 28 Nov
+- `ReportCenterController::REPORTS`, services `app/Services/Reports/Center/{SalesDetailReport,SoldStockReport,ProductStockList}.php`, views `resources/views/laporan/pusat/*`. More reports will follow: add to `REPORTS` + a service + view.
+
+### 4.4 Permintaan Bayar (non-goods payment request) + digital signatures — 28 Nov
+- `ExpenseRequest` draft → submitted → approved → paid (+ rejected/cancelled). Approvers by amount via `ApprovalRule::TYPE_PAYMENT_REQUEST` (≤5 jt managers; above → Finance Manager; Owner/Super Admin always). Payers: Kasir, Finance Manager, Accounting, Admin Keuangan, Admin. Paying creates a CashBankTransaction + journal; voucher PDF with signatures.
+- Signatures: table `document_signatures` (snapshot copy), `SignatureService`, traits `HasSignatures`/`SignsOnCreate`; applied to PO approval, cash-bank, vendor payment, receipt vouchers. User draws own signature at "Tanda tangan saya" (`signature.edit`).
+
+### 4.5 Ops / SaaS readiness — 29 Nov (nothing here changes app behaviour unless configured)
+- `ops/backup/*`: daily dump + hourly binlog sync, GFS retention (LTR), PITR restore into a **new** DB, monthly automated restore test. Docs: `docs/ops/DR-PLAN.md`, `docs/ops/SECURITY-BASELINE.md`, `docs/ops/OBSERVABILITY.md`, overview `ops/README.md` (16 keywords → status).
+- `GET /api/ops/health` (404 unless `HEALTH_TOKEN` set), `SecurityHeaders` middleware (HSTS opt-in), `php artisan ops:security-check` (config, weak DB password, `.env` perms, web-shell scan, optional ClamAV), scheduler heartbeat. Config `config/ops.php`.
+- CI `.github/workflows/security.yml` (composer/npm audit, gitleaks, dangerous-function grep). Dependencies updated (remaining advisories: phpunit, psysh — dev only).
+
+### 4.6 Accounting changes from Ko Handy's purchase/sales sketch — 29 Nov
+Client answers (WA): landed cost absorbed proportional to value then per qty; sold portion → HPP; third-party PPN → vendor AP not HPP; vendor AP = cost + PPN, PPh 23 only withheld at payment; non-HPP lines → chosen expense account; rate = goods transaction rate; ongkir entered at Sales Invoice, in DPP + PPN, same sales account, charged once; new invoices only.
+
+**a. Ongkir on Sales Invoice** (`57605f17`)
+- Columns `invoices.shipping_dpp`, `invoices.shipping_tax`. `SalesInvoiceController::store` → `shippingAmounts()`; ongkir no longer prefilled from SO `shipping_cost`.
+- Journal `InvoiceObserver::executeSalesInvoicePosting`: Cr first item's `product.sales_coa_id` (else default revenue) + PPN Keluaran. Old invoices (shipping_dpp = 0) keep `other_fee` → expense 6100.02.
+- Shown in invoice page ("termasuk Ongkos Kirim"), PDF line "Ongkos Kirim", `SalesReportService::invoiceRow` (dpp/ppn).
+- Limitation: credit notes cannot refund ongkir of new-style invoices (`CreditNoteService::creditableShipping` = 0).
+- Tests: `BladeSuratJalanInvoiceWorkflowTest::test_ongkir_faktur_*`, `tests/Audit/Sales/SalesCycleAuditTest` B1/C1 updated to the new rule.
+
+**b. PPh 23 withheld at vendor payment** (`d0324119`)
+- Columns `vendor_payment_details.pph23_amount`, `vendor_payments.pph23_total`; form field `pph23[invoice_id]` on create/edit; validation in `VendorPaymentController::pph23Allocations` (< amount, not with Deposit).
+- Journal `LedgerPostingService::postVendorPayment`: Dr Hutang Dagang (full) / Cr Kas-Bank (net) / Cr `config('coa.pph23_payable')` = 2120.02. AP is cleared by the full amount.
+- Test: `BladeVendorPaymentWorkflowTest::test_pph23_*`.
+
+**c. Biaya Landed Cost** (`72b032ae`) — menu Pembelian → Biaya Landed Cost, routes `pembelian.landed-costs.*` (`/pembelian/biaya-landed-cost`)
+- Tables `landed_costs`, `landed_cost_lines`, `landed_cost_allocations`. Models `LandedCost*`, service `App\Services\LandedCostService`, controller `Pembelian\LandedCostController`, views `resources/views/pembelian/landed-costs/*`.
+- One document = one vendor bill for one GR (vendor = goods supplier for handling/sea freight, or a third party). Currency only IDR or the PO currency at the PO rate.
+- Posting: share = item value (qty_accepted × PO DPP price, IDR) ÷ GR total; per pcs = share ÷ qty. Portion still on hand (FIFO assumption, global on-hand qty) → Dr Persediaan + raises `products.cost_price`; portion already sold → Dr HPP. PPN → Dr 1170.06; non-HPP lines → Dr chosen expense account; Cr 2110 Hutang Dagang. Creates an `Invoice` (`from_model_type = LandedCost`, status sent) + `AccountPayable` + ageing row so it is payable in Pembayaran Hutang (with PPh 23).
+- Cancel only while AP unpaid: reversal journal, cost_price lowered for stock still on hand (portion no longer on hand credited to HPP), invoice cancelled, AP closed.
+- Test: `tests/Feature/Purchasing/LandedCostTest.php` (3 tests incl. PPh 23 payment and cancel).
+
+## 5. Key accounts (codes used by code/config)
+1112.01 Kas/Bank default · 1120 Piutang · 1140.10 Persediaan · 1140.20 Barang Terkirim · 1170.06 PPN Masukan · 2100.10 Pembelian belum ditagih · 2110 Hutang Dagang · 2120.02 Hutang PPh 23 · 2120.06 PPN Keluaran · 2160.04 Deposit Pelanggan · 4000 Penjualan · 5100.10 HPP · 5160 Selisih Pembelian · 6100.02 Biaya Pengiriman (old-style ongkir). Mapping: `config/coa.php`, Pengaturan Akuntansi (`AccountingSettings`).
+
+## 6. Deploy procedure (developer runs it on the server)
+`git pull` → `composer install --no-dev` → `php artisan migrate` → `npm ci && npm run build` → `php artisan optimize:clear`. After deploy: one Sales Invoice with ongkir, one landed cost posted, one vendor payment with PPh 23. Ops extras (backup cron, health token, security check): `ops/README.md`.
+
+## 7. Repository housekeeping notes
+- Root files `duta-tunggal-kode-*.zip`, `duta-tunggal-restore-kit-*.zip`, `duta-tunggal-riwayat-git-*.bundle` are local backups, excluded via `.git/info/exclude` — do not commit or delete without asking.
+- `.claude/worktrees/agent-a3d152cad12af1ff9` is an old agent worktree with **uncommitted changes** (its last commit is merged). Do not delete without reviewing/asking.
+- Purchase invoice "Ongkos Kirim / Biaya Lain" (`other_fee`) still posts to expense 6100 — intentionally unchanged; landed costs go through the Biaya Landed Cost menu.
+
+## 8. Status (end of 29 Nov 2026)
+- All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
+- **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
+
+## 9. Open items
+1. **Waiting for Ko Handy to confirm 3 assumptions** (WA sent via user):
+   a. On-hand stock is treated as coming from this GR first (FIFO); the rest counts as sold → goes to HPP.
+   b. Handling/freight from the goods supplier must be entered via Biaya Landed Cost (vendor = goods supplier) to reach HPP; the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.
+   c. SO `shipping_cost` is no longer used for invoices; ongkir only at Sales Invoice. (Could hide the SO field if confirmed.)
+   If any answer differs, adjust `LandedCostService::allocate` (a), purchase invoice flow (b) or SO form (c).
+2. Server security findings for the developer (documented in `docs/ops/SECURITY-BASELINE.md` §2): `docker-compose.override.yml` sets `APP_DEBUG=true`/`APP_ENV=local`; MySQL port published on all interfaces; default password fallbacks in compose; `.env` permissions. Install backup cron + offsite copy.
+3. Possible follow-ups not requested yet: credit note for new-style ongkir; landed cost PDF/print; more Pusat Laporan reports (client said more will come); 2FA / Cloudflare WAF (needs cost decision).
+4. Pre-existing failing tests (82 files in baseline) — not addressed; don't mistake them for regressions.

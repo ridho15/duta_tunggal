@@ -5,16 +5,19 @@
 @section('content')
 @php
     $allocations = [];
+    $pph23 = [];
     $selectedInvoices = [];
     foreach ($payment->vendorPaymentDetail as $d) {
         $selectedInvoices[] = (int)$d->invoice_id;
         $allocations[$d->invoice_id] = (float)$d->amount;
+        $pph23[$d->invoice_id] = (float)($d->pph23_amount ?? 0);
     }
 @endphp
 <div class="space-y-6" x-data="vendorPaymentEditForm({
     supplierId: '{{ $payment->supplier_id }}',
     targetBank: '{{ old('target_bank_account', $payment->target_bank_account ?? '') }}',
     initialAllocations: {{ Js::from(old('allocations', $allocations)) }},
+    initialPph23: {{ Js::from(old('pph23', $pph23)) }},
     initialSelectedInvoices: {{ Js::from(old('selected_invoices', $selectedInvoices)) }},
     invoicesUrl: '{{ url('/pembelian/pembayaran-supplier-invoices') }}'
 })">
@@ -201,6 +204,7 @@
                             <th class="px-3 py-2.5 text-right">Total Faktur</th>
                             <th class="px-3 py-2.5 text-right">Sisa Hutang (AP)</th>
                             <th class="px-3 py-2.5 text-right w-48">Nominal Bayar (Rp)</th>
+                            <th class="px-3 py-2.5 text-right w-36">Potong PPh 23 (Rp)</th>
                             <th class="px-3 py-2.5 text-right">Sisa Nanti</th>
                         </tr>
                     </thead>
@@ -256,6 +260,24 @@
                                         </button>
                                     </div>
                                 </td>
+                                {{-- Potong PPh 23 (dipotong saat bayar; hutang tetap lunas sebesar nominal bayar) --}}
+                                <td class="px-3 py-3 text-right whitespace-nowrap">
+                                    <div class="relative w-32 ml-auto">
+                                        <span class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none text-[10px] font-bold text-gray-400">Rp</span>
+                                        <input
+                                            type="text"
+                                            :aria-label="'Potongan PPh 23 faktur ' + (inv.invoice_number || inv.id)"
+                                            :value="pph23[inv.id] ? formatRupiah(pph23[inv.id], false) : ''"
+                                            @input="pph23[inv.id] = parseRupiah($event.target.value)"
+                                            @blur="$event.target.value = (pph23[inv.id] ? formatRupiah(pph23[inv.id], false) : '')"
+                                            :disabled="!isSelected(inv.id)"
+                                            placeholder="0"
+                                            class="w-full pl-6 pr-2 py-1 text-right text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400 font-semibold text-gray-900 font-mono"
+                                        >
+                                        <input type="hidden" :name="'pph23[' + inv.id + ']'" :value="pph23[inv.id] || 0" :disabled="!isSelected(inv.id)">
+                                    </div>
+                                </td>
+
                                 <td class="px-3 py-3 text-right whitespace-nowrap font-medium">
                                     <span
                                         :class="getProjectedRemaining(inv.id) === 0 ? 'text-[#15803d] font-bold' : 'text-gray-500'"
@@ -317,6 +339,14 @@
                             <span class="font-bold text-gray-900">Total Pembayaran</span>
                             <span class="font-bold text-xl text-[#15803d]" x-text="formatRupiah(calculateTotalPayment())"></span>
                         </div>
+                        <div class="flex justify-between items-center text-gray-600" x-show="calculateTotalPph23() > 0">
+                            <span>Dipotong PPh 23 (Utang PPh 23)</span>
+                            <span class="font-semibold text-gray-900" x-text="'− ' + formatRupiah(calculateTotalPph23())"></span>
+                        </div>
+                        <div class="flex justify-between items-center text-gray-700" x-show="calculateTotalPph23() > 0">
+                            <span class="font-bold">Kas/Bank Keluar</span>
+                            <span class="font-bold text-gray-900" x-text="formatRupiah(calculateTotalPayment() - calculateTotalPph23())"></span>
+                        </div>
                     </dl>
                 </div>
 
@@ -360,6 +390,7 @@ function vendorPaymentEditForm(config) {
         invoices: [],
         selectedInvoices: config.initialSelectedInvoices || [],
         allocations: config.initialAllocations || {},
+        pph23: config.initialPph23 || {},
         invoicesUrl: config.invoicesUrl,
 
         init() {
@@ -407,6 +438,10 @@ function vendorPaymentEditForm(config) {
             if (!inv) return 0;
             const paid = Number(this.allocations[num]) || 0;
             return Math.max(0, inv.remaining - paid);
+        },
+
+        calculateTotalPph23() {
+            return Object.entries(this.pph23).reduce((sum, [invId, amount]) => this.isSelected(invId) ? sum + (Number(amount) || 0) : sum, 0);
         },
 
         calculateTotalPayment() {

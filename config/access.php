@@ -331,6 +331,17 @@ return [
                         'print' => ['Cetak Voucher', ['pdf'], ['view vendor payment']],
                     ]),
                 ],
+                'pembelian.landed-costs' => [
+                    'label' => 'Biaya Landed Cost', 'prefix' => 'pembelian.landed-costs',
+                    'default_from' => ['pembelian.invoices'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'show', 'receipt-search', 'supplier-search', 'receipt-info']],
+                        'create' => ['Buat', ['create', 'store']],
+                        'update' => ['Ubah Draf', ['edit', 'update']],
+                        'post' => ['Posting (serap ke HPP)', ['post']],
+                        'cancel' => ['Batalkan', ['cancel']],
+                    ],
+                ],
                 'pembelian.returns' => [
                     'label' => 'Retur Pembelian', 'prefix' => 'pembelian.returns', 'subject' => 'purchase return',
                     'actions' => array_merge($crud('purchase return'), [

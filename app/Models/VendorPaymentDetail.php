@@ -21,6 +21,7 @@ class VendorPaymentDetail extends Model
         'method',
         'amount',
         'amount_idr',
+        'pph23_amount',
         'adjustment_amount',
         'balance_amount',
         'coa_id',
@@ -33,6 +34,7 @@ class VendorPaymentDetail extends Model
         'exchange_rate' => 'decimal:8',
         'amount' => 'float',
         'amount_idr' => 'float',
+        'pph23_amount' => 'float',
         'adjustment_amount' => 'float',
         'balance_amount' => 'float',
     ];

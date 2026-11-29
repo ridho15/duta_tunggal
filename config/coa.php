@@ -19,6 +19,7 @@ return [
     'inventory'              => '1140.10', // Persediaan Barang Dagangan
     'ppn_masukan'            => '1170.06', // PPN Masukan
     'pph22'                  => '1170.02', // PPh Pasal 22
+    'pph23_payable'          => '2120.02', // Utang PPh 23 (dipotong saat bayar vendor jasa)
     'fixed_asset'            => '1500',    // Harga Perolehan Aset Tetap
     'inter_branch'           => '1180.02',  // Rekening Antar Cabang (perantara mutasi stok antar cabang)
 

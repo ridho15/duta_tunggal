@@ -1,0 +1,63 @@
+name: security
+
+# Uji keamanan otomatis (tidak menyentuh server): celah dependency PHP & JS, rahasia yang ikut ter-commit,
+# dan pola kode berbahaya. Jalan saat push/PR ke develop & main, tiap Senin 02:17 UTC, atau manual.
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    name: Celah dependency (composer & npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - name: Composer audit (dari composer.lock, tanpa install)
+        run: composer audit --locked --no-interaction --format=plain
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm audit (dependency produksi, tingkat high ke atas)
+        run: npm audit --omit=dev --audit-level=high
+
+  secrets:
+    name: Rahasia ter-commit (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  code:
+    name: Pola kode berbahaya
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cari fungsi eksekusi / debug yang tertinggal di kode aplikasi
+        run: |
+          set -e
+          hits=$(grep -rnE '\b(eval|shell_exec|passthru|system|proc_open|popen)\s*\(|\bdd\(|\bdump\(|var_dump\(' app routes config --include=*.php || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            echo "::error::Ditemukan fungsi berbahaya / debug di kode aplikasi. Hapus atau beri alasan di review."
+            exit 1
+          fi
+      - name: APP_DEBUG tidak boleh true di contoh produksi
+        run: |
+          ! grep -nE '^APP_DEBUG=true' .env.production.example

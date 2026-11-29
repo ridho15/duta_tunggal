@@ -655,7 +655,8 @@ class LedgerPostingService
                 });
 
                 foreach ($grouped as $coaKey => $group) {
-                    $amount = (float) $group->sum('amount_idr');
+                    // PPh 23 dipotong saat bayar: Kas/Bank keluar neto, potongan ke Utang PPh 23 (di bawah)
+                    $amount = round((float) $group->sum('amount_idr') - (float) $group->sum(fn ($d) => $this->vendorPaymentPph23Idr($d)), 2);
                     if ($amount <= 0) {
                         continue;
                     }
@@ -684,6 +685,28 @@ class LedgerPostingService
                         'description' => "Pengeluaran {$methodName}: {$supplierName} ({$docRef}){$trfRef}",
                         'debit' => 0,
                         'credit' => $amount,
+                        'amounts_are_idr' => true,
+                        'journal_type' => 'payment',
+                        'cabang_id' => $branchId,
+                        'department_id' => $departmentId,
+                        'project_id' => $projectId,
+                        'source_type' => VendorPayment::class,
+                        'source_id' => $payment->id,
+                    ], $currencyId, $exchangeRate);
+                }
+                $pph23Idr = round((float) $nonDepositDetails->sum(fn ($d) => $this->vendorPaymentPph23Idr($d)), 2);
+                if ($pph23Idr > 0) {
+                    $pph23Coa = ChartOfAccount::where('code', config('coa.pph23_payable', '2120.02'))->first();
+                    if (! $pph23Coa) {
+                        throw new \RuntimeException('Akun Utang PPh 23 (' . config('coa.pph23_payable', '2120.02') . ') tidak ditemukan. Solusi: buat akun tersebut di Chart of Accounts lalu posting ulang pembayaran.');
+                    }
+                    $entries[] = $this->createJournalEntry([
+                        'coa_id' => $pph23Coa->id,
+                        'date' => $date,
+                        'reference' => $docRef,
+                        'description' => "Potongan PPh 23: {$supplierName} ({$docRef})",
+                        'debit' => 0,
+                        'credit' => $pph23Idr,
                         'amounts_are_idr' => true,
                         'journal_type' => 'payment',
                         'cabang_id' => $branchId,
@@ -790,6 +813,19 @@ class LedgerPostingService
         });
     }
 
+    /** PPh 23 detail dalam Rupiah (kurs sama dengan amount → amount_idr). */
+    private function vendorPaymentPph23Idr($detail): float
+    {
+        $pph = (float) ($detail->pph23_amount ?? 0);
+        if ($pph <= 0) {
+            return 0.0;
+        }
+        $amount = (float) ($detail->amount ?? 0);
+        $ratio = $amount > 0 && (float) ($detail->amount_idr ?? 0) > 0 ? (float) $detail->amount_idr / $amount : 1.0;
+
+        return round($pph * $ratio, 2);
+    }
+
     protected function resolveDepositCoa(VendorPayment $payment): ?ChartOfAccount
     {
         $deposit = Deposit::where('from_model_type', Supplier::class)
@@ -866,6 +902,7 @@ class LedgerPostingService
                 'coa_id' => $detail->coa_id,
                 'amount' => $amountOriginal,
                 'amount_idr' => $amountIdr,
+                'pph23_amount' => (float) ($detail->pph23_amount ?? 0),
                 'currency_id' => $this->validCurrencyId($context['currency_id'] ?? null),
                 'exchange_rate' => $rate,
             ];

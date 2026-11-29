@@ -55,18 +55,18 @@ class BladePosWorkflowTest extends TestCase
                 'name' => 'Gudang Toko POS Test',
                 'cabang_id' => $this->cabang->id,
                 'kode' => 'G-POS-01',
-                'tipe' => 'utama',
-                'status' => 'aktif',
+                'location' => 'Jl. Gudang Test No. 1',
+                'tipe' => 'Besar',
+                'status' => 1,
             ]);
 
-        $category = ProductCategory::withoutGlobalScopes()->first() ?? ProductCategory::create([
+        $category = ProductCategory::withoutGlobalScopes()->first() ?? ProductCategory::factory()->create([
             'name' => 'Kategori POS Test',
-            'code' => 'KAT-POS',
         ]);
 
-        $uom = UnitOfMeasure::withoutGlobalScopes()->first() ?? UnitOfMeasure::create([
+        $uom = UnitOfMeasure::withoutGlobalScopes()->first() ?? UnitOfMeasure::factory()->create([
             'name' => 'Pcs',
-            'symbol' => 'pcs',
+            'abbreviation' => 'pcs',
         ]);
 
         $cashCoa = ChartOfAccount::firstOrCreate(['code' => '1111.03'], ['name' => 'KAS PENJUALAN', 'type' => 'Asset', 'is_active' => true]);

@@ -21,13 +21,13 @@ class DestructivePermissionSmokeTest extends TestCase
         $this->seed(PermissionSeeder::class);
         $this->seed(RoleSeeder::class);
 
-        $allowed = [
-            'Owner',
-            'Super Admin',
-            'Purchasing Manager',
-            'Inventory Manager',
-            'Finance Manager',
-        ];
+        // Aturan berlaku: hapus hanya untuk Owner / Super Admin + peran tingkat manajer (config access.master_data_roles:
+        // Admin, Sales Manager, Purchasing Manager, Inventory Manager, Finance Manager) — sama dengan RoleSeeder
+        // $allowedDestructiveRoles dan keputusan Ko Handy #4 (SO/DO dihapus hanya Manager/Super Admin).
+        $allowed = array_values(array_unique(array_merge(
+            (array) config('access.super_roles', ['Owner', 'Super Admin']),
+            (array) config('access.master_data_roles', []),
+        )));
 
         $rolesWithDestructive = Role::whereHas('permissions', function($q) {
             $q->where('name', 'like', 'delete %')

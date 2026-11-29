@@ -179,10 +179,15 @@
         {{-- Total Pembayaran --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Nominal Pembayaran</span>
+            @php $pph23 = (float) $payment->vendorPaymentDetail->sum('pph23_amount'); @endphp
             <div class="mt-2 text-xl font-bold text-[#15803d]">
-                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}
+                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment - $pph23) }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Dikeluarkan dari kas/bank perusahaan</p>
+            @if ($pph23 > 0)
+                <p class="text-[11px] text-gray-600 mt-1">Pelunasan hutang {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }} − PPh 23 dipotong {{ \App\Helpers\MoneyHelper::rupiah($pph23) }} (Utang PPh 23)</p>
+            @else
+                <p class="text-[11px] text-gray-400 mt-1">Dikeluarkan dari kas/bank perusahaan</p>
+            @endif
         </div>
 
         {{-- Akun Kas & Bank --}}

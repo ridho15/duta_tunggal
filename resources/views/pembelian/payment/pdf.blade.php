@@ -382,11 +382,22 @@
     </table>
 
     {{-- Total Box --}}
+    @php $pph23 = (float) $payment->vendorPaymentDetail->sum('pph23_amount'); @endphp
     <table class="total-box">
+        @if ($pph23 > 0)
+        <tr>
+            <td class="total-label">PELUNASAN HUTANG:</td>
+            <td class="total-value" style="width: 25%;">{{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}</td>
+        </tr>
+        <tr>
+            <td class="total-label">DIPOTONG PPh 23:</td>
+            <td class="total-value" style="width: 25%;">- {{ \App\Helpers\MoneyHelper::rupiah($pph23) }}</td>
+        </tr>
+        @endif
         <tr>
             <td class="total-label">TOTAL PENGELUARAN KAS / BANK:</td>
             <td class="total-value" style="width: 25%;">
-                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}
+                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment - $pph23) }}
             </td>
         </tr>
     </table>

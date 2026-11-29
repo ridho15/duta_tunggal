@@ -3,13 +3,25 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\MenuAccess;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 class MasterViewsSingleAlertTest extends TestCase
 {
+    use DatabaseTransactions;
+
+    /**
+     * Data Master khusus peran tingkat manajer (access.master_data_roles, 27 Nov) —
+     * jangan bergantung pada User::first() yang perannya acak sisa data lain.
+     */
     protected function getAdminUser(): User
     {
-        return User::first() ?? User::factory()->create();
+        $user = User::factory()->create(['manage_type' => ['all']]);
+        $user->assignRole('Super Admin');
+        MenuAccess::flush();
+
+        return $user;
     }
 
     /**

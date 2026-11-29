@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(\App\Http\Middleware\ProfileRequest::class);
         // Tautan lama /admin diarahkan ke Dashboard Blade.
         $middleware->append(\App\Http\Middleware\RedirectAdminToDashboard::class);
+        // Header keamanan HTTP (config/ops.php; SECURITY_HEADERS=false untuk mematikan).
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->trustProxies(at: env('TRUSTED_PROXIES', '*'));
     })
     ->withProviders([

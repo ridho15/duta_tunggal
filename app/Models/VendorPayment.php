@@ -47,6 +47,7 @@ class VendorPayment extends Model
         'ntpn',
         'total_payment',
         'total_payment_idr',
+        'pph23_total',
         'coa_id',
         'payment_method',
         'target_bank_account',

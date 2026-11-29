@@ -152,10 +152,9 @@ class BladeArmadaTest extends TestCase
             'cabang_id' => $this->cabang->id,
         ]);
 
-        $do = DeliveryOrder::first();
-        if ($do) {
-            $do->update(['vehicle_id' => $vehicle->id]);
-        }
+        // Fixture sendiri — jangan bergantung pada DeliveryOrder::first() sisa data lain (bisa kosong).
+        $driver = Driver::create(['name' => 'Supir DO Kendaraan', 'phone' => '081200000001', 'cabang_id' => $this->cabang->id]);
+        DeliveryOrder::factory()->create(['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id]);
 
         $response = $this->actingAs($this->user)->delete(route('master.kendaraan.destroy', $vehicle));
 
@@ -279,10 +278,9 @@ class BladeArmadaTest extends TestCase
             'cabang_id' => $this->cabang->id,
         ]);
 
-        $do = DeliveryOrder::first();
-        if ($do) {
-            $do->update(['driver_id' => $driver->id]);
-        }
+        // Fixture sendiri — jangan bergantung pada DeliveryOrder::first() sisa data lain (bisa kosong).
+        $vehicle = Vehicle::create(['plate' => 'B ' . rand(1000, 9999) . ' DRV', 'type' => 'Truk', 'capacity' => '2 Ton', 'cabang_id' => $this->cabang->id]);
+        DeliveryOrder::factory()->create(['vehicle_id' => $vehicle->id, 'driver_id' => $driver->id]);
 
         $response = $this->actingAs($this->user)->delete(route('master.driver.destroy', $driver));
 

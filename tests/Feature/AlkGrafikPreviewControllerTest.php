@@ -115,6 +115,8 @@ class AlkGrafikPreviewControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $user->forceFill(['manage_type' => 'all'])->save();
+        // Tombol & route Download Excel khusus Owner / Super Admin (checklist akses 27 Nov).
+        $user->assignRole('Super Admin');
 
         $branch = Cabang::factory()->create([
             'kode' => 'ALK-A',

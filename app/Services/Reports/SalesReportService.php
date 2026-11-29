@@ -238,6 +238,11 @@ class SalesReportService
 
         $dpp = $lines->isNotEmpty() ? (float) $lines->sum('dpp') : (float) ($invoice->subtotal ?? $invoice->dpp ?? 0);
         $ppn = $lines->isNotEmpty() ? (float) $lines->sum('ppn') : (float) $invoice->ppn_amount;
+        // Ongkir faktur baru masuk DPP & PPN (bukan biaya lain)
+        $shipDpp = (float) ($invoice->shipping_dpp ?? 0);
+        $shipPpn = (float) ($invoice->shipping_tax ?? 0);
+        $dpp += $shipDpp;
+        $ppn += $shipPpn;
         $hpp = (float) $lines->sum('hpp');
         $margin = round($dpp - $hpp, 2);
         $customer = $invoice->fromModel?->customer;
@@ -257,7 +262,7 @@ class SalesReportService
             'ppn' => $ppn,
             'total' => round((float) $invoice->total - $creditTotal, 2),
             'credit_note_total' => $creditTotal,
-            'other_fees' => round((float) $invoice->total - $creditTotal - (float) $lines->sum('total'), 2),
+            'other_fees' => round((float) $invoice->total - $creditTotal - (float) $lines->sum('total') - $shipDpp - $shipPpn, 2),
             'hpp' => $hpp,
             'hpp_estimated' => $lines->contains(fn ($line) => $line['hpp_source'] === InvoiceItem::COGS_SOURCE_ESTIMATE),
             'margin' => $margin,
