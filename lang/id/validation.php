@@ -49,6 +49,7 @@ return [
     'email' => 'Isian :attribute harus berupa alamat email yang valid.',
     'ends_with' => 'Isian :attribute harus diakhiri dengan salah satu dari: :values.',
     'enum' => 'Pilihan :attribute tidak valid.',
+    'encoding' => 'Isian :attribute harus memakai encoding :encoding.',
     'exists' => 'Pilihan :attribute tidak valid.',
     'extensions' => 'Isian :attribute harus memiliki salah satu ekstensi berikut: :values.',
     'file' => 'Isian :attribute harus berupa berkas.',
