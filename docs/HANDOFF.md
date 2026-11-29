@@ -118,11 +118,10 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
 
 ## 9. Open items
-1. **Waiting for Ko Handy to confirm 3 assumptions** (WA sent via user):
-   a. On-hand stock is treated as coming from this GR first (FIFO); the rest counts as sold → goes to HPP.
-   b. Handling/freight from the goods supplier must be entered via Biaya Landed Cost (vendor = goods supplier) to reach HPP; the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.
-   c. SO `shipping_cost` is no longer used for invoices; ongkir only at Sales Invoice. (Could hide the SO field if confirmed.)
-   If any answer differs, adjust `LandedCostService::allocate` (a), purchase invoice flow (b) or SO form (c).
+1. **Ko Handy's answers on the 3 landed-cost / ongkir assumptions:**
+   a. ⏳ **Still waiting** — on-hand stock is treated as coming from this GR first (FIFO); the rest counts as sold → HPP. If he answers differently, change `LandedCostService::allocate`.
+   b. ✅ Confirmed (29 Nov) — handling/freight from the goods supplier is entered via Biaya Landed Cost (vendor = goods supplier); the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.
+   c. ✅ Confirmed (29 Nov) — ongkir is entered only at Sales Invoice; SO `shipping_cost` is not used for invoices. Possible follow-up (not requested yet): hide the SO ongkir field, which still feeds SO grand total and credit exposure.
 2. Server security findings for the developer (documented in `docs/ops/SECURITY-BASELINE.md` §2): `docker-compose.override.yml` sets `APP_DEBUG=true`/`APP_ENV=local`; MySQL port published on all interfaces; default password fallbacks in compose; `.env` permissions. Install backup cron + offsite copy.
 3. Possible follow-ups not requested yet: credit note for new-style ongkir; landed cost PDF/print; more Pusat Laporan reports (client said more will come); 2FA / Cloudflare WAF (needs cost decision).
 4. Business questions raised while fixing the old failing tests (29 Nov, test-fix round) — code follows the option marked ✔ until Ko Handy decides:
