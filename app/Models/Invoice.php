@@ -47,6 +47,8 @@ class Invoice extends Model
         'pph22_amount',
         'bea_masuk_amount',
         'other_fee',
+        'shipping_dpp',
+        'shipping_tax',
         'total',
         'price_variance_amount',
         'tax_adjustment', // DPP/PPN disamakan dengan Faktur Pajak supplier (PurchaseInvoiceTaxAdjustment)
@@ -90,6 +92,8 @@ class Invoice extends Model
         'exchange_rate' => 'decimal:8',
         'pph22_amount' => 'float',
         'bea_masuk_amount' => 'float',
+        'shipping_dpp' => 'float',
+        'shipping_tax' => 'float',
     ];
 
     public function getStatusAttribute($value): ?string
@@ -285,6 +289,12 @@ class Invoice extends Model
                 $invoice->dpp = $invoice->subtotal ?? 0;
             }
         });
+    }
+
+    /** Ongkir faktur baru (masuk DPP + PPN, akun penjualan). Faktur lama: 0, ongkir ada di other_fee. */
+    public function hasShippingInDpp(): bool
+    {
+        return (float) ($this->shipping_dpp ?? 0) > 0;
     }
 
     public function getOtherFeeTotalAttribute(): int

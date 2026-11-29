@@ -204,8 +204,8 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Ongkos Kirim
+                        <label for="otherFeeDisplay" class="block text-xs font-semibold text-gray-700 mb-1.5">
+                            Ongkos Kirim (sebelum PPN)
                         </label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-gray-400 pointer-events-none">Rp</span>
@@ -217,8 +217,10 @@
                                 placeholder="0"
                                 class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-xl text-sm font-mono font-medium text-gray-800 text-right focus:outline-none focus:border-[#15803d]"
                             >
-                            <input type="hidden" name="other_fee" id="otherFeeInput" value="0">
+                            <input type="hidden" name="other_fee" id="otherFeeInput" value="{{ (float) old('other_fee', 0) }}">
                         </div>
+                        <p class="mt-1 text-xs text-gray-600">Masuk DPP dan dikenai PPN seperti barang; dicatat ke akun penjualan. Diisi sekali di faktur ini.</p>
+                        @error('other_fee')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
 
                     <div class="sm:col-span-3">
@@ -267,7 +269,6 @@
         const hint = document.getElementById('noSoSelectedHint');
         const custName = document.getElementById('custName');
         const custTerms = document.getElementById('custTerms');
-        const otherFeeInput = document.getElementById('otherFeeInput');
 
         if (!soId || !soDataMap[soId]) {
             if (hint) hint.style.display = 'block';
@@ -283,12 +284,6 @@
         custName.innerText = data.customer ? data.customer.name : 'Customer';
         custTerms.innerText = `Tipe: ${data.customer ? (data.customer.tipe_pembayaran || 'Kredit') : 'Kredit'} · Pajak: ${data.tipe_pajak}`;
 
-        if (otherFeeInput) {
-            const cost = data.shipping_cost || 0;
-            otherFeeInput.value = cost;
-            const display = document.getElementById('otherFeeDisplay');
-            if (display) display.value = cost > 0 ? Number(cost).toLocaleString('id-ID') : '0';
-        }
 
         const targetGroup = document.getElementById(`so-sj-group-${soId}`);
         if (targetGroup) {

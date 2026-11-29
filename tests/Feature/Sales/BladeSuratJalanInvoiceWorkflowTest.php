@@ -450,6 +450,61 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $response->assertRedirect(route('penjualan.invoices.show', $inv));
     }
 
+    /** Ko Handy 29 Nov 2026: ongkir diinput di faktur, masuk DPP + PPN, dicatat ke akun penjualan barang (bukan beban). */
+    public function test_ongkir_faktur_masuk_dpp_ppn_dan_akun_penjualan(): void
+    {
+        ChartOfAccount::firstOrCreate(['code' => '2120.06'], ['name' => 'PPN Keluaran', 'type' => 'Liability', 'is_active' => true]);
+        $so = SaleOrder::create([
+            'so_number' => 'SO-TEST-ONGKIR-' . uniqid(), 'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id,
+            'order_date' => now(), 'status' => 'approved', 'approve_at' => now(), 'approve_by' => $this->user->id,
+            'created_by' => $this->user->id, 'total_amount' => 100000, 'shipping_cost' => 99000,
+        ]);
+        $soItem = SaleOrderItem::create([
+            'sale_order_id' => $so->id, 'product_id' => $this->product->id, 'quantity' => 2, 'delivered_quantity' => 0,
+            'unit_price' => 50000, 'tax' => 12, 'tipe_pajak' => 'Eksklusif',
+        ]);
+        $do = DeliveryOrder::create([
+            'do_number' => 'DO-TEST-ONGKIR-' . uniqid(), 'delivery_date' => now(), 'warehouse_id' => $this->warehouse->id,
+            'cabang_id' => $this->cabang->id, 'status' => 'received', 'created_by' => $this->user->id,
+        ]);
+        $do->salesOrders()->sync([$so->id]);
+        DeliveryOrderItem::create(['delivery_order_id' => $do->id, 'product_id' => $this->product->id, 'quantity' => 2, 'sale_order_item_id' => $soItem->id]);
+        $sj = SuratJalan::create([
+            'sj_number' => 'SJ-TEST-ONGKIR-' . uniqid(), 'issued_at' => now(), 'status' => SuratJalan::STATUS_ISSUED,
+            'signed_by' => $this->user->id, 'created_by' => $this->user->id, 'cabang_id' => $this->cabang->id,
+        ]);
+        $sj->deliveryOrder()->sync([$do->id]);
+
+        $this->actingAs($this->user)->post(route('penjualan.invoices.store'), [
+            'surat_jalan_ids' => [$sj->id], 'invoice_date' => now()->format('Y-m-d'), 'due_date' => now()->addDays(30)->format('Y-m-d'),
+            'cabang_id' => $this->cabang->id, 'other_fee' => 20000,
+        ])->assertSessionHasNoErrors()->assertRedirect();
+
+        $inv = Invoice::latest('id')->first();
+        // DPP = barang 100.000 + ongkir 20.000 (ongkir SO 99.000 diabaikan: diinput di faktur)
+        // PPN 12% × DPP Nilai Lain: barang 11.000 + ongkir 2.200
+        $this->assertEqualsWithDelta(100000, (float) $inv->subtotal, 0.01);
+        $this->assertEqualsWithDelta(120000, (float) $inv->dpp, 0.01);
+        $this->assertEqualsWithDelta(20000, (float) $inv->shipping_dpp, 0.01);
+        $this->assertEqualsWithDelta(2200, (float) $inv->shipping_tax, 0.01);
+        $this->assertEqualsWithDelta(13200, (float) $inv->tax, 0.01);
+        $this->assertEqualsWithDelta(133200, (float) $inv->total, 0.01);
+        $this->assertSame(0, $inv->other_fee_total);
+
+        $lines = \App\Models\JournalEntry::where('source_type', Invoice::class)->where('source_id', $inv->id)->where('journal_type', 'sales')->with('coa')->get();
+        $by = fn (string $code, string $side) => (float) $lines->filter(fn ($l) => $l->coa?->code === $code)->sum($side);
+        $this->assertEqualsWithDelta(120000, $by('4100.10', 'credit'), 0.01, 'ongkir ke akun penjualan barang');
+        $this->assertEqualsWithDelta(13200, $by('2120.06', 'credit'), 0.01);
+        $this->assertEqualsWithDelta(133200, $by('1120', 'debit'), 0.01, 'piutang = total faktur');
+        $this->assertEqualsWithDelta((float) $lines->sum('debit'), (float) $lines->sum('credit'), 0.01);
+        $this->assertFalse($lines->contains(fn ($l) => str_contains((string) $l->description, 'Biaya Pengiriman')));
+
+        $this->actingAs($this->user)->get(route('penjualan.invoices.show', $inv))->assertOk()->assertSee('termasuk Ongkos Kirim');
+        $this->actingAs($this->user)->get(route('penjualan.invoices.pdf', $inv))->assertOk();
+        $html = view('pdf.sale-order-invoice', ['invoice' => $inv->fresh(['invoiceItem.product'])])->render();
+        $this->assertStringContainsString('Ongkos Kirim', $html);
+    }
+
     public function test_sales_invoice_show_and_pdf_download(): void
     {
         $so = SaleOrder::create([

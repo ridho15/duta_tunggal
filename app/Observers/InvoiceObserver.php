@@ -169,7 +169,7 @@ class InvoiceObserver
         ]);
 
         // Check if critical financial fields changed (amounts, dates, etc.)
-        $financialFields = ['subtotal', 'total', 'ppn_rate', 'invoice_date', 'other_fee'];
+        $financialFields = ['subtotal', 'total', 'ppn_rate', 'invoice_date', 'other_fee', 'shipping_dpp', 'shipping_tax'];
         $financialChanged = false;
         foreach ($financialFields as $field) {
             if ($invoice->wasChanged($field)) {
@@ -544,6 +544,26 @@ class InvoiceObserver
             }
         }
 
+        // CREDIT: Ongkir faktur baru (Ko Handy 29 Nov 2026) — bagian DPP, dicatat ke akun penjualan barang
+        // (akun barang pertama; bila tidak ada, akun Penjualan default). PPN-nya ikut PPN Keluaran di bawah.
+        $shippingDpp = round((float) ($invoice->shipping_dpp ?? 0), 2);
+        if ($shippingDpp > 0) {
+            $shippingCoaId = $invoiceItems->first()?->product?->sales_coa_id ?? $revenueCoa->id;
+            $createdRevenueEntries[] = \App\Models\JournalEntry::create([
+                'coa_id' => $shippingCoaId,
+                'date' => $date,
+                'reference' => $invoice->invoice_number,
+                'description' => 'Sales Invoice - Revenue: Ongkos Kirim',
+                'debit' => 0,
+                'credit' => $shippingDpp,
+                'journal_type' => 'sales',
+                'source_type' => Invoice::class,
+                'source_id' => $invoice->id,
+                'cabang_id' => $invoice->cabang_id,
+            ] + $this->salesJournalCurrencyPayload($invoice, $shippingDpp));
+            $totalRevenue += $shippingDpp;
+        }
+
         // CREDIT: PPn Keluaran at invoice level.
         $totalTaxAmount = (float) $invoiceItems->sum('tax_amount');
         if ($totalTaxAmount <= 0) {
@@ -558,13 +578,14 @@ class InvoiceObserver
                     $totalTaxAmount = max(0.0, (float) $invoice->subtotal * ($taxVal / 100));
                 }
             } elseif ((float) $invoice->total > (float) $invoice->subtotal) {
-                $diff = (float) $invoice->total - (float) $invoice->subtotal - (float) $otherFeeTotal;
+                $diff = (float) $invoice->total - (float) $invoice->subtotal - (float) $otherFeeTotal
+                    - (float) ($invoice->shipping_dpp ?? 0) - (float) ($invoice->shipping_tax ?? 0);
                 if ($diff > 0) {
                     $totalTaxAmount = $diff;
                 }
             }
         }
-        $totalTaxAmount = round($totalTaxAmount, 2);
+        $totalTaxAmount = round($totalTaxAmount + (float) ($invoice->shipping_tax ?? 0), 2);
         
         if ($totalTaxAmount > 0 && $ppnKeluaranCoa) {
             \App\Models\JournalEntry::create([

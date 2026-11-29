@@ -219,6 +219,12 @@
                     <span>DPP (Dasar Pengenaan Pajak)</span>
                     <span class="font-semibold text-gray-900">Rp {{ number_format((float)$invoice->dpp, 0, ',', '.') }}</span>
                 </div>
+                @if($invoice->hasShippingInDpp())
+                    <div class="flex justify-between text-gray-600 pl-3">
+                        <span>termasuk Ongkos Kirim</span>
+                        <span class="font-semibold text-gray-900">Rp {{ number_format((float)$invoice->shipping_dpp, 0, ',', '.') }}</span>
+                    </div>
+                @endif
 
                 @if((float)$invoice->tax > 0)
                     {{-- DPP Nilai Lain = 11/12 × DPP; PPN 12% × Nilai Lain (efektif 11%). Dipakai untuk Faktur Pajak. --}}
