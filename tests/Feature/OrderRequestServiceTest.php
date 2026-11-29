@@ -83,37 +83,44 @@ beforeEach(function () {
     ]);
 });
 
-test('approval without approved item keeps header from becoming approved', function () {
+// Aturan sejak 19 Sep 2026: approve Order Request = menyetujui semua item yang masih Draft
+// (item yang tidak diberi keputusan / berkeputusan Draft ikut Approved). Hanya item yang
+// eksplisit ditolak (dengan alasan) yang tidak ikut. Sama dengan tombol Approve di layar Blade
+// (OrderRequestController::approve menyetujui seluruh baris item).
+test('approval with draft item decisions approves the remaining draft items', function () {
     $this->orderRequest->update(['status' => 'request_approve']);
     $this->itemA->update(['status' => OrderRequestItem::STATUS_DRAFT]);
     $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
 
-    expect(fn () => $this->service->approve($this->orderRequest->fresh(['orderRequestItem']), [
-            'create_purchase_order' => false,
-            'selected_items' => [
-                ['item_id' => $this->itemA->id, 'approval_status' => OrderRequestItem::STATUS_DRAFT, 'include' => true],
-                ['item_id' => $this->itemB->id, 'approval_status' => OrderRequestItem::STATUS_DRAFT, 'include' => true],
-            ],
-        ]))
-        ->toThrow(\InvalidArgumentException::class, 'Masih ada item berstatus Draft');
+    $result = $this->service->approve($this->orderRequest->fresh(['orderRequestItem']), [
+        'create_purchase_order' => false,
+        'selected_items' => [
+            ['item_id' => $this->itemA->id, 'approval_status' => OrderRequestItem::STATUS_DRAFT, 'include' => true],
+            ['item_id' => $this->itemB->id, 'approval_status' => OrderRequestItem::STATUS_DRAFT, 'include' => true],
+        ],
+    ]);
 
-    expect($this->orderRequest->fresh()->status)->toBe('request_approve');
-    expect($this->itemA->fresh()->status)->toBe(OrderRequestItem::STATUS_DRAFT);
-    expect($this->itemB->fresh()->status)->toBe(OrderRequestItem::STATUS_DRAFT);
+    expect($result->fresh()->status)->toBe('approved');
+    expect($this->itemA->fresh()->status)->toBe(OrderRequestItem::STATUS_APPROVED)
+        ->and($this->itemA->fresh()->approved_by)->toBe($this->user->id);
+    expect($this->itemB->fresh()->status)->toBe(OrderRequestItem::STATUS_APPROVED)
+        ->and($this->itemB->fresh()->approved_by)->toBe($this->user->id);
     expect(PurchaseOrder::count())->toBe(0);
 });
 
-test('approval without selected item decisions is rejected', function () {
+test('approval without selected item decisions approves all draft items', function () {
     $this->orderRequest->update(['status' => 'request_approve']);
+    $this->itemA->update(['status' => OrderRequestItem::STATUS_DRAFT]);
+    $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
 
-    expect(fn () => $this->service->approve($this->orderRequest->fresh(['orderRequestItem']), [
-            'create_purchase_order' => false,
-        ]))
-        ->toThrow(\InvalidArgumentException::class, 'Keputusan item wajib diisi sebelum Order Request dapat di-approve.');
+    $result = $this->service->approve($this->orderRequest->fresh(['orderRequestItem']), [
+        'create_purchase_order' => false,
+    ]);
 
-    expect($this->orderRequest->fresh()->status)->toBe('request_approve');
+    expect($result->fresh()->status)->toBe('approved');
     expect($this->itemA->fresh()->status)->toBe(OrderRequestItem::STATUS_APPROVED);
     expect($this->itemB->fresh()->status)->toBe(OrderRequestItem::STATUS_APPROVED);
+    expect(PurchaseOrder::count())->toBe(0);
 });
 
 test('approval rejects header when all items are rejected', function () {
@@ -143,40 +150,46 @@ test('approval rejects header when all items are rejected', function () {
     expect(PurchaseOrder::count())->toBe(0);
 });
 
-test('approval rejects partial decision while any item remains draft', function () {
+test('approval with one approved and one draft item converts both into the purchase order', function () {
     $this->orderRequest->update(['status' => 'request_approve']);
     $this->itemA->update(['status' => OrderRequestItem::STATUS_DRAFT]);
     $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
 
-    expect(fn () => $this->service->approve($this->orderRequest->fresh(['orderRequestItem.product']), [
-            'create_purchase_order' => true,
-            'po_number' => 'PO-PARTIAL-APPROVAL-001',
-            'supplier_id' => $this->supplier->id,
-            'order_date' => Carbon::now()->toDateTimeString(),
-            'selected_items' => [
-                [
-                    'item_id' => $this->itemA->id,
-                    'approval_status' => OrderRequestItem::STATUS_APPROVED,
-                    'quantity' => 5,
-                    'unit_price' => 15000,
-                    'include' => true,
-                ],
-                [
-                    'item_id' => $this->itemB->id,
-                    'approval_status' => OrderRequestItem::STATUS_DRAFT,
-                    'quantity' => 3,
-                    'unit_price' => 27500,
-                    'include' => true,
-                ],
+    $result = $this->service->approve($this->orderRequest->fresh(['orderRequestItem.product']), [
+        'create_purchase_order' => true,
+        'po_number' => 'PO-PARTIAL-APPROVAL-001',
+        'supplier_id' => $this->supplier->id,
+        'order_date' => Carbon::now()->toDateTimeString(),
+        'selected_items' => [
+            [
+                'item_id' => $this->itemA->id,
+                'approval_status' => OrderRequestItem::STATUS_APPROVED,
+                'quantity' => 5,
+                'unit_price' => 15000,
+                'include' => true,
             ],
-        ]))
-        ->toThrow(\InvalidArgumentException::class, 'Masih ada item berstatus Draft');
+            [
+                'item_id' => $this->itemB->id,
+                'approval_status' => OrderRequestItem::STATUS_DRAFT,
+                'quantity' => 3,
+                'unit_price' => 27500,
+                'include' => true,
+            ],
+        ],
+    ]);
 
-    expect($this->orderRequest->fresh()->status)->toBe('request_approve');
-    expect(PurchaseOrder::count())->toBe(0);
+    expect($this->itemB->fresh()->status)->toBe(OrderRequestItem::STATUS_APPROVED);
+    expect($result->fresh()->status)->toBe('approved');
+    expect(PurchaseOrder::count())->toBe(1);
+    expect($result->fresh()->purchaseOrders()->first()->purchaseOrderItem->pluck('refer_item_model_id')->sort()->values()->all())
+        ->toBe(collect([$this->itemA->id, $this->itemB->id])->sort()->values()->all());
 });
 
-test('approval marks header partial when items are explicitly approved and rejected', function () {
+// Header 'partial' kini berarti "Diproses Sebagian" (pemenuhan/penerimaan sebagian, label di
+// layar Order Request). Item yang ditolak tidak dihitung, jadi setelah PO untuk item yang
+// disetujui di-approve (belum ada penerimaan) header kembali 'approved'
+// (OrderRequest::syncFulfillmentStatus, dipanggil PurchaseOrderService::approvePo).
+test('approval with approved and rejected items creates purchase order only for approved item', function () {
     $this->orderRequest->update(['status' => 'request_approve']);
     $this->itemA->update(['status' => OrderRequestItem::STATUS_DRAFT]);
     $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
@@ -207,8 +220,11 @@ test('approval marks header partial when items are explicitly approved and rejec
 
     $purchaseOrder = $result->fresh()->purchaseOrders()->first();
 
-    expect($result->fresh()->status)->toBe('partial');
-    expect($purchaseOrder)->not->toBeNull();
+    expect($this->itemB->fresh()->status)->toBe(OrderRequestItem::STATUS_REJECTED)
+        ->and($this->itemB->fresh()->rejection_note)->toBe('Tidak dibutuhkan');
+    expect($result->fresh()->status)->toBe('approved');
+    expect($purchaseOrder)->not->toBeNull()
+        ->and($purchaseOrder->status)->toBe('approved');
     expect($purchaseOrder->purchaseOrderItem)->toHaveCount(1)
         ->and($purchaseOrder->purchaseOrderItem->first()->refer_item_model_id)->toBe($this->itemA->id);
 });
@@ -435,7 +451,7 @@ test('create purchase order from order request auto approves purchase order', fu
         ->and($po->approved_by)->toBe($this->user->id);
 });
 
-test('createPurchaseOrder with selected_items only converts approved order request items', function () {
+test('createPurchaseOrder with selected_items never converts rejected order request items', function () {
     $this->orderRequest->update(['status' => 'approved']);
     $this->itemA->update(['status' => OrderRequestItem::STATUS_APPROVED]);
     $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
@@ -464,16 +480,18 @@ test('createPurchaseOrder with selected_items only converts approved order reque
         ],
     ])->fresh(['purchaseOrderItem']);
 
-    expect($po->purchaseOrderItem)->toHaveCount(1)
-        ->and($po->purchaseOrderItem->first()->refer_item_model_id)->toBe($this->itemA->id);
+    // Header sudah Approved: item Draft lama ikut dianggap disetujui, item Rejected tidak pernah masuk PO.
+    expect($po->purchaseOrderItem->pluck('refer_item_model_id')->sort()->values()->all())
+        ->toBe(collect([$this->itemA->id, $this->itemB->id])->sort()->values()->all())
+        ->and($po->purchaseOrderItem->pluck('refer_item_model_id'))->not->toContain($rejectedItem->id);
 });
 
-test('createPurchaseOrder without selected_items only converts approved order request items', function () {
+test('createPurchaseOrder without selected_items never converts rejected order request items', function () {
     $this->orderRequest->update(['status' => 'approved']);
     $this->itemA->update(['status' => OrderRequestItem::STATUS_APPROVED]);
     $this->itemB->update(['status' => OrderRequestItem::STATUS_DRAFT]);
 
-    OrderRequestItem::factory()->create([
+    $rejectedItem = OrderRequestItem::factory()->create([
         'order_request_id' => $this->orderRequest->id,
         'product_id' => $this->productB->id,
         'supplier_id' => $this->supplier->id,
@@ -492,8 +510,9 @@ test('createPurchaseOrder without selected_items only converts approved order re
         'order_date' => now()->toDateTimeString(),
     ])->fresh(['purchaseOrderItem']);
 
-    expect($po->purchaseOrderItem)->toHaveCount(1)
-        ->and($po->purchaseOrderItem->first()->refer_item_model_id)->toBe($this->itemA->id);
+    expect($po->purchaseOrderItem->pluck('refer_item_model_id')->sort()->values()->all())
+        ->toBe(collect([$this->itemA->id, $this->itemB->id])->sort()->values()->all())
+        ->and($po->purchaseOrderItem->pluck('refer_item_model_id'))->not->toContain($rejectedItem->id);
 });
 
 // ─── Feature 2: tax_type → tipe_pajak mapping ────────────────────────────────

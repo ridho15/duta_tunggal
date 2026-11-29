@@ -338,13 +338,15 @@ class VendorPaymentTest extends TestCase
             'created_by' => $this->user->id
         ]);
 
-        // Create payment using deposit
+        // Create payment using deposit — saldo deposit hanya dipakai oleh pembayaran yang sudah diposting
+        // (bukan Draft), lihat VendorPaymentDetailObserver::created.
         $depositPayment = VendorPayment::factory()->create([
             'supplier_id' => $this->supplier->id,
             'payment_date' => now(),
             'total_payment' => 50000,
             'payment_method' => 'Deposit',
             'coa_id' => $this->chartOfAccount->id,
+            'status' => VendorPayment::STATUS_PARTIAL,
         ]);
 
         VendorPaymentDetail::factory()->create([

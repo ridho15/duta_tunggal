@@ -59,6 +59,8 @@ class OrderRequestEnhancementsTest extends TestCase
 
         $orderRequestItem = OrderRequestItem::create([
             'order_request_id' => $orderRequest->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => OrderRequestItem::STATUS_APPROVED,
             'product_id' => $this->product->id,
             'quantity' => 10,
             'unit_price' => 15000,
@@ -114,6 +116,8 @@ class OrderRequestEnhancementsTest extends TestCase
 
         $orderRequestItem = OrderRequestItem::create([
             'order_request_id' => $orderRequest->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => OrderRequestItem::STATUS_APPROVED,
             'product_id' => $this->product->id,
             'quantity' => 100,
             'unit_price' => 10000,
@@ -187,6 +191,8 @@ class OrderRequestEnhancementsTest extends TestCase
 
         OrderRequestItem::create([
             'order_request_id' => $orderRequest->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => OrderRequestItem::STATUS_APPROVED,
             'product_id' => $this->product->id,
             'supplier_id' => $this->supplier->id,
             'quantity' => 50,
@@ -228,6 +234,8 @@ class OrderRequestEnhancementsTest extends TestCase
         
         $orderRequestItem = OrderRequestItem::create([
             'order_request_id' => $orderRequest->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => OrderRequestItem::STATUS_APPROVED,
             'product_id' => $this->product->id,
             'supplier_id' => $this->supplier->id,
             'quantity' => 20,
@@ -266,6 +274,8 @@ class OrderRequestEnhancementsTest extends TestCase
 
         $orderRequestItem = OrderRequestItem::create([
             'order_request_id' => $orderRequest->id,
+            'cabang_id' => $this->cabang->id,
+            'status' => OrderRequestItem::STATUS_APPROVED,
             'product_id' => $this->product->id,
             'supplier_id' => $this->supplier->id,
             'quantity' => 100,

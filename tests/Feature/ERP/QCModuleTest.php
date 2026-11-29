@@ -76,6 +76,7 @@ class QCModuleTest extends TestCase
             'status'           => 0,
             'warehouse_id'     => $this->warehouse->id,
             'product_id'       => $this->product->id,
+            'cabang_id'        => $this->cabang->id, // QC tersaring CabangScope cabang user
             'from_model_id'    => $receiptItem->id,
             'from_model_type'  => 'App\\Models\\PurchaseReceiptItem',
             'date_send_stock'  => now()->toDateString(),
@@ -143,6 +144,7 @@ class QCModuleTest extends TestCase
             'status'           => 0,
             'warehouse_id'     => $this->warehouse->id,
             'product_id'       => $this->product->id,
+            'cabang_id'        => $this->cabang->id, // QC tersaring CabangScope cabang user
             'from_model_id'    => 1,
             'from_model_type'  => 'App\\Models\\PurchaseReceiptItem',
             'date_send_stock'  => $yesterday,

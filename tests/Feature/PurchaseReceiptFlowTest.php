@@ -313,28 +313,42 @@ class PurchaseReceiptFlowTest extends TestCase
             'currency_id' => $this->currency->id,
         ]);
 
-        // Received 12 instead of ordered 10
+        // Lebih kirim (12 dari pesanan 10) ditolak: PO adalah komitmen ke vendor, penerimaan tidak boleh
+        // melebihi sisa PO (OrderRequestQuantityLock::validatePurchaseReceiptItem). Kelebihan dikembalikan ke vendor.
+        try {
+            PurchaseReceiptItem::factory()->create([
+                'purchase_receipt_id' => $purchaseReceipt->id,
+                'purchase_order_item_id' => $poItem->id,
+                'product_id' => $this->product->id,
+                'qty_received' => 12,
+                'qty_accepted' => 12,
+                'qty_rejected' => 0,
+                'warehouse_id' => $this->warehouse->id,
+                'status' => 'pending',
+            ]);
+            $this->fail('Penerimaan melebihi sisa PO seharusnya ditolak.');
+        } catch (\InvalidArgumentException $e) {
+            $this->assertSame('Quantity Received (12) tidak boleh melebihi sisa PO (10).', $e->getMessage());
+        }
+
+        $this->assertDatabaseMissing('purchase_receipt_items', [
+            'purchase_order_item_id' => $poItem->id,
+        ]);
+
+        // Qty sesuai sisa PO tetap bisa diterima.
         $receiptItem = PurchaseReceiptItem::factory()->create([
             'purchase_receipt_id' => $purchaseReceipt->id,
             'purchase_order_item_id' => $poItem->id,
             'product_id' => $this->product->id,
-            'qty_received' => 12,
-            'qty_accepted' => 12,
+            'qty_received' => 10,
+            'qty_accepted' => 10,
             'qty_rejected' => 0,
-            'reason_rejected' => 'Over delivery - accepted per PO terms',
             'warehouse_id' => $this->warehouse->id,
             'status' => 'pending',
         ]);
 
-        $this->assertDatabaseHas('purchase_receipt_items', [
-            'qty_received' => 12,
-            'qty_accepted' => 12,
-            'reason_rejected' => 'Over delivery - accepted per PO terms',
-        ]);
-
-        // Verify over delivery is recorded
-        $receiptItem->refresh();
-        $this->assertEquals(0, $receiptItem->qty_rejected); // No rejection for over delivery
+        $this->assertEquals(10, (float) $receiptItem->fresh()->qty_received);
+        $this->assertEquals(0, (float) $receiptItem->fresh()->qty_rejected);
     }
 
     #[Test]
@@ -487,6 +501,7 @@ class PurchaseReceiptFlowTest extends TestCase
         $purchaseOrder = PurchaseOrder::factory()->create([
             'supplier_id' => $this->supplier->id,
             'po_number' => 'PO-QC-TEST-001',
+            'cabang_id' => $this->user->cabang_id, // GRN otomatis ikut cabang PO; CabangScope user harus bisa melihatnya
             'order_date' => now(),
             'expected_date' => now()->addDays(7),
             'status' => 'approved',

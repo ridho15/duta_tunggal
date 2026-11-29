@@ -32,6 +32,19 @@ function makeOrderRequestMock(string $status, array $items, ?array $expectedUpda
 }
 
 /**
+ * Pemenuhan hanya menghitung item berstatus Approved (item Draft/Rejected diabaikan),
+ * jadi fixture memakai item Approved.
+ */
+function approvedOrItem(float $quantity, float $fulfilled): OrderRequestItem
+{
+    return new OrderRequestItem([
+        'quantity' => $quantity,
+        'fulfilled_quantity' => $fulfilled,
+        'status' => OrderRequestItem::STATUS_APPROVED,
+    ]);
+}
+
+/**
  * Tests for OrderRequest::syncFulfillmentStatus()
  *
  * Verifies that:
@@ -44,7 +57,7 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
 
     it('transitions approved → complete when all items fully fulfilled', function () {
         $or = makeOrderRequestMock('approved', [
-            new OrderRequestItem(['quantity' => 10, 'fulfilled_quantity' => 10]),
+            approvedOrItem(10, 10),
         ], ['status' => 'complete']);
 
         $or->syncFulfillmentStatus();
@@ -54,8 +67,8 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
 
     it('transitions approved → partial when some items partially fulfilled', function () {
         $or = makeOrderRequestMock('approved', [
-            new OrderRequestItem(['quantity' => 10, 'fulfilled_quantity' => 5]),
-            new OrderRequestItem(['quantity' => 20, 'fulfilled_quantity' => 0]),
+            approvedOrItem(10, 5),
+            approvedOrItem(20, 0),
         ], ['status' => 'partial']);
 
         $or->syncFulfillmentStatus();
@@ -64,9 +77,10 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
     });
 
     it('stays approved when nothing is fulfilled', function () {
+        // syncFulfillmentStatus menulis ulang 'approved' (no-op di Eloquent bila nilainya sama).
         $or = makeOrderRequestMock('approved', [
-            new OrderRequestItem(['quantity' => 10, 'fulfilled_quantity' => 0]),
-        ]);
+            approvedOrItem(10, 0),
+        ], ['status' => 'approved']);
 
         $or->syncFulfillmentStatus();
 
@@ -75,7 +89,7 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
 
     it('does NOT transition a draft order', function () {
         $or = makeOrderRequestMock('draft', [
-            new OrderRequestItem(['quantity' => 5, 'fulfilled_quantity' => 5]),
+            approvedOrItem(5, 5),
         ]);
 
         $or->syncFulfillmentStatus();
@@ -85,7 +99,7 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
 
     it('does NOT transition a closed order', function () {
         $or = makeOrderRequestMock('closed', [
-            new OrderRequestItem(['quantity' => 5, 'fulfilled_quantity' => 5]),
+            approvedOrItem(5, 5),
         ]);
 
         $or->syncFulfillmentStatus();
@@ -95,13 +109,28 @@ describe('OrderRequest::syncFulfillmentStatus()', function () {
 
     it('transitions partial → complete once last item is fulfilled', function () {
         $or = makeOrderRequestMock('partial', [
-            new OrderRequestItem(['quantity' => 10, 'fulfilled_quantity' => 10]),
-            new OrderRequestItem(['quantity' => 20, 'fulfilled_quantity' => 20]),
+            approvedOrItem(10, 10),
+            approvedOrItem(20, 20),
         ], ['status' => 'complete']);
 
         $or->syncFulfillmentStatus();
 
             expect($or->status)->toBe('complete');
+    });
+
+    it('ignores rejected items when deciding complete', function () {
+        $or = makeOrderRequestMock('approved', [
+            approvedOrItem(10, 10),
+            new OrderRequestItem([
+                'quantity' => 5,
+                'fulfilled_quantity' => 0,
+                'status' => OrderRequestItem::STATUS_REJECTED,
+            ]),
+        ], ['status' => 'complete']);
+
+        $or->syncFulfillmentStatus();
+
+        expect($or->status)->toBe('complete');
     });
 
     it('remaining_quantity accessor returns correct value', function () {

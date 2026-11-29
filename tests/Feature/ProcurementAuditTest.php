@@ -62,6 +62,9 @@ class ProcurementAuditTest extends TestCase
             'symbol' => 'Rp',
             'nilai' => 1
         ]);
+        // DO selesai memposting jurnal pengiriman: butuh COA Persediaan & Barang Terkirim.
+        \App\Models\ChartOfAccount::firstOrCreate(['code' => '1140.10'], ['name' => 'Persediaan', 'type' => 'Asset']);
+        \App\Models\ChartOfAccount::firstOrCreate(['code' => '1140.20'], ['name' => 'Barang Terkirim', 'type' => 'Asset']);
         $this->driver = \App\Models\Driver::factory()->create();
         $this->vehicle = \App\Models\Vehicle::factory()->create();
     }
@@ -614,6 +617,7 @@ class ProcurementAuditTest extends TestCase
             'product_id' => $this->product->id,
             'warehouse_id' => $this->warehouse->id,
             'quantity' => 100,
+            'qty_received' => 100, // QC passed tidak boleh melebihi qty_received (QualityControlObserver)
             'unit_price' => 50000,
             'total_amount' => 5000000,
         ]);
@@ -653,9 +657,6 @@ class ProcurementAuditTest extends TestCase
             'total_amount' => 5000000,
         ]);
 
-        // 5. Update receipt item received quantity
-        $receiptItem1->update(['qty_received' => 100]);
-
         // Verify complete workflow
         $this->assertEquals('approved', $po->status);
         $this->assertEquals('completed', $receipt1->status);
@@ -666,7 +667,10 @@ class ProcurementAuditTest extends TestCase
 
         // Verify workflow continuity
         $this->assertEquals($po->id, $receipt1->purchase_order_id);
-        $this->assertEquals($receiptItem1->id, $doItem->purchase_receipt_item_id);
+        // Tautan DO item → receipt item (purchase_receipt_item_id) dihapus dari DeliveryOrderItem (Mar 2026):
+        // DO adalah dokumen penjualan; kesinambungan diuji lewat DO item yang tersimpan di DO ini.
+        $this->assertEquals($do->id, $doItem->delivery_order_id);
+        $this->assertEquals(100, (float) $doItem->quantity);
         $this->assertEquals($receiptItem1->id, $qc->from_model_id);
     }
 

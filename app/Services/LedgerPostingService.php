@@ -317,7 +317,10 @@ class LedgerPostingService
                 // Legacy fallback: derive the amount from the stored grand total.
                 // Treat sub-rupiah residuals as rounding noise so they do not become
                 // false shipping/additional-fee journal lines.
-                $legacyOtherFee = max(0.0, $total - $subtotal - $actualPpnAmount);
+                // PPN impor ada di total faktur tetapi baru dijurnal saat pembayaran (VendorPayment):
+                // jangan sampai terbaca sebagai biaya lain-lain (beban ganda dengan PPN Masukan saat bayar).
+                $ppnInTotal = $isImportPurchase ? $ppnAmount : $actualPpnAmount;
+                $legacyOtherFee = max(0.0, $total - $subtotal - $ppnInTotal);
                 $totalOtherFees = $legacyOtherFee >= 1 ? round($legacyOtherFee) : 0.0;
             }
 

@@ -132,7 +132,7 @@ it('creates purchase order with complete data through service', function () {
     $currencyData = [
         [
             'currency_id' => $this->currency->id,
-            'nominal' => 95000,
+            'nominal' => 1, // kurs ke Rupiah (IDR = 1), dipakai PurchaseOrderService::calculateTotalSummary
         ],
     ];
 

@@ -207,6 +207,15 @@ describe('Purchase Order Approval', function () {
             'status' => 'draft',
         ]);
 
+        // PO tanpa item ditolak saat approve (PurchaseOrderService::approvePo), jadi fixture memakai satu item.
+        PurchaseOrderItem::factory()->create([
+            'purchase_order_id' => $purchaseOrder->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+            'unit_price' => 15000,
+            'currency_id' => $this->currency->id,
+        ]);
+
         $service = app(PurchaseOrderService::class);
         $approvedPO = $service->approvePo($purchaseOrder, $this->user->id);
 
@@ -690,10 +699,10 @@ describe('Complete Purchase Flow Integration', function () {
             'tipe_pajak' => 'Eklusif',
         ]);
 
-        // Step 3: Add currency
+        // Step 3: Add currency — nominal = kurs ke Rupiah (IDR = 1), bukan nilai PO.
         $purchaseOrder->purchaseOrderCurrency()->create([
             'currency_id' => $this->currency->id,
-            'nominal' => 165000,
+            'nominal' => 1,
         ]);
 
         // Step 4: Add biaya
