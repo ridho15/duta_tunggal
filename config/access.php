@@ -442,6 +442,22 @@ return [
                     'default_from' => ['penjualan.laporan', 'pembelian.laporan', 'gudang.laporan', 'laporan.financial'],
                     'actions' => ['view' => ['Lihat', ['index']]],
                 ],
+                // Gambaran usaha untuk owner: bawaan peran yang bisa membuka Laporan Keuangan
+                'laporan.ringkasan-bisnis' => [
+                    'label' => 'Ringkasan Bisnis', 'prefix' => 'laporan.ringkasan-bisnis',
+                    'default_from' => ['laporan.financial'],
+                    'actions' => ['view' => ['Lihat', ['index']]],
+                ],
+                'laporan.laba-produk-customer' => [
+                    'label' => 'Laba per Produk & Customer', 'prefix' => 'laporan.laba-produk-customer',
+                    'default_from' => ['laporan.financial'],
+                    'actions' => ['view' => ['Lihat', ['index']]],
+                ],
+                'laporan.stok-lambat' => [
+                    'label' => 'Modal Tertahan di Stok', 'prefix' => 'laporan.stok-lambat',
+                    'default_from' => ['laporan.financial'],
+                    'actions' => ['view' => ['Lihat', ['index']]],
+                ],
                 'laporan.penjualan-detail' => [
                     'label' => 'Detail Penjualan', 'prefix' => 'laporan.penjualan-detail',
                     'default_from' => ['penjualan.laporan'],
