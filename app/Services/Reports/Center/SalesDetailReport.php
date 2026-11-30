@@ -24,19 +24,19 @@ class SalesDetailReport
             ->select('invoice_items.*')
             ->join('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
             ->whereNull('invoices.deleted_at')
-            ->where('invoices.from_model_type', SaleOrder::class)
+            ->where(fn ($q) => $q->whereIn('invoices.from_model_type', \App\Models\Invoice::SALES_SOURCE_TYPES)->orWhereNotNull('invoices.surat_jalan_ids'))
             ->whereNotIn('invoices.status', SalesReportService::EXCLUDED_INVOICE_STATUSES)
             ->when($filters['date_from'] ?? null, fn ($q, $d) => $q->whereDate('invoices.invoice_date', '>=', $d))
             ->when($filters['date_to'] ?? null, fn ($q, $d) => $q->whereDate('invoices.invoice_date', '<=', $d))
             ->when($filters['cabang_id'] ?? null, fn ($q, $id) => $q->where('invoices.cabang_id', $id))
-            ->when($filters['customer_id'] ?? null, fn ($q, $id) => $q->whereIn('invoices.from_model_id',
+            ->when($filters['customer_id'] ?? null, fn ($q, $id) => $q->whereIn(DB::raw(\App\Models\Invoice::saleOrderIdSql()),
                 SaleOrder::withoutGlobalScopes()->where('customer_id', $id)->select('id')))
             ->when(trim((string) ($filters['q'] ?? '')), function ($q, $term) {
                 $like = '%' . $term . '%';
                 $q->where(function ($w) use ($like) {
                     $w->where('invoices.invoice_number', 'like', $like)
                         ->orWhere('invoices.tax_invoice_number', 'like', $like)
-                        ->orWhereIn('invoices.from_model_id', SaleOrder::withoutGlobalScopes()->where('so_number', 'like', $like)->select('id'))
+                        ->orWhereIn(DB::raw(\App\Models\Invoice::saleOrderIdSql()), SaleOrder::withoutGlobalScopes()->where('so_number', 'like', $like)->select('id'))
                         ->orWhereIn('invoice_items.product_id', DB::table('products')->where('name', 'like', $like)->orWhere('sku', 'like', $like)->select('id'));
                 });
             })
@@ -87,7 +87,7 @@ class SalesDetailReport
             return [];
         }
         $items->load(['product:id,name,sku', 'invoice' => fn ($q) => $q->withoutGlobalScopes(), 'invoice.cabang:id,nama']);
-        $soIds = $items->map(fn ($i) => $i->invoice?->from_model_id)->filter()->unique()->values();
+        $soIds = $items->map(fn ($i) => $i->invoice?->sale_order_id ?? ($i->invoice?->from_model_type === SaleOrder::class ? $i->invoice->from_model_id : null))->filter()->unique()->values();
         $orders = SaleOrder::withoutGlobalScopes()->with('customer:id,name,code')->whereIn('id', $soIds)->get(['id', 'so_number', 'customer_id'])->keyBy('id');
 
         // Status kirim per (SO, produk): dipesan vs sudah keluar gudang (DO terkirim)
@@ -110,8 +110,9 @@ class SalesDetailReport
 
         return $items->map(function (InvoiceItem $item) use ($orders, $ordered, $delivered, $returned) {
             $invoice = $item->invoice;
-            $so = $orders->get($invoice?->from_model_id);
-            $key = ($invoice?->from_model_id) . ':' . $item->product_id;
+            $soId = $invoice?->sale_order_id ?? ($invoice?->from_model_type === SaleOrder::class ? $invoice->from_model_id : null);
+            $so = $orders->get($soId);
+            $key = $soId . ':' . $item->product_id;
             $orderedQty = (float) ($ordered->get($key)->qty ?? 0);
             $deliveredQty = (float) ($delivered->get($key)->qty ?? 0);
             $b = $item->breakdown();

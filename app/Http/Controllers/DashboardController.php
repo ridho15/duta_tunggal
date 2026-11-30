@@ -22,7 +22,7 @@ class DashboardController extends Controller
 
     /**
      * Tampilkan Beranda / Dashboard terpadu berbasis peran pengguna.
-     * - Super Admin / Owner / Finance (OWN, FIN): Dashboard Eksekutif Bisnis (Mockup A1).
+     * - Super Admin / Owner / Finance (OWN, FIN): Dashboard Owner (persetujuan, uang, laba, sinyal operasional).
      * - Staf Operasional (Kasir, Sales, Gudang, dll): Beranda Tugas Saya (Mockup E1).
      */
     public function index(Request $request)
@@ -42,50 +42,32 @@ class DashboardController extends Controller
     }
 
     /**
-     * Dashboard Eksekutif Bisnis (Mockup A1 & A2).
+     * Dashboard Owner / Eksekutif: persetujuan yang menunggu user ini, posisi uang, laba bulan ini, sinyal operasional.
      */
     protected function executiveDashboard(Request $request, $user, bool $isSuper)
     {
         $cabangId = $request->query('cabang_id');
-        if ($cabangId === 'all' || $cabangId === '' || empty($cabangId)) {
-            $cabangId = null;
-        } elseif ($cabangId !== null) {
-            $cabangId = (int) $cabangId;
-        }
+        $cabangId = ($cabangId === null || $cabangId === '' || $cabangId === 'all') ? null : (int) $cabangId;
 
-        // Jika user bukan super admin dan terikat cabang tertentu
+        // User eksekutif yang terikat satu cabang selalu melihat cabangnya sendiri.
         if (! $isSuper && $user->cabang_id) {
-            $cabangId = $user->cabang_id;
+            $cabangId = (int) $user->cabang_id;
         }
-
-        $periode = $request->query('periode', 'today');
-        if (! in_array($periode, ['today', '7d', 'month', 'custom'])) {
-            $periode = 'today';
-        }
-
-        $startDateStr = $request->query('start_date');
-        $endDateStr = $request->query('end_date');
-        $forceRefresh = $request->has('refresh');
-
-        $data = $this->executiveDashboardService->getDashboardData(
-            $cabangId,
-            $periode,
-            $startDateStr,
-            $endDateStr,
-            $forceRefresh
-        );
 
         $cabangs = Cabang::query()->orderBy('kode')->get(['id', 'kode', 'nama']);
-        $activeCabangName = $cabangId
-            ? ($cabangs->firstWhere('id', $cabangId)?->nama ?? 'Cabang')
-            : 'Semua cabang';
+        if ($cabangId && ! $cabangs->contains('id', $cabangId)) {
+            $cabangId = null;   // cabang tidak dikenal / tidak terlihat: kembali ke semua cabang, bukan halaman kosong
+        }
+
+        $data = $this->executiveDashboardService->getDashboardData($user, $cabangId, $request->has('refresh'));
 
         return view('dashboard', array_merge($data, [
             'isExecutive'      => true,
             'user'             => $user,
             'isSuper'          => $isSuper,
+            'canChooseCabang'  => $isSuper || ! $user->cabang_id,
             'cabangs'          => $cabangs,
-            'activeCabangName' => $activeCabangName,
+            'activeCabangName' => $cabangId ? ($cabangs->firstWhere('id', $cabangId)?->nama ?? 'Cabang') : 'Semua cabang',
         ]));
     }
 

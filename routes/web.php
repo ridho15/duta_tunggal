@@ -686,6 +686,13 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/cetak-produk/excel', 'productListExcel')->name('cetak-produk.excel');
     });
 
+    // Pusat Laporan > Gambaran Usaha (owner)
+    Route::prefix('laporan')->name('laporan.')->controller(\App\Http\Controllers\Laporan\OwnerReportController::class)->group(function () {
+        Route::get('/ringkasan-bisnis', 'summary')->name('ringkasan-bisnis.index');
+        Route::get('/laba-produk-customer', 'profitability')->name('laba-produk-customer.index');
+        Route::get('/modal-tertahan-stok', 'slowStock')->name('stok-lambat.index');
+    });
+
     // Modul Laporan Keuangan
     Route::prefix('laporan')->name('laporan.')->group(function () {
         Route::get('/keuangan', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'index'])->name('financial.index');

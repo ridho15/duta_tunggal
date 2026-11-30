@@ -50,7 +50,7 @@
   cat /tmp/res*.txt | sort > /tmp/after.txt
   scripts/regression/compare.sh scripts/regression/baseline-2026-11-29.txt /tmp/after.txt
   ```
-- Baseline `scripts/regression/baseline-2026-11-29.txt`: 484 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
+- Baseline `scripts/regression/baseline-2026-11-29.txt`: 486 files, **0 failing files** (after the 29 Nov test-fix round). Any failure in a later run is new: run that file alone first (leftover data in shared test DBs can cause one-off failures), then compare with the previous commit in a worktree.
 - Test-writing rules learned in the fix round: never rely on `User::first()` / `Product::first()` / leftover rows — create fixtures with the needed role, branch (`cabang_id`, CabangScope hides other branches) and fixed prices (minimum-price rule `ProductPriceLimitation`); set stock with `stkSetStock` (products auto-create one stock row per warehouse); `purchase_order_currencies.nominal` is the IDR rate (1 for IDR), not an amount; the DB-name guard is `toStartWith('duta_tunggal_test')`.
 
 ## 4. Feature map (what exists and where)
@@ -101,6 +101,19 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Cancel only while AP unpaid: reversal journal, cost_price lowered for stock still on hand (portion no longer on hand credited to HPP), invoice cancelled, AP closed.
 - Test: `tests/Feature/Purchasing/LandedCostTest.php` (3 tests incl. PPh 23 payment and cancel).
 
+### 4.7 Dashboard Owner (Ko Handy 29 Nov: "ringkas, termasuk persetujuan")
+- `DashboardController::executiveDashboard` (OWN/FIN) → `App\Services\Dashboard\ExecutiveDashboardService` + `PendingApprovalService`, view `resources/views/dashboard/executive.blade.php`. Operational (staff) dashboard unchanged.
+- Sections: Menunggu keputusan Anda (per user, not cached; 12 types: SO, penawaran, PO, OR, permintaan bayar, retur penjualan/pembelian, retur DO, penyesuaian stok, stock opname, pindah stok, mutasi aset; each gated by `Access::allowsRoute(<approve route>)` + the controller's own rule), Uang (kas/bank from ledger on `ChartOfAccount::cashBank()` + opening balance like Neraca, AR, AP ≤ 7 days), Laba bulan ini (`IncomeStatementService::getSummary`, vs same dates last month), Perlu dicek (stock < min, SO not yet in DO, SJ not invoiced). Direct "Setujui" only for PO, OR, permintaan bayar (not self). All mock fallbacks removed.
+- Test: `tests/Feature/Dashboard/OwnerDashboardTest.php`.
+
+### 4.8 Pusat Laporan > Gambaran Usaha (owner reports) + sales invoice → SO link — 29 Nov
+- `OwnerReportController` (routes `laporan.ringkasan-bisnis.index`, `laporan.laba-produk-customer.index`, `laporan.stok-lambat.index`), services in `app/Services/Reports/Center/{BusinessSummaryReport,ProfitabilityReport,SlowStockReport}.php`, views `resources/views/laporan/pusat/{ringkasan-bisnis,laba-produk-customer,stok-lambat}.blade.php`. Access: default for roles that can open Laporan Keuangan (migration 100005).
+- Ringkasan Bisnis: P&L from `IncomeStatementService::getSummary` (same as Laporan Keuangan) for the month vs same-length period last month and last year; position (kas/bank ledger, AR, AP ≤ 30 days, stock value, AR days, stock days) only for the current month (no historic AR/AP/stock snapshots); 12-month trend.
+- Laba per Produk & Customer: invoice_items of all sales invoices, sales = item subtotal (DPP, no PPN/ongkir, before credit notes), HPP = `cogs_amount` or qty × current cost_price (flagged estimate).
+- Modal Tertahan di Stok: on-hand qty × cost_price grouped by days since last sales-invoice date.
+- **Sales invoice source bug fixed:** Blade invoices (since 20 Oct) are stored with `from_model_type = SuratJalan`; Laporan Penjualan and Detail Penjualan only read `SaleOrder` invoices. New column `invoices.sale_order_id` (auto-filled on create via SO / SJ→DO→SO, backfilled by migration 100004), `Invoice::sales()` scope, `Invoice::saleOrderIdSql()` (fallback to from_model_id for direct inserts / legacy import). Use these in any new sales query; never filter only `from_model_type = SaleOrder`.
+- Design rules for screens: `docs/sdlc/antislop-rules.md` (anti-slop, during mode) — real data only, empty states with cause + action, no em dash, mobile 390px. New Tailwind classes need `npm run build`.
+
 ## 5. Key accounts (codes used by code/config)
 1112.01 Kas/Bank default · 1120 Piutang · 1140.10 Persediaan · 1140.20 Barang Terkirim · 1170.06 PPN Masukan · 2100.10 Pembelian belum ditagih · 2110 Hutang Dagang · 2120.02 Hutang PPh 23 · 2120.06 PPN Keluaran · 2160.04 Deposit Pelanggan · 4000 Penjualan · 5100.10 HPP · 5160 Selisih Pembelian · 6100.02 Biaya Pengiriman (old-style ongkir). Mapping: `config/coa.php`, Pengaturan Akuntansi (`AccountingSettings`).
 
@@ -116,6 +129,7 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
+- Owner dashboard rebuilt (4.7, merged) and owner reports added (4.8); sales reports now include Surat Jalan invoices. Deploy needs `php artisan migrate` (migrations 100004 sale_order_id, 100005 report access) and `npm run build`.
 
 ## 9. Open items
 1. **Ko Handy's answers on the 3 landed-cost / ongkir assumptions:**
@@ -134,4 +148,6 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
    g. PO completion only counts receipts visible to the user's branch (CabangScope) → a user of another branch finishing QC leaves the PO `approved`. Option: count receipts regardless of branch.
    h. Order request mixed approve/reject sets header `partial`, label "Diproses Sebagian" (= partly received). Option: show `approved` or add a "partly approved" status.
    i. Delete rights: tests now follow `RoleSeeder` (Owner/Super Admin + `access.master_data_roles`, incl. Admin & Sales Manager). If Admin/Sales Manager must not delete, change RoleSeeder.
+6. Landed cost when the cost arrives after part of the goods is sold: Ko Handy described pure moving average (cost added to purchase price, averaged with old stock). Identical result when cost is posted before sales; for late costs the code puts the cost on remaining stock first (FIFO). Offered to switch the late case to pure average (`LandedCostService::allocate`, small change) — waiting for go-ahead.
+7. Owner dashboard follow-ups: material issue (SPK bahan) approval not listed (multi-step submit/confirm flow); credit notes have no approval step (draft → issue). Ask Ko Handy if either should appear.
 5. Real bugs fixed in the test-fix round (for the developer's release notes): draft SPK delete 500 (ambiguous `status`); import-PO invoice booked PPN impor as other expense; posted customer receipt / DO delete attempt silently removed their journals; multi-item QC put "wait next delivery"/"reduce PO" rejects into the supplier return; quotation API rejected price 0 before auto-fill; admin-fee error message now has a solution.

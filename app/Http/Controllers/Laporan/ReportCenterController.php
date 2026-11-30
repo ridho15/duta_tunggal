@@ -35,6 +35,9 @@ class ReportCenterController extends Controller
 
     /** Daftar laporan di Pusat Laporan: [route, judul, pertanyaan yang dijawab, kelompok]. Laporan baru cukup ditambah di sini. */
     private const REPORTS = [
+        ['laporan.ringkasan-bisnis.index', 'Ringkasan Bisnis', 'Bulan ini untung berapa, dibanding bulan lalu? Uang di kas, piutang, hutang dan stok sekarang, plus tren 12 bulan.', 'Gambaran Usaha'],
+        ['laporan.laba-produk-customer.index', 'Laba per Produk & Customer', 'Produk dan customer mana yang paling menghasilkan laba, dan mana yang rugi.', 'Gambaran Usaha'],
+        ['laporan.stok-lambat.index', 'Modal Tertahan di Stok', 'Berapa uang yang tertahan di barang yang lama tidak laku, dan barang apa saja.', 'Gambaran Usaha'],
         ['laporan.penjualan-detail.index', 'Detail Penjualan', 'Barang apa terjual ke siapa, berapa, sudah dikirim atau belum, ada retur atau tidak.', 'Penjualan'],
         ['penjualan.laporan.index', 'Laporan Penjualan', 'Rekap per faktur / SO / DO: DPP, PPN, HPP, margin, status bayar.', 'Penjualan'],
         ['laporan.stok-terjual.index', 'Stok Barang Terjual', 'Barang yang keluar karena penjualan per gudang, dibanding stok terakhir dan stok minimum.', 'Gudang & Stok'],

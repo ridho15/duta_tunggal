@@ -139,22 +139,22 @@ class SalesReportService
     public function invoiceQuery(array $filters = [], ?User $user = null): Builder
     {
         $query = Invoice::query()
-            ->where('from_model_type', SaleOrder::class)
+            ->sales()   // termasuk faktur dari Surat Jalan (layar Blade)
             ->whereNotIn('status', self::EXCLUDED_INVOICE_STATUSES)
             ->when($filters['start_date'] ?? null, fn ($builder, $date) => $builder->whereDate('invoice_date', '>=', $date))
             ->when($filters['end_date'] ?? null, fn ($builder, $date) => $builder->whereDate('invoice_date', '<=', $date))
             ->when($filters['customer_id'] ?? null, function ($builder, $customerId) {
-                $builder->whereIn('from_model_id', SaleOrder::withoutGlobalScopes()->where('customer_id', $customerId)->select('id'));
+                $builder->whereIn(\Illuminate\Support\Facades\DB::raw(Invoice::saleOrderIdSql()), SaleOrder::withoutGlobalScopes()->where('customer_id', $customerId)->select('id'));
             })
             ->when($filters['so_number'] ?? null, function ($builder, $number) {
                 // satu kolom pencarian nomor dokumen: No. Invoice atau No. SO
                 $builder->where(function ($q) use ($number) {
                     $q->where('invoice_number', 'like', '%' . $number . '%')
-                        ->orWhereIn('from_model_id', SaleOrder::withoutGlobalScopes()->where('so_number', 'like', '%' . $number . '%')->select('id'));
+                        ->orWhereIn(\Illuminate\Support\Facades\DB::raw(Invoice::saleOrderIdSql()), SaleOrder::withoutGlobalScopes()->where('so_number', 'like', '%' . $number . '%')->select('id'));
                 });
             })
             ->when($filters['status'] ?? null, fn ($builder, $status) => $this->applyPaymentStatusFilter($builder, (string) $status))
-            ->with(['invoiceItem.product', 'accountReceivable', 'fromModel.customer', 'cabang']);
+            ->with(['invoiceItem.product', 'accountReceivable', 'saleOrder.customer', 'cabang']);
 
         $this->scopeToUserBranch($query, $user);
 
@@ -232,7 +232,7 @@ class SalesReportService
             return $this->invoiceRowCache[$invoice->id];
         }
 
-        $invoice->loadMissing(['invoiceItem.product', 'accountReceivable', 'fromModel.customer', 'cabang']);
+        $invoice->loadMissing(['invoiceItem.product', 'accountReceivable', 'saleOrder.customer', 'cabang']);
         $lines = $this->invoiceLines($invoice);
         $creditTotal = $this->creditNoteTotal($invoice);   // T5: penjualan BERSIH setelah Nota Kredit terbit
 
@@ -245,7 +245,8 @@ class SalesReportService
         $ppn += $shipPpn;
         $hpp = (float) $lines->sum('hpp');
         $margin = round($dpp - $hpp, 2);
-        $customer = $invoice->fromModel?->customer;
+        $origin = $invoice->originSaleOrder();
+        $customer = $origin?->customer;
         $deliveryOrderNumbers = $this->deliveryOrderNumbers($invoice);
         $ar = $invoice->accountReceivable?->getKey() ? $invoice->accountReceivable : null;
         $currency = $invoice->display_currency;
@@ -256,7 +257,7 @@ class SalesReportService
             'invoice_date' => $invoice->invoice_date,
             'customer_code' => $customer?->code ?? '-',
             'customer_name' => $customer?->name ?? ($invoice->customer_name ?: '-'),
-            'so_number' => $invoice->fromModel?->so_number ?? '-',
+            'so_number' => $origin?->so_number ?? '-',
             'do_numbers' => $deliveryOrderNumbers,
             'dpp' => $dpp,
             'ppn' => $ppn,
@@ -525,7 +526,7 @@ class SalesReportService
         $hpp = (float) $lines->sum('hpp');
 
         $invoiceNumbers = Invoice::withoutGlobalScopes()
-            ->where('from_model_type', SaleOrder::class)
+            ->sales()
             ->whereJsonContains('delivery_orders', $deliveryOrder->id)
             ->pluck('invoice_number')
             ->all();

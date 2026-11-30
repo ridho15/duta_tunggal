@@ -48,6 +48,7 @@ class Invoice extends Model
         'bea_masuk_amount',
         'other_fee',
         'shipping_dpp',
+        'sale_order_id',
         'shipping_tax',
         'total',
         'price_variance_amount',
@@ -288,6 +289,10 @@ class Invoice extends Model
             if ($invoice->dpp === null) {
                 $invoice->dpp = $invoice->subtotal ?? 0;
             }
+            // Satu jalur faktur → SO untuk laporan (faktur Blade disimpan dengan sumber Surat Jalan)
+            if ($invoice->sale_order_id === null) {
+                $invoice->sale_order_id = $invoice->resolveSaleOrderId();
+            }
         });
     }
 
@@ -368,6 +373,66 @@ class Invoice extends Model
     public function invoiceItem()
     {
         return $this->hasMany(InvoiceItem::class, 'invoice_id');
+    }
+
+    /** Jenis sumber faktur penjualan (bukan pembelian / landed cost). */
+    public const SALES_SOURCE_TYPES = [SaleOrder::class, SuratJalan::class, DeliveryOrder::class];
+
+    /** Faktur penjualan: dari SO, Surat Jalan (layar Blade) atau DO. */
+    public function scopeSales($query)
+    {
+        return $query->where(fn ($q) => $q->whereIn($q->qualifyColumn('from_model_type'), self::SALES_SOURCE_TYPES)
+            ->orWhereNotNull($q->qualifyColumn('surat_jalan_ids')));
+    }
+
+    public function saleOrder()
+    {
+        return $this->belongsTo(SaleOrder::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * Ekspresi SQL "SO asal faktur" yang juga mencakup baris lama / sisipan langsung tanpa sale_order_id
+     * (faktur bersumber SO memakai from_model_id).
+     */
+    public static function saleOrderIdSql(string $table = 'invoices'): string
+    {
+        $type = str_replace('\\', '\\\\', SaleOrder::class);
+
+        return "COALESCE({$table}.sale_order_id, CASE WHEN {$table}.from_model_type = '{$type}' THEN {$table}.from_model_id END)";
+    }
+
+    /** SO asal faktur (model), dengan cadangan sumber SO langsung. */
+    public function originSaleOrder(): ?SaleOrder
+    {
+        if ($this->sale_order_id) {
+            return $this->saleOrder;
+        }
+
+        return $this->from_model_type === SaleOrder::class ? SaleOrder::withoutGlobalScopes()->find($this->from_model_id) : null;
+    }
+
+    /** SO asal faktur penjualan: langsung, lewat Surat Jalan → DO → SO, atau DO → SO. */
+    public function resolveSaleOrderId(): ?int
+    {
+        $type = $this->from_model_type;
+        if ($type === SaleOrder::class) {
+            return $this->from_model_id ? (int) $this->from_model_id : null;
+        }
+        $sjId = $type === SuratJalan::class ? $this->from_model_id : (((array) ($this->surat_jalan_ids ?? []))[0] ?? null);
+        if ($sjId) {
+            $so = \Illuminate\Support\Facades\DB::table('surat_jalan_delivery_orders as sjdo')
+                ->join('delivery_sales_orders as dso', 'dso.delivery_order_id', '=', 'sjdo.delivery_order_id')
+                ->where('sjdo.surat_jalan_id', $sjId)->min('dso.sales_order_id');
+
+            return $so ? (int) $so : null;
+        }
+        if ($type === DeliveryOrder::class && $this->from_model_id) {
+            $so = \Illuminate\Support\Facades\DB::table('delivery_sales_orders')->where('delivery_order_id', $this->from_model_id)->min('sales_order_id');
+
+            return $so ? (int) $so : null;
+        }
+
+        return null;
     }
 
     public function fromModel()

@@ -110,3 +110,33 @@ it('Cetak Banyak Produk: rentang kode, qty kosong, nilai hanya untuk yang berhak
     $this->actingAs($staff)->get(route('laporan.cetak-produk.index', ['with_value' => 1]))->assertOk()->assertDontSee('Nilai persediaan');
     $this->get(route('laporan.cetak-produk.excel'))->assertForbidden();
 });
+
+it('faktur dari Surat Jalan (layar Blade) ikut di Detail Penjualan & Laporan Penjualan, lengkap dengan SO & customer', function () {
+    $do = \App\Models\DeliveryOrder::query()->whereHas('salesOrders', fn ($q) => $q->whereKey($this->so->id))->firstOrFail();
+    $sj = \App\Models\SuratJalan::create([
+        'sj_number' => 'SJ-RC-1', 'issued_at' => now(), 'status' => \App\Models\SuratJalan::STATUS_ISSUED,
+        'created_by' => $this->owner->id, 'cabang_id' => $this->ctx['cabang']->id,
+    ]);
+    $sj->deliveryOrder()->sync([$do->id]);
+    $inv = \App\Models\Invoice::withoutEvents(fn () => \App\Models\Invoice::create([
+        'invoice_number' => 'INV-SJ-777', 'from_model_type' => \App\Models\SuratJalan::class, 'from_model_id' => $sj->id,
+        'surat_jalan_ids' => [$sj->id], 'invoice_date' => '2026-11-21', 'due_date' => '2026-12-21', 'status' => 'sent',
+        'cabang_id' => $this->ctx['cabang']->id, 'subtotal' => 20000, 'total' => 20000, 'tipe_pajak' => 'None',
+    ]));
+    expect($inv->resolveSaleOrderId())->toBe($this->so->id);   // SJ → DO → SO
+    $inv->forceFill(['sale_order_id' => $inv->resolveSaleOrderId()])->saveQuietly();
+    DB::table('invoice_items')->insert([
+        'invoice_id' => $inv->id, 'product_id' => $this->ctx['product']->id, 'quantity' => 2, 'price' => 10000, 'discount' => 0,
+        'subtotal' => 20000, 'total' => 20000, 'tax_rate' => 0, 'tax_amount' => 0, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $this->actingAs($this->owner)->get(route('laporan.penjualan-detail.index', ['date_from' => '2026-11-01', 'date_to' => '2026-11-30']))
+        ->assertOk()->assertSee('INV-SJ-777')->assertSee('INV-RC-001');
+    $this->get(route('laporan.penjualan-detail.index', ['date_from' => '2026-11-01', 'date_to' => '2026-11-30', 'customer_id' => $this->ctx['customer']->id]))
+        ->assertOk()->assertSee('INV-SJ-777');
+
+    $rows = app(\App\Services\Reports\SalesReportService::class)->invoiceQuery(['start_date' => '2026-11-01', 'end_date' => '2026-11-30'])->get();
+    expect($rows->pluck('invoice_number')->all())->toContain('INV-SJ-777');
+    $row = app(\App\Services\Reports\SalesReportService::class)->invoiceRow($rows->firstWhere('invoice_number', 'INV-SJ-777'));
+    expect($row['so_number'])->toBe($this->so->so_number)->and($row['customer_name'])->toBe($this->ctx['customer']->name);
+});
