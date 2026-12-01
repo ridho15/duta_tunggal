@@ -33,15 +33,15 @@ class ReportCenterController extends Controller
 
     private const EXCEL_MAX_ROWS = 50000;
 
-    /** Daftar laporan di Pusat Laporan: [route, judul, pertanyaan yang dijawab, kelompok]. Laporan baru cukup ditambah di sini. */
+    /** Daftar laporan di Pusat Laporan: [route, judul, keterangan singkat, kelompok]. Laporan baru cukup ditambah di sini. */
     private const REPORTS = [
-        ['laporan.ringkasan-bisnis.index', 'Ringkasan Bisnis', 'Bulan ini untung berapa, dibanding bulan lalu? Uang di kas, piutang, hutang dan stok sekarang, plus tren 12 bulan.', 'Gambaran Usaha'],
-        ['laporan.laba-produk-customer.index', 'Laba per Produk & Customer', 'Produk dan customer mana yang paling menghasilkan laba, dan mana yang rugi.', 'Gambaran Usaha'],
-        ['laporan.stok-lambat.index', 'Modal Tertahan di Stok', 'Berapa uang yang tertahan di barang yang lama tidak laku, dan barang apa saja.', 'Gambaran Usaha'],
-        ['laporan.penjualan-detail.index', 'Detail Penjualan', 'Barang apa terjual ke siapa, berapa, sudah dikirim atau belum, ada retur atau tidak.', 'Penjualan'],
+        ['laporan.ringkasan-bisnis.index', 'Ringkasan Bisnis', 'Laba bulan ini vs bulan lalu, kas, piutang, hutang, stok, tren 12 bulan.', 'Gambaran Usaha'],
+        ['laporan.laba-produk-customer.index', 'Laba per Produk & Customer', 'Laba dan rugi per produk dan per customer.', 'Gambaran Usaha'],
+        ['laporan.stok-lambat.index', 'Modal Tertahan di Stok', 'Nilai stok yang lama tidak terjual.', 'Gambaran Usaha'],
+        ['laporan.penjualan-detail.index', 'Detail Penjualan', 'Per barang dan customer: qty, nilai, kirim, retur.', 'Penjualan'],
         ['penjualan.laporan.index', 'Laporan Penjualan', 'Rekap per faktur / SO / DO: DPP, PPN, HPP, margin, status bayar.', 'Penjualan'],
-        ['laporan.stok-terjual.index', 'Stok Barang Terjual', 'Barang yang keluar karena penjualan per gudang, dibanding stok terakhir dan stok minimum.', 'Gudang & Stok'],
-        ['laporan.cetak-produk.index', 'Cetak Banyak Produk', 'Daftar stok per produk per gudang untuk rentang kode produk, siap cetak / hitung fisik.', 'Gudang & Stok'],
+        ['laporan.stok-terjual.index', 'Stok Barang Terjual', 'Barang terjual per gudang vs stok dan stok minimum.', 'Gudang & Stok'],
+        ['laporan.cetak-produk.index', 'Cetak Banyak Produk', 'Stok per produk per gudang, untuk dicetak.', 'Gudang & Stok'],
         ['gudang.laporan.index', 'Laporan Stok & Mutasi', 'Saldo awal, masuk, keluar, saldo akhir per produk.', 'Gudang & Stok'],
         ['pembelian.laporan.index', 'Laporan Pembelian', 'Rekap pembelian per PO / supplier.', 'Pembelian'],
         ['laporan.financial.index', 'Laporan Keuangan', 'Neraca, laba rugi, neraca saldo.', 'Keuangan'],
