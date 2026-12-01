@@ -96,7 +96,7 @@
     <section class="bg-white rounded-2xl border border-gray-200 overflow-hidden" aria-labelledby="serap">
         <header class="px-4 py-3 border-b border-gray-100">
             <h2 id="serap" class="text-sm font-bold text-gray-900">Serapan ke HPP {{ $posted ? '' : '(pratinjau)' }}</h2>
-            <p class="text-xs text-gray-600">% serap = nilai barang ÷ total nilai GR · serapan per pcs = serapan ÷ qty · stok yang masih ada menaikkan HPP rata-rata, yang sudah terjual masuk HPP Penjualan.</p>
+            <p class="text-xs text-gray-600">% serap = nilai barang ÷ total nilai GR · serapan per pcs = serapan ÷ qty · averaging: seluruh biaya menaikkan HPP rata-rata stok yang tersisa dan terasa di penjualan berikutnya; penjualan yang sudah lewat tidak diubah. Bila stok produk sudah habis, biayanya langsung ke HPP Penjualan.</p>
         </header>
         @if ($previewError)
             <p class="p-4 text-sm text-red-800 bg-red-50" role="alert">{{ $previewError }}</p>
@@ -109,7 +109,7 @@
                         <tr>
                             <th scope="col" class="px-3 py-2">Barang</th><th scope="col" class="px-3 py-2 text-right">Qty</th><th scope="col" class="px-3 py-2 text-right">Harga beli</th>
                             <th scope="col" class="px-3 py-2 text-right">% serap</th><th scope="col" class="px-3 py-2 text-right">Serapan</th><th scope="col" class="px-3 py-2 text-right">Per pcs</th>
-                            <th scope="col" class="px-3 py-2 text-right">HPP GR baru</th><th scope="col" class="px-3 py-2 text-right">Ke stok</th><th scope="col" class="px-3 py-2 text-right">Ke HPP terjual</th>
+                            <th scope="col" class="px-3 py-2 text-right">HPP GR baru</th><th scope="col" class="px-3 py-2 text-right">Ke stok</th><th scope="col" class="px-3 py-2 text-right">Ke HPP (stok habis)</th>
                             @if ($posted)<th scope="col" class="px-3 py-2 text-right">HPP rata-rata</th>@endif
                         </tr>
                     </thead>

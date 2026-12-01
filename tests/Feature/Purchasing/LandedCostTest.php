@@ -74,7 +74,7 @@ function lcPayload(array $extra = []): array
     ], $extra);
 }
 
-it('serap biaya ke HPP proporsional nilai lalu per qty, porsi terjual ke HPP penjualan, hutang vendor = biaya + PPN', function () {
+it('serap biaya proporsional nilai lalu per qty; averaging: semua ke stok tersisa, penjualan lama tidak diubah; hutang = biaya + PPN', function () {
     $this->get(route('pembelian.landed-costs.create'))->assertOk();
     $this->get(route('pembelian.landed-costs.receipt-search', ['q' => 'GR-LC']))->assertOk()->assertJsonPath('results.0.id', (string) $this->receipt->id);
     $this->get(route('pembelian.landed-costs.create', ['receipt_id' => $this->receipt->id]))->assertOk()->assertSee('Barang B')->assertSee('33,33%');
@@ -92,14 +92,15 @@ it('serap biaya ke HPP proporsional nilai lalu per qty, porsi terjual ke HPP pen
     $alloc = $cost->allocations->keyBy('product_id');
     expect($alloc[$this->a->id]->absorbed_idr)->toBe(100000.0)->and($alloc[$this->a->id]->per_unit_idr)->toBe(100.0)
         ->and($alloc[$this->b->id]->absorbed_idr)->toBe(200000.0)->and($alloc[$this->b->id]->per_unit_idr)->toBe(400.0)
-        ->and($alloc[$this->b->id]->stock_idr)->toBe(80000.0)->and($alloc[$this->b->id]->sold_idr)->toBe(120000.0);
-    // HPP rata-rata: A (1000×1000 + 100.000)/1000 = 1.100; B (200×4000 + 80.000)/200 = 4.400
-    expect((float) $this->a->fresh()->cost_price)->toBe(1100.0)->and((float) $this->b->fresh()->cost_price)->toBe(4400.0);
+        ->and($alloc[$this->b->id]->stock_idr)->toBe(200000.0)->and($alloc[$this->b->id]->sold_idr)->toBe(0.0);
+    // Averaging (Ko Handy 1 Des 2026): seluruh biaya ke stok tersisa, 300 pcs B yang sudah laku tidak diubah
+    // HPP rata-rata: A (1000×1000 + 100.000)/1000 = 1.100; B (200×4000 + 200.000)/200 = 5.000
+    expect((float) $this->a->fresh()->cost_price)->toBe(1100.0)->and((float) $this->b->fresh()->cost_price)->toBe(5000.0);
 
     $je = JournalEntry::where('source_type', LandedCost::class)->where('source_id', $cost->id)->get();
     $by = fn ($coaId, $side) => (float) $je->where('coa_id', $coaId)->sum($side);
-    expect($by($this->a->inventory_coa_id, 'debit'))->toBe(180000.0)
-        ->and($by($this->a->cogs_coa_id, 'debit'))->toBe(120000.0)
+    expect($by($this->a->inventory_coa_id, 'debit'))->toBe(300000.0)
+        ->and($by($this->a->cogs_coa_id, 'debit'))->toBe(0.0)
         ->and($by($this->asuransi->id, 'debit'))->toBe(50000.0)
         ->and($by($this->ppnIn->id, 'debit'))->toBe(33000.0)
         ->and($by($this->ap->id, 'credit'))->toBe(383000.0)
@@ -121,7 +122,7 @@ it('serap biaya ke HPP proporsional nilai lalu per qty, porsi terjual ke HPP pen
     // Sudah dibayar → tidak bisa dibatalkan
     $this->post(route('pembelian.landed-costs.cancel', $cost), ['cancel_reason' => 'salah'])->assertSessionHas('error');
     expect($cost->fresh()->status)->toBe('posted');
-    $this->get(route('pembelian.landed-costs.show', $cost))->assertOk()->assertSee('1.100,00');
+    $this->get(route('pembelian.landed-costs.show', $cost))->assertOk()->assertSee('1.100,00')->assertSee('5.000,00');
 });
 
 it('batal sebelum dibayar: jurnal dibalik, HPP stok kembali, hutang ditutup', function () {
@@ -157,4 +158,14 @@ it('validasi: non-HPP wajib akun beban, mata uang hanya IDR / mata uang PO denga
     ]))->assertSessionHasNoErrors();
     $cost = LandedCost::sole();
     expect($cost->exchange_rate)->toBe(16000.0)->and($cost->total_idr)->toBe(800000.0)->and($cost->hpp_total_idr)->toBe(800000.0);
+});
+
+it('averaging: stok produk sudah habis, biayanya langsung ke HPP penjualan (tidak ada stok yang menyerap)', function () {
+    stkSetStock($this->b, $this->ctx['warehouse'], 0);
+    $this->post(route('pembelian.landed-costs.store'), lcPayload(['action' => 'post']))->assertRedirect()->assertSessionMissing('error');
+    $cost = LandedCost::sole();
+    $alloc = $cost->allocations->keyBy('product_id');
+    expect($alloc[$this->b->id]->stock_idr)->toBe(0.0)->and($alloc[$this->b->id]->sold_idr)->toBe(200000.0)
+        ->and((float) $this->b->fresh()->cost_price)->toBe(4000.0)
+        ->and((float) JournalEntry::where('source_type', LandedCost::class)->where('coa_id', $this->b->cogs_coa_id)->sum('debit'))->toBe(200000.0);
 });

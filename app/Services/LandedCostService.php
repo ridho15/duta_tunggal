@@ -22,7 +22,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Biaya Landed Cost (Ko Handy 29 Nov 2026, SKETCH_PEMBELIAN):
  * - persen serap barang = nilai barang ÷ total nilai barang di GR; serapan per pcs = serapan ÷ qty; HPP baru = harga beli + serapan per pcs
- * - porsi barang yang masih di stok menaikkan HPP rata-rata (Dr Persediaan); porsi yang sudah terjual ke HPP Penjualan (Dr HPP)
+ * - averaging: seluruh biaya menaikkan HPP rata-rata stok yang tersisa (Dr Persediaan) dan baru terasa di penjualan berikutnya;
+ *   hanya bila stok produk sudah habis, biayanya langsung ke HPP Penjualan (Dr HPP)
  * - PPN biaya → PPN Masukan (tidak ke HPP); baris "tidak masuk HPP" → akun beban pilihan
  * - hutang vendor = biaya + PPN (Cr Hutang Dagang); PPh 23 baru dipotong saat bayar (Pembayaran Hutang)
  * - kurs = kurs transaksi barang (kurs PO pada GR)
@@ -82,12 +83,13 @@ class LandedCostService
             $absorbed = $i === $rows->count() - 1 ? round($hppTotalIdr - $allocated, 2) : round($hppTotalIdr * $share, 2);
             $allocated += $absorbed;
 
-            // Asumsi FIFO: stok yang masih ada dianggap berasal dari GR ini lebih dulu; sisanya sudah terjual
+            // AVERAGING (Ko Handy 1 Des 2026): seluruh biaya menaikkan harga perolehan stok yang tersisa; penjualan yang
+            // sudah lewat tidak diubah, biaya baru terasa di HPP penjualan berikutnya. Hanya bila stok produk sudah habis
+            // (tidak ada yang bisa menyerap) biaya produk itu langsung menjadi HPP penjualan.
             $pid = (int) $item->product_id;
             $onHand[$pid] ??= max(0.0, (float) InventoryStock::query()->where('product_id', $pid)->sum('qty_available'));
-            $stockQty = min($r['qty'], $onHand[$pid]);
-            $onHand[$pid] -= $stockQty;
-            $stockIdr = $r['qty'] > 0 ? round($absorbed * $stockQty / $r['qty'], 2) : 0.0;
+            $stockQty = $onHand[$pid];
+            $stockIdr = $stockQty > 0 ? $absorbed : 0.0;
 
             $result[] = [
                 'purchase_receipt_item_id' => $item->id, 'product_id' => $pid, 'product' => $item->product,
@@ -162,13 +164,13 @@ class LandedCostService
                 $entries[] = ['coa_id' => $coa->id, 'description' => $desc, 'debit' => round($debit, 2), 'credit' => round($credit, 2)];
             };
 
-            // Serapan HPP: stok → Persediaan, sudah terjual → HPP Penjualan
+            // Serapan HPP (averaging): ke Persediaan (HPP rata-rata stok tersisa); ke HPP Penjualan hanya bila stok produk habis
             $perProduct = [];
             foreach ($allocations as $a) {
                 /** @var Product $product */
                 $product = $a['product'];
                 $add($product->resolveInventoryCoaOrDefault(), "Landed cost {$cost->number}: {$product->name} (stok)", $a['stock_idr'], 0, "Akun persediaan produk {$product->name}");
-                $add($product->resolveCogsCoaOrDefault(), "Landed cost {$cost->number}: {$product->name} (sudah terjual)", $a['sold_idr'], 0, "Akun HPP produk {$product->name}");
+                $add($product->resolveCogsCoaOrDefault(), "Landed cost {$cost->number}: {$product->name} (stok sudah habis)", $a['sold_idr'], 0, "Akun HPP produk {$product->name}");
                 $perProduct[$a['product_id']] = ($perProduct[$a['product_id']] ?? 0) + $a['stock_idr'];
             }
             // Baris tidak masuk HPP → akun beban
@@ -273,7 +275,7 @@ class LandedCostService
                             }
                         }
                         unset($e);
-                        $entries[] = ['coa_id' => $cogs?->id ?? $inv?->id, 'description' => "Batal landed cost {$cost->number}: {$product->name} (sudah terjual)", 'debit' => 0, 'credit' => $moved];
+                        $entries[] = ['coa_id' => $cogs?->id ?? $inv?->id, 'description' => "Batal landed cost {$cost->number}: {$product->name} (stok sudah keluar)", 'debit' => 0, 'credit' => $moved];
                     }
                     if ($qty > 0 && $fromStock > 0) {
                         $product->forceFill(['cost_price' => round(max(0.0, ((float) $product->cost_price * $qty - $fromStock) / $qty), 4)])->saveQuietly();
