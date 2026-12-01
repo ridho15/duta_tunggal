@@ -11,10 +11,7 @@
                 <span>&rsaquo;</span>
                 <span class="text-gray-800 font-semibold">Laporan Shift Kasir</span>
             </div>
-            <h1 class="text-2xl font-black text-gray-900 tracking-tight">Laporan Shift & Penjualan Kasir</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Rekapitulasi operasional shift kasir, omzet per kasir, dan audit fisik rekonsiliasi kas laci (Z-Report).
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Laporan Shift & Penjualan Kasir</h1>
         </div>
 
         {{-- Action Buttons --}}
@@ -62,7 +59,7 @@
     @if (!empty($kpi))
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Omzet POS
                 </span>
                 <span class="text-base sm:text-lg font-black text-[#15803d] font-mono tracking-tight block">
@@ -71,7 +68,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Penjualan Tunai
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -80,7 +77,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Non-Tunai (QRIS/EDC)
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -89,7 +86,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Transaksi
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -98,7 +95,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Shift Selesai
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -107,7 +104,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Selisih Kas Fisik
                 </span>
                 <span class="text-base sm:text-lg font-black font-mono tracking-tight block {{ $kpi['total_difference'] < 0 ? 'text-red-600' : 'text-[#15803d]' }}">
@@ -229,7 +226,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                     <tr>
                         <th class="px-3.5 py-3">No. Shift</th>
                         <th class="px-3.5 py-3">Kasir</th>
@@ -287,11 +284,11 @@
                             </td>
                             <td class="px-3.5 py-2.5 text-center">
                                 @if ($s->status === 'closed')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200 uppercase tracking-wider">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">
                                         Ditutup
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#15803d] border border-emerald-200 uppercase tracking-wider">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-[#15803d] border border-emerald-200">
                                         Aktif
                                     </span>
                                 @endif
@@ -312,7 +309,7 @@
                     @empty
                         <tr>
                             <td colspan="12" class="text-center py-12 text-gray-400">
-                                Tidak ada data shift kasir yang sesuai dengan filter.
+                                Tidak ada shift yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse

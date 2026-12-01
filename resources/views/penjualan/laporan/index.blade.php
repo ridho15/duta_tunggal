@@ -13,10 +13,7 @@
                     <span>&rsaquo;</span>
                     <span class="text-gray-800 font-semibold">Laporan Penjualan</span>
                 </div>
-                <h1 class="text-2xl font-black text-gray-900 tracking-tight">Laporan Penjualan</h1>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Pantau realisasi pendapatan, pengiriman barang, margin keuntungan, dan komitmen pesanan penjualan.
-                </p>
+                <h1 class="text-xl font-semibold text-gray-900">Laporan Penjualan</h1>
             </div>
 
             {{-- Action Buttons (PDF & Excel) --}}
@@ -53,21 +50,18 @@
                 'invoice' => [
                     'label' => 'Penjualan (Invoice)',
                     'badge' => 'Akrual & Margin',
-                    'desc' => 'Pendapatan yang telah ditagih, HPP, margin kotor, dan status pembayaran.',
                     'icon' =>
                         '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
                 ],
                 'delivery' => [
                     'label' => 'Pengiriman (DO)',
                     'badge' => 'Fisik Gudang',
-                    'desc' => 'Realisasi fisik barang keluar gudang, tanggal kirim, dan verifikasi barang.',
                     'icon' =>
                         '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>',
                 ],
                 'order' => [
                     'label' => 'Pesanan (SO)',
                     'badge' => 'Komitmen Order',
-                    'desc' => 'Rekapitulasi pesanan penjualan (Sales Order) yang masuk dari customer.',
                     'icon' =>
                         '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>',
                 ],
@@ -102,10 +96,6 @@
                                     {{ $m['badge'] }}
                                 </span>
                             </div>
-                            <p
-                                class="text-[11px] mt-0.5 {{ $isActive ? 'text-emerald-800' : 'text-gray-400' }} leading-tight line-clamp-2">
-                                {{ $m['desc'] }}
-                            </p>
                         </div>
                     </a>
                 @endforeach
@@ -133,7 +123,7 @@
                         <div
                             class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4.5 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                                <span class="text-[11px] font-bold text-emerald-800">
                                     Total Penjualan (Bruto)
                                 </span>
                                 <span class="p-1.5 rounded-lg bg-emerald-50 text-[#15803d]">
@@ -147,7 +137,7 @@
                                 <span class="text-xl font-black text-gray-900 font-mono tracking-tight block">
                                     {{ $totalPenjualan }}
                                 </span>
-                                <span class="text-[11px] text-gray-400 mt-0.5 block">Akumulasi seluruh faktur terbit</span>
+                                <span class="text-[11px] text-gray-400 mt-0.5 block">Semua invoice terbit</span>
                             </div>
                         </div>
 
@@ -155,7 +145,7 @@
                         <div
                             class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4.5 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                <span class="text-[11px] font-bold text-gray-500">
                                     Beban Pokok (HPP)
                                 </span>
                                 <span class="p-1.5 rounded-lg bg-gray-100 text-gray-600">
@@ -169,8 +159,7 @@
                                 <span class="text-xl font-black text-gray-900 font-mono tracking-tight block">
                                     {{ $totalHpp }}
                                 </span>
-                                <span class="text-[11px] text-gray-400 mt-0.5 block">Beban perolehan persediaan
-                                    keluar</span>
+                                <span class="text-[11px] text-gray-400 mt-0.5 block">Biaya barang keluar</span>
                             </div>
                         </div>
 
@@ -178,7 +167,7 @@
                         <div
                             class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4.5 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                <span class="text-[11px] font-bold text-gray-500">
                                     Laba Kotor &amp; Margin
                                 </span>
                                 <span class="p-1.5 rounded-lg bg-emerald-50 text-[#15803d]">
@@ -192,8 +181,7 @@
                                 <span class="text-xl font-black text-[#15803d] font-mono tracking-tight block">
                                     {{ $margin }}
                                 </span>
-                                <span class="text-[11px] text-emerald-800/80 font-medium mt-0.5 block">Profitabilitas kotor
-                                    penjualan</span>
+                                <span class="text-[11px] text-emerald-800/80 font-medium mt-0.5 block">Laba kotor penjualan</span>
                             </div>
                         </div>
 
@@ -201,7 +189,7 @@
                         <div
                             class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4.5 flex flex-col justify-between">
                             <div class="flex items-center justify-between gap-2 mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                                <span class="text-[11px] font-bold text-amber-800">
                                     Piutang Belum Tertagih
                                 </span>
                                 <span class="p-1.5 rounded-lg bg-amber-50 text-amber-700">
@@ -215,7 +203,7 @@
                                 <span class="text-xl font-black text-amber-700 font-mono tracking-tight block">
                                     {{ $piutang }}
                                 </span>
-                                <span class="text-[11px] text-amber-800/70 mt-0.5 block">Saldo tagihan belum lunas</span>
+                                <span class="text-[11px] text-amber-800/70 mt-0.5 block">Belum lunas</span>
                             </div>
                         </div>
                     </div>
@@ -242,7 +230,7 @@
                             class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-                                <span class="text-xs text-gray-500 font-medium">PPN Terhitung (Keluaran)</span>
+                                <span class="text-xs text-gray-500 font-medium">PPN Keluaran</span>
                             </div>
                             <span class="text-sm font-bold text-gray-900 font-mono">{{ $totalPpn }}</span>
                         </div>
@@ -267,13 +255,13 @@
                                         </svg>
                                     </span>
                                     <div>
-                                        <span class="font-bold">Rekonsiliasi Jurnal HPP (Integritas Buku Besar):</span>
+                                        <span class="font-bold">Rekonsiliasi Jurnal HPP:</span>
                                         <span>{{ $reconciliation }}</span>
                                     </div>
                                 </div>
                                 <span
-                                    class="self-start sm:self-auto px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-200/90 text-emerald-900 shrink-0">
-                                    Sinkron (GL Balanced)
+                                    class="self-start sm:self-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-200/90 text-emerald-900 shrink-0">
+                                    Sinkron
                                 </span>
                             </div>
                         @elseif ($isNeutral)
@@ -302,7 +290,7 @@
                                     </div>
                                 </div>
                                 <span
-                                    class="self-start sm:self-auto px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-200 text-amber-900 shrink-0">
+                                    class="self-start sm:self-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-200 text-amber-900 shrink-0">
                                     Perlu Penyesuaian
                                 </span>
                             </div>
@@ -322,7 +310,7 @@
                         <div
                             class="bg-white rounded-2xl border {{ $isHighlight ? 'border-emerald-200' : 'border-gray-200' }} shadow-sm p-4 flex flex-col justify-between">
                             <span
-                                class="text-[11px] font-bold uppercase tracking-wider {{ $isHighlight ? 'text-emerald-800' : 'text-gray-500' }} block mb-1">
+                                class="text-[11px] font-bold {{ $isHighlight ? 'text-emerald-800' : 'text-gray-500' }} block mb-1">
                                 {{ $label }}
                             </span>
                             <span
@@ -372,7 +360,7 @@
                     {{-- Search No. Dokumen --}}
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">
-                            Cari Dokumen
+                            Cari
                         </label>
                         <input type="text" name="so_number" value="{{ $soNumber }}"
                             placeholder="{{ $mode === 'invoice' ? 'No. Invoice / No. SO' : ($mode === 'delivery' ? 'No. DO / No. SO' : 'No. SO') }}"
@@ -444,7 +432,7 @@
                     {{-- TABEL MODE INVOICE --}}
                     <table class="w-full text-left text-xs">
                         <thead
-                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                             <tr>
                                 <th class="px-3.5 py-3">No. Invoice</th>
                                 <th class="px-3.5 py-3">Tanggal</th>
@@ -517,7 +505,7 @@
                                                 ] ?? ucfirst($pStatus);
                                         @endphp
                                         <span
-                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider {{ $badgeClass }}">
+                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
                                             {{ $pLabel }}
                                         </span>
                                     </td>
@@ -530,7 +518,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
-                                        Tidak ada transaksi invoice penjualan yang sesuai dengan filter.
+                                        Tidak ada invoice yang cocok. Coba ubah filter.
                                     </td>
                                 </tr>
                             @endforelse
@@ -540,7 +528,7 @@
                     {{-- TABEL MODE PENGIRIMAN (DELIVERY ORDER) --}}
                     <table class="w-full text-left text-xs">
                         <thead
-                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                             <tr>
                                 <th class="px-3.5 py-3">No. DO</th>
                                 <th class="px-3.5 py-3">Tgl Kirim</th>
@@ -579,7 +567,7 @@
                                     </td>
                                     <td class="px-3.5 py-2.5 text-center">
                                         <span
-                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider bg-emerald-50 text-[#15803d] border-emerald-200">
+                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 text-[#15803d] border-emerald-200">
                                             {{ \App\Models\DeliveryOrder::statusLabel($r['status']) }}
                                         </span>
                                     </td>
@@ -609,7 +597,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                 d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                                         </svg>
-                                        Tidak ada data pengiriman (DO) yang sesuai dengan filter.
+                                        Tidak ada DO yang cocok. Coba ubah filter.
                                     </td>
                                 </tr>
                             @endforelse
@@ -619,7 +607,7 @@
                     {{-- TABEL MODE PESANAN (SALES ORDER) --}}
                     <table class="w-full text-left text-xs">
                         <thead
-                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                            class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                             <tr>
                                 <th class="px-3.5 py-3">No. SO</th>
                                 <th class="px-3.5 py-3">Tanggal Order</th>
@@ -648,7 +636,7 @@
                                     </td>
                                     <td class="px-3.5 py-2.5 text-center">
                                         <span
-                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider bg-gray-50 text-gray-700 border-gray-200">
+                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border bg-gray-50 text-gray-700 border-gray-200">
                                             {{ \App\Models\SaleOrder::statusLabel($so->status) }}
                                         </span>
                                     </td>
@@ -664,7 +652,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                                 d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                         </svg>
-                                        Tidak ada data pesanan (SO) yang sesuai dengan filter.
+                                        Tidak ada SO yang cocok. Coba ubah filter.
                                     </td>
                                 </tr>
                             @endforelse

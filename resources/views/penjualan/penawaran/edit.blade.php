@@ -7,22 +7,19 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-200">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1">
                 <a href="{{ route('penjualan.quotations.index') }}" class="hover:text-[#15803d]">Penawaran Harga</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('penjualan.quotations.show', $quotation) }}" class="hover:text-[#15803d]">{{ $quotation->quotation_number }}</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Edit</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Penawaran: {{ $quotation->quotation_number }}</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Perbarui rincian harga, kuantitas, atau data pelanggan sebelum diajukan kembali.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Edit Penawaran: {{ $quotation->quotation_number }}</h1>
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('penjualan.quotations.show', $quotation) }}"
                class="px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                Kembali ke Detail
+                Kembali
             </a>
         </div>
     </div>
@@ -32,7 +29,7 @@
         <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs font-medium text-red-800 shadow-sm">
             <div class="font-bold mb-1 flex items-center gap-1.5">
                 <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                Periksa kembali data formulir penawaran:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside space-y-0.5 text-red-700 ml-1">
                 @foreach ($errors->all() as $error)
@@ -50,7 +47,7 @@
         <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
                 <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
-                <h2 class="text-sm font-bold text-gray-900 tracking-tight">1. Informasi Pelanggan & Penugasan Cabang</h2>
+                <h2 class="text-sm font-bold text-gray-900 tracking-tight">1. Customer & Cabang</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -86,11 +83,11 @@
                     <x-searchable-select
                         name="customer_id"
                         id="customer_id"
-                        label="Pelanggan (Customer)"
+                        label="Customer"
                         :options="$customers"
                         :remote-url="route('penjualan.customers.search')"
                         :value="old('customer_id', $quotation->customer_id)"
-                        placeholder="-- Cari atau Pilih Pelanggan --"
+                        placeholder="-- Pilih Customer --"
                         :required="true"
                     />
                 </div>
@@ -116,7 +113,7 @@
                 {{-- Masa Berlaku / Valid Until --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Berlaku Sampai (Valid Until) <span class="text-red-500">*</span>
+                        Berlaku Sampai <span class="text-red-500">*</span>
                     </label>
                     <input type="date" name="valid_until" id="valid_until"
                            value="{{ old('valid_until', $quotation->valid_until ? \Carbon\Carbon::parse($quotation->valid_until)->format('Y-m-d') : '') }}" required
@@ -129,7 +126,7 @@
         <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
                 <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
-                <h2 class="text-sm font-bold text-gray-900 tracking-tight">2. Syarat Pembayaran & Alamat Kirim</h2>
+                <h2 class="text-sm font-bold text-gray-900 tracking-tight">2. Pembayaran & Alamat Kirim</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -154,7 +151,7 @@
                 {{-- Kurs --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Nilai Kurs (Exchange Rate)
+                        Kurs
                     </label>
                     <input type="number" step="any" name="exchange_rate" id="exchange_rate"
                            value="{{ old('exchange_rate', $quotation->exchange_rate ?? 1) }}"
@@ -174,17 +171,17 @@
                 {{-- Alamat Kirim --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Tujuan Pengiriman (Shipped To)
+                        Alamat Kirim
                     </label>
                     <input type="text" name="shipped_to" id="shipped_to" value="{{ old('shipped_to', $quotation->shipped_to) }}"
-                           placeholder="Alamat gudang/proyek pelanggan"
+                           placeholder="Jl. Soekarno-Hatta No. 10, Bandung"
                            class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                 </div>
 
                 {{-- Catatan Penawaran --}}
                 <div class="md:col-span-4">
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Catatan / Syarat Khusus Penawaran
+                        Catatan / Syarat Khusus
                     </label>
                     <textarea name="notes" rows="2"
                               class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">{{ old('notes', $quotation->notes) }}</textarea>
@@ -197,7 +194,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2">
                     <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
-                    <h2 class="text-sm font-bold text-gray-900 tracking-tight">3. Rincian Item Barang & Harga Penawaran</h2>
+                    <h2 class="text-sm font-bold text-gray-900 tracking-tight">3. Barang & Harga</h2>
                 </div>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="collapseAllRows()"
@@ -211,7 +208,7 @@
                     <button type="button" id="btnAddRow"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                        <span>Tambah Baris Manual</span>
+                        <span>Tambah Baris</span>
                     </button>
                 </div>
             </div>
@@ -221,7 +218,7 @@
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <label for="quickSearchInput" class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Pencarian Cepat / Scan Barcode Produk</span>
+                        <span>Cari / Scan Produk</span>
                     </label>
                     <span id="quickAddFeedback" class="text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1"></span>
                 </div>
@@ -235,7 +232,7 @@
                     <input type="text"
                            id="quickSearchInput"
                            autocomplete="off"
-                           placeholder="Ketik SKU / nama barang atau tembak barcode scanner..."
+                           placeholder="SKU, nama barang, atau barcode"
                            class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
@@ -258,8 +255,8 @@
                     </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between text-[11px] text-gray-500">
-                    <span>💡 <em>Klik produk atau tekan Enter untuk menambah/menaikkan kuantitas item di posisi paling atas (#1).</em></span>
-                    <span class="text-[10px] text-gray-400 hidden md:inline">Gunakan panah ↑/↓ untuk memilih</span>
+                    <span>Enter menambah baris teratas, atau Qty +1 bila barang sudah ada.</span>
+                    <span class="text-[10px] text-gray-400 hidden md:inline">↑ ↓ Enter · Esc</span>
                 </div>
             </div>
 
@@ -298,7 +295,7 @@
         <div class="flex items-center justify-between p-4 bg-white border border-gray-100 rounded-2xl shadow-sm">
             <a href="{{ route('penjualan.quotations.show', $quotation) }}"
                class="px-4 py-2 text-xs font-semibold text-gray-600 hover:text-gray-800">
-                &larr; Batalkan
+                Batal
             </a>
             <div class="flex items-center gap-2.5">
                 <button type="submit" name="action" value="draft"
@@ -488,7 +485,7 @@
                 const name = product.name;
                 summaryEl.innerText = `#${visualNum} · ${sku}${name} · ${qty} ${uom} · ${subtotalText}`;
             } else {
-                summaryEl.innerText = `Item #${visualNum} — Pilih Produk...`;
+                summaryEl.innerText = `Item #${visualNum} · Pilih produk`;
             }
         }
     }
@@ -518,7 +515,7 @@
                     </span>
                     <div class="truncate">
                         <span id="summary_${idx}" class="text-xs font-bold text-gray-800">
-                            Item #${idx} — Pilih Produk...
+                            Item #${idx} · Pilih produk
                         </span>
                     </div>
                 </div>
@@ -545,7 +542,7 @@
                         </label>
                         <div class="relative">
                             <input type="hidden" name="items[${idx}][product_id]" id="product_id_${idx}" class="product-select" value="${data.product_id || ''}">
-                            <input type="text" id="product_search_${idx}" autocomplete="off" placeholder="Ketik SKU atau nama produk..."
+                            <input type="text" id="product_search_${idx}" autocomplete="off" placeholder="SKU atau nama produk"
                                    value="${esc(productLabel(getProduct(data.product_id)))}"
                                    oninput="onRowProductInput(${idx}, this.value)" onkeydown="onRowProductKeydown(event, ${idx})"
                                    class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
@@ -557,7 +554,7 @@
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
                             Catatan / Spesifikasi Khusus
                         </label>
-                        <input type="text" name="items[${idx}][notes]" value="${data.notes || ''}" placeholder="Misal: Warna khusus, garansi 1 thn" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        <input type="text" name="items[${idx}][notes]" value="${data.notes || ''}" placeholder="Garansi 1 tahun" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                     </div>
                 </div>
 
@@ -951,7 +948,7 @@
             }
             renumberItemRows();
             flashRowHighlight(emptyRowIdx);
-            showQuickFeedback(`Item [${product.sku}] dimasukkan ke posisi teratas (#1)`, true);
+            showQuickFeedback(`Item [${product.sku}] ditambahkan (#1)`, true);
 
         } else {
             // Tambahkan baris baru di posisi paling atas (atTop = true)
@@ -965,7 +962,7 @@
             renumberItemRows();
             const newIdx = rowCounter;
             flashRowHighlight(newIdx);
-            showQuickFeedback(`Item [${product.sku}] ditambahkan di posisi teratas (#1)`, true);
+            showQuickFeedback(`Item [${product.sku}] ditambahkan (#1)`, true);
         }
 
         clearQuickSearch();

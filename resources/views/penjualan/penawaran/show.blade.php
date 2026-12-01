@@ -7,13 +7,13 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4 pb-4 border-b border-gray-200">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('penjualan.quotations.index') }}" class="hover:text-emerald-700">Penawaran Harga</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-emerald-700 font-bold">{{ $quotation->quotation_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">{{ $quotation->quotation_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $quotation->quotation_number }}</h1>
                 @if($quotation->revision_no > 0)
                     <span class="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-bold rounded border border-blue-200">
                         Revisi {{ $quotation->revision_no }}
@@ -147,9 +147,9 @@
         <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 flex items-start gap-3 shadow-sm">
             <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div>
-                <div class="font-bold">Masa Berlaku Penawaran Telah Habis</div>
+                <div class="font-bold">Penawaran sudah lewat masa berlaku</div>
                 <div class="mt-0.5 text-red-700">
-                    Penawaran ini berlaku sampai tanggal {{ \Carbon\Carbon::parse($quotation->valid_until)->format('d/m/Y') }} dan tidak dapat dijadikan Sales Order secara langsung. Silakan klik tombol <strong>"Buat Revisi"</strong> untuk memperbarui masa berlaku dan estimasi harga.
+                    Berlaku sampai {{ \Carbon\Carbon::parse($quotation->valid_until)->format('d/m/Y') }}. Klik <strong>Buat Revisi</strong> untuk memperbarui.
                 </div>
             </div>
         </div>
@@ -157,9 +157,9 @@
         <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 flex items-start gap-3 shadow-sm">
             <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div>
-                <div class="font-bold">Dokumen Telah Digantikan Versi Baru</div>
+                <div class="font-bold">Sudah ada revisi baru</div>
                 <div class="mt-0.5 text-amber-700">
-                    Penawaran ini telah digantikan oleh revisi yang lebih baru pada {{ \Carbon\Carbon::parse($quotation->superseded_at)->format('d/m/Y H:i') }}.
+                    Diganti revisi baru pada {{ \Carbon\Carbon::parse($quotation->superseded_at)->format('d/m/Y H:i') }}.
                 </div>
             </div>
         </div>
@@ -167,9 +167,8 @@
         <div class="p-4 bg-[#f0fdf4] border border-[#86efac] rounded-2xl text-xs text-[#166534] flex items-start gap-3 shadow-sm">
             <svg class="w-5 h-5 text-[#15803d] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div>
-                <div class="font-bold">Telah Dikonversi Menjadi Sales Order</div>
+                <div class="font-bold">Sudah jadi SO</div>
                 <div class="mt-0.5 text-[#15803d] flex flex-wrap gap-2 items-center">
-                    <span>Penawaran ini telah digunakan untuk Sales Order:</span>
                     @foreach($quotation->saleOrders as $so)
                         <a href="{{ route('penjualan.so.show', $so) }}" class="inline-flex items-center gap-1 font-bold text-[#14532d] underline hover:text-[#166534]">
                             {{ $so->so_number }} ({{ $so->status }})
@@ -184,21 +183,21 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         {{-- Panel 1: Pelanggan & Alamat --}}
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm space-y-2.5">
-            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider pb-2 border-b border-gray-100 flex items-center gap-1.5">
+            <div class="text-[11px] font-bold text-gray-500 pb-2 border-b border-gray-100 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                <span>Informasi Pelanggan</span>
+                <span>Customer</span>
             </div>
             <div>
                 <div class="text-sm font-bold text-gray-900">{{ $quotation->customer->name ?? '-' }}</div>
                 @if($quotation->customer->perusahaan)
                     <div class="text-xs text-gray-600 font-medium">{{ $quotation->customer->perusahaan }}</div>
                 @endif
-                <div class="text-xs text-gray-500 mt-1">{{ $quotation->customer->address ?? 'Alamat tidak terdaftar' }}</div>
+                <div class="text-xs text-gray-500 mt-1">{{ $quotation->customer->address ?? '-' }}</div>
                 <div class="text-xs text-gray-500 mt-0.5">Telp: {{ $quotation->customer->phone ?? $quotation->customer->telephone ?? '-' }}</div>
             </div>
             @if($quotation->shipped_to)
                 <div class="pt-2 border-t border-gray-100">
-                    <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Tujuan Pengiriman:</div>
+                    <div class="text-[10px] font-bold text-gray-400">Alamat Kirim:</div>
                     <div class="text-xs text-gray-700 mt-0.5">{{ $quotation->shipped_to }}</div>
                 </div>
             @endif
@@ -206,7 +205,7 @@
 
         {{-- Panel 2: Parameter Finansial & Cabang --}}
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm space-y-2.5">
-            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider pb-2 border-b border-gray-100 flex items-center gap-1.5">
+            <div class="text-[11px] font-bold text-gray-500 pb-2 border-b border-gray-100 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>Syarat & Cabang</span>
             </div>
@@ -232,7 +231,7 @@
 
         {{-- Panel 3: Otorisasi & Riwayat Dokumen --}}
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm space-y-2.5">
-            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider pb-2 border-b border-gray-100 flex items-center gap-1.5">
+            <div class="text-[11px] font-bold text-gray-500 pb-2 border-b border-gray-100 flex items-center gap-1.5">
                 <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                 <span>Otorisasi & Alur Kerja</span>
             </div>
@@ -274,11 +273,8 @@
     {{-- Tabel Rincian Item Penawaran --}}
     <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <div class="p-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
-            <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
-                <span>Daftar Barang & Estimasi Harga</span>
-                <span class="px-2 py-0.5 bg-[#f0fdf4] text-[#15803d] border border-[#86efac] text-[10px] font-black rounded-full font-mono">
-                    {{ $quotation->quotationItem->count() }} Item
-                </span>
+            <h3 class="text-xs font-bold text-gray-900 flex items-center gap-2">
+                <span>Barang ({{ $quotation->quotationItem->count() }})</span>
             </h3>
         </div>
 
@@ -376,9 +372,9 @@
         {{-- Bottom Financial Summary & Notes --}}
         <div class="p-5 border-t border-gray-100 bg-gray-50/50 flex flex-col md:flex-row justify-between gap-6">
             <div class="flex-1 space-y-2">
-                <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Catatan Tambahan:</div>
+                <div class="text-[11px] font-bold text-gray-500">Catatan Tambahan:</div>
                 <div class="p-3.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-700 whitespace-pre-line leading-relaxed min-h-[60px]">
-                    {{ $quotation->notes ?: 'Tidak ada catatan khusus pada penawaran ini.' }}
+                    {{ $quotation->notes ?: '-' }}
                 </div>
             </div>
 
@@ -426,7 +422,7 @@
                     Alasan Penolakan <span class="text-red-500">*</span>
                 </label>
                 <textarea name="reason" rows="3" required
-                          placeholder="Jelaskan alasan penolakan atau instruksi revisi harga untuk tim sales..."
+                          placeholder="Harga di bawah ketentuan cabang"
                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500"></textarea>
             </div>
 
@@ -465,7 +461,7 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Ajukan dokumen penawaran harga <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span> untuk diverifikasi dan disetujui oleh manajer?
+            Ajukan <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span> ke manajer untuk disetujui?
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -481,13 +477,13 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyetujui penawaran harga <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span>? Dokumen penawaran resmi dapat diterbitkan ke pelanggan atau dikonversi menjadi Sales Order (SO).
+            Setujui <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span>? Setelah disetujui bisa dijadikan SO.
         </p>
         @if($quotation->created_by && $quotation->created_by === auth()->id())
             <label class="block mt-3 text-xs font-bold text-gray-700">
-                Alasan menyetujui penawaran buatan sendiri
+                Alasan menyetujui buatan sendiri <span class="font-normal text-gray-500">(min. 10 karakter)</span>
                 <textarea name="override_reason" rows="2" maxlength="500"
-                          placeholder="Wajib bila aturan persetujuan aktif, minimal 10 karakter"
+                          placeholder=""
                           class="mt-1 w-full py-2 px-3 text-xs font-normal bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"></textarea>
             </label>
         @endif
@@ -505,10 +501,10 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Terbitkan dokumen revisi baru dari penawaran <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span>?
+            Buat revisi dari <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span>?
         </p>
         <p class="text-xs text-indigo-700 bg-indigo-50 border border-indigo-100 rounded-xl p-3 mt-2">
-            Versi revisi baru akan bernomor otomatis <strong>-R{{ $quotation->revision_no + 1 }}</strong> dan dokumen ini akan ditandai superseded.
+            Revisi bernomor <strong>-R{{ $quotation->revision_no + 1 }}</strong>. Dokumen ini jadi tidak berlaku.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -524,10 +520,10 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus draft penawaran harga <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span> secara permanen?
+            Hapus draft <span class="font-bold text-gray-900 font-mono">{{ $quotation->quotation_number }}</span> secara permanen?
         </p>
         <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-3 mt-2">
-            Tindakan ini tidak dapat dipulihkan kembali.
+            Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

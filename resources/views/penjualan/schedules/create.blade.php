@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Buat Jadwal Baru</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Buat Jadwal Pengiriman</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Alokasikan armada driver atau ekspedisi dan kelompokkan dokumen Surat Jalan / DO ke dalam manifes keberangkatan.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Jadwal Pengiriman</h1>
         </div>
 
         <a
@@ -55,7 +52,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                Informasi Jadwal & Cabang
+                Jadwal & Cabang
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -95,7 +92,7 @@
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                    Metode Pengiriman & Alokasi Armada
+                    Metode & Armada
                 </h2>
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="openQuickDriverModal()" class="text-xs text-[#15803d] hover:underline font-bold flex items-center gap-1">
@@ -112,13 +109,13 @@
 
             {{-- Pilihan Metode Pengiriman --}}
             <div>
-                <label class="block text-xs font-semibold text-gray-700 mb-2">Pilih Jenis Moda Pengiriman <span class="text-red-500">*</span></label>
+                <label class="block text-xs font-semibold text-gray-700 mb-2">Moda Pengiriman <span class="text-red-500">*</span></label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="relative flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition method-card" id="card_internal">
                         <input type="radio" name="delivery_method" value="internal" {{ old('delivery_method', 'internal') === 'internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('internal')" class="text-[#15803d] focus:ring-[#15803d]">
                         <div class="ml-3">
                             <span class="block text-xs font-bold text-gray-900">Internal (Armada PT)</span>
-                            <span class="block text-[11px] text-gray-500">Driver & Truk resmi perusahaan</span>
+                            <span class="block text-[11px] text-gray-500">Driver & truk perusahaan</span>
                         </div>
                     </label>
 
@@ -126,7 +123,7 @@
                         <input type="radio" name="delivery_method" value="kurir_internal" {{ old('delivery_method') === 'kurir_internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('kurir_internal')" class="text-[#15803d] focus:ring-[#15803d]">
                         <div class="ml-3">
                             <span class="block text-xs font-bold text-gray-900">Kurir Internal</span>
-                            <span class="block text-[11px] text-gray-500">Sepeda motor / kurir toko cepat</span>
+                            <span class="block text-[11px] text-gray-500">Motor / kurir toko</span>
                         </div>
                     </label>
 
@@ -167,7 +164,7 @@
                         type="text"
                         name="driver_name"
                         value="{{ old('driver_name') }}"
-                        placeholder="Contoh: J&T Cargo / Pak Joko (Lalamove)"
+                        placeholder="J&T Cargo"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]"
                     >
                 </div>
@@ -178,18 +175,18 @@
                         type="text"
                         name="vehicle_info"
                         value="{{ old('vehicle_info') }}"
-                        placeholder="Contoh: GranMax Box B 9123 XYZ"
+                        placeholder="GranMax Box B 9123 XYZ"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]"
                     >
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Resi / AWB (Opsional)</label>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">No. Resi (opsional)</label>
                     <input
                         type="text"
                         name="tracking_number"
                         value="{{ old('tracking_number') }}"
-                        placeholder="Contoh: CGK88291024"
+                        placeholder="CGK88291024"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]"
                     >
                 </div>
@@ -202,10 +199,10 @@
                 <div>
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                        Pilih Muatan Pengiriman (Surat Jalan & Delivery Order)
+                        Muatan (SJ & DO)
                     </h2>
                     <p class="text-[11px] text-gray-500 mt-0.5">
-                        Centang Surat Jalan resmi atau DO yang siap berangkat dalam jadwal armada ini.
+                        Pilih SJ atau DO yang ikut jadwal ini.
                     </p>
                 </div>
                 <div class="text-xs font-bold text-[#15803d]">
@@ -259,7 +256,7 @@
                         </div>
                     @else
                         <div class="p-4 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center text-xs text-gray-500">
-                            Tidak ada Surat Jalan resmi yang belum dijadwalkan. Anda juga dapat memilih Delivery Order langsung di bawah ini.
+                            Tidak ada SJ yang belum dijadwalkan. Pilih DO di bawah.
                         </div>
                     @endif
                 </div>
@@ -309,7 +306,7 @@
                         </div>
                     @else
                         <div class="p-4 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center text-xs text-gray-500">
-                            Tidak ada Delivery Order siap kirim lainnya yang belum terjadwal.
+                            Tidak ada DO siap kirim yang belum dijadwalkan.
                         </div>
                     @endif
                 </div>
@@ -320,12 +317,12 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
             <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                Catatan Instruksi Driver & Pengiriman
+                Catatan untuk Driver
             </h2>
             <textarea
                 name="notes"
                 rows="3"
-                placeholder="Instruksi khusus pengantaran, rute jalan, jam buka gudang customer, atau kontak penerima di lokasi..."
+                placeholder=""
                 class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]"
             >{{ old('notes') }}</textarea>
         </div>
@@ -365,7 +362,7 @@
         <div class="space-y-3">
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Driver <span class="text-red-500">*</span></label>
-                <input type="text" id="quick_driver_name" placeholder="Nama lengkap pengemudi" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]">
+                <input type="text" id="quick_driver_name" placeholder="Budi Santoso" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp</label>
@@ -387,7 +384,7 @@
 <div id="quickVehicleModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
         <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-            <h3 class="font-extrabold text-gray-900 text-sm">Tambah Kendaraan Armada Baru</h3>
+            <h3 class="font-extrabold text-gray-900 text-sm">Tambah Kendaraan</h3>
             <button type="button" onclick="closeQuickVehicleModal()" class="text-gray-400 hover:text-gray-600">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="m18 6-12 12M6 6l12 12" stroke-width="2"></path>
@@ -411,7 +408,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Kapasitas Muatan</label>
-                <input type="text" id="quick_vehicle_capacity" placeholder="Contoh: 4 Ton / 8 m3" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]">
+                <input type="text" id="quick_vehicle_capacity" placeholder="4 ton / 8 m3" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d]">
             </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
@@ -481,7 +478,7 @@ function submitQuickDriver() {
         }
     })
     .catch(err => {
-        alert('Terjadi kesalahan koneksi.');
+        alert('Koneksi gagal. Periksa jaringan lalu coba lagi.');
     });
 }
 
@@ -525,7 +522,7 @@ function submitQuickVehicle() {
         }
     })
     .catch(err => {
-        alert('Terjadi kesalahan koneksi.');
+        alert('Koneksi gagal. Periksa jaringan lalu coba lagi.');
     });
 }
 

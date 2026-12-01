@@ -69,8 +69,8 @@ class SalesOrderQuickAddTest extends TestCase
         $response->assertSee('id="quickSearchResults"', false);
         $response->assertSee('id="btnQuickAddClear"', false);
         $response->assertSee('id="quickAddFeedback"', false);
-        $response->assertSee('Pencarian Cepat / Scan Barcode Produk', false);
-        $response->assertSee('Scanner Ready', false);
+        $response->assertSee('Cari / Scan Produk', false);
+        $response->assertSee('Scanner', false);
 
         // 2. Verifikasi fungsi engine JavaScript Quick-Add
         $response->assertSee('selectQuickProduct', false);

@@ -192,7 +192,7 @@ class BladeCustomerReturnWorkflowTest extends TestCase
         $response->assertSee('Ajukan Retur Baru');
         $response->assertSee('Total Pengajuan Retur');
         $response->assertSee('Menunggu Penerimaan', false);
-        $response->assertSee('Disetujui (Siap Selesai)');
+        $response->assertSee('Disetujui');
         $response->assertSee('Nilai Retur Selesai');
     }
 

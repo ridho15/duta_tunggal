@@ -29,13 +29,13 @@
                 <span class="text-gray-700 font-semibold">{{ $kwNumber }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-black text-gray-900 tracking-tight">{{ $kwNumber }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $kwNumber }}</h1>
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-bold {{ $badgeClass }}">
                     {{ $badgeLabel }}
                 </span>
             </div>
             <p class="text-xs text-gray-500 mt-0.5">
-                Penerimaan sah atas tagihan piutang dari {{ $customerReceipt->customer?->name ?? 'Pelanggan' }}.
+                {{ $customerReceipt->customer?->name ?? 'Customer' }}
             </p>
         </div>
 
@@ -113,7 +113,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
             {{-- Kolom 1: Pelanggan --}}
             <div class="space-y-1">
-                <span class="text-gray-400 font-bold uppercase tracking-wider text-[10px]">Telah Terima Dari:</span>
+                <span class="text-gray-400 font-bold text-[10px]">Diterima dari:</span>
                 <div class="text-sm font-extrabold text-gray-900">{{ $customerReceipt->customer?->name ?? '-' }}</div>
                 <div class="text-gray-500">{{ $customerReceipt->customer?->phone ?? '-' }}</div>
                 <div class="text-gray-400 text-[11px]">{{ $customerReceipt->customer?->address ?? '' }}</div>
@@ -121,7 +121,7 @@
 
             {{-- Kolom 2: Tanggal & Cabang --}}
             <div class="space-y-1">
-                <span class="text-gray-400 font-bold uppercase tracking-wider text-[10px]">Tanggal & Lokasi:</span>
+                <span class="text-gray-400 font-bold text-[10px]">Tanggal & Lokasi:</span>
                 <div class="font-bold text-gray-900">
                     {{ $customerReceipt->payment_date ? \Carbon\Carbon::parse($customerReceipt->payment_date)->isoFormat('dddd, D MMMM Y') : '-' }}
                 </div>
@@ -131,7 +131,7 @@
 
             {{-- Kolom 3: Metode & Akun Kas/Bank --}}
             <div class="space-y-1">
-                <span class="text-gray-400 font-bold uppercase tracking-wider text-[10px]">Metode Pembayaran:</span>
+                <span class="text-gray-400 font-bold text-[10px]">Metode Pembayaran:</span>
                 <div class="font-extrabold text-gray-900 text-sm flex items-center gap-1.5">
                     <span>{{ $customerReceipt->payment_method }}</span>
                     @if($customerReceipt->bank_name)
@@ -150,7 +150,7 @@
 
             {{-- Kolom 4: Bukti & Catatan --}}
             <div class="space-y-1">
-                <span class="text-gray-400 font-bold uppercase tracking-wider text-[10px]">Bukti & Keterangan:</span>
+                <span class="text-gray-400 font-bold text-[10px]">Bukti & Keterangan:</span>
                 @if($customerReceipt->proof_path)
                     <div>
                         <a
@@ -179,14 +179,14 @@
         {{-- Box Jumlah Uang & Terbilang --}}
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-100">
             <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl md:col-span-1">
-                <span class="text-[10px] font-bold text-emerald-800 uppercase tracking-wider block">Total Nominal Diterima</span>
+                <span class="text-[10px] font-bold text-emerald-800 block">Total Nominal Diterima</span>
                 <div class="text-2xl font-black text-[#15803d] mt-1">
                     Rp {{ number_format((float)$customerReceipt->total_payment, 0, ',', '.') }}
                 </div>
             </div>
 
             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl md:col-span-2 flex flex-col justify-center">
-                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Terbilang</span>
+                <span class="text-[10px] font-bold text-gray-400 block">Terbilang</span>
                 <div class="text-xs font-semibold text-gray-800 italic mt-1">
                     "{{ $doc['amount_words'] ?? '-' }}"
                 </div>
@@ -201,9 +201,9 @@
                         +
                     </div>
                     <div>
-                        <span class="font-bold text-amber-900 block">Kelebihan Bayar Dicatat Sebagai Deposit Pelanggan</span>
+                        <span class="font-bold text-amber-900 block">Kelebihan bayar jadi deposit</span>
                         <span class="text-amber-800 text-[11px]">
-                            Nomor Deposit: <span class="font-bold font-mono">{{ $customerReceipt->deposit->deposit_number }}</span> —
+                            No. Deposit: <span class="font-bold font-mono">{{ $customerReceipt->deposit->deposit_number }}</span> ·
                             Saldo: Rp {{ number_format((float)$customerReceipt->deposit->amount, 0, ',', '.') }}
                         </span>
                     </div>
@@ -217,24 +217,24 @@
 
     {{-- Kartu Tabel Alokasi Invoice Piutang --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
-        <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 pb-3">
+        <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
             <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
-            <span>Rincian Alokasi Pelunasan Invoice</span>
+            <span>Alokasi Invoice</span>
         </h2>
 
         <div class="border border-gray-200 rounded-xl overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[11px] border-b border-gray-200">
+                    <thead class="bg-gray-50 text-gray-500 font-bold text-[11px] border-b border-gray-200">
                         <tr>
                             <th class="py-3 px-4">No. Invoice Tagihan</th>
                             <th class="py-3 px-4">Tanggal Invoice</th>
                             <th class="py-3 px-4">Status Invoice</th>
                             <th class="py-3 px-4 text-right">Total Tagihan</th>
                             <th class="py-3 px-4 text-right">Sisa Piutang Saat Ini</th>
-                            <th class="py-3 px-4 text-right">Nominal Dibayar (Kwitansi Ini)</th>
+                            <th class="py-3 px-4 text-right">Dibayar</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 font-medium text-gray-700">
@@ -259,7 +259,7 @@
                                 </td>
 
                                 <td class="py-3 px-4">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase {{ $inv?->status === 'paid' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold {{ $inv?->status === 'paid' ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">
                                         {{ $inv?->status ?? '-' }}
                                     </span>
                                 </td>
@@ -279,14 +279,14 @@
                         @empty
                             <tr>
                                 <td colspan="6" class="py-6 text-center text-gray-400 italic">
-                                    Tidak ada rincian item invoice
+                                    Belum ada invoice dialokasikan.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                     <tfoot class="bg-gray-50/80 font-bold text-gray-900 border-t border-gray-200">
                         <tr>
-                            <td colspan="5" class="py-3 px-4 text-right uppercase text-[11px] text-gray-500">
+                            <td colspan="5" class="py-3 px-4 text-right text-[11px] text-gray-500">
                                 Total Alokasi:
                             </td>
                             <td class="py-3 px-4 text-right font-black text-[#15803d] text-sm">
@@ -302,17 +302,17 @@
     {{-- Kartu Jurnal Akuntansi --}}
     @if($customerReceipt->journalEntries->isNotEmpty())
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 pb-3">
+            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
                 <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                 </svg>
-                <span>Entri Buku Besar & Jurnal Otomatis (Ledger)</span>
+                <span>Jurnal</span>
             </h2>
 
             <div class="border border-gray-200 rounded-xl overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[11px] border-b border-gray-200">
+                        <thead class="bg-gray-50 text-gray-500 font-bold text-[11px] border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">Tanggal</th>
                                 <th class="py-2.5 px-3">No. Jurnal</th>
@@ -383,27 +383,22 @@
 
                 <div class="text-xs text-gray-600 space-y-2">
                     <p>
-                        Pembatalan penerimaan <span class="font-bold text-gray-900">{{ $kwNumber }}</span> merupakan koreksi resmi:
+                        Jurnal <span class="font-bold text-gray-900">{{ $kwNumber }}</span> dibalik dan invoice kembali belum lunas. Tidak bisa dibatalkan.
                     </p>
-                    <ul class="list-disc list-inside space-y-1 text-gray-700">
-                        <li>Jurnal penerimaan akan dibalik secara cermin (reversal entry).</li>
-                        <li>Sisa piutang pada seluruh invoice terkait akan dikembalikan ke status belum lunas.</li>
-                        <li>Kwitansi ini akan ditandai <span class="font-bold text-rose-700">Dibatalkan</span> dan tidak dapat diubah kembali.</li>
-                    </ul>
                 </div>
 
                 <form method="POST" action="{{ route('penjualan.receipts.cancel', $customerReceipt->id) }}" class="space-y-4">
                     @csrf
                     <div class="space-y-1.5">
                         <label class="block text-xs font-bold text-gray-700">
-                            Alasan Pembatalan <span class="text-red-500">* (Minimal 10 karakter)</span>
+                            Alasan Pembatalan <span class="text-red-500">*</span> <span class="font-normal text-gray-500">(min. 10 karakter)</span>
                         </label>
                         <textarea
                             name="reason"
                             rows="3"
                             required
                             minlength="10"
-                            placeholder="Jelaskan alasan resmi pembatalan kwitansi ini (misal: transfer batal, salah alokasi invoice)..."
+                            placeholder="Transfer batal"
                             class="w-full text-xs p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                         ></textarea>
                     </div>

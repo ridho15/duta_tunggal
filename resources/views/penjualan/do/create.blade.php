@@ -15,11 +15,10 @@
         </div>
 
         <div class="flex flex-col gap-1 mt-1">
-            <span class="self-start text-[11px] font-bold tracking-wider uppercase text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-md px-2 py-0.5">
-                DARI {{ $saleOrder->so_number }} · {{ $saleOrder->customer?->name }}
+            <span class="self-start text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-md px-2 py-0.5">
+                {{ $saleOrder->so_number }} · {{ $saleOrder->customer?->name }}
             </span>
-            <h1 class="text-2xl lg:text-[28px] font-extrabold text-gray-900 m-0">Buat Perintah Kirim</h1>
-            <div class="text-sm text-gray-500">Barang diambil otomatis dari SO. Isi kuantitas di gudang yang dipakai.</div>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Perintah Kirim</h1>
         </div>
     </div>
 
@@ -97,13 +96,13 @@
                         </div>
                     @else
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-medium">
-                            Tidak ada gudang di cabang ini yang memiliki stok bebas untuk produk ini saat ini.
+                            Tidak ada stok bebas di gudang cabang ini.
                         </div>
                     @endif
                 </section>
             @empty
                 <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center text-gray-500">
-                    Seluruh barang pada Sales Order ini sudah selesai dibuatkan Delivery Order.
+                    Semua barang di SO ini sudah dibuatkan DO.
                 </div>
             @endforelse
 
@@ -126,19 +125,19 @@
 
             <div id="previewDoContainer" class="flex flex-col gap-2.5">
                 <div class="text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl p-4 text-center">
-                    Isi kuantitas pada gudang di sebelah kiri untuk melihat pembagian DO otomatis.
+                    Isi qty per gudang di sebelah kiri.
                 </div>
             </div>
 
             <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">
-                DO otomatis dipisah per gudang. Stok langsung dikunci saat DO dibuat.
+                DO dipisah per gudang. Stok langsung dikunci.
             </div>
 
             <button type="submit" id="btnSubmitDo" class="w-full py-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
                 Buat DO
             </button>
             <a href="{{ route('penjualan.so.show', $saleOrder->id) }}" class="text-center text-xs sm:text-sm text-gray-500 hover:text-gray-800 py-1 transition-colors">
-                Batal, kembali ke SO
+                Batal
             </a>
         </aside>
     </form>
@@ -200,7 +199,7 @@
         if (whKeys.length === 0) {
             previewContainer.innerHTML = `
                 <div class="text-xs text-gray-400 border border-dashed border-gray-200 rounded-xl p-4 text-center">
-                    Isi kuantitas pada gudang di sebelah kiri untuk melihat pembagian DO otomatis.
+                    Isi qty per gudang di sebelah kiri.
                 </div>
             `;
             document.getElementById('btnSubmitDo').innerText = 'Buat DO';

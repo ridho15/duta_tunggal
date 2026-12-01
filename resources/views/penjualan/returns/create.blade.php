@@ -16,12 +16,9 @@
             <nav class="flex items-center gap-1.5 text-xs text-gray-400 mb-1">
                 <a href="{{ route('penjualan.returns.index') }}" class="hover:text-gray-600 transition">Retur Penjualan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-gray-700 font-semibold">Formulir Pengajuan</span>
+                <span class="text-gray-700 font-semibold">Ajukan Retur</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Ajukan Retur Penjualan</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Pengajuan klaim pengembalian barang dari pelanggan atas faktur penjualan (invoice) resmi.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Ajukan Retur Penjualan</h1>
         </div>
 
         <div class="flex items-center gap-2">
@@ -29,7 +26,7 @@
                 href="{{ route('penjualan.returns.index') }}"
                 class="px-4 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs shadow-xs transition"
             >
-                Batal & Kembali
+                Batal
             </a>
         </div>
     </div>
@@ -56,16 +53,16 @@
 
         {{-- Kartu 1: Informasi Pelanggan & Dokumen Retur --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 pb-3">
+            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
                 <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">1</span>
-                <span>Informasi Pelanggan & Rujukan Faktur</span>
+                <span>Customer & Invoice</span>
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 {{-- Pilih Pelanggan --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700">
-                        Pelanggan (Customer) <span class="text-red-500">*</span>
+                        Customer <span class="text-red-500">*</span>
                     </label>
                     <div @change="if ($event.detail !== undefined) { customerId = $event.detail; onCustomerChange(); }">
                         <x-searchable-select
@@ -73,7 +70,7 @@
                             :options="$customers"
                             :remote-url="route('penjualan.customers.search')"
                             :value="$preselectedCustomerId"
-                            placeholder="-- Pilih Pelanggan --"
+                            placeholder="-- Pilih Customer --"
                             :required="true"
                             size="sm"
                         />
@@ -83,7 +80,7 @@
                 {{-- Pilih Faktur Penjualan (Invoice) --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700">
-                        Faktur Penjualan (Invoice) <span class="text-red-500">*</span>
+                        Invoice <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
                         <select data-searchable
@@ -96,7 +93,7 @@
                         >
                             <option value="">-- <span x-text="invoicePlaceholder">Pilih Invoice</span> --</option>
                             <template x-for="inv in invoices" :key="inv.id">
-                                <option :value="inv.id" x-text="inv.invoice_number + ' (' + inv.invoice_date + ') — Total: ' + inv.total_formatted"></option>
+                                <option :value="inv.id" x-text="inv.invoice_number + ' (' + inv.invoice_date + ') · Total: ' + inv.total_formatted"></option>
                             </template>
                         </select>
                         <div x-show="isLoadingInvoices" class="absolute right-3 top-3 pointer-events-none">
@@ -125,7 +122,7 @@
                 {{-- Gudang Penerima Fisik --}}
                 <div class="space-y-1.5 md:col-span-1">
                     <label class="block text-xs font-bold text-gray-700">
-                        Gudang Penerima Retur
+                        Gudang Penerima
                     </label>
                     <select data-searchable
                         name="warehouse_id"
@@ -139,20 +136,19 @@
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[10px] text-gray-400 mt-1">Gudang tempat barang retur akan diterima & disimpan.</p>
                 </div>
 
                 {{-- Alasan Retur --}}
                 <div class="space-y-1.5 md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700">
-                        Alasan Retur Utama <span class="text-red-500">*</span>
+                        Alasan Retur <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         name="reason"
                         x-model="reason"
                         rows="2"
                         required
-                        placeholder="Contoh: Barang mengalami kerusakan kemasan saat ekspedisi / spesifikasi produk tidak sesuai pesanan."
+                        placeholder="Kemasan rusak saat ekspedisi"
                         class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     ></textarea>
                 </div>
@@ -160,13 +156,13 @@
                 {{-- Catatan Tambahan --}}
                 <div class="space-y-1.5 md:col-span-3">
                     <label class="block text-xs font-bold text-gray-700">
-                        Catatan Tambahan (Opsional)
+                        Catatan (opsional)
                     </label>
                     <input
                         type="text"
                         name="notes"
                         x-model="notes"
-                        placeholder="Catatan internal pengajuan..."
+                        placeholder=""
                         class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -176,7 +172,7 @@
         {{-- Kartu 2: Pemilihan Barang yang Diretur --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-3">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">2</span>
                     <span>Pilih Produk yang Dikembalikan</span>
                 </h2>
@@ -205,8 +201,7 @@
                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                 </svg>
-                <p class="text-sm font-bold text-gray-700">Silakan pilih pelanggan terlebih dahulu</p>
-                <p class="text-xs text-gray-400 mt-0.5">Daftar faktur penjualan aktif pelanggan akan dimuat otomatis.</p>
+                <p class="text-sm text-gray-600">Pilih customer dulu.</p>
             </div>
 
             <div x-show="customerId && !invoiceId && !isLoadingInvoices" class="py-12 text-center text-gray-400">
@@ -215,14 +210,12 @@
                 </svg>
                 <template x-if="invoices.length > 0">
                     <div>
-                        <p class="text-sm font-bold text-gray-700">Pilih salah satu Faktur Penjualan di atas</p>
-                        <p class="text-xs text-gray-400 mt-0.5">Ditemukan <span class="font-bold text-gray-800" x-text="invoices.length"></span> faktur yang memiliki item dapat diretur.</p>
+                        <p class="text-sm text-gray-600">Pilih invoice di atas (<span x-text="invoices.length"></span>).</p>
                     </div>
                 </template>
                 <template x-if="invoices.length === 0">
                     <div>
-                        <p class="text-sm font-bold text-amber-700">Tidak ada faktur yang dapat diretur</p>
-                        <p class="text-xs text-gray-400 mt-0.5">Pelanggan ini belum memiliki faktur sah atau semua item telah diretur sebelumnya.</p>
+                        <p class="text-sm text-amber-700">Tidak ada invoice yang bisa diretur untuk customer ini.</p>
                     </div>
                 </template>
             </div>
@@ -230,7 +223,7 @@
             {{-- Tabel Item Retur --}}
             <div x-show="items.length > 0" class="overflow-x-auto border border-gray-200 rounded-xl">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold">
                         <tr>
                             <th class="py-3 px-3 text-center w-10">Pilih</th>
                             <th class="py-3 px-4">Produk</th>
@@ -238,7 +231,7 @@
                             <th class="py-3 px-4 text-center">Sudah Diretur</th>
                             <th class="py-3 px-4 text-center">Maks. Retur</th>
                             <th class="py-3 px-4 text-center w-36">Qty Retur</th>
-                            <th class="py-3 px-4">Deskripsi Masalah / Kerusakan</th>
+                            <th class="py-3 px-4">Keterangan</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -302,7 +295,7 @@
                                         x-model="item.problem_description"
                                         :disabled="!item.selected"
                                         :name="'items[' + index + '][problem_description]'"
-                                        placeholder="Kondisi barang / alasan retur..."
+                                        placeholder="Kemasan sobek"
                                         class="w-full text-xs py-1.5 px-2.5 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400"
                                     >
                                 </td>
@@ -316,7 +309,7 @@
         {{-- Kartu 3: Ringkasan Pengajuan & Tombol Eksekusi --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block">Ringkasan Retur</span>
+                <span class="text-xs font-bold text-gray-500 block">Ringkasan Retur</span>
                 <div class="flex items-center gap-4 mt-1 text-xs">
                     <span class="text-gray-700">
                         Dipilih: <strong class="text-gray-900" x-text="selectedItemsCount()"></strong> jenis barang
@@ -344,7 +337,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
-                    <span>Simpan Pengajuan Retur</span>
+                    <span>Ajukan Retur</span>
                 </button>
             </div>
         </div>

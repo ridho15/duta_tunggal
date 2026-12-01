@@ -61,7 +61,7 @@ class QuotationQuickAddTest extends TestCase
         $responseCreate->assertSee('id="quickSearchResults"', false);
         $responseCreate->assertSee('id="btnQuickAddClear"', false);
         $responseCreate->assertSee('id="quickAddFeedback"', false);
-        $responseCreate->assertSee('Pencarian Cepat / Scan Barcode Produk', false);
+        $responseCreate->assertSee('Cari / Scan Produk', false);
 
         // Verifikasi fungsi engine JavaScript Quick-Add & top prepend di create
         $responseCreate->assertSee('selectQuickProduct', false);

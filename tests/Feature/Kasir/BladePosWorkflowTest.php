@@ -138,8 +138,8 @@ class BladePosWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Kasir POS Ritel');
-        $response->assertSee('Scan Barcode / Cari Produk Cepat');
-        $response->assertSee('Keranjang Belanja');
+        $response->assertSee('Scan / Cari Produk');
+        $response->assertSee('Keranjang');
     }
 
     public function test_cashier_can_open_shift_with_starting_cash(): void
@@ -407,7 +407,7 @@ class BladePosWorkflowTest extends TestCase
         $response->assertSee($order->order_number);
         $response->assertSee('Ibu Siti');
         $response->assertSee('DUTA TUNGGAL');
-        $response->assertSee('Cetak Struk (Print)');
+        $response->assertSee('Cetak Struk');
     }
 
     public function test_cashier_can_close_shift_and_generate_z_report_with_reconciliation(): void
@@ -454,7 +454,7 @@ class BladePosWorkflowTest extends TestCase
         $summaryResponse = $this->actingAs($this->user)->get(route('kasir.shift.summary', $shift));
         $summaryResponse->assertStatus(200);
         $summaryResponse->assertSee($shift->shift_number);
-        $summaryResponse->assertSee('Fisik Kas Cocok (Seimbang)');
+        $summaryResponse->assertSee('Kas Cocok');
         $summaryResponse->assertSee('Rekonsiliasi Kas Laci Kasir');
     }
 

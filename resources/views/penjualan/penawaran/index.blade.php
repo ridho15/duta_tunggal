@@ -7,17 +7,14 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Penjualan</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Penawaran Harga</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Penawaran Harga (Quotation)</h1>
-            <p class="text-xs text-gray-500 mt-1">
-                Kelola estimasi dan penawaran harga resmi kepada pelanggan cabang <span class="font-semibold text-gray-700">{{ $cabangNama }}</span>, pengajuan persetujuan, revisi berkala, dan konversi ke Sales Order.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Penawaran Harga (Quotation)</h1>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('penjualan.so.index') }}"
@@ -34,7 +31,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"/>
                 </svg>
-                <span>Buat Penawaran Baru</span>
+                <span>Buat Penawaran</span>
             </a>
             @endaccessRoute
             @endcan
@@ -45,27 +42,27 @@
     {{-- KPI Cards --}}
     <div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
         <div class="p-4 bg-white border border-gray-100 rounded-2xl shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Total Penawaran</div>
+            <div class="text-[11px] font-bold text-gray-500">Total Penawaran</div>
             <div class="text-2xl font-black text-gray-900 mt-1 font-mono">{{ number_format($kpi['total']) }}</div>
             <div class="text-[11px] text-gray-400 mt-0.5">Semua riwayat QO</div>
         </div>
         <div class="p-4 bg-white border border-gray-100 rounded-2xl shadow-sm">
-            <div class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Draft Disiapkan</div>
+            <div class="text-[11px] font-bold text-gray-500">Draft Disiapkan</div>
             <div class="text-2xl font-black text-slate-700 mt-1 font-mono">{{ number_format($kpi['draft']) }}</div>
             <div class="text-[11px] text-slate-500 mt-0.5">Belum diajukan</div>
         </div>
         <div class="p-4 border border-amber-200 rounded-2xl shadow-sm bg-amber-50/20">
-            <div class="text-[11px] font-bold text-amber-700 uppercase tracking-wider">Menunggu Approval</div>
+            <div class="text-[11px] font-bold text-amber-700">Menunggu Approval</div>
             <div class="text-2xl font-black text-amber-700 mt-1 font-mono">{{ number_format($kpi['menunggu']) }}</div>
             <div class="text-[11px] text-amber-600 mt-0.5">Perlu review atasan</div>
         </div>
         <div class="p-4 border border-[#86efac] rounded-2xl shadow-sm bg-[#f0fdf4]/50">
-            <div class="text-[11px] font-bold text-[#15803d] uppercase tracking-wider">Disetujui</div>
+            <div class="text-[11px] font-bold text-[#15803d]">Disetujui</div>
             <div class="text-2xl font-black text-[#15803d] mt-1 font-mono">{{ number_format($kpi['disetujui']) }}</div>
             <div class="text-[11px] text-[#15803d] mt-0.5 font-medium font-mono">Rp {{ number_format($kpi['total_nilai_disetujui'], 0, ',', '.') }}</div>
         </div>
         <div class="p-4 border border-red-200 rounded-2xl shadow-sm bg-red-50/20 col-span-2 md:col-span-1">
-            <div class="text-[11px] font-bold text-red-700 uppercase tracking-wider">Kedaluwarsa</div>
+            <div class="text-[11px] font-bold text-red-700">Kedaluwarsa</div>
             <div class="text-2xl font-black text-red-600 mt-1 font-mono">{{ number_format($kpi['kedaluwarsa']) }}</div>
             <div class="text-[11px] text-red-500 mt-0.5">Perlu diterbitkan revisi</div>
         </div>
@@ -90,9 +87,7 @@
                class="text-xs rounded-full px-3.5 py-1.5 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#15803d] text-white border border-[#15803d] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if($tab['count'] > 0)
-                    <span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold {{ $isSelected ? 'bg-white text-[#15803d]' : 'bg-gray-100 text-gray-600' }}">
-                        {{ $tab['count'] }}
-                    </span>
+                    <span>({{ $tab['count'] }})</span>
                 @endif
             </a>
         @endforeach
@@ -110,7 +105,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </span>
                     <input type="search" name="search" value="{{ $search }}"
-                           placeholder="Cari nomor penawaran, customer, perusahaan..."
+                           placeholder="No. penawaran, customer"
                            class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                 </div>
             </div>
@@ -121,7 +116,7 @@
                     :options="$customers"
                     :remote-url="route('penjualan.customers.search')"
                     :value="$customerId"
-                    placeholder="Semua Pelanggan"
+                    placeholder="Semua Customer"
                     :auto-submit="true"
                     size="xs"
                 />
@@ -152,7 +147,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="bg-gray-50/80 text-gray-500 font-semibold border-b border-gray-100 uppercase tracking-wider text-[11px]">
+                    <tr class="bg-gray-50/80 text-gray-500 font-semibold border-b border-gray-100 text-[11px]">
                         <th class="py-3 px-4">No. Penawaran</th>
                         <th class="py-3 px-3">Pelanggan</th>
                         <th class="py-3 px-3">Tanggal & Berlaku</th>
@@ -208,7 +203,7 @@
                                 @if($qo->valid_until)
                                     <div class="text-[11px] {{ $isExpired ? 'text-red-600 font-bold' : 'text-gray-400' }}">
                                         s/d {{ \Carbon\Carbon::parse($qo->valid_until)->format('d/m/Y') }}
-                                        @if($isExpired) <span class="text-[10px] uppercase">(Expired)</span> @endif
+                                        @if($isExpired) <span class="text-[10px]">(Expired)</span> @endif
                                     </div>
                                 @else
                                     <div class="text-[11px] text-gray-400">-</div>
@@ -287,8 +282,7 @@
                                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                 </svg>
-                                <div class="text-xs font-semibold text-gray-500">Tidak ada data penawaran harga ditemukan</div>
-                                <div class="text-[11px] text-gray-400 mt-1">Gunakan kata kunci lain atau buat penawaran baru.</div>
+                                <div class="text-xs text-gray-500">Tidak ada penawaran yang cocok. Coba ubah filter.</div>
                             </td>
                         </tr>
                     @endforelse

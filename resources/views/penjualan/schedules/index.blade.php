@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Jadwal Kirim & Armada</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Jadwal Kirim & Armada</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Manajemen keberangkatan logistik, alokasi armada internal / ekspedisi, manifes muatan, dan serah terima pelanggan.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Jadwal Kirim & Armada</h1>
         </div>
 
         <div class="flex items-center gap-2">
@@ -79,7 +76,7 @@
 
         <div class="bg-white border border-emerald-200/60 rounded-2xl p-4 shadow-xs">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-700">Selesai Terkirim</span>
+                <span class="text-xs font-semibold text-emerald-700">Terkirim</span>
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="m5 13 4 4L19 7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -117,37 +114,37 @@
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'pending', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'pending') }}">
             <span>Menunggu</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800' }}">{{ $counts['pending'] }}</span>
+            <span>({{ $counts['pending'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'on_the_way', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'on_the_way') }}">
             <span>Di Perjalanan</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'on_the_way' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800' }}">{{ $counts['on_the_way'] }}</span>
+            <span>({{ $counts['on_the_way'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'delivered', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'delivered') }}">
             <span>Terkirim</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'delivered' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['delivered'] }}</span>
+            <span>({{ $counts['delivered'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'failed', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'failed') }}">
             <span>Gagal</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'failed' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-800' }}">{{ $counts['failed'] }}</span>
+            <span>({{ $counts['failed'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'cancelled', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'cancelled') }}">
             <span>Dibatalkan</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'cancelled' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['cancelled'] }}</span>
+            <span>({{ $counts['cancelled'] }})</span>
         </a>
     </div>
 
@@ -170,7 +167,7 @@
                         type="text"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="No Jadwal, Driver, Plat, Resi..."
+                        placeholder="No. jadwal, driver, plat, resi"
                         class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d]"
                     >
                 </div>
@@ -217,7 +214,7 @@
     <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-700">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 uppercase tracking-wider font-semibold text-[11px]">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                     <tr>
                         <th class="px-4 py-3.5">Nomor Jadwal</th>
                         <th class="px-4 py-3.5">Tanggal Berangkat</th>
@@ -432,11 +429,10 @@
                                         <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.5"></rect>
                                         <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01" stroke-width="1.5" stroke-linecap="round"></path>
                                     </svg>
-                                    <p class="text-sm font-semibold text-gray-700">Tidak ada jadwal pengiriman ditemukan</p>
-                                    <p class="text-xs text-gray-400 mt-0.5">Silakan buat jadwal keberangkatan armada baru atau ubah kriteria filter.</p>
+                                    <p class="text-sm text-gray-600">Tidak ada jadwal yang cocok. Coba ubah filter.</p>
                                     @accessRoute('penjualan.schedules.create')
                                     <a href="{{ route('penjualan.schedules.create') }}" class="mt-4 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition">
-                                        Buat Jadwal Baru
+                                        Buat Jadwal
                                     </a>
                                     @endaccessRoute
                                 </div>
@@ -472,7 +468,7 @@
             @csrf
             <div class="space-y-3">
                 <p class="text-xs text-gray-600">
-                    Jadwal <strong id="failScheduleNumber" class="text-gray-900"></strong> akan ditandai gagal. DO terkait yang sedang dikirim akan menjadi <em>delivery_failed</em> dan stok fisik akan dikembalikan ke gudang secara otomatis.
+                    Jadwal <strong id="failScheduleNumber" class="text-gray-900"></strong> ditandai gagal. Stok DO terkait kembali ke gudang.
                 </p>
 
                 <div>
@@ -482,7 +478,7 @@
                         rows="3"
                         required
                         minlength="5"
-                        placeholder="Contoh: Toko penerima tutup, jalan terputus, atau armada mengalami kendala mesin..."
+                        placeholder="Toko penerima tutup"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                     ></textarea>
                 </div>
@@ -518,7 +514,7 @@
             @csrf
             <div class="space-y-3">
                 <p class="text-xs text-gray-600">
-                    Batalkan jadwal <strong id="cancelScheduleNumber" class="text-gray-900"></strong>. Muatan SJ dan DO akan dibebaskan sehingga dapat dijadwalkan kembali.
+                    Batalkan jadwal <strong id="cancelScheduleNumber" class="text-gray-900"></strong>? SJ dan DO bisa dijadwalkan lagi.
                 </p>
 
                 <div>
@@ -526,7 +522,7 @@
                     <input
                         type="text"
                         name="cancel_reason"
-                        placeholder="Contoh: Perubahan rute atau driver berhalangan..."
+                        placeholder="Driver berhalangan"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-gray-500"
                     >
                 </div>
@@ -578,10 +574,10 @@ function closeCancelModal() {
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin memberangkatkan armada untuk jadwal <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span>?
+            Berangkatkan jadwal <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span>?
         </p>
         <p class="text-xs text-blue-600 bg-blue-50 border border-blue-100 rounded-lg p-2.5 mt-2">
-            Seluruh Surat Jalan dan Delivery Order terkait akan ditandai terkirim dan stok fisik resmi dikeluarkan dari gudang.
+            SJ dan DO terkait ditandai terkirim dan stok keluar dari gudang.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -597,10 +593,10 @@ function closeCancelModal() {
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin jadwal pengiriman <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span> telah selesai dan diterima dengan baik oleh pelanggan?
+            Jadwal <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span> sudah diterima customer?
         </p>
         <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Status seluruh DO terkait akan ditandai selesai dan jurnal akuntansi pengiriman barang akan dibukukan secara otomatis.
+            DO terkait ditandai selesai dan jurnal pengiriman diposting.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

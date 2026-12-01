@@ -12,14 +12,11 @@
                 <span class="text-gray-700 font-semibold">Struk Belanja</span>
             </nav>
             <div class="flex items-center gap-2">
-                <h1 class="text-xl font-extrabold text-gray-900 tracking-tight">Struk Transaksi {{ $order->order_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">Struk Transaksi {{ $order->order_number }}</h1>
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                     Selesai
                 </span>
             </div>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Transaksi telah dicatat, stok gudang dipotong, dan jurnal akuntansi telah terposting otomatis.
-            </p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -30,7 +27,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
-                <span>Transaksi Baru (POS)</span>
+                <span>Transaksi Baru</span>
             </a>
 
             <button
@@ -43,7 +40,7 @@
                     <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                     <rect x="6" y="14" width="12" height="8"></rect>
                 </svg>
-                <span>Cetak Struk (Print)</span>
+                <span>Cetak Struk</span>
             </button>
         </div>
     </div>

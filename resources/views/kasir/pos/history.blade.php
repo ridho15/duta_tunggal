@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Riwayat Transaksi</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Riwayat Transaksi POS Ritel</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Daftar seluruh transaksi kasir ritel, status pembayaran, dan cetak ulang struk belanja.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Riwayat Transaksi POS Ritel</h1>
         </div>
 
         <div class="flex items-center gap-2">
@@ -36,18 +33,18 @@
     <div class="bg-white border border-gray-100 rounded-2xl p-4 sm:p-5 shadow-sm">
         <form action="{{ route('kasir.pos.history') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
             <div class="sm:col-span-6">
-                <label class="block text-[10.5px] font-bold text-gray-400 uppercase mb-1">Cari Transaksi</label>
+                <label class="block text-[10.5px] font-bold text-gray-400 mb-1">Cari Transaksi</label>
                 <input
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari nomor struk POS atau nama pelanggan..."
+                    placeholder="No. struk, customer"
                     class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
                 >
             </div>
 
             <div class="sm:col-span-4">
-                <label class="block text-[10.5px] font-bold text-gray-400 uppercase mb-1">Tanggal Transaksi</label>
+                <label class="block text-[10.5px] font-bold text-gray-400 mb-1">Tanggal Transaksi</label>
                 <input
                     type="date"
                     name="date"
@@ -80,7 +77,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
                         <th class="py-3 px-4">No. Transaksi</th>
                         <th class="py-3 px-4">Tanggal & Waktu</th>
@@ -157,7 +154,7 @@
                     @empty
                         <tr>
                             <td colspan="9" class="py-12 text-center text-gray-400">
-                                Belum ada riwayat transaksi POS yang ditemukan.
+                                Tidak ada transaksi yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse

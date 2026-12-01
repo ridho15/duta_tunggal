@@ -17,20 +17,19 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('penjualan.credit-notes.index') }}" class="hover:text-gray-700 transition">Nota Kredit</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d]">Buat Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buat Nota Kredit (Draf)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Nota Kredit dibuat sebagai draf terlebih dahulu dan baru berdampak pada jurnal & piutang setelah diterbitkan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Nota Kredit (Draf)</h1>
         </div>
         <div>
             <a
                 href="{{ route('penjualan.credit-notes.index') }}"
                 class="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-semibold rounded-lg transition"
             >
-                Kembali ke Daftar
+                Kembali
             </a>
         </div>
     </div>
@@ -42,7 +41,7 @@
                 <svg class="w-5 h-5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Periksa kembali data formulir:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside pl-4 space-y-0.5 text-xs text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -61,14 +60,14 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5">
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">1</span>
-                Pelanggan & Faktur Penjualan Rujukan
+                Customer & Invoice
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Pilih Pelanggan --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
-                        Customer (Pelanggan) <span class="text-rose-500">*</span>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">
+                        Customer <span class="text-rose-500">*</span>
                     </label>
                     <div @change="if ($event.detail !== undefined) { customerId = $event.detail; onCustomerChange(); }">
                         <x-searchable-select
@@ -84,8 +83,8 @@
 
                 {{-- Pilih Invoice --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
-                        Faktur Penjualan (Invoice) <span class="text-rose-500">*</span>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">
+                        Invoice <span class="text-rose-500">*</span>
                     </label>
                     <select data-searchable
                         name="invoice_id"
@@ -105,7 +104,7 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        Memuat invoice aktif customer...
+                        Memuat invoice...
                     </div>
                 </div>
             </div>
@@ -117,7 +116,7 @@
                     <span class="font-bold text-gray-900 text-sm" x-text="invoiceDetails ? invoiceDetails.total_formatted : '-'"></span>
                 </div>
                 <div>
-                    <span class="text-gray-400 font-semibold block">Sisa Tagihan Piutang:</span>
+                    <span class="text-gray-400 font-semibold block">Sisa Piutang:</span>
                     <span class="font-bold text-amber-700 text-sm" x-text="invoiceDetails ? invoiceDetails.ar_remaining_formatted : '-'"></span>
                 </div>
                 <div>
@@ -125,7 +124,7 @@
                     <span class="font-medium text-gray-700" x-text="invoiceDetails ? invoiceDetails.invoice_date : '-'"></span>
                 </div>
                 <div>
-                    <span class="text-gray-400 font-semibold block">Ongkos Kirim Faktur:</span>
+                    <span class="text-gray-400 font-semibold block">Ongkir:</span>
                     <span class="font-medium text-gray-700" x-text="invoiceDetails ? `Rp ${formatNumber(invoiceDetails.shipping_cost)}` : '-'"></span>
                 </div>
             </div>
@@ -135,13 +134,13 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5" x-show="invoiceDetails" x-transition>
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">2</span>
-                Jenis & Tanggal Nota Kredit
+                Jenis & Tanggal
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {{-- Jenis Nota Kredit --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">
                         Jenis Nota Kredit <span class="text-rose-500">*</span>
                     </label>
                     <select
@@ -156,15 +155,15 @@
                         <option value="pembatalan">Pembatalan Invoice (Batalkan Seluruh Sisa Faktur)</option>
                     </select>
                     <p class="text-[11.5px] text-gray-500 mt-1">
-                        <span x-show="type === 'pembatalan'">Mengisi kuantitas seluruh sisa item & ongkir otomatis. Status invoice menjadi <strong>Cancelled</strong> saat terbit.</span>
-                        <span x-show="type === 'retur'">Mengkreditkan nilai barang dari retur penjualan yang telah disetujui.</span>
-                        <span x-show="type === 'koreksi'">Mengkreditkan kuantitas parsial yang ditentukan secara mandiri.</span>
+                        <span x-show="type === 'pembatalan'">Semua sisa item & ongkir dikreditkan. Invoice jadi <strong>Cancelled</strong> saat terbit.</span>
+                        <span x-show="type === 'retur'">Dari retur yang sudah disetujui.</span>
+                        <span x-show="type === 'koreksi'">Isi qty yang dikreditkan sendiri.</span>
                     </p>
                 </div>
 
                 {{-- Tanggal Nota Kredit --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5">
                         Tanggal Nota Kredit <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -189,7 +188,7 @@
                         class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"
                     >
                     <span class="text-sm font-semibold text-gray-700">
-                        Ikut mengkreditkan sisa biaya pengiriman
+                        Kreditkan sisa ongkir
                         (<span class="text-gray-900 font-bold" x-text="`Rp ${formatNumber(invoiceDetails ? invoiceDetails.creditable_shipping : 0)}`"></span>)
                     </span>
                 </label>
@@ -201,16 +200,16 @@
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
                     <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">3</span>
-                    Kuantitas Item yang Dikreditkan
+                    Qty Dikreditkan
                 </h2>
                 <div x-show="type === 'pembatalan'" class="text-xs bg-rose-50 text-rose-700 font-bold px-2.5 py-1 rounded-md border border-rose-200">
-                    Mode Pembatalan: Seluruh sisa kuantitas otomatis dikreditkan
+                    Pembatalan: semua sisa qty dikreditkan
                 </div>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-500">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-500">
                         <tr>
                             <th class="py-3 px-3">Produk</th>
                             <th class="py-3 px-3 text-right">Harga Satuan</th>
@@ -259,11 +258,11 @@
             <div class="mt-4 pt-4 border-t border-gray-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {{-- Alokasi Breakdown --}}
                 <div class="bg-blue-50/50 border border-blue-200 rounded-xl p-4 text-xs space-y-2">
-                    <div class="font-bold text-blue-900 flex items-center gap-1.5 uppercase tracking-wider text-[11px]">
+                    <div class="font-bold text-blue-900 flex items-center gap-1.5 text-[11px]">
                         <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Simulasi Alokasi Finansial
+                        Alokasi
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
                         <span>Potong Sisa Piutang Invoice:</span>
@@ -274,7 +273,7 @@
                         <span class="font-bold text-blue-900 text-sm" x-text="`Rp ${formatNumber(toDeposit)}`"></span>
                     </div>
                     <p class="text-[11px] text-gray-500 pt-1 border-t border-blue-100">
-                        * Bagian yang masih berstatus piutang akan mengurangi tagihan faktur. Kelebihannya dialokasikan ke Deposit Customer tanpa menghasilkan saldo piutang negatif.
+                        Mengurangi piutang dulu. Sisanya jadi Deposit Customer.
                     </p>
                 </div>
 
@@ -304,20 +303,20 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4" x-show="invoiceDetails" x-transition>
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">4</span>
-                Alasan & Konfirmasi Pengajuan
+                Alasan
             </h2>
 
             <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
-                    Alasan Pembuatan Nota Kredit <span class="text-rose-500">*</span>
-                    <span class="font-normal text-gray-400 normal-case">(minimal 10 karakter; tercatat di dokumen audit & cetak)</span>
+                <label class="block text-xs font-bold text-gray-600 mb-1.5">
+                    Alasan <span class="text-rose-500">*</span>
+                    <span class="font-normal text-gray-400 normal-case">(min. 10 karakter, tercetak di dokumen)</span>
                 </label>
                 <textarea
                     name="reason"
                     rows="3"
                     x-model="reason"
                     class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
-                    placeholder="Contoh: Barang cacat dikembalikan customer sesuai kesepakatan retur..."
+                    placeholder="Barang cacat dikembalikan customer"
                     required
                 ></textarea>
                 <div class="text-[11px] text-gray-400 mt-1 flex justify-between">
@@ -509,7 +508,7 @@ function creditNoteCreate(config) {
         handleSubmit(e) {
             if (this.grandTotal <= 0) {
                 e.preventDefault();
-                alert('Paling sedikit satu kuantitas barang atau ongkir harus dikreditkan.');
+                alert('Isi minimal satu qty barang atau ongkir.');
                 return;
             }
             if (this.reason.trim().length < 10) {

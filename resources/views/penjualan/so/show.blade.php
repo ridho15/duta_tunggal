@@ -26,8 +26,8 @@
             @endphp
 
             <div class="flex items-center gap-2.5 mt-1">
-                <h1 class="text-2xl lg:text-[28px] font-extrabold text-gray-900 m-0">{{ $saleOrder->so_number }}</h1>
-                <span class="text-[11px] font-bold tracking-wider uppercase border rounded-md px-2.5 py-0.5 {{ $statusBadgeStyle }}">
+                <h1 class="text-xl font-semibold text-gray-900">{{ $saleOrder->so_number }}</h1>
+                <span class="text-[11px] font-bold border rounded-md px-2.5 py-0.5 {{ $statusBadgeStyle }}">
                     {{ \App\Models\SaleOrder::statusLabel($saleOrder->status) }}
                 </span>
             </div>
@@ -128,7 +128,7 @@
         @if($nextStep)
             <div class="flex flex-wrap items-center justify-between gap-4 bg-emerald-50/80 border border-emerald-200 rounded-xl p-4 sm:p-5">
                 <div class="flex-1 min-w-[280px]">
-                    <div class="text-[11px] text-emerald-800 font-extrabold tracking-wider uppercase">LANGKAH BERIKUTNYA</div>
+                    <div class="text-xs text-emerald-800 font-semibold">Langkah berikutnya</div>
                     <div class="text-base font-bold text-gray-900 mt-0.5">{{ $nextStep['title'] }}</div>
                     <div class="text-xs sm:text-sm text-gray-600 mt-0.5">{{ $nextStep['description'] }}</div>
                 </div>
@@ -263,7 +263,7 @@
                                 <a href="{{ route('penjualan.do.show', $do->id) }}" class="font-bold text-sm text-gray-900 hover:text-emerald-700 transition">
                                     {{ $do->do_number }}
                                 </a>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 uppercase">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
                                     {{ \App\Models\DeliveryOrder::statusLabel($do->status) }}
                                 </span>
                             </div>
@@ -279,7 +279,7 @@
                         </div>
                     @empty
                         <div class="border border-dashed border-gray-300 rounded-xl p-4 text-center text-xs text-gray-400">
-                            Belum ada Delivery Order yang dibuat.
+                            Belum ada DO.
                         </div>
                     @endforelse
                 </div>
@@ -287,7 +287,7 @@
 
             <!-- Card Informasi Customer & Ship-To -->
             <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm flex flex-col gap-2.5 text-xs text-gray-600">
-                <h3 class="font-bold text-gray-900 text-sm border-b border-gray-100 pb-2">Info Pembeli & Pengiriman</h3>
+                <h3 class="font-bold text-gray-900 text-sm border-b border-gray-100 pb-2">Pembeli & Pengiriman</h3>
                 <div><span class="font-semibold text-gray-800">Pembeli:</span> {{ $saleOrder->customer?->name }}</div>
                 <div><span class="font-semibold text-gray-800">Telepon:</span> {{ $saleOrder->customer?->telephone ?? ($saleOrder->customer?->phone ?? '-') }}</div>
                 @if(filled($saleOrder->customer_po_number))
@@ -295,7 +295,7 @@
                 @endif
                 <div><span class="font-semibold text-gray-800">Tipe Bayar:</span> {{ $saleOrder->customer?->tipe_pembayaran ?? 'Tunai' }} (Tempo: {{ $saleOrder->tempo_pembayaran }} hari)</div>
                 <div class="pt-2 border-t border-gray-100 mt-1">
-                    <span class="font-semibold text-gray-800 block text-[11px] uppercase tracking-wider text-gray-500 mb-1">Tujuan / Ship-To:</span>
+                    <span class="font-semibold text-gray-800 block text-[11px] text-gray-500 mb-1">Tujuan Kirim:</span>
                     @if(filled($saleOrder->shipping_recipient_name))
                         <div><span class="font-semibold text-gray-800">Proyek/Penerima:</span> {{ $saleOrder->shipping_recipient_name }}</div>
                     @endif
@@ -315,18 +315,18 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
         <h3 class="text-lg font-bold text-gray-900 m-0">Setujui Sales Order {{ $saleOrder->so_number }}</h3>
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyetujui pesanan penjualan ini? Setelah disetujui, SO dapat diproses untuk penerbitan Delivery Order (DO).
+            Setelah disetujui, SO bisa dibuatkan DO.
         </p>
 
         <form method="POST" action="{{ route('penjualan.so.approve', $saleOrder->id) }}" class="flex flex-col gap-3">
             @csrf
             @if($saleOrder->isCod())
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
-                    <span class="font-bold">Pesanan COD:</span> Memerlukan verifikasi saldo titip customer.
+                    <span class="font-bold">COD:</span> cek saldo titip customer.
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-semibold text-gray-700">Catatan Kasir / Pengecualian</label>
-                    <input type="text" name="notes" placeholder="Opsional..." class="border border-gray-300 rounded-xl px-3 py-2 text-sm">
+                    <input type="text" name="notes" placeholder="" class="border border-gray-300 rounded-xl px-3 py-2 text-sm">
                 </div>
             @endif
 
@@ -349,13 +349,13 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
         <h3 class="text-lg font-bold text-red-900 m-0">Batalkan Sales Order {{ $saleOrder->so_number }}</h3>
         <p class="text-sm text-gray-600">
-            Pembatalan melepas reservasi stok dan mengembalikan saldo titip COD (bila ada). Hanya untuk SO tanpa Perintah Kirim aktif.
+            Reservasi stok dilepas dan saldo titip COD dikembalikan.
         </p>
         <form method="POST" action="{{ route('penjualan.so.cancel', $saleOrder->id) }}" class="flex flex-col gap-3">
             @csrf
             <div class="flex flex-col gap-1">
                 <label class="text-xs font-semibold text-gray-700">Alasan Pembatalan <span class="text-red-500">*</span></label>
-                <textarea name="reason" rows="3" required minlength="5" placeholder="Contoh: Pelanggan membatalkan pesanan..." class="border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500"></textarea>
+                <textarea name="reason" rows="3" required minlength="5" placeholder="Customer membatalkan pesanan" class="border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500"></textarea>
             </div>
             <div class="flex justify-end gap-2 mt-2">
                 <button type="button" onclick="document.getElementById('cancelSoModal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">Batal</button>
@@ -372,14 +372,14 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
         <h3 class="text-lg font-bold text-red-900 m-0">Tolak Sales Order {{ $saleOrder->so_number }}</h3>
         <p class="text-sm text-gray-600">
-            Masukkan alasan penolakan agar tim sales dapat merevisi pesanan penjualan ini.
+            Alasan ini dikirim ke sales untuk revisi.
         </p>
 
         <form method="POST" action="{{ route('penjualan.so.reject', $saleOrder->id) }}" class="flex flex-col gap-3">
             @csrf
             <div class="flex flex-col gap-1">
                 <label class="text-xs font-semibold text-gray-700">Alasan Penolakan <span class="text-red-500">*</span></label>
-                <textarea name="reason" rows="3" required placeholder="Contoh: Batas harga produk di bawah ketentuan cabang..." class="border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500"></textarea>
+                <textarea name="reason" rows="3" required placeholder="Harga di bawah ketentuan cabang" class="border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500"></textarea>
             </div>
 
             <div class="flex justify-end gap-2 mt-2">
@@ -398,7 +398,7 @@
 <x-confirmation-modal name="complete-so" title="Tandai Transaksi Selesai" variant="success" confirm-text="Ya, Selesai" cancel-text="Batal" method="POST">
     <p class="text-sm text-gray-600">
         Tandai transaksi <span class="font-bold font-mono text-gray-900" x-text="data.number"></span> <strong>SELESAI</strong>?
-        Barang yang belum dikirim (bila ada) dianggap tidak dilanjutkan. Aksi ini tidak dapat dibatalkan.
+        Sisa barang yang belum dikirim tidak dilanjutkan. Tidak bisa dibatalkan.
     </p>
 </x-confirmation-modal>
 @endaccessRoute

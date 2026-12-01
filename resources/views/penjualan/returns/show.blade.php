@@ -28,19 +28,18 @@
                 <span class="text-gray-700 font-semibold">{{ $customerReturn->return_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-black text-gray-900 tracking-tight">{{ $customerReturn->return_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $customerReturn->return_number }}</h1>
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full border text-xs font-bold {{ $badgeClasses }}">
                     {{ $customerReturn->status_label }}
                 </span>
             </div>
             <p class="text-xs text-gray-500 mt-0.5">
-                Klaim pengembalian dari {{ $customerReturn->customer->name ?? 'Pelanggan' }} atas faktur {{ $customerReturn->invoice->invoice_number ?? '-' }}.
+                {{ $customerReturn->customer->name ?? 'Customer' }} · {{ $customerReturn->invoice->invoice_number ?? '-' }}
             </p>
             @if(in_array($st, [\App\Models\CustomerReturn::STATUS_PENDING, \App\Models\CustomerReturn::STATUS_RECEIVED, \App\Models\CustomerReturn::STATUS_QC_INSPECTION, \App\Models\CustomerReturn::STATUS_APPROVED], true))
                 <p class="mt-2 inline-block rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
-                    Stok gudang baru bertambah saat retur <span class="font-black">Diselesaikan</span> (setelah QC & persetujuan).
-                    Alur: Diterima Gudang → Inspeksi QC → Setujui → Selesaikan.
-                    @if(!$customerReturn->warehouse_id) Gudang penerima belum diisi — isi pada form QC. @endif
+                    Stok bertambah saat retur <span class="font-black">Diselesaikan</span>.
+                    @if(!$customerReturn->warehouse_id) Gudang penerima belum diisi. Isi di form QC. @endif
                 </p>
             @endif
         </div>
@@ -199,7 +198,7 @@
 
     {{-- Stepper Alur Verifikasi --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
-        <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Status & Alur Verifikasi Retur</h3>
+        <h3 class="text-xs font-bold text-gray-400 mb-4">Status Retur</h3>
         @php
             $steps = [
                 ['key' => 'pending', 'label' => '1. Diajukan', 'desc' => $customerReturn->created_at?->format('d/m H:i')],
@@ -248,17 +247,17 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
         {{-- Kartu Pelanggan --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Pelanggan</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Pelanggan</span>
             <div>
                 <h3 class="text-base font-extrabold text-gray-900">{{ $customerReturn->customer->name ?? '-' }}</h3>
-                <p class="text-xs text-gray-500 mt-0.5">{{ $customerReturn->customer->phone ?? 'Tidak ada kontak telepon' }}</p>
+                <p class="text-xs text-gray-500 mt-0.5">{{ $customerReturn->customer->phone ?? '-' }}</p>
                 <p class="text-xs text-gray-400 mt-1">{{ $customerReturn->customer->address ?? '-' }}</p>
             </div>
         </div>
 
         {{-- Kartu Rujukan Faktur --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Faktur Penjualan (Invoice)</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Faktur Penjualan (Invoice)</span>
             <div>
                 @if($customerReturn->invoice && $customerReturn->invoice->id)
                     <a
@@ -281,7 +280,7 @@
 
         {{-- Kartu Gudang & Cabang --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Lokasi & Penerima</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Lokasi & Penerima</span>
             <div>
                 <span class="text-base font-extrabold text-gray-900 block">
                     {{ $customerReturn->warehouse->name ?? 'Belum Ditentukan' }}
@@ -298,7 +297,7 @@
 
     {{-- Alasan Retur Box --}}
     <div class="bg-amber-50/60 border border-amber-200/80 rounded-2xl p-5 shadow-xs space-y-1.5">
-        <span class="text-[11px] font-bold text-amber-800 uppercase tracking-wider block">Alasan Pengembalian Barang</span>
+        <span class="text-[11px] font-bold text-amber-800 block">Alasan Retur</span>
         <p class="text-xs font-medium text-amber-950 leading-relaxed">
             {{ $customerReturn->reason }}
         </p>
@@ -318,10 +317,8 @@
                 :class="activeTab === 'items' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                 class="px-3 transition flex items-center gap-1.5"
             >
-                <span>Daftar Barang Retur & QC</span>
-                <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-gray-100 text-gray-700">
-                    {{ count($customerReturn->customerReturnItems) }}
-                </span>
+                <span>Barang & QC</span>
+                <span>({{ count($customerReturn->customerReturnItems) }})</span>
             </button>
 
             @if($st === \App\Models\CustomerReturn::STATUS_COMPLETED && $journals->isNotEmpty())
@@ -331,10 +328,7 @@
                     :class="activeTab === 'journals' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
-                    <span>Jurnal Akuntansi</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-bold">
-                        Terposting ({{ $journals->count() }})
-                    </span>
+                    <span>Jurnal ({{ $journals->count() }})</span>
                 </button>
             @endif
 
@@ -345,10 +339,7 @@
                     :class="activeTab === 'stock' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
-                    <span>Pergerakan Stok Gudang</span>
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] bg-blue-100 text-blue-800 font-bold">
-                        {{ $customerReturn->stockMovements->count() }}
-                    </span>
+                    <span>Mutasi Stok ({{ $customerReturn->stockMovements->count() }})</span>
                 </button>
             @endif
         </div>
@@ -364,10 +355,7 @@
                     <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
                         <div class="p-4 bg-purple-50/50 border-b border-purple-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                             <div>
-                                <h3 class="text-xs font-bold text-purple-900 uppercase tracking-wider">Lembar Pemeriksaan QC & Keputusan</h3>
-                                <p class="text-[11px] text-purple-700 mt-0.5">
-                                    Tentukan hasil QC (Pass/Fail) dan keputusan tindak lanjut untuk setiap item barang retur.
-                                </p>
+                                <h3 class="text-xs font-bold text-purple-900">Hasil QC</h3>
                             </div>
 
                             {{-- Pilihan Gudang Penerima Jika Belum Ada --}}
@@ -381,7 +369,7 @@
 
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs">
-                                <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider">
+                                <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold">
                                     <tr>
                                         <th class="py-3 px-4">Produk</th>
                                         <th class="py-3 px-4 text-center">Qty Retur</th>
@@ -447,7 +435,7 @@
                                                     type="text"
                                                     name="items[{{ $idx }}][qc_notes]"
                                                     value="{{ $item->qc_notes }}"
-                                                    placeholder="Catatan fisik..."
+                                                    placeholder=""
                                                     class="w-full py-1.5 px-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-purple-500"
                                                 >
                                             </td>
@@ -459,7 +447,7 @@
 
                         <div class="p-4 bg-gray-50/70 border-t border-gray-100 flex items-center justify-between">
                             <span class="text-xs text-gray-500">
-                                Pastikan seluruh item telah diinspeksi sebelum menyimpan hasil.
+                                Isi hasil QC semua item sebelum menyimpan.
                             </span>
                             @accessRoute('penjualan.returns.saveQc')
                             <button
@@ -481,7 +469,7 @@
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider">
+                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold">
                                 <tr>
                                     <th class="py-3 px-4">No</th>
                                     <th class="py-3 px-4">Produk</th>
@@ -549,19 +537,16 @@
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
                     <div class="p-4 bg-emerald-50/60 border-b border-emerald-100 flex items-center justify-between">
                         <div>
-                            <h3 class="text-xs font-bold text-emerald-900 uppercase tracking-wider">Jurnal Transaksi Pemulihan Stok & Retur Finansial</h3>
-                            <p class="text-[11px] text-emerald-700 mt-0.5">
-                                Diposting otomatis oleh sistem saat Customer Return dinyatakan Selesai.
-                            </p>
+                            <h3 class="text-xs font-bold text-emerald-900">Jurnal Retur</h3>
                         </div>
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                            Balanced (Seimbang)
+                            Seimbang
                         </span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider">
+                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold">
                                 <tr>
                                     <th class="py-3 px-4">Kode Akun</th>
                                     <th class="py-3 px-4">Nama Akun (COA)</th>
@@ -605,7 +590,7 @@
                             </tbody>
                             <tfoot class="bg-gray-50 border-t border-gray-200 font-black text-xs text-gray-900">
                                 <tr>
-                                    <td colspan="3" class="py-3 px-4 text-right uppercase tracking-wider">Total Keseimbangan Jurnal:</td>
+                                    <td colspan="3" class="py-3 px-4 text-right">Total:</td>
                                     <td class="py-3 px-4 text-right font-mono text-emerald-700">Rp {{ number_format($totDebit, 2, ',', '.') }}</td>
                                     <td class="py-3 px-4 text-right font-mono text-emerald-700">Rp {{ number_format($totCredit, 2, ',', '.') }}</td>
                                 </tr>
@@ -622,16 +607,13 @@
                 <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
                     <div class="p-4 bg-blue-50/60 border-b border-blue-100 flex items-center justify-between">
                         <div>
-                            <h3 class="text-xs font-bold text-blue-900 uppercase tracking-wider">Riwayat Mutasi Stok Masuk Gudang</h3>
-                            <p class="text-[11px] text-blue-700 mt-0.5">
-                                Catatan fisik barang retur yang masuk dan dipulihkan ke gudang tujuan.
-                            </p>
+                            <h3 class="text-xs font-bold text-blue-900">Mutasi Stok Masuk</h3>
                         </div>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase tracking-wider">
+                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold">
                                 <tr>
                                     <th class="py-3 px-4">Tanggal</th>
                                     <th class="py-3 px-4">Gudang</th>
@@ -706,7 +688,7 @@
                         rows="3"
                         required
                         minlength="5"
-                        placeholder="Tuliskan alasan penolakan secara jelas..."
+                        placeholder="Dokumen tidak lengkap"
                         class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                     ></textarea>
                 </div>
@@ -742,10 +724,7 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Tandai bahwa fisik barang retur untuk pengajuan <span class="font-bold text-gray-900 font-mono">{{ $customerReturn->return_number }}</span> telah sampai dan diterima di gudang?
-        </p>
-        <p class="text-xs text-blue-600 bg-blue-50 border border-blue-100 rounded-lg p-2.5 mt-2">
-            Status pengajuan akan beralih ke <strong>Diterima</strong> dan siap untuk proses inspeksi QC.
+            Barang retur <span class="font-bold text-gray-900 font-mono">{{ $customerReturn->return_number }}</span> sudah sampai di gudang?
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -763,9 +742,7 @@
         <p class="text-sm text-gray-600">
             Setujui pengajuan retur <span class="font-bold text-gray-900 font-mono">{{ $customerReturn->return_number }}</span>?
         </p>
-        <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Seluruh keputusan penanganan (restorasi stok, servis/perbaikan, atau pembuatan nota kredit) akan difinalkan.
-        </p>
+        <p class="text-xs text-gray-600 mt-2">Keputusan QC per item jadi final.</p>
     </x-confirmation-modal>
     @endaccessRoute
 
@@ -782,9 +759,7 @@
         <p class="text-sm text-gray-600">
             Selesaikan retur penjualan <span class="font-bold text-gray-900 font-mono">{{ $customerReturn->return_number }}</span>?
         </p>
-        <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Stok barang yang diperbaiki/diganti akan dipulihkan ke gudang dan jurnal akuntansi akan otomatis diposting. Aksi ini tidak dapat dibatalkan.
-        </p>
+        <p class="text-xs text-gray-600 mt-2">Stok masuk gudang dan jurnal diposting. Tidak bisa dibatalkan.</p>
     </x-confirmation-modal>
     @endaccessRoute
 </div>

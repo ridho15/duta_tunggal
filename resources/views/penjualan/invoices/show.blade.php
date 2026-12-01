@@ -16,18 +16,18 @@
                 <span class="text-gray-700 font-semibold">{{ $invoice->invoice_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $invoice->invoice_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $invoice->invoice_number }}</h1>
                 @if($invoice->status === \App\Models\Invoice::STATUS_PAID)
                     <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
-                        LUNAS
+                        Lunas
                     </span>
                 @elseif($isOverdue)
                     <span class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
-                        JATUH TEMPO · TERLAMBAT
+                        Terlambat
                     </span>
                 @else
                     <span class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1">
-                        MENUNGGU PEMBAYARAN
+                        Menunggu Bayar
                     </span>
                 @endif
             </div>
@@ -162,7 +162,7 @@
         {{-- Kartu Info Pelanggan & Pajak --}}
         <div class="md:col-span-2 bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center justify-between">
-                <span>Informasi Penagihan & Pajak</span>
+                <span>Penagihan & Pajak</span>
                 <span class="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-700 rounded">
                     Tipe Pajak: {{ $invoice->tipe_pajak ?? 'None' }}
                 </span>
@@ -170,7 +170,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div class="space-y-1">
-                    <span class="text-gray-400 block text-[11px]">Ditagihkan Kepada:</span>
+                    <span class="text-gray-400 block text-[11px]">Ditagih ke:</span>
                     <span class="font-bold text-gray-800 text-sm block">{{ $invoice->customer_name }}</span>
                     <span class="text-gray-500 block">Telp: {{ $invoice->customer_phone ?? '-' }}</span>
                 </div>
@@ -275,15 +275,14 @@
     <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
         <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <h2 class="text-base font-bold text-gray-900">Barang yang Ditagihkan</h2>
-                <p class="text-xs text-gray-400">Rincian produk dan harga satuan sesuai kesepakatan Pesanan Penjualan.</p>
+                <h2 class="text-base font-bold text-gray-900">Barang</h2>
             </div>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                         <th class="px-5 py-3 w-12 text-center">No</th>
                         <th class="px-4 py-3">Produk</th>
                         <th class="px-4 py-3 text-right">Kuantitas</th>
@@ -324,7 +323,7 @@
                     @empty
                         <tr>
                             <td colspan="8" class="px-5 py-8 text-center text-gray-400 text-xs">
-                                Tidak ada rincian baris barang.
+                                Belum ada barang di invoice ini.
                             </td>
                         </tr>
                     @endforelse
@@ -364,7 +363,7 @@
                         </p>
                     @endif
                     <p class="text-[11px] text-gray-400 mt-1">
-                        16 digit. Kosongkan untuk menghapus nomor. Perubahan tercatat di riwayat aktivitas.
+                        16 digit. Kosongkan untuk menghapus.
                     </p>
                 </div>
 

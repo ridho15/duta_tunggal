@@ -12,13 +12,13 @@
             <span class="text-gray-300">/</span>
             <span class="font-semibold text-gray-800">{{ $editSaleOrder ? 'Ubah '.$editSaleOrder->so_number : 'Buat baru' }}</span>
         </div>
-        <h1 class="text-2xl lg:text-[28px] font-extrabold text-gray-900 m-0">{{ $editSaleOrder ? 'Ubah Pesanan Penjualan' : 'Buat Pesanan Penjualan' }}</h1>
-        <div class="text-sm text-gray-500 mt-1">{{ $editSaleOrder ? 'Mengubah SO draft '.$editSaleOrder->so_number.'. Simpan sebagai draft atau ajukan persetujuan.' : 'Nomor SO, cabang, dan tanggal terisi otomatis saat disimpan.' }}</div>
+        <h1 class="text-xl font-semibold text-gray-900">{{ $editSaleOrder ? 'Ubah Pesanan Penjualan' : 'Buat Pesanan Penjualan' }}</h1>
+        @if($editSaleOrder)<div class="text-sm text-gray-500 mt-1 font-mono">{{ $editSaleOrder->so_number }}</div>@endif
     </div>
 
     @if($errors->any())
         <div class="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-800">
-            <div class="font-bold mb-1">Terdapat kesalahan pengisian formulir:</div>
+            <div class="font-bold mb-1">Periksa isian berikut:</div>
             <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $err)
                     <li>{{ $err }}</li>
@@ -58,7 +58,7 @@
                         <x-searchable-select
                             name="quotation_id"
                             id="quotationSelect"
-                            label="Berdasarkan Penawaran Harga (Quotation) - Opsional"
+                            label="Dari Penawaran (opsional)"
                             :options="$quotations->map(fn($qo) => [
                                 'id' => $qo->id,
                                 'label' => $qo->quotation_number . ' – ' . ($qo->customer->name ?? '-'),
@@ -66,11 +66,11 @@
                                 'badge' => 'Penawaran'
                             ])"
                             :value="old('quotation_id', $selectedQuotationId ?? null)"
-                            placeholder="-- Tanpa Penawaran (SO Langsung) --"
+                            placeholder="Tanpa penawaran"
                             :required="false"
                         />
                         @if($selectedQuotation)
-                            <p class="text-[11px] text-emerald-800 font-semibold">Referensi Penawaran: {{ $selectedQuotation->quotation_number }} — customer, barang, harga, diskon, dan tipe pajak diisi dari penawaran ini.</p>
+                            <p class="text-[11px] text-emerald-800 font-semibold">Diisi dari penawaran {{ $selectedQuotation->quotation_number }}.</p>
                         @endif
                     </div>
                 @else
@@ -147,7 +147,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                             <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                            Tujuan Pengiriman & Alamat Penerima (Ship-To)
+                            Alamat Kirim
                         </label>
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                             <input type="checkbox" id="sameAsCustomer" name="same_as_customer" value="1"
@@ -158,10 +158,10 @@
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label for="customerPoNumber" class="text-xs font-semibold text-gray-700">No. PO Customer <span class="font-normal text-gray-600">(opsional, tercetak di Surat Jalan)</span></label>
+                        <label for="customerPoNumber" class="text-xs font-semibold text-gray-700">No. PO Customer <span class="font-normal text-gray-600">(opsional)</span></label>
                         <input type="text" name="customer_po_number" id="customerPoNumber" maxlength="100"
                                value="{{ old('customer_po_number', $editSaleOrder?->customer_po_number ?? '') }}"
-                               placeholder="Contoh: PO/CTM/XI/2026/118"
+                               placeholder="PO/CTM/XI/2026/118"
                                class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                         @error('customer_po_number')<span class="text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
                     </div>
@@ -171,23 +171,23 @@
                             <label class="text-xs font-semibold text-gray-700">Nama Penerima / Nama Proyek</label>
                             <input type="text" name="shipping_recipient_name" id="shippingRecipientName"
                                    value="{{ old('shipping_recipient_name', ($selectedQuotation->shipping_recipient_name ?? $copyFrom?->shipping_recipient_name) ?? '') }}"
-                                   placeholder="Contoh: Proyek RSUD Hasan Sadikin / Gudang Proyek"
+                                   placeholder="Proyek RSUD Hasan Sadikin"
                                    class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                         </div>
                         <div class="flex flex-col gap-1.5">
                             <label class="text-xs font-semibold text-gray-700">PIC Proyek & No. Telepon</label>
                             <input type="text" name="shipping_recipient_phone" id="shippingRecipientPhone"
                                    value="{{ old('shipping_recipient_phone', ($selectedQuotation->shipping_recipient_phone ?? $copyFrom?->shipping_recipient_phone) ?? '') }}"
-                                   placeholder="Contoh: Bpk. Hendra (0812-3456-7890)"
+                                   placeholder="Bpk. Hendra (0812-3456-7890)"
                                    class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-xs font-semibold text-gray-700">Alamat Lengkap Pengiriman / Proyek</label>
+                        <label class="text-xs font-semibold text-gray-700">Alamat Pengiriman</label>
                         <input type="text" name="shipped_to" id="shippedToInput"
                                value="{{ old('shipped_to', ($selectedQuotation->shipped_to ?? $copyFrom?->shipped_to) ?? '') }}"
-                               placeholder="Otomatis dari data customer jika sama"
+                               placeholder="Jl. Soekarno-Hatta No. 10, Bandung"
                                class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                     </div>
                 </div>
@@ -213,7 +213,7 @@
                         <button type="button" id="addItemBtn"
                                 class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                            <span>Tambah Baris Manual</span>
+                            <span>Tambah Baris</span>
                         </button>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                     <div class="flex items-center justify-between gap-2 mb-2">
                         <label for="quickSearchInput" class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Pencarian Cepat / Scan Barcode Produk</span>
+                            <span>Cari / Scan Produk</span>
                         </label>
                         <span id="quickAddFeedback" class="text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1"></span>
                     </div>
@@ -237,7 +237,7 @@
                         <input type="text"
                                id="quickSearchInput"
                                autocomplete="off"
-                               placeholder="Ketik SKU / nama barang atau tembak barcode scanner..."
+                               placeholder="SKU, nama barang, atau barcode"
                                class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
                         
                         <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
@@ -252,7 +252,7 @@
                                 <svg class="w-3 h-3 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
                                 </svg>
-                                Scanner Ready
+                                Scanner
                             </span>
                         </div>
                     </div>
@@ -264,8 +264,8 @@
                     </div>
 
                     <div class="mt-2 text-[11px] text-gray-500 flex flex-wrap items-center justify-between gap-2 px-1">
-                        <span>Pilih produk / tekan <b>Enter</b>: otomatis menambah baris atau menambah <b>Qty (+1)</b> bila item sudah ada.</span>
-                        <span class="text-gray-400 font-mono text-[10px]">Navigasi: ↑ ↓ Enter · Esc untuk tutup</span>
+                        <span>Enter menambah baris, atau Qty +1 bila barang sudah ada.</span>
+                        <span class="text-gray-400 font-mono text-[10px]">↑ ↓ Enter · Esc</span>
                     </div>
                 </div>
 
@@ -297,7 +297,7 @@
                             <option value="Eksklusif" {{ $taxSel === 'Eksklusif' ? 'selected' : '' }}>PPN Eksklusif (harga belum termasuk PPN)</option>
                             <option value="Inklusif" {{ $taxSel === 'Inklusif' ? 'selected' : '' }}>PPN Inklusif (harga sudah termasuk PPN)</option>
                         </select>
-                        <span class="text-[11px] text-gray-500">Berlaku untuk semua barang di SO ini dan terbawa ke faktur.</span>
+                        <span class="text-[11px] text-gray-500">Berlaku untuk semua barang di SO ini.</span>
                     </div>
                 </div>
 
@@ -305,12 +305,12 @@
                     <button type="button" @click="openNotes = !openNotes" class="w-full flex items-center justify-between p-3 text-xs font-semibold text-gray-700 hover:text-[#15803d] select-none">
                         <span class="flex items-center gap-2">
                             <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                            <span>Catatan Tambahan (Internal Pesanan)</span>
+                            <span>Catatan Internal</span>
                         </span>
                         <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': openNotes }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div x-show="openNotes" x-collapse class="p-3 pt-0">
-                        <textarea name="notes" rows="2" placeholder="Catatan internal pesanan..." class="w-full border border-gray-300 rounded-xl p-2.5 text-xs text-gray-800 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="2" placeholder="" class="w-full border border-gray-300 rounded-xl p-2.5 text-xs text-gray-800 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">{{ old('notes') }}</textarea>
                     </div>
                 </div>
             </section>
@@ -340,12 +340,12 @@
 
             <!-- Price Violation Warning Card -->
             <div id="priceViolationAlert" class="hidden bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900">
-                <span class="font-bold">Harga di bawah batas.</span> SO tidak dapat disimpan dengan harga ini. Harga di bawah batas hanya bisa lewat Penawaran yang sudah di-approve.
+                <span class="font-bold">Harga di bawah batas.</span> Gunakan Penawaran yang sudah di-approve.
             </div>
 
             <!-- Credit Limit Status Card -->
             <div id="creditStatusAlert" class="bg-emerald-50 border border-[#15803d]/30 rounded-xl p-3 text-xs text-[#15803d] font-medium">
-                Pilih customer untuk melihat status limit kredit.
+                Pilih customer untuk cek limit kredit.
             </div>
 
             <button type="button" onclick="submitSo('request_approve')" class="w-full py-3 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
@@ -549,7 +549,7 @@
                 const sku = prod.sku || '';
                 summaryEl.innerText = `#${visualNum} · ${sku ? '[' + sku + '] ' : ''}${prod.name} · ${qty} ${uom} · ${subtotalText}`;
             } else {
-                summaryEl.innerText = `Item #${visualNum} — Pilih Produk...`;
+                summaryEl.innerText = `Item #${visualNum} · Pilih produk`;
             }
         }
     }
@@ -577,7 +577,7 @@
                     </span>
                     <div class="truncate">
                         <span id="item-summary-${idx}" class="text-xs font-bold text-gray-800">
-                            Item #1 — Pilih Produk...
+                            Item #1 · Pilih produk
                         </span>
                     </div>
                 </div>
@@ -600,7 +600,7 @@
                     <label for="product-search-${idx}" class="text-[11px] font-bold text-gray-700">Produk <span class="text-red-500">*</span></label>
                     <input type="hidden" name="items[${idx}][product_id]" id="product-id-${idx}" value="${prefillProduct ? prefillProduct.id : ''}">
                     <input type="text" id="product-search-${idx}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="product-results-${idx}"
-                           value="${esc(productLabel(prefillProduct))}" placeholder="Ketik SKU atau nama produk..."
+                           value="${esc(productLabel(prefillProduct))}" placeholder="SKU atau nama produk"
                            oninput="onRowProductInput(${idx}, this.value)" onkeydown="onRowProductKeydown(event, ${idx})"
                            class="w-full border border-gray-300 rounded-xl px-3 py-2 text-xs font-semibold text-gray-800 placeholder:text-gray-500 focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 bg-white">
                     <div id="product-results-${idx}" role="listbox" aria-label="Hasil pencarian produk" onkeydown="onRowResultKeydown(event, ${idx})"
@@ -608,7 +608,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 text-xs" id="item-meta-${idx}">
-                    <span class="text-gray-500 text-[11px]" id="item-sku-${idx}">Pilih produk terlebih dahulu</span>
+                    <span class="text-gray-500 text-[11px]" id="item-sku-${idx}">Pilih produk dulu</span>
                     <span class="hidden rounded px-2 py-0.5 font-bold text-[11px]" id="item-stock-badge-${idx}"></span>
                 </div>
 
@@ -668,7 +668,7 @@
 
         const prod = getRowProduct(idx);
         if (!prod) {
-            document.getElementById(`item-sku-${idx}`).innerText = 'Pilih produk terlebih dahulu';
+            document.getElementById(`item-sku-${idx}`).innerText = 'Pilih produk dulu';
             document.getElementById(`item-stock-badge-${idx}`).className = 'hidden';
             updateSoItemSummary(idx);
             return;
@@ -805,21 +805,21 @@
             if (tipe === 'Kredit' && limit > 0) {
                 if (grandTotal > limit) {
                     creditAlert.className = 'bg-red-50 border border-red-200 rounded-xl p-3 text-xs text-red-900 font-bold';
-                    creditAlert.innerText = `Total pesanan melebihi limit kredit customer (${formatRupiah(limit)})!`;
+                    creditAlert.innerText = `Melebihi limit kredit (${formatRupiah(limit)}).`;
                 } else {
                     creditAlert.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 font-medium';
-                    creditAlert.innerText = `Masih dalam limit kredit customer (Sisa: ${formatRupiah(limit - grandTotal)}).`;
+                    creditAlert.innerText = `Sisa limit kredit ${formatRupiah(limit - grandTotal)}.`;
                 }
             } else if (tipe && tipe.includes('COD')) {
                 creditAlert.className = 'bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 font-medium';
-                creditAlert.innerText = `Customer bertipe COD. Saldo titip tersedia: ${formatRupiah(deposit)}.`;
+                creditAlert.innerText = `COD. Saldo titip ${formatRupiah(deposit)}.`;
             } else {
                 creditAlert.className = 'bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs text-gray-700';
                 creditAlert.innerText = `Tipe Pembayaran: ${tipe || 'Cash'}.`;
             }
         } else {
             creditAlert.className = 'bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 font-medium';
-            creditAlert.innerText = 'Pilih customer untuk melihat status limit kredit.';
+            creditAlert.innerText = 'Pilih customer untuk cek limit kredit.';
         }
     }
 
@@ -1051,7 +1051,7 @@
             setRowProduct(emptyRowIdx, product);
             renumberItemRows();
             flashRowHighlight(emptyRowIdx);
-            showQuickFeedback(`Item [${product.sku}] dimasukkan ke posisi teratas (#1)`, true);
+            showQuickFeedback(`Item [${product.sku}] ditambahkan (#1)`, true);
 
         } else {
             // Tambahkan baris baru di posisi paling atas (atTop = true)
@@ -1064,7 +1064,7 @@
             renumberItemRows();
             const newIdx = itemIndex - 1;
             flashRowHighlight(newIdx);
-            showQuickFeedback(`Item [${product.sku}] ditambahkan di posisi teratas (#1)`, true);
+            showQuickFeedback(`Item [${product.sku}] ditambahkan (#1)`, true);
         }
 
         clearQuickSearch();
@@ -1167,7 +1167,7 @@
             document.getElementById(`item-body-${idx}`)?.classList.remove('hidden');
             const input = document.getElementById(`product-search-${idx}`);
             input?.focus();
-            showQuickFeedback('Pilih produk dari hasil pencarian untuk semua baris sebelum menyimpan.', false);
+            showQuickFeedback('Pilih produk dari hasil pencarian di semua baris.', false);
             return;
         }
         document.getElementById('formAction').value = actionType;
