@@ -37,7 +37,7 @@ class UpdateUnitOfMeasureRequest extends FormRequest
                 'max:50',
                 Rule::unique('unit_of_measures', 'abbreviation')->ignore($uomId),
             ],
-            'coretax_code' => ['nullable', 'regex:/^UM\.\d{4}$/'],
+            'coretax_code' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(config('coretax.units')))],
         ];
     }
 
@@ -48,7 +48,7 @@ class UpdateUnitOfMeasureRequest extends FormRequest
             'name.unique' => 'Nama satuan sudah digunakan oleh satuan lain.',
             'abbreviation.required' => 'Singkatan / simbol satuan wajib diisi.',
             'abbreviation.unique' => 'Singkatan satuan sudah digunakan oleh satuan lain.',
-            'coretax_code.regex' => 'Kode satuan Coretax harus berformat UM.xxxx (4 angka), misalnya UM.0021. Lihat daftar kode satuan di Coretax.',
+            'coretax_code.in' => 'Kode satuan Coretax tidak ada di daftar resmi Coretax. Pilih dari daftar.',
         ];
     }
 }

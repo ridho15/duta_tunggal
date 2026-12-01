@@ -79,15 +79,13 @@
                 <label for="coretax_code" class="block text-xs font-bold text-gray-700 mb-2">
                     Kode Satuan Coretax
                 </label>
-                <input
-                    type="text"
-                    name="coretax_code"
-                    id="coretax_code"
-                    value="{{ old('coretax_code') }}"
-                    maxlength="10"
-                    placeholder="UM.0021"
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
-                >
+                <select data-searchable name="coretax_code" id="coretax_code"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition cursor-pointer @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                    <option value="">Pilih kode Coretax</option>
+                    @foreach (config('coretax.units') as $code => $name)
+                        <option value="{{ $code }}" @selected(old('coretax_code') === $code)>{{ $code }} {{ $name }}</option>
+                    @endforeach
+                </select>
                 @error('coretax_code')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                 @enderror

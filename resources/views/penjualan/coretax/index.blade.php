@@ -53,7 +53,7 @@
         <summary class="cursor-pointer text-sm font-semibold text-gray-900 min-h-11 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">
             Kode satuan ongkir:
             @if ($ongkirUnit)
-                <span class="font-mono text-gray-800">{{ $ongkirUnit }}</span>
+                <span class="text-gray-800">{{ $ongkirUnit }} {{ config('coretax.units.' . $ongkirUnit) }}</span>
             @else
                 <span class="text-amber-800">belum diatur</span>
             @endif
@@ -68,7 +68,12 @@
                 <form method="POST" action="{{ route('penjualan.coretax.settings') }}" class="flex flex-col sm:flex-row sm:items-end gap-2">
                     @csrf
                     <label class="text-xs font-semibold text-gray-700 sm:w-56">Kode satuan ongkir
-                        <input type="text" name="ongkir_unit_code" value="{{ old('ongkir_unit_code', $ongkirUnit) }}" maxlength="10" placeholder="UM.0030" class="uppercase {{ $field }}">
+                        <select name="ongkir_unit_code" class="cursor-pointer {{ $field }}">
+                            <option value="">Pilih kode Coretax</option>
+                            @foreach (config('coretax.units') as $code => $name)
+                                <option value="{{ $code }}" @selected(old('ongkir_unit_code', $ongkirUnit) === $code)>{{ $code }} {{ $name }}</option>
+                            @endforeach
+                        </select>
                     </label>
                     <button type="submit" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">Simpan</button>
                 </form>

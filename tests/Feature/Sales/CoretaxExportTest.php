@@ -234,6 +234,9 @@ it('Pengaturan kode satuan ongkir dan field master (produk, satuan) tervalidasi'
     $this->actingAs($this->owner)->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'um.0030'])->assertSessionHas('success');
     expect(CoretaxFakturExport::ongkirUnitCode())->toBe('UM.0030');
     $this->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'UM30'])->assertSessionHasErrors('ongkir_unit_code');
+    // Format benar tapi tidak ada di daftar resmi Coretax (UM.0001 sampai UM.0039): ditolak
+    $this->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'UM.0099'])->assertSessionHasErrors('ongkir_unit_code');
+    expect(CoretaxFakturExport::ongkirUnitCode())->toBe('UM.0030');
 
     $uom = UnitOfMeasure::find($this->ctx['product']->uom_id);
     $this->put(route('master.satuan.update', $uom), ['name' => $uom->name, 'abbreviation' => $uom->abbreviation, 'coretax_code' => 'um.0013'])
@@ -241,6 +244,9 @@ it('Pengaturan kode satuan ongkir dan field master (produk, satuan) tervalidasi'
     expect($uom->fresh()->coretax_code)->toBe('UM.0013');
     $this->put(route('master.satuan.update', $uom), ['name' => $uom->name, 'abbreviation' => $uom->abbreviation, 'coretax_code' => 'PCS'])
         ->assertSessionHasErrors('coretax_code');
+    $this->put(route('master.satuan.update', $uom), ['name' => $uom->name, 'abbreviation' => $uom->abbreviation, 'coretax_code' => 'UM.0040'])
+        ->assertSessionHasErrors('coretax_code');
+    $this->get(route('master.satuan.edit', $uom))->assertOk()->assertSee('UM.0039 Roll')->assertSee('UM.0021 Piece');
 
     $category = ProductCategory::create(['kode' => 'CAT-CTX', 'name' => 'Kategori Coretax', 'kenaikan_harga' => 0]);
     $base = ['name' => 'Produk Coretax', 'product_category_id' => $category->id, 'uom_id' => $uom->id, 'kode_merk' => 'X',
