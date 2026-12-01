@@ -13,7 +13,8 @@ class UnitOfMeasure extends Model
     protected $table = 'unit_of_measures';
     protected $fillable = [
         'name',
-        'abbreviation'
+        'abbreviation',
+        'coretax_code', // Kode satuan Coretax (UM.xxxx) untuk ekspor Faktur Pajak
     ];
 
     public function product()

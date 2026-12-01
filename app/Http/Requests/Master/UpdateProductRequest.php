@@ -39,6 +39,7 @@ class UpdateProductRequest extends FormRequest
             'jumlah_jual_kategori_banyak' => 'nullable|integer|min:0',
             'kode_merk' => 'required|string|max:50',
             'uom_id' => 'required|exists:unit_of_measures,id',
+            'coretax_code' => ['nullable', 'regex:/^\d{6}$/'],
             'description' => 'nullable|string|max:2000',
             'is_manufacture' => 'nullable|boolean',
             'is_raw_material' => 'nullable|boolean',
@@ -61,6 +62,13 @@ class UpdateProductRequest extends FormRequest
         ];
     }
 
+    public function messages(): array
+    {
+        return [
+            'coretax_code.regex' => 'Kode Barang Coretax harus 6 angka (contoh 741100). Kosongkan bila belum ada: ekspor Faktur Pajak memakai 000000.',
+        ];
+    }
+
     public function attributes(): array
     {
         return [
@@ -76,6 +84,7 @@ class UpdateProductRequest extends FormRequest
             'pajak' => 'Persentase Pajak',
             'kode_merk' => 'Kode Merk',
             'uom_id' => 'Satuan (UOM)',
+            'coretax_code' => 'Kode Barang Coretax',
             'description' => 'Deskripsi',
         ];
     }

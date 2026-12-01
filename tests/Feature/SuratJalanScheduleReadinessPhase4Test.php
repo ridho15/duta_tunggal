@@ -219,7 +219,7 @@ it('Isu 6: template memuat blok tanda tangan, tanpa harga, tanpa alamat placehol
     $html = view('pdf.surat-jalan', ['suratJalan' => $sj, 'doc' => app(SuratJalanDocumentBuilder::class)->build($sj->fresh())])->render();
 
     expect($html)
-        ->toContain('Yang Menyerahkan')->toContain('Penerima')->toContain('Mengetahui')
+        ->toContain('Pengirim')->toContain('Penerima')->toContain('Driver')
         ->toContain('Jl. Sudirman No. 1, Jakarta Pusat')->toContain('Cabang Fase 4')
         ->toContain('SKU')->toContain('Satuan')->toContain('DO-P4-401')->toContain('SO-DO-P4-401')
         ->not->toContain('Jl. Contoh')->not->toContain('12345678')

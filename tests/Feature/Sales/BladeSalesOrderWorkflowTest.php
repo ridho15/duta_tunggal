@@ -147,6 +147,7 @@ class BladeSalesOrderWorkflowTest extends TestCase
             'tipe_pengiriman' => 'Kirim Langsung',
             'currency_id' => $currency->id,
             'shipping_cost' => 10000,
+            'customer_po_number' => ' PO/CTM/XI/2026/118 ',
             'action' => 'draft',
             'items' => [
                 [
@@ -166,6 +167,7 @@ class BladeSalesOrderWorkflowTest extends TestCase
             'customer_id' => $this->customer->id,
             'status' => 'draft',
             'shipping_cost' => 10000,
+            'customer_po_number' => 'PO/CTM/XI/2026/118',
         ]);
     }
 

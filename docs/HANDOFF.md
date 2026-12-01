@@ -116,6 +116,16 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - **Sales invoice source bug fixed:** Blade invoices (since 20 Oct) are stored with `from_model_type = SuratJalan`; Laporan Penjualan and Detail Penjualan only read `SaleOrder` invoices. New column `invoices.sale_order_id` (auto-filled on create via SO / SJ→DO→SO, backfilled by migration 100004), `Invoice::sales()` scope, `Invoice::saleOrderIdSql()` (fallback to from_model_id for direct inserts / legacy import). Use these in any new sales query; never filter only `from_model_type = SaleOrder`.
 - Design rules for screens: `docs/sdlc/antislop-rules.md` (anti-slop, during mode) — real data only, empty states with cause + action, no em dash, mobile 390px. New Tailwind classes need `npm run build`.
 
+### 4.9 Ekspor Faktur Pajak (Coretax) — 1 Des 2026
+Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filter tanggal", format = the client's GABUNGAN template.
+- Menu Penjualan → **Ekspor Faktur Pajak** (`penjualan.coretax.index` GET `/penjualan/faktur-pajak-coretax`, `.download` POST `/unduh`, `.settings` POST `/pengaturan`), `Penjualan\CoretaxExportController`, service `App\Services\Coretax\CoretaxFakturExport`, view `resources/views/penjualan/coretax/index.blade.php`. Access page `penjualan.coretax` (view / download / settings, `default_from` Invoice Penjualan); migration `2026_12_01_100003_coretax_faktur_export.php` grants it to configured roles that have `penjualan.invoices.view` (Accounting / Finance Manager do not have that by default: tick in Peran & Hak Akses). Download/settings also require the page's view key.
+- List: `Invoice::sales()`, `tax > 0`, not draft/cancelled, invoice date range (default this month), cabang (all-branch users), "Hanya yang belum diekspor". Server pagination 25; each row Siap / Data kurang (+ reasons with link to the master page). Download: selected rows or "Unduh semua yang siap" (blocked ones skipped); explicit selection with a blocked faktur is refused. Max 500 per download; Multi requires one seller NPWP.
+- Mode **Multi** = one .xlsx `Faktur_SL{yyyymmdd}-{N}faktur.xlsx`; **Single** = `Faktur_SL{yyyymmdd}-{invoice no, / → -}.xlsx`, more than one → `.zip` of those. yyyymmdd = export (download) date.
+- File: sheet Faktur (A1 "NPWP Penjual", C1 seller NPWP, header row 3, data from row 4: Baris "01".. text, Tanggal dd/mm/yyyy text, Normal, Kode Transaksi "04" for 12% else "01", Referensi = invoice number, ID TKU = NPWP + 000000, TIN, IDN, Nama = customer perusahaan else name, alamat, email; last row END). Sheet DetailFaktur (Baris = faktur index number, A/B, Kode Barang = `products.coretax_code` or 000000, nama, satuan = `unit_of_measures.coretax_code`, Harga = DPP ÷ qty, Diskon 0, DPP = `invoice_items.subtotal`, DPP Nilai Lain = round(DPP × 11/12) (other rates: DPP), Tarif, PPN = round(`invoice_items.tax_amount`), PPnBM 0; END). New-style ongkir (`shipping_dpp/shipping_tax`) = jasa line "B" "Ongkos Kirim" with the unit code from AppSetting `coretax_ongkir_unit_code` (set on the page). Old-style `other_fee` is not in DPP and not exported.
+- Data fields: `products.coretax_code` (6 digits, Master Produk), `unit_of_measures.coretax_code` (UM.xxxx, Master Satuan + column in list), `cabangs.npwp` (field added to Master Cabang form; fallback AppSetting `company_npwp`, same as the printed invoice), `customers.nik_npwp/address/email`, `invoices.coretax_exported_at` (set on download with a query-builder update: no model events, no journal change; re-export allowed).
+- Blocks (no invented data): seller NPWP missing/not 15-16 digits; buyer customer not linked, NIK/NPWP not 15-16 digits (15 → leading 0), address empty; unit without Coretax code; ongkir without unit setting; foreign-currency invoice; line without qty/PPN; Σ line PPN ≠ invoice PPN (> Rp 1).
+- Test: `tests/Feature/Sales/CoretaxExportTest.php` (5 tests: workbook cells/types/values multi, single xlsx + zip, blocks, settings + master fields, access).
+
 ## 5. Key accounts (codes used by code/config)
 1112.01 Kas/Bank default · 1120 Piutang · 1140.10 Persediaan · 1140.20 Barang Terkirim · 1170.06 PPN Masukan · 2100.10 Pembelian belum ditagih · 2100.20 Biaya pembelian belum ditagih (landed cost REF) · 2110 Hutang Dagang · 2120.02 Hutang PPh 23 · 2120.06 PPN Keluaran · 2160.04 Deposit Pelanggan · 4000 Penjualan · 5100.10 HPP · 5160 Selisih Pembelian · 6100.02 Biaya Pengiriman (old-style ongkir). Mapping: `config/coa.php`, Pengaturan Akuntansi (`AccountingSettings`).
 
@@ -127,7 +137,7 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 - `.claude/worktrees/agent-a3d152cad12af1ff9` is an old agent worktree with **uncommitted changes** (its last commit is merged). Do not delete without reviewing/asking.
 - Purchase invoice supplier fees (`other_fee`): rows flagged "masuk HPP" (landed cost v2) go to 2100.20 and are absorbed; unflagged rows (old invoices, "tidak masuk HPP") still post to expense 6100.
 
-## 8. Status (end of 29 Nov 2026)
+## 8. Status (end of 1 Des 2026)
 - Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
@@ -135,7 +145,12 @@ Client answers (WA): landed cost absorbed proportional to value then per qty; so
 
 - 1 Des 2026: landed cost v2 built (§4.6 c), committed on an agent worktree branch for review/merge. Also fixed: purchase invoice create/edit pages had a double quote inside a JS comment in the Alpine `x-data` attribute (`("1.576.600,50" ...)`), which cut the attribute and broke the whole form in the browser (no supplier/GR loading, buttons dead); Feature tests could not see it. Deploy needs `php artisan migrate` (100001 landed cost v2) and `npm run build`.
 
+- 1 Des 2026: Ekspor Faktur Pajak (Coretax) built (§4.9), committed on an agent worktree branch for review/merge. Deploy needs `php artisan migrate` (100003) and `npm run build`; after deploy fill NPWP per cabang, Kode Satuan Coretax per satuan and the ongkir unit code on the page.
+
+- 1 Des 2026 (end): landed cost v2, Coretax export, Surat Jalan PDF redesign, No. PO Customer + Jumlah Paket are all merged on `claude/sweet-maxwell-th20g8` and pushed. Full regression: 487 files, 0 failing (2 flaky runs traced to `CabangFactory` kode `CBG-###` collisions, widened to 5 digits). Still **not deployed**; migrations to run: 2026_11_29_100004/100005, 2026_12_01_100001/100002/100003, then `npm run build`, `php artisan optimize:clear`.
+
 ## 9. Open items
+8. Coretax export (§4.9) questions for Ko Handy: (a) file name for Single (now `Faktur_SL{tanggal unduh}-{no invoice}.xlsx`; the sample files used other names); (b) the list of Coretax unit codes per satuan (UM.xxxx) and the one for ongkir; (c) whether Accounting / Finance Manager should get the menu by default; (d) PPN per line = invoice PPN rounded to rupiah (matches the sample, can differ by Rp 1 from 12% × DPP Nilai Lain).
 1. **Ko Handy's answers on the 3 landed-cost / ongkir assumptions:**
    a. ✅ Answered 1 Des: averaging (see item 6), FIFO assumption dropped.
    b. ✅ Confirmed (29 Nov) — handling/freight from the goods supplier is entered via Biaya Landed Cost (vendor = goods supplier); the purchase-invoice "Ongkos Kirim/Biaya Lain" field stays expense.

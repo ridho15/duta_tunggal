@@ -238,6 +238,11 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/invoice/{invoice}/pdf', [\App\Http\Controllers\Penjualan\SalesInvoiceController::class, 'pdf'])->name('invoices.pdf');
 
         // Aliases for plural URL compatibility
+        // Ekspor Faktur Pajak (Coretax): file impor Single / Multi (gabungan)
+        Route::get('/faktur-pajak-coretax', [\App\Http\Controllers\Penjualan\CoretaxExportController::class, 'index'])->name('coretax.index');
+        Route::post('/faktur-pajak-coretax/unduh', [\App\Http\Controllers\Penjualan\CoretaxExportController::class, 'download'])->name('coretax.download');
+        Route::post('/faktur-pajak-coretax/pengaturan', [\App\Http\Controllers\Penjualan\CoretaxExportController::class, 'settings'])->name('coretax.settings');
+
         Route::get('/invoices', function () { return redirect()->route('penjualan.invoices.index'); });
         Route::get('/invoices/create', function () { return redirect()->route('penjualan.invoices.create', request()->query()); });
         Route::get('/invoices/{invoice}', function ($invoice) { return redirect()->route('penjualan.invoices.show', $invoice); });

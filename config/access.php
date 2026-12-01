@@ -112,6 +112,16 @@ return [
                         'print' => ['Cetak', ['pdf'], ['view invoice']],
                     ],
                 ],
+                // File impor Faktur Pajak Coretax (Des 2026): bawaan peran yang bisa membuka Invoice Penjualan
+                'penjualan.coretax' => [
+                    'label' => 'Ekspor Faktur Pajak (Coretax)', 'prefix' => 'penjualan.coretax', 'subject' => 'invoice',
+                    'default_from' => ['penjualan.invoices'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index'], ['view any invoice']],
+                        'download' => ['Unduh file Coretax', ['download'], ['view any invoice']],
+                        'settings' => ['Atur kode satuan ongkir', ['settings'], ['update invoice']],
+                    ],
+                ],
                 'penjualan.receipts' => [
                     'label' => 'Terima Pembayaran', 'prefix' => 'penjualan.receipts', 'subject' => 'customer receipt',
                     'actions' => [

@@ -79,8 +79,12 @@ class SuratJalanDocumentBuilder
             'recipient_names' => $recipientNames,
             'recipient_phones' => $recipientPhones,
             'addresses' => $addresses,
+            'customer_addresses' => $groups->flatMap(fn ($g) => $g['customer_addresses'])->unique()->values()->all(),
             'delivery_order_numbers' => $groups->pluck('do_number')->all(),
             'sales_order_numbers' => $groups->flatMap(fn ($g) => $g['sales_orders'])->unique()->values()->all(),
+            'customer_po_numbers' => $suratJalan->deliveryOrder->flatMap->salesOrders->pluck('customer_po_number')->filter()->map(fn ($v) => trim((string) $v))->unique()->values()->all(),
+            'package_count' => $suratJalan->package_count ?: null,
+            'package_note' => $suratJalan->package_note ?: null,
             'delivery' => $delivery,
             'groups' => $groups->all(),
             'total_lines' => $groups->sum(fn ($g) => count($g['items'])),
@@ -143,6 +147,7 @@ class SuratJalanDocumentBuilder
                 'departure' => $firstDo?->delivery_date ? $this->formatDate($firstDo->delivery_date) : null,
                 'method_label' => $hasLogistics ? 'Pengiriman Langsung' : self::NOT_SCHEDULED_LABEL,
                 'sender_name' => $driverName ?: '-',
+                'driver_phone' => $firstDo?->driver?->phone ?: null,
                 'vehicle' => $vehiclePlate ?: '-',
                 'tracking_number' => null,
             ];
@@ -155,6 +160,7 @@ class SuratJalanDocumentBuilder
             'departure' => $this->formatDate($schedule->scheduled_date),
             'method_label' => $schedule->delivery_method_label,
             'sender_name' => $schedule->senderName(),
+            'driver_phone' => $schedule->delivery_method === 'ekspedisi' ? null : ($schedule->driver?->phone ?: null),
             'vehicle' => $schedule->vehicleLabel(),
             'tracking_number' => $schedule->tracking_number ?: null,
         ];
@@ -215,6 +221,8 @@ class SuratJalanDocumentBuilder
                     $addr = filled($so->shipped_to) ? $so->shipped_to : ($so->customer?->address ?? null);
                     return DeliveryOrderSourceValidator::normalizeAddress($addr) === '' ? null : trim((string) $addr);
                 })
+                ->filter()->unique()->values()->all(),
+            'customer_addresses' => $salesOrders->map(fn ($so) => filled($so->customer?->address) ? trim((string) $so->customer->address) : null)
                 ->filter()->unique()->values()->all(),
             'items' => $items,
         ];

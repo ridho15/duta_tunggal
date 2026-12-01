@@ -16,6 +16,7 @@ class Product extends Model
     protected $fillable = [
         'name', // Nama Product
         'sku', // Kode
+        'coretax_code', // Kode Barang/Jasa Coretax (6 digit), kosong = 000000 saat ekspor Faktur Pajak
         'product_category_id',
         'cabang_id',
         'cost_price', // HPP rata-rata bergerak (Rp.) — diperbarui otomatis saat barang pembelian masuk

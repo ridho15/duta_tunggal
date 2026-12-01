@@ -17,7 +17,7 @@ class CabangFactory extends Factory
     public function definition(): array
     {
         return [
-            'kode' => 'CBG-' . $this->faker->unique()->numerify('###'),
+            'kode' => 'CBG-' . $this->faker->unique()->numerify('#####'),
             'nama' => 'Cabang ' . $this->faker->city,
             'alamat' => $this->faker->address,
             'telepon' => $this->faker->phoneNumber,

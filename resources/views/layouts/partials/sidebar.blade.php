@@ -85,7 +85,7 @@
         </div>
 
         {{-- MODUL PENJUALAN --}}
-        @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
+        @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
                 <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
                     Penjualan
@@ -152,6 +152,16 @@
                             <path d="M9 8h6M9 12h6" stroke-width="1.8" stroke-linecap="round"></path>
                         </svg>
                         <span>Invoice Penjualan</span>
+                    </a>
+                    @endif
+
+                    @if ($can('penjualan.coretax.index'))
+                    <a href="{{ route('penjualan.coretax.index') }}" class="{{ $itemClass(request()->is('penjualan/faktur-pajak-coretax*')) }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 3h9l4 4v14H6z" stroke-width="1.8" stroke-linejoin="round"></path>
+                            <path d="M12 10v7m-3-3 3 3 3-3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <span>Ekspor Faktur Pajak</span>
                     </a>
                     @endif
 

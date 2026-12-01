@@ -4,309 +4,181 @@
 <head>
     <meta charset="UTF-8">
     <title>Surat Jalan {{ $doc['number'] }}</title>
+    {{-- Format Surat Jalan (Ko Handy, Des 2026): kop + kotak "via ekspedisi", customer vs dikirim ke, ringkasan, barang per DO,
+         kolom kuning diisi penerima, 3 tanda tangan, keterangan driver/resi. Tanpa harga. --}}
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            color: #000;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 4px;
-        }
-
-        .logo {
-            height: 56px;
-        }
-
-        .header h2 {
-            margin: 2px 0 0 0;
-            font-size: 16px;
-        }
-
-        .header p {
-            margin: 2px 0 0 0;
-            font-size: 10px;
-            color: #333;
-        }
-
-        .title {
-            font-size: 17px;
-            font-weight: bold;
-            text-decoration: underline;
-            margin-top: 6px;
-        }
-
-        .banner {
-            border: 2px solid #b91c1c;
-            color: #b91c1c;
-            text-align: center;
-            font-weight: bold;
-            padding: 5px;
-            margin: 8px 0;
-        }
-
-        .banner.draft {
-            border-color: #6b7280;
-            color: #6b7280;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        table.info td {
-            border: none;
-            padding: 2px 4px;
-            vertical-align: top;
-        }
-
-        table.info td.label {
-            width: 17%;
-            white-space: nowrap;
-        }
-
-        table.items {
-            margin-top: 4px;
-        }
-
-        table.items th,
-        table.items td {
-            border: 1px solid #333;
-            padding: 4px;
-            text-align: left;
-            vertical-align: top;
-        }
-
-        table.items th {
-            background: #efefef;
-        }
-
-        .num {
-            text-align: right !important;
-        }
-
-        .center {
-            text-align: center !important;
-        }
-
-        .group-title {
-            margin: 12px 0 2px 0;
-            font-weight: bold;
-            font-size: 11px;
-        }
-
-        .group-meta {
-            margin: 0 0 2px 0;
-            font-size: 10px;
-            color: #333;
-        }
-
-        .muted {
-            color: #555;
-        }
-
-        table.sign td {
-            border: none;
-            text-align: center;
-            vertical-align: top;
-            padding: 0 6px;
-            width: 25%;
-        }
-
-        .sign-head {
-            height: 26px;
-        }
-
-        .sign-space {
-            height: 62px;
-        }
-
-        .sign-line {
-            border-top: 1px solid #000;
-            margin: 0 8px;
-            padding-top: 2px;
-            font-size: 10px;
-        }
-
-        .footer {
-            margin-top: 14px;
-            font-size: 9px;
-            color: #555;
-        }
+        @page { margin: 28px 34px; }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5px; color: #000; }
+        table { width: 100%; border-collapse: collapse; }
+        .box { border: 1px solid #000; }
+        .box-strong { border: 1.5px solid #000; }
+        .pad { padding: 8px 10px; }
+        .company { font-size: 19px; font-weight: bold; letter-spacing: .3px; }
+        .doc-title { font-size: 21px; font-weight: bold; }
+        .doc-number { font-size: 12.5px; margin-top: 2px; }
+        .via { background: #fff2cc; border: 1px solid #000; padding: 5px 8px; margin-top: 8px; font-weight: bold; }
+        .label { font-size: 9px; font-weight: bold; letter-spacing: .3px; }
+        .line { line-height: 1.55; }
+        .info-value { font-size: 12px; font-weight: bold; margin-top: 3px; }
+        .blank { display: inline-block; border-bottom: 1px solid #000; min-width: 90px; height: 12px; }
+        .items th { background: #dde3f3; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 7px 8px; text-align: left; font-size: 11px; }
+        .items td { padding: 5px 8px; vertical-align: top; }
+        .items .do-row td { font-weight: bold; padding-top: 9px; font-size: 10px; }
+        .items .fill { background: #fff2cc; }
+        .note { background: #fff2cc; border: 1px solid #000; padding: 6px 10px; font-size: 9.5px; }
+        .sign td { width: 33.33%; vertical-align: top; padding: 0 22px; }
+        .sign .role { font-weight: bold; font-size: 11px; }
+        .sign .hint { font-size: 9px; }
+        .sign .space { height: 62px; }
+        .sign .rule { border-top: 1px solid #000; padding-top: 3px; font-size: 9px; }
+        .footer { border-top: 1px solid #888; margin-top: 18px; padding-top: 6px; font-size: 8.5px; color: #333; line-height: 1.7; }
+        .muted { color: #555; }
+        .banner { border: 2px solid #b91c1c; color: #b91c1c; text-align: center; font-weight: bold; padding: 5px; margin: 8px 0; }
+        .banner.draft { border-color: #6b7280; color: #6b7280; }
+        .num { text-align: right; }
     </style>
 </head>
 
 <body>
+    @php
+        $phone = $doc['company']['phone'];
+        $kop = trim(($doc['company']['address'] ?? '') . ($phone ? ' - Telp ' . $phone : ''), ' -');
+        $isEkspedisi = $doc['delivery']['is_third_party'];
+        $via = $doc['delivery']['method_label'] . ($isEkspedisi && filled($doc['delivery']['sender_name']) && $doc['delivery']['sender_name'] !== '-' ? ' / ' . $doc['delivery']['sender_name'] : '');
+        $customerName = implode(', ', $doc['customers']) ?: '-';
+        $receiver = trim(implode(', ', $doc['recipient_names']) . (! empty($doc['recipient_phones']) ? ' - ' . implode(', ', $doc['recipient_phones']) : ''), ' -');
+        $driverName = $doc['delivery']['scheduled'] && $doc['delivery']['sender_name'] !== '-' && ! $isEkspedisi ? $doc['delivery']['sender_name'] : null;
+        $plate = $doc['delivery']['scheduled'] && $doc['delivery']['vehicle'] !== '-' ? $doc['delivery']['vehicle'] : null;
+        $no = 0;
+    @endphp
 
-    <div class="header">
-        <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
-        <h2>{{ $doc['company']['name'] }}</h2>
-        @if ($doc['company']['branch'])
-            <p><strong>{{ $doc['company']['branch'] }}</strong></p>
-        @endif
-        @if ($doc['company']['address'] || $doc['company']['phone'] || $doc['company']['email'])
-            <p>
-                {{ $doc['company']['address'] }}
-                @if ($doc['company']['address'] && ($doc['company']['phone'] || $doc['company']['email']))<br>@endif
-                @if ($doc['company']['phone']) Telp: {{ $doc['company']['phone'] }} @endif
-                @if ($doc['company']['phone'] && $doc['company']['email']) | @endif
-                @if ($doc['company']['email']) Email: {{ $doc['company']['email'] }} @endif
-            </p>
-        @endif
-        <div class="title">SURAT JALAN</div>
-    </div>
-
-    @if ($doc['is_cancelled'])
-        <div class="banner">
-            DIBATALKAN — dokumen ini tidak berlaku
-            @if ($doc['cancelled_at'])
-                <br><span style="font-weight: normal;">Dibatalkan {{ $doc['cancelled_at'] }}@if ($doc['cancelled_by']) oleh {{ $doc['cancelled_by'] }}@endif
-                    @if ($doc['cancel_reason']) — {{ $doc['cancel_reason'] }} @endif</span>
-            @endif
-        </div>
-    @elseif ($doc['is_draft'])
-        <div class="banner draft">DRAFT — belum diterbitkan</div>
-    @endif
-
-    <table class="info">
+    {{-- Kop --}}
+    <table class="box-strong">
         <tr>
-            <td class="label">No. Surat Jalan</td>
-            <td>: <strong>{{ $doc['number'] }}</strong></td>
-            <td class="label">Metode Pengiriman</td>
-            <td>: {{ $doc['delivery']['method_label'] }}</td>
-        </tr>
-        <tr>
-            <td class="label">Tanggal</td>
-            <td>: {{ $doc['issued_date'] ?? '-' }}</td>
-            <td class="label">{{ $doc['signatures']['driver_role'] }}</td>
-            <td>: {{ $doc['delivery']['scheduled'] ? $doc['delivery']['sender_name'] : $doc['delivery']['method_label'] }}</td>
-        </tr>
-        <tr>
-            <td class="label">No. Delivery Order</td>
-            <td>: {{ implode(', ', $doc['delivery_order_numbers']) ?: '-' }}</td>
-            <td class="label">Kendaraan (Plat)</td>
-            <td>: {{ $doc['delivery']['scheduled'] ? $doc['delivery']['vehicle'] : $doc['delivery']['method_label'] }}</td>
-        </tr>
-        <tr>
-            <td class="label">No. Sales Order</td>
-            <td>: {{ implode(', ', $doc['sales_order_numbers']) ?: '-' }}</td>
-            <td class="label">No. Resi</td>
-            <td>: {{ $doc['delivery']['tracking_number'] ?? '-' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Customer (Pembeli)</td>
-            <td>: {{ implode(', ', $doc['customers']) ?: '-' }}</td>
-            <td class="label">No. Jadwal</td>
-            <td>: {{ $doc['delivery']['schedule_number'] ?? '-' }}@if ($doc['delivery']['departure']) ({{ $doc['delivery']['departure'] }})@endif</td>
-        </tr>
-        @if (!empty($doc['recipient_names']) || !empty($doc['recipient_phones']))
-        <tr>
-            <td class="label">Tujuan / Proyek</td>
-            <td>: {{ implode(', ', $doc['recipient_names']) ?: '-' }}
-                @if (!empty($doc['recipient_phones']))
-                    <span class="muted" style="font-size: 10px;">(PIC: {{ implode(', ', $doc['recipient_phones']) }})</span>
-                @endif
+            <td class="pad" style="width: 62%; vertical-align: top;">
+                <div class="company">{{ strtoupper($doc['company']['name']) }}</div>
+                @if ($doc['company']['branch'])<div style="margin-top: 2px;">{{ $doc['company']['branch'] }}</div>@endif
+                @if ($kop)<div style="margin-top: 2px;">{{ $kop }}</div>@endif
             </td>
-            <td class="label">Penerima Lapangan</td>
-            <td>: {{ implode(', ', $doc['recipient_names']) ?: '-' }}</td>
-        </tr>
-        @endif
-        <tr>
-            <td class="label">Alamat Pengiriman</td>
-            <td colspan="3">: {{ implode(' | ', $doc['addresses']) ?: '-' }}</td>
+            <td class="pad" style="vertical-align: top;">
+                <div class="doc-title">SURAT JALAN</div>
+                <div class="doc-number">{{ $doc['number'] }}</div>
+                <div class="via">VIA {{ $isEkspedisi ? 'EKSPEDISI' : 'PENGIRIMAN' }} : &nbsp;{{ $via }}</div>
+            </td>
         </tr>
     </table>
 
-    @forelse ($doc['groups'] as $group)
-        <div class="group-title">Delivery Order: {{ $group['do_number'] }}</div>
-        <div class="group-meta">
-            SO: {{ implode(', ', $group['sales_orders']) ?: '-' }}
-            &nbsp;|&nbsp; Customer: {{ implode(', ', $group['customers']) ?: '-' }}
-            @if (!empty($group['recipient_names']))
-                &nbsp;|&nbsp; Proyek: {{ implode(', ', $group['recipient_names']) }}
-                @if (!empty($group['recipient_phones']))
-                    (PIC: {{ implode(', ', $group['recipient_phones']) }})
-                @endif
-            @endif
-            @if (count($doc['groups']) > 1 && count($group['addresses']))
-                &nbsp;|&nbsp; Alamat: {{ implode(' | ', $group['addresses']) }}
+    @if ($doc['is_cancelled'])
+        <div class="banner">
+            DIBATALKAN, dokumen ini tidak berlaku
+            @if ($doc['cancelled_at'])
+                <br><span style="font-weight: normal;">Dibatalkan {{ $doc['cancelled_at'] }}@if ($doc['cancelled_by']) oleh {{ $doc['cancelled_by'] }}@endif @if ($doc['cancel_reason']) ({{ $doc['cancel_reason'] }})@endif</span>
             @endif
         </div>
-        <table class="items">
-            <thead>
-                <tr>
-                    <th style="width: 4%;" class="center">No</th>
-                    <th style="width: 14%;">SKU</th>
-                    <th>Nama Barang</th>
-                    <th style="width: 12%;">Gudang Asal</th>
-                    <th style="width: 8%;" class="num">Total Pesan</th>
-                    <th style="width: 8%;" class="num">Sudah Dikirim</th>
-                    <th style="width: 8%;" class="num">Kirim Sekarang</th>
-                    <th style="width: 8%;" class="num">Sisa Pesanan</th>
-                    <th style="width: 7%;">Satuan</th>
-                    <th style="width: 15%;">Keterangan</th>
-                </tr>
-            </thead>
-            <tbody>
+    @elseif ($doc['is_draft'])
+        <div class="banner draft">DRAFT, belum diterbitkan</div>
+    @endif
+
+    {{-- Customer vs dikirim ke --}}
+    <table class="box" style="margin-top: 12px;">
+        <tr>
+            <td class="pad line" style="width: 50%; vertical-align: top; border-right: 1px solid #000;">
+                <div class="label">CUSTOMER</div>
+                Nama : {{ $customerName }}<br>
+                Alamat : {{ implode(' | ', $doc['customer_addresses']) ?: '-' }}
+            </td>
+            <td class="pad line" style="vertical-align: top;">
+                <div class="label">DIKIRIM KE</div>
+                Nama : {{ $customerName }}<br>
+                Alamat : {{ implode(' | ', $doc['addresses']) ?: '-' }}<br>
+                Penerima : {{ $receiver ?: '-' }}
+            </td>
+        </tr>
+    </table>
+
+    {{-- Ringkasan --}}
+    <table class="box" style="margin-top: 12px;">
+        <tr>
+            <td class="pad" style="width: 22%;"><div class="label">TANGGAL</div><div class="info-value">{{ $doc['issued_date'] ?? '-' }}</div></td>
+            <td class="pad" style="width: 22%;"><div class="label">NO. SO</div><div class="info-value">{{ implode(', ', $doc['sales_order_numbers']) ?: '-' }}</div></td>
+            <td class="pad" style="width: 30%;"><div class="label">PO CUSTOMER</div><div class="info-value">{!! ! empty($doc['customer_po_numbers'] ?? []) ? e(implode(', ', $doc['customer_po_numbers'])) : '<span class="blank" style="min-width: 150px;"></span>' !!}</div></td>
+            <td class="pad"><div class="label">JUMLAH PAKET</div><div class="info-value">{!! ($doc['package_count'] ?? null) ? e($doc['package_count']) : '<span class="blank" style="min-width: 40px;"></span>' !!} Koli</div></td>
+        </tr>
+    </table>
+
+    {{-- Barang per DO, nomor berurutan --}}
+    <table class="box items" style="margin-top: 12px;">
+        <thead>
+            <tr>
+                <th style="width: 5%;">No</th>
+                <th style="width: 40%;">Nama Barang</th>
+                <th style="width: 17%;">SKU</th>
+                <th style="width: 8%;" class="num">Qty</th>
+                <th style="width: 10%;">Satuan</th>
+                <th>Keterangan</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($doc['groups'] as $group)
+                <tr class="do-row"><td colspan="6">{{ $group['do_number'] }}@if (count($doc['groups']) > 1 && count($group['addresses'])) <span style="font-weight: normal;">({{ implode(' | ', $group['addresses']) }})</span>@endif</td></tr>
                 @forelse ($group['items'] as $item)
                     <tr>
-                        <td class="center">{{ $item['no'] }}</td>
-                        <td>{{ $item['sku'] }}</td>
+                        <td>{{ ++$no }}</td>
                         <td>{{ $item['name'] }}</td>
-                        <td>{{ $item['warehouse'] ?? '-' }}</td>
-                        <td class="num">{{ $item['ordered_quantity'] ?? $item['quantity'] }}</td>
-                        <td class="num">{{ $item['delivered_quantity'] ?? '0' }}</td>
-                        <td class="num"><strong>{{ $item['quantity'] }}</strong></td>
-                        <td class="num">{{ $item['remaining_quantity'] ?? '0' }}</td>
+                        <td>{{ $item['sku'] }}</td>
+                        <td class="num">{{ $item['quantity'] }}</td>
                         <td>{{ $item['unit'] }}</td>
-                        <td>{{ $item['note'] }}</td>
+                        <td class="fill">{{ $item['note'] }}</td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="10" class="center muted">Tidak ada barang pada Delivery Order ini.</td>
-                    </tr>
+                    <tr><td colspan="6" class="muted">Tidak ada barang pada Delivery Order ini.</td></tr>
                 @endforelse
-            </tbody>
-        </table>
-    @empty
-        <p class="muted" style="margin-top: 12px;">Belum ada Delivery Order yang tercantum pada Surat Jalan ini.</p>
-    @endforelse
+            @empty
+                <tr><td colspan="6" class="muted">Belum ada Delivery Order yang tercantum pada Surat Jalan ini.</td></tr>
+            @endforelse
+            <tr><td colspan="6" style="height: 4px;"></td></tr>
+        </tbody>
+    </table>
 
-    <p style="margin-top: 8px;">Jumlah baris barang: <strong>{{ $doc['total_lines'] }}</strong>. Barang diterima dalam keadaan baik dan jumlah sesuai daftar di atas.</p>
+    <div class="note" style="margin-top: 12px;">Kolom kuning diisi penerima. Bila jumlah berbeda / barang rusak, tulis di Keterangan sebelum tanda tangan.</div>
+    <p style="margin: 10px 20px 0;">Jumlah paket diterima lengkap:
+        {!! ($doc['package_count'] ?? null) ? e($doc['package_count']) : '<span class="blank" style="min-width: 40px;"></span>' !!} Koli
+        ({!! ($doc['package_note'] ?? null) ? e($doc['package_note']) : '<span class="blank" style="min-width: 160px;"></span>' !!})</p>
 
-    <table class="sign" style="margin-top: 18px;">
+    {{-- Tanda tangan --}}
+    <table class="sign" style="margin-top: 34px;">
         <tr>
             <td>
-                <div class="sign-head">Yang Menyerahkan<br>(Gudang)</div>
-                <div class="sign-space"></div>
-                <div class="sign-line">Nama jelas / tanda tangan</div>
+                <div class="role">Penerima</div>
+                <div class="hint">nama jelas, tanggal, stempel</div>
+                <div class="space"></div>
+                <div class="rule">Tgl ___ / ___ / ___</div>
             </td>
             <td>
-                <div class="sign-head">{{ $doc['signatures']['driver_role'] }}</div>
-                <div class="sign-space"></div>
-                <div class="sign-line">{{ $doc['signatures']['driver_name'] ?? 'Nama jelas / tanda tangan' }}</div>
+                <div class="role">{{ $isEkspedisi ? 'Ekspedisi / Kurir' : 'Driver' }}</div>
+                <div class="hint">{{ $isEkspedisi ? ($doc['delivery']['sender_name'] !== '-' ? $doc['delivery']['sender_name'] : 'Ekspedisi / Kurir') : 'Ekspedisi / Kurir' }}</div>
+                <div class="space"></div>
+                <div class="rule">{{ $doc['signatures']['driver_name'] && ! $isEkspedisi ? $doc['signatures']['driver_name'] : 'Nama jelas / tanda tangan' }}</div>
             </td>
             <td>
-                <div class="sign-head">Penerima<br>(Nama jelas, tanggal, cap)</div>
-                <div class="sign-space"></div>
-                <div class="sign-line">Tgl: ____ / ____ / ________</div>
-            </td>
-            <td>
-                <div class="sign-head">Mengetahui<br>{{ $doc['company']['name'] }}</div>
-                <div class="sign-space"></div>
-                <div class="sign-line">Nama jelas / tanda tangan</div>
+                <div class="role">Pengirim</div>
+                <div class="hint">Gudang / Sales</div>
+                <div class="space"></div>
+                <div class="rule">Nama jelas / tanda tangan</div>
             </td>
         </tr>
     </table>
 
     <div class="footer">
-        Dicetak {{ $doc['printed_at'] }}@if ($doc['printed_by']) oleh {{ $doc['printed_by'] }}@endif
-        &nbsp;|&nbsp; Status: {{ $doc['status_label'] }}
+        <b>Keterangan Driver :</b><br>
+        Nama Driver : {!! $driverName ? e($driverName) : '<span class="blank"></span>' !!}
+        &nbsp;&nbsp;|&nbsp;&nbsp; Plat : {!! $plate ? e($plate) : '<span class="blank"></span>' !!}
+        &nbsp;&nbsp;|&nbsp;&nbsp; No. HP Driver : {!! $doc['delivery']['driver_phone'] ?? null ? e($doc['delivery']['driver_phone']) : '<span class="blank"></span>' !!}<br>
+        No. Resi : {!! $doc['delivery']['tracking_number'] ? e($doc['delivery']['tracking_number']) : '<span class="blank" style="min-width: 180px;"></span>' !!}
+        @if ($doc['delivery']['schedule_number']) &nbsp;&nbsp;|&nbsp;&nbsp; No. Jadwal : {{ $doc['delivery']['schedule_number'] }}@endif<br>
+        <span class="muted">Diisi setelah dapat resi dari pihak ekspedisi.</span><br>
+        <span class="muted">Dicetak {{ $doc['printed_at'] }}@if ($doc['printed_by']) oleh {{ $doc['printed_by'] }}@endif · Status: {{ $doc['status_label'] }}</span>
     </div>
-
 </body>
 
 </html>

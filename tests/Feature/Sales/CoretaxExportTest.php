@@ -1,0 +1,262 @@
+<?php
+
+/**
+ * Ekspor Faktur Pajak (Coretax), Des 2026: file impor format template GABUNGAN (sheet Faktur + DetailFaktur),
+ * Single (1 file per faktur, >1 = zip) / Multi (gabungan). Nilai = nilai invoice; data kurang = faktur diblokir dengan alasan.
+ */
+
+use App\Models\AppSetting;
+use App\Models\Customer;
+use App\Models\Invoice;
+use App\Models\JournalEntry;
+use App\Models\ProductCategory;
+use App\Models\SuratJalan;
+use App\Models\UnitOfMeasure;
+use App\Models\User;
+use App\Services\Coretax\CoretaxFakturExport;
+use App\Support\Access;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use Spatie\Permission\Models\Role;
+
+uses(RefreshDatabase::class);
+
+function ctaxUser(array $ctx, string $role): User
+{
+    $u = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => ['all']]);
+    $u->assignRole(Role::findByName($role));
+    Access::flush();
+
+    return $u;
+}
+
+/** Invoice penjualan (sumber Surat Jalan, terhubung SO) dengan baris bernilai pasti. */
+function ctaxInvoice(array $ctx, string $number, $so, string $tipe, array $lines, array $extra = []): Invoice
+{
+    $dpp = array_sum(array_column($lines, 'subtotal'));
+    $tax = array_sum(array_column($lines, 'tax_amount')) + ($extra['shipping_tax'] ?? 0);
+    $inv = Invoice::withoutEvents(fn () => Invoice::create(array_merge([
+        'invoice_number' => $number, 'from_model_type' => SuratJalan::class, 'from_model_id' => 999, 'sale_order_id' => $so->id,
+        'invoice_date' => '2026-11-30', 'due_date' => '2026-12-30', 'status' => 'sent', 'cabang_id' => $ctx['cabang']->id,
+        'currency_id' => $ctx['idr']->id, 'subtotal' => $dpp, 'dpp' => $dpp + ($extra['shipping_dpp'] ?? 0), 'tax' => $tax,
+        'total' => $dpp + ($extra['shipping_dpp'] ?? 0) + $tax, 'tipe_pajak' => $tipe, 'ppn_rate' => 12,
+    ], $extra)));
+    foreach ($lines as $l) {
+        DB::table('invoice_items')->insert(array_merge(['invoice_id' => $inv->id, 'product_id' => $ctx['product']->id, 'discount' => 0, 'tax_rate' => 12,
+            'created_at' => now(), 'updated_at' => now()], $l));
+    }
+
+    return $inv;
+}
+
+function ctaxSheet(string $path): array
+{
+    $book = IOFactory::load($path);
+
+    return [$book->getSheetByName('Faktur'), $book->getSheetByName('DetailFaktur')];
+}
+
+beforeEach(function () {
+    Cache::flush();
+    $this->ctx = stkContext();
+    $this->ctx['cabang']->update(['npwp' => '98.765.432.1-098.765']);                 // 15 digit lama -> 0987654321098765
+    $this->ctx['customer']->update(['nik_npwp' => '01.234.567.8-901.234', 'perusahaan' => 'PT Pembeli Uji', 'address' => 'Jl. Uji No. 1', 'email' => '']);
+    UnitOfMeasure::whereKey($this->ctx['product']->uom_id)->update(['coretax_code' => 'UM.0021']);
+    $this->ctx['product']->update(['coretax_code' => '741200']);
+    $this->owner = ctaxUser($this->ctx, 'Owner');
+    [$this->so] = stkSaleOrder($this->ctx, 10);
+
+    // A: inklusif 3 × 476.000 (DPP 1.286.486, PPN 141.514) + 3 × 37.000 (DPP 100.000, PPN 11.000)
+    $this->a = ctaxInvoice($this->ctx, 'INV/UJI/0001', $this->so, 'Inklusif', [
+        ['quantity' => 3, 'price' => 476000, 'subtotal' => 1286486, 'tax_amount' => 141514, 'total' => 1428000],
+        ['quantity' => 3, 'price' => 37000, 'subtotal' => 100000, 'tax_amount' => 11000, 'total' => 111000],
+    ]);
+    // B: eksklusif 6 × 155.000 + ongkir 50.000 (PPN 5.500)
+    $this->b = ctaxInvoice($this->ctx, 'INV/UJI/0002', $this->so, 'Eksklusif', [
+        ['quantity' => 6, 'price' => 155000, 'subtotal' => 930000, 'tax_amount' => 102300, 'total' => 1032300],
+    ], ['shipping_dpp' => 50000, 'shipping_tax' => 5500]);
+    // C: customer lain, NPWP 16 digit
+    $other = Customer::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'name' => 'Toko Dua', 'perusahaan' => '', 'nik_npwp' => '1234567890123456',
+        'address' => 'Jl. Dua', 'email' => 'dua@contoh.test']);
+    [$so2] = stkSaleOrder($this->ctx, 5, ['customer_id' => $other->id]);
+    $this->c = ctaxInvoice($this->ctx, 'INV/UJI/0003', $so2, 'Eksklusif', [
+        ['quantity' => 1, 'price' => 100000, 'subtotal' => 100000, 'tax_amount' => 11000, 'total' => 111000],
+    ]);
+    $this->filter = ['date_from' => '2026-11-01', 'date_to' => '2026-11-30'];
+});
+
+afterEach(function () {
+    foreach (glob(storage_path('app/coretax-tmp/*')) ?: [] as $f) {
+        @unlink($f);
+    }
+});
+
+it('Multi: satu workbook berisi 3 faktur, sel & tipe data sesuai template, nilai sama dengan invoice, akuntansi tidak berubah', function () {
+    AppSetting::set(CoretaxFakturExport::ONGKIR_UNIT_SETTING, 'UM.0030');
+    $journals = JournalEntry::withoutGlobalScopes()->count();
+    $before = DB::table('invoices')->whereIn('id', [$this->a->id, $this->b->id, $this->c->id])->get(['id', 'subtotal', 'dpp', 'tax', 'total', 'status', 'updated_at']);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + [
+        'mode' => 'multi', 'ids' => [$this->a->id, $this->b->id, $this->c->id],
+    ]);
+    $res->assertOk();
+    $file = $res->baseResponse->getFile()->getPathname();
+    expect($res->headers->get('content-disposition'))->toContain('Faktur_SL' . now()->format('Ymd') . '-3faktur.xlsx');
+
+    [$f, $d] = ctaxSheet($file);
+    expect($f->getCell('A1')->getValue())->toBe('NPWP Penjual')
+        ->and($f->getCell('C1')->getValue())->toBe('0987654321098765')
+        ->and($f->getCell('C1')->getDataType())->toBe('s');
+    $headers = [];
+    foreach (range('A', 'Q') as $col) {
+        $headers[] = $f->getCell("{$col}3")->getValue();
+    }
+    expect($headers)->toBe(['Baris', 'Tanggal Faktur', 'Jenis Faktur', 'Kode Transaksi', 'Keterangan Tambahan', 'Dokumen Pendukung', 'Referensi',
+        'Cap Fasilitas', 'ID TKU Penjual', 'NPWP/NIK Pembeli', 'Jenis ID Pembeli', 'Negara Pembeli', 'Nomor Dokumen Pembeli', 'Nama Pembeli',
+        'Alamat Pembeli', 'Email Pembeli', 'ID TKU Pembeli']);
+    expect($f->getCell('A4')->getValue())->toBe('01')->and($f->getCell('A4')->getDataType())->toBe('s')
+        ->and($f->getCell('A6')->getValue())->toBe('03')
+        ->and($f->getCell('B4')->getValue())->toBe('30/11/2026')->and($f->getCell('B4')->getDataType())->toBe('s')
+        ->and($f->getCell('C4')->getValue())->toBe('Normal')
+        ->and($f->getCell('D4')->getValue())->toBe('04')->and($f->getCell('D4')->getDataType())->toBe('s')
+        ->and($f->getCell('G4')->getValue())->toBe('INV/UJI/0001')
+        ->and($f->getCell('I4')->getValue())->toBe('0987654321098765000000')
+        ->and($f->getCell('J4')->getValue())->toBe('0012345678901234')->and($f->getCell('J4')->getDataType())->toBe('s')
+        ->and($f->getCell('K4')->getValue())->toBe('TIN')->and($f->getCell('L4')->getValue())->toBe('IDN')
+        ->and($f->getCell('M4')->getValue())->toBe('0012345678901234')
+        ->and($f->getCell('N4')->getValue())->toBe('PT Pembeli Uji')
+        ->and($f->getCell('O4')->getValue())->toBe('Jl. Uji No. 1')
+        ->and($f->getCell('P4')->getValue())->toBeNull()
+        ->and($f->getCell('Q4')->getValue())->toBe('0012345678901234000000')
+        ->and($f->getCell('N6')->getValue())->toBe('Toko Dua')                  // perusahaan kosong -> nama
+        ->and($f->getCell('P6')->getValue())->toBe('dua@contoh.test')
+        ->and($f->getCell('J6')->getValue())->toBe('1234567890123456')
+        ->and($f->getCell('A7')->getValue())->toBe('END');
+
+    $headersD = [];
+    foreach (range('A', 'N') as $col) {
+        $headersD[] = $d->getCell("{$col}1")->getValue();
+    }
+    expect($headersD)->toBe(['Baris', 'Barang/Jasa', 'Kode Barang Jasa', 'Nama Barang/Jasa', 'Nam Satuan Ukur', 'Harga Satuan', 'Jumlah Barang Jasa',
+        'Total Diskon', 'DPP', 'DPP Nilai Lain', 'Tarif PPN', 'PPN', 'Tarif PPnBM', 'PPnBM']);
+    // Baris 2-3: faktur 1 (A), baris 4-5: faktur 2 (B + ongkir), baris 6: faktur 3
+    $col = fn (string $c) => array_map(fn ($r) => $d->getCell("{$c}{$r}")->getValue(), range(2, 6));
+    expect($col('A'))->toBe([1, 1, 2, 2, 3])
+        ->and($d->getCell('A2')->getDataType())->toBe('n')
+        ->and($col('B'))->toBe(['A', 'A', 'A', 'B', 'A'])
+        ->and($d->getCell('C2')->getValue())->toBe('741200')->and($d->getCell('C2')->getDataType())->toBe('s')
+        ->and($d->getCell('C5')->getValue())->toBe('000000')->and($d->getCell('C5')->getDataType())->toBe('s')
+        ->and($d->getCell('D5')->getValue())->toBe('Ongkos Kirim')
+        ->and($col('E'))->toBe(['UM.0021', 'UM.0021', 'UM.0021', 'UM.0030', 'UM.0021'])
+        ->and((float) $d->getCell('F2')->getValue())->toEqualWithDelta(1286486 / 3, 0.000001)
+        ->and($d->getCell('F2')->getStyle()->getNumberFormat()->getFormatCode())->toBe('###0.00')
+        ->and($col('G'))->toEqual([3, 3, 6, 1, 1])
+        ->and($col('H'))->toEqual([0, 0, 0, 0, 0])
+        ->and($col('I'))->toEqual([1286486, 100000, 930000, 50000, 100000])
+        ->and($col('J'))->toEqual([1179279, 91667, 852500, 45833, 91667])
+        ->and($col('K'))->toEqual([12, 12, 12, 12, 12])
+        ->and($col('L'))->toEqual([141514, 11000, 102300, 5500, 11000])
+        ->and($col('M'))->toEqual([0, 0, 0, 0, 0])
+        ->and($d->getCell('A7')->getValue())->toBe('END');
+    // PPN file = PPN invoice (yang dijurnal)
+    expect(array_sum($col('L')))->toEqual((float) $this->a->tax + (float) $this->b->tax + (float) $this->c->tax);
+
+    // Tanda ekspor terisi; nilai faktur & jurnal tidak berubah
+    expect(DB::table('invoices')->whereNotNull('coretax_exported_at')->whereIn('id', [$this->a->id, $this->b->id, $this->c->id])->count())->toBe(3)
+        ->and(JournalEntry::withoutGlobalScopes()->count())->toBe($journals)
+        ->and(DB::table('invoices')->whereIn('id', [$this->a->id, $this->b->id, $this->c->id])->get(['id', 'subtotal', 'dpp', 'tax', 'total', 'status', 'updated_at'])->toArray())
+        ->toEqual($before->toArray());
+
+    // Filter "belum diekspor" kini kosong; ekspor ulang tetap boleh
+    $this->get(route('penjualan.coretax.index', $this->filter + ['belum' => 1]))->assertOk()->assertSee('sudah pernah diekspor');
+    $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$this->c->id]])->assertOk();
+});
+
+it('Single: 1 faktur = .xlsx bernama nomor invoice; 2 faktur = .zip berisi 2 xlsx dengan Baris 01', function () {
+    $one = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'single', 'ids' => [$this->c->id]])->assertOk();
+    expect($one->headers->get('content-disposition'))->toContain('Faktur_SL' . now()->format('Ymd') . '-INV-UJI-0003.xlsx');
+
+    $res = $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'single', 'ids' => [$this->a->id, $this->c->id]])->assertOk();
+    expect($res->headers->get('content-disposition'))->toContain('-2faktur.zip');
+    $zip = new ZipArchive();
+    expect($zip->open($res->baseResponse->getFile()->getPathname()))->toBeTrue();
+    $names = [];
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $names[] = $zip->getNameIndex($i);
+    }
+    sort($names);
+    $stamp = now()->format('Ymd');
+    expect($names)->toBe(["Faktur_SL{$stamp}-INV-UJI-0001.xlsx", "Faktur_SL{$stamp}-INV-UJI-0003.xlsx"]);
+    $tmp = storage_path('app/coretax-tmp/uji-single.xlsx');
+    file_put_contents($tmp, $zip->getFromName("Faktur_SL{$stamp}-INV-UJI-0003.xlsx"));
+    $zip->close();
+    [$f, $d] = ctaxSheet($tmp);
+    expect($f->getCell('A4')->getValue())->toBe('01')->and($f->getCell('G4')->getValue())->toBe('INV/UJI/0003')
+        ->and($f->getCell('A5')->getValue())->toBe('END')
+        ->and($d->getCell('A2')->getValue())->toBe(1)->and($d->getCell('A3')->getValue())->toBe('END');
+});
+
+it('Data kurang: NPWP customer kosong, satuan tanpa kode Coretax, ongkir tanpa kode satuan diblokir dengan alasan & solusi', function () {
+    $this->ctx['customer']->update(['nik_npwp' => '']);
+    UnitOfMeasure::whereKey($this->ctx['product']->uom_id)->update(['coretax_code' => null]);
+
+    $page = $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk();
+    $page->assertSee('Data kurang')->assertSee('NIK/NPWP customer')->assertSee('Isi NIK/NPWP 16 digit di Master Customer')
+        ->assertSee('belum punya kode satuan Coretax')->assertSee('Buka Master Satuan')
+        ->assertSee('kode satuan Coretax untuk ongkir belum diatur')
+        ->assertSee(route('master.customers.edit', $this->ctx['customer']->id), false)
+        ->assertSee('0 siap');
+
+    $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$this->a->id]])
+        ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'INV/UJI/0001') && str_contains($m, 'Solusi'));
+    $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'all' => 1])
+        ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'Tidak ada faktur berstatus Siap'));
+    expect(DB::table('invoices')->whereNotNull('coretax_exported_at')->count())->toBe(0);
+
+    // Satuan diisi: A & C siap, B (ongkir) masih kurang; "semua yang siap" hanya membawa faktur siap
+    UnitOfMeasure::whereKey($this->ctx['product']->uom_id)->update(['coretax_code' => 'UM.0021']);
+    $this->ctx['customer']->update(['nik_npwp' => '0012345678901234']);
+    $res = $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'all' => 1])->assertOk();
+    [$f] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+    expect($f->getCell('G4')->getValue())->toBe('INV/UJI/0001')->and($f->getCell('G5')->getValue())->toBe('INV/UJI/0003')
+        ->and($f->getCell('A6')->getValue())->toBe('END');
+
+    // NPWP penjual kosong -> blokir; draf / batal / tanpa PPN tidak tampil
+    $this->ctx['cabang']->update(['npwp' => null]);
+    $this->get(route('penjualan.coretax.index', $this->filter))->assertSee('NPWP penjual')->assertSee('Isi NPWP 16 digit di Master Cabang');
+    DB::table('invoices')->whereIn('id', [$this->a->id, $this->b->id, $this->c->id])->update(['status' => 'cancelled']);
+    $this->get(route('penjualan.coretax.index', $this->filter))->assertSee('Tidak ada invoice penjualan kena PPN');
+});
+
+it('Pengaturan kode satuan ongkir dan field master (produk, satuan) tervalidasi', function () {
+    $this->actingAs($this->owner)->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'um.0030'])->assertSessionHas('success');
+    expect(CoretaxFakturExport::ongkirUnitCode())->toBe('UM.0030');
+    $this->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'UM30'])->assertSessionHasErrors('ongkir_unit_code');
+
+    $uom = UnitOfMeasure::find($this->ctx['product']->uom_id);
+    $this->put(route('master.satuan.update', $uom), ['name' => $uom->name, 'abbreviation' => $uom->abbreviation, 'coretax_code' => 'um.0013'])
+        ->assertSessionHasNoErrors();
+    expect($uom->fresh()->coretax_code)->toBe('UM.0013');
+    $this->put(route('master.satuan.update', $uom), ['name' => $uom->name, 'abbreviation' => $uom->abbreviation, 'coretax_code' => 'PCS'])
+        ->assertSessionHasErrors('coretax_code');
+
+    $category = ProductCategory::create(['kode' => 'CAT-CTX', 'name' => 'Kategori Coretax', 'kenaikan_harga' => 0]);
+    $base = ['name' => 'Produk Coretax', 'product_category_id' => $category->id, 'uom_id' => $uom->id, 'kode_merk' => 'X',
+        'cost_price' => 1000, 'sell_price' => 2000, 'tipe_pajak' => 'Eksklusif', 'pajak' => 12];
+    $this->post(route('master.products.store'), $base + ['sku' => 'CTX-1', 'coretax_code' => '74A'])->assertSessionHasErrors('coretax_code');
+    $this->post(route('master.products.store'), $base + ['sku' => 'CTX-2', 'coretax_code' => '741100'])->assertSessionHasNoErrors();
+    expect(\App\Models\Product::where('sku', 'CTX-2')->value('coretax_code'))->toBe('741100');
+});
+
+it('Akses: peran tanpa Invoice Penjualan ditolak 403, peran dengan Invoice Penjualan mendapat menu', function () {
+    $sales = ctaxUser($this->ctx, 'Sales');
+    $this->actingAs($sales)->get(route('penjualan.coretax.index'))->assertForbidden();
+    $this->actingAs($sales)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'all' => 1])->assertForbidden();
+    $this->actingAs($sales)->post(route('penjualan.coretax.settings'), ['ongkir_unit_code' => 'UM.0001'])->assertForbidden();
+
+    $admin = ctaxUser($this->ctx, 'Admin');
+    $this->actingAs($admin)->get(route('penjualan.coretax.index', $this->filter))->assertOk()->assertSee('Ekspor Faktur Pajak')->assertSee('INV/UJI/0001');
+    expect(Access::allows('penjualan.coretax.download', $admin))->toBeTrue();
+});

@@ -180,6 +180,25 @@
                     />
                 </div>
 
+                <div class="sm:col-span-2">
+                    <label for="npwp" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        NPWP Penjual (16 digit)
+                    </label>
+                    <input
+                        type="text"
+                        name="npwp"
+                        id="npwp"
+                        value="{{ old('npwp', $cabang->npwp) }}"
+                        maxlength="50"
+                        inputmode="numeric"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('npwp') border-rose-400 @else border-gray-200 @enderror"
+                    />
+                    @error('npwp')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-[11px] text-gray-500 mt-1">Tercetak di invoice dan dipakai sebagai NPWP Penjual pada Ekspor Faktur Pajak (Coretax). NPWP lama 15 digit otomatis diberi awalan 0.</p>
+                </div>
+
                 {{-- Status Aktif --}}
                 <div class="sm:col-span-2 pt-2 border-t border-gray-100">
                     <label class="flex items-start gap-3 p-3 bg-gray-50 border border-gray-100 rounded-xl cursor-pointer hover:bg-gray-100/70 transition">
