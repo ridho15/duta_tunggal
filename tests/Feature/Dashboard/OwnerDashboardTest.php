@@ -65,8 +65,8 @@ it('DB kosong: owner melihat keterangan kosong, tidak ada angka atau dokumen kar
 
     $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))
         ->assertOk()
-        ->assertSee('Menunggu keputusan Anda')
-        ->assertSee('Tidak ada yang menunggu persetujuan Anda.')
+        ->assertSee('Perlu Persetujuan')
+        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.')
         ->assertSee('Belum ada jurnal penjualan, HPP, atau biaya')
         ->assertDontSee('186.400.000')->assertDontSee('186,4 jt')
         ->assertDontSee('31.200.000')->assertDontSee('12.800.000')
@@ -114,7 +114,7 @@ it('owner melihat SO, PO dan Permintaan Bayar yang menunggu, dengan tombol Setuj
         ->assertSee(route('pembelian.po.approve', $docs['po']), false)
         ->assertSee(route('keuangan.payment-requests.approve', $docs['er']), false)
         ->assertDontSee(route('penjualan.so.approve', $docs['so']), false)
-        ->assertDontSee('Tidak ada yang menunggu persetujuan Anda.');
+        ->assertDontSee('Tidak ada dokumen yang perlu Anda setujui.');
 });
 
 it('peran yang tidak berwenang tidak melihat jenis persetujuan itu (Accounting: bukan penyetuju SO/PO/Permintaan Bayar)', function () {
@@ -122,9 +122,9 @@ it('peran yang tidak berwenang tidak melihat jenis persetujuan itu (Accounting: 
 
     $res = $this->actingAs(dashUser('Accounting'))->get(route('dashboard', ['refresh' => 1]))->assertOk();
 
-    $res->assertSee('Menunggu keputusan Anda')
+    $res->assertSee('Perlu Persetujuan')
         ->assertDontSee('SO-DASH-0001')->assertDontSee('PO-DASH-0001')->assertDontSee('PB-DASH-0001')
-        ->assertSee('Tidak ada yang menunggu persetujuan Anda.');
+        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.');
 });
 
 it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak dibagi lewat cache antar user', function () {
@@ -134,7 +134,7 @@ it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak di
     $this->actingAs(dashUser('Accounting'))->get(route('dashboard'))->assertOk()->assertDontSee('PB-DASH-0001');
 
     $this->actingAs(dashUser('Finance Manager'))->get(route('dashboard'))->assertOk()
-        ->assertSee('Ringkasan usaha')
+        ->assertSee('Perlu Persetujuan')
         ->assertSee('PB-DASH-0001')->assertSee('PO-DASH-0001');
 });
 
@@ -155,8 +155,8 @@ it('staf (Sales) mendapat dashboard operasional, bukan dashboard owner', functio
     $this->actingAs(dashUser('Sales'))->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Halo,')
-        ->assertDontSee('Menunggu keputusan Anda')
-        ->assertDontSee('Ringkasan usaha');
+        ->assertDontSee('Perlu Persetujuan')
+        ->assertDontSee('data pukul');
 });
 
 it('laba bulan ini dari buku besar dibanding tanggal yang sama bulan lalu', function () {
