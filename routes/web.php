@@ -497,6 +497,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/invoice/{invoice}/post', [\App\Http\Controllers\Pembelian\PurchaseInvoiceController::class, 'post'])->name('invoices.post');
         Route::post('/invoice/{invoice}/cancel', [\App\Http\Controllers\Pembelian\PurchaseInvoiceController::class, 'cancel'])->name('invoices.cancel');
         Route::get('/invoice/{invoice}/pdf', [\App\Http\Controllers\Pembelian\PurchaseInvoiceController::class, 'pdf'])->name('invoices.pdf');
+        // Landed cost v2 Step 2: biaya pihak ke-3 (REF) pada invoice pembelian
+        Route::post('/invoice/{invoice}/biaya', [\App\Http\Controllers\Pembelian\PurchaseCostController::class, 'store'])->name('invoices.costs.store');
+        Route::post('/invoice/{invoice}/biaya/{purchaseCost}/batal', [\App\Http\Controllers\Pembelian\PurchaseCostController::class, 'cancel'])->name('invoices.costs.cancel');
         Route::get('/invoice-available-receipts/{supplier}', [\App\Http\Controllers\Pembelian\PurchaseInvoiceController::class, 'availableReceipts'])->name('invoices.available-receipts');
         Route::get('/invoice-receipt-details', [\App\Http\Controllers\Pembelian\PurchaseInvoiceController::class, 'receiptDetails'])->name('invoices.receipt-details');
 
@@ -638,19 +641,15 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         });
     });
 
-    // Biaya Landed Cost per GR: serap ke HPP, hutang vendor (biaya + PPN), PPh 23 dipotong saat bayar
-    Route::prefix('pembelian/biaya-landed-cost')->name('pembelian.landed-costs.')->controller(\App\Http\Controllers\Pembelian\LandedCostController::class)->group(function () {
+    // Landed cost v2: Tagihan Biaya Vendor dari REF biaya pembelian (Step 3); PPh 23 dipotong saat bayar
+    Route::prefix('pembelian/tagihan-biaya-vendor')->name('pembelian.cost-bills.')->controller(\App\Http\Controllers\Pembelian\PurchaseCostBillController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::get('/buat', 'create')->name('create');
-        Route::get('/cari-gr', 'receiptSearch')->name('receipt-search');
         Route::get('/cari-vendor', 'supplierSearch')->name('supplier-search');
-        Route::get('/gr/{receipt}', 'receiptInfo')->name('receipt-info');
+        Route::get('/cari-ref', 'refSearch')->name('ref-search');
         Route::post('/', 'store')->name('store');
-        Route::get('/{landedCost}', 'show')->name('show');
-        Route::get('/{landedCost}/ubah', 'edit')->name('edit');
-        Route::put('/{landedCost}', 'update')->name('update');
-        Route::post('/{landedCost}/posting', 'post')->name('post');
-        Route::post('/{landedCost}/batal', 'cancel')->name('cancel');
+        Route::get('/{costBill}', 'show')->name('show');
+        Route::post('/{costBill}/batal', 'cancel')->name('cancel');
     });
 
     // Permintaan Bayar non-barang (Keuangan) + tanda tangan digital pengguna

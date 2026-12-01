@@ -67,6 +67,10 @@ class PurchaseInvoiceCancellationService
                 . '. Koreksi pembayaran tersebut lebih dahulu sebelum membatalkan invoice.';
         }
 
+        if ($costBlock = app(PurchaseCostService::class)->thirdPartyBlockReason($invoice)) {
+            return $costBlock;
+        }
+
         $activeRequests = $this->activePaymentRequests($invoice);
         if ($activeRequests !== []) {
             return 'Invoice masih tercakup Permintaan Pembayaran aktif (' . implode(', ', $activeRequests)
@@ -120,6 +124,9 @@ class PurchaseInvoiceCancellationService
             }
 
             AccountPayable::query()->where('invoice_id', $locked->id)->get()->each->delete();
+
+            // Landed cost v2: serapan biaya supplier "masuk HPP" ikut dibalik (HPP stok diturunkan kembali)
+            app(PurchaseCostService::class)->cancelSupplierCosts($locked, $userId, $reason);
 
             $locked->forceFill([
                 'status' => Invoice::STATUS_CANCELLED,

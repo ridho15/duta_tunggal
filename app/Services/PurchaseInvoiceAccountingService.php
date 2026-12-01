@@ -760,6 +760,9 @@ class PurchaseInvoiceAccountingService
                 }
 
                 app(LedgerPostingService::class)->postInvoice($invoice->fresh(), allowRepostAfterReversal: ! $replaceExistingJournals);
+
+                // Landed cost v2 Step 1: biaya supplier "masuk HPP" diserap ke HPP barang invoice ini (sekali per invoice)
+                app(PurchaseCostService::class)->postSupplierFees($invoice->fresh(), auth()->id());
             }
 
             return $invoice->fresh(['invoiceItem', 'accountPayable']);

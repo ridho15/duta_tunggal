@@ -320,6 +320,7 @@ return [
                         'post' => ['Terbitkan (Posting)', ['post'], ['update invoice']],
                         'cancel' => ['Batalkan', ['cancel'], ['update invoice']],
                         'print' => ['Cetak', ['pdf'], ['view invoice']],
+                        'costs' => ['Biaya landed cost (tambah / batal REF)', ['costs.store', 'costs.cancel']],
                     ]),
                 ],
                 'pembelian.payments' => [
@@ -331,14 +332,12 @@ return [
                         'print' => ['Cetak Voucher', ['pdf'], ['view vendor payment']],
                     ]),
                 ],
-                'pembelian.landed-costs' => [
-                    'label' => 'Biaya Landed Cost', 'prefix' => 'pembelian.landed-costs',
+                'pembelian.cost-bills' => [
+                    'label' => 'Tagihan Biaya Vendor', 'prefix' => 'pembelian.cost-bills',
                     'default_from' => ['pembelian.invoices'],
                     'actions' => [
-                        'view' => ['Lihat', ['index', 'show', 'receipt-search', 'supplier-search', 'receipt-info']],
-                        'create' => ['Buat', ['create', 'store']],
-                        'update' => ['Ubah Draf', ['edit', 'update']],
-                        'post' => ['Posting (serap ke HPP)', ['post']],
+                        'view' => ['Lihat', ['index', 'show', 'supplier-search', 'ref-search']],
+                        'create' => ['Buat & posting', ['create', 'store']],
                         'cancel' => ['Batalkan', ['cancel']],
                     ],
                 ],

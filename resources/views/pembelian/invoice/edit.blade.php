@@ -17,7 +17,12 @@
             'price' => (float)$it->price,
             'tax_rate' => (float)($it->tax_rate ?? $invoice->ppn_rate ?? 0),
         ])->values()->all()) }},
-        otherFee: {{ (float)old('other_fee', $invoice->other_fee_total ?? 0) }},
+        // Biaya dari supplier per baris (landed cost v2 Step 1): masuk_hpp = diserap ke HPP barang invoice
+        fees: {{ json_encode(collect(old('fees', collect($invoice->otherFeeLines())->map(fn ($f) => ['name' => $f['name'], 'amount' => $f['amount'], 'masuk_hpp' => (bool) $f['masuk_hpp']])->all()))->values()->map(fn ($f, $i) => ['key' => $i + 1, 'name' => (string) ($f['name'] ?? ''), 'amount' => (float) ($f['amount'] ?? 0) ?: '', 'masuk_hpp' => filter_var($f['masuk_hpp'] ?? true, FILTER_VALIDATE_BOOLEAN)])->all()) }},
+        feeSeq: 100,
+        addFee() { this.fees.push({ key: ++this.feeSeq, name: '', amount: '', masuk_hpp: true }); },
+        removeFee(i) { this.fees.splice(i, 1); },
+        feeTotal() { return this.fees.reduce((s, f) => s + (parseFloat(f.amount) || 0), 0); },
         invoiceDate: '{{ old('invoice_date', $invoice->invoice_date ? $invoice->invoice_date->format('Y-m-d') : date('Y-m-d')) }}',
         dueDate: '{{ old('due_date', $invoice->due_date ? $invoice->due_date->format('Y-m-d') : date('Y-m-d')) }}',
         // DPP/PPN sesuai Faktur Pajak supplier: null = ikut hitungan sistem (keputusan Ko Handy 24 Nov 2026)
@@ -44,7 +49,7 @@
         diffPpn() { return this.fakturPpn !== null ? this.fakturPpn - this.calculateTax() : 0; },
         taxDiffTooLarge() { return Math.abs(this.diffDpp()) > this.maxTaxDiff || Math.abs(this.diffPpn()) > this.maxTaxDiff; },
 
-        // Angka format Indonesia: titik = ribuan, koma = desimal ("1.576.600,50" → 1576600.5)
+        // Angka format Indonesia: titik = ribuan, koma = desimal (mis. 1.576.600,50 → 1576600.5)
         parseIdr(val) {
             const clean = String(val ?? '').replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
             const n = parseFloat(clean);
@@ -63,7 +68,7 @@
         },
 
         calculateTotal() {
-            return this.finalDpp() + this.finalPpn() + parseFloat(this.otherFee || 0);
+            return this.finalDpp() + this.finalPpn() + this.feeTotal();
         },
 
         parseRupiah(val) {
@@ -207,26 +212,7 @@
                     @enderror
                 </div>
 
-                {{-- Biaya Pengiriman / Lain --}}
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Ongkos Kirim / Biaya Lain (Rp)
-                    </label>
-                    <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-gray-400">Rp</span>
-                        <input
-                            type="text"
-                            :value="otherFee > 0 ? formatNumber(otherFee) : ''"
-                            @input="otherFee = parseRupiah($event.target.value); $event.target.value = otherFee > 0 ? formatNumber(otherFee) : ''"
-                            placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs font-semibold font-mono text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
-                        />
-                        <input type="hidden" name="other_fee" :value="otherFee">
-                    </div>
-                    @error('other_fee')
-                        <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                @include('pembelian.invoice.partials.supplier-fees')
 
                 {{-- Cabang (Readonly) --}}
                 <div>
@@ -363,8 +349,8 @@
                         @error('faktur_ppn')<p class="text-[11px] text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
-                        <span>Ongkos Kirim / Biaya Lain:</span>
-                        <span class="font-bold text-gray-900 font-mono" x-text="formatMoney(otherFee)"></span>
+                        <span>Biaya dari supplier:</span>
+                        <span class="font-bold text-gray-900 font-mono" x-text="formatMoney(feeTotal())"></span>
                     </div>
                     <div class="flex items-center justify-between text-gray-600 border-t border-gray-100 pt-2" x-show="Math.abs(calculateVariance()) > 0.01">
                         <span>Total Selisih Harga (PPV):</span>

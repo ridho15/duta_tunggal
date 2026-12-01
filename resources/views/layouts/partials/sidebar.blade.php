@@ -346,7 +346,7 @@
         @endif
 
         {{-- MODUL PEMBELIAN --}}
-        @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.landed-costs.index', 'pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
+        @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index','pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
                 <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
                     Pembelian
@@ -382,13 +382,13 @@
                     </a>
                     @endif
 
-                    @if ($can('pembelian.landed-costs.index'))
-                    <a href="{{ route('pembelian.landed-costs.index') }}" class="{{ $itemClass(request()->is('pembelian/biaya-landed-cost*')) }}">
+                    @if ($can('pembelian.cost-bills.index'))
+                    <a href="{{ route('pembelian.cost-bills.index') }}" class="{{ $itemClass(request()->is('pembelian/tagihan-biaya-vendor*')) }}">
                         <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M3 7h11v10H3zM14 10h4l3 3v4h-7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                             <circle cx="7" cy="18" r="1.5" stroke-width="1.8"></circle><circle cx="17" cy="18" r="1.5" stroke-width="1.8"></circle>
                         </svg>
-                        <span>Biaya Landed Cost</span>
+                        <span>Tagihan Biaya Vendor</span>
                     </a>
                     @endif
 

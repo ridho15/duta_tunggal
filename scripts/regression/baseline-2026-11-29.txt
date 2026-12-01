@@ -306,7 +306,7 @@ tests/Feature/Purchasing/BladePurchaseReturnWorkflowTest.php |   Tests:    15 pa
 tests/Feature/Purchasing/BladeVendorPaymentWorkflowTest.php |   Tests:    15 passed (90 assertions)
 tests/Feature/Purchasing/FixPrebillingPurchaseReturnsCommandTest.php |   Tests:    1 passed (10 assertions)
 tests/Feature/Purchasing/InventoryValuationHppTest.php |   Tests:    4 passed (21 assertions)
-tests/Feature/Purchasing/LandedCostTest.php |   Tests:    3 passed (68 assertions)
+tests/Feature/Purchasing/LandedCostV2Test.php |   Tests:    9 passed (159 assertions)
 tests/Feature/Purchasing/PurchaseInvoiceTaxAdjustmentTest.php |   Tests:    6 passed (47 assertions)
 tests/Feature/Purchasing/PurchaseOrderPdfDppNilaiLainTest.php |   Tests:    3 passed (17 assertions)
 tests/Feature/Purchasing/PurchaseOrderPriceVisibilityTest.php |   Tests:    2 passed (17 assertions)

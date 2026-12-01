@@ -302,19 +302,27 @@ class Invoice extends Model
         return (float) ($this->shipping_dpp ?? 0) > 0;
     }
 
-    public function getOtherFeeTotalAttribute(): int
+    /** Σ biaya lain; bilangan bulat tetap int (perilaku lama), pecahan (mis. biaya USD 12,50) tidak lagi terpotong. */
+    public function getOtherFeeTotalAttribute(): int|float
     {
         $fees = $this->other_fee;
         if (!$fees) return 0;
-        $sum = 0;
+        $sum = 0.0;
         foreach ((array) $fees as $fee) {
-            if (is_array($fee)) {
-                $sum += (int) ($fee['amount'] ?? 0);
-            } else {
-                $sum += (int) $fee;
-            }
+            $sum += is_array($fee) ? (float) ($fee['amount'] ?? 0) : (float) $fee;
         }
-        return $sum;
+        $sum = round($sum, 2);
+
+        return floor($sum) == $sum ? (int) $sum : $sum;
+    }
+
+    /** Biaya lain per baris untuk tampilan: nama, nominal, masuk HPP (null = faktur lama tanpa tanda = beban). */
+    public function otherFeeLines(): array
+    {
+        return collect((array) $this->other_fee)->filter(fn ($f) => is_array($f) && (float) ($f['amount'] ?? 0) > 0)
+            ->map(fn ($f) => ['name' => (string) ($f['name'] ?? 'Biaya lain'), 'amount' => (float) $f['amount'],
+                'masuk_hpp' => array_key_exists('masuk_hpp', $f) ? filter_var($f['masuk_hpp'], FILTER_VALIDATE_BOOLEAN) : null])
+            ->values()->all();
     }
 
     public function getTaxTypeDisplayAttribute(): string

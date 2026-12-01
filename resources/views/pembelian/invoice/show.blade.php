@@ -412,12 +412,12 @@
                             <p>Oleh {{ $adj['by_name'] ?? '-' }} · {{ $adj['at'] ?? '' }}</p>
                         </div>
                     @endif
-                    @if ($invoice->other_fee_total > 0)
-                        <div class="flex justify-between text-gray-600">
-                            <span>Ongkir / Biaya Lain:</span>
-                            <span class="font-bold text-gray-900 font-mono">Rp {{ number_format((float)$invoice->other_fee_total, 0, ',', '.') }}</span>
+                    @foreach ($invoice->otherFeeLines() as $fee)
+                        <div class="flex justify-between gap-3 text-gray-600">
+                            <span>{{ $fee['name'] }}{{ $fee['masuk_hpp'] === true ? ' (masuk HPP)' : ($fee['masuk_hpp'] === false ? ' (beban)' : '') }}:</span>
+                            <span class="font-bold text-gray-900 font-mono">Rp {{ number_format($fee['amount'], 0, ',', '.') }}</span>
                         </div>
-                    @endif
+                    @endforeach
                     @if (abs((float)$invoice->price_variance_amount) > 0.01)
                         <div class="flex justify-between text-gray-600">
                             <span>Selisih Harga (PPV):</span>
@@ -529,6 +529,8 @@
             @endif
         </div>
     </div>
+
+    @include('pembelian.invoice.partials.landed-costs')
 
     {{-- Modal Konfirmasi Posting --}}
     @accessRoute('pembelian.invoices.post')
