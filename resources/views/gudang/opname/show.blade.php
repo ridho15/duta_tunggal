@@ -257,37 +257,37 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {{-- Total Item --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Total Produk</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Total Produk</span>
                 <span class="text-xl font-bold font-mono text-gray-900">{{ $summary['total_items'] }}</span>
             </div>
 
             {{-- Dihitung --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Telah Dihitung</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Telah Dihitung</span>
                 <span class="text-xl font-bold font-mono text-sky-600">{{ $summary['counted_items'] }} / {{ $summary['total_items'] }}</span>
             </div>
 
             {{-- Cocok --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Stok Cocok</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Stok Cocok</span>
                 <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : $summary['matched_items'] }}</span>
             </div>
 
             {{-- Surplus (+) --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Surplus (+)</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Surplus (+)</span>
                 <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : '+'.$summary['surplus_items'] }}</span>
             </div>
 
             {{-- Defisit (-) --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Defisit (-)</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Defisit (-)</span>
                 <span class="text-xl font-bold font-mono text-rose-600">{{ $blind ? '-' : '-'.$summary['deficit_items'] }}</span>
             </div>
 
             {{-- Total Nilai Selisih --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
-                <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Total Selisih Rp</span>
+                <span class="text-xs font-semibold text-gray-600 block mb-1">Total Selisih Rp</span>
                 @if ($blind)
                     <span class="text-sm font-bold font-mono text-gray-300 block mt-1">-</span>
                 @else

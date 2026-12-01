@@ -303,7 +303,7 @@
                                 <div class="font-bold text-gray-900">
                                     Rp {{ number_format((float)$po->total_amount, 2, ',', '.') }}
                                 </div>
-                                <div class="text-[11px] text-gray-400 uppercase">
+                                <div class="text-xs text-gray-600">
                                     {{ str_replace('_', ' ', $po->top_type ?? 'COD') }}
                                     @if ($po->tempo_hutang > 0)
                                         ({{ $po->tempo_hutang }}h)

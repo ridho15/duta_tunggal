@@ -73,7 +73,7 @@
     @keydown.escape.window="open = false"
 >
     @if ($label)
-        <label for="{{ $elementId }}" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+        <label for="{{ $elementId }}" class="block text-xs font-semibold text-gray-700 mb-1.5">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>

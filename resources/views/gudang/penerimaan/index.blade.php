@@ -231,7 +231,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50/80 text-[11px] uppercase font-semibold text-gray-500 border-b border-gray-100">
+                <thead class="bg-gray-50/80 text-xs font-semibold text-gray-700 border-b border-gray-100">
                     <tr>
                         <th class="py-3 px-4">No. Penerimaan</th>
                         <th class="py-3 px-4">Tanggal</th>

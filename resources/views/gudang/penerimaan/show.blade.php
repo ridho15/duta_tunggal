@@ -351,7 +351,7 @@
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-[11px] uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-3 px-4">Nama Produk & SKU</th>
                                 <th class="py-3 px-4">Gudang / Rak</th>
@@ -527,7 +527,7 @@
                     @endif
 
                     <div class="pt-3 border-t border-gray-200 flex justify-between items-center">
-                        <span class="text-xs font-bold text-gray-500 uppercase">Status Masuk Stok</span>
+                        <span class="text-xs font-semibold text-gray-700">Status Masuk Stok</span>
                         @if ($receipt->status === 'completed')
                             <span class="text-xs font-bold text-[#15803d] bg-emerald-100 px-2 py-0.5 rounded-md">
                                 SUDAH MASUK
@@ -603,7 +603,7 @@
                                 </div>
                                 <div class="text-right">
                                     <span class="font-bold text-gray-900 block font-mono">Rp {{ number_format($entry->amount ?? 0, 0, ',', '.') }}</span>
-                                    <span class="text-[10px] font-semibold text-gray-500 uppercase">{{ $entry->type ?? 'DEBET' }}</span>
+                                    <span class="text-xs font-semibold text-gray-700">{{ $entry->type ?? 'DEBET' }}</span>
                                 </div>
                             </div>
                         @endforeach

@@ -351,7 +351,7 @@
 
     // Auto trigger on initial load if soId passed in query
     document.addEventListener('DOMContentLoaded', function () {
-        const initialSo = document.getElementById('soSelect').value;
+        const initialSo = document.getElementById('soSelect')?.value;
         if (initialSo) {
             selectSO(initialSo);
         }

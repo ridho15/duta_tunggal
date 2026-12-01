@@ -216,7 +216,7 @@
 
             <div class="overflow-x-auto -mx-5 px-5">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-[11px] uppercase font-bold text-gray-500 border-y border-gray-200">
+                    <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-y border-gray-200">
                         <tr>
                             <th class="py-3 px-3 min-w-[220px]">Nama Produk & SKU</th>
                             <th class="py-3 px-3 text-center min-w-[80px]">Qty PO</th>

@@ -166,7 +166,7 @@
                                             Rp {{ number_format($po->grand_total ?? $po->total ?? 0, 0, ',', '.') }}
                                         </td>
                                         <td class="py-2 px-3 text-center">
-                                            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-800 uppercase">
+                                            <span class="inline-flex px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-800">
                                                 {{ $po->status }}
                                             </span>
                                         </td>

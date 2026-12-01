@@ -310,7 +310,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-400">Termin Pembayaran:</span>
-                    <span class="font-bold text-gray-900 uppercase">{{ str_replace('_', ' ', $purchaseOrder->top_type ?? 'COD') }}</span>
+                    <span class="font-semibold text-gray-900">{{ str_replace('_', ' ', $purchaseOrder->top_type ?? 'COD') }}</span>
                 </div>
                 @if ($purchaseOrder->tempo_hutang > 0)
                     <div class="flex justify-between">
@@ -421,7 +421,7 @@
             {{-- Desktop Table --}}
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                    <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                         <tr>
                             <th class="py-3 px-4 w-10 text-center">#</th>
                             <th class="py-3 px-4">Produk & SKU</th>
@@ -584,7 +584,7 @@
             @if ($purchaseOrder->purchaseReceipt->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">No. Penerimaan</th>
                                 <th class="py-2.5 px-3">Tanggal Terima</th>
@@ -660,7 +660,7 @@
             @if ($purchaseOrder->qualityControls->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">No. Dokumen QC</th>
                                 <th class="py-2.5 px-3">Tanggal QC</th>
@@ -699,7 +699,7 @@
             @if ($purchaseOrder->invoice->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">No. Tagihan Pembelian</th>
                                 <th class="py-2.5 px-3">Tanggal Tagihan</th>

@@ -81,24 +81,24 @@
                 <thead class="bg-gray-50 dark:bg-gray-700">
                     <tr>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             <input type="checkbox" id="select-all"
                                 class="rounded border-gray-300 dark:border-gray-600 text-blue-600 dark:text-blue-500 shadow-sm focus:border-blue-500 focus:ring-blue-500 dark:bg-gray-800 dark:focus:ring-blue-600">
                         </th>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Invoice</th>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Customer</th>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Total Invoice</th>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Receipt</th>
                         <th
-                            class="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                            class="px-4 py-3 text-left text-xs font-semibold text-gray-700 dark:text-gray-300">
                             Sisa</th>
                     </tr>
                 </thead>

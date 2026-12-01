@@ -313,7 +313,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        const initialSo = document.getElementById('soSelect').value;
+        const initialSo = document.getElementById('soSelect')?.value;
         if (initialSo) {
             selectSO(initialSo);
         }

@@ -218,7 +218,7 @@
         this.items.forEach(function (o, i) {
             if (o.group && o.group !== lastGroup) {
                 var g = document.createElement('li');
-                g.className = 'px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400';
+                g.className = 'px-2.5 pt-2 pb-1 text-xs font-semibold text-gray-600';
                 g.textContent = o.group;
                 self.ul.appendChild(g);
             }
