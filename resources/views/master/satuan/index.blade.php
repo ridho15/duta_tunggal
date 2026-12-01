@@ -121,6 +121,7 @@
                     <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold uppercase text-[11px] tracking-wider">
                         <th class="py-3 px-4">Nama Satuan</th>
                         <th class="py-3 px-4">Singkatan / Simbol</th>
+                        <th class="py-3 px-4">Kode Coretax</th>
                         <th class="py-3 px-4 text-center">Produk Terhubung</th>
                         <th class="py-3 px-4 text-center">Aturan Konversi</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
@@ -136,6 +137,9 @@
                                 <span class="px-2.5 py-1 bg-gray-100 text-gray-800 rounded-md text-xs">
                                     {{ $satuan->abbreviation }}
                                 </span>
+                            </td>
+                            <td class="py-3.5 px-4 font-mono text-xs {{ $satuan->coretax_code ? 'text-gray-800' : 'text-amber-800' }}">
+                                {{ $satuan->coretax_code ?: 'Belum diisi' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium {{ $satuan->product_count > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">
@@ -175,7 +179,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="py-12 text-center text-gray-400">
+                            <td colspan="6" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>

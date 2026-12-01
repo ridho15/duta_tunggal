@@ -75,6 +75,25 @@
                 @enderror
             </div>
 
+            <div>
+                <label for="coretax_code" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    Kode Satuan Coretax
+                </label>
+                <input
+                    type="text"
+                    name="coretax_code"
+                    id="coretax_code"
+                    value="{{ old('coretax_code', $satuan->coretax_code) }}"
+                    maxlength="10"
+                    placeholder="Contoh: UM.0021"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                >
+                @error('coretax_code')
+                    <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                @enderror
+                <p class="text-[11px] text-gray-500 mt-1.5">Dipakai pada file Ekspor Faktur Pajak (Coretax). Faktur dengan satuan tanpa kode tidak bisa diekspor.</p>
+            </div>
+
             <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-100">
                 <a
                     href="{{ route('master.satuan.index') }}"

@@ -131,6 +131,27 @@
                     >
                 </div>
 
+                {{-- Kode Barang/Jasa Coretax (ekspor Faktur Pajak) --}}
+                <div>
+                    <label for="coretax_code" class="block text-xs font-semibold text-gray-700 mb-1">
+                        Kode Barang Coretax
+                    </label>
+                    <input
+                        type="text"
+                        name="coretax_code"
+                        id="coretax_code"
+                        value="{{ old('coretax_code', $product->coretax_code) }}"
+                        maxlength="6"
+                        inputmode="numeric"
+                        placeholder="Contoh: 741100"
+                        class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
+                    >
+                    @error('coretax_code')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                    <p class="text-[11px] text-gray-500 mt-1">6 angka dari daftar kode barang Coretax. Kosong = 000000 di file Faktur Pajak.</p>
+                </div>
+
                 {{-- Cabang --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
