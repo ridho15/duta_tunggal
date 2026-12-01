@@ -26,6 +26,7 @@ return [
     // --- Liabilities ---
     'accounts_payable'       => '2110',     // Hutang Dagang
     'unbilled_purchase'      => '2100.10',  // Pembelian Belum Tertagih
+    'purchase_cost_unbilled' => '2100.20',  // Biaya Pembelian Belum Ditagih (landed cost v2: REF belum ditagih vendor)
     'customer_deposit'       => '2160.04', // Deposit Pelanggan
     'sales_output_vat'       => '2120.06', // PPN Keluaran
 

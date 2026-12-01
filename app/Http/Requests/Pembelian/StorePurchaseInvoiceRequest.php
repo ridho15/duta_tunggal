@@ -31,6 +31,11 @@ class StorePurchaseInvoiceRequest extends FormRequest
             'tax_invoice_number' => 'nullable|string|max:100',
             'cabang_id' => 'nullable|exists:cabangs,id',
             'other_fee' => 'nullable|numeric|min:0',
+            // Biaya dari supplier barang per baris (landed cost v2 Step 1); masuk_hpp 1 = diserap ke HPP, 0 = beban
+            'fees' => 'nullable|array|max:20',
+            'fees.*.name' => 'nullable|string|max:100',
+            'fees.*.amount' => 'nullable|numeric|min:0',
+            'fees.*.masuk_hpp' => 'nullable|boolean',
             'notes' => 'nullable|string|max:1000',
             'action' => 'nullable|string|in:save_draft,save_and_post',
             'items' => 'nullable|array',
@@ -63,6 +68,8 @@ class StorePurchaseInvoiceRequest extends FormRequest
             'due_date.after_or_equal' => 'Tanggal Jatuh Tempo harus sama atau setelah Tanggal Faktur.',
             'other_fee.numeric' => 'Biaya lain / pengiriman harus berupa angka.',
             'other_fee.min' => 'Biaya lain / pengiriman tidak boleh bernilai negatif.',
+            'fees.*.amount.numeric' => 'Nominal biaya supplier harus berupa angka.',
+            'fees.*.amount.min' => 'Nominal biaya supplier tidak boleh negatif.',
         ];
     }
 

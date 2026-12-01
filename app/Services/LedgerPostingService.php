@@ -311,6 +311,16 @@ class LedgerPostingService
             if ($isForeignCurrencyInvoice) {
                 $normalizedOtherFeeTotal = round($normalizedOtherFeeTotal * $exchangeRate, 2);
             }
+            // Landed cost v2 (Step 1): biaya supplier bertanda "masuk HPP" → Dr 2100.20 (diserap ke HPP oleh PurchaseCostService).
+            // Hanya faktur format baru (ada tanda masuk_hpp); faktur lama tidak berubah.
+            $feeRate = $isForeignCurrencyInvoice ? $exchangeRate : 1.0;
+            $hppFeeIdr = round(array_sum(array_column(PurchaseCostService::supplierHppFees($invoice, $feeRate), 'amount_idr')), 2);
+            if (PurchaseCostService::hasFlaggedFees($invoice)) {
+                $normalizedOtherFeeTotal = round(array_sum(array_map(
+                    fn ($fee) => is_array($fee) ? round((float) ($fee['amount'] ?? 0) * $feeRate, 2) : 0.0,
+                    (array) $invoice->other_fee
+                )), 2);
+            }
             if ($normalizedOtherFeeTotal > 0) {
                 $totalOtherFees = $normalizedOtherFeeTotal;
             } else {
@@ -324,8 +334,36 @@ class LedgerPostingService
                 $totalOtherFees = $legacyOtherFee >= 1 ? round($legacyOtherFee) : 0.0;
             }
 
+            $hppFeeIdr = min($hppFeeIdr, $totalOtherFees);
+            if ($hppFeeIdr > 0) {
+                $purchaseCostCoa = ChartOfAccount::where('code', config('coa.purchase_cost_unbilled', '2100.20'))->first();
+                if (! $purchaseCostCoa) {
+                    foreach ($entries as $createdEntry) {
+                        $createdEntry->forceDelete();
+                    }
+                    throw new \Exception('Akun ' . config('coa.purchase_cost_unbilled', '2100.20') . ' Biaya Pembelian Belum Ditagih tidak ditemukan untuk biaya masuk HPP faktur '
+                        . $invoice->invoice_number . '. Solusi: jalankan php artisan migrate atau buat akun tersebut di Chart of Accounts, lalu posting ulang.');
+                }
+                $entries[] = $this->createJournalEntry([
+                    'coa_id' => $purchaseCostCoa->id,
+                    'date' => $date,
+                    'reference' => $invoice->invoice_number,
+                    'description' => 'Biaya supplier masuk HPP (landed cost) untuk ' . $invoice->invoice_number,
+                    'debit' => $hppFeeIdr,
+                    'credit' => 0,
+                    'amounts_are_idr' => true,
+                    'journal_type' => 'purchase',
+                    'cabang_id' => $branchId,
+                    'department_id' => $departmentId,
+                    'project_id' => $projectId,
+                    'source_type' => Invoice::class,
+                    'source_id' => $invoice->id,
+                ], $currencyId, $exchangeRate);
+            }
+            $expenseFees = round($totalOtherFees - $hppFeeIdr, 2);
+
             // Create journal entry for other fees if any
-            if ($totalOtherFees > 0) {
+            if ($expenseFees > 0) {
                 $expenseCoa = $invoice->expense_coa_id ? ChartOfAccount::find($invoice->expense_coa_id) : ChartOfAccount::where('code', config('coa.general_expense'))->first();
                 if (! $expenseCoa) {
                     // Jangan jatuh ke akun sembarang (dulu COA id 1): biaya lain-lain harus ke akun beban yang benar.
@@ -342,7 +380,7 @@ class LedgerPostingService
                     'date' => $date,
                     'reference' => $invoice->invoice_number,
                     'description' => 'Biaya lainnya (termasuk dari purchase receipt) untuk ' . $invoice->invoice_number,
-                    'debit' => $totalOtherFees,
+                    'debit' => $expenseFees,
                     'credit' => 0,
                     'amounts_are_idr' => true,
                     'journal_type' => 'purchase',

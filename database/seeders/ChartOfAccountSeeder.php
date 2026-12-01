@@ -166,6 +166,8 @@ class ChartOfAccountSeeder extends Seeder
             '2190.10' => 'PEMBELIAN BELUM TERTAGIH - DEFAULT PRODUK',
             // Penerimaan barang belum tertagih: liability under 2100 (Hutang Lancar)
             '2100.10' => 'PENERIMAAN BARANG BELUM TERTAGIH',
+            // Landed cost v2: biaya pembelian (REF) yang sudah diserap ke HPP tetapi belum ditagih vendor
+            '2100.20' => 'BIAYA PEMBELIAN BELUM DITAGIH',
         ];
 
         $equityAccounts = [

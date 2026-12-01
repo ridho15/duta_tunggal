@@ -8,8 +8,11 @@ use App\Http\Requests\Pembelian\UpdatePurchaseInvoiceRequest;
 use App\Models\Cabang;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
+use App\Models\PurchaseCost;
 use App\Models\PurchaseOrder;
 use App\Models\PurchaseReceipt;
+use App\Services\ExpenseRequestService;
+use App\Services\PurchaseCostService;
 use App\Models\Supplier;
 use App\Services\PurchaseInvoiceTaxAdjustment;
 use App\Services\InvoiceService;
@@ -294,7 +297,8 @@ class PurchaseInvoiceController extends Controller
                 // 2. Kalkulasi financial header
                 $items = collect($merged['invoiceItem'] ?? []);
                 $subtotal = (float) $items->sum('total');
-                $otherFee = (float) ($validated['other_fee'] ?? 0);
+                $feeLines = $this->feeLines($validated) ?? [];
+                $otherFee = round((float) array_sum(array_column($feeLines, 'amount')), 2);
                 $priceVariance = (float) ($merged['price_variance_amount'] ?? 0);
 
                 // Hitung total pajak PPN
@@ -327,7 +331,7 @@ class PurchaseInvoiceController extends Controller
                     'tax' => $items->first()['tax_rate'] ?? 0,
                     'ppn_rate' => $items->first()['tax_rate'] ?? 0,
                     'tipe_pajak' => $normalized['tipe_pajak'] ?? 'Include',
-                    'other_fee' => $otherFee > 0 ? [['name' => 'Ongkir / Biaya Lain', 'amount' => $otherFee]] : [],
+                    'other_fee' => $feeLines,
                     'price_variance_amount' => $priceVariance,
                     'total' => $totalAmount,
                     'status' => $status,
@@ -402,7 +406,17 @@ class PurchaseInvoiceController extends Controller
         $relatedReceiptIds = $invoice->purchase_receipts ?? [];
         $relatedReceipts = PurchaseReceipt::with(['purchaseOrder', 'purchaseReceiptItem.warehouse'])->whereIn('id', (array) $relatedReceiptIds)->get();
 
-        return view('pembelian.invoice.show', compact('invoice', 'relatedPos', 'relatedReceipts'));
+        // Landed cost v2: biaya pembelian (REF) invoice ini, dasar serapan, dan syarat tambah biaya
+        $costService = app(PurchaseCostService::class);
+        $landed = [
+            'costs' => PurchaseCost::query()->where('invoice_id', $invoice->id)->with(['allocations', 'bill.supplier', 'expenseCoa', 'currency'])->orderBy('id')->get(),
+            'basis' => $costService->basis($invoice),
+            'block' => $costService->blockReason($invoice),
+            'currencies' => $costService->currencyOptions($invoice),
+            'expenseAccounts' => ExpenseRequestService::expenseAccountQuery()->get(['id', 'code', 'name']),
+        ];
+
+        return view('pembelian.invoice.show', compact('invoice', 'relatedPos', 'relatedReceipts', 'landed'));
     }
 
     /**
@@ -435,13 +449,21 @@ class PurchaseInvoiceController extends Controller
 
         try {
             DB::transaction(function () use ($invoice, $validated, $action, $request) {
+                $feeLines = $this->feeLines($validated);   // null = biaya tidak dikirim, tetap seperti tersimpan
+                $oldFee = (float) $invoice->other_fee_total;
+                $newFee = $feeLines === null ? $oldFee : round((float) array_sum(array_column($feeLines, 'amount')), 2);
+
                 // Update header fields
-                $invoice->update([
+                $invoice->update(array_filter([
                     'supplier_invoice_number' => $validated['supplier_invoice_number'] ?? $invoice->supplier_invoice_number,
                     'tax_invoice_number' => $validated['tax_invoice_number'] ?? $invoice->tax_invoice_number,
                     'invoice_date' => $validated['invoice_date'],
                     'due_date' => $validated['due_date'],
-                ]);
+                    'other_fee' => $feeLines,
+                ], fn ($v, $k) => $k !== 'other_fee' || $v !== null, ARRAY_FILTER_USE_BOTH));
+                if ($feeLines !== null && empty($validated['items'])) {
+                    $invoice->update(['total' => round((float) $invoice->total - $oldFee + $newFee, 2)]);
+                }
 
                 // Update item prices if submitted
                 if (!empty($validated['items']) && is_array($validated['items'])) {
@@ -472,7 +494,7 @@ class PurchaseInvoiceController extends Controller
                         }
                     }
 
-                    $otherFee = (float) ($validated['other_fee'] ?? $invoice->other_fee_total);
+                    $otherFee = $newFee;
                     $total = round($subtotal + $taxTotal + $otherFee, 2);
 
                     $invoice->update([
@@ -511,6 +533,35 @@ class PurchaseInvoiceController extends Controller
             Log::error('PurchaseInvoiceController@update failed: ' . $e->getMessage());
             return back()->withInput()->with('error', 'Gagal memperbarui Faktur Pembelian: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Biaya lain dari supplier barang (other_fee JSON). Baris `fees[]` (landed cost v2 Step 1) membawa tanda masuk_hpp:
+     * 1 = diserap ke HPP barang invoice (Dr 2100.20 lalu serapan), 0 = beban seperti dulu. Field lama `other_fee` (satu angka,
+     * mis. dari API) tetap beban tanpa tanda. null bila keduanya tidak dikirim.
+     */
+    private function feeLines(array $validated): ?array
+    {
+        if (! array_key_exists('fees', $validated) && ! array_key_exists('other_fee', $validated)) {
+            return null;
+        }
+        $lines = [];
+        if ((float) ($validated['other_fee'] ?? 0) > 0) {
+            $lines[] = ['name' => 'Ongkir / Biaya Lain', 'amount' => round((float) $validated['other_fee'], 2)];
+        }
+        foreach ((array) ($validated['fees'] ?? []) as $i => $fee) {
+            $amount = round((float) ($fee['amount'] ?? 0), 2);
+            $name = trim((string) ($fee['name'] ?? ''));
+            if ($amount <= 0) {
+                continue;
+            }
+            if ($name === '') {
+                throw ValidationException::withMessages(["fees.{$i}.name" => 'Biaya supplier baris ' . ($i + 1) . ': isi keterangan (mis. Handling, Sea freight).']);
+            }
+            $lines[] = ['name' => $name, 'amount' => $amount, 'masuk_hpp' => filter_var($fee['masuk_hpp'] ?? true, FILTER_VALIDATE_BOOLEAN)];
+        }
+
+        return $lines;
     }
 
     /** Nilai uang dari form (boleh format "1.576.600"); kosong = null (pakai hitungan sistem). */
