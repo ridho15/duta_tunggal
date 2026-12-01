@@ -540,7 +540,8 @@ describe('PDF generators include required item columns and totals', function () 
         expect($html)->toContain($so->shipped_to);
         expect($html)->toContain($this->cabang->nama);
         // Surat Jalan = dokumen serah-terima (Fase 4, keputusan D3): daftar barang TANPA harga/diskon/pajak.
-        assertPdfHasColumns($html, ['SKU', 'Nama Barang', 'Gudang Asal', 'Total Pesan', 'Kirim Sekarang', 'Sisa Pesanan', 'Satuan', 'Keterangan']);
+        // Format Surat Jalan Ko Handy (Des 2026): No, Nama Barang, SKU, Qty, Satuan, Keterangan (kolom kuning diisi penerima)
+        assertPdfHasColumns($html, ['No', 'Nama Barang', 'SKU', 'Qty', 'Satuan', 'Keterangan']);
         foreach (['Harga Satuan', 'Discount', 'Tax Amount', 'Subtotal'] as $priceColumn) {
             expect($html)->not->toContain($priceColumn);
         }
