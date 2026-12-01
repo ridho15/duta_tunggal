@@ -7,19 +7,19 @@
     {{-- Header & Action Buttons --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.customers.index') }}" class="hover:text-gray-700">Master Customer</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $customer->getDisplayCode() }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $customer->name }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $customer->name }}</h1>
                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold {{ $customer->tipe === 'PKP' ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-gray-100 text-gray-600' }}">
                     {{ $customer->tipe }}
                 </span>
                 @if ($customer->isSpecial)
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                        ⭐ Pelanggan Spesial
+                        Pelanggan Spesial
                     </span>
                 @endif
             </div>
@@ -56,27 +56,24 @@
     {{-- Highlight Metrics --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Plafon Kredit Limit</p>
+            <p class="text-xs font-semibold text-gray-500">Plafon Kredit Limit</p>
             <p class="text-2xl font-bold text-gray-900 mt-1">Rp {{ number_format($customer->kredit_limit, 0, ',', '.') }}</p>
             <p class="text-[11px] text-gray-400 mt-1">Tempo: {{ $customer->tempo_kredit }} Hari</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Piutang Berjalan (AR)</p>
+            <p class="text-xs font-semibold text-gray-500">Piutang Berjalan</p>
             <p class="text-2xl font-bold text-rose-600 mt-1">Rp {{ number_format($totalAR, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-gray-400 mt-1">Tagihan belum lunas</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sisa Plafon Kredit</p>
+            <p class="text-xs font-semibold text-gray-500">Sisa Plafon Kredit</p>
             <p class="text-2xl font-bold text-[#15803d] mt-1">Rp {{ number_format($remainingLimit, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-gray-400 mt-1">Kapasitas pemesanan baru</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Saldo Titip (Deposit)</p>
+            <p class="text-xs font-semibold text-gray-500">Saldo Titip (Deposit)</p>
             <p class="text-2xl font-bold text-blue-600 mt-1">Rp {{ number_format($customer->deposit?->balance ?? 0, 0, ',', '.') }}</p>
-            <p class="text-[11px] text-gray-400 mt-1">Uang muka / saldo deposit</p>
         </div>
     </div>
 
@@ -90,7 +87,7 @@
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
-                    Informasi Profil & Legalitas
+                    Profil &amp; Legalitas
                 </h3>
 
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-xs">
@@ -137,12 +134,12 @@
 
             {{-- Riwayat Transaksi Sales Order --}}
             <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm space-y-3">
-                <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">Pesanan Penjualan Terbaru (Sales Order)</h3>
+                <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">SO Terbaru</h3>
                 @if ($recentSales->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left border-collapse">
                             <thead>
-                                <tr class="bg-gray-50 text-gray-500 font-semibold uppercase">
+                                <tr class="bg-gray-50 text-gray-500 font-semibold">
                                     <th class="py-2 px-3">Nomor SO</th>
                                     <th class="py-2 px-3">Tanggal</th>
                                     <th class="py-2 px-3">Cabang</th>
@@ -172,7 +169,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="text-xs text-gray-400 italic py-2">Belum ada riwayat pesanan penjualan untuk customer ini.</p>
+                    <p class="text-xs text-gray-400 italic py-2">Belum ada SO untuk customer ini.</p>
                 @endif
             </div>
         </div>
@@ -199,14 +196,14 @@
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Status Kepatuhan Limit:</span>
+                        <span class="text-gray-400 block text-[11px]">Status Plafon:</span>
                         @if ($remainingLimit <= 0 && $customer->kredit_limit > 0)
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 mt-1">
-                                ⚠️ Plafon Kredit Terlampaui
+                                Plafon terlampaui
                             </span>
                         @else
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 mt-1">
-                                ✓ Dalam Batas Aman
+                                Dalam batas
                             </span>
                         @endif
                     </div>

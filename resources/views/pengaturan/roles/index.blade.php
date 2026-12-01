@@ -7,10 +7,9 @@
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
             <p class="text-xs font-semibold text-gray-600">Pengaturan</p>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Peran &amp; Hak Akses</h1>
-            <p class="text-sm text-gray-700 mt-1 max-w-2xl">
-                Tiap peran punya centang sendiri per halaman dan per tombol. Akses khusus satu orang diatur dari
-                <a href="{{ route('settings.users.index') }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">daftar pengguna</a>.
+            <h1 class="text-xl font-semibold text-gray-900">Peran &amp; Hak Akses</h1>
+            <p class="text-sm text-gray-700 mt-1">
+                Akses per orang: <a href="{{ route('settings.users.index') }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">daftar pengguna</a>.
             </p>
         </div>
         <a href="{{ route('settings.roles.create') }}" class="cursor-pointer min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -33,9 +32,9 @@
         @if ($roles->isEmpty())
             <div class="p-10 text-center text-sm text-gray-700">
                 @if ($search !== '')
-                    Tidak ada peran bernama "<b>{{ $search }}</b>".
+                    Tidak ada peran bernama "<b>{{ $search }}</b>". Coba kata lain.
                 @else
-                    Belum ada peran. Mulai dengan <a href="{{ route('settings.roles.create') }}" class="font-semibold text-[#15803d] underline">Tambah peran</a>.
+                    Belum ada peran. <a href="{{ route('settings.roles.create') }}" class="font-semibold text-[#15803d] underline">Tambah peran</a>.
                 @endif
             </div>
         @else
@@ -118,7 +117,7 @@
             @csrf
             <div class="p-5 space-y-3">
                 <h2 id="dup-title" class="text-base font-bold text-gray-900">Duplikat peran <span x-text="dup.from"></span></h2>
-                <p class="text-xs text-gray-700">Peran baru memakai semua centang <span x-text="dup.from"></span>. Setelah dibuat, centangnya bisa diubah tanpa mengganggu peran asal.</p>
+                <p class="text-xs text-gray-700">Centang disalin dari <span x-text="dup.from"></span>.</p>
                 <div>
                     <label for="dup-name" class="block text-xs font-semibold text-gray-700 mb-1">Nama peran baru</label>
                     <input id="dup-name" x-ref="dupName" name="name" type="text" required maxlength="100" x-model="dup.name"
@@ -133,7 +132,7 @@
     </div>
 
     <x-confirmation-modal name="delete-role" title="Hapus peran?" variant="danger" confirm-text="Ya, hapus peran" method="DELETE">
-        Peran ini tidak dipakai user mana pun. Jejak perubahannya tetap tersimpan di riwayat.
+        Peran ini akan dihapus permanen.
     </x-confirmation-modal>
 </div>
 @endsection

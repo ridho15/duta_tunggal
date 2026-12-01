@@ -7,13 +7,12 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.cabang.index') }}" class="hover:text-gray-700">Master Cabang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Cabang Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Cabang Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan kantor cabang operasional baru, konfigurasi invoice, dan alamat kontak.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Cabang Baru</h1>
         </div>
         <a
             href="{{ route('master.cabang.index') }}"
@@ -33,7 +32,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -52,13 +51,13 @@
                 <svg class="w-5 h-5 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
-                Profil & Identitas Kantor Cabang
+                Profil Cabang
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {{-- Kode Cabang --}}
                 <div>
-                    <label for="kode" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="kode" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Kode Cabang <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -67,14 +66,14 @@
                         id="kode"
                         value="{{ old('kode') }}"
                         required
-                        placeholder="Contoh: CB-001, CB-SBY"
+                        placeholder="CB-001"
                         class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('kode') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
                 {{-- Nama Cabang --}}
                 <div>
-                    <label for="nama" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="nama" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Nama Cabang <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -83,14 +82,14 @@
                         id="nama"
                         value="{{ old('nama') }}"
                         required
-                        placeholder="Contoh: Cabang Utama, Cabang Surabaya"
+                        placeholder="Cabang Surabaya"
                         class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('nama') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
                 {{-- Telepon --}}
                 <div>
-                    <label for="telepon" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="telepon" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Nomor Telepon
                     </label>
                     <input
@@ -98,14 +97,14 @@
                         name="telepon"
                         id="telepon"
                         value="{{ old('telepon') }}"
-                        placeholder="Contoh: 021-1234567 / 08123456789"
+                        placeholder="021-1234567"
                         class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                     />
                 </div>
 
                 {{-- Kenaikan Harga (%) --}}
                 <div>
-                    <label for="kenaikan_harga" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="kenaikan_harga" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Kenaikan Harga Wilayah (%)
                     </label>
                     <input
@@ -117,19 +116,17 @@
                         placeholder="0"
                         class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                     />
-                    <p class="text-[11px] text-gray-400 mt-1">Persentase markup harga jual dasar untuk cabang ini.</p>
                 </div>
 
                 {{-- Alamat --}}
                 <div class="sm:col-span-2">
-                    <label for="alamat" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="alamat" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Alamat Operasional
                     </label>
                     <textarea
                         name="alamat"
                         id="alamat"
                         rows="2"
-                        placeholder="Alamat kantor / gudang cabang..."
                         class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                     >{{ old('alamat') }}</textarea>
                 </div>
@@ -142,12 +139,12 @@
                 <svg class="w-5 h-5 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Konfigurasi Faktur, Kwitansi & Legalitas
+                Faktur &amp; Legalitas
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label for="kode_invoice_pajak" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="kode_invoice_pajak" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Prefix Invoice Pajak
                     </label>
                     <input
@@ -161,7 +158,7 @@
                 </div>
 
                 <div>
-                    <label for="kode_invoice_non_pajak" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="kode_invoice_non_pajak" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Prefix Invoice Non-Pajak
                     </label>
                     <input
@@ -175,7 +172,7 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="nama_kwitansi" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="nama_kwitansi" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Kop / Nama Kwitansi Cetak
                     </label>
                     <input
@@ -188,7 +185,7 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label for="npwp" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="npwp" class="block text-xs font-bold text-gray-700 mb-1.5">
                         NPWP Penjual (16 digit)
                     </label>
                     <input
@@ -203,7 +200,7 @@
                     @error('npwp')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-[11px] text-gray-500 mt-1">Tercetak di invoice dan dipakai sebagai NPWP Penjual pada Ekspor Faktur Pajak (Coretax). NPWP lama 15 digit otomatis diberi awalan 0.</p>
+                    <p class="text-[11px] text-gray-500 mt-1">NPWP 15 digit otomatis diberi awalan 0.</p>
                 </div>
 
                 {{-- Status Aktif --}}
@@ -217,10 +214,7 @@
                             class="mt-1 w-4 h-4 text-[#15803d] rounded border-gray-300 focus:ring-[#15803d]"
                         />
                         <div>
-                            <span class="block text-sm font-bold text-gray-900">Cabang Berstatus Aktif</span>
-                            <span class="block text-xs text-gray-500">
-                                Cabang aktif dapat dipilih untuk penempatan gudang, penugasan staf, dan pembuatan transaksi.
-                            </span>
+                            <span class="block text-sm font-bold text-gray-900">Cabang aktif</span>
                         </div>
                     </label>
                 </div>

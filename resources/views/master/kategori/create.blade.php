@@ -6,13 +6,12 @@
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.kategori.index') }}" class="hover:text-gray-700">Master Kategori</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Kategori Produk</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan kategori klasifikasi baru untuk pengelompokan katalog barang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Kategori Produk</h1>
         </div>
         <a
             href="{{ route('master.kategori.index') }}"
@@ -28,7 +27,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Mohon periksa kesalahan input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 pl-6 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -44,7 +43,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Kode Kategori <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -52,7 +51,7 @@
                         name="kode"
                         value="{{ old('kode') }}"
                         required
-                        placeholder="Contoh: ELEKTRONIK, SPAREPART"
+                        placeholder="ELEKTRONIK"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('kode') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('kode')
@@ -61,7 +60,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Kenaikan Harga (%)
                     </label>
                     <div class="relative">
@@ -83,7 +82,7 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nama Kategori <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -91,7 +90,7 @@
                         name="name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: Alat Listrik & Elektronik"
+                        placeholder="Alat Listrik & Elektronik"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')

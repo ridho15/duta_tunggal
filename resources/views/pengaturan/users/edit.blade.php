@@ -7,7 +7,7 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengaturan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengguna & Peran</a>
@@ -15,10 +15,9 @@
                 <span class="text-[#15803d] font-bold">Edit Pengguna</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Data: {{ $user->name }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">Edit {{ $user->name }}</h1>
                 <span class="text-xs font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">{{ $user->kode_user }}</span>
             </div>
-            <p class="text-sm text-gray-500 mt-0.5">Perbarui informasi profil, penugasan peran (RBAC), atau wilayah cabang operasional.</p>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -47,7 +46,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kesalahan input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-1 ml-7 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -64,8 +63,7 @@
         {{-- Section 1: Informasi Kredensial & Profil --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">1. Kredensial & Profil Pengguna</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Identitas dasar staf untuk login dan komunikasi sistem.</p>
+                <h2 class="text-base font-bold text-gray-900">1. Profil &amp; Login</h2>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -147,8 +145,8 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Ganti Password Baru
-                        <span class="text-gray-400 font-normal">(Kosongkan jika tidak diubah)</span>
+                        Password Baru
+                        <span class="text-gray-400 font-normal">(kosongkan bila tetap)</span>
                     </label>
                     <input
                         type="password"
@@ -179,8 +177,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
             <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">2. Hak Akses & Peran (Role)</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Tentukan satu atau lebih peran untuk mengatur menu dan otorisasi fitur pengguna.</p>
+                    <h2 class="text-base font-bold text-gray-900">2. Peran</h2>
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="relative inline-flex items-center cursor-pointer">
@@ -199,7 +196,7 @@
             </div>
 
             @unless (\App\Support\Access::canManageRoles())
-                <p class="text-xs font-semibold text-amber-800">Hanya Owner / Super Admin yang bisa memberi atau mengganti peran.</p>
+                <p class="text-xs font-semibold text-amber-800">Peran hanya bisa diubah Owner / Super Admin.</p>
             @endunless
             @error('roles')
                 <p class="text-xs text-rose-600">{{ $message }}</p>
@@ -221,7 +218,7 @@
                         >
                         <div class="text-xs">
                             <span class="font-bold text-gray-900 block">{{ $r->name }}</span>
-                            <span class="text-gray-500 text-[11px]">{{ $r->description ?: 'Hak akses sistem peran ' . $r->name }}</span>
+                            <span class="text-gray-500 text-[11px]">{{ $r->description }}</span>
                         </div>
                     </label>
                 @endforeach
@@ -231,8 +228,7 @@
         {{-- Section 3: Cakupan Kelola & Penugasan Cabang/Gudang --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">3. Wilayah Kerja & Penugasan</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Batasi jangkauan data transaksi staf berdasarkan cabang atau gudang tertentu.</p>
+                <h2 class="text-base font-bold text-gray-900">3. Cabang &amp; Gudang</h2>
             </div>
 
             @php
@@ -244,7 +240,7 @@
                 <div class="flex flex-wrap gap-4">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
                         <input type="checkbox" name="manage_type[]" value="all" class="rounded text-[#15803d] focus:ring-[#15803d]" {{ in_array('all', $currentManage) ? 'checked' : '' }}>
-                        <span>Semua Cabang / Gudang (Holding/Pusat)</span>
+                        <span>Semua cabang / gudang</span>
                     </label>
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
                         <input type="checkbox" name="manage_type[]" value="cabang" class="rounded text-[#15803d] focus:ring-[#15803d]" {{ in_array('cabang', $currentManage) ? 'checked' : '' }}>
@@ -263,7 +259,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Cabang Penugasan</label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => '(' . $c->kode . ') ' . $c->nama])->values()" :value="old('cabang_id', $user->cabang_id)" placeholder="Pilih Cabang (Opsional jika Semua Cabang)" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => '(' . $c->kode . ') ' . $c->nama])->values()" :value="old('cabang_id', $user->cabang_id)" placeholder="Pilih cabang" />
                 </div>
 
                 <div>

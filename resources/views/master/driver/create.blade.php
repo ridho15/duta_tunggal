@@ -6,13 +6,12 @@
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.driver.index') }}" class="hover:text-gray-700">Master Driver</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Pengemudi Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan data supir baru untuk armada pengiriman surat jalan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Pengemudi Baru</h1>
         </div>
         <a
             href="{{ route('master.driver.index') }}"
@@ -28,7 +27,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Mohon periksa kesalahan input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 pl-6 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -44,7 +43,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nama Lengkap Pengemudi <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -52,7 +51,7 @@
                         name="name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: Budi Santoso"
+                        placeholder="Budi Santoso"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
@@ -61,39 +60,39 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nomor Handphone / Telepon
                     </label>
                     <input
                         type="text"
                         name="phone"
                         value="{{ old('phone') }}"
-                        placeholder="Contoh: 081234567890"
+                        placeholder="081234567890"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition border-gray-200"
                     >
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nomor Lisensi / SIM
                     </label>
                     <input
                         type="text"
                         name="license"
                         value="{{ old('license') }}"
-                        placeholder="Contoh: SIM B1 Pol - 12345678"
+                        placeholder="SIM B1 Pol - 12345678"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition border-gray-200"
                     >
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Cabang Operasional
                     </label>
                     <select
                         name="cabang_id"
                         data-searchable
-                        data-placeholder="-- Semua Cabang / Kantor Pusat --"
+                        data-placeholder="Semua cabang"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition text-gray-700 border-gray-200"
                     >
                         <option value="">-- Semua Cabang / Kantor Pusat --</option>

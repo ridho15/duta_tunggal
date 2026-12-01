@@ -14,10 +14,9 @@
 
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Akses {{ $user->name }}</h1>
-            <p class="text-sm text-gray-700 mt-1 max-w-3xl">
-                Peran: <b>{{ $user->roles->pluck('name')->implode(', ') ?: 'belum ada peran' }}</b>.
-                Akses mengikuti peran. Centang atau lepas di sini untuk <b>menambah</b> atau <b>mencabut</b> akses khusus user ini saja; peran dan user lain tidak berubah.
+            <h1 class="text-xl font-semibold text-gray-900">Akses {{ $user->name }}</h1>
+            <p class="text-sm text-gray-700 mt-1">
+                Peran: <b>{{ $user->roles->pluck('name')->implode(', ') ?: 'belum ada peran' }}</b>. Perubahan di sini hanya untuk user ini.
             </p>
         </div>
         @unless ($isSuper)
@@ -32,7 +31,7 @@
 
     @if ($isSuper)
         <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status">
-            {{ $user->name }} adalah Owner / Super Admin: aksesnya selalu penuh dan tidak bisa dikurangi.
+            {{ $user->name }} adalah Owner / Super Admin: akses selalu penuh.
         </div>
     @else
         <form method="POST" action="{{ route('settings.users.access.copy', $user) }}" class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col md:flex-row md:items-end gap-3">
@@ -46,7 +45,7 @@
                         <option value="{{ $source->id }}">{{ $source->name }} ({{ $source->roles->pluck('name')->implode(', ') ?: 'tanpa peran' }})</option>
                     @endforeach
                 </select>
-                <p class="mt-1 text-xs text-gray-600">Peran dan akses khusus {{ $user->name }} diganti persis seperti user sumber. Cabang &amp; gudang tidak ikut berubah.</p>
+                <p class="mt-1 text-xs text-gray-600">Peran dan akses diganti. Cabang &amp; gudang tetap.</p>
                 @error('source_user_id')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
             <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">

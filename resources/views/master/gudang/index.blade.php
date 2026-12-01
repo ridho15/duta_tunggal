@@ -16,13 +16,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Gudang & Rak</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Daftar Gudang Logistik</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola lokasi gudang penyimpanan fisik, penataan rak, zonasi karantina, dan cabang operasional.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Daftar Gudang Logistik</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.gudang.create')
@@ -44,7 +43,7 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Gudang</p>
+                <p class="text-xs font-semibold text-gray-400">Total Gudang</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_gudang'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center font-bold">
@@ -56,7 +55,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Gudang Aktif</p>
+                <p class="text-xs font-semibold text-emerald-600">Gudang Aktif</p>
                 <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ number_format($kpi['active_gudang'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
@@ -68,7 +67,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Total Rak</p>
+                <p class="text-xs font-semibold text-blue-600">Total Rak</p>
                 <h3 class="text-2xl font-bold text-blue-700 mt-1">{{ number_format($kpi['total_rak'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
@@ -80,7 +79,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Gudang Karantina</p>
+                <p class="text-xs font-semibold text-amber-600">Gudang Karantina</p>
                 <h3 class="text-2xl font-bold text-amber-700 mt-1">{{ number_format($kpi['quarantine_gudang'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
@@ -100,7 +99,7 @@
                     type="text"
                     name="search"
                     value="{{ $search }}"
-                    placeholder="Cari kode, nama gudang, atau lokasi..."
+                    placeholder="Cari kode, nama, lokasi"
                     class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] outline-none transition"
                 >
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,7 +158,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold uppercase text-[11px] tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">Cabang</th>
                         <th class="py-3 px-4">Lokasi / Alamat</th>
@@ -287,8 +286,7 @@
                                     <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                     </svg>
-                                    <p class="font-medium">Tidak ada data gudang yang cocok.</p>
-                                    <p class="text-xs text-gray-400 mt-0.5">Silakan sesuaikan filter pencarian atau tambahkan gudang baru.</p>
+                                    <p class="font-medium">Tidak ada gudang yang cocok. Ubah pencarian atau tambah gudang.</p>
                                 </div>
                             </td>
                         </tr>
@@ -322,21 +320,13 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-gray-900">Konfirmasi Hapus Gudang</h3>
-                        <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan jika disetujui.</p>
+                        <h3 class="text-base font-bold text-gray-900">Hapus gudang?</h3>
                     </div>
                 </div>
 
                 <p class="text-sm text-gray-600">
-                    Apakah Anda yakin ingin menghapus gudang <span class="font-bold text-gray-900" x-text="deleteName"></span>?
+                    Gudang <span class="font-bold text-gray-900" x-text="deleteName"></span> akan dihapus permanen.
                 </p>
-
-                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex gap-2">
-                    <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>Sistem akan memblokir penghapusan apabila gudang masih memiliki stok barang atau riwayat pergerakan stok.</span>
-                </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button

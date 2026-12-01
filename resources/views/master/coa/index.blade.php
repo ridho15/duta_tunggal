@@ -16,13 +16,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Bagan Akun (COA)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Bagan Akun & Buku Besar</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola struktur nomor akun, klasifikasi aset, kewajiban, ekuitas, pendapatan, dan akun kas/bank.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Bagan Akun & Buku Besar</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.coa.create')
@@ -33,7 +32,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Akun Baru
+                Tambah Akun
             </a>
             @endaccessRoute
         </div>
@@ -44,7 +43,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Akun</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Akun</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_accounts'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
@@ -58,7 +57,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Akun Aset / Aktiva</p>
+                    <p class="text-xs font-semibold text-gray-500">Akun Aset / Aktiva</p>
                     <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($kpi['total_assets'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -72,7 +71,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Kewajiban / Hutang</p>
+                    <p class="text-xs font-semibold text-gray-500">Kewajiban / Hutang</p>
                     <p class="text-2xl font-bold text-amber-600 mt-1">{{ number_format($kpi['total_liabilities'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
@@ -86,7 +85,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Akun Kas & Bank</p>
+                    <p class="text-xs font-semibold text-gray-500">Akun Kas & Bank</p>
                     <p class="text-2xl font-bold text-purple-600 mt-1">{{ number_format($kpi['total_cash_bank'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-purple-50 text-purple-600 rounded-xl">
@@ -103,7 +102,7 @@
         <form method="GET" action="{{ route('master.coa.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {{-- Search Input --}}
             <div class="lg:col-span-2">
-                <label for="search" class="block text-xs font-medium text-gray-600 mb-1">Cari Kode atau Nama Akun</label>
+                <label for="search" class="block text-xs font-medium text-gray-600 mb-1">Cari</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,7 +114,7 @@
                         name="search"
                         id="search"
                         value="{{ $search }}"
-                        placeholder="Contoh: 1111, Kas, Bank BCA..."
+                        placeholder="Cari kode atau nama akun"
                         class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                     />
                 </div>
@@ -190,7 +189,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50/80 border-b border-gray-200 text-xs uppercase font-bold text-gray-500 tracking-wider">
+                <thead class="bg-gray-50/80 border-b border-gray-200 text-xs font-bold text-gray-500">
                     <tr>
                         <th class="py-3.5 px-4 w-36">Kode Akun</th>
                         <th class="py-3.5 px-4">Nama Akun</th>
@@ -314,8 +313,7 @@
                                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                 </svg>
-                                <p class="text-sm font-medium text-gray-600">Tidak ada akun ditemukan</p>
-                                <p class="text-xs text-gray-400 mt-1">Coba sesuaikan kata kunci pencarian atau filter Anda.</p>
+                                <p class="text-sm font-medium text-gray-600">Tidak ada akun yang cocok. Ubah pencarian atau filter.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -353,9 +351,9 @@
                                 </svg>
                             </div>
                             <div>
-                                <h3 class="text-lg font-bold text-gray-900">Hapus Akun COA</h3>
+                                <h3 class="text-lg font-bold text-gray-900">Hapus akun?</h3>
                                 <p class="text-sm text-gray-500 mt-1">
-                                    Apakah Anda yakin ingin menghapus akun <strong x-text="deleteName" class="text-gray-900"></strong>? Tindakan ini tidak dapat dibatalkan jika akun memiliki relasi transaksi.
+                                    Akun <strong x-text="deleteName" class="text-gray-900"></strong> akan dihapus permanen.
                                 </p>
                             </div>
                         </div>
@@ -372,7 +370,7 @@
                             type="submit"
                             class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 rounded-xl hover:bg-rose-700 transition"
                         >
-                            Ya, Hapus Akun
+                            Hapus
                         </button>
                     </div>
                 </form>

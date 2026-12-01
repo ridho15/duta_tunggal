@@ -7,13 +7,12 @@
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.gudang.index') }}" class="hover:text-gray-700">Master Gudang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Edit Gudang</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Gudang: {{ $gudang->name }}</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Perbarui informasi cabang, lokasi fisik, zonasi, atau status operasional gudang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Edit Gudang: {{ $gudang->name }}</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -38,7 +37,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Mohon periksa kembali formulir input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 pl-6 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -57,7 +56,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {{-- Kode Gudang --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Kode Gudang <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -74,7 +73,7 @@
 
                 {{-- Nama Gudang --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nama Gudang <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -91,7 +90,7 @@
 
                 {{-- Kantor Cabang --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Cabang Operasional <span class="text-rose-500">*</span>
                     </label>
                     <select
@@ -115,8 +114,8 @@
 
                 {{-- Tipe Gudang --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                        Tipe Kapasitas Gudang
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
+                        Tipe Gudang
                     </label>
                     <select
                         name="tipe"
@@ -129,7 +128,7 @@
 
                 {{-- Nomor Telepon --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nomor Telepon
                     </label>
                     <input
@@ -142,8 +141,8 @@
 
                 {{-- Warna Identifikasi --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                        Warna Background Identitas
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
+                        Warna Label
                     </label>
                     <div class="flex items-center gap-3">
                         <input
@@ -152,13 +151,12 @@
                             value="{{ old('warna_background', $gudang->warna_background ?: '#e2e8f0') }}"
                             class="w-12 h-10 p-1 border border-gray-200 rounded-xl cursor-pointer"
                         >
-                        <span class="text-xs text-gray-500">Pilih warna label gudang untuk visualisasi cepat.</span>
                     </div>
                 </div>
 
                 {{-- Lokasi / Alamat --}}
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Alamat / Lokasi Fisik <span class="text-rose-500">*</span>
                     </label>
                     <textarea
@@ -179,7 +177,6 @@
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div>
                         <p class="text-xs font-bold text-gray-800">Status Aktif</p>
-                        <p class="text-[11px] text-gray-500">Gudang aktif dapat digunakan untuk transaksi stok & penerimaan.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="hidden" name="status" value="0">
@@ -198,7 +195,7 @@
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
                     <div>
                         <p class="text-xs font-bold text-gray-800">Zonasi Karantina (QC)</p>
-                        <p class="text-[11px] text-gray-500">Tandai jika gudang ini difungsikan khusus barang retur / inspeksi QC.</p>
+                        <p class="text-[11px] text-gray-500">Khusus barang retur / inspeksi QC.</p>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="hidden" name="is_quarantine" value="0">

@@ -7,13 +7,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Customer</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Data Pelanggan (Customer)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola data mitra pembeli, legalitas PKP/PRI, plafon kredit limit, dan tempo pembayaran.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Data Pelanggan (Customer)</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.customers.create')
@@ -24,7 +23,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Customer Baru
+                Tambah Customer
             </a>
             @endaccessRoute
         </div>
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Customer</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Customer</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_customers'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
@@ -50,7 +49,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer PKP</p>
+                    <p class="text-xs font-semibold text-gray-500">Customer PKP</p>
                     <p class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($kpi['pkp_customers'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -64,7 +63,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Non-PKP / Pribadi</p>
+                    <p class="text-xs font-semibold text-gray-500">Non-PKP / Pribadi</p>
                     <p class="text-2xl font-bold text-gray-600 mt-1">{{ number_format($kpi['pri_customers'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-gray-50 text-gray-600 rounded-xl">
@@ -78,7 +77,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Plafon Kredit Aktif</p>
+                    <p class="text-xs font-semibold text-gray-500">Plafon Kredit Aktif</p>
                     <p class="text-xl font-bold text-amber-600 mt-1">Rp {{ number_format(($kpi['total_credit_limit'] ?? 0) / 1000000, 1, ',', '.') }} Jt</p>
                 </div>
                 <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
@@ -100,7 +99,7 @@
                         type="text"
                         name="search"
                         value="{{ $search }}"
-                        placeholder="Ketik kode, nama, perusahaan, telepon, NIK/NPWP..."
+                        placeholder="Cari kode, nama, telepon, NPWP"
                         class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +155,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3 px-4">Kode & Customer</th>
                         <th class="py-3 px-4">Perusahaan / NIK</th>
                         <th class="py-3 px-4 text-center">Legalitas</th>
@@ -278,8 +277,7 @@
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
-                                <p class="text-base font-semibold text-gray-800">Tidak ada customer ditemukan</p>
-                                <p class="text-xs text-gray-500 mt-1">Coba sesuaikan kata kunci pencarian atau daftarkan customer baru.</p>
+                                <p class="text-sm font-semibold text-gray-800">Tidak ada customer yang cocok. Ubah pencarian atau tambah customer.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -298,17 +296,14 @@
     @accessRoute('master.customers.destroy')
     <x-confirmation-modal
         name="delete-customer"
-        title="Hapus Data Customer"
+        title="Hapus customer?"
         variant="danger"
-        confirm-text="Ya, Hapus Customer"
+        confirm-text="Hapus"
         cancel-text="Batal"
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus data customer <strong class="text-gray-900" x-text="data.name"></strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan dan akan mempengaruhi riwayat transaksi terkait.
+            Customer <strong class="text-gray-900" x-text="data.name"></strong> akan dihapus permanen.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

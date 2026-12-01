@@ -7,13 +7,12 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.coa.index') }}" class="hover:text-gray-700">Bagan Akun (COA)</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Akun Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Akun Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan nomor akun baru untuk pencatatan jurnal, buku besar, dan laporan keuangan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Akun Baru</h1>
         </div>
         <a
             href="{{ route('master.coa.index') }}"
@@ -33,7 +32,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -51,13 +50,13 @@
                 <svg class="w-5 h-5 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                Identitas & Struktur Akun
+                Data Akun
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {{-- Kode Akun --}}
                 <div>
-                    <label for="code" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="code" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Nomor / Kode Akun <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -66,15 +65,15 @@
                         id="code"
                         value="{{ old('code') }}"
                         required
-                        placeholder="Contoh: 1111.01 atau 4100.10"
+                        placeholder="1111.01"
                         class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('code') border-rose-400 bg-rose-50/30 @enderror"
                     />
-                    <p class="text-[11px] text-gray-400 mt-1">Gunakan format standar COA (e.g. 1xxx=Asset, 2xxx=Liability, 3xxx=Equity, 4xxx=Revenue, 5xxx=Expense).</p>
+                    <p class="text-[11px] text-gray-400 mt-1">1 Aset, 2 Kewajiban, 3 Ekuitas, 4 Pendapatan, 5 Beban</p>
                 </div>
 
                 {{-- Klasifikasi Akun --}}
                 <div>
-                    <label for="type" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="type" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Klasifikasi Akun <span class="text-rose-500">*</span>
                     </label>
                     <select
@@ -92,7 +91,7 @@
 
                 {{-- Nama Akun --}}
                 <div class="sm:col-span-2">
-                    <label for="name" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="name" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Nama Akun <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -101,14 +100,14 @@
                         id="name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: Kas Toko Utama, Bank BCA Operasional, Piutang Usaha"
+                        placeholder="Kas Toko Utama"
                         class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('name') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
                 {{-- Akun Induk (Parent) --}}
                 <div class="sm:col-span-2">
-                    <label for="parent_id" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="parent_id" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Akun Induk (Parent) <span class="text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <select data-searchable
@@ -123,12 +122,11 @@
                             </option>
                         @endforeach
                     </select>
-                    <p class="text-[11px] text-gray-400 mt-1">Pilih akun induk jika akun ini merupakan rincian (sub-akun) dari akun yang sudah ada.</p>
                 </div>
 
                 {{-- Saldo Awal --}}
                 <div>
-                    <label for="display_opening_balance" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="display_opening_balance" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Saldo Awal (Rp)
                     </label>
                     <div class="relative">
@@ -152,14 +150,13 @@
 
                 {{-- Keterangan --}}
                 <div class="sm:col-span-2">
-                    <label for="description" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label for="description" class="block text-xs font-bold text-gray-700 mb-1.5">
                         Keterangan Tambahan <span class="text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <textarea
                         name="description"
                         id="description"
                         rows="2"
-                        placeholder="Catatan mengenai penggunaan akun ini..."
                         class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                     >{{ old('description') }}</textarea>
                 </div>
@@ -176,10 +173,7 @@
                         class="mt-1 w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500"
                     />
                     <div>
-                        <span class="block text-sm font-bold text-purple-900">Tandai sebagai Akun Kas & Bank</span>
-                        <span class="block text-xs text-purple-700">
-                            Centang jika akun ini adalah rekening bank atau kas tunai yang dapat dipilih pada transaksi penerimaan kasir, pelunasan piutang, dan pembayaran supplier.
-                        </span>
+                        <span class="block text-sm font-bold text-purple-900">Akun kas / bank</span>
                     </div>
                 </label>
 
@@ -193,9 +187,6 @@
                     />
                     <div>
                         <span class="block text-sm font-bold text-gray-900">Akun Aktif</span>
-                        <span class="block text-xs text-gray-500">
-                            Akun yang aktif dapat dipilih dalam pencatatan jurnal dan transaksi akuntansi.
-                        </span>
                     </div>
                 </label>
             </div>

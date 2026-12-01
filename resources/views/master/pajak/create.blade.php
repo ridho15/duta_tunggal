@@ -6,13 +6,12 @@
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.pajak.index') }}" class="hover:text-gray-700">Pengaturan Pajak</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Tarif Pajak Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan konfigurasi tarif PPN, PPh, atau potongan pajak lainnya untuk faktur transaksi.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Tarif Pajak Baru</h1>
         </div>
         <a
             href="{{ route('master.pajak.index') }}"
@@ -28,7 +27,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                 </svg>
-                <span>Mohon periksa kesalahan input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 pl-6 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -44,7 +43,7 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nama Pengaturan Pajak <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -52,7 +51,7 @@
                         name="name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: PPN 12%, PPN 11%, PPh 21, PPh 23 Jasa"
+                        placeholder="PPN 12%"
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
@@ -61,7 +60,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Tipe Pajak <span class="text-rose-500">*</span>
                     </label>
                     <select
@@ -80,7 +79,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Tarif Pajak (%) <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
@@ -92,7 +91,7 @@
                             name="rate"
                             value="{{ old('rate') }}"
                             required
-                            placeholder="Contoh: 12.00"
+                            placeholder="12.00"
                             class="w-full pl-4 pr-10 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('rate') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-gray-400">
@@ -105,7 +104,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Tanggal Mulai Berlaku <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -115,14 +114,13 @@
                         required
                         class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('effective_date') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
-                    <p class="text-[11px] text-gray-400 mt-1">Tarif dengan tanggal efektif terbaru yang &le; hari ini akan otomatis dipakai kalkulasi sistem.</p>
                     @error('effective_date')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    <label class="block text-xs font-bold text-gray-700 mb-2">
                         Status Keaktifan <span class="text-rose-500">*</span>
                     </label>
                     <div class="grid grid-cols-2 gap-3 pt-1">

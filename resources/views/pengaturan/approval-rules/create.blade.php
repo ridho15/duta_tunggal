@@ -6,13 +6,12 @@
 <div class="max-w-3xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('settings.approval-rules.index') }}" class="hover:text-gray-700">Aturan Persetujuan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Aturan Persetujuan</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Tentukan rentang nilai dokumen dan peran yang boleh menyetujuinya.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Aturan Persetujuan</h1>
         </div>
         <a href="{{ route('settings.approval-rules.index') }}"
            class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Kembali</a>
@@ -20,7 +19,7 @@
 
     @if ($errors->any())
         <div role="alert" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-sm space-y-1">
-            <div class="font-bold">Mohon periksa kesalahan input berikut:</div>
+            <div class="font-bold">Periksa isian berikut:</div>
             <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>

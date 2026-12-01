@@ -9,9 +9,8 @@
 <div class="space-y-6">
     <div class="flex items-center justify-between gap-4">
         <div>
-            <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Pengaturan</div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Aturan Persetujuan</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Batas nilai dan peran yang boleh menyetujui Quotation, Sales Order, dan Nota Kredit. Bila beberapa aturan cocok, yang batas bawahnya paling tinggi dipakai.</p>
+            <div class="text-xs font-semibold text-gray-500 mb-1">Pengaturan</div>
+            <h1 class="text-xl font-semibold text-gray-900">Aturan Persetujuan</h1>
         </div>
         @accessRoute('settings.approval-rules.create')
         <a href="{{ route('settings.approval-rules.create') }}"
@@ -22,13 +21,12 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         @if ($rules->isEmpty())
             <div class="p-10 text-center">
-                <p class="text-sm font-semibold text-gray-700">Belum ada aturan persetujuan.</p>
-                <p class="text-xs text-gray-500 mt-1">Tanpa aturan, persetujuan tidak dibatasi oleh nilai dokumen.</p>
+                <p class="text-sm font-semibold text-gray-700">Belum ada aturan persetujuan. Klik Tambah Aturan.</p>
             </div>
         @else
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs sm:text-sm">
-                    <thead class="bg-gray-50 text-gray-500 uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50 text-gray-500 text-[11px]">
                         <tr>
                             <th scope="col" class="px-4 py-3 font-bold">Dokumen</th>
                             <th scope="col" class="px-4 py-3 font-bold">Aturan</th>

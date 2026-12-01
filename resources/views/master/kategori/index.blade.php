@@ -16,13 +16,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Kategori Produk</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Daftar Kategori Produk</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola klasifikasi katalog barang, kode kelompok, dan penyesuaian kenaikan harga default.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Daftar Kategori Produk</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.kategori.create')
@@ -44,7 +43,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Total Kategori</p>
+                <p class="text-xs font-semibold text-gray-400">Total Kategori</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_kategori'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-slate-50 text-slate-600 flex items-center justify-center font-bold">
@@ -56,7 +55,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Kategori Berisi Produk</p>
+                <p class="text-xs font-semibold text-emerald-600">Kategori Berisi Produk</p>
                 <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ number_format($kpi['kategori_aktif'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
@@ -68,7 +67,7 @@
 
         <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Total Katalog Produk</p>
+                <p class="text-xs font-semibold text-blue-600">Total Katalog Produk</p>
                 <h3 class="text-2xl font-bold text-blue-700 mt-1">{{ number_format($kpi['total_produk'] ?? 0) }}</h3>
             </div>
             <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
@@ -87,7 +86,7 @@
                     type="text"
                     name="search"
                     value="{{ $search }}"
-                    placeholder="Cari kode atau nama kategori produk..."
+                    placeholder="Cari kode atau nama kategori"
                     class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] outline-none transition"
                 >
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,7 +117,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold uppercase text-[11px] tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <th class="py-3 px-4">Kode Kategori</th>
                         <th class="py-3 px-4">Nama Kategori</th>
                         <th class="py-3 px-4 text-center">Kenaikan Harga (%)</th>
@@ -147,9 +146,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium {{ $cat->product_count > 0 ? 'bg-blue-50 text-blue-700' : 'bg-gray-100 text-gray-500' }}">
-                                    {{ $cat->product_count }} Produk
-                                </span>
+                                {{ $cat->product_count }}
                             </td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
@@ -186,7 +183,7 @@
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
                                     </svg>
-                                    <p class="font-medium text-xs">Belum ada kategori produk yang terdaftar.</p>
+                                    <p class="font-medium text-xs">Belum ada kategori. Klik Tambah Kategori.</p>
                                 </div>
                             </td>
                         </tr>
@@ -219,21 +216,13 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-gray-900">Konfirmasi Hapus Kategori</h3>
-                        <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan jika disetujui.</p>
+                        <h3 class="text-base font-bold text-gray-900">Hapus kategori?</h3>
                     </div>
                 </div>
 
                 <p class="text-sm text-gray-600">
-                    Apakah Anda yakin ingin menghapus kategori <span class="font-bold text-gray-900" x-text="deleteName"></span>?
+                    Kategori <span class="font-bold text-gray-900" x-text="deleteName"></span> akan dihapus permanen.
                 </p>
-
-                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs flex gap-2">
-                    <svg class="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <span>Sistem akan memblokir penghapusan jika kategori masih dikaitkan dengan katalog produk aktif.</span>
-                </div>
 
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button
