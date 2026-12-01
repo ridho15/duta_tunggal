@@ -19,10 +19,7 @@
             <span aria-hidden="true">/</span>
             <span class="text-[#15803d] font-bold">Ekspor Faktur Pajak</span>
         </nav>
-        <h1 class="mt-1 text-2xl font-bold text-gray-900 tracking-tight">Ekspor Faktur Pajak (Coretax)</h1>
-        <p class="mt-1 text-sm text-gray-700 max-w-3xl">
-            Unduh file impor Faktur Pajak Keluaran untuk Coretax dari invoice penjualan kena PPN. DPP, DPP Nilai Lain dan PPN sama dengan invoice; data akuntansi tidak berubah.
-        </p>
+        <h1 class="mt-1 text-xl font-semibold text-gray-900">Ekspor Faktur Pajak (Coretax)</h1>
     </div>
 
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end" aria-label="Filter faktur">
@@ -62,24 +59,22 @@
             @endif
         </summary>
         <div class="mt-2 text-sm text-gray-700 space-y-2">
-            <p>Ongkos kirim pada invoice ditulis sebagai baris jasa "Ongkos Kirim". Coretax butuh kode satuannya (UM.xxxx); sistem tidak mengarang kode, jadi invoice berongkir diblokir sampai kode ini diisi. Kode satuan barang diisi per satuan di
+            <p class="text-gray-600">Wajib untuk invoice yang ada ongkirnya.
                 @if (\App\Support\Access::allowsRoute('master.satuan.index'))
-                    <a href="{{ route('master.satuan.index') }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Master Satuan</a>.
-                @else
-                    Master Satuan.
+                    Kode satuan barang: <a href="{{ route('master.satuan.index') }}" class="font-medium text-[#15803d] hover:underline underline-offset-2">Master Satuan</a>.
                 @endif
             </p>
             @if ($canSettings)
                 <form method="POST" action="{{ route('penjualan.coretax.settings') }}" class="flex flex-col sm:flex-row sm:items-end gap-2">
                     @csrf
-                    <label class="text-xs font-semibold text-gray-700 sm:w-56">Kode satuan Coretax untuk ongkir
-                        <input type="text" name="ongkir_unit_code" value="{{ old('ongkir_unit_code', $ongkirUnit) }}" maxlength="10" placeholder="Contoh: UM.0030" class="font-mono uppercase {{ $field }}">
+                    <label class="text-xs font-semibold text-gray-700 sm:w-56">Kode satuan ongkir
+                        <input type="text" name="ongkir_unit_code" value="{{ old('ongkir_unit_code', $ongkirUnit) }}" maxlength="10" placeholder="UM.0030" class="uppercase {{ $field }}">
                     </label>
-                    <button type="submit" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">Simpan kode ongkir</button>
+                    <button type="submit" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">Simpan</button>
                 </form>
                 @error('ongkir_unit_code')<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
             @else
-                <p class="text-gray-600">Hanya peran dengan akses "Atur kode satuan ongkir" yang dapat mengubahnya.</p>
+                <p class="text-gray-600">Belum ada akses untuk mengubah kode ini.</p>
             @endif
         </div>
     </details>
@@ -87,9 +82,9 @@
     @if ($total === 0)
         <div class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
             @if ($filters['belum'])
-                Semua invoice kena PPN pada {{ $period }} sudah pernah diekspor. Hapus centang "Hanya yang belum diekspor" untuk mengunduh ulang.
+                Semua invoice kena PPN pada {{ $period }} sudah pernah diekspor. Hapus centang "Hanya yang belum diekspor" untuk unduh ulang.
             @else
-                Tidak ada invoice penjualan kena PPN pada {{ $period }}. Ubah tanggal di atas, atau pastikan invoice sudah diterbitkan (draf, batal, dan invoice tanpa PPN tidak ikut).
+                Tidak ada invoice penjualan kena PPN pada {{ $period }}. Coba ubah tanggal.
             @endif
         </div>
     @else
@@ -110,13 +105,13 @@
                 </p>
                 <fieldset class="flex flex-col sm:flex-row gap-2 sm:gap-6">
                     <legend class="sr-only">Jenis file</legend>
-                    <label class="min-h-11 flex items-start gap-2 text-sm text-gray-800 cursor-pointer">
-                        <input type="radio" name="mode" value="multi" x-model="mode" @checked($mode === 'multi') class="mt-0.5 w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
-                        <span><b>Multi (gabungan)</b><span class="block text-xs text-gray-600">Satu file .xlsx berisi semua faktur terpilih.</span></span>
+                    <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
+                        <input type="radio" name="mode" value="multi" x-model="mode" @checked($mode === 'multi') class="w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
+                        <span><b>Multi</b> <span class="text-gray-600">(1 file gabungan)</span></span>
                     </label>
-                    <label class="min-h-11 flex items-start gap-2 text-sm text-gray-800 cursor-pointer">
-                        <input type="radio" name="mode" value="single" x-model="mode" @checked($mode === 'single') class="mt-0.5 w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
-                        <span><b>Single</b><span class="block text-xs text-gray-600">Satu file per faktur; lebih dari satu faktur diunduh sebagai .zip.</span></span>
+                    <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
+                        <input type="radio" name="mode" value="single" x-model="mode" @checked($mode === 'single') class="w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
+                        <span><b>Single</b> <span class="text-gray-600">(1 file per faktur, .zip)</span></span>
                     </label>
                 </fieldset>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2">
@@ -129,7 +124,6 @@
                         </button>
                     @endif
                 </div>
-                <p class="text-xs text-gray-600">Nama file: Faktur_SL{tanggal unduh TTTTBBHH}-{no. invoice}.xlsx (Single) atau Faktur_SL{tanggal unduh}-{jumlah}faktur.xlsx (Multi). Faktur berstatus "Data kurang" tidak ikut.</p>
             </section>
 
             <section class="bg-white rounded-2xl border border-gray-200 overflow-hidden" aria-label="Daftar invoice kena PPN">
