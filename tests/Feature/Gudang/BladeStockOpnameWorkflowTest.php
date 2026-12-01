@@ -145,11 +145,11 @@ class BladeStockOpnameWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('gudang.opname.index');
-        $response->assertSee('Stock Opname & Penyesuaian Persediaan', false);
+        $response->assertSee('Stock Opname', false);
         $response->assertSee('Total Sesi Opname');
         $response->assertSee('Sedang Dihitung');
         $response->assertSee('Menunggu Approval');
-        $response->assertSee('Disetujui & Disesuaikan', false);
+        $response->assertSee('Disetujui', false);
     }
 
     public function test_user_can_create_stock_opname_draft(): void

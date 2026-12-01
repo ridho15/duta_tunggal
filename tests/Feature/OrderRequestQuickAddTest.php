@@ -56,8 +56,7 @@ class OrderRequestQuickAddTest extends TestCase
         $responseCreate->assertSee('id="quickSearchResults"', false);
         $responseCreate->assertSee('id="btnQuickAddClear"', false);
         $responseCreate->assertSee('id="quickAddFeedback"', false);
-        $responseCreate->assertSee('Pencarian Cepat / Scan Barcode Produk', false);
-        $responseCreate->assertSee('Scanner Ready', false);
+        $responseCreate->assertSee('Cari / scan barcode', false);
 
         // Verifikasi integrasi Alpine.js Quick-Add & top prepend
         $responseCreate->assertSee('quickSearchQuery', false);

@@ -1,5 +1,5 @@
 <div class="flex flex-col gap-6">
-    <x-auth-header :title="__('Reset password')" :description="__('Please enter your new password below')" />
+    <x-auth-header :title="__('Reset password')" :description="''" />
 
     <!-- Session Status -->
     <x-auth-session-status class="text-center" :status="session('status')" />

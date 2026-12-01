@@ -7,7 +7,7 @@
         x-model="output"
     >
 
-    <button type="button" x-on:click="clearPad()" class="px-3 py-1 bg-red-500 text-white rounded mt-2">Clear</button>
+    <button type="button" x-on:click="clearPad()" class="px-3 py-1 bg-red-500 text-white rounded mt-2">Hapus</button>
 </div>
 
 <script>

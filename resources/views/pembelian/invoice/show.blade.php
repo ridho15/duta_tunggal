@@ -25,13 +25,13 @@
     {{-- Header Breadcrumb & Judul --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.invoices.index') }}" class="text-gray-500 hover:text-gray-900 transition">Faktur Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $invoice->invoice_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $invoice->invoice_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $invoice->invoice_number }}</h1>
                 @php
                     $badgeClass = match ($status) {
                         'draft' => 'bg-gray-100 text-gray-700 border-gray-200',
@@ -171,13 +171,12 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             <div class="flex-1 text-xs text-rose-800 space-y-1">
-                <div class="font-bold text-sm">Faktur Pembelian Ini Telah Dibatalkan</div>
+                <div class="font-bold text-sm">Faktur dibatalkan</div>
                 <p>
                     Dibatalkan pada {{ $invoice->cancelled_at ? $invoice->cancelled_at->format('d/m/Y H:i') : '-' }}
                     oleh <strong>{{ $invoice->cancelledBy?->name ?? 'User' }}</strong>.
                 </p>
                 <p class="font-medium">Alasan: <em>"{{ $invoice->cancel_reason ?? '-' }}"</em></p>
-                <p class="text-[11px] text-rose-600">Seluruh entri jurnal akuntansi telah dibalikkan dan penerimaan barang (GRN) terkait telah dibebaskan untuk ditagihkan kembali.</p>
             </div>
         </div>
     @else
@@ -234,17 +233,17 @@
 
     {{-- Kartu Panel 3-Way Matching --}}
     <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-4 flex items-center gap-2">
+        <h2 class="text-xs font-bold text-gray-500 mb-4 flex items-center gap-2">
             <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
-            Pemeriksaan 3-Way Matching (PO &bull; GRN &bull; INVOICE)
+            Pemeriksaan 3-Way Matching (PO, GRN, Invoice)
         </h2>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             {{-- Dokumen 1: Purchase Order --}}
             <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">1. Pesanan Pembelian (PO)</div>
+                <div class="text-[11px] font-bold text-gray-500">1. Pesanan Pembelian (PO)</div>
                 @forelse ($relatedPos as $po)
                     <div class="flex items-center justify-between">
                         <a href="{{ route('pembelian.po.show', $po) }}" class="text-xs font-bold text-[#15803d] hover:underline">
@@ -258,13 +257,13 @@
                         Total PO: Rp {{ number_format((float)$po->total_amount, 0, ',', '.') }}
                     </div>
                 @empty
-                    <div class="text-xs text-gray-400">Tidak ada PO terikat langsung</div>
+                    <div class="text-xs text-gray-400">Tidak ada PO</div>
                 @endforelse
             </div>
 
             {{-- Dokumen 2: Goods Receipt --}}
             <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">2. Penerimaan Barang (GRN)</div>
+                <div class="text-[11px] font-bold text-gray-500">2. Penerimaan Barang (GRN)</div>
                 @forelse ($relatedReceipts as $rcp)
                     <div class="flex items-center justify-between">
                         <a href="{{ route('gudang.penerimaan.show', $rcp) }}" class="text-xs font-bold text-[#15803d] hover:underline">
@@ -278,13 +277,13 @@
                         Gudang: {{ $rcp->purchaseReceiptItem->first()?->warehouse?->name ?? $rcp->purchaseOrder?->warehouse?->name ?? 'Gudang Pusat' }}
                     </div>
                 @empty
-                    <div class="text-xs text-gray-400">Tidak ada GRN terikat</div>
+                    <div class="text-xs text-gray-400">Tidak ada GRN</div>
                 @endforelse
             </div>
 
             {{-- Dokumen 3: Tagihan Vendor --}}
             <div class="p-4 rounded-xl border border-gray-200 bg-gray-50/50 space-y-2">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-gray-500">3. Faktur Vendor / Supplier</div>
+                <div class="text-[11px] font-bold text-gray-500">3. Faktur Vendor / Supplier</div>
                 <div class="text-xs font-bold text-gray-900">
                     {{ $invoice->supplier_invoice_number ?? '-' }}
                 </div>
@@ -335,7 +334,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider font-semibold">
+                        <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
                             <th class="py-2.5 px-3">Produk / Barang</th>
                             <th class="py-2.5 px-3 text-right">Qty</th>
                             <th class="py-2.5 px-3">Satuan</th>
@@ -439,25 +438,25 @@
             @if ($invoice->accountPayable && $invoice->accountPayable->exists)
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block font-semibold">Total Tagihan</span>
+                        <span class="text-xs text-gray-500 block font-semibold">Total Tagihan</span>
                         <span class="text-lg font-bold text-gray-900 font-mono mt-1 block">
                             Rp {{ number_format((float)$invoice->accountPayable->total, 0, ',', '.') }}
                         </span>
                     </div>
                     <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
-                        <span class="text-xs text-emerald-700 uppercase tracking-wider block font-semibold">Total Terbayar</span>
+                        <span class="text-xs text-emerald-700 block font-semibold">Total Terbayar</span>
                         <span class="text-lg font-bold text-[#15803d] font-mono mt-1 block">
                             Rp {{ number_format((float)($invoice->accountPayable->total - $invoice->accountPayable->remaining), 0, ',', '.') }}
                         </span>
                     </div>
                     <div class="p-4 {{ $invoice->accountPayable->remaining > 0 ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-200' }} border rounded-xl">
-                        <span class="text-xs {{ $invoice->accountPayable->remaining > 0 ? 'text-amber-700' : 'text-gray-500' }} uppercase tracking-wider block font-semibold">Sisa Saldo Hutang</span>
+                        <span class="text-xs {{ $invoice->accountPayable->remaining > 0 ? 'text-amber-700' : 'text-gray-500' }} block font-semibold">Sisa Saldo Hutang</span>
                         <span class="text-lg font-bold {{ $invoice->accountPayable->remaining > 0 ? 'text-amber-800' : 'text-gray-900' }} font-mono mt-1 block">
                             Rp {{ number_format((float)$invoice->accountPayable->remaining, 0, ',', '.') }}
                         </span>
                     </div>
                     <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block font-semibold">Status Hutang</span>
+                        <span class="text-xs text-gray-500 block font-semibold">Status Hutang</span>
                         <span class="inline-flex mt-1 items-center px-2 py-0.5 rounded text-xs font-bold {{ $invoice->accountPayable->remaining <= 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                             {{ $invoice->accountPayable->remaining <= 0 ? 'Lunas' : ($invoice->accountPayable->remaining < $invoice->accountPayable->total ? 'Dibayar Sebagian' : 'Belum Dibayar') }}
                         </span>
@@ -465,23 +464,21 @@
                 </div>
 
                 <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl text-xs text-blue-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div>
-                        Pembayaran tagihan ini dicatat melalui modul <strong>Pembelian &gt; Pembayaran Hutang (Vendor Payment)</strong>.
-                    </div>
+                    <div>Pembayaran dicatat di Pembayaran Hutang.</div>
                     @if ($invoice->accountPayable->remaining > 0)
                         @accessRoute('pembelian.payments.create')
                         <a
                             href="{{ route('pembelian.payments.create', ['supplier_id' => $invoice->supplier_id ?: $invoice->purchaseOrder?->supplier_id, 'invoice_id' => $invoice->id]) }}"
                             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition self-start sm:self-auto"
                         >
-                            Catat Pembayaran Tagihan Ini
+                            Catat Pembayaran
                         </a>
                         @endaccessRoute
                     @endif
                 </div>
             @else
                 <div class="py-8 text-center text-gray-400 text-xs">
-                    Faktur ini masih berstatus <strong>Draft</strong> sehingga belum didaftarkan pada Buku Pembantu Hutang Dagang (AP). Klik tombol <strong>"Posting ke Hutang Usaha"</strong> di atas untuk mempostingnya.
+                    Faktur masih <strong>Draft</strong>. Klik <strong>Posting ke Hutang Usaha</strong> untuk mencatat hutang.
                 </div>
             @endif
         </div>
@@ -495,7 +492,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider font-semibold">
+                            <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
                                 <th class="py-2.5 px-3">No. Jurnal</th>
                                 <th class="py-2.5 px-3">Tanggal</th>
                                 <th class="py-2.5 px-3">Kode &amp; Nama Akun (COA)</th>
@@ -524,7 +521,7 @@
                 </div>
             @else
                 <div class="py-8 text-center text-gray-400 text-xs">
-                    Belum ada entri jurnal akuntansi yang terbentuk. Jurnal otomatis diposting saat faktur diterbitkan.
+                    Belum ada jurnal. Jurnal terbentuk saat faktur diposting.
                 </div>
             @endif
         </div>
@@ -537,7 +534,7 @@
     <x-confirmation-modal
         id="post-invoice-modal"
         name="postModalOpen"
-        title="Posting Faktur Pembelian ke AP &amp; Buku Besar"
+        title="Posting Faktur ke Hutang"
         variant="success"
         confirm-text="Ya, Posting Sekarang"
         cancel-text="Batal"
@@ -545,11 +542,9 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyetujui dan memposting Faktur Pembelian <strong class="text-gray-900">{{ $invoice->invoice_number }}</strong>?
+            Posting faktur <strong class="text-gray-900">{{ $invoice->invoice_number }}</strong>?
         </p>
-        <p class="text-xs text-gray-500 mt-2">
-            Sistem akan secara otomatis membentuk entri jurnal Buku Besar (Debit Persediaan/PPN Masukan, Kredit Hutang Dagang) serta mencatat tagihan ini pada Buku Pembantu Hutang Dagang (AP).
-        </p>
+        <p class="text-xs text-gray-500 mt-2">Jurnal dan hutang supplier langsung tercatat.</p>
     </x-confirmation-modal>
     @endaccessRoute
 
@@ -567,10 +562,10 @@
     >
         @method('DELETE')
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus Faktur Pembelian draft <strong class="text-gray-900">{{ $invoice->invoice_number }}</strong>?
+            Hapus faktur draft <strong class="text-gray-900">{{ $invoice->invoice_number }}</strong>?
         </p>
         <p class="text-xs text-red-600 mt-2">
-            Penerimaan barang (GRN) yang tertagih pada faktur ini akan kembali dapat ditagihkan. Tindakan ini tidak dapat dibatalkan.
+            GRN di faktur ini bisa ditagih lagi. Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -598,7 +593,7 @@
                         </span>
                         <div>
                             <h3 class="text-base font-bold text-gray-900">Batalkan Faktur Pembelian</h3>
-                            <p class="text-xs text-gray-500">Jurnal akuntansi akan dibalikkan dan hutang dihapus.</p>
+                            <p class="text-xs text-gray-500">Jurnal dibalik dan hutang dihapus.</p>
                         </div>
                     </div>
 
@@ -610,7 +605,7 @@
                             name="cancel_reason"
                             required
                             rows="3"
-                            placeholder="Contoh: Salah jumlah penagihan, supplier menerbitkan faktur revisi..."
+                            placeholder="Supplier menerbitkan faktur revisi"
                             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                         ></textarea>
                     </div>

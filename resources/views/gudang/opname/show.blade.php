@@ -7,7 +7,7 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.opname.index') }}" class="hover:text-gray-700">Stock Opname</a>
@@ -15,29 +15,29 @@
                 <span class="text-[#15803d] font-bold font-mono">{{ $opname->opname_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">
                     {{ $opname->opname_number }}
                 </h1>
                 {{-- Status Badge --}}
                 @if ($opname->status === 'approved')
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#f0fdf4] text-[#15803d] border border-[#86efac]">
                         <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                        Disetujui & Disesuaikan
+                        Disetujui
                     </span>
                 @elseif ($opname->status === 'completed')
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        Selesai Hitung (Menunggu Approval)
+                        Menunggu Approval
                     </span>
                 @elseif ($opname->status === 'in_progress')
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">
                         <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
-                        Sedang Dihitung Fisik
+                        Sedang Dihitung
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-200">
                         <span class="w-2 h-2 rounded-full bg-gray-400"></span>
-                        Draft (Persiapan)
+                        Draft
                     </span>
                 @endif
             </div>
@@ -47,7 +47,7 @@
         <div class="flex items-center gap-2" x-data>
             <a href="{{ route('gudang.opname.index') }}"
                class="px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                ← Kembali
+                Kembali
             </a>
 
             @if ($opname->status === 'draft')
@@ -77,7 +77,7 @@
                 <button type="button"
                         @click="$dispatch('open-modal-cancel-opname')"
                         class="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl hover:bg-rose-100 transition shadow-sm">
-                    Batalkan Sesi Opname
+                    Batalkan Sesi
                 </button>
                 @endaccessRoute
             @endif
@@ -114,7 +114,7 @@
             <a href="{{ route('gudang.opname.pdf', $opname) }}"
                target="_blank"
                class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm"
-               title="Cetak Berita Acara / Formulir Hitung Fisik">
+               title="Cetak PDF">
                 <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
@@ -126,7 +126,7 @@
                 @accessRoute('gudang.opname.excel')
                 <a href="{{ route('gudang.opname.excel', $opname) }}"
                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm"
-                   title="Ekspor CSV / Excel">
+                   title="Unduh Excel">
                     <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -148,10 +148,9 @@
                     </svg>
                 </div>
                 <div>
-                    <h4 class="font-bold text-sm text-emerald-900">Stock Opname Telah Selesai & Dibukukan</h4>
+                    <h4 class="font-bold text-sm text-emerald-900">Opname sudah dibukukan</h4>
                     <p class="text-emerald-800 mt-0.5 text-xs">
                         Disetujui oleh <strong>{{ $opname->approver?->name ?? 'Supervisor' }}</strong> pada {{ \Carbon\Carbon::parse($opname->approved_at)->translatedFormat('d F Y H:i') }}.
-                        Saldo fisik stok telah disesuaikan di gudang <strong>{{ $opname->warehouse?->name }}</strong>.
                     </p>
                 </div>
             </div>
@@ -170,13 +169,13 @@
     <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
             <div>
-                <span class="text-gray-400 block mb-1">Tanggal Pelaksanaan</span>
+                <span class="text-gray-400 block mb-1">Tanggal</span>
                 <span class="font-bold text-gray-900 text-sm">
                     {{ \Carbon\Carbon::parse($opname->opname_date)->translatedFormat('d F Y') }}
                 </span>
             </div>
             <div>
-                <span class="text-gray-400 block mb-1">Gudang Audit</span>
+                <span class="text-gray-400 block mb-1">Gudang</span>
                 <div class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
                     <span>{{ $opname->warehouse?->name ?? '-' }}</span>
@@ -184,16 +183,16 @@
                 <span class="text-[11px] text-gray-400">Kode: {{ $opname->warehouse?->kode ?? '-' }}</span>
             </div>
             <div>
-                <span class="text-gray-400 block mb-1">Petugas Pembuka Sesi</span>
+                <span class="text-gray-400 block mb-1">Dibuka oleh</span>
                 <span class="font-bold text-gray-900 text-sm">
                     {{ $opname->creator?->name ?? 'Admin Gudang' }}
                 </span>
                 <span class="text-[11px] text-gray-400 block">Dibuat {{ $opname->created_at->diffForHumans() }}</span>
             </div>
             <div>
-                <span class="text-gray-400 block mb-1">Keterangan Sesi</span>
+                <span class="text-gray-400 block mb-1">Catatan</span>
                 <span class="font-medium text-gray-700 italic">
-                    {{ $opname->notes ?: 'Tidak ada catatan tambahan' }}
+                    {{ $opname->notes ?: '-' }}
                 </span>
             </div>
         </div>
@@ -210,9 +209,9 @@
                 </svg>
             </div>
             <div class="max-w-md mx-auto space-y-1">
-                <h3 class="text-base font-bold text-gray-900">Sesi Opname Siap Dimulai</h3>
+                <h3 class="text-base font-bold text-gray-900">Sesi siap dimulai</h3>
                 <p class="text-xs text-gray-500">
-                    Klik tombol di bawah untuk mengambil snapshot stok sistem seluruh barang di <strong>{{ $opname->warehouse?->name }}</strong> dan membuka lembar kerja penghitungan fisik.
+                    Stok sistem di <strong>{{ $opname->warehouse?->name }}</strong> diambil saat hitung dimulai.
                 </p>
             </div>
             <div class="pt-2 flex items-center justify-center gap-3">
@@ -223,7 +222,7 @@
                     <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8"></path>
                     </svg>
-                    <span>Cetak Formulir Hitung Fisik (PDF)</span>
+                    <span>Cetak Formulir (PDF)</span>
                 </a>
                 @endaccessRoute
                 @accessRoute('gudang.opname.start')
@@ -235,7 +234,7 @@
                             <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-width="2"></path>
                             <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path>
                         </svg>
-                        <span>Mulai Hitung Fisik Sekarang</span>
+                        <span>Mulai Hitung Fisik</span>
                     </button>
                 </form>
                 @endaccessRoute
@@ -251,7 +250,7 @@
         @if ($blind)
             <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span><strong>Hitung buta (blind count):</strong> stok sistem &amp; selisih disembunyikan selama penghitungan agar hasil fisik objektif. Angka akan muncul setelah sesi diselesaikan.</span>
+                <span><strong>Hitung buta:</strong> stok sistem dan selisih muncul setelah sesi selesai.</span>
             </div>
         @endif
         {{-- KPI Cards Ringkasan Hitung Fisik --}}
@@ -271,26 +270,26 @@
             {{-- Cocok --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Stok Cocok</span>
-                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '—' : $summary['matched_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : $summary['matched_items'] }}</span>
             </div>
 
             {{-- Surplus (+) --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Surplus (+)</span>
-                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '—' : '+'.$summary['surplus_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : '+'.$summary['surplus_items'] }}</span>
             </div>
 
             {{-- Defisit (-) --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Defisit (-)</span>
-                <span class="text-xl font-bold font-mono text-rose-600">{{ $blind ? '—' : '-'.$summary['deficit_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-rose-600">{{ $blind ? '-' : '-'.$summary['deficit_items'] }}</span>
             </div>
 
             {{-- Total Nilai Selisih --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-[10px] uppercase font-bold text-gray-400 block mb-1">Total Selisih Rp</span>
                 @if ($blind)
-                    <span class="text-sm font-bold font-mono text-gray-300 block mt-1">—</span>
+                    <span class="text-sm font-bold font-mono text-gray-300 block mt-1">-</span>
                 @else
                     <span class="text-sm font-bold font-mono {{ $summary['total_diff_value'] >= 0 ? 'text-[#15803d]' : 'text-rose-600' }} block mt-1">
                         {{ $summary['total_diff_value'] >= 0 ? '+' : '' }}Rp {{ number_format($summary['total_diff_value'], 0, ',', '.') }}
@@ -306,8 +305,8 @@
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="p-4 bg-gray-50/80 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            Lembar Kerja Hasil Hitung Fisik ({{ $opname->items->count() }} Item)
+                        <h3 class="text-xs font-bold text-gray-700">
+                            Hasil Hitung Fisik ({{ $opname->items->count() }})
                         </h3>
                     </div>
 
@@ -316,7 +315,7 @@
                         <input type="text"
                                id="tableSearch"
                                onkeyup="filterTable()"
-                               placeholder="Cari produk pada tabel..."
+                               placeholder="Cari produk"
                                class="px-2.5 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800 w-56">
                     </div>
                 </div>
@@ -324,10 +323,10 @@
                 <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
                     <table class="w-full text-left text-xs border-collapse" id="opnameTable">
                         <thead class="sticky top-0 z-10 bg-gray-50/90 border-b border-gray-100 shadow-sm">
-                            <tr class="text-gray-600 uppercase tracking-wider text-[11px] font-semibold">
+                            <tr class="text-gray-600 text-[11px] font-semibold">
                                 <th class="py-3 px-3 w-10 text-center">No</th>
                                 <th class="py-3 px-3">Kode / SKU</th>
-                                <th class="py-3 px-3">Nama Produk / Barang</th>
+                                <th class="py-3 px-3">Nama Produk</th>
                                 <th class="py-3 px-3 text-center">Satuan</th>
                                 <th class="py-3 px-3">Lokasi Rak</th>
                                 <th class="py-3 px-3 text-right">Stok Sistem</th>
@@ -378,7 +377,7 @@
                                     {{-- Stok Sistem (disembunyikan saat blind count) --}}
                                     <td class="py-2.5 px-3 text-right font-mono font-bold text-gray-700">
                                         @if ($blind)
-                                            <span class="text-gray-300" title="Disembunyikan selama penghitungan">🔒</span>
+                                            <span class="text-gray-300" title="Disembunyikan selama penghitungan">-</span>
                                         @else
                                             {{ number_format($item->system_qty, 0, ',', '.') }}
                                         @endif
@@ -393,7 +392,7 @@
                                                    step="any"
                                                    min="0"
                                                    value="{{ $item->physical_qty !== null ? $item->physical_qty : '' }}"
-                                                   placeholder="Input fisik..."
+                                                   placeholder="0"
                                                    @unless($blind) oninput="calculateRowVariance({{ $item->id }}, {{ $item->system_qty }}, {{ $item->unit_cost ?: ($item->average_cost ?: 0) }})" @endunless
                                                    class="w-28 px-2 py-1.5 text-xs text-center font-bold font-mono border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-[#15803d]">
                                         @else
@@ -406,7 +405,7 @@
                                     {{-- Selisih Qty --}}
                                     <td class="py-2.5 px-3 text-right font-mono font-bold" id="diff-qty-{{ $item->id }}">
                                         @if ($blind)
-                                            <span class="text-gray-300">🔒</span>
+                                            <span class="text-gray-300">-</span>
                                         @elseif ($isUncounted)
                                             <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-500">Belum</span>
                                         @elseif ($isMatched)
@@ -421,7 +420,7 @@
                                     {{-- Selisih Nilai --}}
                                     <td class="py-2.5 px-3 text-right font-mono font-bold" id="diff-val-{{ $item->id }}">
                                         @if ($blind)
-                                            <span class="text-gray-300">🔒</span>
+                                            <span class="text-gray-300">-</span>
                                         @elseif ($isUncounted)
                                             <span class="text-gray-300">-</span>
                                         @elseif ($item->difference_value > 0)
@@ -439,7 +438,7 @@
                                             <input type="text"
                                                    name="notes[{{ $item->id }}]"
                                                    value="{{ $item->notes }}"
-                                                   placeholder="Keterangan selisih..."
+                                                   placeholder="Keterangan"
                                                    class="w-full px-2 py-1 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-700">
                                         @else
                                             <span class="text-gray-500 text-[11px]">{{ $item->notes ?: '-' }}</span>
@@ -456,7 +455,7 @@
                     @accessRoute('gudang.opname.save-progress')
                     <div class="p-4 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
                         <span class="text-xs text-gray-500">
-                            Simpan hasil hitung secara berkala agar tidak hilang saat input belum selesai.
+                            Simpan berkala agar hasil hitung tidak hilang.
                         </span>
                         <div class="flex items-center gap-2.5">
                             <button type="submit"
@@ -542,10 +541,10 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus sesi stock opname <strong>{{ $opname->opname_number }}</strong>?
+            Hapus sesi opname <strong>{{ $opname->opname_number }}</strong>?
         </p>
         <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan dan seluruh draf perhitungan fisik akan dihapus.
+            Tidak bisa dibatalkan. Semua hasil hitung ikut terhapus.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -563,14 +562,14 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin membatalkan sesi stock opname <strong>{{ $opname->opname_number }}</strong>?
+            Batalkan sesi opname <strong>{{ $opname->opname_number }}</strong>?
         </p>
         <p class="text-xs text-rose-600 mt-2 font-medium">
-            Sesi ini akan ditandai Dibatalkan tanpa memutasi saldo kartu stok maupun jurnal akuntansi.
+            Stok dan jurnal tidak berubah.
         </p>
         <div class="mt-3 text-left">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Pembatalan Opname:</label>
-            <input type="text" name="cancel_reason" required placeholder="Contoh: Jadwal audit fisik diundur / salah pilih gudang" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan pembatalan</label>
+            <input type="text" name="cancel_reason" required placeholder="Jadwal audit diundur" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
         </div>
     </x-confirmation-modal>
     @endaccessRoute
@@ -587,10 +586,10 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Kembalikan sesi stock opname <strong>{{ $opname->opname_number }}</strong> ke tahap hitung fisik?
+            Kembalikan sesi opname <strong>{{ $opname->opname_number }}</strong> ke tahap hitung fisik?
         </p>
         <p class="text-xs text-amber-700 mt-2">
-            Status akan kembali ke proses perhitungan sehingga petugas gudang dapat merevisi kuantitas fisik.
+            Petugas bisa merevisi qty fisik.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -607,10 +606,10 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyetujui hasil stock opname <strong>{{ $opname->opname_number }}</strong>?
+            Setujui hasil opname <strong>{{ $opname->opname_number }}</strong>?
         </p>
         <p class="text-xs text-[#15803d] mt-2 font-medium">
-            Stok sistem akan disesuaikan otomatis mengikuti hasil fisik riil, dan jurnal penyesuaian persediaan akan langsung dibukukan ke Buku Besar.
+            Stok disesuaikan ke hasil fisik dan jurnal langsung dibukukan. Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

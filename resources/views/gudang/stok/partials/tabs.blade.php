@@ -2,14 +2,14 @@
     $currentTab = $activeTab ?? 'index';
     $tabs = [
         'index' => [
-            'label' => 'Cek Stok Fisik (Overview)',
-            'desc' => 'Monitoring stok real-time, fisik vs terpesan per gudang',
+            'label' => 'Cek Stok',
+            'desc' => '',
             'route' => route('gudang.stok.index'),
             'icon' => '<path d="M21 8 12 3 3 8v8l9 5 9-5z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M3 8l9 5 9-5M12 13v8" stroke-width="1.8" stroke-linecap="round"></path>',
         ],
         'inventory-card' => [
-            'label' => 'Laporan Kartu Persediaan (Konsolidasi)',
-            'desc' => 'Rekapitulasi mutasi saldo awal, masuk, keluar & saldo akhir',
+            'label' => 'Kartu Persediaan',
+            'desc' => '',
             'route' => route('gudang.stok.inventory-card'),
             'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>',
         ],
@@ -30,15 +30,7 @@
                 <div class="text-xs font-semibold {{ $isActive ? 'text-emerald-900' : 'text-gray-900 group-hover:text-[#15803d]' }}">
                     {{ $tab['label'] }}
                 </div>
-                <div class="text-[11px] {{ $isActive ? 'text-[#15803d]' : 'text-gray-500' }} truncate">
-                    {{ $tab['desc'] }}
-                </div>
             </div>
-            @if ($isActive)
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-[#15803d] border border-[#86efac]">
-                    Aktif
-                </span>
-            @endif
         </a>
     @endforeach
 </div>

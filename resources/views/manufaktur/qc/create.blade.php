@@ -1,19 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Terbitkan QC Pabrik Manual – Duta Tunggal ERP')
+@section('title', 'Buat QC Pabrik – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.qc.index') }}" class="hover:text-gray-700">QC Pabrik</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Terbitkan Manual</span>
+                <span class="text-[#15803d] font-bold">Buat Manual</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Terbitkan Quality Control Pabrik</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Menerbitkan lembar inspeksi mutu untuk hasil produksi yang belum memiliki QC.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat QC Pabrik</h1>
         </div>
         <a
             href="{{ route('manufaktur.qc.index') }}"
@@ -29,7 +28,7 @@
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan input:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc pl-5 space-y-0.5 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -54,14 +53,14 @@
         @csrf
 
         <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-            <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                Identitas Dokumen Quality Control
+            <h3 class="text-xs font-bold text-gray-900 border-b border-gray-100 pb-2">
+                Data QC
             </h3>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nomor Dokumen QC <span class="text-rose-500">*</span>
+                        No. QC <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="text"
@@ -70,16 +69,16 @@
                         required
                         class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                     >
-                    <p class="text-[11px] text-gray-400 mt-1">Format otomatis QC-M-YYYYMMDD-XXXX</p>
+                    <p class="text-[11px] text-gray-400 mt-1">Otomatis</p>
                 </div>
 
                 <div>
                     <x-searchable-select
                         name="inspected_by"
-                        label="Petugas Inspeksi (Inspected By)"
+                        label="Petugas QC"
                         :options="$inspectors->map(fn($inspector) => ['id' => $inspector->id, 'label' => $inspector->name, 'subtext' => $inspector->email])->all()"
                         :value="old('inspected_by', auth()->id())"
-                        placeholder="-- Pilih Petugas --"
+                        placeholder="Pilih petugas"
                         :required="true"
                     />
                 </div>
@@ -88,7 +87,7 @@
                     <x-searchable-select
                         name="from_model_id"
                         id="from_model_id"
-                        label="Pilih Dokumen Hasil Produksi"
+                        label="Hasil produksi"
                         :options="$availableProductions->map(function($prod) {
                             $spk = $prod->manufacturingOrder;
                             $plan = $spk?->productionPlan;
@@ -97,12 +96,12 @@
                             $uom = $product?->uom?->name ?? 'Pcs';
                             return [
                                 'id' => $prod->id,
-                                'label' => $prod->production_number . ' — ' . ($product?->name ?? 'Produk'),
+                                'label' => $prod->production_number . ' · ' . ($product?->name ?? 'Produk'),
                                 'subtext' => 'Hasil: ' . number_format($qty, 2) . ' ' . $uom . ' • SPK: ' . ($spk?->mo_number ?? '-'),
                             ];
                         })->all()"
                         :value="old('from_model_id')"
-                        placeholder="-- Pilih Dokumen Produksi Selesai --"
+                        placeholder="Pilih hasil produksi"
                         :required="true"
                     />
                 </div>
@@ -113,24 +112,24 @@
                     <x-searchable-select
                         name="warehouse_id"
                         id="warehouse_id"
-                        label="Gudang Tujuan Masuk Barang Jadi"
+                        label="Gudang tujuan"
                         :options="$warehouses->map(fn($wh) => ['id' => $wh->id, 'label' => $wh->name, 'subtext' => $wh->kode])->all()"
                         :value="old('warehouse_id')"
-                        placeholder="-- Pilih Gudang Tujuan --"
+                        placeholder="Pilih gudang"
                         :required="true"
                     />
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Rak Penyimpanan (Opsional)
+                        Rak (opsional)
                     </label>
                     <select
                         name="rak_id"
                         id="rak_id"
                         class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                     >
-                        <option value="">-- Pilih Rak (Bila Ada) --</option>
+                        <option value="">Tanpa rak</option>
                     </select>
                 </div>
             </div>
@@ -138,7 +137,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
                 <div>
                     <label class="block text-xs font-semibold text-emerald-800 mb-1">
-                        Kuantitas Lolos (Passed Quantity) <span class="text-rose-500">*</span>
+                        Qty lolos <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="number"
@@ -154,7 +153,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-rose-800 mb-1">
-                        Kuantitas Ditolak (Rejected Quantity) <span class="text-rose-500">*</span>
+                        Qty ditolak <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="number"
@@ -170,24 +169,23 @@
 
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Alasan Penolakan / Reject (Wajib jika ada reject)
+                        Alasan reject (wajib jika ada reject)
                     </label>
                     <textarea
                         name="reason_reject"
                         rows="2"
-                        placeholder="Contoh: Keretakan bodi, cacat toleransi dimensi, dll..."
+                        placeholder="Bodi retak"
                         class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                     >{{ old('reason_reject') }}</textarea>
                 </div>
 
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Catatan Pemeriksaan (Notes)
+                        Catatan
                     </label>
                     <textarea
                         name="notes"
                         rows="2"
-                        placeholder="Catatan inspeksi mutu..."
                         class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                     >{{ old('notes') }}</textarea>
                 </div>
@@ -204,7 +202,7 @@
                     type="submit"
                     class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
                 >
-                    Terbitkan Dokumen QC
+                    Simpan QC
                 </button>
             </div>
         </div>
@@ -248,14 +246,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function loadRaks(whId) {
         if (!whId || !rakSelect) {
-            if (rakSelect) rakSelect.innerHTML = '<option value="">-- Pilih Rak (Bila Ada) --</option>';
+            if (rakSelect) rakSelect.innerHTML = '<option value="">Tanpa rak</option>';
             return;
         }
 
         fetch(`{{ route('manufaktur.qc.raks') }}?warehouse_id=${whId}`)
             .then(res => res.json())
             .then(data => {
-                rakSelect.innerHTML = '<option value="">-- Pilih Rak (Bila Ada) --</option>';
+                rakSelect.innerHTML = '<option value="">Tanpa rak</option>';
                 data.forEach(r => {
                     const option = document.createElement('option');
                     option.value = r.id;

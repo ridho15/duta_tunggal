@@ -366,13 +366,13 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $resCheck = $this->actingAs($this->user)->get(route('gudang.kiriman.check', $do));
         $resCheck->assertStatus(200);
         $resCheck->assertSee($do->do_number);
-        $resCheck->assertSee('CHECKER');
+        $resCheck->assertSee('Ada kurang / rusak');
 
         // Check retur screen
         $resRetur = $this->actingAs($this->user)->get(route('gudang.kiriman.retur', $do));
         $resRetur->assertStatus(200);
         $resRetur->assertSee($do->do_number);
-        $resRetur->assertSee('Proses Retur / Selisih DO');
+        $resRetur->assertSee('Catat barang kurang / rusak');
     }
 
     public function test_sales_invoice_index_page_and_kpis(): void
@@ -380,7 +380,7 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('penjualan.invoices.index'));
         $response->assertStatus(200);
         $response->assertSee('Invoice Penjualan');
-        $response->assertSee('Total Piutang Belum Tertagih');
+        $response->assertSee('Piutang Belum Dibayar');
         $response->assertSee('Menunggu Pembayaran');
         $response->assertSee('Jatuh Tempo');
 

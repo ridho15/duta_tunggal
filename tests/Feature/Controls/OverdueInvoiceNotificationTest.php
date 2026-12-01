@@ -105,8 +105,8 @@ function overdueExecutiveDashboard(): \Illuminate\Testing\TestResponse
 it('dashboard: tanpa piutang/hutang jatuh tempo, kartu menampilkan nol, bukan angka karangan', function () {
     overdueExecutiveDashboard()
         ->assertOk()
-        ->assertSee('Tidak ada piutang terlambat')
-        ->assertSee('Tidak ada hutang jatuh tempo');
+        ->assertSee('Tidak ada yang telat')
+        ->assertSee('Tidak ada tempo 7 hari');
 });
 
 it('dashboard: piutang dan hutang yang lewat jatuh tempo muncul di kartu dengan jumlah nyata', function () {
@@ -115,8 +115,8 @@ it('dashboard: piutang dan hutang yang lewat jatuh tempo muncul di kartu dengan 
 
     overdueExecutiveDashboard()
         ->assertOk()
-        ->assertSee('1 customer')
-        ->assertSee('1 supplier')
-        ->assertDontSee('Tidak ada piutang terlambat')
-        ->assertDontSee('Tidak ada hutang jatuh tempo');
+        ->assertSee('telat (1 customer)')
+        ->assertSee('lewat tempo')
+        ->assertDontSee('Tidak ada yang telat')
+        ->assertDontSee('Tidak ada tempo 7 hari');
 });

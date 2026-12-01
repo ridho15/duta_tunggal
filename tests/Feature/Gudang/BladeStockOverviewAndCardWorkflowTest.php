@@ -119,7 +119,6 @@ class BladeStockOverviewAndCardWorkflowTest extends TestCase
             ->get(route('gudang.stok.index'));
 
         $response->assertSee('Cek Stok');
-        $response->assertSee('Ketersediaan Barang');
         $response->assertSee('Katalog Produk Aktif');
         $response->assertSee('Total Fisik di Gudang');
         $response->assertSee('Stok Bebas (Siap Kirim)');
@@ -311,7 +310,7 @@ class BladeStockOverviewAndCardWorkflowTest extends TestCase
             ->get(route('gudang.stok.inventory-card'));
 
         $response->assertStatus(200);
-        $response->assertSee('Laporan Kartu Persediaan (Konsolidasi)');
+        $response->assertSee('Kartu Persediaan (Konsolidasi)');
         $response->assertSee('Total Saldo Awal');
         $response->assertSee('Total Mutasi Masuk');
 

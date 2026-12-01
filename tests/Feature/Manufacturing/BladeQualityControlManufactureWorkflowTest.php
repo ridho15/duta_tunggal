@@ -212,7 +212,7 @@ class BladeQualityControlManufactureWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('manufaktur.qc.index');
-        $response->assertSee('Kontrol Kualitas Pabrik');
+        $response->assertSee('QC Pabrik</h1>', false);
         $response->assertSee('Total Inspeksi');
         $response->assertSee('Belum Diproses');
         $response->assertSee('Sudah Diproses');
@@ -224,7 +224,7 @@ class BladeQualityControlManufactureWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('manufaktur.qc.create');
-        $response->assertSee('Terbitkan Quality Control Pabrik');
+        $response->assertSee('Buat QC Pabrik');
     }
 
     public function test_api_raks_returns_warehouse_raks(): void
@@ -288,7 +288,7 @@ class BladeQualityControlManufactureWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('manufaktur.qc.process');
         $response->assertSee($this->qc->qc_number);
-        $response->assertSee('Proses Inspeksi Mutu');
+        $response->assertSee('Inspeksi QC');
     }
 
     public function test_validation_rejects_negative_or_over_quantity(): void

@@ -6,13 +6,7 @@
     {{-- Header --}}
     <div class="flex items-center justify-between pb-2 border-b border-gray-200">
         <div>
-            <div class="flex items-center gap-2">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Siapkan & Kirim</h1>
-                <span class="text-[9px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5">
-                    CHECKER
-                </span>
-            </div>
-            <p class="text-sm text-gray-500 mt-0.5">Antrean barang yang harus dicek dan disiapkan di gudang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Siapkan & Kirim</h1>
         </div>
 
         {{-- Warehouse Selector Dropdown --}}
@@ -60,36 +54,36 @@
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_stok', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_stok' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Menunggu konfirmasi stok · {{ $counts['menunggu_stok'] }}
+                Menunggu konfirmasi stok ({{ $counts['menunggu_stok'] }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'siap_dicek', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'siap_dicek' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Siap dicek · {{ $counts['siap_dicek'] }}
+                Siap dicek ({{ $counts['siap_dicek'] }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_sj', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_sj' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Menunggu SJ · {{ $counts['menunggu_sj'] }}
+                Menunggu SJ ({{ $counts['menunggu_sj'] }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'terkirim', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'terkirim' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Terkirim hari ini · {{ $counts['terkirim'] }}
+                Terkirim hari ini ({{ $counts['terkirim'] }})
             </a>
         </div>
     </div>
 
     {{-- Active Warehouse Label Pill --}}
     <div>
-        <span class="inline-flex items-center text-[11px] font-bold tracking-wider text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2.5 py-1 uppercase">
-            GUDANG {{ $activeWarehouse->name ?? 'CABANG' }}
+        <span class="inline-flex items-center text-[11px] font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2.5 py-1">
+            Gudang {{ $activeWarehouse->name ?? 'cabang' }}
         </span>
     </div>
 
@@ -152,7 +146,7 @@
                         {{ $customer->name ?? 'Customer' }} · {{ $totalItems }} barang · {{ $totalPcs }} pcs
                     </div>
                     <div class="text-[11px] text-gray-400">
-                        Sudah dicek. Belum bisa dikirim: menunggu Surat Jalan dari admin pengiriman.
+                        Sudah dicek, menunggu Surat Jalan dari admin.
                     </div>
                 </div>
             @else
@@ -171,9 +165,7 @@
                     </div>
 
                     <div class="flex items-center justify-between pt-1">
-                        <span class="text-xs text-gray-400">
-                            Rak: A-01, B-02
-                        </span>
+                        <span></span>
 
                         @accessRoute('gudang.kiriman.check')
                         <a
@@ -188,7 +180,7 @@
             @endif
         @empty
             <div class="bg-white border border-gray-100 rounded-2xl p-8 text-center text-gray-400 text-xs">
-                Tidak ada kiriman pada tab ini di gudang {{ $activeWarehouse->name ?? '' }}.
+                Tidak ada kiriman di tab ini. Coba tab lain atau gudang lain.
             </div>
         @endforelse
     </div>
@@ -210,7 +202,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" stroke-width="2"></path>
             </svg>
-            <span>Cetak picking list gudang ini</span>
+            <span>Cetak picking list</span>
         </a>
     </div>
 

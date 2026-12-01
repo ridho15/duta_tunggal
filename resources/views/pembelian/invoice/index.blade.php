@@ -7,13 +7,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Faktur Pembelian (AP)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Faktur Pembelian (Purchase Invoice)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola tagihan dari pemasok, verifikasi 3-Way Matching (PO &amp; GRN), dan pantau hutang dagang (Accounts Payable).</p>
+            <h1 class="text-xl font-semibold text-gray-900">Faktur Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('pembelian.invoices.create')
@@ -35,7 +34,7 @@
         {{-- Total Tagihan Pembelian --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Tagihan (Aktif)</span>
+                <span class="text-xs font-bold text-gray-500">Total Tagihan (Aktif)</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
@@ -45,13 +44,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">Rp {{ number_format($kpi['total_amount'] ?? 0, 0, ',', '.') }}</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Akumulasi seluruh faktur pembelian aktif</span>
         </div>
 
         {{-- Hutang Belum Dibayar --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Belum Dibayar (Unpaid)</span>
+                <span class="text-xs font-bold text-gray-500">Belum Dibayar (Unpaid)</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -67,7 +65,7 @@
         {{-- Jatuh Tempo (Overdue) --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Jatuh Tempo (Overdue)</span>
+                <span class="text-xs font-bold text-gray-500">Jatuh Tempo (Overdue)</span>
                 <span class="p-2 bg-red-50 text-red-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -78,13 +76,12 @@
                 <span class="text-2xl font-bold text-red-600">{{ $kpi['overdue_count'] ?? 0 }}</span>
                 <span class="text-xs font-semibold text-red-700 bg-red-100 px-1.5 py-0.5 rounded">Perhatian</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Lewat tempo &amp; belum dilunasi</span>
         </div>
 
         {{-- Faktur Lunas --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Faktur Lunas (Paid)</span>
+                <span class="text-xs font-bold text-gray-500">Faktur Lunas (Paid)</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -95,7 +92,6 @@
                 <span class="text-2xl font-bold text-gray-900">{{ $kpi['paid_count'] ?? 0 }}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Lunas</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Telah dibayar penuh via Kas/Bank</span>
         </div>
     </div>
 
@@ -136,7 +132,7 @@
                     type="text"
                     name="search"
                     value="{{ $search }}"
-                    placeholder="Cari no. faktur, no. surat jalan, atau supplier..."
+                    placeholder="No. faktur, surat jalan, atau supplier"
                     class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-xs placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                 />
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,7 +182,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3 px-4">No. Faktur</th>
                         <th class="py-3 px-4">Pemasok</th>
                         <th class="py-3 px-4">No. Faktur Vendor / Pajak</th>
@@ -328,11 +324,10 @@
                                     <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                                     </svg>
-                                    <div class="text-sm font-semibold text-gray-500">Tidak ada Faktur Pembelian yang ditemukan</div>
-                                    <p class="text-xs text-gray-400 max-w-sm">Coba sesuaikan kata kunci pencarian atau ubah tab filter di atas.</p>
+                                    <div class="text-sm font-semibold text-gray-500">Tidak ada faktur yang cocok. Ubah filter atau buat faktur baru.</div>
                                     @accessRoute('pembelian.invoices.create')
                                     <a href="{{ route('pembelian.invoices.create') }}" class="mt-2 inline-flex items-center gap-1.5 text-xs text-white bg-[#15803d] hover:bg-[#14532d] px-3.5 py-1.5 rounded-lg font-semibold transition">
-                                        Buat Faktur Pembelian Baru
+                                        Buat Faktur
                                     </a>
                                     @endaccessRoute
                                 </div>
@@ -362,10 +357,10 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus Faktur Pembelian draft <strong class="text-gray-900" x-text="data.invoiceNumber || ''"></strong>?
+            Hapus faktur draft <strong class="text-gray-900" x-text="data.invoiceNumber || ''"></strong>?
         </p>
         <p class="text-xs text-red-600 mt-2">
-            Penerimaan barang (GRN) yang tertagih pada faktur ini akan kembali dapat ditagihkan. Tindakan ini tidak dapat dibatalkan.
+            GRN di faktur ini bisa ditagih lagi. Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

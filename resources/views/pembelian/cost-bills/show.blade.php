@@ -23,7 +23,7 @@
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $bill->number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $bill->number }}</h1>
                 <span class="inline-flex px-2 py-0.5 rounded-md border text-xs font-semibold {{ $tone[$label] ?? '' }}">{{ $label }}</span>
             </div>
             <p class="mt-1 text-sm text-gray-700 break-words">
@@ -43,7 +43,7 @@
             @if (! $bill->isCancelled())
                 @accessRoute('pembelian.cost-bills.cancel')
                     @if ($paid)
-                        <p class="text-xs text-gray-700 max-w-xs">Tidak bisa dibatalkan: sudah ada pembayaran. Batalkan pembayarannya dulu di Pembayaran Hutang.</p>
+                        <p class="text-xs text-gray-700 max-w-xs">Sudah dibayar. Batalkan pembayarannya dulu di Pembayaran Hutang.</p>
                     @else
                         <button type="button" @click="$dispatch('open-modal-cancel-bill')" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-red-300 bg-white text-sm font-bold text-red-700 hover:bg-red-50 active:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Batalkan</button>
                     @endif
@@ -123,7 +123,7 @@
     @if (! $bill->isCancelled() && ! $paid)
         @accessRoute('pembelian.cost-bills.cancel')
             <x-confirmation-modal name="cancel-bill" title="Batalkan {{ $bill->number }}?" variant="danger" confirm-text="Ya, batalkan tagihan" :action="route('pembelian.cost-bills.cancel', $bill)">
-                <p class="text-sm text-gray-700 mb-2">Jurnal dibalik, hutang ke {{ $bill->supplier?->perusahaan }} ditutup, dan REF kembali "belum ditagih". HPP barang tidak berubah.</p>
+                <p class="text-sm text-gray-700 mb-2">Jurnal dibalik, hutang ke {{ $bill->supplier?->perusahaan }} ditutup, dan REF kembali "belum ditagih".</p>
                 <label class="block text-xs font-semibold text-gray-700">Alasan pembatalan
                     <input type="text" name="cancel_reason" required maxlength="255" class="mt-1 {{ $field }}">
                 </label>

@@ -16,13 +16,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Penerimaan Barang (GRN)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Penerimaan Barang Pembelian</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pencatatan surat jalan masuk dari supplier, verifikasi fisik barang gudang, dan pembaruan stok persediaan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Penerimaan Barang Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('gudang.penerimaan.create')
@@ -44,7 +43,7 @@
         {{-- Total Penerimaan --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Penerimaan</span>
+                <span class="text-xs font-bold text-gray-500">Total Penerimaan</span>
                 <span class="p-2 bg-blue-50 text-blue-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -55,13 +54,12 @@
                 <span class="text-2xl font-bold text-gray-900">{{ number_format($counts['total'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-gray-500">Dokumen</span>
             </div>
-            <span class="text-xs text-gray-400 mt-1 block">Seluruh riwayat surat jalan masuk</span>
         </div>
 
         {{-- Draf Penerimaan --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Draf Penerimaan</span>
+                <span class="text-xs font-bold text-gray-500">Draf Penerimaan</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -72,13 +70,12 @@
                 <span class="text-2xl font-bold text-gray-900">{{ number_format($counts['draft'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Draf</span>
             </div>
-            <span class="text-xs text-gray-400 mt-1 block">Menunggu verifikasi fisik gudang</span>
         </div>
 
         {{-- Diterima Sebagian --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Diterima Sebagian</span>
+                <span class="text-xs font-bold text-gray-500">Diterima Sebagian</span>
                 <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -89,13 +86,12 @@
                 <span class="text-2xl font-bold text-gray-900">{{ number_format($counts['partial'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">Parsial</span>
             </div>
-            <span class="text-xs text-gray-400 mt-1 block">PO terpenuhi bertahap</span>
         </div>
 
         {{-- Selesai Masuk Stok --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Selesai Masuk Stok</span>
+                <span class="text-xs font-bold text-gray-500">Selesai Masuk Stok</span>
                 <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -106,7 +102,6 @@
                 <span class="text-2xl font-bold text-gray-900">{{ number_format($counts['completed'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] px-1.5 py-0.5 rounded">Selesai</span>
             </div>
-            <span class="text-xs text-gray-400 mt-1 block">Stok persediaan resmi masuk</span>
         </div>
     </div>
 
@@ -130,28 +125,28 @@
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'all' ? 'bg-[#f0fdf4] text-[#15803d] font-bold border border-[#bbf7d0]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Semua
-                <span class="ml-1 px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded-full text-xs font-mono">{{ $counts['total'] ?? 0 }}</span>
+                <span class="font-normal">({{ $counts['total'] ?? 0 }})</span>
             </a>
             <a
                 href="{{ $tabUrl('draft') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'draft' ? 'bg-amber-50 text-amber-800 font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Draf
-                <span class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded-full text-xs font-mono">{{ $counts['draft'] ?? 0 }}</span>
+                <span class="font-normal">({{ $counts['draft'] ?? 0 }})</span>
             </a>
             <a
                 href="{{ $tabUrl('partial') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'partial' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Sebagian
-                <span class="ml-1 px-1.5 py-0.5 bg-indigo-100 text-indigo-800 rounded-full text-xs font-mono">{{ $counts['partial'] ?? 0 }}</span>
+                <span class="font-normal">({{ $counts['partial'] ?? 0 }})</span>
             </a>
             <a
                 href="{{ $tabUrl('completed') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'completed' ? 'bg-[#f0fdf4] text-[#15803d] font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Selesai
-                <span class="ml-1 px-1.5 py-0.5 bg-emerald-100 text-[#15803d] rounded-full text-xs font-mono">{{ $counts['completed'] ?? 0 }}</span>
+                <span class="font-normal">({{ $counts['completed'] ?? 0 }})</span>
             </a>
         </div>
 
@@ -163,13 +158,13 @@
             <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {{-- Search Bar --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Cari Penerimaan</label>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Cari Penerimaan</label>
                     <div class="relative">
                         <input
                             type="text"
                             name="q"
                             value="{{ $search }}"
-                            placeholder="No. GRN, PO, Supplier, No. SJ..."
+                            placeholder="No. GRN, PO, supplier, SJ"
                             class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                         />
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,7 +175,7 @@
 
                 {{-- Gudang --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Gudang Penyimpanan</label>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Gudang Penyimpanan</label>
                     <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name . ' (' . $wh->kode . ')'])->values()" :value="$warehouseId" placeholder="Semua Gudang" size="sm" :auto-submit="true" />
                 </div>
             </div>
@@ -188,7 +183,7 @@
             {{-- Grup Kanan: Rentang Tanggal Terpadu & Aksi Filter (Anti-Overlap) --}}
             <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Periode Penerimaan</label>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Periode Penerimaan</label>
                     <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl px-2 py-0.5 focus-within:border-[#15803d] focus-within:ring-1 focus-within:ring-[#15803d] transition">
                         <input
                             type="date"
@@ -355,7 +350,7 @@
                                         href="{{ route('gudang.penerimaan.pdf', $receipt) }}"
                                         target="_blank"
                                         class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-xl transition"
-                                        title="Cetak Surat Jalan Masuk PDF"
+                                        title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -400,8 +395,7 @@
                                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                 </svg>
-                                <div class="text-base font-semibold text-gray-700">Tidak Ada Data Penerimaan Barang</div>
-                                <p class="text-xs text-gray-500 mt-1">Belum ada dokumen penerimaan barang yang cocok dengan filter pencarian ini.</p>
+                                <div class="text-sm font-semibold text-gray-700">Tidak ada penerimaan yang cocok. Ubah filter atau terima barang baru.</div>
                                 <div class="mt-4">
                                     @accessRoute('gudang.penerimaan.create')
                                     <a
@@ -446,12 +440,11 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">Hapus Draf Penerimaan</h3>
-                    <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
                 </div>
             </div>
 
             <p class="text-sm text-gray-600 mb-6">
-                Apakah Anda yakin ingin menghapus draf dokumen <span class="font-bold text-gray-900" x-text="deleteReceiptNumber"></span>?
+                Hapus draf <span class="font-bold text-gray-900" x-text="deleteReceiptNumber"></span>? Tidak bisa dibatalkan.
             </p>
 
             <form :action="deleteActionUrl" method="POST" class="flex items-center justify-end gap-2">

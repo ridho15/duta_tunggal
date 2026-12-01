@@ -7,17 +7,14 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.stok.index') }}" class="hover:text-gray-700">Gudang & Stok</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Laporan Kartu Persediaan</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Laporan Kartu Persediaan (Konsolidasi)</h1>
-            <p class="text-xs text-gray-500 mt-1">
-                Rekapitulasi pergerakan mutasi kuantitas dan nominal aset persediaan seluruh produk dalam periode pembukuan.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Kartu Persediaan (Konsolidasi)</h1>
         </div>
         <div class="flex items-center gap-2.5">
             @accessRoute('gudang.stok.inventory-card.pdf')
@@ -52,7 +49,7 @@
         {{-- Total Saldo Awal --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Saldo Awal</span>
+                <span class="text-xs font-medium">Total Saldo Awal</span>
                 <span class="text-[10px] text-gray-400">Sebelum {{ date('d/m/Y', strtotime($filters['start_date'])) }}</span>
             </div>
             <div class="text-2xl font-mono font-bold text-gray-900 tracking-tight">
@@ -66,7 +63,7 @@
         {{-- Total Masuk --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Mutasi Masuk</span>
+                <span class="text-xs font-medium">Total Mutasi Masuk</span>
                 <span class="w-6 h-6 rounded-full bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-xs">&darr;</span>
             </div>
             <div class="text-2xl font-mono font-bold text-[#15803d] tracking-tight">
@@ -80,7 +77,7 @@
         {{-- Total Keluar --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Mutasi Keluar</span>
+                <span class="text-xs font-medium">Total Mutasi Keluar</span>
                 <span class="w-6 h-6 rounded-full bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xs">&uarr;</span>
             </div>
             <div class="text-2xl font-mono font-bold text-rose-700 tracking-tight">
@@ -94,7 +91,7 @@
         {{-- Total Saldo Akhir --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Saldo Akhir</span>
+                <span class="text-xs font-medium">Total Saldo Akhir</span>
                 <span class="text-[10px] text-gray-400">Posisi {{ date('d/m/Y', strtotime($filters['end_date'])) }}</span>
             </div>
             <div class="text-2xl font-mono font-bold text-blue-700 tracking-tight">
@@ -129,7 +126,7 @@
 
             <div>
                 <label for="warehouse_id" class="block text-xs font-medium text-gray-700 mb-1">Gudang</label>
-                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang (Konsolidasi)" size="sm" id="warehouse_id" />
+                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang" size="sm" id="warehouse_id" />
             </div>
 
             <div>
@@ -155,7 +152,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Rekapitulasi Kartu Persediaan Konsolidasi ({{ count($reportData['rows']) }} entri mutasi)
+                Rekap per produk ({{ count($reportData['rows']) }})
             </div>
             <div class="text-[11px] text-gray-500 font-mono">
                 Periode: {{ date('d M Y', strtotime($filters['start_date'])) }} s/d {{ date('d M Y', strtotime($filters['end_date'])) }}
@@ -164,7 +161,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-600">
-                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 font-semibold border-b border-gray-200">
+                <thead class="bg-gray-50 text-[11px] text-gray-500 font-semibold border-b border-gray-200">
                     <tr>
                         <th class="py-3 px-3 w-10 text-center">#</th>
                         <th class="py-3 px-4 min-w-[200px]">Nama Produk & SKU</th>
@@ -206,14 +203,14 @@
                     @empty
                         <tr>
                             <td colspan="8" class="py-10 text-center text-gray-400">
-                                Tidak ada mutasi persediaan tercatat pada periode tanggal ini.
+                                Tidak ada mutasi pada periode ini. Coba ubah tanggal.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot class="bg-gray-50 border-t-2 border-gray-200 text-xs font-bold text-gray-900">
                     <tr>
-                        <td colspan="3" class="py-3.5 px-4 text-right uppercase tracking-wider text-xs">
+                        <td colspan="3" class="py-3.5 px-4 text-right text-xs">
                             TOTAL KESELURUHAN:
                         </td>
                         <td class="py-3.5 px-3 text-right font-mono text-gray-700">

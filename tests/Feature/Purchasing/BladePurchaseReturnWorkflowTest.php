@@ -256,9 +256,9 @@ class BladePurchaseReturnWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('pembelian.retur.create');
-        $response->assertSee('Buat Dokumen Retur Pembelian &amp; Debit Note', false);
-        $response->assertSee('Pemasok (Supplier / Vendor)');
-        $response->assertSee('Surat Jalan Masuk / Penerimaan Barang (GRN)');
+        $response->assertSee('Buat Retur Pembelian', false);
+        $response->assertSee('Pemasok');
+        $response->assertSee('Penerimaan Barang (GRN)');
     }
 
     /**

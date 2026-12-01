@@ -13,13 +13,13 @@
     {{-- Header Dokumen --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.penerimaan.index') }}" class="hover:underline">Penerimaan Barang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold font-mono">{{ $receipt->receipt_number ?: ('GRN-' . $receipt->id) }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">
                     {{ $receipt->receipt_number ?: ('GRN-' . $receipt->id) }}
                 </h1>
                 {{-- Status Badge --}}
@@ -157,11 +157,11 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold text-amber-900 uppercase tracking-wide">Retur Pembelian Otomatis (QC Reject)</span>
+                            <span class="text-xs font-bold text-amber-900">Retur otomatis (QC reject)</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900 font-mono">{{ $ret->nota_retur }}</span>
                         </div>
                         <p class="text-xs text-amber-700 mt-0.5">
-                            Sebanyak <strong>{{ number_format($ret->purchaseReturnItem->sum('qty_returned')) }} pcs</strong> barang reject dialihkan otomatis ke dokumen retur supplier dan tidak masuk kartu stok gudang.
+                            <strong>{{ number_format($ret->purchaseReturnItem->sum('qty_returned')) }} pcs</strong> reject masuk retur supplier, tidak masuk stok.
                         </p>
                     </div>
                 </div>
@@ -169,7 +169,7 @@
                     href="{{ route('pembelian.returns.show', $ret) }}"
                     class="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs transition inline-flex items-center gap-1 flex-shrink-0 self-start sm:self-auto"
                 >
-                    Lihat Dokumen Retur &rarr;
+                    Lihat Retur
                 </a>
             </div>
         @endforeach
@@ -188,9 +188,8 @@
                     ✓
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">Tahap 1</span>
+                    <span class="text-xs font-bold text-[#15803d]">Tahap 1</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Draf Penerimaan Fisik</h4>
-                    <p class="text-[11px] text-gray-500 mt-0.5">Surat jalan dicatat petugas gudang</p>
                 </div>
             </div>
 
@@ -200,9 +199,8 @@
                     {{ $isCompleted ? '✓' : '2' }}
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider text-[#15803d]">Tahap 2</span>
+                    <span class="text-xs font-bold text-[#15803d]">Tahap 2</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Pemeriksaan Barang</h4>
-                    <p class="text-[11px] text-gray-500 mt-0.5">Pemeriksaan kondisi & kuantitas</p>
                 </div>
             </div>
 
@@ -212,9 +210,8 @@
                     {{ $isCompleted ? '✓' : '3' }}
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider {{ $isCompleted ? 'text-[#15803d]' : 'text-gray-400' }}">Tahap 3</span>
+                    <span class="text-xs font-bold {{ $isCompleted ? 'text-[#15803d]' : 'text-gray-400' }}">Tahap 3</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Masuk Stok Persediaan</h4>
-                    <p class="text-[11px] text-gray-500 mt-0.5">Stok gudang bertambah & jurnal dibukukan</p>
                 </div>
             </div>
 
@@ -224,9 +221,8 @@
                     4
                 </div>
                 <div>
-                    <span class="text-xs font-bold uppercase tracking-wider {{ $isCompleted ? 'text-indigo-600' : 'text-gray-400' }}">Tahap 4</span>
+                    <span class="text-xs font-bold {{ $isCompleted ? 'text-indigo-600' : 'text-gray-400' }}">Tahap 4</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Faktur Pembelian (AP)</h4>
-                    <p class="text-[11px] text-gray-500 mt-0.5">Siap diterbitkan tagihan supplier</p>
                 </div>
             </div>
         </div>
@@ -239,7 +235,7 @@
             {{-- Card 1: Informasi Dokumen & Vendor --}}
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Informasi Dokumen & Pengiriman</h3>
+                    <h3 class="text-sm font-bold text-gray-900">Informasi Dokumen & Pengiriman</h3>
                     @if ($receipt->purchaseOrder && $receipt->purchaseOrder->exists && \App\Support\MenuAccess::canSeePurchasePrices(auth()->user()))
                         <a
                             href="{{ route('pembelian.po.show', $receipt->purchaseOrder) }}"
@@ -255,7 +251,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                     <div>
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Supplier / Vendor</span>
+                        <span class="text-xs font-semibold text-gray-400 block">Supplier / Vendor</span>
                         <span class="text-base font-bold text-gray-900 block mt-0.5">
                             {{ $receipt->purchaseOrder->supplier->name ?? 'Supplier' }}
                         </span>
@@ -271,11 +267,11 @@
                     @endphp
                     <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Gudang Tujuan PO</span>
+                            <span class="text-xs font-semibold text-gray-400 block">Gudang Tujuan PO</span>
                             <span class="text-sm font-bold text-gray-900 block mt-0.5">{{ $poWarehouseName ?? 'Tidak ditentukan di PO' }}</span>
                         </div>
                         <div>
-                            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Gudang Terima</span>
+                            <span class="text-xs font-semibold text-gray-400 block">Gudang Terima</span>
                             <span class="text-sm font-bold {{ $warehouseDiffers ? 'text-amber-800' : 'text-gray-900' }} block mt-0.5">{{ $receivedWarehouseNames->implode(', ') ?: '-' }}</span>
                         </div>
                         @if($warehouseDiffers)
@@ -288,7 +284,7 @@
                              (mis. supplier salah kirim), buat mutasi dari gudang GRN → gudang tersebut dengan keterangan. --}}
                         @if (\App\Http\Controllers\Gudang\StockTransferController::userMay(auth()->user(), 'create stock transfer'))
                             <div class="sm:col-span-2 rounded-xl border border-gray-200 bg-gray-50 p-3 text-xs text-gray-700">
-                                Bila barang sebenarnya berada di gudang lain (mis. supplier salah kirim lokasi), buat mutasi ke gudang tersebut.
+                                Barang ada di gudang lain? Buat mutasi ke gudang tersebut.
                                 @if ($receipt->status === 'completed')
                                     @accessRoute('gudang.transfer.create')
                                     <a href="{{ route('gudang.transfer.create', ['from_purchase_receipt' => $receipt->id]) }}"
@@ -297,14 +293,14 @@
                                     </a>
                                     @endaccessRoute
                                 @else
-                                    <span class="mt-1 block text-gray-500">Tombol "Buat Mutasi Stok" tersedia setelah penerimaan dikonfirmasi (stok sudah masuk).</span>
+                                    <span class="mt-1 block text-gray-500">Mutasi tersedia setelah penerimaan dikonfirmasi.</span>
                                 @endif
                             </div>
                         @endif
                     </div>
 
                     <div>
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Surat Jalan Vendor</span>
+                        <span class="text-xs font-semibold text-gray-400 block">Surat Jalan Vendor</span>
                         <span class="text-base font-bold text-gray-900 block mt-0.5 font-mono">
                             {{ $receipt->supplier_delivery_note_number ?: '(Tidak dicantumkan)' }}
                         </span>
@@ -314,7 +310,7 @@
                     </div>
 
                     <div>
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Petugas Penerima Gudang</span>
+                        <span class="text-xs font-semibold text-gray-400 block">Petugas Penerima Gudang</span>
                         <span class="text-sm font-bold text-gray-900 block mt-0.5">
                             {{ $receipt->receivedBy->name ?? '-' }}
                         </span>
@@ -324,7 +320,7 @@
                     </div>
 
                     <div>
-                        <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Mata Uang & Kurs</span>
+                        <span class="text-xs font-semibold text-gray-400 block">Mata Uang & Kurs</span>
                         <span class="text-sm font-bold text-gray-900 block mt-0.5">
                             {{ $receipt->currency->name ?? 'Indonesian Rupiah' }} ({{ $receipt->currency->symbol ?? 'Rp' }})
                         </span>
@@ -335,7 +331,7 @@
 
                     @if ($receipt->clean_notes)
                         <div class="sm:col-span-2 bg-gray-50 rounded-xl p-3 border border-gray-100">
-                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">Catatan Penerimaan Fisik:</span>
+                            <span class="text-xs font-bold text-gray-500 block mb-1">Catatan Penerimaan Fisik:</span>
                             <p class="text-xs text-gray-700 whitespace-pre-line">{{ $receipt->clean_notes }}</p>
                         </div>
                     @endif
@@ -346,8 +342,7 @@
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-gray-100 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Rincian Barang yang Diterima</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Kuantitas fisik tiba, barang diterima baik, dan barang yang ditolak.</p>
+                        <h3 class="text-sm font-bold text-gray-900">Rincian Barang yang Diterima</h3>
                     </div>
                     <span class="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg font-mono">
                         {{ $receipt->purchaseReceiptItem->count() }} Baris Barang
@@ -439,7 +434,7 @@
                         </tbody>
                         <tfoot class="bg-gray-50/70 border-t border-gray-200 font-bold text-xs text-gray-800">
                             <tr>
-                                <td colspan="3" class="py-3 px-4 text-right uppercase tracking-wider text-gray-500">
+                                <td colspan="3" class="py-3 px-4 text-right text-gray-500">
                                     Total Kuantitas:
                                 </td>
                                 <td class="py-3 px-4 text-center text-sm font-mono font-bold text-gray-900">
@@ -461,7 +456,7 @@
             {{-- Card 3: Lampiran Foto Surat Jalan & Fisik --}}
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Lampiran Foto Surat Jalan & Barang Fisik</h3>
+                    <h3 class="text-sm font-bold text-gray-900">Foto Surat Jalan & Barang</h3>
                     <span class="text-xs text-gray-400 font-mono">
                         {{ $receipt->purchaseReceiptPhoto->count() }} Lampiran
                     </span>
@@ -484,7 +479,7 @@
                                     onerror="this.src='https://placehold.co/400x300?text=Foto+Lampiran'"
                                 />
                                 <div class="absolute inset-0 bg-gray-900/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs font-semibold">
-                                    <span>🔍 Perbesar</span>
+                                    <span>Perbesar</span>
                                 </div>
                             </div>
                         @endforeach
@@ -494,7 +489,7 @@
                         <svg class="w-8 h-8 mx-auto text-gray-300 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
-                        <span class="text-xs font-semibold text-gray-500">Tidak ada lampiran foto surat jalan pada penerimaan ini.</span>
+                        <span class="text-xs font-semibold text-gray-500">Tidak ada foto.</span>
                     </div>
                 @endif
             </div>
@@ -504,7 +499,7 @@
         <div class="lg:col-span-4 space-y-6">
             {{-- Summary Card --}}
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+                <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                     Ringkasan Penerimaan
                 </h3>
 
@@ -552,7 +547,7 @@
                             @click="confirmModalOpen = true"
                             class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
-                            ✓ Konfirmasi Masuk Stok Sekarang
+                            Konfirmasi Masuk Stok
                         </button>
                     </div>
                 @endif
@@ -566,9 +561,7 @@
                     </svg>
                     <span>Langkah Selanjutnya</span>
                 </div>
-                <p class="text-xs text-emerald-800/80 leading-relaxed">
-                    Setelah barang resmi diterima di gudang, dokumen ini dapat langsung ditagihkan melalui modul <strong>Faktur Pembelian (Purchase Invoice)</strong>.
-                </p>
+
                 <div class="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-2">
                     @if (in_array(strtolower((string)$receipt->status), ['partial', 'completed']))
                         @accessRoute('pembelian.invoices.create')
@@ -598,7 +591,7 @@
             {{-- Jurnal Persediaan Terkait (Jika Completed) — nilai disembunyikan dari staf gudang murni (keputusan Ko Handy #6) --}}
             @if ($receipt->journalEntries->count() > 0 && \App\Support\MenuAccess::canSeePurchasePrices(auth()->user()))
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+                    <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                         Jurnal Persediaan Terkait
                     </h3>
                     <div class="space-y-2 text-xs">
@@ -639,22 +632,13 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">Konfirmasi Masuk Stok Gudang</h3>
-                    <p class="text-xs text-gray-500">Penerimaan resmi fisik barang</p>
                 </div>
             </div>
 
-            <p class="text-sm text-gray-600 mb-4">
-                Apakah Anda yakin ingin mengonfirmasi penerimaan barang <span class="font-bold text-gray-900 font-mono">{{ $receipt->receipt_number }}</span>?
+            <p class="text-sm text-gray-600 mb-6">
+                Konfirmasi <span class="font-bold text-gray-900 font-mono">{{ $receipt->receipt_number }}</span>? Stok gudang bertambah dan jurnal persediaan dibukukan.
             </p>
 
-            <div class="bg-emerald-50 p-3.5 rounded-xl text-xs text-[#15803d] space-y-1 mb-6 border border-emerald-100">
-                <div class="font-bold">Dampak Konfirmasi:</div>
-                <ul class="list-disc list-inside space-y-0.5 text-emerald-800">
-                    <li>Kuantitas barang disetujui akan resmi menambah saldo stok fisik di gudang terkait.</li>
-                    <li>Jurnal akuntansi persediaan akan otomatis dibukukan.</li>
-                    <li>Status pemenuhan PO akan diperbarui secara berantai.</li>
-                </ul>
-            </div>
 
             <form action="{{ route('gudang.penerimaan.confirm', $receipt) }}" method="POST" class="flex items-center justify-end gap-2">
                 @csrf
@@ -695,12 +679,11 @@
                 </div>
                 <div>
                     <h3 class="text-lg font-bold text-gray-900">Hapus Draf Penerimaan</h3>
-                    <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
                 </div>
             </div>
 
             <p class="text-sm text-gray-600 mb-6">
-                Apakah Anda yakin ingin menghapus draf penerimaan <span class="font-bold text-gray-900 font-mono">{{ $receipt->receipt_number }}</span>?
+                Hapus draf <span class="font-bold text-gray-900 font-mono">{{ $receipt->receipt_number }}</span>? Tidak bisa dibatalkan.
             </p>
 
             <form action="{{ route('gudang.penerimaan.destroy', $receipt) }}" method="POST" class="flex items-center justify-end gap-2">
@@ -771,18 +754,18 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-gray-900">Batalkan Penerimaan Barang (Void)</h3>
+                    <h3 class="text-base font-bold text-gray-900">Batalkan Penerimaan (Void)</h3>
                     <p class="text-xs text-gray-500 font-mono">{{ $receipt->receipt_number ?: ('GRN-' . $receipt->id) }}</p>
                 </div>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed">
-                Tindakan ini akan membatalkan penerimaan barang, menarik kembali kuota persediaan dari gudang, membalikkan jurnal akuntansi, dan memulihkan status pemenuhan PO.
+                Stok ditarik dari gudang, jurnal dibalik, dan status PO dipulihkan.
             </p>
             <form action="{{ route('gudang.penerimaan.void', $receipt) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alasan Pembatalan GRN <span class="text-red-500">*</span></label>
-                    <textarea name="reason" rows="3" required minlength="5" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Contoh: Salah pilih nomor PO / salah kuantitas fisik masuk..."></textarea>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Pembatalan <span class="text-red-500">*</span></label>
+                    <textarea name="reason" rows="3" required minlength="5" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Salah pilih PO"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="voidModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">

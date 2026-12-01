@@ -6,7 +6,7 @@
 <div class="max-w-6xl mx-auto space-y-6">
     {{-- Header & Breadcrumbs --}}
     <div>
-        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
             <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
             <span class="text-gray-300">/</span>
             <a href="{{ route('gudang.transfer.index') }}" class="hover:text-gray-700">Pindah Stok</a>
@@ -15,10 +15,7 @@
             <span class="text-gray-300">/</span>
             <span class="text-[#15803d] font-bold">Edit Draft</span>
         </nav>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Draft Transfer Stok: {{ $transfer->transfer_number }}</h1>
-        <p class="text-xs text-gray-500 mt-1">
-            Perbarui data dokumen transfer atau item barang sebelum diajukan untuk approval.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Edit Draft Transfer Stok: {{ $transfer->transfer_number }}</h1>
     </div>
 
     {{-- Error Alert --}}
@@ -29,7 +26,7 @@
                     <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
                     <path d="M12 8v4m0 4h.01" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
-                <span>Terdapat kesalahan pada input:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc pl-5 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -46,9 +43,9 @@
 
         {{-- Section 1: Informasi Dokumen & Lokasi --}}
         <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2 border-b border-gray-100 pb-3">
+            <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
                 <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                <span>1. Informasi Dokumen & Lokasi Transfer</span>
+                <span>1. Dokumen & Lokasi</span>
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -96,9 +93,9 @@
         {{-- Section 2: Daftar Item Barang yang Dipindahkan --}}
         <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                    <span>2. Daftar Barang yang Dipindahkan</span>
+                    <span>2. Barang</span>
                 </h2>
                 <button type="button"
                         onclick="addItemRow(null, true)"
@@ -116,8 +113,7 @@
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <label for="quickSearchInput" class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Pencarian Cepat / Scan Barcode Produk</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Scanner Ready</span>
+                        <span>Cari / scan barcode</span>
                     </label>
                     <span id="quickAddFeedback"
                           class="text-xs font-semibold text-[#15803d] opacity-0 transition-all duration-300"></span>
@@ -134,7 +130,7 @@
                            oninput="onQuickSearchInput()"
                            onkeydown="handleQuickSearchKeydown(event)"
                            autocomplete="off"
-                           placeholder="Ketik SKU / nama barang atau tembak barcode scanner..."
+                           placeholder="SKU, nama, atau barcode"
                            class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
@@ -157,16 +153,12 @@
                          class="absolute z-50 left-0 right-0 mt-1.5 bg-white border border-gray-200 rounded-2xl shadow-xl overflow-hidden max-h-72 overflow-y-auto divide-y divide-gray-100">
                     </div>
                 </div>
-                <div class="mt-2 flex items-center justify-between text-[11px] text-gray-500">
-                    <span>💡 <em>Klik produk atau tekan Enter untuk menambah/menaikkan kuantitas item di posisi paling atas (#1).</em></span>
-                    <span class="text-[10px] text-gray-400 hidden md:inline">Gunakan panah ↑/↓ untuk navigasi</span>
-                </div>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs border-collapse" id="itemsTable">
                     <thead>
-                        <tr class="bg-gray-50/80 text-gray-500 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-100">
+                        <tr class="bg-gray-50/80 text-gray-500 text-[11px] font-semibold border-b border-gray-100">
                             <th class="py-2.5 px-3 w-5/12">Produk / Barang</th>
                             <th class="py-2.5 px-3 w-2/12 text-center">Stok Tersedia</th>
                             <th class="py-2.5 px-3 w-2/12">Rak Asal</th>
@@ -182,7 +174,7 @@
             </div>
 
             <div id="emptyItemsNotice" class="py-8 text-center text-gray-400 bg-gray-50/50 rounded-xl border border-dashed border-gray-200 hidden">
-                <p class="text-xs">Klik tombol <strong>Tambah Baris</strong> untuk memasukkan barang.</p>
+                <p class="text-xs">Belum ada barang. Klik <strong>Tambah Baris</strong>.</p>
             </div>
         </div>
 
@@ -273,10 +265,10 @@
 
         const fromWh = document.getElementById('fromWarehouseSelect').value;
         if (!fromWh) {
-            showQuickFeedback('Pilih Gudang Asal terlebih dahulu!');
+            showQuickFeedback('Pilih Gudang Asal dulu.');
             resultsEl.innerHTML = `
                 <div class="p-3 text-center text-xs text-amber-700 bg-amber-50">
-                    ⚠️ Silakan pilih Gudang Asal (Sumber Stok) terlebih dahulu.
+                    Pilih Gudang Asal dulu.
                 </div>
             `;
             resultsEl.style.display = 'block';
@@ -300,7 +292,7 @@
         if (filteredQuickProducts.length === 0) {
             resultsEl.innerHTML = `
                 <div class="p-3 text-center text-xs text-gray-500">
-                    Tidak ada barang ditemukan dengan stok tersedia di gudang asal ini.
+                    Tidak ada barang dengan stok di gudang asal ini.
                 </div>
             `;
             resultsEl.style.display = 'block';
@@ -403,7 +395,7 @@
             existingTr.classList.add('bg-emerald-50/80');
             setTimeout(() => existingTr.classList.remove('bg-emerald-50/80'), 1500);
 
-            showQuickFeedback(`+1 [${p.sku || '-'}] (Dipindahkan ke posisi #1 · Total: ${newQty} ${p.uom_name || 'Pcs'})`);
+            showQuickFeedback(`+1 [${p.sku || '-'}], total ${newQty} ${p.uom_name || 'Pcs'}`);
         } else if (container.children.length === 1) {
             // Cek apakah ada 1 baris kosong yang belum dipilih produknya
             const firstTr = container.children[0];
@@ -414,7 +406,7 @@
                 onProductSelectChange(rowId);
                 const qtyInput = firstTr.querySelector('input[name^="items"][name$="[quantity]"]');
                 if (qtyInput) qtyInput.value = 1;
-                showQuickFeedback(`Item [${p.sku || '-'}] dimasukkan ke posisi teratas (#1)`);
+                showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             } else {
                 // Tambah baris baru di posisi paling atas (#1)
                 const newIdx = addItemRow(null, true);
@@ -425,7 +417,7 @@
                 }
                 const qtyInput = document.getElementById(`qty-input-${newIdx}`);
                 if (qtyInput) qtyInput.value = 1;
-                showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan di posisi teratas (#1)`);
+                showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             }
         } else {
             // Tambah baris baru di posisi paling atas (#1)
@@ -437,7 +429,7 @@
             }
             const qtyInput = document.getElementById(`qty-input-${newIdx}`);
             if (qtyInput) qtyInput.value = 1;
-            showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan di posisi teratas (#1)`);
+            showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
         }
 
         clearQuickSearch();

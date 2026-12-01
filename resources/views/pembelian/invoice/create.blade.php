@@ -190,13 +190,12 @@
     {{-- Header Breadcrumb & Judul --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.invoices.index') }}" class="text-gray-500 hover:text-gray-900 transition">Faktur Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Buat Faktur Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tagihan Faktur Pembelian (Purchase Invoice)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Terbitkan tagihan resmi dari pemasok berdasarkan penerimaan barang (GRN) yang telah disahkan di gudang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Faktur Pembelian</h1>
         </div>
         <div>
             <a
@@ -219,7 +218,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                1. Informasi Pemasok &amp; Dokumen Tagihan
+                1. Pemasok &amp; Dokumen
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -242,7 +241,7 @@
                             name="supplier_id"
                             :options="$supplierOptions"
                             :value="old('supplier_id', $supplierId ?? '')"
-                            placeholder="-- Cari atau Pilih Pemasok --"
+                            placeholder="Cari pemasok"
                             empty-message="Pemasok tidak ditemukan."
                         />
                     </div>
@@ -254,13 +253,13 @@
                 {{-- Nomor Faktur Pemasok --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        No. Faktur Vendor / Supplier
+                        No. Faktur Supplier
                     </label>
                     <input
                         type="text"
                         name="supplier_invoice_number"
                         x-model="supplierInvoiceNumber"
-                        placeholder="Contoh: INV/2026/001"
+                        placeholder="INV/2026/001"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     />
                     @error('supplier_invoice_number')
@@ -277,7 +276,7 @@
                         type="text"
                         name="tax_invoice_number"
                         x-model="taxInvoiceNumber"
-                        placeholder="Contoh: 010.000-26.12345678"
+                        placeholder="010.000-26.12345678"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     />
                     @error('tax_invoice_number')
@@ -342,7 +341,7 @@
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                    2. Pilih Penerimaan Barang (Goods Receipt / GRN)
+                    2. Pilih Penerimaan Barang (GRN)
                     <span class="text-xs font-normal text-gray-500">(Wajib minimal 1 dokumen)</span>
                 </h2>
                 <span class="text-xs font-bold text-[#15803d]" x-show="selectedReceiptIds.length > 0">
@@ -356,7 +355,7 @@
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
-                Memuat daftar Penerimaan Barang untuk supplier terpilih...
+                Memuat GRN...
             </div>
 
             {{-- Empty Supplier State --}}
@@ -364,7 +363,7 @@
                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
-                Silakan pilih Pemasok terlebih dahulu di atas untuk melihat daftar GRN yang siap ditagihkan.
+                Pilih pemasok dulu untuk melihat GRN.
             </div>
 
             {{-- Empty Receipts State --}}
@@ -372,7 +371,7 @@
                 <svg class="w-10 h-10 mx-auto text-amber-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                Tidak ditemukan dokumen Penerimaan Barang (GRN) aktif yang belum difakturkan untuk supplier ini.
+                Tidak ada GRN yang belum difakturkan untuk pemasok ini.
             </div>
 
             {{-- Grid Checklist Receipts --}}
@@ -421,7 +420,6 @@
                         <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
                         3. Rincian Barang &amp; Pemeriksaan 3-Way Matching
                     </h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Kuantitas diisi otomatis dari barang yang diterima. Anda dapat menyesuaikan harga tagihan vendor jika terdapat selisih.</p>
                 </div>
             </div>
 
@@ -431,14 +429,14 @@
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
-                Mengkalkulasi rincian barang dari penerimaan terpilih...
+                Memuat barang...
             </div>
 
             {{-- Tabel Item Barang --}}
             <div x-show="items.length > 0 && !loadingItems" class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 uppercase tracking-wider font-semibold">
+                        <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold">
                             <th class="py-2.5 px-3">Produk / Barang</th>
                             <th class="py-2.5 px-3 text-right">Qty Terima</th>
                             <th class="py-2.5 px-3">Satuan</th>
@@ -489,7 +487,7 @@
 
             {{-- Empty Items Placeholder --}}
             <div x-show="items.length === 0 && !loadingItems" class="py-8 text-center text-gray-400 text-xs">
-                Centang minimal satu Penerimaan Barang di atas untuk menampilkan rincian barang.
+                Belum ada barang. Centang minimal satu GRN di atas.
             </div>
         </div>
 
@@ -498,33 +496,22 @@
             {{-- Catatan Faktur --}}
             <div class="lg:col-span-7 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
                 <label class="block text-xs font-semibold text-gray-700">
-                    Catatan / Keterangan Tagihan
+                    Catatan
                 </label>
                 <textarea
                     name="notes"
                     x-model="notes"
                     rows="4"
-                    placeholder="Tuliskan catatan khusus terkait faktur atau termin pembayaran ini..."
+                    placeholder="Termin 30 hari"
                     class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                 ></textarea>
 
-                <div class="p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-700 space-y-1">
-                    <div class="font-bold flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Informasi Pembukuan Otomatis (GL &amp; AP)
-                    </div>
-                    <p class="text-[11px] leading-relaxed">
-                        Jika memilih <strong>Simpan &amp; Terbitkan Langsung</strong>, sistem secara otomatis memposting jurnal akuntansi (Debit Persediaan/PPN Masukan, Kredit Hutang Dagang) dan membentuk saldo hutang resmi di modul Accounts Payable.
-                    </p>
-                </div>
             </div>
 
             {{-- Ringkasan Finansial --}}
             <div class="lg:col-span-5 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
-                    Ringkasan Finansial Tagihan
+                <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">
+                    Ringkasan
                 </h3>
 
                 <div class="space-y-2 text-xs">
@@ -541,7 +528,7 @@
                     <div class="rounded-lg border border-gray-200 bg-gray-50 p-3 space-y-2" x-show="items.length > 0">
                         <p class="font-semibold text-gray-700">Sesuai Faktur Pajak Supplier</p>
                         @if ($canAdjustTax)
-                            <p class="text-[11px] text-gray-500">Terisi otomatis dari hitungan sistem. Ubah hanya bila Faktur Pajak supplier beda karena pembulatan (maks. Rp {{ number_format(\App\Services\PurchaseInvoiceTaxAdjustment::MAX_DIFFERENCE, 0, ',', '.') }}).</p>
+                            <p class="text-[11px] text-gray-500">Ubah hanya bila Faktur Pajak supplier beda pembulatan (maks. Rp {{ number_format(\App\Services\PurchaseInvoiceTaxAdjustment::MAX_DIFFERENCE, 0, ',', '.') }}).</p>
                             <label class="flex items-center justify-between gap-2 text-gray-600">
                                 <span>DPP Faktur Pajak</span>
                                 <input type="text" inputmode="numeric" class="w-36 rounded-md border-gray-300 text-right font-mono text-xs"
@@ -558,12 +545,12 @@
                                 <p :class="taxDiffTooLarge() ? 'text-red-700 font-semibold' : 'text-amber-700'">
                                     Selisih DPP <span x-text="formatMoney(diffDpp())"></span> · PPN <span x-text="formatMoney(diffPpn())"></span>
                                 </p>
-                                <p x-show="taxDiffTooLarge()" class="text-red-700">Melebihi batas — kemungkinan harga satuan salah. Cocokkan harga satuan dengan PO.</p>
-                                <p x-show="!taxDiffTooLarge()" class="text-amber-700">Selisih DPP diposting ke Selisih Pembelian. Wajib info ke Finance Manager.</p>
+                                <p x-show="taxDiffTooLarge()" class="text-red-700">Melebihi batas. Cocokkan harga satuan dengan PO.</p>
+                                <p x-show="!taxDiffTooLarge()" class="text-amber-700">Selisih masuk akun Selisih Pembelian. Info ke Finance Manager.</p>
                                 <button type="button" class="text-[#15803d] font-semibold underline" @click="fakturDpp = null; fakturPpn = null">Kembalikan ke hitungan sistem</button>
                             </div>
                         @else
-                            <p class="text-[11px] text-gray-500">Mengikuti hitungan sistem. Bila beda dengan Faktur Pajak supplier, minta Finance / Finance Manager yang menyimpan faktur ini.</p>
+                            <p class="text-[11px] text-gray-500">Bila beda dengan Faktur Pajak supplier, minta Finance yang menyimpan.</p>
                         @endif
                         @error('faktur_dpp')<p class="text-[11px] text-red-700">{{ $message }}</p>@enderror
                         @error('faktur_ppn')<p class="text-[11px] text-red-700">{{ $message }}</p>@enderror
@@ -594,7 +581,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
-                        Simpan &amp; Terbitkan Langsung (Posting AP)
+                        Simpan &amp; Terbitkan
                     </button>
 
                     <button
@@ -604,7 +591,7 @@
                         :disabled="items.length === 0"
                         class="w-full py-2 px-4 border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed text-gray-700 text-xs font-semibold rounded-lg transition active:scale-[0.98]"
                     >
-                        Simpan sebagai Draf Saja
+                        Simpan Draf
                     </button>
                 </div>
             </div>

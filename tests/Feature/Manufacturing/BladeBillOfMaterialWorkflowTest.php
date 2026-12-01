@@ -159,7 +159,7 @@ class BladeBillOfMaterialWorkflowTest extends TestCase
     {
         $response = $this->actingAs($this->user)->get(route('manufaktur.bom.create'));
         $response->assertStatus(200);
-        $response->assertSee('Buat Resep Produksi (BOM) Baru');
+        $response->assertSee('Buat BOM');
         $response->assertSee('Komponen Bahan Baku');
     }
 

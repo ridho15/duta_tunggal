@@ -15,9 +15,6 @@
         <a href="{{ route('gudang.kiriman.index') }}" class="text-xs font-bold text-gray-700 hover:text-gray-900 flex items-center gap-1">
             <span>‹</span> <span>Kiriman</span>
         </a>
-        <span class="text-[9px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5">
-            CHECKER
-        </span>
     </div>
 
     @if(session('error'))
@@ -29,12 +26,12 @@
 
     {{-- Warehouse Badge & DO Info --}}
     <div class="space-y-1">
-        <span class="inline-flex text-[11px] font-bold tracking-wider text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2 py-0.5 uppercase">
+        <span class="inline-flex text-[11px] font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2 py-0.5">
             {{ $deliveryOrder->warehouse->name ?? 'GUDANG' }}
         </span>
-        <h1 class="text-2xl font-black text-gray-900 tracking-tight mt-1">{{ $deliveryOrder->do_number }}</h1>
+        <h1 class="text-xl font-semibold text-gray-900 mt-1">{{ $deliveryOrder->do_number }}</h1>
         <p class="text-xs text-gray-500">
-            untuk <span class="font-bold text-gray-800">{{ $customer->name ?? 'Customer' }}</span> · ambil barang, cek, lalu centang
+            untuk <span class="font-bold text-gray-800">{{ $customer->name ?? 'Customer' }}</span>
         </p>
     </div>
 
@@ -95,11 +92,11 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M5 13l4 4L19 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
-                <span>Semua sesuai – KIRIM</span>
+                <span>Semua sesuai, kirim</span>
             </button>
 
             <p class="text-[11px] text-gray-400 text-center" id="hintText">
-                Centang semua barang dulu untuk mengirim
+                Centang semua barang untuk mengirim
             </p>
 
             @accessRoute('gudang.kiriman.retur')
@@ -153,7 +150,7 @@
                         rows="2"
                         maxlength="500"
                         required
-                        placeholder="Contoh: stok rak tinggal 8, sisanya rusak"
+                        placeholder="Stok rak tinggal 8"
                         class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >{{ old('notes') }}</textarea>
                     @error('notes') <p class="mt-1 text-[11px] font-semibold text-red-700">{{ $message }}</p> @enderror
@@ -194,11 +191,11 @@
 
         if (checkedCount === totalItems && totalItems > 0) {
             submitBtn.disabled = false;
-            hintText.innerText = 'Semua barang telah terverifikasi sesuai fisik gudang.';
+            hintText.innerText = 'Semua barang sudah dicek.';
             hintText.className = 'text-[11px] text-[#15803d] text-center font-semibold';
         } else {
             submitBtn.disabled = true;
-            hintText.innerText = 'Centang semua barang dulu untuk mengirim';
+            hintText.innerText = 'Centang semua barang untuk mengirim';
             hintText.className = 'text-[11px] text-gray-400 text-center';
         }
     }

@@ -7,17 +7,14 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Cek Stok Real-Time</span>
+                <span class="text-[#15803d] font-bold">Cek Stok</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Cek Stok & Ketersediaan Barang</h1>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Monitoring posisi stok fisik, kuantitas terpesan (reserved), stok bebas siap jual (free stock), serta nilai persediaan di setiap gudang.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Cek Stok</h1>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('gudang.stok.inventory-card') }}"
@@ -44,7 +41,7 @@
         {{-- Total SKU Aktif --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Katalog Produk Aktif</span>
+                <span class="text-xs font-medium">Katalog Produk Aktif</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="m20.5 8.5-8.5-5-8.5 5 8.5 5 8.5-5Z" stroke-width="1.8" stroke-linecap="round"></path>
@@ -55,13 +52,12 @@
             <div class="text-2xl font-bold text-gray-900 tracking-tight">
                 {{ number_format($kpi['total_products'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Item SKU barang terdaftar aktif</p>
         </div>
 
         {{-- Total Stok Fisik --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Fisik di Gudang</span>
+                <span class="text-xs font-medium">Total Fisik di Gudang</span>
                 <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 8 12 3 3 8v8l9 5 9-5z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -72,13 +68,12 @@
             <div class="text-2xl font-bold text-blue-700 tracking-tight">
                 {{ number_format($kpi['total_physical_qty'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Unit persediaan fisik tersedia</p>
         </div>
 
         {{-- Total Stok Siap Kirim (Free Qty) --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Stok Bebas (Siap Kirim)</span>
+                <span class="text-xs font-medium">Stok Bebas (Siap Kirim)</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -88,13 +83,12 @@
             <div class="text-2xl font-bold text-[#15803d] tracking-tight">
                 {{ number_format($kpi['total_free_qty'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Setelah dikurangi kuantitas pesanan/DO</p>
         </div>
 
         {{-- Estimasi Nilai Aset Persediaan --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Estimasi Nilai Aset</span>
+                <span class="text-xs font-medium">Estimasi Nilai Aset</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <rect x="2" y="4" width="20" height="16" rx="2" stroke-width="1.8"></rect>
@@ -105,7 +99,6 @@
             <div class="text-xl font-bold text-gray-900 tracking-tight">
                 Rp {{ number_format($kpi['total_asset_value'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Valuasi berbasis HPP asli produk</p>
         </div>
     </div>
 
@@ -126,7 +119,7 @@
                            id="search"
                            name="search"
                            value="{{ $filters['search'] }}"
-                           placeholder="Ketik nama produk atau kode SKU..."
+                           placeholder="Nama produk atau SKU"
                            class="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition">
                 </div>
             </div>
@@ -140,7 +133,7 @@
             {{-- Gudang --}}
             <div>
                 <label for="warehouse_id" class="block text-xs font-medium text-gray-700 mb-1">Gudang Penyimpanan</label>
-                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang (Konsolidasian)" size="sm" id="warehouse_id" :auto-submit="true" />
+                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang" size="sm" id="warehouse_id" :auto-submit="true" />
             </div>
 
             {{-- Status Stok & Submit Buttons --}}
@@ -175,16 +168,13 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Daftar Persediaan Produk ({{ $products->total() }} barang ditemukan)
-            </div>
-            <div class="text-[11px] text-gray-500">
-                Klik tombol <span class="font-semibold text-[#15803d]">Kartu Stok</span> untuk melihat audit trail mutasi kronologis.
+                Daftar Persediaan Produk ({{ $products->total() }})
             </div>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-600">
-                <thead class="bg-gray-50/80 text-[11px] uppercase tracking-wider text-gray-500 font-semibold border-b border-gray-100">
+                <thead class="bg-gray-50/80 text-[11px] text-gray-500 font-semibold border-b border-gray-100">
                     <tr>
                         <th class="py-3 px-4 w-12 text-center">#</th>
                         <th class="py-3 px-4 min-w-[220px]">Produk & SKU</th>
@@ -302,8 +292,8 @@
                         @if ($stocks->count() > 1)
                             <tr x-show="openId === {{ $product->id }}" x-cloak class="bg-gray-50/80">
                                 <td colspan="10" class="py-2.5 px-6 border-y border-gray-200/60">
-                                    <div class="text-[11px] font-semibold text-gray-700 uppercase tracking-wider mb-1.5">
-                                        Distribusi Stok di Setiap Gudang:
+                                    <div class="text-[11px] font-semibold text-gray-700 mb-1.5">
+                                        Stok per gudang
                                     </div>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5">
                                         @foreach ($stocks as $stock)
@@ -330,8 +320,7 @@
                                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </svg>
-                                <div class="text-sm font-semibold text-gray-600">Tidak ada produk ditemukan</div>
-                                <div class="text-xs text-gray-400 mt-0.5">Coba ubah kata kunci pencarian atau bersihkan filter di atas.</div>
+                                <div class="text-sm font-semibold text-gray-600">Tidak ada produk yang cocok. Coba ubah filter.</div>
                             </td>
                         </tr>
                     @endforelse

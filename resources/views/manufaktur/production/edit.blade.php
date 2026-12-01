@@ -1,19 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah Bukti Hasil Produksi – Duta Tunggal ERP')
+@section('title', 'Ubah Hasil Produksi – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.production.index') }}" class="hover:text-gray-700">Hasil Produksi</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-amber-700 font-bold">Ubah Draft</span>
+                <span class="text-amber-700 font-bold">Ubah</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Ubah Hasil Produksi: {{ $production->production_number }}</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Perbarui kuantitas dan tanggal pencatatan hasil produksi sebelum diselesaikan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Ubah Hasil Produksi: {{ $production->production_number }}</h1>
         </div>
         <a
             href="{{ route('manufaktur.production.show', $production) }}"
@@ -29,7 +28,7 @@
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan input:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc pl-5 space-y-0.5 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -50,26 +49,26 @@
         @endphp
 
         <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-            <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                Informasi Dokumen
+            <h3 class="text-xs font-bold text-gray-900 border-b border-gray-100 pb-2">
+                Data Dokumen
             </h3>
 
             {{-- SPK Reference Info (Readonly) --}}
             <div class="p-4 bg-gray-50 rounded-xl border border-gray-200/70 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                    <span class="text-gray-400 block mb-0.5">Surat Perintah Kerja (SPK):</span>
+                    <span class="text-gray-400 block mb-0.5">SPK</span>
                     <span class="font-bold text-gray-900 font-mono">{{ $spk?->mo_number }}</span>
                 </div>
                 <div>
-                    <span class="text-gray-400 block mb-0.5">Produk Jadi:</span>
+                    <span class="text-gray-400 block mb-0.5">Produk jadi</span>
                     <span class="font-bold text-gray-900">{{ $product?->name }} ({{ $product?->sku }})</span>
                 </div>
                 <div>
-                    <span class="text-gray-400 block mb-0.5">Target Rencana SPK:</span>
+                    <span class="text-gray-400 block mb-0.5">Target SPK</span>
                     <span class="font-bold text-gray-900 font-mono">{{ number_format((float)($plan?->quantity ?? 0), 2) }} {{ $product?->uom?->name ?? 'Pcs' }}</span>
                 </div>
                 <div>
-                    <span class="text-gray-400 block mb-0.5">Gudang Alokasi:</span>
+                    <span class="text-gray-400 block mb-0.5">Gudang</span>
                     <span class="font-bold text-gray-900">{{ $plan?->warehouse?->name ?? '-' }}</span>
                 </div>
             </div>
@@ -133,7 +132,7 @@
                     type="submit"
                     class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
-                    Simpan Perubahan
+                    Simpan
                 </button>
             </div>
         </div>

@@ -24,13 +24,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pesanan Pembelian (PO)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pesanan Pembelian (Purchase Order)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola komitmen pesanan barang/jasa ke supplier, otorisasi approval, dan pantau status pemenuhan gudang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Pesanan Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('pembelian.po.create')
@@ -52,7 +51,7 @@
         {{-- Total Nilai PO --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:border-gray-300 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Nilai PO</span>
+                <span class="text-xs font-bold text-gray-500">Total Nilai PO</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -62,13 +61,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">Rp {{ number_format($kpi['total_po_amount'] ?? 0, 0, ',', '.') }}</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Akumulasi seluruh PO aktif</span>
         </div>
 
         {{-- Draf Belum Diajukan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:border-gray-300 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Draf PO</span>
+                <span class="text-xs font-bold text-gray-500">Draf PO</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -85,7 +83,7 @@
         {{-- Aktif & Disetujui --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:border-gray-300 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Aktif & Disetujui</span>
+                <span class="text-xs font-bold text-gray-500">Aktif & Disetujui</span>
                 <span class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -96,13 +94,12 @@
                 <span class="text-2xl font-bold text-gray-900">{{ $kpi['active_or_approved_count'] ?? 0 }}</span>
                 <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">Proses</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Siap diterima di gudang</span>
         </div>
 
         {{-- Selesai / Terpenuhi --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:border-gray-300 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">PO Selesai</span>
+                <span class="text-xs font-bold text-gray-500">PO Selesai</span>
                 <span class="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -113,7 +110,6 @@
                 <span class="text-2xl font-bold text-gray-900">{{ $kpi['completed_count'] ?? 0 }}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Completed</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">Semua pesanan diterima lengkap</span>
         </div>
     </div>
 
@@ -159,7 +155,7 @@
                             type="text"
                             name="search"
                             value="{{ $search }}"
-                            placeholder="Cari nomor PO, supplier, atau catatan..."
+                            placeholder="No. PO, supplier, atau catatan"
                             class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                         />
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -228,7 +224,7 @@
         {{-- Tabel Data --}}
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
                         <th class="py-3 px-4">Nomor PO</th>
                         <th class="py-3 px-4">Tanggal Order</th>
@@ -420,10 +416,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                         </svg>
                                     </div>
-                                    <span class="text-base font-bold text-gray-700">Belum Ada Pesanan Pembelian</span>
-                                    <span class="text-xs text-gray-400 mt-1 max-w-sm text-center">
-                                        Tidak ditemukan transaksi yang cocok dengan filter. Silakan sesuaikan kriteria atau buat PO baru.
-                                    </span>
+                                    <span class="text-sm font-bold text-gray-700">Tidak ada PO yang cocok. Ubah filter atau buat PO baru.</span>
                                     @accessRoute('pembelian.po.create')
                                     <a
                                         href="{{ route('pembelian.po.create') }}"
@@ -471,12 +464,11 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Setujui Pesanan Pembelian</h3>
-                    <p class="text-xs text-gray-500">Otorisasi dokumen untuk diproses gudang</p>
                 </div>
             </div>
 
             <p class="text-xs text-gray-600 leading-relaxed">
-                Apakah Anda yakin ingin menyetujui <span class="font-bold text-gray-900" x-text="approvePoNumber"></span>? Status akan berubah menjadi <span class="font-semibold text-emerald-700">Disetujui</span> dan siap menerima barang.
+                Setujui <span class="font-bold text-gray-900" x-text="approvePoNumber"></span>? PO siap menerima barang.
             </p>
 
             <form :action="approveActionUrl" method="POST" class="pt-2 flex justify-end gap-2">
@@ -519,12 +511,11 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Hapus Pesanan Pembelian</h3>
-                    <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan</p>
                 </div>
             </div>
 
             <p class="text-xs text-gray-600 leading-relaxed">
-                Apakah Anda yakin ingin menghapus dokumen PO <span class="font-bold text-gray-900" x-text="deletePoNumber"></span>?
+                Hapus PO <span class="font-bold text-gray-900" x-text="deletePoNumber"></span>? Tidak bisa dibatalkan.
             </p>
 
             <form :action="deleteActionUrl" method="POST" class="pt-2 flex justify-end gap-2">

@@ -7,17 +7,14 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pindah Stok</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pindah Stok Antar Gudang</h1>
-            <p class="text-xs text-gray-500 mt-1">
-                Kelola distribusi dan pergerakan fisik barang antar lokasi gudang, persetujuan transfer, dan bukti surat jalan pindah stok.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Pindah Stok Antar Gudang</h1>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('gudang.stok.index') }}"
@@ -46,7 +43,7 @@
         {{-- Total Transfer --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Dokumen</span>
+                <span class="text-xs font-medium">Total Dokumen</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M7 7h13l-3-3M17 17H4l3 3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -56,13 +53,12 @@
             <div class="text-2xl font-bold text-gray-900 tracking-tight">
                 {{ number_format($kpi['total'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Seluruh riwayat transfer stok</p>
         </div>
 
         {{-- Draft --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Draft Persiapan</span>
+                <span class="text-xs font-medium">Draft Persiapan</span>
                 <div class="w-8 h-8 rounded-lg bg-gray-100 text-gray-600 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -72,13 +68,12 @@
             <div class="text-2xl font-bold text-gray-700 tracking-tight">
                 {{ number_format($kpi['draft'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Belum diajukan / masih diedit</p>
         </div>
 
         {{-- Menunggu Persetujuan --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Menunggu Approval</span>
+                <span class="text-xs font-medium">Menunggu Approval</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="9" stroke-width="1.8"></circle>
@@ -89,13 +84,12 @@
             <div class="text-2xl font-bold text-amber-600 tracking-tight">
                 {{ number_format($kpi['request'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Menunggu persetujuan kepala gudang</p>
         </div>
 
         {{-- Disetujui / Selesai --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Disetujui / Selesai</span>
+                <span class="text-xs font-medium">Disetujui / Selesai</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -105,7 +99,6 @@
             <div class="text-2xl font-bold text-[#15803d] tracking-tight">
                 {{ number_format($kpi['approved'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Disetujui, dikirim & selesai</p>
         </div>
     </div>
 
@@ -114,12 +107,12 @@
         <form action="{{ route('gudang.transfer.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3">
             {{-- Search Box --}}
             <div class="md:col-span-3">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Cari No. Transfer / Item</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Cari</label>
                 <div class="relative">
                     <input type="text"
                            name="search"
                            value="{{ $search }}"
-                           placeholder="No transfer, nama barang..."
+                           placeholder="No. transfer atau barang"
                            class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"></path>
@@ -129,19 +122,19 @@
 
             {{-- Filter Gudang Asal --}}
             <div class="md:col-span-2">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Gudang Asal</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Asal</label>
                 <x-searchable-select name="from_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$fromWarehouseId" placeholder="Semua Gudang Asal" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Gudang Tujuan --}}
             <div class="md:col-span-2">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Gudang Tujuan</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Tujuan</label>
                 <x-searchable-select name="to_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$toWarehouseId" placeholder="Semua Gudang Tujuan" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Status --}}
             <div class="md:col-span-2">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Status</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
                         class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Semua Status</option>
@@ -181,7 +174,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 uppercase tracking-wider text-[11px] font-semibold">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 text-[11px] font-semibold">
                         <th class="py-3 px-4">No. Dokumen</th>
                         <th class="py-3 px-4">Tanggal Transfer</th>
                         <th class="py-3 px-4">Gudang Asal</th>
@@ -274,7 +267,7 @@
                                         <a href="{{ route('gudang.transfer.pdf', $tf) }}"
                                            target="_blank"
                                            class="p-1 text-gray-500 hover:text-[#15803d] transition"
-                                           title="Cetak Surat Jalan Transfer (PDF)">
+                                           title="Cetak PDF">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                                             </svg>
@@ -291,8 +284,7 @@
                                     <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M7 7h13l-3-3M17 17H4l3 3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
                                     </svg>
-                                    <span class="font-medium text-gray-500">Tidak ada dokumen transfer stok yang sesuai kriteria</span>
-                                    <span class="text-xs text-gray-400">Silakan sesuaikan filter pencarian atau buat transfer stok baru</span>
+                                    <span class="font-medium text-gray-500">Tidak ada transfer yang cocok. Ubah filter atau buat transfer baru.</span>
                                 </div>
                             </td>
                         </tr>

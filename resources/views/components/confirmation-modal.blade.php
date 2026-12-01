@@ -1,9 +1,9 @@
 @props([
     'name',
-    'title' => 'Konfirmasi Aksi',
+    'title' => 'Konfirmasi',
     'variant' => 'danger',
     'type' => null,
-    'confirmText' => 'Ya, Lanjutkan',
+    'confirmText' => 'Lanjutkan',
     'cancelText' => 'Batal',
     'action' => null,
     'method' => 'POST',

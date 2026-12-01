@@ -23,16 +23,16 @@
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
-            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nomor</label>
+            <label class="block text-xs font-bold text-gray-700 mb-2">Nomor</label>
             <div class="{{ $inputClass }} bg-gray-50 text-gray-600">{{ $adjustment->adjustment_number }}</div>
             <input type="hidden" name="adjustment_number" id="adjustment_number" value="{{ old('adjustment_number', $adjustment->adjustment_number) }}">
         </div>
         <div>
-            <label for="adjustment_date" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tanggal <span class="text-rose-500">*</span></label>
+            <label for="adjustment_date" class="block text-xs font-bold text-gray-700 mb-2">Tanggal <span class="text-rose-500">*</span></label>
             <input id="adjustment_date" type="date" name="adjustment_date" required value="{{ old('adjustment_date', optional($adjustment->adjustment_date)->format('Y-m-d')) }}" class="{{ $inputClass }}">
         </div>
         <div>
-            <label for="warehouse_id" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Gudang <span class="text-rose-500">*</span></label>
+            <label for="warehouse_id" class="block text-xs font-bold text-gray-700 mb-2">Gudang <span class="text-rose-500">*</span></label>
             <select id="warehouse_id" name="warehouse_id" required x-model="warehouseId" @change="warehouseChanged()" class="{{ $inputClass }}">
                 <option value="">Pilih gudang</option>
                 @foreach ($warehouses as $warehouse)
@@ -41,18 +41,18 @@
             </select>
         </div>
         <div>
-            <label for="adjustment_type" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tipe <span class="text-rose-500">*</span></label>
+            <label for="adjustment_type" class="block text-xs font-bold text-gray-700 mb-2">Tipe <span class="text-rose-500">*</span></label>
             <select id="adjustment_type" name="adjustment_type" required x-model="type" class="{{ $inputClass }}">
                 <option value="increase">Penambahan stok (+)</option>
                 <option value="decrease">Pengurangan stok (-)</option>
             </select>
         </div>
         <div class="sm:col-span-2">
-            <label for="reason" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Alasan <span class="text-rose-500">*</span></label>
-            <input id="reason" type="text" name="reason" required maxlength="255" value="{{ old('reason', $adjustment->reason) }}" placeholder="Contoh: barang rusak saat bongkar muat" class="{{ $inputClass }}">
+            <label for="reason" class="block text-xs font-bold text-gray-700 mb-2">Alasan <span class="text-rose-500">*</span></label>
+            <input id="reason" type="text" name="reason" required maxlength="255" value="{{ old('reason', $adjustment->reason) }}" placeholder="Barang rusak saat bongkar" class="{{ $inputClass }}">
         </div>
         <div class="sm:col-span-2">
-            <label for="notes" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Catatan</label>
+            <label for="notes" class="block text-xs font-bold text-gray-700 mb-2">Catatan</label>
             <textarea id="notes" name="notes" rows="2" class="{{ $inputClass }}">{{ old('notes', $adjustment->notes) }}</textarea>
         </div>
     </div>
@@ -63,16 +63,16 @@
             <button type="button" @click="addItem()" class="px-3 py-1.5 text-xs font-semibold text-[#15803d] border border-[#15803d]/40 hover:bg-[#f0fdf4] rounded-lg transition">Tambah item</button>
         </div>
 
-        <p x-show="!warehouseId" class="text-xs text-gray-500 mb-3">Pilih gudang dulu agar qty saat ini dan rak dapat dimuat.</p>
+        <p x-show="!warehouseId" class="text-xs text-gray-500 mb-3">Pilih gudang dulu untuk memuat qty dan rak.</p>
 
         <div class="space-y-3">
             <template x-for="(item, i) in items" :key="item.key">
                 <fieldset class="rounded-xl border border-gray-200 p-4 space-y-3">
-                    <legend class="px-1 text-[11px] font-bold text-gray-500 uppercase tracking-wider" x-text="'Item ' + (i + 1)"></legend>
+                    <legend class="px-1 text-[11px] font-bold text-gray-500" x-text="'Item ' + (i + 1)"></legend>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="relative">
-                            <label :for="'q' + item.key" class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Produk <span class="text-rose-500">*</span></label>
+                            <label :for="'q' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Produk <span class="text-rose-500">*</span></label>
                             <input :id="'q' + item.key" type="text" autocomplete="off" x-model="item.label" @input.debounce.300ms="searchProducts(item)" @keydown.escape="item.results = []"
                                    placeholder="Ketik nama atau SKU" class="{{ $inputClass }}" :aria-invalid="!item.product_id && item.touched ? 'true' : 'false'">
                             <input type="hidden" :name="'items[' + i + '][product_id]'" :value="item.product_id">
@@ -84,7 +84,7 @@
                             <p x-show="item.empty" x-cloak class="text-[11px] text-gray-500 mt-1">Produk tidak ditemukan.</p>
                         </div>
                         <div>
-                            <label :for="'r' + item.key" class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Rak (opsional)</label>
+                            <label :for="'r' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Rak (opsional)</label>
                             <select :id="'r' + item.key" :name="'items[' + i + '][rak_id]'" x-model="item.rak_id" @change="loadStock(item)" class="{{ $inputClass }}">
                                 <option value="">Tanpa rak (seluruh gudang)</option>
                                 <template x-for="r in raks" :key="r.id"><option :value="r.id" x-text="r.name" :selected="String(r.id) === String(item.rak_id)"></option></template>
@@ -94,19 +94,19 @@
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
-                            <span class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Qty saat ini</span>
+                            <span class="block text-[11px] font-bold text-gray-600 mb-1">Qty saat ini</span>
                             <div class="{{ $inputClass }} bg-gray-50 text-gray-700" x-text="item.product_id ? fmt(item.current) : '-'"></div>
                         </div>
                         <div>
-                            <label :for="'a' + item.key" class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Qty setelah <span class="text-rose-500">*</span></label>
+                            <label :for="'a' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Qty setelah <span class="text-rose-500">*</span></label>
                             <input :id="'a' + item.key" type="number" step="0.01" min="0" required :name="'items[' + i + '][adjusted_qty]'" x-model.number="item.adjusted_qty" class="{{ $inputClass }}">
                         </div>
                         <div>
-                            <label :for="'c' + item.key" class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Harga satuan</label>
+                            <label :for="'c' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Harga satuan</label>
                             <input :id="'c' + item.key" type="number" step="0.01" min="0" :name="'items[' + i + '][unit_cost]'" x-model.number="item.unit_cost" class="{{ $inputClass }}">
                         </div>
                         <div>
-                            <span class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Selisih</span>
+                            <span class="block text-[11px] font-bold text-gray-600 mb-1">Selisih</span>
                             <div class="{{ $inputClass }} bg-gray-50 font-semibold" :class="diff(item) === 0 ? 'text-gray-500' : (signOk(item) ? 'text-[#15803d]' : 'text-rose-600')">
                                 <span x-text="(diff(item) > 0 ? '+' : '') + fmt(diff(item))"></span>
                                 <span class="font-normal text-gray-500" x-text="' (Rp ' + fmt(diff(item) * (item.unit_cost || 0)) + ')'"></span>
@@ -115,11 +115,11 @@
                     </div>
 
                     <p x-show="item.product_id && diff(item) !== 0 && !signOk(item)" x-cloak class="text-xs text-rose-600"
-                       x-text="type === 'increase' ? 'Untuk penambahan, qty setelah harus lebih besar dari qty saat ini.' : 'Untuk pengurangan, qty setelah harus lebih kecil dari qty saat ini.'"></p>
+                       x-text="type === 'increase' ? 'Qty setelah harus lebih besar dari qty saat ini.' : 'Qty setelah harus lebih kecil dari qty saat ini.'"></p>
 
                     <div class="flex items-end gap-3">
                         <div class="flex-1">
-                            <label :for="'n' + item.key" class="block text-[11px] font-bold text-gray-600 uppercase tracking-wider mb-1">Catatan item</label>
+                            <label :for="'n' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Catatan item</label>
                             <input :id="'n' + item.key" type="text" :name="'items[' + i + '][notes]'" x-model="item.notes" class="{{ $inputClass }}">
                         </div>
                         <button type="button" @click="removeItem(i)" x-show="items.length > 1" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition">Hapus item</button>

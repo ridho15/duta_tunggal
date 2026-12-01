@@ -7,13 +7,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Permintaan Barang (OR)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Permintaan Pembelian (Order Request)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftar pengajuan pengadaan barang dari cabang dan gudang sebelum diterbitkan Purchase Order.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Permintaan Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('pembelian.or.create')
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Permintaan</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Permintaan</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_requests'] ?? 0) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -45,13 +44,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2">Semua dokumen OR yang diajukan</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Menunggu Otorisasi</p>
+                    <p class="text-xs font-semibold text-gray-500">Menunggu Otorisasi</p>
                     <p class="text-2xl font-bold text-amber-600 mt-1">{{ number_format($kpi['waiting_approval_count'] ?? 0) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -66,7 +64,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Disetujui / Siap PO</p>
+                    <p class="text-xs font-semibold text-gray-500">Disetujui / Siap PO</p>
                     <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($kpi['approved_count'] ?? 0) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -75,13 +73,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-emerald-600 mt-2">Siap diproses oleh Purchasing</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Ditolak</p>
+                    <p class="text-xs font-semibold text-gray-500">Ditolak</p>
                     <p class="text-2xl font-bold text-rose-600 mt-1">{{ number_format($kpi['rejected_count'] ?? 0) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -90,7 +87,6 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-rose-500 mt-2">Permintaan yang tidak disetujui</p>
         </div>
     </div>
 
@@ -115,9 +111,7 @@
                     class="py-3 px-3 text-xs font-bold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition {{ $activeTab === $key ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
                 >
                     <span>{{ $tab['label'] }}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $activeTab === $key ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }}">
-                        {{ $tab['count'] }}
-                    </span>
+                    <span class="font-normal">({{ $tab['count'] }})</span>
                 </a>
             @endforeach
         </div>
@@ -134,7 +128,7 @@
                         type="text"
                         name="search"
                         value="{{ $search }}"
-                        placeholder="Cari No. Request, keperluan, atau produk..."
+                        placeholder="No. request, keperluan, atau produk"
                         class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                     />
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -209,7 +203,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <th class="py-3 px-4">No. Request</th>
                         <th class="py-3 px-3">Tgl Request</th>
                         <th class="py-3 px-3">Tgl Dibutuhkan</th>
@@ -352,8 +346,7 @@
                                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
-                                <p class="text-sm font-semibold text-gray-600">Tidak ada permintaan pembelian ditemukan</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Gunakan tombol "Buat Permintaan Baru" untuk menambahkan transaksi.</p>
+                                <p class="text-sm font-semibold text-gray-600">Tidak ada permintaan yang cocok. Ubah filter atau buat permintaan baru.</p>
                             </td>
                         </tr>
                     @endforelse

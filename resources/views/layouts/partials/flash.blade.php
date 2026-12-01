@@ -153,7 +153,7 @@
             </svg>
         </div>
         <div class="flex-1 font-semibold pr-6">
-            <div class="font-bold mb-1">Perhatian / Validasi Ditolak:</div>
+            <div class="font-bold mb-1">Periksa isian berikut:</div>
             <ul class="list-disc pl-4 text-xs font-medium space-y-0.5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>

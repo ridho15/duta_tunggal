@@ -7,15 +7,14 @@
     {{-- Header & Navigasi --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.spk.index') }}" class="hover:text-gray-700">Perintah Kerja (SPK)</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('manufaktur.spk.show', $manufacturingOrder) }}" class="hover:text-gray-700">{{ $manufacturingOrder->mo_number }}</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-amber-600 font-bold">Ubah SPK</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Ubah SPK: {{ $manufacturingOrder->mo_number }}</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Penyesuaian target kuantitas atau jadwal pengerjaan lantai produksi.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Ubah SPK: {{ $manufacturingOrder->mo_number }}</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -32,7 +31,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
-                Perbarui SPK
+                Simpan
             </button>
         </div>
     </div>
@@ -44,7 +43,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan pengisian data:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside text-xs pl-7 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -60,12 +59,12 @@
 
         <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-5">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3">
-                Parameter Perintah Kerja (Draft)
+                Data SPK
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
                         Nomor SPK / MO <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -83,13 +82,13 @@
                         label="Cabang Pabrik"
                         :options="$cabangs->map(fn($cb) => ['id' => $cb->id, 'label' => $cb->nama, 'subtext' => $cb->kode])->all()"
                         :value="old('cabang_id', $manufacturingOrder->cabang_id)"
-                        placeholder="-- Pilih Cabang --"
+                        placeholder="Pilih cabang"
                         :required="true"
                     />
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
                         Kuantitas Target Dibuat <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -104,8 +103,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                        Produk Jadi Target
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        Produk jadi
                     </label>
                     <input
                         type="text"
@@ -116,8 +115,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                        Target Tanggal Mulai
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        Tanggal mulai
                     </label>
                     <input
                         type="date"
@@ -128,8 +127,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                        Target Tanggal Selesai
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        Target selesai
                     </label>
                     <input
                         type="date"
@@ -140,8 +139,8 @@
                 </div>
 
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                        Instruksi Kerja (Catatan)
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        Catatan
                     </label>
                     <textarea
                         name="notes"
@@ -162,7 +161,7 @@
                     type="submit"
                     class="px-5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                 >
-                    Simpan Perubahan SPK
+                    Simpan
                 </button>
             </div>
         </div>

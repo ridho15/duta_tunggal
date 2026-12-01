@@ -15,8 +15,7 @@
                     </svg>
                 </span>
                 <div>
-                    <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Retur Pembelian &amp; Debit Note</h1>
-                    <p class="text-sm text-gray-500 mt-0.5">Kelola pengembalian barang rusak/tidak sesuai ke vendor, pemotongan stok fisik, dan nota debit hutang dagang.</p>
+                    <h1 class="text-xl font-semibold text-gray-900">Retur Pembelian &amp; Debit Note</h1>
                 </div>
             </div>
         </div>
@@ -42,11 +41,10 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Total Nilai Disetujui</div>
+                <div class="text-[11px] font-medium text-gray-500">Total Nilai Disetujui</div>
                 <div class="text-lg font-bold text-gray-900 truncate" title="{{ \App\Helpers\MoneyHelper::rupiah($kpi['total_approved_amount']) }}">
                     {{ \App\Helpers\MoneyHelper::rupiah($kpi['total_approved_amount']) }}
                 </div>
-                <div class="text-[10px] text-gray-400">Total kredit hutang / klaim</div>
             </div>
         </div>
 
@@ -58,7 +56,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Retur Bulan Ini</div>
+                <div class="text-[11px] font-medium text-gray-500">Retur Bulan Ini</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
                     {{ $kpi['this_month_count'] }} Dokumen
                 </div>
@@ -74,7 +72,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Menunggu Persetujuan</div>
+                <div class="text-[11px] font-medium text-gray-500">Menunggu Persetujuan</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
                     {{ $kpi['pending_approval_count'] }} Retur
                 </div>
@@ -90,7 +88,7 @@
                 </svg>
             </div>
             <div class="min-w-0">
-                <div class="text-[11px] font-medium text-gray-500 uppercase tracking-wider">Draft Disimpan</div>
+                <div class="text-[11px] font-medium text-gray-500">Draft Disimpan</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
                     {{ $kpi['draft_count'] }} Retur
                 </div>
@@ -135,13 +133,13 @@
                 {{-- Grup Kiri: Input Pencarian & Dropdown Filter --}}
                 <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-[11px] font-medium text-gray-600 mb-1">Cari Retur / Supplier / GRN</label>
+                        <label class="block text-[11px] font-medium text-gray-600 mb-1">Cari</label>
                         <div class="relative">
                             <input
                                 type="text"
                                 name="q"
                                 value="{{ $search }}"
-                                placeholder="Ketik No. Nota Retur, Supplier, No. GRN..."
+                                placeholder="No. retur, supplier, atau GRN"
                                 class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
                             />
                             <svg class="w-4 h-4 absolute left-2.5 top-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -197,7 +195,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="px-4 py-3">No. Nota Retur</th>
                         <th class="px-4 py-3">Tanggal</th>
                         <th class="px-4 py-3">Supplier / Vendor</th>
@@ -358,7 +356,7 @@
                                         href="{{ route('pembelian.returns.pdf', $ret->id) }}"
                                         target="_blank"
                                         class="p-1 text-gray-500 hover:text-gray-800 transition"
-                                        title="Cetak Nota Retur PDF"
+                                        title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -391,8 +389,7 @@
                                     <svg class="w-12 h-12 mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14 4 9l5-5m0 0h10a6 6 0 0 1 0 12h-3" />
                                     </svg>
-                                    <p class="text-sm font-medium text-gray-600">Tidak ada dokumen retur pembelian yang ditemukan.</p>
-                                    <p class="text-xs text-gray-400 mt-1">Gunakan tombol "Buat Retur Pembelian" di kanan atas untuk membuat retur baru.</p>
+                                    <p class="text-sm font-medium text-gray-600">Tidak ada retur yang cocok. Ubah filter atau buat retur baru.</p>
                                 </div>
                             </td>
                         </tr>
@@ -428,21 +425,14 @@
                         <p id="approveModalTitle" class="text-xs text-gray-500"></p>
                     </div>
                 </div>
-                <div class="p-3 bg-emerald-50/60 border border-emerald-100 rounded-lg text-xs text-emerald-800 space-y-1 mb-3">
-                    <p class="font-semibold">Efek Otomatis Persetujuan:</p>
-                    <ul class="list-disc list-inside space-y-0.5 text-[11px]">
-                        <li>Stok fisik barang di gudang akan dikurangi otomatis.</li>
-                        <li>Jurnal Akuntansi GL: Debit Hutang Dagang, Kredit Persediaan (+ Kredit PPN jika ada).</li>
-                        <li>Saldo sisa hutang pada Faktur Pembelian (AP) akan terpotong senilai retur.</li>
-                    </ul>
-                </div>
+                <p class="text-xs text-emerald-800 mb-3">Stok gudang berkurang dan hutang faktur terpotong senilai retur.</p>
                 <div>
                     <label class="block text-xs font-medium text-gray-700 mb-1">Catatan Persetujuan (Opsional)</label>
                     <textarea
                         name="approval_notes"
                         rows="2"
                         class="w-full text-xs p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
-                        placeholder="Contoh: Barang cacat sudah diverifikasi fisik dan disetujui retur ke vendor."
+                        placeholder="Barang cacat sudah dicek"
                     ></textarea>
                 </div>
             </div>
@@ -451,7 +441,7 @@
                     Batal
                 </button>
                 <button type="submit" class="px-4 py-1.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-semibold rounded-lg shadow-sm transition">
-                    Ya, Setujui &amp; Proses Akuntansi
+                    Ya, Setujui
                 </button>
             </div>
         </form>
@@ -485,7 +475,7 @@
                         required
                         minlength="5"
                         class="w-full text-xs p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-red-500 focus:border-red-500"
-                        placeholder="Wajib diisi. Contoh: Masa garansi pengembalian habis atau kerusakan akibat kelalaian internal."
+                        placeholder="Masa garansi habis"
                     ></textarea>
                 </div>
             </div>
@@ -553,7 +543,7 @@
 
     function openDeleteModal(id, notaRetur) {
         document.getElementById('deleteForm').action = "{{ url('pembelian/retur') }}/" + id;
-        document.getElementById('deleteModalBody').innerText = 'Apakah Anda yakin ingin menghapus draft retur ' + notaRetur + '? Tindakan ini dapat dipulihkan.';
+        document.getElementById('deleteModalBody').innerText = 'Hapus draft retur ' + notaRetur + '?';
         document.getElementById('deleteModal').classList.remove('hidden');
     }
     function closeDeleteModal() {

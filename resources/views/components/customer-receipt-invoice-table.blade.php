@@ -569,6 +569,6 @@
     </script>
 @else
     <div class="text-center py-8 text-gray-500 dark:text-gray-400">
-        <p>{{ $message ?? 'Silakan pilih customer terlebih dahulu untuk melihat invoice' }}</p>
+        <p>{{ $message ?? 'Pilih customer untuk melihat invoice.' }}</p>
     </div>
 @endif

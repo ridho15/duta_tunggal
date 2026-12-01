@@ -18,13 +18,13 @@
     {{-- Header & Aksi --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.payments.index') }}" class="hover:text-gray-700">Pembayaran Hutang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $payment->payment_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $payment->payment_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $payment->payment_number }}</h1>
                 @if ($isPaid)
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                         Lunas
@@ -133,7 +133,6 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold text-gray-900">1. Draft Dibuat</p>
-                    <p class="text-[11px] text-gray-400">Rincian faktur terdata</p>
                 </div>
             </div>
 
@@ -144,7 +143,6 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold {{ !$isDraft ? 'text-gray-900' : 'text-gray-400' }}">2. Posting Buku Besar</p>
-                    <p class="text-[11px] text-gray-400">Jurnal Kas/Bank terbentuk</p>
                 </div>
             </div>
 
@@ -155,14 +153,13 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold {{ ($isPaid || $isPartial) ? 'text-gray-900' : 'text-gray-400' }}">3. Pemotongan Hutang</p>
-                    <p class="text-[11px] text-gray-400">Saldo AP dikurangi</p>
                 </div>
             </div>
 
             {{-- Step 4: Status Akhir --}}
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $isPaid ? 'bg-emerald-100 text-[#15803d]' : ($isCancelled ? 'bg-rose-100 text-rose-600' : 'bg-gray-100 text-gray-400') }}">
-                    {{ $isPaid ? '★' : ($isCancelled ? '✕' : '4') }}
+                    {{ $isPaid ? '✓' : ($isCancelled ? '✕' : '4') }}
                 </div>
                 <div>
                     <p class="text-xs font-bold {{ $isPaid ? 'text-emerald-800' : ($isCancelled ? 'text-rose-700' : 'text-gray-400') }}">
@@ -178,7 +175,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total Pembayaran --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Nominal Pembayaran</span>
+            <span class="text-xs font-bold text-gray-500">Total Nominal Pembayaran</span>
             @php $pph23 = (float) $payment->vendorPaymentDetail->sum('pph23_amount'); @endphp
             <div class="mt-2 text-xl font-bold text-[#15803d]">
                 {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment - $pph23) }}
@@ -186,13 +183,12 @@
             @if ($pph23 > 0)
                 <p class="text-[11px] text-gray-600 mt-1">Pelunasan hutang {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }} − PPh 23 dipotong {{ \App\Helpers\MoneyHelper::rupiah($pph23) }} (Utang PPh 23)</p>
             @else
-                <p class="text-[11px] text-gray-400 mt-1">Dikeluarkan dari kas/bank perusahaan</p>
             @endif
         </div>
 
         {{-- Akun Kas & Bank --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Akun Kas / Bank Pengeluar</span>
+            <span class="text-xs font-bold text-gray-500">Akun Kas / Bank Pengeluar</span>
             <div class="mt-2 text-sm font-bold text-gray-900 truncate" title="{{ $payment->coa ? $payment->coa->name : '-' }}">
                 {{ $payment->coa ? "({$payment->coa->code}) {$payment->coa->name}" : '-' }}
             </div>
@@ -201,7 +197,7 @@
 
         {{-- Rekening Tujuan Vendor --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Rekening Tujuan Vendor</span>
+            <span class="text-xs font-bold text-gray-500">Rekening Tujuan Vendor</span>
             <div class="mt-2 text-sm font-semibold text-gray-900 truncate" title="{{ $payment->target_bank_account ?: '-' }}">
                 {{ $payment->target_bank_account ?: '-' }}
             </div>
@@ -210,7 +206,7 @@
 
         {{-- Cabang & Tanggal --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Tanggal &amp; Cabang</span>
+            <span class="text-xs font-bold text-gray-500">Tanggal &amp; Cabang</span>
             <div class="mt-2 text-sm font-semibold text-gray-900">
                 {{ $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y') : '-' }}
             </div>
@@ -230,9 +226,7 @@
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Faktur yang Dilunasi</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-gray-200 text-gray-700">
-                        {{ $payment->vendorPaymentDetail->count() }}
-                    </span>
+                    <span class="font-normal">({{ $payment->vendorPaymentDetail->count() }})</span>
                 </button>
 
                 <button
@@ -242,9 +236,7 @@
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Jurnal Buku Besar (GL)</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-gray-200 text-gray-700">
-                        {{ $payment->journalEntries->count() }}
-                    </span>
+                    <span class="font-normal">({{ $payment->journalEntries->count() }})</span>
                 </button>
 
                 <button
@@ -265,9 +257,9 @@
         <div x-show="activeTab === 'invoices'" class="p-4 sm:p-6 space-y-4">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-left text-xs">
-                    <thead class="bg-gray-50 text-gray-600 font-bold uppercase tracking-wider">
+                    <thead class="bg-gray-50 text-gray-600 font-bold">
                         <tr>
-                            <th class="px-4 py-3">No. Faktur Vendor / Sistem</th>
+                            <th class="px-4 py-3">No. Faktur</th>
                             <th class="px-4 py-3">Tanggal Faktur</th>
                             <th class="px-4 py-3 text-right">Total Faktur</th>
                             <th class="px-4 py-3 text-right">Nominal Dilunasi</th>
@@ -341,7 +333,7 @@
             @if ($payment->journalEntries->isNotEmpty())
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200 text-left text-xs">
-                        <thead class="bg-gray-50 text-gray-600 font-bold uppercase tracking-wider">
+                        <thead class="bg-gray-50 text-gray-600 font-bold">
                             <tr>
                                 <th class="px-4 py-3">Tanggal Jurnal</th>
                                 <th class="px-4 py-3">No. Referensi</th>
@@ -378,7 +370,7 @@
                         </tbody>
                         <tfoot class="bg-gray-50 font-bold text-gray-900">
                             <tr>
-                                <td colspan="3" class="px-4 py-2.5 text-right uppercase tracking-wider text-xs">Total:</td>
+                                <td colspan="3" class="px-4 py-2.5 text-right text-xs">Total:</td>
                                 <td class="px-4 py-2.5 text-right text-xs text-[#15803d]">
                                     {{ \App\Helpers\MoneyHelper::rupiah($payment->journalEntries->sum('debit')) }}
                                 </td>
@@ -398,7 +390,7 @@
                         </svg>
                     </div>
                     <p class="font-bold text-gray-700 text-xs">Belum ada jurnal Buku Besar</p>
-                    <p class="text-[11px] text-gray-400 mt-0.5">Jurnal akuntansi otomatis terbentuk saat status pembayaran diposting ke Buku Besar.</p>
+                    <p class="text-[11px] text-gray-400 mt-0.5">Jurnal terbentuk saat pembayaran diposting.</p>
                 </div>
             @endif
         </div>
@@ -408,7 +400,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {{-- Bukti Pembayaran File --}}
                 <div class="space-y-2">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700">Berkas Bukti Transfer / Pembayaran</h3>
+                    <h3 class="text-xs font-bold text-gray-700">Bukti Transfer</h3>
                     @if ($payment->proof_file)
                         <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3">
@@ -432,14 +424,14 @@
                         </div>
                     @else
                         <div class="p-4 bg-gray-50 border border-dashed border-gray-200 rounded-xl text-center text-gray-400 text-xs">
-                            Tidak ada berkas bukti transfer yang diunggah.
+                            Tidak ada bukti transfer.
                         </div>
                     @endif
                 </div>
 
                 {{-- Catatan Internal --}}
                 <div class="space-y-2">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700">Catatan Internal</h3>
+                    <h3 class="text-xs font-bold text-gray-700">Catatan Internal</h3>
                     <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-700 whitespace-pre-line min-h-[5rem]">
                         {{ $payment->notes ?: 'Tidak ada catatan untuk transaksi pembayaran ini.' }}
                     </div>
@@ -498,17 +490,17 @@
                                     Batalkan Pembayaran {{ $payment->payment_number }}
                                 </h3>
                                 <p class="mt-2 text-xs text-gray-500 leading-relaxed">
-                                    Pembatalan akan <strong>mengembalikan saldo hutang (AP)</strong> pada faktur terkait dan <strong>menghapus jurnal pengeluaran kas/bank</strong> yang telah tercatat di Buku Besar.
+                                    Saldo hutang faktur dikembalikan dan jurnal kas/bank dihapus.
                                 </p>
                                 <div class="mt-3">
-                                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                                    <label class="block text-xs font-bold text-gray-700 mb-1">
                                         Alasan Pembatalan <span class="text-red-500">*</span>
                                     </label>
                                     <textarea
                                         name="cancel_reason"
                                         rows="3"
                                         required
-                                        placeholder="Tuliskan alasan mengapa pembayaran ini dibatalkan..."
+                                        placeholder="Salah nominal transfer"
                                         class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500"
                                     ></textarea>
                                 </div>
@@ -588,7 +580,7 @@
                                         Hapus Draft Pembayaran
                                     </h3>
                                     <p class="mt-2 text-xs text-gray-500 leading-relaxed">
-                                        Apakah Anda yakin ingin menghapus draft pembayaran <strong>{{ $payment->payment_number }}</strong>? Tindakan ini tidak dapat dibatalkan.
+                                        Hapus draft <strong>{{ $payment->payment_number }}</strong>? Tidak bisa dibatalkan.
                                     </p>
                                 </div>
                             </div>
@@ -629,7 +621,7 @@
             Posting pembayaran <span class="font-bold text-gray-900 font-mono">{{ $payment->payment_number }}</span> ke Buku Besar?
         </p>
         <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Jurnal pengeluaran kas/bank akan dibukukan dan saldo hutang vendor terkait akan langsung dipotong.
+            Jurnal kas/bank dibukukan dan hutang vendor langsung berkurang.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

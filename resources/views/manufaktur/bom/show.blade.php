@@ -1,19 +1,19 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Detail Resep BOM: ' . $billOfMaterial->code . ' – Duta Tunggal ERP')
+@section('title', 'BOM ' . $billOfMaterial->code . ' – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12" x-data>
     {{-- Header & Action Buttons --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.bom.index') }}" class="hover:text-gray-700">Resep BOM</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $billOfMaterial->code }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $billOfMaterial->nama_bom }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $billOfMaterial->nama_bom }}</h1>
                 @if ($billOfMaterial->is_active)
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -57,7 +57,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
-                Ubah Resep
+                Ubah
             </a>
             @endaccessRoute
 
@@ -79,7 +79,7 @@
                     type="button"
                     @click="$dispatch('open-modal-delete-bom')"
                     class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition"
-                    title="Hapus Resep"
+                    title="Hapus"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -97,13 +97,13 @@
         <div class="lg:col-span-2 space-y-6">
             {{-- Kartu Info Produk Jadi --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
-                    Spesifikasi Produk Jadi (Output)
+                <h2 class="text-xs font-extrabold text-gray-500 border-b border-gray-100 pb-2">
+                    Produk Jadi
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Nama Produk Jadi:</span>
+                        <span class="text-gray-400 block text-[11px]">Produk jadi</span>
                         <span class="font-bold text-gray-900 text-sm block mt-0.5">
                             {{ $billOfMaterial->product?->name ?? 'Produk Tidak Ditemukan' }}
                         </span>
@@ -111,30 +111,29 @@
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Hasil Target Produksi:</span>
+                        <span class="text-gray-400 block text-[11px]">Hasil per batch</span>
                         <span class="font-extrabold text-gray-900 text-sm block mt-0.5">
                             {{ rtrim(rtrim((string) $billOfMaterial->quantity, '0'), '.') }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}
                         </span>
-                        <span class="text-gray-400 text-[11px]">Formula dasar per batch</span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Cabang / Pabrik:</span>
+                        <span class="text-gray-400 block text-[11px]">Cabang</span>
                         <span class="font-semibold text-gray-800 block mt-0.5">
                             {{ $billOfMaterial->cabang?->nama ?? 'Semua Cabang' }}
                         </span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Status Ketersediaan:</span>
+                        <span class="text-gray-400 block text-[11px]">Status</span>
                         <span class="inline-flex items-center gap-1.5 font-bold mt-0.5 {{ $billOfMaterial->is_active ? 'text-emerald-700' : 'text-gray-500' }}">
-                            {{ $billOfMaterial->is_active ? 'Siap digunakan pada SPK' : 'Diarsipkan (Nonaktif)' }}
+                            {{ $billOfMaterial->is_active ? 'Aktif' : 'Nonaktif' }}
                         </span>
                     </div>
 
                     @if ($billOfMaterial->note)
                         <div class="sm:col-span-2 p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <span class="text-gray-400 block text-[10.5px] uppercase font-bold tracking-wider mb-0.5">Instruksi Khusus / Catatan:</span>
+                            <span class="text-gray-400 block text-[10.5px] font-bold mb-0.5">Catatan</span>
                             <p class="text-gray-700 text-xs">{{ $billOfMaterial->note }}</p>
                         </div>
                     @endif
@@ -145,21 +144,20 @@
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-500">
-                            Komponen Bahan Baku
+                        <h2 class="text-xs font-extrabold text-gray-500">
+                            Komponen Bahan Baku ({{ $billOfMaterial->items->count() }})
                         </h2>
-                        <p class="text-xs text-gray-400 mt-0.5">Total {{ $billOfMaterial->items->count() }} jenis material dibutuhkan</p>
                     </div>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                        <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                             <tr>
                                 <th class="py-2.5 px-3">Bahan Baku</th>
-                                <th class="py-2.5 px-3 text-center">Kebutuhan Qty</th>
+                                <th class="py-2.5 px-3 text-center">Qty</th>
                                 <th class="py-2.5 px-3 text-right">Biaya Satuan</th>
-                                <th class="py-2.5 px-3 text-right">Subtotal Biaya</th>
+                                <th class="py-2.5 px-3 text-right">Subtotal</th>
                                 <th class="py-2.5 px-3">Catatan</th>
                             </tr>
                         </thead>
@@ -191,8 +189,8 @@
                         </tbody>
                         <tfoot class="border-t-2 border-gray-200 bg-gray-50/50 font-bold">
                             <tr>
-                                <td colspan="3" class="py-2.5 px-3 text-right text-gray-700 uppercase tracking-wider text-[11px]">
-                                    Total Biaya Material:
+                                <td colspan="3" class="py-2.5 px-3 text-right text-gray-700 text-[11px]">
+                                    Total bahan
                                 </td>
                                 <td class="py-2.5 px-3 text-right font-mono text-[#15803d]">
                                     Rp {{ number_format($totalMaterialCost, 0, ',', '.') }}
@@ -209,33 +207,33 @@
         <div class="space-y-6">
             {{-- Kartu Ringkasan Struktur Biaya --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
+                <h3 class="text-xs font-extrabold text-gray-500 border-b border-gray-100 pb-2">
                     Struktur Biaya Produksi
                 </h3>
 
                 <div class="space-y-2.5 text-xs divide-y divide-gray-100">
                     <div class="flex justify-between py-1">
-                        <span class="text-gray-600">Total Biaya Bahan Baku:</span>
+                        <span class="text-gray-600">Bahan baku</span>
                         <span class="font-mono font-bold text-gray-900">Rp {{ number_format($totalMaterialCost, 0, ',', '.') }}</span>
                     </div>
 
                     <div class="flex justify-between py-1">
-                        <span class="text-gray-600">Biaya Tenaga Kerja (TKL):</span>
+                        <span class="text-gray-600">Tenaga kerja (TKL)</span>
                         <span class="font-mono font-bold text-gray-900">Rp {{ number_format((float) $billOfMaterial->labor_cost, 0, ',', '.') }}</span>
                     </div>
 
                     <div class="flex justify-between py-1">
-                        <span class="text-gray-600">Biaya Overhead Pabrik (FOH):</span>
+                        <span class="text-gray-600">Overhead (FOH)</span>
                         <span class="font-mono font-bold text-gray-900">Rp {{ number_format((float) $billOfMaterial->overhead_cost, 0, ',', '.') }}</span>
                     </div>
 
                     <div class="flex justify-between pt-3 pb-1 border-t-2 border-gray-200 text-sm font-extrabold text-[#15803d]">
-                        <span>Grand Total Biaya BOM:</span>
+                        <span>Total biaya BOM</span>
                         <span class="font-mono text-base">Rp {{ number_format((float) $billOfMaterial->total_cost, 0, ',', '.') }}</span>
                     </div>
 
                     <div class="flex justify-between pt-2 text-xs font-bold text-emerald-800 bg-emerald-50/70 p-3 rounded-xl border border-emerald-100">
-                        <span>Estimasi HPP per Unit:</span>
+                        <span>HPP per unit</span>
                         <span class="font-mono text-sm font-extrabold">Rp {{ number_format($costPerUnit, 0, ',', '.') }} / {{ $billOfMaterial->uom?->name ?? 'unit' }}</span>
                     </div>
                 </div>
@@ -246,7 +244,7 @@
                         href="{{ route('manufaktur.spk.create', ['bom_id' => $billOfMaterial->id]) }}"
                         class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                     >
-                        Buat Surat Perintah Kerja (SPK)
+                        Buat SPK
                     </a>
                 </div>
                 @endaccessRoute
@@ -254,7 +252,7 @@
 
             {{-- Kartu Riwayat Penggunaan di Rencana Produksi / SPK --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
+                <h3 class="text-xs font-extrabold text-gray-500 border-b border-gray-100 pb-2">
                     Penggunaan di Rencana / SPK
                 </h3>
 
@@ -274,7 +272,7 @@
                     </div>
                 @else
                     <div class="py-4 text-center text-gray-400 text-xs">
-                        Belum pernah digunakan pada SPK atau rencana produksi manapun.
+                        Belum dipakai di SPK.
                     </div>
                 @endif
             </div>
@@ -285,18 +283,15 @@
     @accessRoute('manufaktur.bom.destroy')
     <x-confirmation-modal
         name="delete-bom"
-        title="Hapus Resep BOM"
+        title="Hapus BOM?"
         variant="danger"
-        confirm-text="Ya, Hapus Resep"
+        confirm-text="Hapus"
         cancel-text="Batal"
         action="{{ route('manufaktur.bom.destroy', $billOfMaterial) }}"
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus Resep BOM untuk produk <strong>{{ $billOfMaterial->product?->name }}</strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan.
+            BOM <strong>{{ $billOfMaterial->product?->name }}</strong> dihapus permanen.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

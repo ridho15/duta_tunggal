@@ -41,15 +41,14 @@
     {{-- Header Formulir --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.penerimaan.index') }}" class="hover:underline">Penerimaan Barang</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="hover:underline font-mono">{{ $receipt->receipt_number }}</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-amber-600 font-bold">Edit Draf</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Draf Penerimaan Barang</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Koreksi rincian fisik barang, nomor surat jalan, atau kuantitas sebelum resmi masuk stok.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Edit Draf Penerimaan Barang</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -69,7 +68,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div class="space-y-1">
-                    <h3 class="text-sm font-bold text-red-800">Terdapat kesalahan pada input formulir:</h3>
+                    <h3 class="text-sm font-bold text-red-800">Periksa isian berikut:</h3>
                     <ul class="text-xs text-red-700 list-disc list-inside space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -102,15 +101,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Nomor PO</span>
+                    <span class="text-xs font-bold text-gray-400 block">Nomor PO</span>
                     <span class="font-bold text-gray-900 block mt-0.5 font-mono">{{ $receipt->purchaseOrder->po_number ?? '-' }}</span>
                 </div>
                 <div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Supplier</span>
+                    <span class="text-xs font-bold text-gray-400 block">Supplier</span>
                     <span class="font-bold text-gray-900 block mt-0.5">{{ $receipt->purchaseOrder->supplier->name ?? '-' }}</span>
                 </div>
                 <div>
-                    <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Status Penerimaan Saat Ini</span>
+                    <span class="text-xs font-bold text-gray-400 block">Status</span>
                     <span class="inline-block mt-0.5 px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800 uppercase">
                         {{ $receipt->status }}
                     </span>
@@ -127,7 +126,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {{-- Tanggal Penerimaan --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Penerimaan <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -141,7 +140,7 @@
 
                 {{-- No. Surat Jalan Vendor --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         No. Surat Jalan Vendor
                     </label>
                     <input
@@ -154,7 +153,7 @@
 
                 {{-- Petugas Penerima --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Petugas Penerima Gudang <span class="text-red-500">*</span>
                     </label>
                     <x-searchable-select name="received_by" :options="collect($users)->map(fn ($user) => ['id' => $user->id, 'label' => $user->name])->values()" :value="(old('received_by', $receipt->received_by)) ?: collect($users)->first()?->id" :required="true" />
@@ -162,7 +161,7 @@
 
                 {{-- Upload Foto Baru --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tambah Foto Lampiran
                     </label>
                     <input
@@ -176,7 +175,7 @@
 
                 {{-- Catatan --}}
                 <div class="sm:col-span-2 lg:col-span-4">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Catatan Penerimaan Fisik
                     </label>
                     <textarea
@@ -192,7 +191,7 @@
                         <p class="text-xs font-bold text-amber-900">
                             Gudang terima berbeda dari gudang tujuan PO ({{ $receipt->purchaseOrder?->warehouse?->name ?? '-' }}).
                         </p>
-                        <p class="text-xs text-amber-900">Barang akan masuk ke stok gudang yang Anda pilih, bukan gudang tujuan PO. Jelaskan alasannya agar tercatat di dokumen.</p>
+                        <p class="text-xs text-amber-900">Stok masuk ke gudang yang dipilih. Isi alasannya.</p>
                         <label for="warehouse_override_reason" class="block text-xs font-bold text-gray-800">Alasan perubahan gudang <span class="text-red-500">*</span></label>
                         <textarea
                             id="warehouse_override_reason"
@@ -213,7 +212,6 @@
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
             <div class="border-b border-gray-100 pb-3">
                 <h2 class="text-base font-bold text-gray-900">Rincian Barang yang Diterima</h2>
-                <p class="text-xs text-gray-500">Sesuaikan kuantitas fisik tiba, barang yang diterima baik, dan barang yang ditolak.</p>
             </div>
 
             <div class="overflow-x-auto -mx-5 px-5">
@@ -308,7 +306,7 @@
                                             type="text"
                                             :name="'items[' + idx + '][reason_rejected]'"
                                             x-model="item.reason_rejected"
-                                            placeholder="Alasan penolakan..."
+                                            placeholder="Pecah"
                                             class="w-full py-1 px-2 text-xs text-red-700 rounded-lg border border-red-300 focus:outline-none focus:ring-1 focus:ring-red-500 bg-white"
                                             :required="item.qty_rejected > 0"
                                         />

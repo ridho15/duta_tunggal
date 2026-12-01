@@ -13,10 +13,7 @@
                 <span>&rsaquo;</span>
                 <span class="text-gray-800 font-semibold">Laporan Stok & Mutasi</span>
             </div>
-            <h1 class="text-2xl font-black text-gray-900 tracking-tight">Laporan Persediaan & Mutasi Stok</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Pantau saldo fisik persediaan, pergerakan barang masuk/keluar, dan analisis perputaran umur stok.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Laporan Persediaan & Mutasi Stok</h1>
         </div>
 
         {{-- Action Buttons (PDF & Excel) --}}
@@ -26,7 +23,7 @@
                 href="{{ route('gudang.laporan.pdf', request()->query()) }}"
                 target="_blank"
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl border border-gray-200 shadow-sm transition active:scale-[0.98]"
-                title="Cetak Laporan PDF (A4 Landscape)"
+                title="Cetak PDF"
             >
                 <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -39,7 +36,7 @@
             <a
                 href="{{ route('gudang.laporan.excel', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
-                title="Unduh Data ke Spreadsheet Excel (.xlsx)"
+                title="Unduh Excel"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -55,20 +52,17 @@
         $tabs = [
             'stock' => [
                 'label' => 'Posisi Stok Fisik',
-                'badge' => 'Saldo Real-Time',
-                'desc' => 'Saldo fisik di gudang, kuantitas reserved, stok bebas, dan peringatan batas minimum.',
+                'desc' => '',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
             ],
             'movement' => [
                 'label' => 'Riwayat Mutasi Stok',
-                'badge' => 'Pergerakan Barang',
-                'desc' => 'Pergerakan barang masuk (PO), keluar (DO), pindah antar gudang, dan hasil stok opname.',
+                'desc' => '',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>',
             ],
             'aging' => [
                 'label' => 'Analisis Umur Stok',
-                'badge' => 'Stock Aging',
-                'desc' => 'Klasifikasi perputaran barang: Aktif (≤30h), Slow Moving (≤90h), Stagnan, & Dead Stock.',
+                'desc' => 'Aktif ≤30 hari, Slow Moving ≤90 hari, lalu Stagnan dan Dead Stock.',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
             ],
         ];
@@ -91,17 +85,14 @@
                         </svg>
                     </span>
                     <div class="flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
-                                {{ $t['label'] }}
-                            </span>
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $isActive ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-600' }}">
-                                {{ $t['badge'] }}
-                            </span>
-                        </div>
-                        <p class="text-[11px] mt-0.5 {{ $isActive ? 'text-[#166534]' : 'text-gray-400' }} leading-tight line-clamp-2">
-                            {{ $t['desc'] }}
-                        </p>
+                        <span class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
+                            {{ $t['label'] }}
+                        </span>
+                        @if ($t['desc'])
+                            <p class="text-[11px] mt-0.5 {{ $isActive ? 'text-[#166534]' : 'text-gray-500' }} leading-tight">
+                                {{ $t['desc'] }}
+                            </p>
+                        @endif
                     </div>
                 </a>
             @endforeach
@@ -112,8 +103,8 @@
     @if (!empty($kpi))
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                    Total SKU Terdaftar
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
+                    Total SKU
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
                     {{ number_format($kpi['total_sku'], 0, ',', '.') }} SKU
@@ -121,8 +112,8 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                    Total Kuantitas Fisik
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
+                    Total Qty Fisik
                 </span>
                 <span class="text-base sm:text-lg font-black text-[#15803d] font-mono tracking-tight block">
                     {{ number_format($kpi['total_qty'], 0, ',', '.') }} pcs
@@ -130,7 +121,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Stok Dipesan (Reserved)
                 </span>
                 <span class="text-base sm:text-lg font-black text-amber-600 font-mono tracking-tight block">
@@ -139,7 +130,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Di Bawah Batas Minimum
                 </span>
                 <span class="text-base sm:text-lg font-black {{ $kpi['low_stock_count'] > 0 ? 'text-red-600' : 'text-gray-900' }} font-mono tracking-tight block">
@@ -148,7 +139,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Gudang Aktif
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -167,7 +158,7 @@
                 {{-- Gudang Filter --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Pilih Gudang
+                        Gudang
                     </label>
                     <select
                         name="warehouse_id"
@@ -185,7 +176,7 @@
                 {{-- Produk Filter --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Pilih Produk
+                        Produk
                     </label>
                     <select
                         name="product_id"
@@ -247,7 +238,7 @@
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
                     </svg>
-                    <span>Terapkan Filter</span>
+                    <span>Terapkan</span>
                 </button>
             </div>
         </form>
@@ -259,7 +250,7 @@
             @if ($type === 'stock')
                 {{-- TABEL MODE POSISI STOK --}}
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                         <tr>
                             <th class="px-3.5 py-3">Gudang</th>
                             <th class="px-3.5 py-3">Kode SKU</th>
@@ -309,7 +300,7 @@
                                     {{ number_format($qtyOnHand, 0, ',', '.') }}
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider {{ $badgeClass }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
                                         {{ $status }}
                                     </span>
                                 </td>
@@ -317,7 +308,7 @@
                         @empty
                             <tr>
                                 <td colspan="9" class="text-center py-12 text-gray-400">
-                                    Tidak ada data stok barang yang sesuai dengan filter.
+                                    Tidak ada stok yang cocok. Coba ubah filter.
                                 </td>
                             </tr>
                         @endforelse
@@ -327,7 +318,7 @@
             @elseif ($type === 'movement')
                 {{-- TABEL MODE RIWAYAT MUTASI --}}
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                         <tr>
                             <th class="px-3.5 py-3">Tanggal</th>
                             <th class="px-3.5 py-3">Kode SKU</th>
@@ -363,7 +354,7 @@
                                     {{ $m->rak->nama_rak ?? '-' }}
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border uppercase tracking-wider bg-gray-50 text-gray-700 border-gray-200">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border bg-gray-50 text-gray-700 border-gray-200">
                                         {{ $m->type ?? 'Movement' }}
                                     </span>
                                 </td>
@@ -380,7 +371,7 @@
                         @empty
                             <tr>
                                 <td colspan="9" class="text-center py-12 text-gray-400">
-                                    Tidak ada data mutasi stok pada periode ini.
+                                    Tidak ada mutasi pada periode ini. Coba ubah tanggal.
                                 </td>
                             </tr>
                         @endforelse
@@ -390,7 +381,7 @@
             @else
                 {{-- TABEL MODE AGING STOK --}}
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                         <tr>
                             <th class="px-3.5 py-3">Gudang</th>
                             <th class="px-3.5 py-3">Kode SKU</th>
@@ -448,7 +439,7 @@
                                     {{ $days !== null ? $days . ' hari' : '-' }}
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider {{ $badgeClass }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
                                         {{ $cat }}
                                     </span>
                                 </td>
@@ -456,7 +447,7 @@
                         @empty
                             <tr>
                                 <td colspan="10" class="text-center py-12 text-gray-400">
-                                    Tidak ada data inventori untuk analisis aging.
+                                    Tidak ada stok untuk dianalisis. Coba ubah filter.
                                 </td>
                             </tr>
                         @endforelse

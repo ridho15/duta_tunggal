@@ -67,7 +67,7 @@
                     @if ($cash['balance'] < 0)
                         Saldo minus, cek saldo awal
                     @elseif ($ap['due_soon'] > 0 && $cash['balance'] < $ap['due_soon'])
-                        Kurang {{ $rp($ap['due_soon'] - $cash['balance']) }} utk hutang 7 hr
+                        Kurang {{ $rp($ap['due_soon'] - $cash['balance']) }} untuk hutang 7 hari
                     @else
                         Masuk {{ $rp($cash['month_in']) }} bln ini
                     @endif
@@ -78,7 +78,7 @@
             <span class="block text-xs text-gray-600">Piutang</span>
             <span class="block text-lg font-semibold text-gray-900 tabular-nums">{{ $rp($ar['total']) }}</span>
             <span class="block text-xs tabular-nums {{ $ar['overdue'] > 0 ? 'text-amber-800' : 'text-gray-600' }}">
-                {{ $ar['overdue'] > 0 ? $rp($ar['overdue']) . ' telat (' . $ar['overdue_customers'] . ' cust)' : 'Tidak ada yang telat' }}
+                {{ $ar['overdue'] > 0 ? $rp($ar['overdue']) . ' telat (' . $ar['overdue_customers'] . ' customer)' : 'Tidak ada yang telat' }}
             </span>
         </a>
         <a href="{{ route('pembelian.invoices.index', ['tab' => $ap['overdue'] > 0 ? 'overdue' : 'unpaid']) }}" class="{{ $cell }} border-gray-200 lg:border-l">
@@ -88,9 +88,9 @@
                 @if ($ap['overdue'] > 0)
                     {{ $rp($ap['overdue']) }} lewat tempo
                 @elseif ($ap['due_soon'] > 0)
-                    {{ $rp($ap['due_soon']) }} tempo 7 hr ({{ $ap['due_soon_suppliers'] }} supp)
+                    {{ $rp($ap['due_soon']) }} tempo 7 hari ({{ $ap['due_soon_suppliers'] }} supplier)
                 @else
-                    Tidak ada tempo 7 hr
+                    Tidak ada tempo 7 hari
                 @endif
             </span>
         </a>
@@ -272,7 +272,7 @@
                     <li class="flex items-center justify-between gap-3 py-1.5">
                         <span class="text-gray-900 min-w-0">
                             @if ($s['undelivered_so'] > 0)
-                                <span class="tabular-nums font-semibold">{{ $s['undelivered_so'] }}</span> SO belum dibuatkan DO @if ($s['undelivered_oldest_days'] !== null) <span class="{{ $s['undelivered_oldest_days'] >= 3 ? 'text-amber-800' : 'text-gray-600' }}">(terlama {{ $s['undelivered_oldest_days'] }} hr)</span>@endif
+                                <span class="tabular-nums font-semibold">{{ $s['undelivered_so'] }}</span> SO belum dibuatkan DO @if ($s['undelivered_oldest_days'] !== null) <span class="{{ $s['undelivered_oldest_days'] >= 3 ? 'text-amber-800' : 'text-gray-600' }}">(terlama {{ $s['undelivered_oldest_days'] }} hari)</span>@endif
                             @else
                                 Semua SO sudah dibuatkan DO
                             @endif
