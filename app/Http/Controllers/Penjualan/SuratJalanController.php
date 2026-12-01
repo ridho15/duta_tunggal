@@ -167,6 +167,8 @@ class SuratJalanController extends Controller
             'expedition_name' => 'nullable|string|max:100',
             'tracking_number' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:500',
+            'package_count' => 'nullable|integer|min:1|max:9999',
+            'package_note' => 'nullable|string|max:150',
         ], [
             'delivery_date.after_or_equal' => 'Tanggal kirim tidak boleh sebelum tanggal Surat Jalan.',
         ]);
@@ -187,6 +189,8 @@ class SuratJalanController extends Controller
                 'sj_number' => $sjNumber,
                 'issued_at' => Carbon::parse($validated['issued_at']),
                 'delivery_date' => $deliveryDate->toDateString(),
+                'package_count' => $validated['package_count'] ?? null,
+                'package_note' => filled($validated['package_note'] ?? null) ? trim($validated['package_note']) : null,
                 'status' => SuratJalan::STATUS_ISSUED,
                 'signed_by' => Auth::id(),
                 'created_by' => Auth::id(),

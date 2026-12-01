@@ -164,6 +164,9 @@
                     @if(!empty($doc['delivery']['tracking_number']))
                         <span class="text-emerald-700 font-mono font-bold block">Resi: {{ $doc['delivery']['tracking_number'] }}</span>
                     @endif
+                    @if($doc['package_count'])
+                        <span class="text-gray-600 block">Paket: {{ $doc['package_count'] }} Koli{{ $doc['package_note'] ? ' (' . $doc['package_note'] . ')' : '' }}</span>
+                    @endif
                 </div>
 
                 <div class="space-y-1">

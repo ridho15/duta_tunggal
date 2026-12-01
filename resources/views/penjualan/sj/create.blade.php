@@ -237,6 +237,18 @@
                         </div>
                     </div>
 
+                    {{-- Jumlah paket (tercetak di Surat Jalan; penerima mencocokkan saat terima) --}}
+                    <div>
+                        <label for="packageCount" class="block text-xs font-semibold text-gray-700 mb-1.5">Jumlah Paket (Koli)</label>
+                        <input type="number" min="1" max="9999" step="1" name="package_count" id="packageCount" value="{{ old('package_count') }}" placeholder="Contoh: 4" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        @error('package_count')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="packageNote" class="block text-xs font-semibold text-gray-700 mb-1.5">Rincian Paket</label>
+                        <input type="text" maxlength="150" name="package_note" id="packageNote" value="{{ old('package_note') }}" placeholder="Contoh: 2 Bundel, 2 Dus" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        @error('package_note')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                    </div>
+
                     {{-- Catatan --}}
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Catatan Pengiriman</label>

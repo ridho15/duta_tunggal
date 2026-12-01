@@ -157,6 +157,15 @@
                         </label>
                     </div>
 
+                    <div class="flex flex-col gap-1.5">
+                        <label for="customerPoNumber" class="text-xs font-semibold text-gray-700">No. PO Customer <span class="font-normal text-gray-600">(opsional, tercetak di Surat Jalan)</span></label>
+                        <input type="text" name="customer_po_number" id="customerPoNumber" maxlength="100"
+                               value="{{ old('customer_po_number', $editSaleOrder?->customer_po_number ?? '') }}"
+                               placeholder="Contoh: PO/CTM/XI/2026/118"
+                               class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        @error('customer_po_number')<span class="text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="recipientContactFields">
                         <div class="flex flex-col gap-1.5">
                             <label class="text-xs font-semibold text-gray-700">Nama Penerima / Nama Proyek</label>

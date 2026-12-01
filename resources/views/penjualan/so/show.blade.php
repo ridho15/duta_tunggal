@@ -290,6 +290,9 @@
                 <h3 class="font-bold text-gray-900 text-sm border-b border-gray-100 pb-2">Info Pembeli & Pengiriman</h3>
                 <div><span class="font-semibold text-gray-800">Pembeli:</span> {{ $saleOrder->customer?->name }}</div>
                 <div><span class="font-semibold text-gray-800">Telepon:</span> {{ $saleOrder->customer?->telephone ?? ($saleOrder->customer?->phone ?? '-') }}</div>
+                @if(filled($saleOrder->customer_po_number))
+                    <div><span class="font-semibold text-gray-800">No. PO Customer:</span> {{ $saleOrder->customer_po_number }}</div>
+                @endif
                 <div><span class="font-semibold text-gray-800">Tipe Bayar:</span> {{ $saleOrder->customer?->tipe_pembayaran ?? 'Tunai' }} (Tempo: {{ $saleOrder->tempo_pembayaran }} hari)</div>
                 <div class="pt-2 border-t border-gray-100 mt-1">
                     <span class="font-semibold text-gray-800 block text-[11px] uppercase tracking-wider text-gray-500 mb-1">Tujuan / Ship-To:</span>

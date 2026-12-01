@@ -101,8 +101,8 @@
         <tr>
             <td class="pad" style="width: 22%;"><div class="label">TANGGAL</div><div class="info-value">{{ $doc['issued_date'] ?? '-' }}</div></td>
             <td class="pad" style="width: 22%;"><div class="label">NO. SO</div><div class="info-value">{{ implode(', ', $doc['sales_order_numbers']) ?: '-' }}</div></td>
-            <td class="pad" style="width: 30%;"><div class="label">PO CUSTOMER</div><div class="info-value"><span class="blank" style="min-width: 150px;"></span></div></td>
-            <td class="pad"><div class="label">JUMLAH PAKET</div><div class="info-value"><span class="blank" style="min-width: 40px;"></span> Koli</div></td>
+            <td class="pad" style="width: 30%;"><div class="label">PO CUSTOMER</div><div class="info-value">{!! ! empty($doc['customer_po_numbers'] ?? []) ? e(implode(', ', $doc['customer_po_numbers'])) : '<span class="blank" style="min-width: 150px;"></span>' !!}</div></td>
+            <td class="pad"><div class="label">JUMLAH PAKET</div><div class="info-value">{!! ($doc['package_count'] ?? null) ? e($doc['package_count']) : '<span class="blank" style="min-width: 40px;"></span>' !!} Koli</div></td>
         </tr>
     </table>
 
@@ -141,7 +141,9 @@
     </table>
 
     <div class="note" style="margin-top: 12px;">Kolom kuning diisi penerima. Bila jumlah berbeda / barang rusak, tulis di Keterangan sebelum tanda tangan.</div>
-    <p style="margin: 10px 20px 0;">Jumlah paket diterima lengkap: <span class="blank" style="min-width: 40px;"></span> Koli (<span class="blank" style="min-width: 160px;"></span>)</p>
+    <p style="margin: 10px 20px 0;">Jumlah paket diterima lengkap:
+        {!! ($doc['package_count'] ?? null) ? e($doc['package_count']) : '<span class="blank" style="min-width: 40px;"></span>' !!} Koli
+        ({!! ($doc['package_note'] ?? null) ? e($doc['package_note']) : '<span class="blank" style="min-width: 160px;"></span>' !!})</p>
 
     {{-- Tanda tangan --}}
     <table class="sign" style="margin-top: 34px;">

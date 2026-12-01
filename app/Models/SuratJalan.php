@@ -48,6 +48,8 @@ class SuratJalan extends Model
         'sj_number',
         'issued_at',
         'delivery_date',
+        'package_count',
+        'package_note',
         'signed_by',
         'status',
         'created_by',
@@ -61,6 +63,7 @@ class SuratJalan extends Model
     protected $casts = [
         'issued_at' => 'datetime',
         'delivery_date' => 'date',
+        'package_count' => 'integer',
         'cancelled_at' => 'datetime',
         'status' => 'integer',
     ];

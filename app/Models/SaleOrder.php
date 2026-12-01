@@ -149,6 +149,7 @@ class SaleOrder extends Model
         'shipped_to',
         'shipping_recipient_name',
         'shipping_recipient_phone',
+        'customer_po_number',
         'reject_by',
         'reject_at',
         'reason_close',

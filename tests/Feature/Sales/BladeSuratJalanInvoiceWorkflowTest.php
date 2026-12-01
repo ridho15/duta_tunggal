@@ -257,7 +257,10 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
             'driver_id' => $this->driver->id,
             'vehicle_id' => $this->vehicle->id,
             'cabang_id' => $this->cabang->id,
+            'package_count' => 4,
+            'package_note' => '2 Bundel, 2 Dus',
         ];
+        $so->update(['customer_po_number' => 'PO/CTM/XI/2026/118']);
 
         $response = $this->actingAs($this->user)->post(route('penjualan.sj.store'), $payload);
         $response->assertStatus(302);
@@ -271,6 +274,15 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         // Delivery Order status updated
         $do->refresh();
         $this->assertEquals('received', $do->status);
+
+        // Format cetak Ko Handy: PO customer (dari SO) & jumlah paket (dari SJ) tercetak
+        $this->assertSame(4, $sj->package_count);
+        $doc = app(\App\Services\SuratJalanDocumentBuilder::class)->build($sj->fresh());
+        $html = view('pdf.surat-jalan', ['doc' => $doc])->render();
+        $this->assertStringContainsString('PO/CTM/XI/2026/118', $html);
+        $this->assertStringContainsString('4 Koli', preg_replace('/\s+/', ' ', strip_tags($html)));
+        $this->assertStringContainsString('2 Bundel, 2 Dus', $html);
+        $this->actingAs($this->user)->get(route('penjualan.sj.show', $sj))->assertOk()->assertSee('4 Koli (2 Bundel, 2 Dus)');
     }
 
     public function test_surat_jalan_show_and_pdf_download(): void
