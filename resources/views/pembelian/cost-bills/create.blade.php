@@ -14,13 +14,12 @@
         <span class="text-[#15803d] font-bold">Buat baru</span>
     </nav>
     <div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buat tagihan biaya vendor</h1>
-        <p class="mt-1 text-sm text-gray-700">Pilih vendor dan REF yang ia tagih (boleh lebih dari satu, dari invoice pembelian mana saja). Nominal REF ditarik otomatis dan tidak bisa diubah; isi PPN bila vendor mengenakan PPN.</p>
+        <h1 class="text-xl font-semibold text-gray-900">Buat tagihan biaya vendor</h1>
     </div>
 
     @if ($unbilledCount === 0 && $selected->isEmpty())
         <div class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700 space-y-2">
-            <p><b>Belum ada REF yang bisa ditagih.</b> REF dibuat dari halaman Invoice Pembelian, bagian "Biaya pembelian (landed cost)", tombol "Simpan &amp; posting REF".</p>
+            <p><b>Belum ada REF yang bisa ditagih.</b> Buat REF di Invoice Pembelian, bagian "Biaya pembelian".</p>
             @accessRoute('pembelian.invoices.index')
                 <a href="{{ route('pembelian.invoices.index') }}" class="inline-flex min-h-10 items-center font-bold text-[#15803d] hover:underline underline-offset-2">Buka Invoice Pembelian</a>
             @endaccessRoute
@@ -32,13 +31,13 @@
                 <div class="sm:col-span-2">
                     <x-searchable-select name="supplier_id" label="Vendor penagih" :options="$supplierOptions" :value="(string) old('supplier_id')"
                         :remote-url="route('pembelian.cost-bills.supplier-search')" :remote-min="2" placeholder="Cari nama atau kode vendor" required
-                        hint="Vendor pihak ke-3 yang menagih (trucking, EMKL, asuransi). Ketik minimal 2 huruf." />
+                        hint="Trucking, EMKL, asuransi." />
                 </div>
                 <label class="text-xs font-semibold text-gray-700">No. tagihan vendor
                     <input type="text" name="supplier_ref" required maxlength="100" value="{{ old('supplier_ref') }}" class="mt-1 {{ $field }}">
                     @error('supplier_ref')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
                 </label>
-                <label class="text-xs font-semibold text-gray-700">No. faktur pajak vendor (bila ada PPN)
+                <label class="text-xs font-semibold text-gray-700">No. faktur pajak vendor
                     <input type="text" name="tax_invoice_number" maxlength="50" value="{{ old('tax_invoice_number') }}" class="mt-1 {{ $field }}">
                 </label>
                 <label class="text-xs font-semibold text-gray-700">Tanggal tagihan
@@ -56,10 +55,10 @@
                     <h2 id="ref-title" class="text-sm font-bold text-gray-900">REF yang ditagih</h2>
                     <div @option-selected="add($event.detail)">
                         <x-searchable-select name="ref_lookup" label="Cari REF belum ditagih" :options="[]" :remote-url="route('pembelian.cost-bills.ref-search')" :remote-min="1"
-                            placeholder="No. REF, no. invoice pembelian, atau keterangan" hint="Pilih satu per satu; REF yang dipilih masuk ke tabel di bawah." />
+                            placeholder="No. REF atau invoice pembelian" />
                     </div>
                 </header>
-                <p x-show="refs.length === 0" class="px-4 py-5 text-sm text-gray-700">Belum ada REF dipilih. Cari REF di atas (ketik minimal 1 karakter).</p>
+                <p x-show="refs.length === 0" class="px-4 py-5 text-sm text-gray-700">Belum ada REF dipilih. Cari REF di atas.</p>
                 <div x-show="refs.length > 0" class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
@@ -82,7 +81,7 @@
                 <footer class="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 py-3 bg-gray-50 border-t border-gray-100 text-sm sm:items-end">
                     <div><span class="text-gray-700">Jumlah REF</span> <b class="block tabular-nums" x-text="fmt(subtotal())"></b></div>
                     <div class="text-xs font-semibold text-gray-700">
-                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"> Kena PPN (hitung otomatis)</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"> Kena PPN</label>
                         <label class="block mt-1">PPN Masukan
                             <input type="number" name="ppn_amount" min="0" step="0.01" x-model.number="ppn" class="mt-1 {{ $field }} text-right tabular-nums">
                         </label>
@@ -104,7 +103,7 @@
         </form>
 
         <x-confirmation-modal name="post-bill" title="Posting tagihan biaya vendor?" variant="success" :has-form="false">
-            <p class="text-sm text-gray-700">Hutang ke vendor tercatat (jumlah REF + PPN) dan REF yang dipilih berubah menjadi "ditagih". Tagihan bisa dibatalkan selama belum dibayar.</p>
+            <p class="text-sm text-gray-700">Hutang ke vendor tercatat sebesar REF + PPN.</p>
             <x-slot:footer>
                 <button type="submit" form="bill-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#15803d] hover:bg-[#14532d] text-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">Ya, posting</button>
             </x-slot:footer>

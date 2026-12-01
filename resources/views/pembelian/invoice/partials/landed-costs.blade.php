@@ -22,8 +22,7 @@
     <header class="px-4 sm:px-6 py-4 border-b border-gray-100">
         <h2 id="biaya-pembelian-title" class="text-base font-bold text-gray-900">Biaya pembelian (landed cost)</h2>
         <p class="mt-1 text-sm text-gray-700 max-w-3xl">
-            Biaya dari supplier barang (diisi di invoice) dan biaya pihak ke-3 (tambah di sini, tiap biaya dapat nomor REF) menaikkan HPP rata-rata stok barang invoice ini.
-            Bila stok produk sudah habis, biayanya langsung ke HPP penjualan. Hutang ke vendor pihak ke-3 dibuat dari REF di menu Tagihan Biaya Vendor.
+            Biaya menaikkan HPP barang invoice ini. Bila stok sudah habis, masuk HPP penjualan.
         </p>
     </header>
 
@@ -31,7 +30,7 @@
     @if ($costs->isEmpty())
         <p class="px-4 sm:px-6 py-5 text-sm text-gray-700">
             Belum ada biaya pembelian untuk invoice ini.
-            {{ $canAdd ? 'Tambahkan biaya pihak ke-3 (trucking, EMKL, notul) lewat formulir di bawah.' : '' }}
+            {{ $canAdd ? 'Tambah lewat formulir di bawah.' : '' }}
         </p>
     @else
         <div class="overflow-x-auto">
@@ -111,7 +110,7 @@
     @if ($totalHpp > 0 && $basis->isNotEmpty())
         <div class="border-t border-gray-100">
             <h3 class="px-4 sm:px-6 pt-4 text-sm font-bold text-gray-900">Serapan ke HPP: total biaya {{ $rp($totalHpp, 2) }}</h3>
-            <p class="px-4 sm:px-6 text-xs text-gray-600">% serap = amount barang ÷ total amount invoice · per pcs = serapan ÷ qty · HPP setelah serapan = unit price + per pcs.</p>
+            <p class="px-4 sm:px-6 text-xs text-gray-600">Per pcs = serapan ÷ qty. HPP baru = unit price + per pcs.</p>
             <div class="overflow-x-auto mt-2">
                 <table class="w-full text-sm">
                     <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
@@ -155,7 +154,7 @@
                     </tbody>
                 </table>
             </div>
-            <p class="px-4 sm:px-6 py-2 text-xs text-gray-600">HPP rata-rata stok: sebelum biaya pertama → setelah biaya terakhir. Tidak berubah bila stok produk sudah habis (biaya langsung ke HPP penjualan).</p>
+            <p class="px-4 sm:px-6 py-2 text-xs text-gray-600">HPP rata-rata stok: sebelum biaya pertama → setelah biaya terakhir.</p>
         </div>
     @endif
 
@@ -166,7 +165,7 @@
                 <b>Tambah biaya tidak tersedia.</b> {{ $landed['block'] }}
             </p>
         @elseif (! $canAdd)
-            <p class="text-sm text-gray-700">Anda belum punya akses menambah biaya landed cost. Minta Owner / admin mencentang "Invoice Pembelian: Biaya landed cost" di Peran &amp; Hak Akses.</p>
+            <p class="text-sm text-gray-700">Belum ada akses menambah biaya. Minta admin membuka "Biaya landed cost" di Peran &amp; Hak Akses.</p>
         @else
             <form id="ref-form" method="POST" action="{{ route('pembelian.invoices.costs.store', $invoice) }}"
                   x-data="refCostForm(@js($shares), @js($landed['currencies']), @js(old('currency_id', $landed['currencies']->first()['id'] ?? null)))"
@@ -175,7 +174,7 @@
                 <h3 id="ref-form-title" class="text-sm font-bold text-gray-900">Tambah biaya pihak ke-3</h3>
                 <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
                     <label class="sm:col-span-3 text-xs font-semibold text-gray-700">Keterangan
-                        <input type="text" name="description" required maxlength="255" value="{{ old('description') }}" placeholder="Mis. Trucking Priok ke gudang, Biaya notul" class="mt-1 {{ $field }}">
+                        <input type="text" name="description" required maxlength="255" value="{{ old('description') }}" placeholder="Trucking Priok ke gudang" class="mt-1 {{ $field }}">
                         @if ($errs->has('description'))<span class="block mt-1 text-xs font-semibold text-red-700">{{ $errs->first('description') }}</span>@endif
                     </label>
                     <label class="sm:col-span-1 text-xs font-semibold text-gray-700">Mata uang
@@ -236,7 +235,7 @@
             </form>
 
             <x-confirmation-modal name="post-ref" title="Simpan biaya sebagai REF baru?" variant="success" :has-form="false">
-                <p class="text-sm text-gray-700">Biaya langsung diposting: HPP rata-rata stok barang invoice {{ $invoice->invoice_number }} naik (atau ke akun beban bila tidak masuk HPP), dan tercatat sebagai biaya belum ditagih sampai vendor menagih lewat Tagihan Biaya Vendor.</p>
+                <p class="text-sm text-gray-700">Biaya langsung diposting ke HPP barang {{ $invoice->invoice_number }} (atau ke beban) dan tercatat belum ditagih.</p>
                 <x-slot:footer>
                     <button type="submit" form="ref-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#15803d] hover:bg-[#14532d] text-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">Ya, simpan &amp; posting</button>
                 </x-slot:footer>
@@ -246,7 +245,7 @@
 
     @if ($canCancel)
         <x-confirmation-modal name="cancel-ref" title="Batalkan REF?" variant="danger" confirm-text="Ya, batalkan REF">
-            <p class="text-sm text-gray-700 mb-2">Jurnal REF dibalik dan HPP rata-rata stok yang masih ada diturunkan kembali. Hanya untuk REF yang belum ditagih vendor.</p>
+            <p class="text-sm text-gray-700 mb-2">Jurnal REF dibalik dan HPP stok yang tersisa diturunkan kembali.</p>
             <label class="block text-xs font-semibold text-gray-700">Alasan pembatalan
                 <input type="text" name="cancel_reason" required maxlength="255" class="mt-1 {{ $field }}">
             </label>

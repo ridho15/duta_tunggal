@@ -15,11 +15,8 @@
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
             <p class="text-xs font-semibold text-gray-600">Pembelian</p>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tagihan Biaya Vendor</h1>
-            <p class="mt-1 text-sm text-gray-700 max-w-2xl">
-                Hutang ke vendor pihak ke-3 (trucking, EMKL, asuransi) dibuat dari REF biaya pembelian yang belum ditagih.
-                Hutang = jumlah REF + PPN; PPh 23 dipotong saat bayar di Pembayaran Hutang.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Tagihan Biaya Vendor</h1>
+            <p class="mt-1 text-xs text-gray-600">PPh 23 dipotong saat bayar di Pembayaran Hutang.</p>
         </div>
         @accessRoute('pembelian.cost-bills.create')
             <a href="{{ route('pembelian.cost-bills.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -46,7 +43,7 @@
     <form method="GET" class="flex gap-2" role="search">
         @if ($tab)<input type="hidden" name="tab" value="{{ $tab }}">@endif
         <label for="cb-q" class="sr-only">Cari tagihan</label>
-        <input id="cb-q" type="search" name="q" value="{{ $search }}" placeholder="No. tagihan, no. vendor, nama vendor, no. REF"
+        <input id="cb-q" type="search" name="q" value="{{ $search }}" placeholder="No. tagihan, vendor, atau REF"
                class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
     </form>
@@ -58,9 +55,9 @@
                     <p>Tidak ada tagihan yang cocok dengan "{{ $search }}".</p>
                     <a href="{{ route('pembelian.cost-bills.index', ['tab' => $tab]) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Hapus pencarian</a>
                 @elseif ($activeTab !== 'semua')
-                    <p>Tidak ada tagihan berstatus "{{ $tabs[$activeTab] }}".</p>
+                    <p>Tidak ada tagihan berstatus "{{ $tabs[$activeTab] }}". Coba tab lain.</p>
                 @else
-                    <p>Belum ada tagihan biaya vendor. Tagihan dibuat dari REF biaya pihak ke-3 yang dicatat di halaman Invoice Pembelian.</p>
+                    <p>Belum ada tagihan biaya vendor. Klik Buat tagihan.</p>
                 @endif
             </div>
         @else

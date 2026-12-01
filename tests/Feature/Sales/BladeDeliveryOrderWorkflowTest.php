@@ -239,8 +239,8 @@ class BladeDeliveryOrderWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('penjualan.do.show');
         $response->assertSee($do->do_number);
-        $response->assertSee('Informasi Dokumen');
-        $response->assertSee('Rincian Barang yang Dikeluarkan');
+        $response->assertSee('Asal Gudang');
+        $response->assertSee('Cek Gudang');
         $response->assertSee($this->product->name);
     }
 

@@ -17,7 +17,7 @@
 <div class="space-y-5">
     @include('laporan.pusat._head', [
         'title' => 'Detail Penjualan',
-        'question' => 'Barang apa terjual ke siapa, berapa, sudah dikirim atau belum, dan ada retur atau tidak. Tanggal = tanggal faktur.',
+        'question' => 'Tanggal = tanggal faktur.',
         'pdfRoute' => 'laporan.penjualan-detail.pdf',
         'excelRoute' => 'laporan.penjualan-detail.excel',
     ])
@@ -43,7 +43,7 @@
                 :remote-url="route('penjualan.customers.search')" :value="$filters['customer_id']" placeholder="Semua customer" />
         </div>
         <label class="text-xs font-semibold text-gray-700">Cari
-            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="No. SO / faktur / e-faktur / produk" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="No. SO, faktur, atau produk" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
         </label>
         <div class="flex gap-2">
             <button type="submit" class="cursor-pointer flex-1 min-h-10 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-black active:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-500">Tampilkan</button>

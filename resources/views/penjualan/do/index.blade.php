@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Perintah Kirim (DO)</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Perintah Kirim (Delivery Order)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Dokumen alokasi dan pengeluaran barang dari gudang berdasarkan Surat Pesanan Penjualan (SO).
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Perintah Kirim (Delivery Order)</h1>
         </div>
 
         <div class="flex items-center gap-2">
@@ -45,25 +42,25 @@
     {{-- KPI Cards Ringkasan --}}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total DO</div>
+            <div class="text-[11px] font-bold text-gray-400">Total DO</div>
             <div class="text-2xl font-extrabold text-gray-900 mt-1">{{ number_format($counts['semua']) }}</div>
             <div class="text-[11px] text-gray-500 mt-0.5">Seluruh pesanan pengiriman</div>
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Siap Dicek Gudang</div>
+            <div class="text-[11px] font-bold text-blue-600">Siap Dicek Gudang</div>
             <div class="text-2xl font-extrabold text-blue-700 mt-1">{{ number_format($counts['siap_dicek']) }}</div>
             <div class="text-[11px] text-gray-500 mt-0.5">Menunggu checklist checker</div>
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Siap Terbit SJ</div>
+            <div class="text-[11px] font-bold text-amber-600">Siap Terbit SJ</div>
             <div class="text-2xl font-extrabold text-amber-700 mt-1">{{ number_format($counts['siap_sj']) }}</div>
             <div class="text-[11px] text-gray-500 mt-0.5">Pengecekan fisik selesai</div>
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <div class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Terkirim / Ada SJ</div>
+            <div class="text-[11px] font-bold text-emerald-600">Terkirim / Ada SJ</div>
             <div class="text-2xl font-extrabold text-[#15803d] mt-1">{{ number_format($counts['terkirim']) }}</div>
             <div class="text-[11px] text-gray-500 mt-0.5">Surat Jalan telah terbit</div>
         </div>
@@ -82,37 +79,37 @@
         <a href="{{ route('penjualan.do.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'menunggu_gudang', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'menunggu_gudang') }}">
             <span>Menunggu Gudang</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'menunggu_gudang' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['menunggu_gudang'] }}</span>
+            <span>({{ $counts['menunggu_gudang'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'siap_dicek', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'siap_dicek') }}">
             <span>Siap Dicek</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'siap_dicek' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800' }}">{{ $counts['siap_dicek'] }}</span>
+            <span>({{ $counts['siap_dicek'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'siap_sj', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'siap_sj') }}">
             <span>Siap Buat SJ</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'siap_sj' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800' }}">{{ $counts['siap_sj'] }}</span>
+            <span>({{ $counts['siap_sj'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'terkirim', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'terkirim') }}">
             <span>Terkirim</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'terkirim' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['terkirim'] }}</span>
+            <span>({{ $counts['terkirim'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'diretur', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'diretur') }}">
             <span>Diretur / Batal</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'diretur' ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800' }}">{{ $counts['diretur'] }}</span>
+            <span>({{ $counts['diretur'] }})</span>
         </a>
     </div>
 
@@ -133,7 +130,7 @@
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari nomor DO, nomor SO, customer, atau gudang..."
+                    placeholder="No. DO, SO, customer, gudang"
                     class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] placeholder-gray-400"
                 >
             </div>
@@ -172,7 +169,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3.5 px-4">No. DO & Tanggal</th>
                         <th class="py-3.5 px-4">Pesanan (SO) & Customer</th>
                         <th class="py-3.5 px-4">Asal Gudang</th>
@@ -350,10 +347,7 @@
                                         <circle cx="7" cy="18" r="2" stroke-width="1.8"></circle>
                                         <circle cx="17" cy="18" r="2" stroke-width="1.8"></circle>
                                     </svg>
-                                    <div class="text-sm font-bold text-gray-700">Tidak ada Perintah Kirim (DO) ditemukan</div>
-                                    <p class="text-xs text-gray-500 mt-1 max-w-sm">
-                                        Coba sesuaikan pencarian atau filter status untuk menemukan dokumen pengiriman yang dicari.
-                                    </p>
+                                    <div class="text-sm text-gray-600">Tidak ada DO yang cocok. Coba ubah filter.</div>
                                 </div>
                             </td>
                         </tr>

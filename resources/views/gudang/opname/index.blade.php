@@ -7,17 +7,14 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Stock Opname</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Stock Opname & Penyesuaian Persediaan</h1>
-            <p class="text-xs text-gray-500 mt-1">
-                Proses audit fisik stok berkala per gudang, pencatatan hasil hitung fisik, deteksi selisih kuantitas, dan penyesuaian otomatis ke buku besar.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Stock Opname</h1>
         </div>
         <div class="flex items-center gap-2.5">
             <a href="{{ route('gudang.stok.index') }}"
@@ -46,7 +43,7 @@
         {{-- Total Sesi Opname --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Sesi Opname</span>
+                <span class="text-xs font-medium">Total Sesi Opname</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke-width="1.8"></path>
@@ -58,13 +55,12 @@
             <div class="text-2xl font-bold text-gray-900 tracking-tight">
                 {{ number_format($kpi['total'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Seluruh sesi audit fisik stok</p>
         </div>
 
         {{-- Sedang Dihitung --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Sedang Dihitung</span>
+                <span class="text-xs font-medium">Sedang Dihitung</span>
                 <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8" stroke-linecap="round"></path>
@@ -74,13 +70,12 @@
             <div class="text-2xl font-bold text-sky-600 tracking-tight">
                 {{ number_format($kpi['in_progress'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Petugas sedang input hasil hitung</p>
         </div>
 
         {{-- Menunggu Approval (Completed) --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Menunggu Approval</span>
+                <span class="text-xs font-medium">Menunggu Approval</span>
                 <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <circle cx="12" cy="12" r="9" stroke-width="1.8"></circle>
@@ -91,13 +86,12 @@
             <div class="text-2xl font-bold text-amber-600 tracking-tight">
                 {{ number_format($kpi['completed'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Selesai hitung, siap disetujui</p>
         </div>
 
         {{-- Disetujui / Selesai --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
-                <span class="text-xs font-medium uppercase tracking-wider">Disetujui & Disesuaikan</span>
+                <span class="text-xs font-medium">Disetujui</span>
                 <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -107,7 +101,6 @@
             <div class="text-2xl font-bold text-[#15803d] tracking-tight">
                 {{ number_format($kpi['approved'], 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Stok & Jurnal GL telah disesuaikan</p>
         </div>
     </div>
 
@@ -116,12 +109,12 @@
         <form action="{{ route('gudang.opname.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3">
             {{-- Search Box --}}
             <div class="md:col-span-4">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Cari No. Opname / Catatan</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Cari</label>
                 <div class="relative">
                     <input type="text"
                            name="search"
                            value="{{ $search }}"
-                           placeholder="OPN-..., catatan sesi..."
+                           placeholder="OPN-..."
                            class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"></path>
@@ -131,20 +124,20 @@
 
             {{-- Filter Gudang --}}
             <div class="md:col-span-3">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Gudang</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang</label>
                 <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name . ' (' . ($wh->kode ?? 'WH') . ')'])->values()" :value="$warehouseId" placeholder="Semua Lokasi Gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Status --}}
             <div class="md:col-span-3">
-                <label class="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">Status Opname</label>
+                <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
                         class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Semua Status</option>
-                    <option value="draft" {{ $status === 'draft' ? 'selected' : '' }}>Draft (Persiapan)</option>
-                    <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>Sedang Berlangsung (In Progress)</option>
-                    <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Selesai Hitung (Completed)</option>
-                    <option value="approved" {{ $status === 'approved' ? 'selected' : '' }}>Disetujui & Disesuaikan (Approved)</option>
+                    <option value="draft" {{ $status === 'draft' ? 'selected' : '' }}>Draft</option>
+                    <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>Sedang Dihitung</option>
+                    <option value="completed" {{ $status === 'completed' ? 'selected' : '' }}>Selesai Hitung</option>
+                    <option value="approved" {{ $status === 'approved' ? 'selected' : '' }}>Disetujui</option>
                 </select>
             </div>
 
@@ -176,10 +169,10 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 uppercase tracking-wider text-[11px] font-semibold">
-                        <th class="py-3 px-4">No. Sesi Opname</th>
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 text-[11px] font-semibold">
+                        <th class="py-3 px-4">No. Opname</th>
                         <th class="py-3 px-4">Tanggal Opname</th>
-                        <th class="py-3 px-4">Gudang Audit</th>
+                        <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Progres Hitung</th>
                         <th class="py-3 px-4 text-right">Selisih Unit</th>
@@ -296,7 +289,7 @@
                                     <a href="{{ route('gudang.opname.pdf', $op) }}"
                                        target="_blank"
                                        class="p-1 text-gray-500 hover:text-[#15803d] transition"
-                                       title="Cetak Berita Acara / Lembar Kerja (PDF)">
+                                       title="Cetak PDF">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                                         </svg>
@@ -312,8 +305,7 @@
                                     <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke-width="1.5"></path>
                                     </svg>
-                                    <span class="font-medium text-gray-500">Tidak ada sesi stock opname yang sesuai kriteria</span>
-                                    <span class="text-xs text-gray-400">Silakan sesuaikan filter atau buka sesi stock opname baru</span>
+                                    <span class="font-medium text-gray-500">Tidak ada sesi opname. Ubah filter atau buka sesi baru.</span>
                                 </div>
                             </td>
                         </tr>

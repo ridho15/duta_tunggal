@@ -16,7 +16,7 @@
 <div class="space-y-5">
     @include('laporan.pusat._head', [
         'title' => 'Stok Barang Terjual',
-        'question' => 'Barang yang keluar karena penjualan (DO dikirim) per gudang, dibanding stok terakhir dan stok minimum gudang itu.',
+        'question' => 'Terjual = DO sudah dikirim.',
         'pdfRoute' => 'laporan.stok-terjual.pdf',
         'excelRoute' => 'laporan.stok-terjual.excel',
     ])
@@ -65,7 +65,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
         @if (empty($rows))
             <div class="p-10 text-center text-sm text-gray-700">
-                Tidak ada barang terjual {{ $sameDay ? 'pada tanggal ini' : 'pada periode ini' }}. Barang tercatat terjual saat DO dikirim.
+                Tidak ada barang terjual {{ $sameDay ? 'pada tanggal ini' : 'pada periode ini' }}.
                 <a href="{{ route('laporan.stok-terjual.index', ['date_from' => now()->subDays(6)->toDateString(), 'date_to' => now()->toDateString()]) }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Lihat 7 hari terakhir</a>
             </div>
         @else

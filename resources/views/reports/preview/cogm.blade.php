@@ -46,7 +46,6 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Harga Pokok Produksi (COGM)</h1>
-                    <p class="text-xs text-gray-500">Kalkulasi Biaya Bahan, Tenaga Kerja &amp; WIP Manufaktur</p>
                 </div>
             </div>
 
@@ -72,7 +71,7 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+            <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                 {{ config('app.name', 'PT Duta Tunggal') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN HARGA POKOK PRODUKSI</h2>
@@ -90,55 +89,51 @@
         {{-- Meta Info Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Periode Mulai</span>
+                <span class="text-[11px] font-bold text-gray-500">Periode Mulai</span>
                 <div class="text-sm font-bold text-gray-900 mt-1">{{ $startDate->format('d/m/Y') }}</div>
-                <span class="text-[10px] text-gray-400 mt-1">Awal rentang laporan</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Periode Akhir</span>
+                <span class="text-[11px] font-bold text-gray-500">Periode Akhir</span>
                 <div class="text-sm font-bold text-gray-900 mt-1">{{ $endDate->format('d/m/Y') }}</div>
-                <span class="text-[10px] text-gray-400 mt-1">Akhir rentang laporan</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Cabang</span>
+                <span class="text-[11px] font-bold text-gray-500">Cabang</span>
                 <div class="text-sm font-bold text-gray-900 mt-1 truncate">{{ $selectedCabang ? $selectedCabang->nama : 'Semua Cabang' }}</div>
-                <span class="text-[10px] text-gray-400 mt-1">Filter entitas cabang</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Jumlah MO</span>
+                <span class="text-[11px] font-bold text-gray-500">Jumlah MO</span>
                 <div class="text-lg font-black font-mono text-gray-900 mt-1">{{ $report['mo_count'] }} Order</div>
-                <span class="text-[10px] text-gray-400 mt-1">Total manufacturing order</span>
             </div>
         </div>
 
         {{-- 4 Summary Metric Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Bahan Baku Terpakai</span>
+                <span class="text-[11px] font-bold text-gray-500">Bahan Baku Terpakai</span>
                 <div class="text-base sm:text-lg font-black font-mono tracking-tight text-blue-700 mt-1">
                     Rp {{ number_format($report['raw_material_used'], 0, ',', '.') }}
                 </div>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Tenaga Kerja</span>
+                <span class="text-[11px] font-bold text-gray-500">Tenaga Kerja</span>
                 <div class="text-base sm:text-lg font-black font-mono tracking-tight text-gray-900 mt-1">
                     Rp {{ number_format($report['labor_cost'], 0, ',', '.') }}
                 </div>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Overhead Pabrik</span>
+                <span class="text-[11px] font-bold text-gray-500">Overhead Pabrik</span>
                 <div class="text-base sm:text-lg font-black font-mono tracking-tight text-amber-700 mt-1">
                     Rp {{ number_format($report['overhead'], 0, ',', '.') }}
                 </div>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Nilai Akhir COGM</span>
+                <span class="text-[11px] font-bold text-gray-500">Nilai Akhir COGM</span>
                 <div class="text-base sm:text-lg font-black font-mono tracking-tight text-[#15803d] mt-1">
                     Rp {{ number_format($report['cogm'], 0, ',', '.') }}
                 </div>
@@ -148,14 +143,14 @@
         {{-- COGM Statement Table --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-xs">
             <div class="px-6 py-3.5 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700">Rincian Perhitungan COGM</h3>
+                <h3 class="text-xs font-bold text-gray-700">Rincian Perhitungan COGM</h3>
                 <span class="text-[11px] text-gray-400 font-medium">{{ $startDate->isoFormat('D MMM YYYY') }} – {{ $endDate->isoFormat('D MMM YYYY') }}</span>
             </div>
 
             <table class="w-full text-left border-collapse">
                 <tbody class="divide-y divide-gray-100">
                     {{-- I. Saldo Awal WIP --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px]">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px]">
                         <td colspan="2" class="py-2.5 px-6">I. Saldo Awal WIP (Barang Dalam Proses)</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -164,7 +159,7 @@
                     </tr>
 
                     {{-- II. Biaya Produksi Periode Ini --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">II. Biaya Produksi Periode Ini</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -185,7 +180,7 @@
                     </tr>
 
                     {{-- III. Total WIP Tersedia --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">III. Total WIP Tersedia</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -194,7 +189,7 @@
                     </tr>
 
                     {{-- IV. Saldo Akhir WIP --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">IV. Saldo Akhir WIP</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -205,7 +200,7 @@
 
                 <tfoot>
                     <tr class="bg-slate-800 text-white font-bold">
-                        <td class="py-4 px-6 uppercase tracking-wider text-xs">
+                        <td class="py-4 px-6 text-xs">
                             HARGA POKOK PRODUKSI (Cost of Goods Manufactured)
                         </td>
                         <td class="py-4 px-6 text-right font-mono text-base sm:text-lg font-black text-emerald-300">
@@ -220,14 +215,13 @@
         @if($report['mo_count'] > 0)
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-xs">
                 <div class="px-6 py-3.5 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700">Detail Manufacturing Orders ({{ $report['mo_count'] }} Order)</h3>
-                    <span class="text-[11px] text-gray-400 font-medium">Rincian Surat Perintah Kerja</span>
+                    <h3 class="text-xs font-bold text-gray-700">Detail MO ({{ $report['mo_count'] }})</h3>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                                 <th class="py-3 px-4">No. MO</th>
                                 <th class="py-3 px-4">Produk</th>
                                 <th class="py-3 px-4 text-center">Qty Target</th>
@@ -251,7 +245,7 @@
                                     <td class="py-2.5 px-4 font-medium text-gray-800">{{ $productName }}</td>
                                     <td class="py-2.5 px-4 text-center font-mono">{{ number_format($mo->quantity ?? 0) }}</td>
                                     <td class="py-2.5 px-4 text-center">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $badgeClass }}">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $badgeClass }}">
                                             {{ ucfirst(str_replace('_', ' ', $status)) }}
                                         </span>
                                     </td>
@@ -268,7 +262,6 @@
 
         <div class="flex items-center justify-between text-xs text-gray-400 no-print">
             <span>Dicetak pada {{ now()->isoFormat('D MMMM YYYY, HH:mm') }} &bull; {{ config('app.name', 'PT Duta Tunggal') }}</span>
-            <span>ERP Manufacturing &amp; Costing Module</span>
         </div>
 
     </main>

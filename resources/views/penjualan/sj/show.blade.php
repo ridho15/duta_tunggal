@@ -12,18 +12,18 @@
                 <span class="text-gray-700 font-semibold">{{ $suratJalan->sj_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $suratJalan->sj_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $suratJalan->sj_number }}</h1>
                 @if($suratJalan->status === \App\Models\SuratJalan::STATUS_ISSUED)
                     <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
-                        TERBIT · RESMI
+                        Terbit
                     </span>
                 @elseif($suratJalan->status === \App\Models\SuratJalan::STATUS_DRAFT)
                     <span class="text-xs font-bold text-gray-700 bg-gray-100 border border-gray-200 rounded-lg px-2.5 py-1">
-                        DRAFT
+                        Draft
                     </span>
                 @else
                     <span class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
-                        DIBATALKAN
+                        Dibatalkan
                     </span>
                 @endif
             </div>
@@ -32,7 +32,7 @@
             </p>
             @if ($suratJalan->status === \App\Models\SuratJalan::STATUS_ISSUED && ! $suratJalan->isDeliveryDue())
                 <p class="mt-2 inline-block rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
-                    Dijadwalkan kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }} — stok masih terkunci, belum berkurang. Faktur dapat dibuat setelah tanggal kirim.
+                    Kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }}. Faktur bisa dibuat setelah tanggal ini.
                 </p>
             @endif
         </div>
@@ -144,7 +144,7 @@
         {{-- Detail Kurir & Armada --}}
         <div class="md:col-span-2 bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center justify-between">
-                <span>Informasi Pengiriman & Armada</span>
+                <span>Pengiriman & Armada</span>
                 <span class="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-700 rounded">
                     {{ $doc['delivery']['method_label'] ?? 'Internal' }}
                 </span>
@@ -170,7 +170,7 @@
                 </div>
 
                 <div class="space-y-1">
-                    <span class="text-gray-400 block text-[11px]">Penandatangan Dokumen:</span>
+                    <span class="text-gray-400 block text-[11px]">Penandatangan:</span>
                     <span class="font-semibold text-gray-800 block">{{ $suratJalan->signed_by ?? '-' }}</span>
                 </div>
 
@@ -191,7 +191,7 @@
                 @if($primarySO)
                     <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] text-gray-400 block uppercase font-bold">Pesanan Penjualan</span>
+                            <span class="text-[10px] text-gray-400 block font-bold">Pesanan Penjualan</span>
                             <span class="font-bold text-gray-800">{{ $primarySO->so_number }}</span>
                         </div>
                         <a href="{{ route('penjualan.so.show', $primarySO->id) }}" class="text-[#15803d] font-bold hover:underline">
@@ -203,7 +203,7 @@
                 @foreach($suratJalansDeliveryOrders = $suratJalan->deliveryOrder as $do)
                     <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
                         <div>
-                            <span class="text-[10px] text-gray-400 block uppercase font-bold">Delivery Order</span>
+                            <span class="text-[10px] text-gray-400 block font-bold">Delivery Order</span>
                             <span class="font-bold text-gray-800">{{ $do->do_number }}</span>
                             <span class="text-[10px] text-gray-500 block">{{ $do->warehouse->name ?? '-' }}</span>
                         </div>
@@ -220,18 +220,14 @@
     <div class="bg-white border border-gray-200 rounded-2xl shadow-xs overflow-hidden">
         <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <h2 class="text-base font-bold text-gray-900">Rincian Barang Serah Terima</h2>
-                <p class="text-xs text-gray-400">Daftar item konsolidasi yang dikirimkan kepada customer.</p>
+                <h2 class="text-base font-bold text-gray-900">Barang</h2>
             </div>
-            <span class="text-xs font-semibold px-2.5 py-1 bg-gray-100 text-gray-700 rounded-lg">
-                Dokumen Serah Terima Resmi
-            </span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                         <th class="px-5 py-3 w-12 text-center">No</th>
                         <th class="px-4 py-3">Kode & Nama Produk</th>
                         <th class="px-4 py-3">Gudang Pengambilan</th>
@@ -282,7 +278,7 @@
             </div>
             <div>
                 <h3 class="text-base font-bold text-gray-900">Batalkan Surat Jalan?</h3>
-                <p class="text-xs text-gray-500">Delivery Order terkait akan dibebaskan kembali.</p>
+                <p class="text-xs text-gray-500">DO terkait bisa dipakai lagi.</p>
             </div>
         </div>
 
@@ -297,7 +293,7 @@
                     required
                     minlength="5"
                     rows="3"
-                    placeholder="Masukkan alasan pembatalan (minimal 5 karakter)..."
+                    placeholder="Customer membatalkan pesanan"
                     class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs text-gray-800 focus:outline-none focus:border-red-500"
                 ></textarea>
             </div>

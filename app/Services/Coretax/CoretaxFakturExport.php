@@ -28,7 +28,6 @@ class CoretaxFakturExport
 {
     public const ONGKIR_UNIT_SETTING = 'coretax_ongkir_unit_code';
     public const MAX_PER_DOWNLOAD = 500;
-    public const UNIT_CODE_PATTERN = '/^UM\.\d{4}$/';
 
     /** Faktur penjualan kena PPN (bukan draf/batal) dalam filter. */
     public function query(array $filters): Builder
@@ -49,7 +48,13 @@ class CoretaxFakturExport
         $value = AppSetting::get(self::ONGKIR_UNIT_SETTING);
         $value = is_string($value) ? strtoupper(trim($value)) : null;
 
-        return $value !== null && preg_match(self::UNIT_CODE_PATTERN, $value) ? $value : null;
+        return self::isUnitCode($value) ? $value : null;
+    }
+
+    /** Hanya kode dari daftar resmi Coretax (config/coretax.php); kode lain ditolak saat upload ke Coretax. */
+    public static function isUnitCode(?string $code): bool
+    {
+        return $code !== null && array_key_exists($code, config('coretax.units', []));
     }
 
     /** NPWP 16 digit; NPWP lama 15 digit diberi awalan 0. Null bila tidak valid. */
@@ -149,7 +154,7 @@ class CoretaxFakturExport
             $unitCode = $uom ? strtoupper(trim((string) $uom->coretax_code)) : '';
             if (! $uom || ! $uom->exists) {
                 $reason("Produk {$product?->name} tidak punya satuan.", 'Pilih satuan produk di Master Produk.', 'master.products.edit', $product?->id);
-            } elseif (! preg_match(self::UNIT_CODE_PATTERN, $unitCode)) {
+            } elseif (! self::isUnitCode($unitCode)) {
                 $missingUnits[$uom->id] = $uom;
             }
             $code = preg_match('/^\d{6}$/', (string) $product?->coretax_code) ? (string) $product->coretax_code : '000000';

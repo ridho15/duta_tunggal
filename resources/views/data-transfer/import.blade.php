@@ -13,11 +13,8 @@
     </nav>
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Import {{ $label }}</h1>
-        <p class="text-sm text-gray-700 mt-1">
-            Dua langkah: <b>periksa</b> file dulu (belum ada yang tersimpan), lalu <b>proses</b>.
-            Baris dengan <b>{{ $key }}</b> yang sudah ada akan diperbarui; yang belum ada dibuat baru. Tidak ada data yang dihapus.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Import {{ $label }}</h1>
+        <p class="text-sm text-gray-700 mt-1"><b>{{ $key }}</b> yang sudah ada diperbarui, yang baru ditambahkan.</p>
     </div>
 
     @if ($result === null)
@@ -26,12 +23,11 @@
             <ol class="text-sm text-gray-800 list-decimal pl-5 space-y-1">
                 <li>
                     <a href="{{ route('data-transfer.import-template', $page) }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Unduh template</a>
-                    (judul kolom + 3 contoh data yang sudah ada).
                 </li>
-                <li>Jangan ubah baris judul. Kolom yang tidak perlu boleh dihapus, kecuali <b>{{ $key }}</b>.</li>
-                <li>Untuk data <b>baru</b>, kolom wajib: {{ $required ? implode(', ', $required) : 'tidak ada selain ' . $key }}.</li>
+                <li>Jangan ubah baris judul. Kolom <b>{{ $key }}</b> wajib ada.</li>
+                <li>Wajib untuk data baru: {{ $required ? implode(', ', $required) : 'tidak ada selain ' . $key }}.</li>
                 @if ($relations)
-                    <li>Kolom relasi boleh diisi ID atau namanya, mis.
+                    <li>Kolom relasi boleh berisi ID atau nama, mis.
                         @foreach (array_slice($relations, 0, 3, true) as $fk => $rel)
                             <b>{{ $fk }}</b> atau <b>{{ substr($fk, 0, -3) . '_' . $rel['display'] }}</b>@if (! $loop->last), @endif
                         @endforeach.
@@ -63,13 +59,13 @@
 
             @if ($result['unknown'])
                 <p class="text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-lg p-3">
-                    Kolom ini tidak dikenal dan diabaikan: <b>{{ implode(', ', $result['unknown']) }}</b>.
+                    Kolom diabaikan (tidak dikenal): <b>{{ implode(', ', $result['unknown']) }}</b>.
                 </p>
             @endif
 
             @if ($result['errors'])
                 <div class="rounded-xl border border-red-300 bg-red-50 p-4" role="alert">
-                    <p class="text-sm font-bold text-red-800">Belum bisa diproses. Perbaiki file lalu periksa ulang; tidak ada data yang berubah.</p>
+                    <p class="text-sm font-bold text-red-800">Belum bisa diproses. Perbaiki file lalu periksa ulang.</p>
                     <ul class="mt-2 space-y-1 text-xs text-red-900 list-disc pl-5 max-h-72 overflow-y-auto">
                         @foreach (array_slice($result['errors'], 0, 100) as $err)
                             <li>{{ $err }}</li>

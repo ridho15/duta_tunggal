@@ -46,7 +46,6 @@ class AlkGrafikPreviewControllerTest extends TestCase
         $response->assertSee('Laporan ALK Grafik');
         $response->assertSee($branch->nama);
         $response->assertSee('Download Excel');
-        $response->assertSee('Workbook Excel berisi summary, rasio, komposisi, dan tren');
 
         $response->assertSee(number_format((float) data_get($expected, 'ratios.current_ratio'), 2) . 'x');
         $response->assertSee(number_format((float) data_get($expected, 'ratios.debt_to_equity'), 2) . 'x');

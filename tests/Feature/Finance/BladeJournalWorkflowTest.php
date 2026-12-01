@@ -294,7 +294,7 @@ class BladeJournalWorkflowTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('keuangan.journal.create'));
 
         $response->assertStatus(200);
-        $response->assertSee('Buat Jurnal Penyesuaian Manual');
+        $response->assertSee('Jurnal Penyesuaian Manual');
         $response->assertSee('No. Referensi / Voucher');
         $response->assertSee('Tanggal Jurnal');
         $response->assertSee('Tambah Baris');
@@ -456,7 +456,7 @@ class BladeJournalWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee($ref);
         $response->assertSee('Biaya representasi tamu');
-        $response->assertSee('Seimbang (Balanced)');
+        $response->assertSee('Seimbang');
         $response->assertSee('350.000');
     }
 

@@ -15,10 +15,7 @@
     @endphp
     <details class="group rounded-xl border border-gray-200 bg-white text-sm">
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
-            <span class="text-gray-800">
-                <span class="font-bold">Export / Import data</span>
-                <span class="text-gray-600">· khusus Owner &amp; Super Admin</span>
-            </span>
+            <span class="font-bold text-gray-800">Export / Import data</span>
             <span class="text-xs font-semibold text-[#15803d]">
                 <span class="group-open:hidden">Buka</span><span class="hidden group-open:inline">Tutup</span>
             </span>
@@ -42,13 +39,14 @@
                     Export CSV
                 </button>
             </form>
-            <p class="text-xs text-gray-600 lg:flex-1">
-                {{ $dtHasDate ? 'Kosongkan tanggal untuk semua data.' : 'Semua data halaman ini ikut terunduh.' }}
-                Kolom berakhiran _id disertai namanya supaya mudah dibaca.
-            </p>
+            @if ($dtHasDate)
+                <p class="text-xs text-gray-600 lg:flex-1">Kosongkan tanggal untuk semua data.</p>
+            @else
+                <span class="lg:flex-1"></span>
+            @endif
             @if ($dtImportable)
                 <a href="{{ route('data-transfer.import', $dtPage) }}" class="min-h-10 inline-flex items-center justify-center px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">
-                    Import dari Excel / CSV
+                    Import Excel / CSV
                 </a>
             @endif
         </div>

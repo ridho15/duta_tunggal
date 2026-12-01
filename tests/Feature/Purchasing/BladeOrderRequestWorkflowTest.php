@@ -136,7 +136,7 @@ class BladeOrderRequestWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('pembelian.order-request.index');
-        $response->assertSee('Permintaan Pembelian (Order Request)');
+        $response->assertSee('Permintaan Pembelian');
         $response->assertSee('Total Permintaan');
         $response->assertSee('Menunggu Otorisasi');
         $response->assertSee('Disetujui / Siap PO');

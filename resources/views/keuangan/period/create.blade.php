@@ -7,20 +7,19 @@
 <div class="max-w-2xl mx-auto space-y-6">
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.period.index') }}" class="hover:text-gray-700">Tutup Buku</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Periode Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buat Periode Akuntansi</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Periode baru berstatus Terbuka. Penguncian baru berlaku setelah periode ditutup.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Periode Akuntansi</h1>
         </div>
         <a href="{{ route('keuangan.period.index') }}" class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Kembali</a>
     </div>
 
     @if ($errors->any())
         <div role="alert" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-sm space-y-1">
-            <div class="font-bold">Mohon periksa kesalahan input berikut:</div>
+            <div class="font-bold">Periksa isian berikut:</div>
             <ul class="list-disc list-inside text-xs space-y-0.5 text-rose-700">
                 @foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach
             </ul>
@@ -31,23 +30,23 @@
         <form method="POST" action="{{ route('keuangan.period.store') }}" class="space-y-6">
             @csrf
             <div>
-                <label for="cabang_id" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Cabang</label>
+                <label for="cabang_id" class="block text-xs font-bold text-gray-700 mb-2">Cabang</label>
                 <select id="cabang_id" name="cabang_id" class="{{ $inputClass }}">
                     <option value="">Tanpa cabang (pusat)</option>
                     @foreach ($cabangs as $cabang)
                         <option value="{{ $cabang->id }}" @selected((string) old('cabang_id', $defaultCabang) === (string) $cabang->id)>{{ $cabang->nama }}</option>
                     @endforeach
                 </select>
-                <p class="text-[11px] text-gray-500 mt-1.5">Periode tanpa cabang hanya mengunci jurnal yang tidak punya cabang. Untuk mengunci jurnal sebuah cabang, pilih cabangnya.</p>
+                <p class="text-[11px] text-gray-500 mt-1.5">Tanpa cabang hanya mengunci jurnal yang tanpa cabang.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label for="period_start" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tanggal mulai <span class="text-rose-500">*</span></label>
+                    <label for="period_start" class="block text-xs font-bold text-gray-700 mb-2">Tanggal mulai <span class="text-rose-500">*</span></label>
                     <input id="period_start" type="date" name="period_start" required value="{{ old('period_start') }}" class="{{ $inputClass }}">
                 </div>
                 <div>
-                    <label for="period_end" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tanggal selesai <span class="text-rose-500">*</span></label>
+                    <label for="period_end" class="block text-xs font-bold text-gray-700 mb-2">Tanggal selesai <span class="text-rose-500">*</span></label>
                     <input id="period_end" type="date" name="period_end" required value="{{ old('period_end') }}" class="{{ $inputClass }}">
                 </div>
             </div>

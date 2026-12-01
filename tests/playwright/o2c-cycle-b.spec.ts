@@ -200,7 +200,7 @@ test.describe.serial('Siklus B: Rantai Penjualan, Distribusi Logistik & Penerima
     // Verifikasi alert proteksi harga batas bawah muncul
     const priceAlert = page.locator('#priceViolationAlert');
     await expect(priceAlert).toBeVisible();
-    await expect(priceAlert).toContainText(/Harga di bawah batas.*hanya bisa lewat Penawaran yang sudah di-approve/i);
+    await expect(priceAlert).toContainText(/Harga di bawah batas.*Gunakan Penawaran yang sudah di-approve/i);
     await saveEvidence(page, 'b_04_so_unhappy_price_below_bottom.png');
 
     // 2.2 Happy Path: Buat Sales Order yang Sah dengan harga normal (Rp 2.800.000, 5 unit)
@@ -522,12 +522,12 @@ test.describe.serial('Siklus B: Rantai Penjualan, Distribusi Logistik & Penerima
     await page.waitForTimeout(300);
 
     // Tombol submit harus ter-disable karena overpayment tanpa izin deposit
-    const submitReceiptBtn = page.locator('button[type="submit"]:has-text("Simpan & Proses Penerimaan")');
+    const submitReceiptBtn = page.locator('button[type="submit"]:has-text("Simpan Penerimaan")');
     await expect(submitReceiptBtn).toBeDisabled();
     await saveEvidence(page, 'b_13_customer_receipt_unhappy_overpayment.png');
 
     // 6.2 Happy Path: Alokasikan Pelunasan Tepat Rp 15.540.000 via Transfer BCA
-    await page.click('button:has-text("Pilih & Bayar Penuh Semua")');
+    await page.click('button:has-text("Bayar Penuh Semua")');
     await page.waitForTimeout(300);
 
     // Pilih Metode Transfer dan Akun Kas Bank BCA
@@ -601,7 +601,7 @@ test.describe.serial('Siklus B: Rantai Penjualan, Distribusi Logistik & Penerima
     await saveEvidence(page, 'b_15_customer_return_create.png');
 
     // Submit Retur
-    const submitReturnBtn = page.locator('button[type="submit"]:has-text("Simpan Pengajuan Retur")').first();
+    const submitReturnBtn = page.locator('button[type="submit"]:has-text("Ajukan Retur")').first();
     await expect(submitReturnBtn).toBeEnabled();
     await submitReturnBtn.click();
     await page.waitForLoadState('networkidle');

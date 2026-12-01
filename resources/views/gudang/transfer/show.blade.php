@@ -7,7 +7,7 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.transfer.index') }}" class="hover:text-gray-700">Pindah Stok</a>
@@ -15,7 +15,7 @@
                 <span class="text-[#15803d] font-bold font-mono">{{ $transfer->transfer_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">
                     {{ $transfer->transfer_number }}
                 </h1>
                 {{-- Status Badge --}}
@@ -174,12 +174,12 @@
             </ol>
             <p class="mt-3 text-xs text-gray-600">
                 @if ($transfer->status === 'Approved')
-                    Stok di <strong>{{ $transfer->fromWarehouse?->name }}</strong> sudah <strong>dicadangkan</strong> (belum berpindah). Gudang asal menekan <strong>Kirim Barang</strong> sesuai qty yang benar-benar naik kendaraan.
+                    Stok di <strong>{{ $transfer->fromWarehouse?->name }}</strong> dicadangkan. Gudang asal klik <strong>Kirim Barang</strong> sesuai qty yang naik kendaraan.
                 @elseif ($transfer->status === 'Shipped')
-                    @if ($pendingShipments->isNotEmpty()) Ada {{ $pendingShipments->count() }} pengiriman dalam perjalanan — gudang tujuan menekan <strong>Terima</strong> saat barang tiba. @endif
-                    @if ($transfer->hasRemainingToShip()) Masih ada sisa yang belum dikirim (bisa dikirim lagi atau <strong>Tutup Sisa</strong>). @endif
+                    @if ($pendingShipments->isNotEmpty()) {{ $pendingShipments->count() }} pengiriman dalam perjalanan. Gudang tujuan klik <strong>Terima</strong> saat tiba. @endif
+                    @if ($transfer->hasRemainingToShip()) Ada sisa belum dikirim: kirim lagi atau <strong>Tutup Sisa</strong>. @endif
                 @elseif (in_array($transfer->status, ['Completed', 'completed']))
-                    Semua barang yang dikirim sudah diterima di <strong>{{ $transfer->toWarehouse?->name }}</strong>.
+                    Semua kiriman sudah diterima di <strong>{{ $transfer->toWarehouse?->name }}</strong>.
                     @if ($transfer->remaining_closed_at) Sisa ditutup: {{ $transfer->remaining_close_reason }}. @endif
                 @else
                     Mutasi menunggu persetujuan.
@@ -190,7 +190,7 @@
 
     {{-- Kartu Info Rangkuman Dokumen --}}
     <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
-        <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Informasi Pindah Stok</h3>
+        <h3 class="text-xs font-bold text-gray-500">Informasi Pindah Stok</h3>
 
         <div class="grid grid-cols-1 md:grid-cols-4 gap-6 text-xs">
             {{-- Tanggal --}}
@@ -235,15 +235,15 @@
     {{-- Tabel Rincian Item Barang --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">
-                Daftar Barang yang Dipindahkan ({{ $transfer->stockTransferItem->count() }})
+            <h3 class="text-xs font-bold text-gray-700">
+                Barang ({{ $transfer->stockTransferItem->count() }})
             </h3>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
-                    <tr class="bg-gray-50/50 text-gray-500 uppercase tracking-wider text-[11px] font-semibold border-b border-gray-100">
+                    <tr class="bg-gray-50/50 text-gray-500 text-[11px] font-semibold border-b border-gray-100">
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4">Nama Produk / SKU</th>
                         <th class="py-3 px-4 text-center">Satuan</th>
@@ -305,7 +305,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-gray-50/80 font-bold text-gray-900 border-t border-gray-100">
-                        <td colspan="5" class="py-3 px-4 text-right uppercase tracking-wider text-[11px]">
+                        <td colspan="5" class="py-3 px-4 text-right text-[11px]">
                             Total Kuantitas:
                         </td>
                         <td class="py-3 px-4 text-right font-mono text-gray-900 text-sm">
@@ -325,7 +325,7 @@
     @if ($transfer->shipments->isNotEmpty())
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden" x-data>
             <div class="px-5 py-3.5 bg-gray-50/80 border-b border-gray-100">
-                <h3 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Pengiriman ({{ $transfer->shipments->count() }})</h3>
+                <h3 class="text-xs font-bold text-gray-700">Pengiriman ({{ $transfer->shipments->count() }})</h3>
             </div>
             <div class="divide-y divide-gray-100">
                 @foreach ($transfer->shipments as $shipment)
@@ -378,7 +378,7 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Penolakan</label>
                 <textarea name="reason"
                           rows="3"
-                          placeholder="Tuliskan alasan penolakan transfer stok..."
+                          placeholder="Qty tidak sesuai"
                           class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500 text-gray-800"></textarea>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
@@ -414,7 +414,7 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin mengajukan transfer stok <strong>{{ $transfer->transfer_number }}</strong> untuk persetujuan supervisor/manajer gudang?
+            Ajukan transfer <strong>{{ $transfer->transfer_number }}</strong> untuk disetujui?
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -432,7 +432,7 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus transfer stok <strong>{{ $transfer->transfer_number }}</strong>? Tindakan ini tidak dapat dibatalkan.
+            Hapus transfer <strong>{{ $transfer->transfer_number }}</strong>? Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -453,7 +453,7 @@
             Setujui transfer stok <strong>{{ $transfer->transfer_number }}</strong>?
         </p>
         <p class="text-xs text-[#15803d] mt-2 font-medium">
-            Stok di gudang asal akan <strong>dicadangkan</strong> (belum berpindah). Stok baru keluar saat gudang asal menekan Kirim Barang, dan masuk ke gudang tujuan saat diterima.
+            Stok gudang asal dicadangkan sampai barang dikirim.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -462,7 +462,7 @@
     @accessRoute('gudang.transfer.void')
     <x-confirmation-modal
         name="void-transfer"
-        title="Void Transfer Stok Antar Gudang (Super Admin)"
+        title="Void Transfer Stok"
         variant="danger"
         confirm-text="Ya, Void Transfer"
         cancel-text="Batal"
@@ -470,19 +470,14 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin melakukan <strong>Void</strong> pada transfer stok <strong>{{ $transfer->transfer_number }}</strong>?
+            <strong>Void</strong> transfer <strong>{{ $transfer->transfer_number }}</strong>?
         </p>
         <div class="mt-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-left">
-            <p class="text-xs text-rose-800 font-semibold">Tindakan ini akan membalikkan mutasi fisik secara otomatis:</p>
-            <ul class="text-[11px] text-rose-700 list-disc list-inside mt-1 space-y-0.5">
-                <li>Stok barang di gudang tujuan akan dikurangi kembali.</li>
-                <li>Stok barang di gudang asal akan dipulihkan kembali.</li>
-                <li>Status dokumen transfer akan berubah menjadi Dibatalkan (Cancelled).</li>
-            </ul>
+            <p class="text-xs text-rose-800 font-semibold">Stok gudang tujuan dikurangi, stok gudang asal dipulihkan. Tidak bisa dibatalkan.</p>
         </div>
         <div class="mt-3 text-left">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Void (Wajib Diisi):</label>
-            <input type="text" name="cancel_reason" required placeholder="Contoh: Muatan rusak di jalan / salah gudang tujuan" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan void</label>
+            <input type="text" name="cancel_reason" required placeholder="Salah gudang tujuan" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
         </div>
     </x-confirmation-modal>
     @endaccessRoute
@@ -491,7 +486,7 @@
     @accessRoute('gudang.transfer.ship')
     <x-confirmation-modal name="ship-transfer" title="Kirim Barang dari Gudang Asal" variant="success"
         confirm-text="Kirim" cancel-text="Batal" action="{{ route('gudang.transfer.ship', $transfer) }}" method="POST">
-        <p class="text-xs text-gray-600 text-left">Isi qty yang <strong>benar-benar naik kendaraan</strong>. Barang yang tidak ikut dikirim isi 0 — sisanya bisa dikirim berikutnya atau ditutup.</p>
+        <p class="text-xs text-gray-600 text-left">Isi qty yang <strong>naik kendaraan</strong>. Yang tidak ikut isi 0.</p>
         <div class="mt-3 space-y-2 text-left">
             @foreach ($transfer->stockTransferItem as $item)
                 @if ($item->remainingToShip() > 0)
@@ -503,7 +498,7 @@
                     </label>
                 @endif
             @endforeach
-            <input type="text" name="notes" maxlength="500" placeholder="Catatan (mis. kendaraan / driver) — opsional"
+            <input type="text" name="notes" maxlength="500" placeholder="Truk B 1234 XY, sopir Budi"
                    class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#15803d] focus:border-[#15803d]">
         </div>
     </x-confirmation-modal>
@@ -512,8 +507,8 @@
     @accessRoute('gudang.transfer.close-remaining')
     <x-confirmation-modal name="close-remaining" title="Tutup Sisa Mutasi" variant="warning"
         confirm-text="Ya, Tutup Sisa" cancel-text="Batal" action="{{ route('gudang.transfer.close-remaining', $transfer) }}" method="POST">
-        <p class="text-sm text-gray-600 text-left">Qty yang belum dikirim akan <strong>dibatalkan</strong> dan cadangan stok di gudang asal dilepas.@if ($transfer->shipments->isEmpty()) Karena belum ada yang dikirim, mutasi ini menjadi <strong>Dibatalkan</strong>.@endif</p>
-        <input type="text" name="reason" required minlength="5" maxlength="500" placeholder="Alasan, mis. kendaraan tidak muat"
+        <p class="text-sm text-gray-600 text-left">Qty yang belum dikirim <strong>dibatalkan</strong> dan cadangan stok dilepas.@if ($transfer->shipments->isEmpty()) Belum ada kiriman, jadi mutasi ini <strong>Dibatalkan</strong>.@endif</p>
+        <input type="text" name="reason" required minlength="5" maxlength="500" placeholder="Kendaraan tidak muat"
                class="mt-3 w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-amber-500 focus:border-amber-500">
     </x-confirmation-modal>
     @endaccessRoute
@@ -523,7 +518,7 @@
     @accessRoute('gudang.transfer.receive')
     <x-confirmation-modal name="receive-shipment" title="Terima Barang di Gudang Tujuan" variant="success"
         confirm-text="Ya, Barang Diterima" cancel-text="Batal" method="POST">
-        <p class="text-sm text-gray-600">Konfirmasi seluruh barang pada pengiriman <strong x-text="data.number"></strong> sudah tiba di <strong>{{ $transfer->toWarehouse?->name }}</strong>?</p>
+        <p class="text-sm text-gray-600">Semua barang pengiriman <strong x-text="data.number"></strong> sudah tiba di <strong>{{ $transfer->toWarehouse?->name }}</strong>?</p>
         <p class="text-xs text-[#15803d] mt-2 font-medium">Stok gudang tujuan langsung bertambah.</p>
     </x-confirmation-modal>
     @endaccessRoute

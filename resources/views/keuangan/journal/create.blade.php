@@ -13,20 +13,19 @@
     {{-- Header Form --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Buku Besar &amp; Jurnal</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Input Jurnal Penyesuaian Manual</span>
+                <span class="text-[#15803d] font-bold">Jurnal Manual</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buat Jurnal Penyesuaian Manual</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Membukukan entri penyesuaian, koreksi, penyusutan aset, atau voucher jurnal manual dengan validasi keseimbangan debit dan kredit.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Jurnal Penyesuaian Manual</h1>
         </div>
         <div>
             <a
                 href="{{ route('keuangan.journal.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                &larr; Kembali ke Daftar
+                &larr; Kembali
             </a>
         </div>
     </div>
@@ -37,7 +36,7 @@
 
         {{-- Kartu 1: Header Dokumen Jurnal --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -112,7 +111,7 @@
                 {{-- Keterangan / Deskripsi Umum --}}
                 <div class="sm:col-span-2 lg:col-span-4">
                     <label for="description" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Keterangan Umum Voucher Jurnal <span class="text-rose-500">*</span>
+                        Keterangan <span class="text-rose-500">*</span>
                     </label>
                     <textarea
                         name="description"
@@ -120,7 +119,7 @@
                         rows="2"
                         required
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 text-gray-900 @error('description') border-rose-300 bg-rose-50/50 @enderror"
-                        placeholder="Contoh: Penyesuaian biaya sewa dibayar di muka bulan Oktober, koreksi salah input akun, dsb."
+                        placeholder="Penyesuaian sewa dibayar di muka Oktober"
                     >{{ old('description') }}</textarea>
                     @error('description')
                         <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
@@ -132,7 +131,7 @@
         {{-- Kartu 2: Baris Jurnal Akun (Debit & Credit Multi-Row) --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-2.5">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -154,9 +153,9 @@
 
             <div class="border border-gray-200 rounded-lg overflow-hidden">
                 <table class="w-full text-left text-xs">
-                    <thead class="bg-gray-50 text-gray-600 font-bold uppercase text-[11px] border-b border-gray-200">
+                    <thead class="bg-gray-50 text-gray-600 font-bold text-[11px] border-b border-gray-200">
                         <tr>
-                            <th class="py-2.5 px-3 w-5/12">Akun Chart of Account (COA) <span class="text-rose-500">*</span></th>
+                            <th class="py-2.5 px-3 w-5/12">Akun <span class="text-rose-500">*</span></th>
                             <th class="py-2.5 px-3">Keterangan Baris (Memo)</th>
                             <th class="py-2.5 px-3 w-40 text-right">Debit (Rp)</th>
                             <th class="py-2.5 px-3 w-40 text-right">Kredit (Rp)</th>
@@ -190,7 +189,7 @@
                                         :name="'entries[' + index + '][description]'"
                                         x-model="line.description"
                                         class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
-                                        placeholder="Keterangan spesifik baris akun ini..."
+                                        placeholder="Keterangan baris"
                                     >
                                 </td>
 
@@ -247,7 +246,7 @@
                     </tbody>
                     <tfoot class="bg-gray-50 border-t-2 border-gray-200 font-bold font-mono">
                         <tr>
-                            <td colspan="2" class="py-2.5 px-3 text-right text-gray-700 font-sans uppercase text-[11px]">
+                            <td colspan="2" class="py-2.5 px-3 text-right text-gray-700 font-sans text-[11px]">
                                 Total Keseimbangan:
                             </td>
                             <td class="py-2.5 px-3 text-right text-emerald-800 text-sm">
@@ -272,7 +271,7 @@
                     Tambah Baris Akun
                 </button>
 
-                <p class="text-[11px] text-gray-400">Minimal 2 baris akun. Nilai Total Debit dan Total Kredit harus sama persis.</p>
+                <p class="text-[11px] text-gray-400">Minimal 2 baris. Total debit harus sama dengan kredit.</p>
             </div>
         </div>
 

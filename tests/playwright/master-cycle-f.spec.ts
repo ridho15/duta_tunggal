@@ -392,7 +392,7 @@ test.describe.serial('Siklus F: Manajemen Data Induk, Keamanan RBAC & Aturan Per
   test('F-09: Pengaturan Pengguna - Unhappy Paths (Password Mismatch & Form Validation)', async ({ page }) => {
     await page.goto('http://localhost:8009/pengaturan/pengguna/create');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('h1')).toContainText(/Pendaftaran Pengguna Baru/i);
+    await expect(page.locator('h1')).toContainText(/Tambah Pengguna/i);
 
     // 9.1 Isi form dengan konfirmasi password yang tidak cocok
     await page.fill('input[name="first_name"]', 'Test');

@@ -129,7 +129,7 @@ class BladePurchaseOrderWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('pembelian.po.index');
         $response->assertViewHas(['purchaseOrders', 'counts', 'kpi', 'activeTab']);
-        $response->assertSee('Pesanan Pembelian (Purchase Order)');
+        $response->assertSee('Pesanan Pembelian');
         $response->assertSee('Total Nilai PO');
         $response->assertSee('Draf PO');
     }

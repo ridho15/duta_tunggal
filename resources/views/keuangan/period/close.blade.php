@@ -5,12 +5,12 @@
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
     <div>
-        <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+        <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
             <a href="{{ route('keuangan.period.index') }}" class="hover:text-gray-700">Tutup Buku</a>
             <span class="text-gray-300">/</span>
             <span class="text-rose-600 font-bold">Konfirmasi</span>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tutup periode {{ $period->period_start->format('d/m/Y') }} s/d {{ $period->period_end->format('d/m/Y') }}</h1>
+        <h1 class="text-xl font-semibold text-gray-900">Tutup periode {{ $period->period_start->format('d/m/Y') }} s/d {{ $period->period_end->format('d/m/Y') }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">Cabang: {{ $period->cabang_id ? $period->cabang->nama : 'Tanpa cabang (pusat)' }}</p>
     </div>
 
@@ -22,9 +22,9 @@
         <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm space-y-1.5">
             <p class="font-bold">Yang akan terjadi</p>
             <ul class="list-disc list-inside text-xs space-y-1">
-                <li>Semua jurnal bertanggal di dalam rentang ini tidak bisa dibuat, diubah, atau dihapus lagi.</li>
-                <li>Bila jurnal penutup dicentang, saldo akun pendapatan dan beban periode ini dipindahkan ke akun Laba Ditahan lewat jurnal bertanggal akhir periode.</li>
-                <li>Membuka kembali periode nanti tidak membatalkan jurnal penutup yang sudah dibuat.</li>
+                <li>Jurnal dalam rentang ini terkunci: tidak bisa dibuat, diubah, atau dihapus.</li>
+                <li>Jurnal penutup memindahkan saldo pendapatan dan beban ke Laba Ditahan.</li>
+                <li>Membuka kembali periode tidak membatalkan jurnal penutup.</li>
             </ul>
         </div>
 
@@ -32,7 +32,7 @@
             @csrf
             <label class="flex items-start gap-2 text-xs sm:text-sm text-gray-700 cursor-pointer">
                 <input type="checkbox" name="generate_closing_entries" value="1" checked class="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
-                <span><span class="font-semibold">Buat jurnal penutup otomatis</span><br><span class="text-gray-500">Menutup saldo pendapatan dan beban ke akun Laba Ditahan.</span></span>
+                <span class="font-semibold">Buat jurnal penutup</span>
             </label>
 
             <div class="flex items-center justify-end gap-3 pt-5 border-t border-gray-100">

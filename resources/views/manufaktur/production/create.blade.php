@@ -1,19 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Hasil Produksi Baru – Duta Tunggal ERP')
+@section('title', 'Catat Hasil Produksi – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.production.index') }}" class="hover:text-gray-700">Hasil Produksi</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Catat Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Catat Hasil Produksi (Production Output)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Mencatat output barang jadi yang telah selesai dirakit dari Surat Perintah Kerja (SPK).</p>
+            <h1 class="text-xl font-semibold text-gray-900">Catat Hasil Produksi</h1>
         </div>
         <a
             href="{{ route('manufaktur.production.index') }}"
@@ -30,7 +29,7 @@
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan pengisian data:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc pl-5 space-y-0.5 text-rose-700">
                 @foreach ($errors->all() as $error)
@@ -43,7 +42,7 @@
     @php
         $spkOptions = $availableSpk->map(fn($spk) => [
             'id' => $spk->id,
-            'label' => $spk->mo_number . ' — ' . ($spk->productionPlan?->product?->name ?? 'Produk'),
+            'label' => $spk->mo_number . ' · ' . ($spk->productionPlan?->product?->name ?? 'Produk'),
             'subtext' => 'Target: ' . number_format((float)($spk->productionPlan?->quantity ?? 0), 2) . ' ' . ($spk->productionPlan?->product?->uom?->name ?? 'Pcs') . ' • Gudang: ' . ($spk->productionPlan?->warehouse?->name ?? 'Gudang Utama'),
             'badge' => strtoupper($spk->status),
         ])->values()->all();
@@ -70,7 +69,7 @@
             <div class="lg:col-span-2 space-y-6">
                 {{-- Document Identity Card --}}
                 <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+                    <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                         1. Identitas Dokumen & Referensi SPK
                     </h3>
 
@@ -87,7 +86,7 @@
                                 required
                                 class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                             >
-                            <p class="text-[11px] text-gray-400 mt-1">Dihasilkan otomatis berformat PRO-YYYYMMDD-XXXX</p>
+                            <p class="text-[11px] text-gray-400 mt-1">Otomatis</p>
                         </div>
 
                         <div>
@@ -112,7 +111,7 @@
                             label="Pilih Surat Perintah Kerja (SPK)"
                             :options="$spkOptions"
                             :value="old('manufacturing_order_id', $selectedSpkId)"
-                            placeholder="-- Pilih SPK yang Sedang Berjalan --"
+                            placeholder="Pilih SPK berjalan"
                             :required="true"
                             hint="Hanya SPK dengan status In Progress yang dapat dicatat hasil akhirnya."
                         />
@@ -121,21 +120,21 @@
 
                 {{-- Output Detail Card --}}
                 <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+                    <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                         2. Rincian Output Produk Jadi
                     </h3>
 
                     <div class="p-4 bg-emerald-50/60 rounded-xl border border-emerald-100 space-y-2" id="spkInfoBox">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs text-emerald-800 font-bold uppercase tracking-wider">Produk Jadi:</span>
+                            <span class="text-xs text-emerald-800 font-bold">Produk jadi</span>
                             <span class="text-xs font-mono font-bold text-emerald-900" id="infoSku">-</span>
                         </div>
                         <div class="text-sm font-bold text-gray-900" id="infoProductName">
-                            Silahkan pilih SPK terlebih dahulu
+                            Pilih SPK dulu
                         </div>
                         <div class="grid grid-cols-2 gap-2 text-xs text-emerald-900/80 pt-1 border-t border-emerald-200/50">
-                            <div>Target Rencana: <span class="font-bold font-mono" id="infoPlannedQty">0</span> <span id="infoUom">Pcs</span></div>
-                            <div>Gudang Produksi: <span class="font-bold" id="infoWarehouse">-</span></div>
+                            <div>Target: <span class="font-bold font-mono" id="infoPlannedQty">0</span> <span id="infoUom">Pcs</span></div>
+                            <div>Gudang: <span class="font-bold" id="infoWarehouse">-</span></div>
                         </div>
                     </div>
 
@@ -160,7 +159,6 @@
                                     Pcs
                                 </div>
                             </div>
-                            <p class="text-[11px] text-gray-400 mt-1">Masukkan jumlah fisik barang jadi yang telah selesai dirakit.</p>
                         </div>
 
                         <div>
@@ -174,13 +172,13 @@
                                 class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
                             >
                                 <option value="finished" {{ old('status', 'finished') === 'finished' ? 'selected' : '' }}>
-                                    Selesai (Finished) — Otomatis Terbitkan QC
+                                    Selesai (Finished)
                                 </option>
                                 <option value="draft" {{ old('status') === 'draft' ? 'selected' : '' }}>
-                                    Draft — Simpan Sementara
+                                    Draft
                                 </option>
                             </select>
-                            <p class="text-[11px] text-gray-400 mt-1">Status Selesai akan langsung membuat dokumen QC untuk inspeksi tim mutu.</p>
+                            <p class="text-[11px] text-gray-400 mt-1">Selesai langsung membuat dokumen QC.</p>
                         </div>
                     </div>
                 </div>
@@ -189,28 +187,7 @@
             {{-- Right Column: Guidance & Confirmation --}}
             <div class="space-y-6">
                 <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                    <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                        Alur Setelah Pencatatan
-                    </h3>
-
-                    <div class="space-y-3 text-xs text-gray-600">
-                        <div class="flex items-start gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">1</span>
-                            <p><strong>Hasil Produksi Selesai:</strong> Menandakan proses perakitan di lantai pabrik telah rampung.</p>
-                        </div>
-
-                        <div class="flex items-start gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">2</span>
-                            <p><strong>Pemeriksaan Mutu (QC):</strong> Sistem otomatis membuat lembar QC. Petugas mutu menginspeksi barang lolos vs reject.</p>
-                        </div>
-
-                        <div class="flex items-start gap-2.5">
-                            <span class="w-5 h-5 rounded-full bg-purple-100 text-purple-700 font-bold flex items-center justify-center flex-shrink-0 text-[11px]">3</span>
-                            <p><strong>Penjurnalan Barang Jadi:</strong> Saat QC disetujui, stok fisik produk jadi bertambah dan nilai BDP dialihkan ke Persediaan Barang Jadi.</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-gray-100">
+                    <div>
                         <button
                             type="submit"
                             class="w-full py-3 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
@@ -218,7 +195,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            Simpan Hasil Produksi
+                            Simpan
                         </button>
                     </div>
                 </div>
@@ -245,7 +222,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const spk = spkId ? AVAILABLE_SPK[spkId] : null;
 
         if (!spk) {
-            infoProductName.textContent = 'Silahkan pilih SPK terlebih dahulu';
+            infoProductName.textContent = 'Pilih SPK dulu';
             infoSku.textContent = '-';
             infoPlannedQty.textContent = '0';
             infoUom.textContent = 'Pcs';

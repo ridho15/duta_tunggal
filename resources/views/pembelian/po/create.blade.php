@@ -53,13 +53,12 @@
     {{-- Header Breadcrumb & Actions --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#15803d] transition">Pesanan Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Buat Baru</span>
             </div>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Buat Pesanan Pembelian (Purchase Order)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Input order pembelian resmi kepada supplier untuk kebutuhan persediaan stok atau operasional.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Pesanan Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -78,7 +77,7 @@
                 <svg class="w-5 h-5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                Terdapat kesalahan pada input formulir:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 text-red-700 pl-6">
                 @foreach ($errors->all() as $err)
@@ -102,7 +101,7 @@
                         <span>Menerbitkan PO dari Permintaan: {{ $selectedOrderRequest->request_number }}</span>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#14532d] uppercase">Terkunci Sesuai OR</span>
                     </div>
-                    <div class="text-xs text-emerald-700">Item barang dan kuantitas dimuat otomatis sesuai sisa kuantitas yang disetujui.</div>
+                    <div class="text-xs text-emerald-700">Barang dan qty diisi dari sisa yang disetujui.</div>
                 </div>
             </div>
             <a href="{{ route('pembelian.or.show', $selectedOrderRequest) }}" target="_blank" class="text-xs font-semibold text-[#15803d] hover:text-[#14532d] underline self-start sm:self-auto flex items-center gap-1">
@@ -132,7 +131,6 @@
                             <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">1</span>
                             <div>
                                 <h2 class="text-base font-bold text-gray-900">Informasi Supplier & Logistik</h2>
-                                <p class="text-xs text-gray-500">Tentukan rekanan vendor, cabang operasional, gudang penerimaan, dan termin pembayaran.</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-4 text-xs font-medium text-gray-700">
@@ -152,7 +150,7 @@
                         <div class="md:col-span-1" @change="if ($event.detail !== undefined) { supplierId = $event.detail; onSupplierChange(); }">
                             <x-searchable-select
                                 name="supplier_id"
-                                label="Supplier / Vendor Rekanan"
+                                label="Supplier"
                                 :options="$suppliers->map(fn($s) => [
                                     'id' => $s->id,
                                     'label' => ($s->code ? '(' . $s->code . ') ' : '') . $s->perusahaan,
@@ -160,7 +158,7 @@
                                     'badge' => $s->code ?? 'SUP'
                                 ])"
                                 :value="old('supplier_id', $selectedSupplier?->id ?? '')"
-                                placeholder="-- Cari / Pilih Rekanan Vendor --"
+                                placeholder="Cari supplier"
                                 :required="true"
                             />
 
@@ -193,7 +191,7 @@
                                     'badge' => $c->kode ?? ''
                                 ])"
                                 :value="old('cabang_id', $defaultCabangId)"
-                                placeholder="-- Cari / Pilih Cabang --"
+                                placeholder="Cari cabang"
                                 :required="true"
                             />
                         </div>
@@ -210,14 +208,14 @@
                                     'badge' => $w->kode ?? 'GDG'
                                 ])"
                                 :value="old('warehouse_id')"
-                                placeholder="-- Cari / Pilih Gudang Tujuan --"
+                                placeholder="Cari gudang tujuan"
                                 :required="false"
                             />
                         </div>
 
                         {{-- Nomor PO --}}
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Nomor PO (Otomatis)</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Nomor PO (Otomatis)</label>
                             <input
                                 type="text"
                                 name="po_number"
@@ -229,7 +227,7 @@
 
                         {{-- Tanggal Order --}}
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">
                                 Tanggal Order <span class="text-red-500">*</span>
                             </label>
                             <input
@@ -243,7 +241,7 @@
 
                         {{-- Tanggal Estimasi Tiba --}}
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Estimasi Tiba (Expected)</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Estimasi Tiba (Expected)</label>
                             <input
                                 type="date"
                                 name="expected_date"
@@ -254,7 +252,7 @@
 
                         {{-- Termin Pembayaran (TOP) --}}
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Termin Pembayaran (TOP)</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Termin Pembayaran (TOP)</label>
                             <select 
                                 name="top_type" 
                                 x-model="topType" 
@@ -269,7 +267,7 @@
 
                         {{-- Tempo Hutang --}}
                         <div>
-                            <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">Tempo Hutang (Hari)</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Tempo Hutang (Hari)</label>
                             <input
                                 type="number"
                                 name="tempo_hutang"
@@ -283,7 +281,7 @@
                         <div @change="if ($event.detail !== undefined) { currencyId = $event.detail; onCurrencyChange(); }">
                             <x-searchable-select
                                 name="currency_id"
-                                label="Mata Uang Transaksi"
+                                label="Mata Uang"
                                 :options="$currencies->map(fn($c) => [
                                     'id' => $c->id,
                                     'label' => $c->code . ' - ' . $c->name,
@@ -291,12 +289,12 @@
                                     'badge' => $c->code
                                 ])"
                                 :value="old('currency_id', $defaultCurrency->id)"
-                                placeholder="-- Cari / Pilih Mata Uang --"
+                                placeholder="Cari mata uang"
                                 :required="true"
                             />
 
                             <div x-show="isForeignCurrency" class="mt-2">
-                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                                <label class="block text-xs font-bold text-gray-700 mb-1">
                                     Kurs ke Rupiah <span class="text-red-500">*</span>
                                 </label>
                                 <input
@@ -305,7 +303,7 @@
                                     x-model="exchangeRate"
                                     step="any"
                                     min="0.0001"
-                                    placeholder="Kurs ke Rupiah"
+                                    placeholder="16250"
                                     title="Kurs ke Rupiah"
                                     class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm text-right font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                                 />
@@ -321,7 +319,6 @@
                             <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">2</span>
                             <div>
                                 <h2 class="text-base font-bold text-gray-900">Rincian Barang / Jasa yang Dipesan</h2>
-                                <p class="text-xs text-gray-500">Pencarian produk cepat server-side, otomatis mengisi harga supplier pivot, diskon, dan kalkulasi PPN presisi.</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -362,8 +359,7 @@
                         <div class="flex items-center justify-between gap-2 mb-2">
                             <label for="quickSearchInput" class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                                <span>Pencarian Cepat / Scan Barcode Produk</span>
-                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Scanner Ready</span>
+                                <span>Cari / scan barcode</span>
                             </label>
                             <span x-text="quickFeedback"
                                   :class="quickFeedback ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-1'"
@@ -386,7 +382,7 @@
                                    @keydown.enter.prevent="selectHighlightedQuick()"
                                    @keydown.escape.prevent="clearQuickSearch()"
                                    autocomplete="off"
-                                   placeholder="Ketik SKU / nama barang atau tembak barcode scanner..."
+                                   placeholder="SKU, nama, atau barcode"
                                    class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
                             
                             <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
@@ -442,10 +438,6 @@
                                     </div>
                                 </template>
                             </div>
-                        </div>
-                        <div class="mt-2 flex items-center justify-between text-[11px] text-gray-500">
-                            <span>💡 <em>Klik produk atau tekan Enter untuk menambah/menaikkan kuantitas item di posisi paling atas (#1).</em></span>
-                            <span class="text-[10px] text-gray-400 hidden md:inline">Gunakan panah ↑/↓ untuk navigasi</span>
                         </div>
                     </div>
 
@@ -525,7 +517,7 @@
                                 <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
                                     {{-- Produk Async Combobox --}}
                                     <div class="md:col-span-8 relative" @click.outside="item.dropdownOpen = false">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                        <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                             Produk yang Dipesan <span class="text-red-500">*</span>
                                         </label>
                                         <div class="relative">
@@ -534,7 +526,7 @@
                                                 x-model="item.searchQuery" 
                                                 @focus="item.dropdownOpen = true"
                                                 @input="onSearchInput(item)"
-                                                placeholder="Ketik nama produk atau kode SKU..."
+                                                placeholder="Nama produk atau SKU"
                                                 class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] bg-white transition"
                                             />
                                             <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
@@ -607,7 +599,7 @@
 
                                     {{-- Satuan UOM --}}
                                     <div class="md:col-span-2">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                        <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                             Satuan
                                         </label>
                                         <div class="w-full py-2 px-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-bold text-center text-gray-700" x-text="item.uom || 'Pcs'"></div>
@@ -615,7 +607,7 @@
 
                                     {{-- Mata Uang Item --}}
                                     <div class="md:col-span-2">
-                                        <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                        <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                             Mata Uang Item
                                         </label>
                                         <select
@@ -725,16 +717,16 @@
 
                 {{-- Card 3: Catatan Instruksi Pengiriman --}}
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700">
-                        Catatan / Instruksi Pengiriman Vendor
+                    <label class="block text-xs font-bold text-gray-700">
+                        Catatan untuk Supplier
                     </label>
                     <textarea
                         name="note"
                         rows="3"
-                        placeholder="Contoh: Barang harap dikirim menggunakan armada tertutup, cantumkan nomor PO pada surat jalan vendor..."
+                        placeholder="Cantumkan no. PO di surat jalan"
                         class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                     >{{ old('note') }}</textarea>
-                    <p class="text-xs text-gray-400">Catatan ini akan tercetak otomatis pada lembar dokumen Purchase Order resmi.</p>
+                    <p class="text-xs text-gray-400">Tercetak di PO.</p>
                 </div>
             </div>
 
@@ -1132,13 +1124,13 @@ function purchaseOrderForm(config) {
                 this.items.unshift(existingItem);
 
                 const uom = existingItem.uom || 'Pcs';
-                this.showQuickFeedback(`+1 [${p.sku || '-'}] (Dipindahkan ke posisi #1 · Total: ${existingItem.quantity} ${uom})`);
+                this.showQuickFeedback(`+1 [${p.sku || '-'}], total ${existingItem.quantity} ${uom}`);
             } else if (this.items.length === 1 && !this.items[0].productId) {
                 // Ada 1 baris kosong bawaan di paling atas -> Pakai baris tersebut
                 this.selectProduct(this.items[0], p);
                 this.items[0].quantity = 1;
                 this.items[0].isOpen = true;
-                this.showQuickFeedback(`Item [${p.sku || '-'}] dimasukkan ke posisi teratas (#1)`);
+                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             } else {
                 // Item baru -> Buat item baru dan masukkan ke paling atas (unshift)
                 this.collapseAll();
@@ -1147,7 +1139,7 @@ function purchaseOrderForm(config) {
                 newItem.quantity = 1;
                 newItem.isOpen = true;
                 this.items.unshift(newItem);
-                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan di posisi teratas (#1)`);
+                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             }
 
             this.clearQuickSearch();

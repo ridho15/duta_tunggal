@@ -1,19 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Resep Produksi (BOM) Baru – Duta Tunggal ERP')
+@section('title', 'Buat BOM – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12">
     {{-- Header & Tombol Navigasi --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.bom.index') }}" class="hover:text-gray-700">Resep BOM</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Form Tambah Resep</span>
+                <span class="text-[#15803d] font-bold">Buat BOM</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buat Resep Produksi (BOM) Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Definisikan produk jadi hasil rakitan, formula kebutuhan bahan baku, serta taksiran biaya TKL dan overhead.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat BOM</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -30,7 +29,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
-                Simpan Resep BOM
+                Simpan
             </button>
         </div>
     </div>
@@ -42,7 +41,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan pengisian data:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside text-xs pl-7 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -65,7 +64,7 @@
                             <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm">
                                 1
                             </div>
-                            <h2 class="font-bold text-gray-900 text-base">Identitas Resep & Produk Jadi</h2>
+                            <h2 class="font-bold text-gray-900 text-base">Resep & Produk Jadi</h2>
                         </div>
                         <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
                             <input
@@ -75,14 +74,14 @@
                                 {{ old('is_active', '1') == '1' ? 'checked' : '' }}
                                 class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"
                             >
-                            <span>Status Resep Aktif</span>
+                            <span>Aktif</span>
                         </label>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {{-- Kode BOM --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Kode BOM <span class="text-rose-500">*</span>
                             </label>
                             <div class="flex rounded-lg shadow-xs">
@@ -93,13 +92,13 @@
                                     value="{{ old('code', $defaultCode) }}"
                                     required
                                     class="flex-1 text-sm rounded-l-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
-                                    placeholder="Contoh: BOM-202610-0001"
+                                    placeholder="BOM-202610-0001"
                                 >
                                 <button
                                     type="button"
                                     onclick="generateBomCode()"
                                     class="inline-flex items-center px-3 rounded-r-lg border border-l-0 border-gray-300 bg-gray-50 text-gray-600 text-xs font-medium hover:bg-gray-100 transition"
-                                    title="Generate Kode Otomatis"
+                                    title="Buat kode otomatis"
                                 >
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -110,7 +109,7 @@
 
                         {{-- Nama Resep BOM --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Nama Formula / Resep <span class="text-rose-500">*</span>
                             </label>
                             <input
@@ -119,7 +118,7 @@
                                 value="{{ old('nama_bom') }}"
                                 required
                                 class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
-                                placeholder="Contoh: Rakitan Pipa AW 1/2 Abu-Abu"
+                                placeholder="Rakitan Pipa AW 1/2 Abu-Abu"
                             >
                         </div>
 
@@ -131,7 +130,7 @@
                                 label="Produk Jadi (Output)"
                                 :options="$manufacturedProducts->map(fn($p) => ['id' => $p->id, 'label' => $p->name, 'subtext' => $p->sku])->all()"
                                 :value="old('product_id')"
-                                placeholder="-- Pilih Produk Manufaktur --"
+                                placeholder="Pilih produk"
                                 :required="true"
                                 hint="Hanya menampilkan produk yang ditandai sebagai barang hasil produksi."
                             />
@@ -144,14 +143,14 @@
                                 label="Cabang / Pabrik"
                                 :options="$cabangs->map(fn($cb) => ['id' => $cb->id, 'label' => $cb->nama, 'subtext' => $cb->kode])->all()"
                                 :value="old('cabang_id', auth()->user()?->cabang_id)"
-                                placeholder="-- Pilih Cabang --"
+                                placeholder="Pilih cabang"
                                 :required="true"
                             />
                         </div>
 
                         {{-- Hasil Jadi (Qty Output) & Satuan --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Kuantitas Hasil Jadi <span class="text-rose-500">*</span>
                             </label>
                             <input
@@ -165,11 +164,10 @@
                                 oninput="recalculateTotals()"
                                 class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
                             >
-                            <p class="text-[11px] text-gray-400 mt-1">Berapa unit produk jadi yang dihasilkan dari formula ini.</p>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Satuan Ukur (UOM) <span class="text-rose-500">*</span>
                             </label>
                             <select data-searchable
@@ -188,14 +186,14 @@
 
                         {{-- Catatan --}}
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Catatan / Instruksi Khusus
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
+                                Catatan
                             </label>
                             <textarea
                                 name="note"
                                 rows="2"
                                 class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
-                                placeholder="Tambahkan instruksi teknis pencampuran, toleransi susut, atau spesifikasi pengerjaan..."
+                                placeholder="Toleransi susut 2%"
                             >{{ old('note') }}</textarea>
                         </div>
                     </div>
@@ -209,8 +207,7 @@
                                 2
                             </div>
                             <div>
-                                <h2 class="font-bold text-gray-900 text-base">Komponen Bahan Baku (Raw Materials)</h2>
-                                <p class="text-xs text-gray-400">Daftar bahan baku yang dikonsumsi per batch formula ini.</p>
+                                <h2 class="font-bold text-gray-900 text-base">Komponen Bahan Baku</h2>
                             </div>
                         </div>
                         <div class="flex items-center gap-2">
@@ -251,8 +248,7 @@
                         <svg class="w-8 h-8 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                         </svg>
-                        <p class="text-xs font-semibold text-gray-600">Belum ada bahan baku yang ditambahkan</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">Klik tombol "Tambah Bahan Baku" untuk menambahkan komponen formula.</p>
+                        <p class="text-xs font-semibold text-gray-600">Belum ada bahan. Klik Tambah Bahan Baku.</p>
                     </div>
                 </div>
             </div>
@@ -267,13 +263,12 @@
                         </div>
                         <div>
                             <h2 class="font-bold text-gray-900 text-base">Biaya Produksi Tambahan</h2>
-                            <p class="text-[11px] text-gray-400">Upah tenaga kerja dan beban pabrik.</p>
                         </div>
                     </div>
 
                     <div class="space-y-3">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Biaya Tenaga Kerja (TKL)
                             </label>
                             <div class="relative rounded-lg shadow-xs">
@@ -293,11 +288,10 @@
                                     value="{{ old('labor_cost', '0') }}"
                                 >
                             </div>
-                            <p class="text-[10px] text-gray-400 mt-1">Total upah operator/buruh langsung untuk batch ini.</p>
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Biaya Overhead Pabrik (FOH)
                             </label>
                             <div class="relative rounded-lg shadow-xs">
@@ -317,54 +311,41 @@
                                     value="{{ old('overhead_cost', '0') }}"
                                 >
                             </div>
-                            <p class="text-[10px] text-gray-400 mt-1">Biaya listrik, bahan bakar, mesin, dan penyusutan per batch.</p>
                         </div>
                     </div>
                 </div>
 
                 {{-- Kartu 4: Ringkasan Estimasi Biaya (Live Summary) --}}
                 <div class="bg-gradient-to-br from-[#f0fdf4] to-white rounded-2xl border border-[#bbf7d0] p-5 shadow-sm space-y-4">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#14532d]">
-                        Ringkasan Kalkulasi HPP Standar
+                    <h3 class="text-xs font-extrabold text-[#14532d]">
+                        Ringkasan HPP
                     </h3>
 
                     <div class="space-y-2 text-xs divide-y divide-emerald-100">
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Total Bahan Baku:</span>
+                            <span>Bahan baku</span>
                             <span class="font-mono font-bold text-gray-900" id="summaryMaterialCost">Rp 0</span>
                         </div>
 
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Biaya Tenaga Kerja:</span>
+                            <span>Tenaga kerja</span>
                             <span class="font-mono font-bold text-gray-900" id="summaryLaborCost">Rp 0</span>
                         </div>
 
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Biaya Overhead:</span>
+                            <span>Overhead</span>
                             <span class="font-mono font-bold text-gray-900" id="summaryOverheadCost">Rp 0</span>
                         </div>
 
                         <div class="flex justify-between pt-2.5 pb-1 text-sm font-extrabold text-[#15803d] border-t border-emerald-200">
-                            <span>Grand Total Biaya BOM:</span>
+                            <span>Total biaya BOM</span>
                             <span class="font-mono text-base" id="summaryGrandTotal">Rp 0</span>
                         </div>
 
                         <div class="flex justify-between pt-2 text-xs font-bold text-gray-700">
-                            <span>Estimasi HPP per Unit:</span>
+                            <span>HPP per unit</span>
                             <span class="font-mono text-emerald-800 font-extrabold" id="summaryCostPerUnit">Rp 0 / unit</span>
                         </div>
-                    </div>
-
-                    <div class="p-3 bg-white/80 rounded-xl border border-emerald-100 text-[11px] text-emerald-800 space-y-1">
-                        <div class="font-bold flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            Keterangan HPP Standar
-                        </div>
-                        <p class="text-gray-600">
-                            HPP ini menjadi acuan biaya saat Surat Perintah Kerja (SPK) diterbitkan. Realisasi aktual akan dikonfirmasi pada saat pencatatan hasil produksi.
-                        </p>
                     </div>
 
                     <div class="pt-2">
@@ -373,7 +354,7 @@
                             form="bomForm"
                             class="w-full py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center cursor-pointer"
                         >
-                            Simpan Resep BOM
+                            Simpan
                         </button>
                     </div>
                 </div>
@@ -479,7 +460,7 @@
                 const name = opt.text;
                 summaryEl.innerText = `${name} · ${qty} ${uomText} · ${subtotalText}`;
             } else {
-                summaryEl.innerText = `Komponen #${idx + 1} — Pilih Bahan Baku...`;
+                summaryEl.innerText = `Komponen #${idx + 1}: pilih bahan baku`;
             }
         }
     }
@@ -503,13 +484,13 @@
         const unitPrice = parseFloat(data ? data.unit_price : 0) || 0;
         const note = data ? (data.note || '') : '';
 
-        let productOptions = '<option value="">-- Pilih Bahan Baku --</option>';
+        let productOptions = '<option value="">Pilih bahan baku</option>';
         RAW_MATERIALS.forEach(item => {
             const isSel = (item.id == selectedProductId) ? 'selected' : '';
             productOptions += `<option value="${item.id}" data-uom-id="${item.uom_id}" data-cost="${item.cost_price || 0}" ${isSel}>(${item.sku}) ${item.name}</option>`;
         });
 
-        let uomOptions = '<option value="">-- Satuan --</option>';
+        let uomOptions = '<option value="">Satuan</option>';
         UOMS.forEach(u => {
             const isSel = (u.id == selectedUomId) ? 'selected' : '';
             uomOptions += `<option value="${u.id}" ${isSel}>${u.name} (${u.abbreviation})</option>`;
@@ -524,7 +505,7 @@
                     </span>
                     <div class="truncate">
                         <span id="materialSummary_${currentIdx}" class="text-xs font-bold text-gray-800">
-                            Komponen #${currentIdx + 1} — Pilih Bahan Baku...
+                            Komponen #${currentIdx + 1}: pilih bahan baku
                         </span>
                     </div>
                 </div>
@@ -532,7 +513,7 @@
                     <span id="itemSubtotal_${currentIdx}" class="text-xs font-mono font-bold text-[#15803d] mr-1">
                         Rp 0
                     </span>
-                    <button type="button" onclick="event.stopPropagation(); removeMaterialRow(${currentIdx})" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus Baris">
+                    <button type="button" onclick="event.stopPropagation(); removeMaterialRow(${currentIdx})" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                     </button>
                     <div id="chevron_${currentIdx}" class="text-gray-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}">
@@ -553,8 +534,8 @@
                         </select>
                     </div>
                     <div class="md:col-span-4">
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Catatan Part / Spesifikasi</label>
-                        <input type="text" name="items[${currentIdx}][note]" value="${note}" placeholder="Misal: Warna khusus, grade A..." class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]">
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Catatan</label>
+                        <input type="text" name="items[${currentIdx}][note]" value="${note}" placeholder="Grade A" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]">
                     </div>
                 </div>
 
@@ -566,11 +547,11 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Kebutuhan Qty <span class="text-rose-500">*</span></label>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Qty <span class="text-rose-500">*</span></label>
                         <input type="number" step="any" min="0.0001" name="items[${currentIdx}][quantity]" id="itemQty_${currentIdx}" value="${qty}" required oninput="calculateRowSubtotal(${currentIdx})" class="w-full text-xs text-right rounded-xl border border-gray-300 py-2 px-3 bg-white font-bold font-mono text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#15803d]">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Estimasi Biaya Satuan</label>
+                        <label class="block text-[11px] font-bold text-gray-700 mb-1">Biaya satuan</label>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-gray-400 pointer-events-none">Rp</span>
                             <input type="text" id="display_itemPrice_${currentIdx}" value="${unitPrice > 0 ? Number(unitPrice).toLocaleString('id-ID') : ''}"

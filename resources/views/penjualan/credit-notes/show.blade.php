@@ -7,13 +7,13 @@
     {{-- Header & Aksi --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('penjualan.credit-notes.index') }}" class="hover:text-gray-700 transition">Nota Kredit</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-mono">{{ $creditNote->credit_note_number }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $creditNote->credit_note_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $creditNote->credit_note_number }}</h1>
                 @php
                     $typeBadge = match ($creditNote->type) {
                         \App\Models\CreditNote::TYPE_CANCELLATION => ['bg' => 'bg-rose-50', 'text' => 'text-rose-700', 'border' => 'border-rose-200', 'label' => 'Pembatalan Invoice'],
@@ -41,7 +41,7 @@
                 @if ($creditNote->isIssued())
                     • Diterbitkan oleh <span class="font-semibold text-emerald-800">{{ $creditNote->issuedBy->name ?? 'Admin' }}</span> pada {{ $creditNote->issued_at ? \Carbon\Carbon::parse($creditNote->issued_at)->translatedFormat('d M Y H:i') : '-' }}
                 @elseif ($creditNote->isVoid())
-                    • <span class="font-bold text-rose-700">Dibatalkan (Void)</span> oleh <span class="font-semibold text-rose-800">{{ $creditNote->voidedBy->name ?? 'Admin' }}</span> pada {{ $creditNote->voided_at ? \Carbon\Carbon::parse($creditNote->voided_at)->translatedFormat('d M Y H:i') : '-' }} — Alasan: "{{ $creditNote->void_reason }}"
+                    • <span class="font-bold text-rose-700">Dibatalkan (Void)</span> oleh <span class="font-semibold text-rose-800">{{ $creditNote->voidedBy->name ?? 'Admin' }}</span> pada {{ $creditNote->voided_at ? \Carbon\Carbon::parse($creditNote->voided_at)->translatedFormat('d M Y H:i') : '-' }} · Alasan: "{{ $creditNote->void_reason }}"
                 @endif
             </p>
         </div>
@@ -145,8 +145,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
                 </div>
-                <span class="text-xs font-bold text-gray-900 mt-2">1. Draf Pengajuan</span>
-                <span class="text-[11px] text-gray-400">Pengisian Qty & Nilai</span>
+                <span class="text-xs font-bold text-gray-900 mt-2">1. Draf</span>
+                
             </div>
 
             {{-- Divider Bar --}}
@@ -164,7 +164,7 @@
                     @endif
                 </div>
                 <span class="text-xs font-bold {{ $creditNote->isIssued() ? 'text-gray-900' : 'text-gray-500' }} mt-2">2. Terbit & Terjurnal</span>
-                <span class="text-[11px] text-gray-400">Final (Posting Jurnal & AR)</span>
+                
             </div>
         </div>
     </div>
@@ -173,7 +173,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         {{-- Total Nilai Nota Kredit --}}
         <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-            <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Nilai Nota Kredit</span>
+            <span class="text-xs font-bold text-gray-500">Total Nilai Nota Kredit</span>
             <div class="mt-2 text-2xl font-black text-gray-900">
                 Rp {{ number_format((float) $creditNote->total, 0, ',', '.') }}
             </div>
@@ -205,7 +205,7 @@
         {{-- Alokasi Potong Piutang --}}
         <div class="bg-white rounded-xl border border-emerald-200 p-5 shadow-sm bg-gradient-to-br from-emerald-50/30 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Alokasi Potong Piutang</span>
+                <span class="text-xs font-bold text-emerald-800">Potong Piutang</span>
                 <span class="text-xs px-2 py-0.5 rounded font-bold {{ $creditNote->isIssued() ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }}">
                     {{ $creditNote->isIssued() ? 'Tereksekusi' : 'Estimasi' }}
                 </span>
@@ -218,14 +218,14 @@
                 @endif
             </div>
             <p class="mt-2 text-xs text-emerald-700">
-                Mengurangi saldo piutang faktur <strong class="font-mono">{{ $creditNote->invoice->invoice_number }}</strong> secara langsung tanpa menghasilkan piutang minus.
+                Mengurangi piutang <strong class="font-mono">{{ $creditNote->invoice->invoice_number }}</strong>.
             </p>
         </div>
 
         {{-- Alokasi Deposit Customer --}}
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm bg-gradient-to-br from-blue-50/30 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Alokasi Deposit Customer</span>
+                <span class="text-xs font-bold text-blue-800">Deposit Customer</span>
                 <span class="text-xs px-2 py-0.5 rounded font-bold {{ $creditNote->isIssued() ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600' }}">
                     {{ $creditNote->isIssued() ? 'Tereksekusi' : 'Estimasi' }}
                 </span>
@@ -238,7 +238,7 @@
                 @endif
             </div>
             <p class="mt-2 text-xs text-blue-700">
-                Kelebihan kredit atas faktur yang telah dibayar masuk sebagai saldo simpanan (store credit) pelanggan.
+                Kelebihan kredit jadi saldo deposit customer.
             </p>
         </div>
     </div>
@@ -254,12 +254,12 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                    <span class="text-gray-400 block font-semibold mb-0.5">Pelanggan (Customer):</span>
+                    <span class="text-gray-400 block font-semibold mb-0.5">Customer:</span>
                     <span class="text-gray-900 font-bold text-sm block">{{ $creditNote->customer->name ?? '-' }}</span>
                     <span class="text-gray-500 font-mono">{{ $creditNote->customer->code ?? '' }}</span>
                 </div>
                 <div>
-                    <span class="text-gray-400 block font-semibold mb-0.5">Faktur Penjualan (Invoice Rujukan):</span>
+                    <span class="text-gray-400 block font-semibold mb-0.5">Invoice:</span>
                     <a
                         href="{{ route('penjualan.invoices.show', $creditNote->invoice_id) }}"
                         class="text-[#15803d] font-bold text-sm font-mono hover:underline inline-flex items-center gap-1"
@@ -273,7 +273,7 @@
                 </div>
                 @if ($creditNote->customerReturn)
                     <div>
-                        <span class="text-gray-400 block font-semibold mb-0.5">Dokumen Retur Rujukan:</span>
+                        <span class="text-gray-400 block font-semibold mb-0.5">Retur:</span>
                         <a
                             href="{{ route('penjualan.returns.show', $creditNote->customer_return_id) }}"
                             class="text-amber-800 font-bold text-sm font-mono hover:underline inline-flex items-center gap-1"
@@ -294,7 +294,7 @@
             </div>
 
             <div class="pt-3 border-t border-gray-100">
-                <span class="text-gray-400 block font-semibold text-xs mb-1">Alasan Pembuatan:</span>
+                <span class="text-gray-400 block font-semibold text-xs mb-1">Alasan:</span>
                 <p class="text-sm text-gray-800 bg-gray-50 p-3 rounded-lg border border-gray-200">
                     {{ $creditNote->reason }}
                 </p>
@@ -304,23 +304,23 @@
         {{-- Kolom Kanan: Status Tagihan & Jejak Audit --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3">
-                Kondisi Tagihan & Audit
+                Tagihan & Audit
             </h2>
 
             <div class="space-y-3 text-xs">
                 @if ($ar)
                     <div class="bg-gray-50 p-3 rounded-lg space-y-1.5 border border-gray-200">
-                        <div class="font-bold text-gray-700 uppercase tracking-wider text-[11px]">Posisi Piutang Faktur</div>
+                        <div class="font-bold text-gray-700 text-[11px]">Posisi Piutang Faktur</div>
                         <div class="flex justify-between">
                             <span class="text-gray-500">Nilai Tagihan Faktur:</span>
                             <span class="font-bold text-gray-800">Rp {{ number_format((float) $ar->total, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Sudah Dibayar Pelanggan:</span>
+                            <span class="text-gray-500">Sudah Dibayar:</span>
                             <span class="font-bold text-emerald-700">Rp {{ number_format((float) $ar->paid, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Sisa Piutang Berjalan:</span>
+                            <span class="text-gray-500">Sisa Piutang:</span>
                             <span class="font-bold text-amber-700">Rp {{ number_format((float) $ar->remaining, 0, ',', '.') }}</span>
                         </div>
                     </div>
@@ -353,8 +353,8 @@
     {{-- Tabel Rincian Item --}}
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 bg-gray-50/70 border-b border-gray-200 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                Rincian Item Nota Kredit
+            <h2 class="text-sm font-bold text-gray-900">
+                Barang
             </h2>
             <span class="text-xs text-gray-500 font-medium">
                 {{ $creditNote->items->count() }} baris item
@@ -363,7 +363,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-500">
+                <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-500">
                     <tr>
                         <th class="py-3 px-4 text-center w-12">No</th>
                         <th class="py-3 px-4">Deskripsi / Produk</th>
@@ -405,13 +405,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-6 text-center text-gray-400">Tidak ada baris item</td>
+                            <td colspan="7" class="py-6 text-center text-gray-400">Belum ada barang.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 text-sm">
                     <tr>
-                        <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider text-xs text-gray-600">Total Nilai Kredit:</td>
+                        <td colspan="4" class="py-3 px-4 text-right text-xs text-gray-600">Total Nilai Kredit:</td>
                         <td class="py-3 px-4 text-right font-bold">Rp {{ number_format((float) $creditNote->subtotal, 0, ',', '.') }}</td>
                         <td class="py-3 px-4 text-right font-bold">Rp {{ number_format((float) $creditNote->tax_amount, 0, ',', '.') }}</td>
                         <td class="py-3 px-4 text-right font-black text-base text-[#15803d]">Rp {{ number_format((float) $creditNote->total, 0, ',', '.') }}</td>
@@ -431,8 +431,8 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </span>
-                    <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                        Posting Jurnal Umum Akuntansi (General Ledger)
+                    <h2 class="text-sm font-bold text-gray-900">
+                        Jurnal
                     </h2>
                 </div>
                 @php
@@ -447,7 +447,7 @@
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-500">
+                    <thead class="bg-gray-50 border-b border-gray-200 text-xs font-bold text-gray-500">
                         <tr>
                             <th class="py-3 px-4 w-32">Tanggal</th>
                             <th class="py-3 px-4 w-36">Kode Akun</th>
@@ -481,13 +481,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-6 text-center text-gray-400">Tidak ada catatan jurnal ditemukan</td>
+                                <td colspan="6" class="py-6 text-center text-gray-400">Belum ada jurnal.</td>
                             </tr>
                         @endforelse
                     </tbody>
                     <tfoot class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 text-sm">
                         <tr>
-                            <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider text-xs text-gray-600">Total Debit & Kredit:</td>
+                            <td colspan="4" class="py-3 px-4 text-right text-xs text-gray-600">Total Debit & Kredit:</td>
                             <td class="py-3 px-4 text-right font-mono font-black text-[#15803d]">Rp {{ number_format($totalDebit, 0, ',', '.') }}</td>
                             <td class="py-3 px-4 text-right font-mono font-black text-[#15803d]">Rp {{ number_format($totalCredit, 0, ',', '.') }}</td>
                         </tr>
@@ -529,8 +529,8 @@
 
             {{-- Ringkasan Dampak Finansial --}}
             <div class="bg-emerald-50/50 border border-emerald-200 rounded-xl p-4 text-xs space-y-2">
-                <div class="font-bold text-emerald-900 uppercase tracking-wider text-[11px]">
-                    Dampak Penerbitan Dokumen
+                <div class="font-bold text-emerald-900 text-[11px]">
+                    Dampak
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>Total Nilai Nota Kredit:</span>
@@ -549,7 +549,7 @@
                     </span>
                 </div>
                 <div class="text-[11px] text-gray-500 pt-1 border-t border-emerald-100">
-                    * Dokumen yang diterbitkan bersifat <strong>FINAL</strong> dan langsung memposting jurnal akuntansi seimbang.
+                    Setelah terbit, dokumen final dan jurnal langsung diposting.
                 </div>
             </div>
 
@@ -557,26 +557,26 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nomor Nota Retur Pajak (Opsional)
+                        No. Nota Retur Pajak (opsional)
                     </label>
                     <input
                         type="text"
                         name="tax_document_number"
                         value="{{ $creditNote->tax_document_number }}"
-                        placeholder="Contoh: NR-2026-0001"
+                        placeholder="NR-2026-0001"
                         class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
-                    <span class="text-[11px] text-gray-400 mt-0.5 block">Format bebas; dapat diisi atau diperbarui setelah terbit.</span>
+                    <span class="text-[11px] text-gray-400 mt-0.5 block">Bisa diisi setelah terbit.</span>
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Alasan Override Persetujuan (Jika Menyetujui Dokumen Buatan Sendiri)
+                        Alasan Override (jika menyetujui buatan sendiri)
                     </label>
                     <textarea
                         name="override_reason"
                         rows="2"
-                        placeholder="Hanya diperlukan bila menyetujui dokumen yang dibuat sendiri..."
+                        placeholder=""
                         class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     ></textarea>
                 </div>
@@ -616,7 +616,7 @@
     >
         <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="showTaxDocModal = false">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-base font-bold text-gray-900">Perbarui Nomor Nota Retur Pajak</h3>
+                <h3 class="text-base font-bold text-gray-900">No. Nota Retur Pajak</h3>
                 <button type="button" @click="showTaxDocModal = false" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -634,10 +634,9 @@
                         type="text"
                         name="tax_document_number"
                         value="{{ $creditNote->tax_document_number }}"
-                        placeholder="Contoh: NR-2026-0001"
+                        placeholder="NR-2026-0001"
                         class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
-                    <span class="text-[11px] text-gray-400 mt-1 block">Perubahan metadata ini tidak mengubah posting jurnal atau nilai piutang.</span>
                 </div>
 
                 <div class="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
@@ -687,15 +686,14 @@
 
             <div class="text-xs text-gray-600 space-y-2">
                 <p>
-                    Anda akan membatalkan Nota Kredit <span class="font-bold text-gray-900 font-mono">{{ $creditNote->credit_note_number }}</span>:
+                    Void <span class="font-bold text-gray-900 font-mono">{{ $creditNote->credit_note_number }}</span>? Tidak bisa dibatalkan.
                 </p>
                 <ul class="list-disc list-inside space-y-1 text-gray-700 bg-rose-50/60 p-3 rounded-xl border border-rose-100">
-                    <li>Saldo Piutang (AR) invoice rujukan akan dipulihkan kembali sebesar <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_ar, 0, ',', '.') }}</span>.</li>
+                    <li>Piutang invoice kembali <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_ar, 0, ',', '.') }}</span>.</li>
                     @if((float) $creditNote->applied_to_deposit > 0)
-                        <li>Saldo Deposit Customer sebesar <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_deposit, 0, ',', '.') }}</span> akan ditarik kembali.</li>
+                        <li>Deposit customer ditarik <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_deposit, 0, ',', '.') }}</span>.</li>
                     @endif
-                    <li>Jurnal akuntansi Buku Besar yang pernah dibukukan oleh Nota Kredit ini akan dibersihkan.</li>
-                    <li>Status Nota Kredit akan diubah menjadi <span class="font-bold text-rose-700">Dibatalkan (Void)</span>.</li>
+                    <li>Jurnal nota kredit ini dihapus.</li>
                 </ul>
             </div>
 
@@ -703,14 +701,14 @@
                 @csrf
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold text-gray-700">
-                        Alasan Pembatalan / Void <span class="text-red-500">* (Minimal 10 karakter)</span>
+                        Alasan Pembatalan / Void <span class="text-red-500">*</span> <span class="font-normal text-gray-500">(min. 10 karakter)</span>
                     </label>
                     <textarea
                         name="reason"
                         rows="3"
                         required
                         minlength="10"
-                        placeholder="Contoh: Kesalahan nominal retur barang / salah customer, akan dibuatkan nota kredit revisi..."
+                        placeholder="Salah nominal retur"
                         class="w-full text-xs p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                     ></textarea>
                 </div>
@@ -746,10 +744,7 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus draf Nota Kredit <span class="font-bold text-gray-900 font-mono">{{ $creditNote->credit_note_number }}</span>?
-        </p>
-        <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5 mt-2">
-            Tindakan ini tidak dapat dibatalkan.
+            Hapus draf <span class="font-bold text-gray-900 font-mono">{{ $creditNote->credit_note_number }}</span>? Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

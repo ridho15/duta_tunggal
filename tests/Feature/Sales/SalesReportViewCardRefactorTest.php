@@ -68,7 +68,7 @@ class SalesReportViewCardRefactorTest extends TestCase
         $response->assertSee('Piutang Belum Tertagih');
         $response->assertSee('Jumlah Faktur Terbit');
         $response->assertSee('Dasar Pengenaan Pajak (DPP)');
-        $response->assertSee('PPN Terhitung (Keluaran)');
+        $response->assertSee('PPN Keluaran');
         $response->assertSee('Rekonsiliasi Jurnal HPP');
     }
 

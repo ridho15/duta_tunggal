@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Retur Penjualan</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Retur Penjualan (Customer Return)</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Pengelolaan klaim pengembalian barang pelanggan, penerimaan fisik gudang, inspeksi QC, dan pemulihan stok/jurnal.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Retur Penjualan (Customer Return)</h1>
         </div>
 
         <div>
@@ -36,31 +33,31 @@
     {{-- KPI Cards Summary --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Pengajuan Retur</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Total Pengajuan Retur</span>
             <div class="text-xl font-black text-gray-900 mt-1">
                 {{ $kpis['total_returns'] }} Dokumen
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Akumulasi seluruh berkas</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">Semua periode</span>
         </div>
 
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider block">Menunggu Penerimaan & QC</span>
+            <span class="text-[11px] font-bold text-amber-600 block">Menunggu Penerimaan & QC</span>
             <div class="text-xl font-black text-amber-700 mt-1">
                 {{ $kpis['waiting_processing'] }} Dokumen
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Tahap pending / received / QC</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">Pending, diterima, QC</span>
         </div>
 
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span class="text-[11px] font-bold text-blue-600 uppercase tracking-wider block">Disetujui (Siap Selesai)</span>
+            <span class="text-[11px] font-bold text-blue-600 block">Disetujui</span>
             <div class="text-xl font-black text-blue-700 mt-1">
                 {{ $kpis['approved_ready'] }} Dokumen
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Siap dipulihkan ke stok</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">Siap masuk stok</span>
         </div>
 
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
-            <span class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider block">Nilai Retur Selesai</span>
+            <span class="text-[11px] font-bold text-emerald-600 block">Nilai Retur Selesai</span>
             <div class="text-xl font-black text-[#15803d] mt-1">
                 Rp {{ number_format($kpis['total_financial'], 0, ',', '.') }}
             </div>
@@ -81,43 +78,43 @@
         <a href="{{ route('penjualan.returns.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'pending', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'pending') }}">
             <span>Menunggu (Draft)</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'pending' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800' }}">{{ $counts['pending'] }}</span>
+            <span>({{ $counts['pending'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'received', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'received') }}">
             <span>Diterima Gudang</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'received' ? 'bg-white/20 text-white' : 'bg-blue-100 text-blue-800' }}">{{ $counts['received'] }}</span>
+            <span>({{ $counts['received'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'qc_inspection', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'qc_inspection') }}">
             <span>Inspeksi QC</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'qc_inspection' ? 'bg-white/20 text-white' : 'bg-purple-100 text-purple-800' }}">{{ $counts['qc_inspection'] }}</span>
+            <span>({{ $counts['qc_inspection'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'approved', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'approved') }}">
             <span>Disetujui</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'approved' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['approved'] }}</span>
+            <span>({{ $counts['approved'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'completed', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'completed') }}">
             <span>Selesai</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'completed' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['completed'] }}</span>
+            <span>({{ $counts['completed'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'rejected', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'rejected') }}">
             <span>Ditolak</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'rejected' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-800' }}">{{ $counts['rejected'] }}</span>
+            <span>({{ $counts['rejected'] }})</span>
         </a>
     </div>
 
@@ -132,7 +129,7 @@
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari no. return, invoice, pelanggan, alasan..."
+                    placeholder="No. retur, invoice, customer"
                     class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-xl text-xs focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                 >
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
@@ -180,7 +177,7 @@
     <div class="bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] text-gray-500 font-semibold uppercase tracking-wider">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] text-gray-500 font-semibold">
                     <tr>
                         <th class="py-3 px-4">No. Return & Tanggal</th>
                         <th class="py-3 px-4">Pelanggan</th>
@@ -305,16 +302,13 @@
                                     <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14 4 9l5-5m0 0h10a6 6 0 0 1 0 12h-3"></path>
                                     </svg>
-                                    <p class="text-sm font-semibold text-gray-700">Belum ada data retur penjualan</p>
-                                    <p class="text-xs text-gray-400 mt-0.5">
-                                        Belum ada dokumen retur untuk kriteria filter yang dipilih.
-                                    </p>
+                                    <p class="text-sm text-gray-600">Tidak ada retur yang cocok. Coba ubah filter.</p>
                                     @accessRoute('penjualan.returns.create')
                                     <a
                                         href="{{ route('penjualan.returns.create') }}"
                                         class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#15803d] hover:underline"
                                     >
-                                        Ajukan Retur Pertama
+                                        Ajukan Retur
                                     </a>
                                     @endaccessRoute
                                 </div>

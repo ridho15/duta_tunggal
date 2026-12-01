@@ -10,16 +10,13 @@
             <span>‹</span> <span>{{ $deliveryOrder->do_number }}</span>
         </a>
         @endaccessRoute
-        <span class="text-[9px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5">
-            CHECKER
-        </span>
     </div>
 
     @if($errors->any())
         <div class="p-3.5 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-900 space-y-1 shadow-sm">
             <span class="font-bold block flex items-center gap-1.5 text-red-700">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Validasi Retur Ditolak:</span>
+                <span>Retur belum bisa disimpan:</span>
             </span>
             <ul class="list-disc list-inside space-y-0.5 text-[11px] text-red-800">
                 @foreach($errors->all() as $err)
@@ -31,15 +28,12 @@
 
     {{-- Retur Badge & Title --}}
     <div class="space-y-1">
-        <div class="flex items-center gap-2">
-            <span class="inline-flex text-[11px] font-bold tracking-wider text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2 py-0.5 uppercase">
-                RETUR DO · AKAN JADI {{ $deliveryOrder->do_number }}R
-            </span>
-            <span class="text-xs text-gray-400 font-medium">Proses Retur / Selisih DO</span>
-        </div>
-        <h1 class="text-2xl font-black text-gray-900 tracking-tight mt-1">Catat barang kurang / rusak</h1>
+        <span class="inline-flex text-[11px] font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2 py-0.5">
+            Retur {{ $deliveryOrder->do_number }}R
+        </span>
+        <h1 class="text-xl font-semibold text-gray-900 mt-1">Catat barang kurang / rusak</h1>
         <p class="text-xs text-gray-500">
-            Isi hanya barang yang tidak sesuai. Sisanya dianggap sesuai dan akan dibuatkan DO pengganti <span class="font-bold text-gray-800">{{ $deliveryOrder->do_number }}C</span>.
+            Isi hanya barang yang tidak sesuai. DO pengganti: <span class="font-bold text-gray-800">{{ $deliveryOrder->do_number }}C</span>.
         </p>
     </div>
 
@@ -118,21 +112,13 @@
 
                     {{-- Diterima Summary Bar --}}
                     <div class="pt-1 flex items-center justify-between text-xs">
-                        <span class="text-gray-400">Diterima sesuai fisik:</span>
+                        <span class="text-gray-400">Diterima:</span>
                         <span id="diterima-{{ $item->id }}" class="font-extrabold text-[#15803d]">
                             {{ $maxQty }} pcs
                         </span>
                     </div>
                 </div>
             @endforeach
-        </div>
-
-        {{-- Info Box --}}
-        <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-2xl text-xs text-blue-900 space-y-1">
-            <span class="font-bold block">Alur Otomatis ERP:</span>
-            <p class="text-[11px] leading-relaxed text-blue-800">
-                Setelah disetujui: kuantitas kurang dikembalikan ke stok bebas gudang asal. Barang reject dialokasikan ke lokasi karantina. Dokumen DO pengganti <span class="font-bold">{{ $deliveryOrder->do_number }}C</span> otomatis diterbitkan dan siap dimasukkan ke Surat Jalan.
-            </p>
         </div>
 
         @accessRoute('gudang.kiriman.submitRetur')

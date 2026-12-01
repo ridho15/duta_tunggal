@@ -11,18 +11,14 @@
     </nav>
 
     <div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">
+        <h1 class="text-xl font-semibold text-gray-900">
             {{ $role ? 'Akses peran ' . $role->name : 'Tambah peran baru' }}
         </h1>
-        <p class="text-sm text-gray-700 mt-1 max-w-3xl">
-            Centang yang boleh dilakukan peran ini. Tanpa centang <b>Lihat (menu)</b>, menu halaman itu hilang dan halamannya tidak bisa dibuka.
-            Tombol yang tidak dicentang ditolak sistem walau dicoba lewat alamat langsung.
-        </p>
     </div>
 
     @if ($isSuperRole)
         <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" role="status">
-            <b>{{ $role->name }}</b> selalu punya akses penuh, termasuk export/import Excel-CSV dan mengatur peran. Centangnya tidak bisa dikurangi.
+            <b>{{ $role->name }}</b> selalu punya akses penuh. Centang tidak bisa diubah.
         </div>
     @endif
 
@@ -38,11 +34,11 @@
                 <input id="role-name" name="name" type="text" required maxlength="100"
                     value="{{ old('name', $role?->name ?? request('name')) }}"
                     @disabled($nameLocked || $isSuperRole)
-                    placeholder="Contoh: Akuntan 2"
+                    placeholder="Akuntan 2"
                     class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
                 @if ($nameLocked)
                     <input type="hidden" name="name" value="{{ $role->name }}">
-                    <p class="mt-1 text-xs text-gray-600">Nama peran bawaan tidak bisa diganti karena dipakai aturan sistem. Duplikat peran ini bila perlu nama lain.</p>
+                    <p class="mt-1 text-xs text-gray-600">Nama peran bawaan tetap. Duplikat bila perlu nama lain.</p>
                 @endif
                 @error('name')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
@@ -51,7 +47,7 @@
                 <input id="role-desc" name="description" type="text" maxlength="500"
                     value="{{ old('description', $role?->description) }}"
                     @disabled($isSuperRole)
-                    placeholder="Contoh: akuntan cabang, tanpa tutup buku"
+                    placeholder="Akuntan cabang, tanpa tutup buku"
                     class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
             </div>
 
@@ -61,24 +57,20 @@
                     <select id="role-template" name="template_id"
                         onchange="window.location = '{{ route('settings.roles.create') }}?template=' + this.value + '&name=' + encodeURIComponent(document.getElementById('role-name').value)"
                         class="cursor-pointer w-full md:w-80 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
-                        <option value="">Kosong (centang sendiri dari nol)</option>
+                        <option value="">Kosong</option>
                         @foreach ($templates as $t)
                             <option value="{{ $t->id }}" @selected($template?->id === $t->id)>{{ $t->name }}</option>
                         @endforeach
                     </select>
-                    <p class="mt-1 text-xs text-gray-600">
-                        @if ($template)
-                            Centang di bawah diisi dari peran <b>{{ $template->name }}</b>. Aturan khusus peran itu (mis. batas persetujuan) ikut terbawa.
-                        @else
-                            Pilih template supaya tidak mencentang dari nol. Centang tetap bisa diubah sebelum disimpan.
-                        @endif
-                    </p>
+                    @if ($template)
+                        <p class="mt-1 text-xs text-gray-600">Centang disalin dari <b>{{ $template->name }}</b>.</p>
+                    @endif
                 </div>
             @endunless
 
             @if ($role && isset($usersCount))
                 <p class="md:col-span-2 text-xs text-gray-700">
-                    Dipakai <b>{{ $usersCount }}</b> user. Perubahan berlaku langsung untuk mereka.
+                    Dipakai <b>{{ $usersCount }}</b> user.
                     @if ($usersCount > 0)
                         <a href="{{ route('settings.users.index', ['role' => $role->name]) }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Lihat user</a>
                     @endif

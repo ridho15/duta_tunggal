@@ -167,7 +167,7 @@ class BladeDeliveryScheduleWorkflowTest extends TestCase
         $response->assertSee('Jadwal Kirim &amp; Armada', false);
         $response->assertSee('Menunggu Berangkat');
         $response->assertSee('Dalam Perjalanan');
-        $response->assertSee('Selesai Terkirim');
+        $response->assertSee('Terkirim');
     }
 
     public function test_authorized_user_can_view_create_schedule_form(): void

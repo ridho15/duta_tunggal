@@ -87,7 +87,7 @@
         {{-- MODUL PENJUALAN --}}
         @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Penjualan
                 </div>
 
@@ -209,7 +209,7 @@
         {{-- MODUL GUDANG --}}
         @if ($canAny(['gudang.kiriman.index', 'gudang.retur-do.index', 'gudang.penerimaan.index', 'gudang.stok.index', 'gudang.transfer.index', 'gudang.opname.index', 'gudang.adjustment.index', 'gudang.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Gudang & Stok
                 </div>
 
@@ -304,7 +304,7 @@
         {{-- MODUL PRODUKSI & MANUFAKTUR --}}
         @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Produksi & Manufaktur
                 </div>
 
@@ -358,7 +358,7 @@
         {{-- MODUL PEMBELIAN --}}
         @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index','pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Pembelian
                 </div>
 
@@ -436,7 +436,7 @@
         {{-- MODUL KEUANGAN & LAPORAN --}}
         @if ($canAny(['keuangan.payment-requests.index', 'keuangan.cashbank.index', 'keuangan.journal.index', 'keuangan.period.index', 'master.coa.index', 'keuangan.asset.index', 'laporan.financial.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Keuangan
                 </div>
 
@@ -510,7 +510,7 @@
         {{-- PUSAT LAPORAN: satu pintu untuk semua laporan --}}
         @if ($can('laporan.pusat.index'))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Laporan
                 </div>
                 <a href="{{ route('laporan.pusat.index') }}" class="{{ $itemClass(request()->routeIs('laporan.pusat.*', 'laporan.penjualan-detail.*', 'laporan.stok-terjual.*', 'laporan.cetak-produk.*')) }}">
@@ -525,7 +525,7 @@
         {{-- MASTER DATA --}}
         @if ($canAny(['master.products.index', 'master.customers.index', 'master.suppliers.index', 'master.cabang.index', 'master.gudang.index', 'master.kategori.index', 'master.satuan.index', 'master.kendaraan.index', 'master.mata-uang.index', 'master.pajak.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Master Data
                 </div>
 
@@ -628,7 +628,7 @@
         {{-- PENGATURAN --}}
         @if ($canAny(['settings.users.index', 'settings.approval-rules.index']))
             <div class="space-y-0.5">
-                <div class="text-[10.5px] tracking-wider text-gray-400 font-bold px-2.5 pt-2 pb-1 uppercase">
+                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Pengaturan
                 </div>
 
@@ -666,7 +666,7 @@
 
     {{-- Footer Info --}}
     <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-400 flex items-center justify-between">
-        <span>v2.0 (Tailwind Native)</span>
+        <span>v2.0</span>
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
     </div>
 </aside>

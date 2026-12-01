@@ -7,15 +7,14 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Laporan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Laba Rugi</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Laporan Laba Rugi (Income Statement)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Ringkasan multi-step pendapatan operasional, harga pokok penjualan (HPP), beban usaha, dan kalkulasi laba bersih.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Laba Rugi</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
             @accessRoute('laporan.financial.income-statement.pdf')
@@ -25,14 +24,14 @@
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                Cetak PDF (Portrait)
+                Cetak PDF
             </a>
             @endaccessRoute
             <a
                 href="{{ route('keuangan.journal.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                Buka Jurnal Umum &rarr;
+                Jurnal Umum &rarr;
             </a>
         </div>
     </div>
@@ -77,9 +76,9 @@
                 {{-- Filter Cabang --}}
                 <div class="lg:col-span-4">
                     <label for="cabang_id" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Entitas Cabang
+                        Cabang
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua Cabang (Konsolidasian)" size="sm" id="cabang_id" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua cabang" size="sm" id="cabang_id" />
                 </div>
 
                 {{-- Tombol Terapkan --}}
@@ -103,7 +102,7 @@
 
             {{-- Preset Cepat Periode --}}
             <div class="flex items-center gap-2 flex-wrap pt-3 border-t border-gray-100 text-xs">
-                <span class="text-gray-400 font-semibold text-[11px] uppercase tracking-wider">Preset Cepat:</span>
+                <span class="text-gray-400 font-semibold text-[11px]">Cepat:</span>
                 <button type="button" @click="setThisMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Bulan Ini</button>
                 <button type="button" @click="setLastMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Bulan Lalu</button>
                 <button type="button" @click="setThisQuarter()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Triwulan Ini</button>
@@ -127,7 +126,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Card 1: Total Pendapatan Usaha --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Pendapatan Usaha</span>
                 <span class="p-1.5 bg-blue-50 text-blue-700 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -136,12 +135,11 @@
             <div class="mt-2 text-xl font-bold font-mono text-gray-900">
                 Rp {{ number_format($salesRev, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Penjualan produk &amp; jasa bersih</p>
         </div>
 
         {{-- Card 2: Laba Kotor (Gross Profit) --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Laba Kotor (Gross Profit)</span>
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
@@ -155,7 +153,7 @@
 
         {{-- Card 3: Beban Usaha Operasional --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Beban Operasional</span>
                 <span class="p-1.5 bg-rose-50 text-rose-700 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
@@ -164,12 +162,11 @@
             <div class="mt-2 text-xl font-bold font-mono text-gray-900">
                 Rp {{ number_format($opExp, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Biaya umum, gaji, &amp; pemasaran</p>
         </div>
 
         {{-- Card 4: Laba Bersih (Net Profit) --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Laba Bersih (Net Profit)</span>
                 <span class="p-1.5 {{ $isProfit ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isProfit)
@@ -192,23 +189,20 @@
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-gray-200 bg-gray-50/75 flex items-center justify-between flex-wrap gap-2">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                    Laporan Laba Rugi Komprehensif
+                <h3 class="text-sm font-bold text-gray-900">
+                    Laba Rugi
                 </h3>
                 <p class="text-xs text-gray-500 mt-0.5">
                     Periode: <span class="font-medium text-gray-800">{{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} s/d {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</span>
-                    &bull; Entitas: <span class="font-medium text-gray-800">{{ $selectedCabang ? $selectedCabang->nama : 'Konsolidasian (Semua Cabang)' }}</span>
+                    &bull; Cabang: <span class="font-medium text-gray-800">{{ $selectedCabang ? $selectedCabang->nama : 'Semua cabang' }}</span>
                 </p>
             </div>
-            <span class="text-xs font-mono font-semibold px-2.5 py-1 bg-white border border-gray-200 text-gray-600 rounded-md">
-                Format Multi-Step Akuntansi
-            </span>
         </div>
 
         <div class="p-5 space-y-6">
             {{-- 1. PENDAPATAN USAHA (SALES REVENUE) --}}
             <div class="space-y-2">
-                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs uppercase tracking-wider text-gray-900">
+                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs text-gray-900">
                     <span class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                         1. Pendapatan Usaha (Sales Revenue)
@@ -238,7 +232,7 @@
 
             {{-- 2. HARGA POKOK PENJUALAN (COGS) --}}
             <div class="space-y-2">
-                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs uppercase tracking-wider text-gray-900">
+                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs text-gray-900">
                     <span class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-amber-600"></span>
                         2. Harga Pokok Penjualan (HPP / COGS)
@@ -269,7 +263,7 @@
             {{-- HIGHLIGHT 1: LABA KOTOR (GROSS PROFIT) --}}
             <div class="p-3.5 rounded-xl border-2 {{ $grossProf >= 0 ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950' }} flex items-center justify-between font-bold text-xs sm:text-sm">
                 <div>
-                    <span class="uppercase tracking-wider">LABA KOTOR (GROSS PROFIT)</span>
+                    <span class="">LABA KOTOR (GROSS PROFIT)</span>
                     <span class="text-xs font-normal text-gray-600 block sm:inline sm:ml-2">
                         (Pendapatan Usaha &minus; HPP)
                     </span>
@@ -284,7 +278,7 @@
 
             {{-- 3. BEBAN OPERASIONAL (OPERATING EXPENSES) --}}
             <div class="space-y-2">
-                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs uppercase tracking-wider text-gray-900">
+                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs text-gray-900">
                     <span class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-rose-600"></span>
                         3. Beban Operasional &amp; Usaha
@@ -315,7 +309,7 @@
             {{-- HIGHLIGHT 2: LABA OPERASIONAL (OPERATING PROFIT) --}}
             <div class="p-3.5 rounded-xl border {{ $reportData['operating_profit'] >= 0 ? 'bg-gray-50 border-gray-300 text-gray-900' : 'bg-rose-50 border-rose-300 text-rose-950' }} flex items-center justify-between font-bold text-xs">
                 <div>
-                    <span class="uppercase tracking-wider">LABA OPERASIONAL (EBIT)</span>
+                    <span class="">LABA OPERASIONAL (EBIT)</span>
                     <span class="text-xs font-normal text-gray-500 ml-2">(Laba Kotor &minus; Beban Operasional)</span>
                 </div>
                 <span class="font-mono text-sm font-bold {{ $reportData['operating_profit'] >= 0 ? 'text-gray-900' : 'text-rose-700' }}">
@@ -325,7 +319,7 @@
 
             {{-- 4. PENDAPATAN & BEBAN LAIN-LAIN --}}
             <div class="space-y-2">
-                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs uppercase tracking-wider text-gray-900">
+                <div class="flex items-center justify-between pb-1.5 border-b border-gray-200 font-bold text-xs text-gray-900">
                     <span class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-purple-600"></span>
                         4. Pendapatan &amp; Beban Non-Operasional (Lain-lain)
@@ -335,7 +329,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     {{-- Pendapatan Lain --}}
                     <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
-                        <span class="font-bold text-gray-700 block text-[11px] uppercase">Pendapatan Lain-lain:</span>
+                        <span class="font-bold text-gray-700 block text-[11px]">Pendapatan Lain-lain:</span>
                         @forelse ($reportData['other_income']['accounts'] as $acc)
                             <div class="flex justify-between py-1 border-b border-gray-100">
                                 <span>{{ $acc['name'] }}</span>
@@ -352,7 +346,7 @@
 
                     {{-- Beban Lain --}}
                     <div class="p-3 bg-gray-50 rounded-lg border border-gray-200 space-y-2">
-                        <span class="font-bold text-gray-700 block text-[11px] uppercase">Beban Lain-lain:</span>
+                        <span class="font-bold text-gray-700 block text-[11px]">Beban Lain-lain:</span>
                         @forelse ($reportData['other_expense']['accounts'] as $acc)
                             <div class="flex justify-between py-1 border-b border-gray-100">
                                 <span>{{ $acc['name'] }}</span>
@@ -372,7 +366,7 @@
             {{-- 5. BEBAN PAJAK PENGHASILAN --}}
             @if ($reportData['tax_expense']['total'] > 0)
                 <div class="flex items-center justify-between p-3 rounded-lg bg-gray-50 border border-gray-200 text-xs font-semibold">
-                    <span class="text-gray-700 uppercase">5. Beban Pajak Penghasilan (PPH)</span>
+                    <span class="text-gray-700">5. Beban Pajak Penghasilan (PPH)</span>
                     <span class="font-mono text-gray-900">Rp {{ number_format($reportData['tax_expense']['total'], 2, ',', '.') }}</span>
                 </div>
             @endif
@@ -382,13 +376,10 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="w-3 h-3 rounded-full {{ $isProfit ? 'bg-[#15803d]' : 'bg-rose-600' }}"></span>
-                        <h4 class="text-base font-extrabold uppercase tracking-wider {{ $isProfit ? 'text-emerald-950' : 'text-rose-950' }}">
-                            {{ $isProfit ? 'LABA BERSIH TAHUN / PERIODE BERJALAN (NET PROFIT)' : 'RUGI BERSIH TAHUN / PERIODE BERJALAN (NET LOSS)' }}
+                        <h4 class="text-base font-extrabold {{ $isProfit ? 'text-emerald-950' : 'text-rose-950' }}">
+                            {{ $isProfit ? 'LABA BERSIH PERIODE INI' : 'RUGI BERSIH PERIODE INI' }}
                         </h4>
                     </div>
-                    <p class="text-xs {{ $isProfit ? 'text-emerald-800' : 'text-rose-800' }} mt-0.5">
-                        Laba Operasional &plusmn; Pendapatan/Beban Non-Operasional &minus; Beban Pajak
-                    </p>
                 </div>
                 <div class="text-right">
                     <div class="text-2xl font-black font-mono {{ $isProfit ? 'text-[#15803d]' : 'text-rose-700' }}">

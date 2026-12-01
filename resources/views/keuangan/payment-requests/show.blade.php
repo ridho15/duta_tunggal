@@ -23,7 +23,7 @@
 
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $req->number }}</h1>
+            <h1 class="text-xl font-semibold text-gray-900">{{ $req->number }}</h1>
             <p class="mt-1 text-sm text-gray-700">{{ $req->description }}</p>
             <p class="mt-1 text-sm text-gray-700">Dibayar kepada <b>{{ $req->payee }}</b> · {{ $req->cabang?->nama }} · {{ $req->request_date?->translatedFormat('d M Y') }}</p>
         </div>
@@ -82,7 +82,6 @@
         @if ($req->status === 'paid')
             <p class="px-4 py-3 text-xs text-gray-700 border-t border-gray-100">
                 Dibayar dari <b>{{ $req->paymentCoa?->code }} {{ $req->paymentCoa?->name }}</b>{{ $req->paid_at ? ' pada ' . $req->paid_at->translatedFormat('d M Y') : '' }}.
-                Jurnal: Debit akun biaya di atas, Kredit {{ $req->paymentCoa?->name }}.
                 @if ($req->cashBankTransaction)
                     @accessRoute('keuangan.cashbank.show')
                         <a href="{{ route('keuangan.cashbank.show', $req->cashBankTransaction) }}" class="font-semibold text-[#15803d] underline underline-offset-2">Lihat transaksi {{ $req->cashBankTransaction->number }}</a>
@@ -120,10 +119,10 @@
 
     @if ($approval['allowed'])
         <section class="bg-white rounded-2xl border border-amber-300 p-4 space-y-3" aria-labelledby="setujui">
-            <h2 id="setujui" class="text-sm font-bold text-gray-900">Persetujuan Anda</h2>
+            <h2 id="setujui" class="text-sm font-bold text-gray-900">Persetujuan</h2>
             <form method="POST" class="space-y-3">
                 @csrf
-                <label class="block text-xs font-semibold text-gray-700">Catatan{{ $approval['self'] ? ' (wajib, min. 10 karakter: Anda menyetujui permintaan sendiri)' : ' (wajib diisi bila menolak)' }}
+                <label class="block text-xs font-semibold text-gray-700">Catatan{{ $approval['self'] ? ' (wajib, min. 10 karakter, permintaan sendiri)' : ' (wajib diisi bila menolak)' }}
                     <textarea name="approval_notes" rows="2" maxlength="1000" class="mt-1 {{ $field }}">{{ old('approval_notes') }}</textarea>
                 </label>
                 @error('approval_notes')<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
@@ -138,7 +137,7 @@
     @if ($canPay)
         <section class="bg-white rounded-2xl border border-[#86efac] p-4" aria-labelledby="bayar">
             <h2 id="bayar" class="text-sm font-bold text-gray-900">Bayar</h2>
-            <p class="mt-1 text-xs text-gray-700">Mencatat Kas / Bank keluar {{ $rp($req->amount) }} dan jurnal Debit akun biaya, Kredit akun Kas / Bank. Tanda tangan Anda masuk ke voucher sebagai pembayar.</p>
+            <p class="mt-1 text-xs text-gray-700">Kas / Bank keluar {{ $rp($req->amount) }}.</p>
             <form method="POST" action="{{ route('keuangan.payment-requests.pay', $req) }}" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 @csrf
                 <label class="text-xs font-semibold text-gray-700 sm:col-span-1">Dibayar dari

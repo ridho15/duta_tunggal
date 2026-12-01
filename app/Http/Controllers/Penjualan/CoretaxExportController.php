@@ -210,10 +210,10 @@ class CoretaxExportController extends Controller
         self::requireView();
         $request->merge(['ongkir_unit_code' => strtoupper(trim((string) $request->input('ongkir_unit_code', '')))]);
         $data = $request->validate([
-            'ongkir_unit_code' => ['required', 'regex:' . CoretaxFakturExport::UNIT_CODE_PATTERN],
+            'ongkir_unit_code' => ['required', \Illuminate\Validation\Rule::in(array_keys(config('coretax.units')))],
         ], [
-            'ongkir_unit_code.required' => 'Kode satuan ongkir wajib diisi (format UM.xxxx). Lihat daftar kode satuan di Coretax.',
-            'ongkir_unit_code.regex' => 'Kode satuan ongkir harus berformat UM.xxxx (4 angka), misalnya UM.0030. Lihat daftar kode satuan di Coretax.',
+            'ongkir_unit_code.required' => 'Pilih kode satuan ongkir dari daftar Coretax.',
+            'ongkir_unit_code.in' => 'Kode satuan ongkir tidak ada di daftar resmi Coretax. Pilih dari daftar.',
         ]);
         AppSetting::set(CoretaxFakturExport::ONGKIR_UNIT_SETTING, $data['ongkir_unit_code'], 'Kode satuan Coretax untuk baris Ongkos Kirim (jasa) di Ekspor Faktur Pajak');
 

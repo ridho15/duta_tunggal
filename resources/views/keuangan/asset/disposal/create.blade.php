@@ -7,17 +7,16 @@
     {{-- Header --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.disposal.index') }}" class="hover:underline">Pelepasan Aset</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-rose-600 font-bold">Pencatatan Baru</span>
+                <span class="text-rose-600 font-bold">Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pencatatan Pelepasan & Disposal Aset</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Penghapusan nilai buku aset dari neraca, rekonsiliasi kas hasil penjualan, dan penjurnalan laba/rugi pelepasan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Catat Pelepasan Aset</h1>
         </div>
         <a
             href="{{ route('keuangan.asset.disposal.index') }}"
@@ -37,7 +36,7 @@
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat beberapa kesalahan input:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside space-y-0.5 text-xs">
                 @foreach ($errors->all() as $error)
@@ -53,14 +52,14 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             {{-- Kolom Kiri: Pilihan Aset & Parameter Pelepasan --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+                <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                     Identitas Aset Tetap
                 </h3>
 
                 {{-- Pilih Aset --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Pilih Aset Tetap <span class="text-rose-500">*</span>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                        Aset <span class="text-rose-500">*</span>
                     </label>
                     <select data-searchable
                         id="assetSelect"
@@ -68,7 +67,7 @@
                         required
                         class="w-full text-xs rounded-xl border-gray-200 focus:border-rose-500 focus:ring focus:ring-rose-200"
                     >
-                        <option value="">-- Pilih Aset Aktif --</option>
+                        <option value="">Pilih aset aktif</option>
                         @foreach ($assets as $asset)
                             <option
                                 value="{{ $asset->id }}"
@@ -79,7 +78,7 @@
                                 data-book-value="{{ (float) $asset->book_value }}"
                                 {{ old('asset_id', $selectedAssetId) == $asset->id ? 'selected' : '' }}
                             >
-                                {{ $asset->name }} ({{ $asset->code }}) — NBV: {{ \App\Helpers\MoneyHelper::rupiah($asset->book_value) }}
+                                {{ $asset->name }} ({{ $asset->code }}) · NBV: {{ \App\Helpers\MoneyHelper::rupiah($asset->book_value) }}
                             </option>
                         @endforeach
                     </select>
@@ -92,7 +91,7 @@
                         <span id="previewCabang" class="font-bold text-gray-800">-</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-500">
-                        <span>Nilai Perolehan Awal:</span>
+                        <span>Nilai Perolehan:</span>
                         <span id="previewCost" class="font-mono font-semibold text-gray-700">-</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-500">
@@ -107,7 +106,7 @@
 
                 {{-- Tanggal Pelepasan --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Pelepasan <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -121,8 +120,8 @@
 
                 {{-- Jenis Pelepasan --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Jenis / Alasan Pelepasan <span class="text-rose-500">*</span>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                        Jenis Pelepasan <span class="text-rose-500">*</span>
                     </label>
                     <select
                         id="disposalTypeSelect"
@@ -130,10 +129,10 @@
                         required
                         class="w-full text-xs rounded-xl border-gray-200 focus:border-rose-500 focus:ring focus:ring-rose-200"
                     >
-                        <option value="sale" {{ old('disposal_type') === 'sale' ? 'selected' : '' }}>Penjualan Aset (Sale)</option>
-                        <option value="scrap" {{ old('disposal_type', 'scrap') === 'scrap' ? 'selected' : '' }}>Scrap / Rusak Total / Afkir</option>
-                        <option value="donation" {{ old('disposal_type') === 'donation' ? 'selected' : '' }}>Donasi / Sumbangan</option>
-                        <option value="theft" {{ old('disposal_type') === 'theft' ? 'selected' : '' }}>Hilang / Kasus Pencurian</option>
+                        <option value="sale" {{ old('disposal_type') === 'sale' ? 'selected' : '' }}>Penjualan</option>
+                        <option value="scrap" {{ old('disposal_type', 'scrap') === 'scrap' ? 'selected' : '' }}>Scrap / Rusak Total</option>
+                        <option value="donation" {{ old('disposal_type') === 'donation' ? 'selected' : '' }}>Donasi</option>
+                        <option value="theft" {{ old('disposal_type') === 'theft' ? 'selected' : '' }}>Hilang / Dicuri</option>
                         <option value="other" {{ old('disposal_type') === 'other' ? 'selected' : '' }}>Lainnya</option>
                     </select>
                 </div>
@@ -141,13 +140,13 @@
 
             {{-- Kolom Kanan: Rekonsiliasi Kas, Laba/Rugi & Berkas --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                    Rekonsiliasi Nilai & Laba/Rugi
+                <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
+                    Nilai &amp; Laba/Rugi
                 </h3>
 
                 {{-- Harga Jual (Conditional for Sale) --}}
                 <div id="salePriceContainer">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Harga Jual Kas (Rp) <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
@@ -161,40 +160,39 @@
                             class="w-full text-xs font-mono font-semibold pl-10 rounded-xl border-gray-200 focus:border-rose-500 focus:ring focus:ring-rose-200"
                         >
                     </div>
-                    <span class="text-[11px] text-gray-400 mt-1 block">Nominal penerimaan kas masuk dari pihak pembeli aset.</span>
                 </div>
 
                 {{-- Live Estimasi Laba/Rugi Pelepasan --}}
                 <div id="gainLossCard" class="p-4 rounded-xl border border-gray-200 bg-gray-50 text-xs space-y-1">
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Estimasi Hasil Akuntansi Pelepasan</span>
+                    <span class="text-[10px] font-bold text-gray-400 block">Estimasi Hasil</span>
                     <div id="gainLossLabel" class="text-sm font-bold text-gray-800">
-                        Kerugian Penghapusan Buku (Loss on Disposal)
+                        Kerugian Pelepasan
                     </div>
                     <div id="gainLossValue" class="text-lg font-mono font-bold text-rose-700">
                         Rp 0
                     </div>
                     <p id="gainLossNote" class="text-[11px] text-gray-500 pt-1">
-                        Seluruh sisa nilai buku bersih akan dicatat sebagai beban kerugian pelepasan aset di Laba Rugi.
+                        Sisa nilai buku dicatat sebagai beban kerugian pelepasan.
                     </p>
                 </div>
 
                 {{-- Catatan / Keterangan --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Catatan / Berita Acara
                     </label>
                     <textarea
                         name="notes"
                         rows="3"
-                        placeholder="Contoh: Aset dijual lelang karena peremajaan unit produksi / Aset rusak total akibat insiden korsleting..."
+                        placeholder="Dijual lelang, unit diganti baru"
                         class="w-full text-xs rounded-xl border-gray-200 focus:border-rose-500 focus:ring focus:ring-rose-200"
                     >{{ old('notes') }}</textarea>
                 </div>
 
                 {{-- Lampiran Berita Acara --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Dokumen Berita Acara / Invoice Penjualan
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                        Berita acara / invoice penjualan
                     </label>
                     <input
                         type="file"
@@ -202,7 +200,7 @@
                         accept=".pdf,.jpg,.jpeg,.png"
                         class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100"
                     >
-                    <span class="text-[11px] text-gray-400 mt-1 block">Format: PDF, JPG, PNG (Maksimal 5 MB).</span>
+                    <span class="text-[11px] text-gray-400 mt-1 block">PDF, JPG, PNG (maks. 5 MB)</span>
                 </div>
 
                 {{-- Box Info Konsekuensi --}}
@@ -211,10 +209,10 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        Perhatian: Dampak Finansial Pelepasan
+                        Setelah disimpan
                     </div>
                     <p class="text-[11px] text-amber-800 leading-relaxed">
-                        Setelah disimpan, status aset langsung berubah menjadi <strong>Disposed</strong>, dihentikan dari penyusutan bulanan berikutnya, dan entri jurnal akuntansi seimbang otomatis diterbitkan ke Buku Besar.
+                        Aset berstatus <strong>Disposed</strong>, berhenti disusutkan, dan jurnalnya langsung diposting.
                     </p>
                 </div>
             </div>
@@ -232,7 +230,7 @@
                 type="submit"
                 class="px-6 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
             >
-                Proses Pelepasan & Posting Jurnal
+                Simpan &amp; Posting
             </button>
         </div>
     </form>
@@ -288,24 +286,24 @@
                 const gainLoss = salePrice - bookValue;
 
                 if (gainLoss >= 0) {
-                    gainLossLabel.textContent = 'Keuntungan Pelepasan (Gain on Disposal)';
+                    gainLossLabel.textContent = 'Keuntungan Pelepasan';
                     gainLossValue.textContent = '+' + formatRupiah(gainLoss);
                     gainLossValue.className = 'text-lg font-mono font-bold text-[#15803d]';
                     gainLossCard.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-xs space-y-1';
-                    gainLossNote.textContent = 'Harga jual melampaui nilai buku bersih. Keuntungan akan dicatat ke akun Pendapatan Pelepasan Aset.';
+                    gainLossNote.textContent = 'Harga jual di atas nilai buku. Dicatat ke Pendapatan Pelepasan Aset.';
                 } else {
-                    gainLossLabel.textContent = 'Kerugian Pelepasan (Loss on Disposal)';
+                    gainLossLabel.textContent = 'Kerugian Pelepasan';
                     gainLossValue.textContent = '-' + formatRupiah(Math.abs(gainLoss));
                     gainLossValue.className = 'text-lg font-mono font-bold text-rose-700';
                     gainLossCard.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50 text-xs space-y-1';
-                    gainLossNote.textContent = 'Harga jual di bawah nilai buku bersih. Selisih dicatat sebagai beban kerugian pelepasan aset.';
+                    gainLossNote.textContent = 'Harga jual di bawah nilai buku. Selisih dicatat sebagai beban kerugian.';
                 }
             } else {
-                gainLossLabel.textContent = 'Kerugian Penghapusan Buku Penuh (Scrap Loss)';
+                gainLossLabel.textContent = 'Kerugian Penghapusan';
                 gainLossValue.textContent = '-' + formatRupiah(bookValue);
                 gainLossValue.className = 'text-lg font-mono font-bold text-rose-700';
                 gainLossCard.className = 'p-4 rounded-xl border border-rose-200 bg-rose-50 text-xs space-y-1';
-                gainLossNote.textContent = 'Aset dihapuskan tanpa penerimaan kas. Seluruh sisa nilai buku dicatat sebagai Beban Kerugian Pelepasan Aset.';
+                gainLossNote.textContent = 'Tanpa kas masuk. Sisa nilai buku dicatat sebagai beban kerugian.';
             }
         }
 

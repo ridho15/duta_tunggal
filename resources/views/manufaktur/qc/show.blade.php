@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Dokumen Quality Control ' . $qc->qc_number . ' – Duta Tunggal ERP')
+@section('title', 'QC ' . $qc->qc_number . ' – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto">
     {{-- Top Header & Action Buttons --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.qc.index') }}" class="hover:text-gray-700">QC Pabrik</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-emerald-700 font-bold font-mono">{{ $qc->qc_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $qc->qc_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $qc->qc_number }}</h1>
                 @if ($qc->status == 1)
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -38,7 +38,7 @@
                 <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                Cetak Sertifikat Mutu (PDF)
+                Cetak PDF
             </a>
             @endaccessRoute
 
@@ -51,7 +51,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    Proses Inspeksi Mutu
+                    Proses QC
                 </a>
                 @endaccessRoute
             @endif
@@ -69,8 +69,7 @@
                     </svg>
                 </div>
                 <div>
-                    <p class="text-xs font-bold text-gray-900">1. Penerbitan QC</p>
-                    <p class="text-[11px] text-gray-400">Otomatis dari hasil produksi</p>
+                    <p class="text-xs font-bold text-gray-900">1. QC dibuat</p>
                 </div>
             </div>
 
@@ -85,8 +84,7 @@
                     @endif
                 </div>
                 <div>
-                    <p class="text-xs font-bold {{ $qc->status == 1 ? 'text-gray-900' : 'text-blue-700' }}">2. Pemeriksaan Mutu Fisik</p>
-                    <p class="text-[11px] text-gray-400">Pemisahan unit lolos vs reject</p>
+                    <p class="text-xs font-bold {{ $qc->status == 1 ? 'text-gray-900' : 'text-blue-700' }}">2. Inspeksi</p>
                 </div>
             </div>
 
@@ -102,7 +100,7 @@
                 </div>
                 <div>
                     <p class="text-xs font-bold {{ $qc->status == 1 ? 'text-emerald-700' : 'text-gray-400' }}">
-                        3. Masuk Gudang & Jurnal FG
+                        3. Masuk gudang
                     </p>
                     <p class="text-[11px] text-gray-400">
                         {{ $qc->status == 1 ? 'Stok bertambah & BDP ditutup' : 'Belum diproses' }}
@@ -126,8 +124,8 @@
             {{-- Inspection Result Card --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                        Hasil Pemeriksaan Mutu Fisik Produk Jadi
+                    <h3 class="text-sm font-bold text-gray-900">
+                        Hasil QC
                     </h3>
                     <span class="text-xs font-mono font-bold text-gray-500">
                         SKU: {{ $product?->sku ?? '-' }}
@@ -135,7 +133,7 @@
                 </div>
 
                 <div class="p-4 bg-gray-50/80 rounded-xl border border-gray-100 space-y-1">
-                    <span class="text-xs text-gray-400 block font-medium">Nama Produk Jadi</span>
+                    <span class="text-xs text-gray-400 block font-medium">Produk</span>
                     <h4 class="text-base font-bold text-gray-900">{{ $product?->name ?? 'Produk Tidak Ditemukan' }}</h4>
                     <p class="text-xs text-gray-500">Kategori: {{ $product?->category?->name ?? 'Umum' }} • Satuan: {{ $product?->uom?->name ?? 'Pcs' }}</p>
                 </div>
@@ -143,39 +141,39 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- Passed Quantity Card --}}
                     <div class="p-4 bg-emerald-50/70 rounded-xl border border-emerald-200/70 space-y-1">
-                        <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Unit Lolos Mutu (Passed)</span>
+                        <span class="text-xs font-bold text-emerald-800 block">Lolos</span>
                         <div class="text-2xl font-bold font-mono text-emerald-900">
                             {{ number_format((float)$qc->passed_quantity, 2, ',', '.') }}
                             <span class="text-xs font-sans font-medium text-emerald-700">{{ $product?->uom?->name ?? 'Pcs' }}</span>
                         </div>
                         <p class="text-[11px] text-emerald-700/80">
-                            {{ $qc->status == 1 ? '✓ Telah masuk ke stok persediaan gudang siap jual.' : 'Unit yang lolos akan menambah stok fisik gudang saat QC diproses.' }}
+                            {{ $qc->status == 1 ? 'Sudah masuk stok.' : 'Masuk stok saat QC diproses.' }}
                         </p>
                     </div>
 
                     {{-- Rejected Quantity Card --}}
                     <div class="p-4 bg-rose-50/70 rounded-xl border border-rose-200/70 space-y-1">
-                        <span class="text-xs font-bold text-rose-800 uppercase tracking-wider block">Unit Ditolak (Rejected)</span>
+                        <span class="text-xs font-bold text-rose-800 block">Ditolak</span>
                         <div class="text-2xl font-bold font-mono text-rose-900">
                             {{ number_format((float)$qc->rejected_quantity, 2, ',', '.') }}
                             <span class="text-xs font-sans font-medium text-rose-700">{{ $product?->uom?->name ?? 'Pcs' }}</span>
                         </div>
                         <p class="text-[11px] text-rose-700/80">
-                            {{ (float)$qc->rejected_quantity > 0 ? 'Unit cacat/rusak dan tidak masuk ke stok persediaan siap jual.' : 'Tidak ada unit cacat pada inspeksi ini.' }}
+                            {{ (float)$qc->rejected_quantity > 0 ? 'Tidak masuk stok.' : 'Tidak ada unit cacat.' }}
                         </p>
                     </div>
                 </div>
 
                 @if ($qc->reason_reject)
                     <div class="p-3.5 bg-rose-50/60 rounded-xl border border-rose-200 text-xs text-rose-800 space-y-1">
-                        <span class="font-bold block">Alasan Penolakan / Catatan Kerusakan:</span>
+                        <span class="font-bold block">Alasan reject</span>
                         <p>{{ $qc->reason_reject }}</p>
                     </div>
                 @endif
 
                 @if ($qc->notes)
                     <div class="p-3 bg-gray-50 rounded-xl text-xs text-gray-700 space-y-1">
-                        <span class="font-bold text-gray-900 block">Catatan Pemeriksa (Notes):</span>
+                        <span class="font-bold text-gray-900 block">Catatan</span>
                         <p>{{ $qc->notes }}</p>
                     </div>
                 @endif
@@ -185,18 +183,10 @@
             @if ($qc->journalEntries && $qc->journalEntries->isNotEmpty())
                 <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2">
-                        <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                            Jurnal Akuntansi Penyelesaian Barang Jadi (Finished Goods)
+                        <h3 class="text-sm font-bold text-gray-900">
+                            Jurnal Barang Jadi
                         </h3>
-                        <span class="text-xs text-emerald-700 font-bold bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                            Otomatis Terbentuk
-                        </span>
                     </div>
-
-                    <p class="text-xs text-gray-500">
-                        Pengalihan biaya dari Pos Sementara Produksi / Barang Dalam Proses (BDP) ke akun Persediaan Barang Jadi di neraca.
-                    </p>
-
                     <div class="overflow-x-auto text-xs">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -229,24 +219,24 @@
             {{-- Stock Movement Card --}}
             @if ($qc->stockMovement && $qc->stockMovement->exists)
                 <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-                    <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                        Mutasi Persediaan Gudang (Stock Movement)
+                    <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
+                        Mutasi Stok
                     </h3>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                         <div>
-                            <span class="text-gray-400 block mb-0.5">Tipe Mutasi:</span>
+                            <span class="text-gray-400 block mb-0.5">Tipe</span>
                             <span class="font-bold text-emerald-700 uppercase font-mono">manufacture_in</span>
                         </div>
                         <div>
-                            <span class="text-gray-400 block mb-0.5">Kuantitas Masuk:</span>
+                            <span class="text-gray-400 block mb-0.5">Qty masuk</span>
                             <span class="font-bold text-gray-900 font-mono text-sm">+{{ number_format((float)$qc->stockMovement->quantity, 2, ',', '.') }} {{ $product?->uom?->name ?? 'Pcs' }}</span>
                         </div>
                         <div>
-                            <span class="text-gray-400 block mb-0.5">Nilai Persediaan:</span>
+                            <span class="text-gray-400 block mb-0.5">Nilai</span>
                             <span class="font-bold text-gray-900 font-mono text-sm">Rp {{ number_format((float)$qc->stockMovement->value, 2, ',', '.') }}</span>
                         </div>
                         <div>
-                            <span class="text-gray-400 block mb-0.5">Tanggal Mutasi:</span>
+                            <span class="text-gray-400 block mb-0.5">Tanggal</span>
                             <span class="font-bold text-gray-900">{{ $qc->stockMovement->date ? \Carbon\Carbon::parse($qc->stockMovement->date)->format('d/m/Y') : '-' }}</span>
                         </div>
                     </div>
@@ -258,36 +248,36 @@
         <div class="space-y-6">
             {{-- Document Summary Box --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-                <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                    Metadata Dokumen QC
+                <h3 class="text-xs font-bold text-gray-900 border-b border-gray-100 pb-2">
+                    Info QC
                 </h3>
 
                 <div class="space-y-3 text-xs">
                     <div>
-                        <span class="text-gray-400 block mb-0.5">Petugas Pemeriksa QC:</span>
+                        <span class="text-gray-400 block mb-0.5">Petugas QC</span>
                         <span class="font-bold text-gray-900 text-sm">{{ $qc->inspectedBy?->name ?? '-' }}</span>
                         <span class="text-[11px] text-gray-400 block">{{ $qc->inspectedBy?->email ?? '' }}</span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block mb-0.5">Gudang Penyimpanan:</span>
+                        <span class="text-gray-400 block mb-0.5">Gudang</span>
                         <span class="font-bold text-gray-900">{{ $qc->warehouse?->name ?? 'Gudang Utama' }}</span>
                     </div>
 
                     @if ($qc->rak)
                         <div>
-                            <span class="text-gray-400 block mb-0.5">Rak Penyimpanan:</span>
+                            <span class="text-gray-400 block mb-0.5">Rak</span>
                             <span class="font-bold text-gray-900">{{ $qc->rak->name }} ({{ $qc->rak->code }})</span>
                         </div>
                     @endif
 
                     <div>
-                        <span class="text-gray-400 block mb-0.5">Tanggal Pemeriksaan:</span>
+                        <span class="text-gray-400 block mb-0.5">Tanggal QC</span>
                         <span class="font-bold text-gray-900">{{ $qc->date_send_stock ? \Carbon\Carbon::parse($qc->date_send_stock)->format('d F Y H:i') : ($qc->created_at ? $qc->created_at->format('d F Y H:i') : '-') }}</span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block mb-0.5">Cabang / Lokasi Pabrik:</span>
+                        <span class="text-gray-400 block mb-0.5">Cabang</span>
                         <span class="font-bold text-gray-900">{{ $qc->cabang?->nama ?? 'Pusat' }}</span>
                     </div>
                 </div>
@@ -295,13 +285,13 @@
 
             {{-- Reference Traceability Box --}}
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-3">
-                <h3 class="text-xs font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
-                    Keterkaitan Dokumen
+                <h3 class="text-xs font-bold text-gray-900 border-b border-gray-100 pb-2">
+                    Dokumen Terkait
                 </h3>
 
                 @if ($prod)
                     <div class="p-3 bg-gray-50 rounded-xl space-y-1">
-                        <span class="text-[10.5px] text-gray-400 block uppercase font-bold">Bukti Hasil Produksi:</span>
+                        <span class="text-[10.5px] text-gray-400 block font-bold">Hasil produksi</span>
                         <a href="{{ route('manufaktur.production.show', $prod) }}" class="font-mono font-bold text-[#15803d] hover:underline text-xs block">
                             {{ $prod->production_number }}
                         </a>
@@ -311,7 +301,7 @@
 
                 @if ($spk)
                     <div class="p-3 bg-gray-50 rounded-xl space-y-1">
-                        <span class="text-[10.5px] text-gray-400 block uppercase font-bold">Surat Perintah Kerja (SPK):</span>
+                        <span class="text-[10.5px] text-gray-400 block font-bold">SPK</span>
                         <a href="{{ route('manufaktur.spk.show', $spk) }}" class="font-mono font-bold text-[#15803d] hover:underline text-xs block">
                             {{ $spk->mo_number }}
                         </a>

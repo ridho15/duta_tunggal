@@ -192,7 +192,7 @@ class BladeCreditNoteWorkflowTest extends TestCase
         $response->assertViewIs('penjualan.credit-notes.create');
         $response->assertViewHas('customers');
         $response->assertSee('Buat Nota Kredit (Draf)');
-        $response->assertSee('Customer (Pelanggan)');
+        $response->assertSee('Customer & Invoice', false);
     }
 
     public function test_create_page_does_not_ship_customer_master_but_prefills_selected_customer(): void

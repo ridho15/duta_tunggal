@@ -107,7 +107,7 @@ class AssetDepreciationWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('keuangan.asset.depreciation.index');
         $response->assertViewHas('depreciations');
-        $response->assertSee('Pusat Depresiasi');
+        $response->assertSee('Penyusutan Aset');
         $response->assertSee('Penyusutan Bulanan');
         $response->assertSee('Mesin Produksi Sample');
     }
@@ -285,7 +285,7 @@ class AssetDepreciationWorkflowTest extends TestCase
             ->get(route('keuangan.asset.show', $asset));
 
         $response->assertStatus(200);
-        $response->assertSee('Riwayat Penyusutan Bulanan');
+        $response->assertSee('Riwayat Penyusutan');
         $response->assertSee('Tercatat');
         $response->assertSee(route('keuangan.asset.depreciation.reverse', $dep->id));
         $response->assertSee('Batalkan (Reversal)');

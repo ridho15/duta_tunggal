@@ -72,8 +72,8 @@ class BladeUserWorkflowTest extends TestCase
             ->get(route('settings.users.index'));
 
         $response->assertOk();
-        $response->assertSee('Manajemen Pengguna & Hak Akses', false);
-        $response->assertSee('Tambah Pengguna Baru');
+        $response->assertSee('<h1 class="text-xl font-semibold text-gray-900">Pengguna</h1>', false);
+        $response->assertSee('Tambah Pengguna');
         $response->assertSee($this->adminUser->name);
     }
 
@@ -91,8 +91,8 @@ class BladeUserWorkflowTest extends TestCase
             ->get(route('settings.users.create'));
 
         $response->assertOk();
-        $response->assertSee('Pendaftaran Pengguna Baru');
-        $response->assertSee('Simpan Pengguna Baru');
+        $response->assertSee('Tambah Pengguna');
+        $response->assertSee('1. Profil &amp; Login', false);
     }
 
     public function test_can_store_new_user_with_roles_and_branch(): void
@@ -175,7 +175,7 @@ class BladeUserWorkflowTest extends TestCase
             ->get(route('settings.users.show', $this->cashierUser));
 
         $response->assertOk();
-        $response->assertSee('Detail Profil Pengguna');
+        $response->assertSee('Profil Pengguna');
         $response->assertSee($this->cashierUser->name);
         $response->assertSee('Kasir');
     }

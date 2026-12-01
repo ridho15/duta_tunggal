@@ -1,19 +1,18 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Surat Perintah Kerja (SPK) – Duta Tunggal ERP')
+@section('title', 'Perintah Kerja (SPK) – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Surat Perintah Kerja (SPK)</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Perintah Kerja Produksi (Manufacturing Order)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Dokumen instruksi kerja pabrik untuk memulai proses konversi bahan baku menjadi barang jadi.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Perintah Kerja (SPK)</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('manufaktur.spk.create')
@@ -24,7 +23,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Terbitkan SPK Baru
+                Buat SPK
             </a>
             @endaccessRoute
         </div>
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total SPK Terbit</p>
+                    <p class="text-xs font-semibold text-gray-500">Total SPK</p>
                     <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ number_format($totalOrders) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -45,13 +44,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-gray-400 mt-2">Semua instruksi kerja pabrik</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Draft (Menunggu Start)</p>
+                    <p class="text-xs font-semibold text-gray-500">Draft (Menunggu Start)</p>
                     <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ number_format($draftOrders) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -60,13 +58,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-amber-600 font-medium mt-2">Verifikasi bahan baku</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Sedang Dikerjakan</p>
+                    <p class="text-xs font-semibold text-gray-500">Sedang Dikerjakan</p>
                     <p class="text-2xl font-extrabold text-blue-600 mt-1">{{ number_format($inProgressOrders) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -75,13 +72,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-blue-600 font-medium mt-2">Di lantai produksi</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Selesai Produksi</p>
+                    <p class="text-xs font-semibold text-gray-500">Selesai Produksi</p>
                     <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ number_format($completedOrders) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -90,7 +86,6 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-emerald-600 font-medium mt-2">Sudah masuk stok barang jadi</p>
         </div>
     </div>
 
@@ -138,7 +133,7 @@
                         type="text"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari nomor MO, produk..."
+                        placeholder="Cari nomor SPK, produk"
                         class="w-48 sm:w-64 text-xs rounded-xl border-gray-300 py-1.5 pl-8 pr-3 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,13 +163,13 @@
         {{-- Tabel SPK --}}
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-600">
-                <thead class="bg-gray-50/75 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                <thead class="bg-gray-50/75 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
-                        <th class="py-3 px-4">Nomor SPK / MO</th>
-                        <th class="py-3 px-4">Produk Jadi Target</th>
-                        <th class="py-3 px-4 text-center">Kuantitas Target</th>
-                        <th class="py-3 px-4">Resep BOM Acuan</th>
-                        <th class="py-3 px-4">Jadwal Produksi</th>
+                        <th class="py-3 px-4">No. SPK</th>
+                        <th class="py-3 px-4">Produk</th>
+                        <th class="py-3 px-4 text-center">Qty</th>
+                        <th class="py-3 px-4">BOM</th>
+                        <th class="py-3 px-4">Jadwal</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -194,7 +189,7 @@
                                     {{ $order->productionPlan?->plan_number ?? 'Rencana Manual' }}
                                 </div>
                                 @if ($order->cabang)
-                                    <span class="inline-block mt-0.5 text-[10px] text-gray-400 font-mono">📍 {{ $order->cabang->nama }}</span>
+                                    <span class="inline-block mt-0.5 text-[10px] text-gray-400 font-mono">{{ $order->cabang->nama }}</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4">
@@ -258,7 +253,7 @@
                                     <a
                                         href="{{ route('manufaktur.spk.show', $order) }}"
                                         class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-gray-100 rounded-lg transition"
-                                        title="Lihat Detail SPK"
+                                        title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -271,7 +266,7 @@
                                         href="{{ route('manufaktur.spk.pdf', $order) }}"
                                         target="_blank"
                                         class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                                        title="Cetak SPK PDF"
+                                        title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -284,7 +279,7 @@
                                         <a
                                             href="{{ route('manufaktur.spk.edit', $order) }}"
                                             class="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
-                                            title="Ubah SPK"
+                                            title="Ubah"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -297,7 +292,7 @@
                                             type="button"
                                             @click="$dispatch('open-modal-start-spk', { action: '{{ route('manufaktur.spk.start', $order) }}', number: '{{ $order->mo_number }}' })"
                                             class="p-1.5 text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-lg transition"
-                                            title="Mulai Produksi (In Progress)"
+                                            title="Mulai produksi"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -317,15 +312,14 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
                                 </div>
-                                <p class="text-sm font-semibold text-gray-700">Belum ada Surat Perintah Kerja (SPK)</p>
-                                <p class="text-xs text-gray-400 mt-0.5">Terbitkan SPK baru berdasarkan resep BOM atau rencana produksi terjadwal.</p>
+                                <p class="text-sm font-semibold text-gray-700">Belum ada SPK. Buat SPK dari BOM.</p>
                                 <div class="mt-4">
                                     @accessRoute('manufaktur.spk.create')
                                     <a
                                         href="{{ route('manufaktur.spk.create') }}"
                                         class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold bg-[#15803d] text-white rounded-xl shadow-sm hover:bg-[#166534] transition"
                                     >
-                                        Terbitkan SPK Baru
+                                        Buat SPK
                                     </a>
                                     @endaccessRoute
                                 </div>
@@ -348,18 +342,13 @@
     @accessRoute('manufaktur.spk.start')
     <x-confirmation-modal
         name="start-spk"
-        title="Mulai Proses Produksi"
+        title="Mulai produksi?"
         variant="success"
-        confirm-text="Ya, Mulai Produksi"
+        confirm-text="Mulai"
         cancel-text="Batal"
         method="POST"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin memulai proses produksi untuk SPK <strong class="text-gray-900" x-text="data.number"></strong>?
-        </p>
-        <p class="text-xs text-[#15803d] mt-2 font-medium">
-            Status SPK akan berubah menjadi In Progress dan siap untuk pencatatan output/inspeksi.
-        </p>
+        <p class="text-sm text-gray-600">SPK <strong class="text-gray-900" x-text="data.number"></strong> akan berstatus In Progress.</p>
     </x-confirmation-modal>
     @endaccessRoute
 </div>

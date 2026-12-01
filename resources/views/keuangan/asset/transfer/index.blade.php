@@ -7,15 +7,14 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Mutasi Antar Cabang</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Mutasi & Transfer Aset Antar Cabang</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pengajuan pemindahan fisik aset antar unit bisnis, alur persetujuan (approval), hingga serah terima selesai.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Mutasi Aset Antar Cabang</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -25,7 +24,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
-                Master Aset
+                Daftar Aset
             </a>
             @accessRoute('keuangan.asset.transfer.create')
             <a
@@ -46,30 +45,26 @@
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total Mutasi --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pengajuan</p>
+            <p class="text-xs font-semibold text-gray-500">Total Pengajuan</p>
             <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpis['total_transfers']) }}</h3>
-            <span class="text-[11px] text-gray-400 mt-0.5 block">Seluruh riwayat mutasi</span>
         </div>
 
         {{-- Pending --}}
         <div class="p-5 rounded-2xl border border-amber-100 bg-amber-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Menunggu Persetujuan</p>
+            <p class="text-xs font-semibold text-amber-700">Menunggu Persetujuan</p>
             <h3 class="text-2xl font-bold text-amber-700 mt-1">{{ number_format($kpis['pending_count']) }}</h3>
-            <span class="text-[11px] text-amber-600/75 mt-0.5 block">Status pending approval</span>
         </div>
 
         {{-- Approved (Transit) --}}
         <div class="p-5 rounded-2xl border border-blue-100 bg-blue-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Disetujui (Dalam Transit)</p>
+            <p class="text-xs font-semibold text-blue-700">Disetujui (Dalam Transit)</p>
             <h3 class="text-2xl font-bold text-blue-700 mt-1">{{ number_format($kpis['approved_count']) }}</h3>
-            <span class="text-[11px] text-blue-600/75 mt-0.5 block">Siap diserahterimakan</span>
         </div>
 
         {{-- Completed --}}
         <div class="p-5 rounded-2xl border border-emerald-100 bg-emerald-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-[#15803d] uppercase tracking-wider">Mutasi Selesai</p>
+            <p class="text-xs font-semibold text-[#15803d]">Mutasi Selesai</p>
             <h3 class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($kpis['completed_count']) }}</h3>
-            <span class="text-[11px] text-emerald-600/75 mt-0.5 block">Lokasi aset telah berpindah</span>
         </div>
     </div>
 
@@ -78,36 +73,36 @@
         <form method="GET" action="{{ route('keuangan.asset.transfer.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             {{-- Status Filter --}}
             <div>
-                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Status Mutasi</label>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">Status Mutasi</label>
                 <select name="status" class="w-full text-xs rounded-xl border-gray-200 focus:border-[#15803d] focus:ring focus:ring-emerald-200">
                     <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status</option>
-                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Persetujuan (Pending)</option>
-                    <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui (Approved)</option>
-                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai (Completed)</option>
-                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan (Cancelled)</option>
+                    <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Persetujuan</option>
+                    <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
+                    <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                    <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
                 </select>
             </div>
 
             {{-- Cabang Asal --}}
             <div>
-                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cabang Asal</label>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">Cabang Asal</label>
                 <x-searchable-select name="from_cabang_id" :options="collect($cabangs)->map(fn ($cabang) => ['id' => $cabang->id, 'label' => $cabang->nama])->values()" :value="request('from_cabang_id')" placeholder="Semua Cabang Asal" size="sm" />
             </div>
 
             {{-- Cabang Tujuan --}}
             <div>
-                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cabang Tujuan</label>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">Cabang Tujuan</label>
                 <x-searchable-select name="to_cabang_id" :options="collect($cabangs)->map(fn ($cabang) => ['id' => $cabang->id, 'label' => $cabang->nama])->values()" :value="request('to_cabang_id')" placeholder="Semua Cabang Tujuan" size="sm" />
             </div>
 
             {{-- Pencarian --}}
             <div>
-                <label class="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Cari Aset</label>
+                <label class="block text-[11px] font-bold text-gray-500 mb-1">Cari Aset</label>
                 <input
                     type="text"
                     name="q"
                     value="{{ request('q') }}"
-                    placeholder="Kode / nama aset..."
+                    placeholder="AST-0001"
                     class="w-full text-xs rounded-xl border-gray-200 focus:border-[#15803d] focus:ring focus:ring-emerald-200"
                 >
             </div>
@@ -129,16 +124,13 @@
     {{-- Tabel Riwayat Mutasi --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Daftar Pengajuan Mutasi Transfer Aset</h3>
-            <span class="text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-700 rounded-lg">
-                Total: {{ $transfers->total() }} Mutasi
-            </span>
+            <h3 class="text-sm font-bold text-gray-900">Daftar Mutasi ({{ $transfers->total() }})</h3>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3 px-4">Tgl Pengajuan</th>
                         <th class="py-3 px-4">Aset Tetap</th>
                         <th class="py-3 px-4">Cabang Asal</th>
@@ -197,7 +189,7 @@
                                     <a
                                         href="{{ route('keuangan.asset.transfer.show', $item) }}"
                                         class="p-1.5 text-gray-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition"
-                                        title="Lihat Detail & Proses"
+                                        title="Lihat detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -209,7 +201,7 @@
                                         href="{{ route('keuangan.asset.transfer.pdf', $item) }}"
                                         target="_blank"
                                         class="p-1.5 text-purple-600 hover:text-purple-800 hover:bg-purple-50 rounded-lg transition"
-                                        title="Cetak Berita Acara (PDF)"
+                                        title="Cetak berita acara"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -225,7 +217,7 @@
                                 <svg class="w-10 h-10 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                                 </svg>
-                                <p class="font-medium text-xs">Belum ada data mutasi transfer aset.</p>
+                                <p class="font-medium text-xs">Belum ada mutasi aset. Coba ubah filter.</p>
                             </td>
                         </tr>
                     @endforelse

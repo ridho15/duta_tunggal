@@ -7,13 +7,12 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.customers.index') }}" class="hover:text-gray-700">Master Customer</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pendaftaran Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Customer Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Lengkapi profil pelanggan, data legalitas PKP/PRI, plafon kredit, dan kontak penagihan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Customer Baru</h1>
         </div>
         <a
             href="{{ route('master.customers.index') }}"
@@ -33,7 +32,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -49,10 +48,10 @@
             <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <span>Peringatan: Potensi Data Customer Ganda Terdeteksi!</span>
+            <span>Ada customer yang mirip</span>
         </div>
         <p class="text-xs text-amber-700 leading-relaxed">
-            Sistem mendeteksi ada customer di database dengan nama, perusahaan, kontak, atau NIK/NPWP yang serupa. Mohon pastikan Anda tidak membuat data customer ganda.
+            Cek daftar di bawah agar tidak dobel.
         </p>
         <div id="duplicate_list" class="space-y-1.5 pt-1 text-xs">
             {{-- Data kemiripan akan di-render di sini --}}
@@ -66,13 +65,12 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">1. Identitas & Legalitas Customer</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Kode customer, nama lengkap, perusahaan, dan NIK/NPWP.</p>
+                    <h2 class="text-base font-bold text-gray-900">1. Identitas</h2>
                 </div>
                 <div>
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
                         <input type="checkbox" name="isSpecial" value="1" {{ old('isSpecial') ? 'checked' : '' }} class="w-4 h-4 text-amber-600 rounded border-gray-300 focus:ring-amber-500">
-                        <span class="font-bold text-amber-800">⭐ Customer Spesial</span>
+                        <span class="font-bold text-amber-800">Customer Spesial</span>
                     </label>
                 </div>
             </div>
@@ -111,7 +109,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Cabang Pendaftaran
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua Cabang (Global)" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua cabang" />
                 </div>
 
                 {{-- Nama Customer --}}
@@ -125,7 +123,7 @@
                         id="customer_name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: Bpk. Hendra Gunawan"
+                        placeholder="Bpk. Hendra Gunawan"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
@@ -142,7 +140,7 @@
                         id="customer_perusahaan"
                         value="{{ old('perusahaan') }}"
                         required
-                        placeholder="Contoh: PT Daya Teknik Medika"
+                        placeholder="PT Daya Teknik Medika"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
@@ -159,7 +157,7 @@
                         id="customer_nik"
                         value="{{ old('nik_npwp') }}"
                         required
-                        placeholder="16 digit NIK atau NPWP perusahaan"
+                        placeholder="16 digit"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
@@ -187,8 +185,7 @@
         {{-- Seksi 2: Kontak & Alamat --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">2. Alamat & Kontak Pelanggan</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Alamat pengiriman faktur, nomor handphone, telepon kantor, dan email.</p>
+                <h2 class="text-base font-bold text-gray-900">2. Alamat &amp; Kontak</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -202,7 +199,7 @@
                         name="address"
                         value="{{ old('address') }}"
                         required
-                        placeholder="Jalan, Nomor, RT/RW, Kelurahan, Kecamatan, Kota, Kode Pos"
+                        placeholder="Jl. Raya Darmo 12, Surabaya 60241"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -218,7 +215,7 @@
                         id="customer_phone"
                         value="{{ old('phone') }}"
                         required
-                        placeholder="Contoh: 081234567890"
+                        placeholder="081234567890"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
@@ -233,7 +230,7 @@
                         type="text"
                         name="telephone"
                         value="{{ old('telephone') }}"
-                        placeholder="Contoh: 021-12345678"
+                        placeholder="021-12345678"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
@@ -271,8 +268,7 @@
         {{-- Seksi 3: Syarat Pembayaran & Plafon Kredit --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">3. Syarat Pembayaran & Plafon Kredit</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Penetapan metode pembayaran, tempo waktu kredit, dan batas maksimal piutang.</p>
+                <h2 class="text-base font-bold text-gray-900">3. Pembayaran &amp; Kredit</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -332,29 +328,28 @@
                             value="{{ old('kredit_limit', 10000000) }}"
                         >
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-1">Sistem akan memblokir persetujuan Sales Order jika piutang customer melampaui angka ini.</p>
+                    <p class="text-[11px] text-gray-500 mt-1">SO tidak bisa disetujui bila piutang melebihi plafon.</p>
                 </div>
             </div>
         </div>
 
         {{-- Seksi 4: Catatan & Override --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
-            <h2 class="text-base font-bold text-gray-900">4. Keterangan Tambahan</h2>
+            <h2 class="text-base font-bold text-gray-900">4. Keterangan</h2>
             <textarea
                 name="keterangan"
                 rows="2"
-                placeholder="Catatan profil customer, preferensi penagihan, atau instruksi khusus..."
                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('keterangan') }}</textarea>
 
             <div id="duplicate_reason_container" class="hidden pt-3 border-t border-gray-100">
                 <label class="block text-xs font-bold text-amber-800 mb-1">
-                    Alasan Persetujuan Data Serupa (Wajib jika ada kemiripan data)
+                    Alasan tetap dibuat (wajib)
                 </label>
                 <textarea
                     name="allow_duplicate_reason"
                     rows="2"
-                    placeholder="Tuliskan alasan mengapa customer ini tetap dibuat meskipun ditemukan kemiripan nama/telepon..."
+                    placeholder="Alasan tetap dibuat"
                     class="w-full px-3 py-2 text-sm border border-amber-300 rounded-lg bg-amber-50/40 focus:ring-2 focus:ring-amber-500"
                 >{{ old('allow_duplicate_reason') }}</textarea>
             </div>
@@ -372,7 +367,7 @@
                 type="submit"
                 class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
-                Daftarkan Customer Baru
+                Simpan Customer
             </button>
         </div>
     </form>

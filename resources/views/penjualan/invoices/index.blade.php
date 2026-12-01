@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Invoice Penjualan</span>
             </nav>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Invoice Penjualan</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Tagihan resmi penagihan piutang customer dari Surat Jalan yang telah diterbitkan.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Invoice Penjualan</h1>
         </div>
 
         <div>
@@ -35,12 +32,12 @@
     {{-- Piutang KPI Card --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-            <span class="text-xs font-semibold text-gray-400 block uppercase tracking-wider">Total Piutang Belum Tertagih</span>
+            <span class="text-xs font-semibold text-gray-400 block">Piutang Belum Dibayar</span>
             <div class="text-2xl font-black text-gray-900 mt-1">
                 Rp {{ number_format($totalUnpaidAmount, 0, ',', '.') }}
             </div>
             <span class="text-xs text-gray-500 mt-0.5 block">
-                Dari {{ $counts['unpaid'] }} faktur aktif yang menunggu pembayaran customer.
+                {{ $counts['unpaid'] }} invoice
             </span>
         </div>
 
@@ -69,25 +66,25 @@
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'unpaid', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'unpaid') }}">
             <span>Menunggu Pembayaran</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'unpaid' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800' }}">{{ $counts['unpaid'] }}</span>
+            <span>({{ $counts['unpaid'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'overdue', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'overdue') }}">
             <span>Jatuh Tempo</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'overdue' ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800' }}">{{ $counts['overdue'] }}</span>
+            <span>({{ $counts['overdue'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'paid', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'paid') }}">
             <span>Lunas</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'paid' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['paid'] }}</span>
+            <span>({{ $counts['paid'] }})</span>
         </a>
     </div>
 
@@ -107,7 +104,7 @@
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari nomor faktur atau nama customer..."
+                    placeholder="No. invoice, customer"
                     class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] placeholder-gray-400"
                 >
             </div>
@@ -127,7 +124,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="px-5 py-3.5">No. Faktur</th>
                         <th class="px-4 py-3.5">Customer & Cabang</th>
                         <th class="px-4 py-3.5">Tanggal & Jatuh Tempo</th>
@@ -234,7 +231,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-5 py-12 text-center text-gray-400 text-sm">
-                                Tidak ada data Faktur Penjualan ditemukan.
+                                Tidak ada invoice yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse
@@ -312,7 +309,7 @@
             </div>
         @empty
             <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center text-gray-400 text-sm">
-                Tidak ada data Faktur Penjualan.
+                Tidak ada invoice yang cocok. Coba ubah filter.
             </div>
         @endforelse
 

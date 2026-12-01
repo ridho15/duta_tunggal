@@ -1,38 +1,12 @@
 <div class="flex flex-col gap-6">
 
-    {{-- Header Banner Sesuai Mockup E1_Main.html --}}
-    <div class="flex flex-col gap-2 pb-5 border-b border-gray-200">
-        <span class="self-start inline-flex items-center gap-2 text-[11px] font-bold tracking-wider text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-lg px-2.5 py-1 uppercase">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <rect x="3" y="5" width="18" height="16" rx="2" stroke-width="2"></rect>
-                <path d="M3 10h18M8 3v4M16 3v4" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-            {{ $todayDateFormatted }}
-        </span>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight m-0">
-            Halo, {{ $user->name }}
-        </h1>
-        <p class="text-sm text-gray-500 m-0">
-            @if ($tugasAktif > 0)
-                Ada <span class="font-bold text-[#15803d]">{{ $tugasAktif }} pekerjaan</span> yang menunggu Anda hari ini. Mulai dari yang paling atas.
-            @else
-                Semua pekerjaan hari ini sudah selesai atau sedang berjalan lancar.
-            @endif
-        </p>
+    <div class="flex flex-col gap-1 pb-4 border-b border-gray-200">
+        <h1 class="text-xl font-semibold text-gray-900 m-0">Halo, {{ $user->name }}</h1>
+        <p class="text-sm text-gray-600 m-0">{{ $todayDateFormatted }}</p>
     </div>
 
     {{-- Section: Perlu Anda Kerjakan --}}
-    <x-ui.card
-        title="Perlu Anda kerjakan"
-        subtitle="Klik tombol untuk langsung membuka dokumen atau memproses tugas"
-        :badge="$tugasAktif . ' tugas'"
-    >
-        <x-slot:icon>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="9" stroke-width="1.8"></circle>
-                <path d="M12 7v5l3 2" stroke-width="1.8" stroke-linecap="round"></path>
-            </svg>
-        </x-slot:icon>
+    <x-ui.card :title="'Perlu dikerjakan (' . $tugasAktif . ')'">
 
         <div class="divide-y divide-[#eef0f2]">
 
@@ -44,12 +18,11 @@
                     </span>
                     <div>
                         <div class="text-sm font-bold text-gray-900">SO menunggu approve</div>
-                        <div class="text-xs text-gray-500 mt-0.5">Pesanan baru yang telah masuk dan siap diperiksa batas harga & limit kreditnya.</div>
                     </div>
                 </div>
                 <div>
                     <x-ui.button variant="primary" size="sm" :href="route('penjualan.so.index') ?? '#'">
-                        Periksa & Approve
+                        Periksa
                     </x-ui.button>
                 </div>
             </div>
@@ -62,16 +35,13 @@
                             {{ $soPerluAtasan }}
                         </span>
                         <div>
-                            <div class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                                <span>SO melewati limit kredit / diskon khusus</span>
-                                <x-ui.badge variant="warning" size="xs">PERLU ATASAN</x-ui.badge>
-                            </div>
-                            <div class="text-xs text-gray-500 mt-0.5">Memerlukan persetujuan Sales Manager / Owner sebelum dapat dibuatkan DO.</div>
+                            <div class="text-sm font-bold text-gray-900">SO melewati limit kredit / diskon khusus</div>
+                            <div class="text-xs text-gray-600 mt-0.5">Butuh approval Sales Manager atau Owner sebelum DO.</div>
                         </div>
                     </div>
                     <div>
                         <x-ui.button variant="outline" size="sm" :href="route('penjualan.so.index') ?? '#'">
-                            Lihat Dokumen
+                            Lihat
                         </x-ui.button>
                     </div>
                 </div>
@@ -84,13 +54,12 @@
                         {{ $doMenungguGudang }}
                     </span>
                     <div>
-                        <div class="text-sm font-bold text-gray-900">Perintah Kirim (DO) menunggu gudang</div>
-                        <div class="text-xs text-gray-500 mt-0.5">Barang yang sudah dialokasikan per gudang dan menunggu disiapkan/dikirim oleh staff gudang.</div>
+                        <div class="text-sm font-bold text-gray-900">DO menunggu gudang</div>
                     </div>
                 </div>
                 <div>
                     <x-ui.button variant="outline" size="sm" :href="route('penjualan.do.index') ?? '#'">
-                        Proses di Gudang
+                        Proses
                     </x-ui.button>
                 </div>
             </div>
@@ -103,7 +72,6 @@
                     </span>
                     <div>
                         <div class="text-sm font-bold text-gray-900">Surat Jalan siap ditagih</div>
-                        <div class="text-xs text-gray-500 mt-0.5">Buat invoice penjualan langsung dari Surat Jalan yang sudah terbit tanpa input ulang barang.</div>
                     </div>
                 </div>
                 <div>
@@ -117,33 +85,22 @@
     </x-ui.card>
 
     {{-- Section: Ringkasan Selesai Hari Ini --}}
-    <x-ui.card
-        title="Selesai hari ini"
-        subtitle="Ringkasan pemrosesan dokumen operasional cabang Anda"
-    >
-        <x-slot:icon>
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path d="M5 12l4 4 10-10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-            </svg>
-        </x-slot:icon>
+    <x-ui.card title="Selesai hari ini">
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
             <x-ui.stat-box
-                label="SO Diapprove"
+                label="SO diapprove"
                 :value="$soApprovedHariIni"
-                subtext="Pesanan penjualan disetujui"
                 variant="dashed"
             />
             <x-ui.stat-box
-                label="Pembayaran Dicatat"
+                label="Pembayaran dicatat"
                 :value="$pembayaranHariIni"
-                subtext="Penerimaan kas & bank dari customer"
                 variant="dashed"
             />
             <x-ui.stat-box
-                label="Invoice Diterbitkan"
+                label="Invoice terbit"
                 :value="$invoiceHariIni"
-                subtext="Faktur penagihan penjualan baru"
                 variant="dashed"
             />
         </div>
@@ -151,13 +108,10 @@
 
     {{-- Section: Dokumen Pesanan Penjualan Terkini --}}
     @if ($previewOrders->count() > 0)
-        <x-ui.card
-            title="Pesanan Penjualan Terbaru"
-            subtitle="Dokumen pesanan terbaru yang memerlukan tindak lanjut cepat"
-        >
+        <x-ui.card title="SO terbaru">
             <x-slot:headerAction>
                 <x-ui.button variant="ghost" size="xs" :href="route('penjualan.so.index') ?? '#'">
-                    Lihat Semua &rarr;
+                    Lihat semua
                 </x-ui.button>
             </x-slot:headerAction>
 

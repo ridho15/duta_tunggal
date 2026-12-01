@@ -374,9 +374,6 @@
             </section>
         @endif
 
-        <div class="fs-note">
-            Financial Statement ini mengambil data dari service laporan utama, sehingga angka preview mengikuti perhitungan yang sama dengan Laba Rugi dan Neraca di modul finance.
-        </div>
     </div>
 </body>
 </html>

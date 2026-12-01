@@ -7,13 +7,12 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.products.index') }}" class="hover:text-gray-700">Master Produk</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Tambah Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Produk Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Lengkapi spesifikasi SKU, harga jual, aturan diskon batas, dan parameter akuntansi.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Produk Baru</h1>
         </div>
         <a
             href="{{ route('master.products.index') }}"
@@ -33,7 +32,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -50,8 +49,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">1. Informasi Utama Produk</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Identitas dasar produk, kode SKU, dan penempatan cabang.</p>
+                    <h2 class="text-base font-bold text-gray-900">1. Data Produk</h2>
                 </div>
                 <div class="flex items-center gap-4">
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
@@ -88,7 +86,6 @@
                             <span>Generate</span>
                         </button>
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-1">Kode unik identifikasi stok barang.</p>
                 </div>
 
                 {{-- Nama Produk --}}
@@ -101,7 +98,7 @@
                         name="name"
                         value="{{ old('name') }}"
                         required
-                        placeholder="Contoh: Baut M8x25 Baja Hitam"
+                        placeholder="Baut M8x25 Baja Hitam"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -132,7 +129,7 @@
                         name="kode_merk"
                         value="{{ old('kode_merk', '-') }}"
                         required
-                        placeholder="Contoh: BOSCH / YAMAHA / STANDAR"
+                        placeholder="BOSCH"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -149,13 +146,13 @@
                         value="{{ old('coretax_code') }}"
                         maxlength="6"
                         inputmode="numeric"
-                        placeholder="Contoh: 741100"
+                        placeholder="741100"
                         class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
                     >
                     @error('coretax_code')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-[11px] text-gray-500 mt-1">6 angka dari daftar kode barang Coretax. Kosong = 000000 di file Faktur Pajak.</p>
+                    <p class="text-[11px] text-gray-500 mt-1">6 angka kode barang Coretax. Kosong = 000000.</p>
                 </div>
 
                 {{-- Cabang --}}
@@ -163,8 +160,8 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Cabang Kepemilikan
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua Cabang (Global)" />
-                    <p class="text-[11px] text-gray-500 mt-1">Kosongkan jika produk dapat diperdagangkan di seluruh cabang.</p>
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua cabang" />
+                    <p class="text-[11px] text-gray-500 mt-1">Kosong = semua cabang.</p>
                 </div>
             </div>
 
@@ -173,16 +170,14 @@
                 <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
                     <input type="checkbox" name="is_manufacture" value="1" {{ old('is_manufacture') ? 'checked' : '' }} class="w-4 h-4 text-purple-600 rounded border-gray-300 focus:ring-purple-500">
                     <div>
-                        <span class="font-bold text-purple-800">Barang Hasil Produksi (Barang Jadi)</span>
-                        <p class="text-[11px] text-gray-500">Produk ini diproduksi internal dari perakitan/BOM</p>
+                        <span class="font-bold text-purple-800">Barang Jadi (hasil produksi)</span>
                     </div>
                 </label>
 
                 <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
                     <input type="checkbox" name="is_raw_material" value="1" {{ old('is_raw_material') ? 'checked' : '' }} class="w-4 h-4 text-amber-600 rounded border-gray-300 focus:ring-amber-500">
                     <div>
-                        <span class="font-bold text-amber-800">Bahan Baku (Raw Material)</span>
-                        <p class="text-[11px] text-gray-500">Digunakan sebagai material produksi / work-in-progress</p>
+                        <span class="font-bold text-amber-800">Bahan Baku</span>
                     </div>
                 </label>
             </div>
@@ -191,8 +186,7 @@
         {{-- Seksi 2: Struktur Harga & Pajak --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">2. Penetapan Harga & Pajak</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Atur harga beli standar, harga jual resmi, batas toleransi diskon kasir, dan PPN.</p>
+                <h2 class="text-base font-bold text-gray-900">2. Harga &amp; Pajak</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -282,9 +276,7 @@
                         min="0"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
-                    <div class="mt-1 p-2.5 bg-amber-50/70 border border-amber-200 rounded-lg text-xs text-amber-800">
-                        💡 <strong>Ketentuan Batas Harga:</strong> Isi <code>0–100</code> sebagai persentase diskon maksimal dari harga jual (misal 15 = diskon maks 15%). Isi <code>&gt; 100</code> sebagai nominal rupiah batas bawah harga jual (misal 50.000 = tidak boleh dijual di bawah Rp 50.000).
-                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1"><code>0-100</code> = diskon maks (%), <code>&gt; 100</code> = harga jual minimum (Rp).</p>
                 </div>
 
                 {{-- Kelipatan Gudang Besar --}}
@@ -343,8 +335,8 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">3. Konversi Multi-Satuan (Opsional)</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Konversi satuan turunan ke satuan dasar (misal: 1 Box = 24 PCS).</p>
+                    <h2 class="text-base font-bold text-gray-900">3. Konversi Satuan (opsional)</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Contoh: 1 Box = 24 PCS.</p>
                 </div>
                 <button
                     type="button"
@@ -361,46 +353,45 @@
             <div id="conversion_container" class="space-y-3">
                 {{-- Baris konversi akan diisi secara dinamis melalui JavaScript --}}
             </div>
-            <p id="no_conversion_text" class="text-xs text-gray-400 italic text-center py-2">Belum ada konversi multi-satuan yang ditambahkan.</p>
+            <p id="no_conversion_text" class="text-xs text-gray-400 italic text-center py-2">Belum ada konversi. Klik Tambah Konversi.</p>
         </div>
 
         {{-- Seksi 4: Pemetaan Akun Akuntansi (COA) --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">4. Parameter Akuntansi (COA Mapping)</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Jika dikosongkan, sistem akan otomatis menetapkan akun perkiraan default dari pengaturan ERP.</p>
+                <h2 class="text-base font-bold text-gray-900">4. Akun (COA)</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Kosong = akun default.</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Akun Persediaan (Inventory)</label>
-                    <x-searchable-select name="inventory_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('inventory_coa_id')" placeholder="Gunakan Akun Default Persediaan" />
+                    <x-searchable-select name="inventory_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('inventory_coa_id')" placeholder="Akun default persediaan" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Akun Penjualan (Revenue)</label>
-                    <x-searchable-select name="sales_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('sales_coa_id')" placeholder="Gunakan Akun Default Penjualan" />
+                    <x-searchable-select name="sales_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('sales_coa_id')" placeholder="Akun default penjualan" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Akun Harga Pokok Penjualan (HPP / COGS)</label>
-                    <x-searchable-select name="cogs_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('cogs_coa_id')" placeholder="Gunakan Akun Default HPP" />
+                    <x-searchable-select name="cogs_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('cogs_coa_id')" placeholder="Akun default HPP" />
                 </div>
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Akun Retur Penjualan</label>
-                    <x-searchable-select name="sales_return_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('sales_return_coa_id')" placeholder="Gunakan Akun Default Retur" />
+                    <x-searchable-select name="sales_return_coa_id" :options="collect($coas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('sales_return_coa_id')" placeholder="Akun default retur" />
                 </div>
             </div>
         </div>
 
         {{-- Seksi 5: Deskripsi --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-            <h2 class="text-base font-bold text-gray-900">5. Keterangan / Deskripsi Produk</h2>
+            <h2 class="text-base font-bold text-gray-900">5. Deskripsi</h2>
             <textarea
                 name="description"
                 rows="3"
-                placeholder="Catatan spesifikasi teknis, dimensi, atau instruksi penanganan barang..."
                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('description') }}</textarea>
         </div>
@@ -417,7 +408,7 @@
                 type="submit"
                 class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
-                Simpan Produk Baru
+                Simpan Produk
             </button>
         </div>
     </form>
@@ -472,7 +463,7 @@
             </div>
             <div class="sm:col-span-5">
                 <label class="block text-[11px] font-semibold text-gray-600 mb-0.5">Nilai Konversi (x Satuan Utama)</label>
-                <input type="number" step="0.0001" min="0.0001" name="unit_conversions[${convIndex}][nilai_konversi]" value="${nilai}" placeholder="Contoh: 12" required class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white">
+                <input type="number" step="0.0001" min="0.0001" name="unit_conversions[${convIndex}][nilai_konversi]" value="${nilai}" placeholder="12" required class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg bg-white">
             </div>
             <div class="sm:col-span-1 flex justify-end sm:pt-4">
                 <button type="button" onclick="removeConversionRow(${convIndex})" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition" title="Hapus Baris">

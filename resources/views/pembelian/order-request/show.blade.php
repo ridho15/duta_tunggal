@@ -7,13 +7,13 @@
     {{-- Header & Action Bar --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#15803d] transition">Permintaan Barang (OR)</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-900 font-bold">{{ $orderRequest->request_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $orderRequest->request_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $orderRequest->request_number }}</h1>
                 @php
                     $statusConfig = match ($orderRequest->status) {
                         'draft' => ['bg' => 'bg-gray-100 text-gray-700 border-gray-300', 'label' => 'Draf'],
@@ -163,7 +163,7 @@
                     ✕
                 </div>
                 <div>
-                    <div class="font-bold text-sm">Permintaan Pembelian Ini Telah Ditolak</div>
+                    <div class="font-bold text-sm">Permintaan ditolak</div>
                     <div class="text-xs text-rose-700 whitespace-pre-line mt-0.5">{{ $orderRequest->note ?: 'Tidak ada catatan penolakan.' }}</div>
                 </div>
             </div>
@@ -225,36 +225,36 @@
         <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 mb-4">Informasi Dokumen</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
             <div>
-                <p class="text-gray-400 uppercase font-semibold">Nomor Permintaan</p>
+                <p class="text-gray-500 font-semibold">Nomor Permintaan</p>
                 <p class="text-sm font-bold text-gray-900 mt-1 font-mono">{{ $orderRequest->request_number }}</p>
             </div>
 
             <div>
-                <p class="text-gray-400 uppercase font-semibold">Cabang Pemohon</p>
+                <p class="text-gray-500 font-semibold">Cabang Pemohon</p>
                 <p class="text-sm font-semibold text-gray-800 mt-1">{{ $cabang?->nama ?? '-' }}</p>
             </div>
 
             <div>
-                <p class="text-gray-400 uppercase font-semibold">Tanggal Request</p>
+                <p class="text-gray-500 font-semibold">Tanggal Request</p>
                 <p class="text-sm font-semibold text-gray-800 mt-1">
                     {{ $orderRequest->request_date ? $orderRequest->request_date->format('d F Y') : '-' }}
                 </p>
             </div>
 
             <div>
-                <p class="text-gray-400 uppercase font-semibold">Tanggal Dibutuhkan</p>
+                <p class="text-gray-500 font-semibold">Tanggal Dibutuhkan</p>
                 <p class="text-sm font-semibold mt-1 {{ $orderRequest->required_date && $orderRequest->required_date->isPast() && !in_array($orderRequest->status, ['complete', 'closed']) ? 'text-rose-600 font-bold' : 'text-gray-800' }}">
                     {{ $orderRequest->required_date ? $orderRequest->required_date->format('d F Y') : '-' }}
                 </p>
             </div>
 
             <div class="sm:col-span-2">
-                <p class="text-gray-400 uppercase font-semibold">Keperluan / Divisi</p>
+                <p class="text-gray-500 font-semibold">Keperluan / Divisi</p>
                 <p class="text-sm font-medium text-gray-900 mt-1">{{ $orderRequest->purpose ?: 'Kebutuhan Operasional' }}</p>
             </div>
 
             <div class="sm:col-span-2">
-                <p class="text-gray-400 uppercase font-semibold">Catatan Operasional</p>
+                <p class="text-gray-500 font-semibold">Catatan Operasional</p>
                 <p class="text-sm text-gray-700 mt-1 whitespace-pre-line">{{ $orderRequest->note ?: '-' }}</p>
             </div>
         </div>
@@ -265,7 +265,6 @@
         <div class="p-4 border-b border-gray-200 flex items-center justify-between bg-gray-50/50">
             <div>
                 <h2 class="text-base font-bold text-gray-900">Rincian Barang yang Diminta</h2>
-                <p class="text-xs text-gray-500">Daftar item produk, kuantitas kebutuhan, dan status pemenuhan ke PO.</p>
             </div>
             <div class="text-xs font-semibold text-gray-600">
                 Total: <span class="text-gray-900 font-bold">{{ $totalItems }} Item</span> &bull; 
@@ -276,7 +275,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider">
+                    <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold">
                         <th class="py-3 px-4 w-10 text-center">#</th>
                         <th class="py-3 px-3">Produk & SKU</th>
                         <th class="py-3 px-3">Satuan</th>
@@ -379,11 +378,11 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-gray-50/70 border-t border-gray-200 font-bold text-xs text-gray-900">
-                        <td colspan="3" class="py-3 px-4 text-right uppercase">Total Kuantitas:</td>
+                        <td colspan="3" class="py-3 px-4 text-right">Total qty</td>
                         <td class="py-3 px-3 text-right font-extrabold">{{ number_format($totalQuantity, 0) }}</td>
                         <td class="py-3 px-3 text-right text-emerald-700">{{ number_format($totalFulfilled, 0) }}</td>
                         <td class="py-3 px-3 text-right text-amber-700">{{ number_format(max(0, $totalQuantity - $totalFulfilled), 0) }}</td>
-                        <td colspan="2" class="py-3 px-3 text-right uppercase">Total Estimasi Nilai:</td>
+                        <td colspan="2" class="py-3 px-3 text-right">Total estimasi</td>
                         <td class="py-3 px-3 text-right font-extrabold text-[#15803d] font-mono">
                             Rp {{ number_format($estimatedSubtotal, 0, ',', '.') }}
                         </td>
@@ -404,7 +403,6 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Purchase Order (PO) Terkait</h2>
-                        <p class="text-xs text-gray-500">Dokumen PO yang diterbitkan berdasarkan Order Request ini.</p>
                     </div>
                 </div>
             </div>
@@ -481,14 +479,14 @@
             <form action="{{ route('pembelian.or.reject', $orderRequest) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
                         Alasan Penolakan <span class="text-red-500">*</span>
                     </label>
                     <textarea
                         name="rejection_note"
                         rows="3"
                         required
-                        placeholder="Tuliskan alasan penolakan secara jelas agar pemohon dapat merevisi kebutuhan..."
+                        placeholder="Stok gudang masih cukup"
                         class="w-full py-2 px-3 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-rose-500 focus:border-rose-500"
                     ></textarea>
                 </div>
@@ -524,10 +522,7 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyetujui permintaan pembelian <span class="font-bold text-gray-900 font-mono">{{ $orderRequest->request_number }}</span>?
-        </p>
-        <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Permintaan yang disetujui dapat segera diproses lebih lanjut menjadi Purchase Order (PO).
+            Setujui permintaan <span class="font-bold text-gray-900 font-mono">{{ $orderRequest->request_number }}</span>?
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -543,10 +538,10 @@
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus draf permintaan pembelian <span class="font-bold text-gray-900 font-mono">{{ $orderRequest->request_number }}</span>?
+            Hapus draf <span class="font-bold text-gray-900 font-mono">{{ $orderRequest->request_number }}</span>?
         </p>
         <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5 mt-2">
-            Tindakan ini permanen dan tidak dapat dibatalkan.
+            Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

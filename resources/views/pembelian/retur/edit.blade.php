@@ -117,7 +117,7 @@
     {{-- Header Breadcrumb & Judul --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.returns.index') }}" class="text-gray-500 hover:text-gray-900 transition">Retur Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('pembelian.returns.show', $return->id) }}" class="text-gray-500 hover:text-gray-900 transition">{{ $return->nota_retur }}</a>
@@ -131,8 +131,7 @@
                     </svg>
                 </span>
                 <div>
-                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">Edit Retur Pembelian: {{ $return->nota_retur }}</h1>
-                    <p class="text-xs text-gray-500">Perbarui kuantitas barang yang dikembalikan, alasan retur, atau tanggal pengiriman fisik.</p>
+                    <h1 class="text-xl font-semibold text-gray-900">Edit Retur Pembelian: {{ $return->nota_retur }}</h1>
                 </div>
             </div>
         </div>
@@ -156,10 +155,9 @@
                 <svg class="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Dokumen Ini Sebelumnya Ditolak
+                Retur ini ditolak
             </div>
             <p><strong>Alasan Penolakan:</strong> {{ $return->rejection_notes ?: 'Tidak ada keterangan penolakan.' }}</p>
-            <p class="text-gray-500">Silakan sesuaikan item atau data retur di bawah ini, lalu simpan atau ajukan kembali persetujuan.</p>
         </div>
     @endif
 
@@ -170,7 +168,7 @@
                 <svg class="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                Terdapat beberapa kesalahan pengisian form:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside space-y-0.5 pl-5">
                 @foreach ($errors->all() as $err)
@@ -189,14 +187,14 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#15803d]"></span>
-                1. Informasi Pemasok &amp; Dokumen Referensi
+                1. Pemasok &amp; GRN
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {{-- Supplier (Read-only on edit) --}}
                 <div class="md:col-span-2">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Pemasok (Supplier / Vendor)
+                        Pemasok
                     </label>
                     <input
                         type="text"
@@ -209,7 +207,7 @@
                 {{-- Surat Jalan Penerimaan Barang (Read-only on edit) --}}
                 <div class="md:col-span-2">
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Surat Jalan Masuk / Penerimaan Barang (GRN)
+                        Penerimaan Barang (GRN)
                     </label>
                     <input
                         type="text"
@@ -269,22 +267,21 @@
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                    2. Pengiriman Fisik &amp; Ekspedisi Pengembalian (Opsional)
+                    2. Pengiriman Retur (opsional)
                 </h2>
-                <span class="text-[11px] text-gray-400 font-medium">Informasi surat jalan jalan pengembalian fisik</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {{-- No Surat Jalan Pengembalian --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        No. Surat Jalan Pengembalian / Delivery Note
+                        No. Surat Jalan Retur
                     </label>
                     <input
                         type="text"
                         name="delivery_note"
                         x-model="deliveryNote"
-                        placeholder="Contoh: SJ-RET-2026/004"
+                        placeholder="SJ-RET-2026/004"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     />
                 </div>
@@ -305,13 +302,13 @@
                 {{-- Ekspedisi / Detail Kurir --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Ekspedisi / Nama Sopir / Plat Kendaraan
+                        Ekspedisi / Sopir / Plat
                     </label>
                     <input
                         type="text"
                         name="shipping_details"
                         x-model="shippingDetails"
-                        placeholder="Contoh: Truk Sendiri (B 9876 DT) - Pak Joko"
+                        placeholder="B 9876 DT, Pak Joko"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     />
                 </div>
@@ -326,7 +323,6 @@
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
                         3. Rincian Barang yang Diretur
                     </h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Centang item yang ingin dikembalikan, tentukan kuantitas retur (maksimal sisa yang dapat diretur), dan isi alasan retur.</p>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                     <span class="text-gray-500">Terpilih:</span>
@@ -338,7 +334,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 uppercase font-semibold text-[11px] tracking-wider">
+                        <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 font-semibold text-[11px]">
                             <th class="py-3 px-3 w-10 text-center">
                                 <input
                                     type="checkbox"
@@ -439,7 +435,7 @@
                                     <input
                                         type="text"
                                         x-model="item.reason"
-                                        placeholder="Contoh: Rusak / Cacat fisik / Salah spek"
+                                        placeholder="Cacat fisik"
                                         class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                                     />
                                 </td>
@@ -456,7 +452,7 @@
                     <div>Total Kuantitas Fisik: <strong class="text-gray-900" x-text="totalQtySum().toFixed(2)"></strong></div>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3">
-                    <span class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Subtotal Nilai Retur (DPP):</span>
+                    <span class="text-xs font-semibold text-gray-500">Subtotal Nilai Retur (DPP):</span>
                     <span class="text-base font-extrabold text-[#15803d]" x-text="formatRupiah(totalAmountSum())"></span>
                 </div>
             </div>
@@ -466,14 +462,14 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-                4. Catatan Dokumen Retur (Opsional)
+                4. Catatan (opsional)
             </h2>
             <div>
                 <textarea
                     name="notes"
                     x-model="notes"
                     rows="3"
-                    placeholder="Tuliskan catatan tambahan mengenai pengembalian barang ini..."
+                    placeholder="Disepakati potong hutang"
                     class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                 ></textarea>
             </div>
@@ -482,7 +478,7 @@
         {{-- Action Bar --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3 sticky bottom-4 z-10">
             <div class="text-xs text-gray-500 text-center sm:text-left">
-                Perubahan pada draft tidak akan mempengaruhi stok atau saldo buku besar sebelum disetujui.
+                Stok dan hutang berubah setelah retur disetujui.
             </div>
             <div class="flex items-center gap-3 w-full sm:w-auto">
                 <a

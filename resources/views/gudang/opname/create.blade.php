@@ -6,17 +6,14 @@
 <div class="max-w-2xl mx-auto space-y-6">
     {{-- Header & Breadcrumbs --}}
     <div>
-        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
             <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
             <span class="text-gray-300">/</span>
             <a href="{{ route('gudang.opname.index') }}" class="hover:text-gray-700">Stock Opname</a>
             <span class="text-gray-300">/</span>
             <span class="text-[#15803d] font-bold">Buka Sesi Baru</span>
         </nav>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Buka Sesi Stock Opname Baru</h1>
-        <p class="text-xs text-gray-500 mt-1">
-            Tentukan lokasi gudang yang akan diaudit fisik dan tanggal pelaksanaan opname.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Buka Sesi Stock Opname</h1>
     </div>
 
     {{-- Error Alert --}}
@@ -27,7 +24,7 @@
                     <circle cx="12" cy="12" r="9" stroke-width="2"></circle>
                     <path d="M12 8v4m0 4h.01" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
-                <span>Terdapat kesalahan pada input:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc pl-5 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -49,15 +46,14 @@
             <input type="text"
                    name="opname_number"
                    value="{{ old('opname_number', $suggestedNumber) }}"
-                   placeholder="Otomatis (contoh: OPN-...)"
+                   placeholder="OPN-..."
                    class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
-            <p class="text-[10px] text-gray-400 mt-1">Dapat menggunakan penomoran otomatis sistem atau manual</p>
         </div>
 
         {{-- Tanggal Opname --}}
         <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">
-                Tanggal Pelaksanaan Opname <span class="text-rose-500">*</span>
+                Tanggal Opname <span class="text-rose-500">*</span>
             </label>
             <input type="date"
                    name="opname_date"
@@ -69,20 +65,19 @@
         {{-- Gudang --}}
         <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">
-                Lokasi Gudang yang Diaudit <span class="text-rose-500">*</span>
+                Gudang <span class="text-rose-500">*</span>
             </label>
-            <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name . ' (' . ($wh->kode ?? 'WH') . ')'])->values()" :value="old('warehouse_id')" placeholder="-- Pilih Lokasi Gudang --" :required="true" size="sm" />
-            <p class="text-[10px] text-gray-400 mt-1">Setiap sesi opname memeriksa ketersediaan stok fisik pada satu gudang spesifik</p>
+            <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name . ' (' . ($wh->kode ?? 'WH') . ')'])->values()" :value="old('warehouse_id')" placeholder="Pilih gudang" :required="true" size="sm" />
         </div>
 
         {{-- Catatan --}}
         <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">
-                Catatan / Keterangan Sesi (Opsional)
+                Catatan (opsional)
             </label>
             <textarea name="notes"
                       rows="3"
-                      placeholder="Contoh: Audit stok akhir bulan gudang utama, penyesuaian triwulan..."
+                      placeholder="Audit akhir bulan"
                       class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">{{ old('notes') }}</textarea>
         </div>
 
@@ -97,7 +92,7 @@
                         name="action"
                         value="save_draft"
                         class="px-4 py-2.5 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                    Simpan Sesi (Draft)
+                    Simpan Draft
                 </button>
                 <button type="submit"
                         name="action"

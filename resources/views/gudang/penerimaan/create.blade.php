@@ -10,13 +10,12 @@
     {{-- Header Formulir --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.penerimaan.index') }}" class="hover:underline">Penerimaan Barang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Surat Jalan Masuk Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pencatatan Penerimaan Barang</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Catat kedatangan fisik barang dari supplier berdasarkan nomor PO resmi, periksa kuantitas, dan terima ke gudang.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Terima Barang dari Supplier</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -36,7 +35,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <div class="space-y-1">
-                    <h3 class="text-sm font-bold text-red-800">Terdapat kesalahan pada input formulir:</h3>
+                    <h3 class="text-sm font-bold text-red-800">Periksa isian berikut:</h3>
                     <ul class="text-xs text-red-700 list-disc list-inside space-y-0.5">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -67,8 +66,7 @@
                         </svg>
                     </span>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">Pesanan Pembelian (Purchase Order)</h2>
-                        <p class="text-xs text-gray-500">Pilih dokumen PO supplier yang barang fisiknya sedang diterima.</p>
+                        <h2 class="text-base font-bold text-gray-900">Purchase Order</h2>
                     </div>
                 </div>
                 <div x-show="loadingPo" class="flex items-center gap-2 text-xs text-[#15803d] font-semibold">
@@ -86,24 +84,24 @@
                     <div @change="selectedPoId = $event.detail; handlePoSelection($event.detail)">
                         <x-searchable-select
                             name="purchase_order_id"
-                            label="Pilih Dokumen PO"
+                            label="PO"
                             :options="$purchaseOrders->map(fn($po) => [
                                 'id' => $po->id,
                                 'label' => $po->po_number,
                                 'subtext' => ($po->supplier->perusahaan ?? $po->supplier->name ?? 'Supplier') . ' (' . optional($po->order_date)->format('d/m/Y') . ')'
                             ])"
                             :value="old('purchase_order_id', $selectedPoId)"
-                            placeholder="-- Cari atau Pilih Purchase Order yang Disetujui --"
+                            placeholder="Cari no. PO"
                             :required="true"
                         />
                     </div>
-                    <span class="text-[11px] text-gray-400 mt-1 block">Hanya menampilkan PO berstatus Approved atau Sebagian Diterima.</span>
+                    <span class="text-[11px] text-gray-400 mt-1 block">Hanya PO disetujui atau diterima sebagian.</span>
                     <p x-show="poLoadError" x-cloak role="alert" class="text-xs font-semibold text-red-700 mt-1" x-text="poLoadError"></p>
                 </div>
 
                 {{-- Status PO Badge / Info --}}
                 <div class="bg-gray-50 rounded-xl p-3.5 border border-gray-100 flex flex-col justify-center">
-                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Supplier Terkait</span>
+                    <span class="text-[11px] font-bold text-gray-400 block">Supplier Terkait</span>
                     <span class="text-sm font-bold text-gray-900 mt-0.5 block truncate" x-text="poInfo.supplier_name || '{{ $selectedPo->supplier->name ?? '-' }}'"></span>
                     <span class="text-xs text-gray-500 block" x-text="'Gudang Tujuan: ' + (poInfo.warehouse_name || '{{ $selectedPo->warehouse->name ?? '-' }}')"></span>
                 </div>
@@ -119,15 +117,14 @@
                     </svg>
                 </span>
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">Informasi Kedatangan & Surat Jalan Vendor</h2>
-                    <p class="text-xs text-gray-500">Data fisik pengiriman, petugas penerima gudang, dan lampiran foto.</p>
+                    <h2 class="text-base font-bold text-gray-900">Kedatangan & Surat Jalan</h2>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {{-- Tanggal Terima --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Penerimaan <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -141,21 +138,21 @@
 
                 {{-- No. Surat Jalan Vendor --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         No. Surat Jalan Vendor
                     </label>
                     <input
                         type="text"
                         name="supplier_delivery_note_number"
                         value="{{ old('supplier_delivery_note_number') }}"
-                        placeholder="Contoh: SJ-VENDOR-9988"
+                        placeholder="SJ-VENDOR-9988"
                         class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white font-mono"
                     />
                 </div>
 
                 {{-- Petugas Penerima --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Petugas Penerima Gudang <span class="text-red-500">*</span>
                     </label>
                     <x-searchable-select name="received_by" :options="collect($users)->map(fn ($user) => ['id' => $user->id, 'label' => $user->name])->values()" :value="(old('received_by', auth()->id())) ?: collect($users)->first()?->id" :required="true" />
@@ -163,7 +160,7 @@
 
                 {{-- Gudang Penyimpanan Default --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Gudang Terima <span class="text-red-500">*</span>
                     </label>
                     <select data-searchable
@@ -178,7 +175,7 @@
                             <option value="{{ $wh->id }}">{{ $wh->name }} ({{ $wh->kode }}){{ $wh->status ? '' : ' · nonaktif' }}</option>
                         @endforeach
                     </select>
-                    <span class="text-[11px] text-gray-500 mt-1 block">Otomatis mengikuti gudang tujuan PO. Bila barang fisik sebenarnya ada di gudang lain (mis. supplier salah kirim), tetap terima di gudang tujuan PO lalu buat <span class="font-semibold">Mutasi Stok</span> dari detail penerimaan.</span>
+                    <span class="text-[11px] text-gray-500 mt-1 block">Salah gudang? Terima di gudang PO, lalu buat <span class="font-semibold">Mutasi Stok</span>.</span>
                 </div>
 
                 {{-- Peringatan: gudang terima berbeda dari tujuan PO (alasan wajib) --}}
@@ -187,7 +184,7 @@
                         <p class="text-xs font-bold text-amber-900">
                             Gudang terima berbeda dari gudang tujuan PO (<span x-text="poInfo.warehouse_name || '-'"></span>).
                         </p>
-                        <p class="text-xs text-amber-900">Barang akan masuk ke stok gudang yang Anda pilih, bukan gudang tujuan PO. Jelaskan alasannya agar tercatat di dokumen.</p>
+                        <p class="text-xs text-amber-900">Stok masuk ke gudang yang dipilih. Isi alasannya.</p>
                         <label for="warehouse_override_reason" class="block text-xs font-bold text-gray-800">Alasan perubahan gudang <span class="text-red-500">*</span></label>
                         <textarea
                             id="warehouse_override_reason"
@@ -196,7 +193,7 @@
                             maxlength="500"
                             :required="warehouseMismatch"
                             :disabled="!warehouseMismatch"
-                            placeholder="Contoh: gudang tujuan penuh, barang dititipkan sementara di gudang lain"
+                            placeholder="Gudang tujuan penuh"
                             class="w-full py-2 px-3 text-sm rounded-xl border border-amber-300 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                         >{{ old('warehouse_override_reason') }}</textarea>
                         @error('warehouse_override_reason') <p class="text-xs font-semibold text-red-700">{{ $message }}</p> @enderror
@@ -205,20 +202,20 @@
 
                 {{-- Catatan / Keterangan --}}
                 <div class="sm:col-span-2 lg:col-span-3">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Catatan Penerimaan Fisik
                     </label>
                     <textarea
                         name="notes"
                         rows="2"
-                        placeholder="Kondisi kemasan saat tiba, armada pengangkut, plat nomor truk, atau catatan khusus lainnya..."
+                        placeholder="Kemasan penyok, truk B 1234 XY"
                         class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                     >{{ old('notes') }}</textarea>
                 </div>
 
                 {{-- Upload Foto SJ / Barang --}}
                 <div class="sm:col-span-2 lg:col-span-1">
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Foto SJ Vendor / Fisik
                     </label>
                     <input
@@ -244,7 +241,6 @@
                     </span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Rincian Barang yang Diterima</h2>
-                        <p class="text-xs text-gray-500">Periksa kuantitas fisik datang, tentukan barang yang disetujui (diterima) dan barang ditolak.</p>
                     </div>
                 </div>
                 <div class="text-xs font-semibold text-gray-500">
@@ -257,14 +253,14 @@
                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                 </svg>
-                <div class="text-sm font-semibold text-gray-700">Belum Ada Item Terpilih</div>
-                <p class="text-xs text-gray-400 mt-0.5">Silakan pilih dokumen Purchase Order (PO) di bagian atas untuk memuat daftar barang yang siap diterima.</p>
+                <div class="text-sm font-semibold text-gray-700">Belum ada barang.</div>
+                <p class="text-xs text-gray-400 mt-0.5">Pilih PO di atas untuk memuat barang.</p>
             </div>
 
             {{-- Tabel Item --}}
             <div x-show="items.length > 0" class="overflow-x-auto -mx-5 px-5">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-[11px] uppercase font-bold text-gray-500 border-y border-gray-200">
+                    <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-y border-gray-200">
                         <tr>
                             <th class="py-3 px-3 min-w-[220px]">Nama Produk & SKU</th>
                             <th class="py-3 px-3 text-center min-w-[80px]">Qty PO</th>
@@ -315,7 +311,7 @@
                                         x-show="item.qty_received > item.remaining_received"
                                         class="text-[10px] text-red-600 font-bold block mt-0.5"
                                     >
-                                        Melebihi sisa PO!
+                                        Melebihi sisa PO
                                     </span>
                                 </td>
 
@@ -366,7 +362,7 @@
                                             type="text"
                                             :name="'items[' + idx + '][reason_rejected]'"
                                             x-model="item.reason_rejected"
-                                            placeholder="Alasan tolak (pecah, cacat, expired)..."
+                                            placeholder="Pecah"
                                             class="w-full py-1 px-2 text-xs text-red-700 rounded-xl border border-red-300 focus:outline-none focus:ring-1 focus:ring-red-500 bg-white placeholder-red-300"
                                             :required="item.qty_rejected > 0"
                                         />
@@ -388,7 +384,6 @@
                 >
                     Kembali
                 </a>
-                <span class="text-xs text-gray-400 hidden sm:inline">Periksa kuantitas fisik sebelum menyimpan.</span>
             </div>
             <div class="flex items-center gap-2">
                 {{-- Simpan Draf --}}
@@ -397,7 +392,7 @@
                     @click="formAction = 'save_draft'"
                     class="px-4 py-2 text-sm font-semibold text-gray-800 bg-amber-100 hover:bg-amber-200 rounded-xl transition active:scale-[0.98]"
                 >
-                    Simpan Draf (Belum Masuk Stok)
+                    Simpan Draf
                 </button>
 
                 {{-- Simpan & Konfirmasi Masuk Stok --}}

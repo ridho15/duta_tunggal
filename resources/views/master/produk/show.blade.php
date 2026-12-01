@@ -7,13 +7,13 @@
     {{-- Header & Action Buttons --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.products.index') }}" class="hover:text-gray-700">Master Produk</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $product->sku }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $product->name }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $product->name }}</h1>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $product->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500 border border-gray-200' }}">
                     <span class="w-1.5 h-1.5 rounded-full {{ $product->is_active ? 'bg-emerald-500' : 'bg-gray-400' }}"></span>
                     {{ $product->is_active ? 'Aktif' : 'Non-Aktif' }}
@@ -56,7 +56,7 @@
     @endphp
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">HPP (Rata-rata)</p>
+            <p class="text-xs font-semibold text-gray-500">HPP (Rata-rata)</p>
             <p class="text-2xl font-bold text-gray-900 mt-1">Rp {{ number_format($product->cost_price, 0, ',', '.') }}</p>
             <p class="text-[11px] text-gray-500 mt-1">
                 Harga beli terakhir:
@@ -71,13 +71,13 @@
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Harga Jual Resmi</p>
+            <p class="text-xs font-semibold text-gray-500">Harga Jual Resmi</p>
             <p class="text-2xl font-bold text-[#15803d] mt-1">Rp {{ number_format($product->sell_price, 0, ',', '.') }}</p>
             <p class="text-[11px] text-gray-400 mt-1">Pajak: {{ $product->tipe_pajak }} ({{ $product->pajak }}%)</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Estimasi Margin</p>
+            <p class="text-xs font-semibold text-gray-500">Estimasi Margin</p>
             <p class="text-2xl font-bold {{ $marginRp >= 0 ? 'text-blue-600' : 'text-rose-600' }} mt-1">
                 Rp {{ number_format($marginRp, 0, ',', '.') }}
             </p>
@@ -87,11 +87,10 @@
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Stok Tersedia</p>
+            <p class="text-xs font-semibold text-gray-500">Total Stok</p>
             <p class="text-2xl font-bold text-indigo-600 mt-1">
                 {{ number_format($totalStock, 0, ',', '.') }} <span class="text-xs font-medium text-gray-500">{{ $product->uom?->abbreviation ?? 'PCS' }}</span>
             </p>
-            <p class="text-[11px] text-gray-400 mt-1">Akumulasi seluruh gudang</p>
         </div>
     </div>
 
@@ -174,7 +173,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left border-collapse">
                             <thead>
-                                <tr class="bg-gray-50 text-gray-500 font-semibold uppercase">
+                                <tr class="bg-gray-50 text-gray-500 font-semibold">
                                     <th class="py-2 px-3">Satuan Turunan</th>
                                     <th class="py-2 px-3">Nilai Konversi</th>
                                     <th class="py-2 px-3">Ekuivalen Satuan Dasar</th>
@@ -192,7 +191,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="text-xs text-gray-400 italic py-2">Tidak ada konversi satuan turunan.</p>
+                    <p class="text-xs text-gray-400 italic py-2">Belum ada konversi satuan.</p>
                 @endif
             </div>
 
@@ -203,7 +202,7 @@
                     <div class="overflow-x-auto">
                         <table class="w-full text-xs text-left border-collapse">
                             <thead>
-                                <tr class="bg-gray-50 text-gray-500 font-semibold uppercase">
+                                <tr class="bg-gray-50 text-gray-500 font-semibold">
                                     <th class="py-2 px-3">Gudang</th>
                                     <th class="py-2 px-3 text-right">Stok Fisik</th>
                                     <th class="py-2 px-3 text-right">Teralokasi (Reserved)</th>
@@ -223,7 +222,7 @@
                         </table>
                     </div>
                 @else
-                    <p class="text-xs text-gray-400 italic py-2">Belum ada catatan mutasi persediaan di gudang untuk SKU ini.</p>
+                    <p class="text-xs text-gray-400 italic py-2">Belum ada stok di gudang mana pun.</p>
                 @endif
             </div>
         </div>
@@ -281,7 +280,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="text-xs text-gray-400 italic py-2">Belum ada supplier yang ditautkan ke produk ini.</p>
+                    <p class="text-xs text-gray-400 italic py-2">Belum ada supplier untuk produk ini.</p>
                 @endif
             </div>
         </div>

@@ -72,7 +72,6 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Posisi Keuangan (Neraca)</h1>
-                    <p class="text-xs text-gray-500">Struktur Aset, Liabilitas, dan Ekuitas Perusahaan</p>
                 </div>
             </div>
 
@@ -117,7 +116,7 @@
             </div>
 
             @if(!$cd['is_balanced'])
-            <div class="bs-unbalanced-warning">Neraca tidak seimbang — selisih: {{ $fmtAmt($cd['difference']) }}</div>
+            <div class="bs-unbalanced-warning">Neraca tidak seimbang, selisih: {{ $fmtAmt($cd['difference']) }}</div>
             @endif
 
             <table class="bs-outer-table">
@@ -274,7 +273,7 @@
                             @if($cd['is_balanced'])
                                 NERACA SEIMBANG (BALANCE)
                             @else
-                                TIDAK SEIMBANG — Selisih: {{ $fmtAmt($cd['difference']) }}
+                                TIDAK SEIMBANG, selisih: {{ $fmtAmt($cd['difference']) }}
                             @endif
                         </td>
                     </tr>
@@ -282,7 +281,7 @@
             </table>
 
             <div class="bs-classic-footer">
-                <span>{{ config('app.name', 'PT Duta Tunggal') }} — Sistem ERP</span>
+                <span>{{ config('app.name', 'PT Duta Tunggal') }}</span>
                 <span>Dicetak: {{ now()->translatedFormat('d-F-Y H:i') }}</span>
             </div>
         </div>
@@ -298,7 +297,7 @@
         <div class="space-y-6">
             @if(!$data['balanced'])
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900">
-                    <div class="font-bold mb-1">Perhatian: Neraca Tidak Seimbang</div>
+                    <div class="font-bold mb-1">Neraca tidak seimbang</div>
                     <p>{{ $data['balance_warning'] }}</p>
                     <p class="mt-1 font-mono font-bold">Selisih aktual: Rp {{ number_format(abs($data['difference']), 0, ',', '.') }}</p>
                 </div>
@@ -306,7 +305,7 @@
 
             {{-- Executive Header Card --}}
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-                <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                     {{ config('app.name', 'PT Duta Tunggal') }}
                 </span>
                 <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN POSISI KEUANGAN (NERACA)</h2>
@@ -318,35 +317,32 @@
             {{-- Summary Cards --}}
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Aset</span>
+                    <span class="text-[11px] font-bold text-gray-500">Total Aset</span>
                     <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#15803d] mt-1">
                         Rp {{ number_format($data['asset_total'], 0, ',', '.') }}
                     </div>
-                    <span class="text-[10px] text-gray-400 mt-1">Aset Lancar &amp; Tidak Lancar</span>
                 </div>
 
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Kewajiban</span>
+                    <span class="text-[11px] font-bold text-gray-500">Total Kewajiban</span>
                     <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-amber-700 mt-1">
                         Rp {{ number_format($data['liab_total'], 0, ',', '.') }}
                     </div>
-                    <span class="text-[10px] text-gray-400 mt-1">Liabilitas Jangka Pendek &amp; Panjang</span>
                 </div>
 
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Ekuitas</span>
+                    <span class="text-[11px] font-bold text-gray-500">Total Ekuitas</span>
                     <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-blue-700 mt-1">
                         Rp {{ number_format($data['equity_total'], 0, ',', '.') }}
                     </div>
-                    <span class="text-[10px] text-gray-400 mt-1">Modal disetor &amp; Laba ditahan</span>
                 </div>
 
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Status Neraca</span>
+                    <span class="text-[11px] font-bold text-gray-500">Status Neraca</span>
                     <div class="mt-1">
                         @if($data['balanced'])
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                Seimbang (Balanced)
+                                Seimbang
                             </span>
                         @else
                             <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
@@ -362,12 +358,12 @@
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-xs">
 
                 {{-- 1. ASET --}}
-                <div class="bg-gray-50 border-b border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                <div class="bg-gray-50 border-b border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                     <span>1. Aset (Aktiva)</span>
                 </div>
                 @foreach($data['assets'] as $group)
-                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 uppercase tracking-wide text-[11px]">
+                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 text-[11px]">
                         {{ $group['parent'] }}
                     </div>
                     <div class="divide-y divide-gray-100">
@@ -390,17 +386,17 @@
                     </div>
                 @endforeach
                 <div class="flex items-center justify-between px-6 py-3.5 bg-emerald-50/60 border-t-2 border-emerald-200 font-bold text-emerald-950">
-                    <span class="uppercase tracking-wider text-[11px]">Total Aset</span>
+                    <span class="text-[11px]">Total Aset</span>
                     <span class="font-mono text-sm text-[#15803d]">Rp {{ number_format($data['asset_total'], 0, ',', '.') }}</span>
                 </div>
 
                 {{-- 2. LIABILITAS --}}
-                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-amber-600"></span>
                     <span>2. Liabilitas (Kewajiban)</span>
                 </div>
                 @foreach($data['liabilities'] as $group)
-                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 uppercase tracking-wide text-[11px]">
+                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 text-[11px]">
                         {{ $group['parent'] }}
                     </div>
                     <div class="divide-y divide-gray-100">
@@ -423,17 +419,17 @@
                     </div>
                 @endforeach
                 <div class="flex items-center justify-between px-6 py-3.5 bg-amber-50/60 border-t-2 border-amber-200 font-bold text-amber-950">
-                    <span class="uppercase tracking-wider text-[11px]">Total Liabilitas</span>
+                    <span class="text-[11px]">Total Liabilitas</span>
                     <span class="font-mono text-sm text-amber-800">Rp {{ number_format($data['liab_total'], 0, ',', '.') }}</span>
                 </div>
 
                 {{-- 3. EKUITAS --}}
-                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                     <span>3. Ekuitas (Modal)</span>
                 </div>
                 @foreach($data['equity'] as $group)
-                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 uppercase tracking-wide text-[11px]">
+                    <div class="bg-gray-50/50 px-6 py-2 border-b border-gray-100 font-bold text-gray-600 text-[11px]">
                         {{ $group['parent'] }}
                     </div>
                     <div class="divide-y divide-gray-100">
@@ -481,14 +477,13 @@
                 @endif
 
                 <div class="flex items-center justify-between px-6 py-3.5 bg-blue-50/60 border-t-2 border-blue-200 font-bold text-blue-950">
-                    <span class="uppercase tracking-wider text-[11px]">Total Ekuitas</span>
+                    <span class="text-[11px]">Total Ekuitas</span>
                     <span class="font-mono text-sm text-blue-800">Rp {{ number_format($data['equity_total'], 0, ',', '.') }}</span>
                 </div>
 
                 {{-- TOTAL LIABILITAS & EKUITAS --}}
                 <div class="p-6 bg-slate-800 text-white flex items-center justify-between">
                     <div>
-                        <span class="text-xs uppercase font-bold tracking-wider opacity-80 block">Keseimbangan Neraca</span>
                         <h3 class="text-base sm:text-lg font-black tracking-tight mt-0.5">TOTAL LIABILITAS &amp; EKUITAS</h3>
                     </div>
                     <div class="text-right">
@@ -501,9 +496,9 @@
                 {{-- Balance check alert banner --}}
                 <div class="px-6 py-3 text-center text-xs font-bold {{ $data['balanced'] ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800' }}">
                     @if($data['balanced'])
-                        Neraca Seimbang — Total Aset = Total Liabilitas + Ekuitas
+                        Neraca seimbang
                     @else
-                        Neraca Tidak Seimbang — Selisih: Rp {{ number_format(abs($data['asset_total'] - ($data['liab_total'] + $data['equity_total'])), 0, ',', '.') }}
+                        Neraca tidak seimbang, selisih: Rp {{ number_format(abs($data['asset_total'] - ($data['liab_total'] + $data['equity_total'])), 0, ',', '.') }}
                     @endif
                 </div>
 
@@ -511,19 +506,12 @@
 
             @if($data['has_unbalanced_entries'])
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900">
-                    <div class="font-bold mb-1">Peringatan: Terdapat Jurnal Tidak Seimbang</div>
-                    <p>Ada {{ count($data['unbalanced_entries']) }} jurnal dengan total debit ≠ total kredit. Harap verifikasi data jurnal.</p>
+                    <div class="font-bold mb-1">Ada jurnal tidak seimbang</div>
+                    <p>{{ count($data['unbalanced_entries']) }} jurnal debit ≠ kredit. Periksa di Jurnal Umum.</p>
                 </div>
             @endif
 
-            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4.5 text-xs text-gray-600 no-print">
-                <h4 class="font-bold text-gray-900 uppercase tracking-wider text-[11px] mb-1.5">Catatan Teknis Akuntansi:</h4>
-                <ul class="list-disc pl-5 space-y-1">
-                    <li>Akumulasi penyusutan ditampilkan sebagai pengurang Aset Tetap</li>
-                    <li>Total Aset = Total Liabilitas + Total Ekuitas</li>
-                    <li>Data diambil dari Buku Besar (General Ledger) per tanggal yang dipilih</li>
-                </ul>
-            </div>
+            <p class="text-xs text-gray-600 no-print">Sumber: buku besar. Akumulasi penyusutan mengurangi Aset Tetap.</p>
         </div>
 
         @endif {{-- end classic/standard --}}

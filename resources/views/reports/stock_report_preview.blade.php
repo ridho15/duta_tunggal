@@ -123,7 +123,7 @@
         .card-green  { background: #f0fdf4; border-color: #bbf7d0; }
         .card-orange { background: #fff7ed; border-color: #fed7aa; }
         .card-purple { background: #faf5ff; border-color: #e9d5ff; }
-        .card-label  { font-size: 10px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.4px; }
+        .card-label  { font-size: 11px; font-weight: 600; color: #64748b; }
         .card-value  { font-size: 18px; font-weight: 800; margin-top: 4px; }
         .card-blue   .card-value { color: #1d4ed8; }
         .card-green  .card-value { color: #15803d; }
@@ -222,10 +222,10 @@
     {{-- Toolbar (hidden on print) --}}
     <div class="toolbar no-print">
         <button class="btn btn-print" onclick="window.print()">
-            🖨 Cetak Laporan
+            Cetak Laporan
         </button>
         <button class="btn btn-close" onclick="window.close()">
-            ✕ Tutup
+            Tutup
         </button>
     </div>
 
@@ -237,7 +237,7 @@
         <div class="report-meta">
             <div class="meta-item">
                 <strong>Periode:</strong>
-                {{ $startDate->format('d/m/Y') }} – {{ $endDate->format('d/m/Y') }}
+                {{ $startDate->format('d/m/Y') }} s/d {{ $endDate->format('d/m/Y') }}
             </div>
             <div class="meta-item">
                 <strong>Tanggal Cetak:</strong>
@@ -247,21 +247,21 @@
 
         <div class="filter-chips">
             <span class="chip chip-period">
-                📅 Periode: {{ $startDate->format('d M Y') }} – {{ $endDate->format('d M Y') }}
+                Periode: {{ $startDate->format('d M Y') }} s/d {{ $endDate->format('d M Y') }}
             </span>
             @if($selectedProducts->isNotEmpty())
                 @foreach($selectedProducts as $pname)
-                    <span class="chip chip-product">📦 {{ $pname }}</span>
+                    <span class="chip chip-product">{{ $pname }}</span>
                 @endforeach
             @else
-                <span class="chip chip-product">📦 Semua Produk</span>
+                <span class="chip chip-product">Semua Produk</span>
             @endif
             @if($selectedWarehouses->isNotEmpty())
                 @foreach($selectedWarehouses as $wname)
-                    <span class="chip chip-warehouse">🏭 {{ $wname }}</span>
+                    <span class="chip chip-warehouse">{{ $wname }}</span>
                 @endforeach
             @else
-                <span class="chip chip-warehouse">🏭 Semua Gudang</span>
+                <span class="chip chip-warehouse">Semua Gudang</span>
             @endif
         </div>
     </div>
@@ -354,8 +354,7 @@
                     <tr>
                         <td colspan="14">
                             <div class="empty-state">
-                                <div class="empty-icon">📭</div>
-                                <div>Tidak ada data stok untuk filter yang dipilih.</div>
+                                <div>Tidak ada stok untuk filter ini. Coba ubah filter.</div>
                             </div>
                         </td>
                     </tr>

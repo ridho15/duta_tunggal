@@ -7,7 +7,7 @@
     {{-- Header & Breadcrumbs --}}
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+            <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
                 <a href="{{ route('dashboard') }}" class="hover:text-gray-700">Dashboard</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.stok.index') }}" class="hover:text-gray-700">Cek Stok</a>
@@ -22,13 +22,10 @@
                         <path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                 </a>
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">
+                <h1 class="text-xl font-semibold text-gray-900">
                     Kartu Persediaan: {{ $product->name }}
                 </h1>
             </div>
-            <p class="text-xs text-gray-500 mt-1">
-                Audit trail mutasi keluar-masuk barang secara kronologis lengkap dengan saldo berjalan (running balance) dan rujukan dokumen transaksi.
-            </p>
         </div>
         <div class="flex items-center gap-2.5">
             @accessRoute('gudang.stok.card.pdf')
@@ -58,37 +55,37 @@
     <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 text-xs">
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Kode / SKU</span>
+                <span class="text-[11px] text-gray-400 block">Kode / SKU</span>
                 <span class="font-mono font-bold text-gray-900 bg-gray-100 px-1.5 py-0.5 rounded text-[11px] inline-block mt-0.5">
                     {{ $product->sku ?: 'NO-SKU' }}
                 </span>
             </div>
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Kategori</span>
+                <span class="text-[11px] text-gray-400 block">Kategori</span>
                 <span class="font-semibold text-gray-800 block mt-0.5">
                     {{ $product->productCategory?->name ?? '-' }}
                 </span>
             </div>
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Satuan (UOM)</span>
+                <span class="text-[11px] text-gray-400 block">Satuan (UOM)</span>
                 <span class="font-semibold text-gray-800 block mt-0.5">
                     {{ $product->uom?->name ?? 'Pcs' }}
                 </span>
             </div>
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">HPP Satuan</span>
+                <span class="text-[11px] text-gray-400 block">HPP Satuan</span>
                 <span class="font-mono font-bold text-gray-900 block mt-0.5">
                     Rp {{ number_format($product->cost_price, 0, ',', '.') }}
                 </span>
             </div>
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Harga Jual</span>
+                <span class="text-[11px] text-gray-400 block">Harga Jual</span>
                 <span class="font-mono font-bold text-[#15803d] block mt-0.5">
                     Rp {{ number_format($product->sell_price, 0, ',', '.') }}
                 </span>
             </div>
             <div>
-                <span class="text-[11px] text-gray-400 uppercase tracking-wider block">Cabang Kepemilikan</span>
+                <span class="text-[11px] text-gray-400 block">Cabang Kepemilikan</span>
                 <span class="font-semibold text-gray-800 block mt-0.5">
                     {{ $product->cabang?->nama ?? 'Pusat' }}
                 </span>
@@ -122,7 +119,7 @@
             {{-- Filter Gudang --}}
             <div>
                 <label for="warehouse_id" class="block text-xs font-medium text-gray-700 mb-1">Gudang</label>
-                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang (Konsolidasian)" size="sm" id="warehouse_id" />
+                <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang" size="sm" id="warehouse_id" />
             </div>
 
             {{-- Submit & Reset Buttons --}}
@@ -141,7 +138,7 @@
 
         {{-- Quick Presets --}}
         <div class="pt-2 border-t border-gray-100 flex items-center gap-1.5 flex-wrap text-xs text-gray-500">
-            <span class="text-[11px] font-medium text-gray-400 uppercase tracking-wider mr-1">Preset Cepat:</span>
+            <span class="text-[11px] font-medium text-gray-400 mr-1">Preset Cepat:</span>
             <button type="button" onclick="setPreset('today')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-gray-100 hover:bg-emerald-100 hover:text-emerald-800 transition">Hari Ini</button>
             <button type="button" onclick="setPreset('this_month')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-gray-100 hover:bg-emerald-100 hover:text-emerald-800 transition">Bulan Ini</button>
             <button type="button" onclick="setPreset('last_month')" class="px-2.5 py-1 text-[11px] font-medium rounded-lg bg-gray-100 hover:bg-emerald-100 hover:text-emerald-800 transition">Bulan Lalu</button>
@@ -155,19 +152,18 @@
         {{-- Saldo Awal --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Saldo Awal</span>
+                <span class="text-xs font-medium">Saldo Awal</span>
                 <span class="text-[10px] text-gray-400">Sebelum {{ date('d/m/Y', strtotime($filters['start_date'])) }}</span>
             </div>
             <div class="text-2xl font-mono font-bold text-gray-900 tracking-tight">
                 {{ number_format($openingQty, 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Stok bawaan periode sebelumnya</p>
         </div>
 
         {{-- Total Masuk --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Masuk (+)</span>
+                <span class="text-xs font-medium">Total Masuk (+)</span>
                 <span class="w-6 h-6 rounded-full bg-[#f0fdf4] text-[#15803d] flex items-center justify-center font-bold text-xs">
                     &darr;
                 </span>
@@ -175,13 +171,12 @@
             <div class="text-2xl font-mono font-bold text-[#15803d] tracking-tight">
                 +{{ number_format($totalIn, 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-[#15803d] mt-1">Penerimaan pembelian, retur, transfer</p>
         </div>
 
         {{-- Total Keluar --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Total Keluar (-)</span>
+                <span class="text-xs font-medium">Total Keluar (-)</span>
                 <span class="w-6 h-6 rounded-full bg-rose-50 text-rose-700 flex items-center justify-center font-bold text-xs">
                     &uarr;
                 </span>
@@ -189,19 +184,17 @@
             <div class="text-2xl font-mono font-bold text-rose-700 tracking-tight">
                 -{{ number_format($totalOut, 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-rose-600 mt-1">Pengiriman penjualan, retur vendor</p>
         </div>
 
         {{-- Saldo Akhir Berjalan --}}
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
-                <span class="text-xs font-medium uppercase tracking-wider">Saldo Akhir</span>
+                <span class="text-xs font-medium">Saldo Akhir</span>
                 <span class="text-[10px] text-gray-400">Posisi {{ date('d/m/Y', strtotime($filters['end_date'])) }}</span>
             </div>
             <div class="text-2xl font-mono font-bold text-blue-700 tracking-tight">
                 {{ number_format($closingQty, 0, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-500 mt-1">Saldo fisik akhir pada rentang tanggal</p>
         </div>
     </div>
 
@@ -209,7 +202,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Histori Mutasi Kronologis ({{ count($movements) }} transaksi dalam periode)
+                Riwayat Mutasi ({{ count($movements) }})
             </div>
             <div class="text-[11px] text-gray-500 font-mono">
                 Periode: {{ date('d M Y', strtotime($filters['start_date'])) }} s/d {{ date('d M Y', strtotime($filters['end_date'])) }}
@@ -218,7 +211,7 @@
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-600">
-                <thead class="bg-gray-50 text-[11px] uppercase tracking-wider text-gray-500 font-semibold border-b border-gray-200">
+                <thead class="bg-gray-50 text-[11px] text-gray-500 font-semibold border-b border-gray-200">
                     <tr>
                         <th class="py-3 px-4 w-12 text-center">#</th>
                         <th class="py-3 px-4 w-36">Tanggal & Jam</th>
@@ -249,7 +242,7 @@
                             {{ number_format($openingQty, 0, ',', '.') }}
                         </td>
                         <td class="py-3 px-4 text-gray-500 text-xs italic">
-                            Saldo bawaan per awal tanggal {{ date('d M Y', strtotime($filters['start_date'])) }}
+                            Saldo awal per {{ date('d M Y', strtotime($filters['start_date'])) }}
                         </td>
                     </tr>
 
@@ -310,15 +303,15 @@
                     @empty
                         <tr>
                             <td colspan="9" class="py-8 text-center text-gray-400">
-                                Belum ada riwayat mutasi barang pada periode tanggal yang dipilih.
+                                Belum ada mutasi pada periode ini. Coba ubah tanggal.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot class="bg-gray-50 border-t-2 border-gray-200 text-xs font-bold text-gray-900">
                     <tr>
-                        <td colspan="5" class="py-3.5 px-4 text-right uppercase tracking-wider text-xs text-gray-700">
-                            TOTAL MUTASI PERIODE & SALDO AKHIR:
+                        <td colspan="5" class="py-3.5 px-4 text-right text-xs text-gray-700">
+                            Total periode & saldo akhir
                         </td>
                         <td class="py-3.5 px-4 text-right font-mono font-bold text-[#15803d]">
                             +{{ number_format($totalIn, 0, ',', '.') }}

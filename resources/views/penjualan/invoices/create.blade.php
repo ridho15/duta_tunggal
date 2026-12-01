@@ -10,20 +10,17 @@
             <span class="text-gray-300">/</span>
             <span class="text-gray-700 font-semibold">Buat Baru</span>
         </nav>
-        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Terbitkan Faktur Penjualan</h1>
-        <p class="text-xs text-gray-500 mt-0.5">
-            Pilih Pesanan Penjualan (SO), centang Surat Jalan resmi yang telah terbit, dan tentukan jatuh tempo pembayaran.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Terbitkan Faktur Penjualan</h1>
     </div>
 
     {{-- Filter Nama Konsumen: kontrol Manager/Direktur atas SJ terkirim yang belum jadi Invoice (Ko Handy 10 Nov) --}}
     @if(!empty($customerFilterOptions) && count($customerFilterOptions))
         <form method="GET" action="{{ route('penjualan.invoices.create') }}" class="bg-white border border-gray-200 rounded-2xl p-4 mb-4 flex flex-wrap items-end gap-3">
             <div class="flex-1 min-w-[220px]">
-                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Filter Nama Konsumen</label>
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Customer</label>
                 <select name="customer_id" data-searchable onchange="this.form.submit()"
                     class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white">
-                    <option value="">— Semua konsumen (SJ belum difaktur s/d hari ini) —</option>
+                    <option value="">Semua customer</option>
                     @foreach($customerFilterOptions as $opt)
                         <option value="{{ $opt['id'] }}" {{ (string)($customerId ?? '') === (string)$opt['id'] ? 'selected' : '' }}>{{ $opt['name'] }}</option>
                     @endforeach
@@ -42,13 +39,10 @@
                     <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-width="2"></path>
                 </svg>
             </div>
-            <h3 class="text-base font-bold text-gray-900">Belum Ada Surat Jalan yang Siap Difakturkan</h3>
-            <p class="text-xs text-gray-600 max-w-md mx-auto">
-                Faktur Penjualan hanya dapat dibuat dari Surat Jalan berstatus <span class="font-bold">Terbit</span> yang belum pernah difakturkan pada invoice aktif lain.
-            </p>
+            <p class="text-sm text-gray-700">Belum ada SJ terbit yang siap ditagih.</p>
             <div class="pt-2">
                 <a href="{{ route('penjualan.sj.index') }}" class="inline-flex items-center gap-2 bg-[#15803d] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#14532d] transition">
-                    Lihat Daftar Surat Jalan
+                    Lihat Surat Jalan
                 </a>
             </div>
         </div>
@@ -64,14 +58,13 @@
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">1</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Pilih Pesanan Penjualan (SO)</h2>
-                        <p class="text-xs text-gray-400">Invoice menagih Surat Jalan yang berasal dari satu Customer & SO yang sama.</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Pilih Transaksi SO <span class="text-red-500">*</span>
+                            SO <span class="text-red-500">*</span>
                         </label>
                         <select data-searchable
                             id="soSelect"
@@ -91,7 +84,7 @@
                         <div>
                             <span class="text-gray-400 block text-[11px]">Customer & Termin Pembayaran:</span>
                             <span id="custName" class="font-bold text-gray-800 text-sm block">-</span>
-                            <span id="custTerms" class="text-gray-500 text-[11px] block mt-0.5">Pilih SO terlebih dahulu</span>
+                            <span id="custTerms" class="text-gray-500 text-[11px] block mt-0.5">Pilih SO dulu</span>
                         </div>
                     </div>
                 </div>
@@ -103,8 +96,8 @@
                     <div class="flex items-center gap-3">
                         <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">2</span>
                         <div>
-                            <h2 class="text-base font-bold text-gray-900">Centang Surat Jalan yang Ditagihkan</h2>
-                            <p class="text-xs text-gray-400">Harga dan nominal tagihan ditarik otomatis dari master SO.</p>
+                            <h2 class="text-base font-bold text-gray-900">SJ yang Ditagih</h2>
+                            <p class="text-xs text-gray-400">Harga diambil dari SO.</p>
                         </div>
                     </div>
                     <span id="sjCountBadge" class="text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-600 rounded-lg">
@@ -160,7 +153,7 @@
                         </div>
                     @endforeach
                     <div id="noSoSelectedHint" class="py-8 text-center text-gray-400 text-xs">
-                        Silakan pilih Pesanan Penjualan (SO) di atas untuk menampilkan Surat Jalan terkait.
+                        Pilih SO di atas untuk melihat SJ-nya.
                     </div>
                 </div>
             </div>
@@ -170,8 +163,7 @@
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">3</span>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">Ketentuan Jatuh Tempo & Ongkos Kirim</h2>
-                        <p class="text-xs text-gray-400">Atur tanggal jatuh tempo dan biaya pengiriman yang ditagihkan.</p>
+                        <h2 class="text-base font-bold text-gray-900">Jatuh Tempo & Ongkir</h2>
                     </div>
                 </div>
 
@@ -219,7 +211,7 @@
                             >
                             <input type="hidden" name="other_fee" id="otherFeeInput" value="{{ (float) old('other_fee', 0) }}">
                         </div>
-                        <p class="mt-1 text-xs text-gray-600">Masuk DPP dan dikenai PPN seperti barang; dicatat ke akun penjualan. Diisi sekali di faktur ini.</p>
+                        <p class="mt-1 text-xs text-gray-600">Masuk DPP dan kena PPN.</p>
                         @error('other_fee')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
 
@@ -228,7 +220,7 @@
                         <textarea
                             name="notes"
                             rows="2"
-                            placeholder="Catatan rekening transfer atau keterangan khusus untuk customer..."
+                            placeholder=""
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]"
                         ></textarea>
                     </div>
@@ -273,7 +265,7 @@
         if (!soId || !soDataMap[soId]) {
             if (hint) hint.style.display = 'block';
             custName.innerText = '-';
-            custTerms.innerText = 'Pilih SO terlebih dahulu';
+            custTerms.innerText = 'Pilih SO dulu';
             updateSelectedCount();
             return;
         }
@@ -321,7 +313,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        const initialSo = document.getElementById('soSelect').value;
+        const initialSo = document.getElementById('soSelect')?.value;
         if (initialSo) {
             selectSO(initialSo);
         }

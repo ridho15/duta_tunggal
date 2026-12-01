@@ -1,4 +1,4 @@
-{{-- Judul laporan + pertanyaan yang dijawab + tombol cetak. Variabel: $title, $question, $pdfRoute, $excelRoute --}}
+{{-- Judul laporan + catatan singkat (opsional) + tombol cetak. Variabel: $title, $question, $pdfRoute, $excelRoute --}}
 <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
     <div>
         <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
@@ -6,8 +6,8 @@
             <span aria-hidden="true">/</span>
             <span class="text-[#15803d] font-bold">{{ $title }}</span>
         </nav>
-        <h1 class="mt-1 text-2xl font-bold text-gray-900 tracking-tight">{{ $title }}</h1>
-        <p class="mt-1 text-sm text-gray-700 max-w-3xl">{{ $question }}</p>
+        <h1 class="mt-1 text-xl font-semibold text-gray-900">{{ $title }}</h1>
+        @if (!empty($question))<p class="mt-1 text-xs text-gray-600">{{ $question }}</p>@endif
     </div>
     <div class="flex flex-wrap gap-2">
         @accessRoute($pdfRoute)

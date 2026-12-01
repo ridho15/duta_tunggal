@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Terima Pembayaran</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Terima Pembayaran Customer</h1>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Pencatatan kas & bank penerimaan piutang penjualan, bukti transfer, dan penerbitan kwitansi sah.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Terima Pembayaran Customer</h1>
         </div>
 
         <div>
@@ -36,15 +33,15 @@
     {{-- KPI Cards Summary --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Total Penerimaan</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Total Penerimaan</span>
             <div class="text-xl font-black text-gray-900 mt-1">
                 Rp {{ number_format($totalReceived, 0, ',', '.') }}
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Akumulasi penerimaan sah</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">Semua periode</span>
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Penerimaan Bulan Ini</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Penerimaan Bulan Ini</span>
             <div class="text-xl font-black text-[#15803d] mt-1">
                 Rp {{ number_format($thisMonthReceived, 0, ',', '.') }}
             </div>
@@ -52,15 +49,15 @@
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Piutang Tertagih (AR)</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Piutang Tertagih (AR)</span>
             <div class="text-xl font-black text-blue-900 mt-1">
                 Rp {{ number_format($totalArPaid, 0, ',', '.') }}
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">Total saldo AR terbayar</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">AR terbayar</span>
         </div>
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">Sisa Piutang Berjalan</span>
+            <span class="text-[11px] font-bold text-gray-400 block">Sisa Piutang Berjalan</span>
             <div class="text-xl font-black text-amber-900 mt-1">
                 Rp {{ number_format($totalArRemaining, 0, ',', '.') }}
             </div>
@@ -81,37 +78,37 @@
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'paid', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'paid') }}">
             <span>Lunas Penuh</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'paid' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['paid'] }}</span>
+            <span>({{ $counts['paid'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'partial', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'partial') }}">
             <span>Sebagian (Partial)</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'partial' ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-800' }}">{{ $counts['partial'] }}</span>
+            <span>({{ $counts['partial'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'draft', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'draft') }}">
             <span>Draft</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'draft' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-800' }}">{{ $counts['draft'] }}</span>
+            <span>({{ $counts['draft'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'cancelled', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'cancelled') }}">
             <span>Dibatalkan</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'cancelled' ? 'bg-white/20 text-white' : 'bg-rose-100 text-rose-800' }}">{{ $counts['cancelled'] }}</span>
+            <span>({{ $counts['cancelled'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'titip', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'titip') }}">
             <span>Titip Dana</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'titip' ? 'bg-white/20 text-white' : 'bg-sky-100 text-sky-800' }}">{{ $counts['titip'] ?? 0 }}</span>
+            <span>({{ $counts['titip'] ?? 0 }})</span>
         </a>
     </div>
 
@@ -131,7 +128,7 @@
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari no. kwitansi, nama customer, invoice, referensi..."
+                    placeholder="No. kwitansi, customer, invoice"
                     class="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                 >
             </div>
@@ -169,7 +166,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                     <tr>
                         <th class="py-3 px-4">No. Titip</th>
                         <th class="py-3 px-4">Tanggal</th>
@@ -231,7 +228,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                     <tr>
                         <th class="py-3 px-4">No. Kwitansi</th>
                         <th class="py-3 px-4">Tanggal</th>
@@ -383,16 +380,13 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z"></path>
                                         </svg>
                                     </div>
-                                    <span class="text-sm font-bold text-gray-900">Belum ada penerimaan pembayaran</span>
-                                    <p class="text-xs text-gray-500 max-w-sm mt-1">
-                                        Belum ada data penerimaan kwitansi yang cocok dengan filter. Klik tombol di bawah untuk mencatat pelunasan invoice piutang.
-                                    </p>
+                                    <span class="text-sm text-gray-600">Belum ada penerimaan yang cocok. Coba ubah filter.</span>
                                     @accessRoute('penjualan.receipts.create')
                                     <a
                                         href="{{ route('penjualan.receipts.create') }}"
                                         class="mt-4 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl transition shadow-xs"
                                     >
-                                        Buat Penerimaan Baru
+                                        Catat Penerimaan
                                     </a>
                                     @endaccessRoute
                                 </div>

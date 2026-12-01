@@ -7,10 +7,8 @@
     <!-- Header Section -->
     <div class="flex flex-wrap justify-between items-end gap-3.5 pb-5 border-b border-gray-200">
         <div>
-            <h1 class="text-2xl lg:text-[28px] font-extrabold text-gray-900 m-0">Pesanan Penjualan</h1>
-            <div class="text-sm text-gray-500 mt-1">
-                Semua SO cabang <span class="font-semibold text-gray-700">{{ $cabangNama }}</span>. Klik baris untuk melihat detail dan langkah berikutnya.
-            </div>
+            <h1 class="text-xl font-semibold text-gray-900">Pesanan Penjualan</h1>
+            <div class="text-sm text-gray-500 mt-1">Cabang {{ $cabangNama }}</div>
         </div>
         @accessRoute('penjualan.so.create')
         <a href="{{ route('penjualan.so.create') }}" class="bg-[#15803d] hover:bg-[#166534] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl min-h-[44px] inline-flex items-center gap-2 shadow-sm transition active:scale-[0.98]">
@@ -39,9 +37,7 @@
                class="text-xs sm:text-[13px] rounded-full px-3.5 py-2 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#15803d] text-white border border-[#15803d] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if($tab['count'] > 0)
-                    <span class="rounded-full px-1.5 py-0.5 text-[11px] font-bold {{ $isSelected ? 'bg-white text-[#15803d]' : 'bg-gray-100 text-gray-600' }}">
-                        {{ $tab['count'] }}
-                    </span>
+                    <span>({{ $tab['count'] }})</span>
                 @endif
             </a>
         @endforeach
@@ -49,7 +45,7 @@
 
     @if (! empty($searchAllTabs))
         <div class="text-xs text-gray-600 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">
-            @if ($search !== '') Hasil pencarian "<strong>{{ $search }}</strong>" @else Hasil filter status @endif ditampilkan dari <strong>semua tab</strong>.
+            @if ($search !== '') Hasil "<strong>{{ $search }}</strong>" @else Hasil filter status @endif dari semua tab.
         </div>
     @endif
 
@@ -61,7 +57,7 @@
 
             <label class="flex-1 min-w-[240px] flex items-center gap-2 border border-gray-200 rounded-xl px-3 py-2 bg-white focus-within:border-[#15803d] focus-within:ring-1 focus-within:ring-[#15803d] transition-all">
                 <svg class="w-4 h-4 text-gray-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="search" name="search" value="{{ $search }}" placeholder="Cari nomor SO, customer, atau produk" class="border-none outline-none text-sm w-full bg-transparent text-gray-800 placeholder-gray-400">
+                <input type="search" name="search" value="{{ $search }}" placeholder="No. SO, customer, produk" class="border-none outline-none text-sm w-full bg-transparent text-gray-800 placeholder-gray-400">
             </label>
 
             <!-- Filter Bulan / Tanggal -->
@@ -98,7 +94,7 @@
         <div class="hidden md:block overflow-x-auto">
             <table class="w-full border-collapse text-sm min-w-[760px]">
                 <thead>
-                    <tr class="text-left text-gray-500 text-[11px] font-semibold uppercase tracking-wider bg-gray-50/80 border-b border-gray-100">
+                    <tr class="text-left text-gray-500 text-[11px] font-semibold bg-gray-50/80 border-b border-gray-100">
                         <th class="py-2.5 px-4 font-semibold">No. SO</th>
                         <th class="py-2.5 px-3 font-semibold">Customer</th>
                         <th class="py-2.5 px-3 font-semibold text-right">Total</th>
@@ -218,7 +214,7 @@
                         <tr>
                             <td colspan="6" class="py-12 text-center text-gray-500">
                                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
-                                Tidak ada data pesanan penjualan yang sesuai filter.
+                                Tidak ada SO yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse
@@ -287,7 +283,7 @@
                 </div>
             @empty
                 <div class="p-8 text-center text-gray-500">
-                    Tidak ada data SO ditemukan.
+                    Tidak ada SO yang cocok. Coba ubah filter.
                 </div>
             @endforelse
         </div>
@@ -305,7 +301,7 @@
 <x-confirmation-modal name="complete-so" title="Tandai Transaksi Selesai" variant="success" confirm-text="Ya, Selesai" cancel-text="Batal" method="POST">
     <p class="text-sm text-gray-600">
         Tandai transaksi <span class="font-bold font-mono text-gray-900" x-text="data.number"></span> <strong>SELESAI</strong>?
-        Barang yang belum dikirim (bila ada) dianggap tidak dilanjutkan. Aksi ini tidak dapat dibatalkan.
+        Sisa barang yang belum dikirim tidak dilanjutkan. Tidak bisa dibatalkan.
     </p>
 </x-confirmation-modal>
 @endaccessRoute

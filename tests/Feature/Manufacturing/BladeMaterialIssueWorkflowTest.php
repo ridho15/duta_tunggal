@@ -216,7 +216,7 @@ class BladeMaterialIssueWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertViewIs('manufaktur.material_issue.index');
-        $response->assertSee('Pengeluaran Bahan Baku (Material Issue & Return)');
+        $response->assertSee('Pengeluaran Bahan</h1>', false);
         $response->assertSee('Total Transaksi');
         $response->assertSee('Menunggu Gudang');
         $response->assertSee('Nilai BDP Bahan');
@@ -231,7 +231,7 @@ class BladeMaterialIssueWorkflowTest extends TestCase
         $response->assertOk();
         $response->assertViewIs('manufaktur.material_issue.create');
         $response->assertSee($this->mo->mo_number);
-        $response->assertSee('Catat Pengeluaran / Retur Bahan Baku');
+        $response->assertSee('Catat Pengeluaran / Retur Bahan');
     }
 
     public function test_api_spk_materials_returns_bom_items_and_free_stock(): void
@@ -383,7 +383,7 @@ class BladeMaterialIssueWorkflowTest extends TestCase
         $response->assertViewIs('manufaktur.material_issue.show');
         $response->assertSee($issue->issue_number);
         $response->assertSee($this->rawMaterial1->name);
-        $response->assertSee('Stok Tersedia');
+        $response->assertSee('Stok cukup untuk semua bahan.');
     }
 
     public function test_can_edit_and_update_draft_material_issue(): void

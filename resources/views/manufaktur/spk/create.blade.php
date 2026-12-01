@@ -1,19 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Terbitkan Surat Perintah Kerja (SPK) – Duta Tunggal ERP')
+@section('title', 'Buat SPK – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12">
     {{-- Header & Navigasi --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.spk.index') }}" class="hover:text-gray-700">Perintah Kerja (SPK)</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Form Terbitkan SPK</span>
+                <span class="text-[#15803d] font-bold">Buat SPK</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Terbitkan Surat Perintah Kerja (SPK) Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Instruksi resmi bagi tim lantai produksi dan checker gudang bahan baku.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat SPK</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -42,7 +41,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Terdapat kesalahan pengisian data:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside text-xs pl-7 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -64,13 +63,13 @@
                         <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm">
                             1
                         </div>
-                        <h2 class="font-bold text-gray-900 text-base">Identitas Perintah Kerja (SPK)</h2>
+                        <h2 class="font-bold text-gray-900 text-base">Data SPK</h2>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         {{-- Nomor MO --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
                                 Nomor SPK / MO <span class="text-rose-500">*</span>
                             </label>
                             <input
@@ -91,7 +90,7 @@
                                 label="Cabang / Pabrik"
                                 :options="$cabangs->map(fn($cb) => ['id' => $cb->id, 'label' => $cb->nama, 'subtext' => $cb->kode])->all()"
                                 :value="old('cabang_id', auth()->user()?->cabang_id)"
-                                placeholder="-- Pilih Cabang --"
+                                placeholder="Pilih cabang"
                                 :required="true"
                             />
                         </div>
@@ -104,12 +103,12 @@
                                 label="Pilih Resep Formula (BOM)"
                                 :options="$boms->map(fn($b) => [
                                     'id' => $b->id,
-                                    'label' => $b->code . ' — ' . $b->nama_bom,
+                                    'label' => $b->code . ' · ' . $b->nama_bom,
                                     'subtext' => ($b->product?->name ? 'Hasil: ' . $b->product->name . ' • ' : '') . rtrim(rtrim((string)$b->quantity, '0'), '.') . ' ' . ($b->uom?->name ?? 'Pcs'),
                                     'badge' => $b->code
                                 ])->all()"
                                 :value="old('bill_of_material_id', $selectedBomId)"
-                                placeholder="-- Pilih Resep Produksi Aktif --"
+                                placeholder="Pilih BOM"
                                 :required="true"
                                 hint="Formula acuan kebutuhan bahan baku dan kalkulasi biaya standar."
                             />
@@ -117,8 +116,8 @@
 
                         {{-- Kuantitas Target --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Kuantitas Target Dibuat <span class="text-rose-500">*</span>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
+                                Qty <span class="text-rose-500">*</span>
                             </label>
                             <div class="relative rounded-lg shadow-xs">
                                 <input
@@ -146,15 +145,15 @@
                                 label="Gudang Pengambilan Bahan"
                                 :options="$warehouses->map(fn($wh) => ['id' => $wh->id, 'label' => $wh->name])->all()"
                                 :value="old('warehouse_id')"
-                                placeholder="-- Pilih Gudang --"
+                                placeholder="Pilih gudang"
                                 :required="true"
                             />
                         </div>
 
                         {{-- Tanggal Mulai & Selesai --}}
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Target Tanggal Mulai
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
+                                Tanggal mulai
                             </label>
                             <input
                                 type="date"
@@ -165,8 +164,8 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Target Tanggal Selesai
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
+                                Target selesai
                             </label>
                             <input
                                 type="date"
@@ -178,14 +177,14 @@
 
                         {{-- Catatan SPK --}}
                         <div class="sm:col-span-2">
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Instruksi Kerja Tambahan (Catatan)
+                            <label class="block text-xs font-bold text-gray-700 mb-1">
+                                Catatan
                             </label>
                             <textarea
                                 name="notes"
                                 rows="2"
                                 class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
-                                placeholder="Misal: Penugasan Shift Pagi, Mesin Line 2, Prioritaskan pesanan SO..."
+                                placeholder="Shift pagi, Line 2"
                             >{{ old('notes') }}</textarea>
                         </div>
                     </div>
@@ -199,8 +198,7 @@
                                 2
                             </div>
                             <div>
-                                <h2 class="font-bold text-gray-900 text-base">Kebutuhan Bahan Baku & Cek Kesiapan Stok</h2>
-                                <p class="text-xs text-gray-400">Pemeriksaan ketersediaan stok fisik bebas di gudang secara otomatis.</p>
+                                <h2 class="font-bold text-gray-900 text-base">Kebutuhan Bahan Baku</h2>
                             </div>
                         </div>
                         <span id="readinessBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
@@ -210,18 +208,18 @@
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs" id="spkMaterialsTable">
-                            <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                            <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                                 <tr>
                                     <th class="py-2.5 px-3">Bahan Baku</th>
                                     <th class="py-2.5 px-3 text-center">Dibutuhkan</th>
-                                    <th class="py-2.5 px-3 text-center">Stok Bebas Gudang</th>
-                                    <th class="py-2.5 px-3 text-center">Status Stok</th>
+                                    <th class="py-2.5 px-3 text-center">Stok bebas</th>
+                                    <th class="py-2.5 px-3 text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody id="spkMaterialsTbody" class="divide-y divide-gray-100 font-medium">
                                 <tr>
                                     <td colspan="4" class="py-6 text-center text-gray-400">
-                                        Pilih Resep BOM di atas untuk memuat daftar kebutuhan bahan baku.
+                                        Pilih BOM untuk melihat kebutuhan bahan.
                                     </td>
                                 </tr>
                             </tbody>
@@ -234,42 +232,30 @@
             <div class="space-y-6">
                 {{-- Kartu Ringkasan SPK --}}
                 <div class="bg-gradient-to-br from-[#f0fdf4] to-white rounded-2xl border border-[#bbf7d0] p-5 shadow-sm space-y-4">
-                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#14532d]">
-                        Ringkasan Instruksi Kerja
+                    <h3 class="text-xs font-extrabold text-[#14532d]">
+                        Ringkasan
                     </h3>
 
                     <div class="space-y-2.5 text-xs divide-y divide-emerald-100">
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Produk Jadi Target:</span>
+                            <span>Produk jadi</span>
                             <span class="font-bold text-gray-900 text-right" id="summaryProductName">-</span>
                         </div>
 
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Target Kuantitas:</span>
+                            <span>Qty</span>
                             <span class="font-bold text-gray-900" id="summaryTargetQty">-</span>
                         </div>
 
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Gudang Bahan:</span>
+                            <span>Gudang bahan</span>
                             <span class="font-bold text-gray-900" id="summaryWarehouseName">-</span>
                         </div>
 
                         <div class="flex justify-between py-1 text-gray-600">
-                            <span>Status Bahan Baku:</span>
+                            <span>Bahan</span>
                             <span class="font-bold text-emerald-800" id="summaryMaterialsStatus">-</span>
                         </div>
-                    </div>
-
-                    <div class="p-3 bg-white/80 rounded-xl border border-emerald-100 text-[11px] text-emerald-800 space-y-1">
-                        <div class="font-bold flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            Alur Setelah SPK Disimpan
-                        </div>
-                        <p class="text-gray-600">
-                            SPK akan tersimpan dengan status <strong>Draft</strong>. Operator dapat mencetak lembar kerja PDF dan memulai proses produksi saat seluruh material telah disiapkan.
-                        </p>
                     </div>
 
                     <div class="pt-2">
@@ -278,7 +264,7 @@
                             form="spkForm"
                             class="w-full py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
-                            Terbitkan Surat Perintah Kerja
+                            Terbitkan SPK
                         </button>
                     </div>
                 </div>
@@ -299,7 +285,7 @@
             document.getElementById('spkMaterialsTbody').innerHTML = `
                 <tr>
                     <td colspan="4" class="py-6 text-center text-gray-400">
-                        Pilih Resep BOM di atas untuk memuat daftar kebutuhan bahan baku.
+                        Pilih BOM untuk melihat kebutuhan bahan.
                     </td>
                 </tr>
             `;
@@ -382,11 +368,11 @@
         if (allAvailable) {
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
             badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Semua Bahan Siap';
-            document.getElementById('summaryMaterialsStatus').innerText = '✅ Lengkap di Gudang';
+            document.getElementById('summaryMaterialsStatus').innerText = 'Lengkap';
         } else {
             badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
             badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Stok Bahan Kurang';
-            document.getElementById('summaryMaterialsStatus').innerText = '⚠️ Sebagian Kurang';
+            document.getElementById('summaryMaterialsStatus').innerText = 'Sebagian kurang';
         }
 
         document.getElementById('summaryTargetQty').innerText = `${targetQty} ${currentBomData.uom_name || 'Pcs'}`;

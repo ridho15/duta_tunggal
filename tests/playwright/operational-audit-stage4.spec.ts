@@ -60,7 +60,7 @@ test.describe('Audit Verification Suite: Perbaikan Hambatan Operasional Tahap 4'
     await cancelBtn.click();
     await page.waitForTimeout(600);
 
-    await expect(page.locator('body')).toContainText(/Batalkan Transfer Antar Rekening/i);
+    await expect(page.locator('body')).toContainText(/Batalkan Transfer/i);
     await expect(page.locator('body')).toContainText(/Konfirmasi Batalkan Transfer/i);
 
     await page.screenshot({

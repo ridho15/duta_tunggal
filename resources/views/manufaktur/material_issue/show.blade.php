@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', $materialIssue->issue_number . ' – Detail Pengeluaran / Retur Bahan Baku')
+@section('title', $materialIssue->issue_number . ' – Pengeluaran Bahan')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto pb-16" x-data>
     {{-- Top Bar & Action Toolbar --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.material-issue.index') }}" class="hover:text-[#15803d]">Pengeluaran Bahan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-mono">{{ $materialIssue->issue_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight font-mono">{{ $materialIssue->issue_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $materialIssue->issue_number }}</h1>
                 @if ($materialIssue->type === 'issue')
                     <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                         Pengeluaran Bahan Baku
@@ -52,7 +52,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                     </svg>
-                    Edit Draft
+                    Ubah
                 </a>
                 @endaccessRoute
 
@@ -83,7 +83,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    Konfirmasi & Setujui Gudang
+                    Setujui (Gudang)
                 </button>
                 @endaccessRoute
 
@@ -112,7 +112,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    Selesaikan Serah Terima
+                    Selesaikan
                 </button>
                 @endaccessRoute
             @endif
@@ -141,7 +141,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                     </svg>
-                    Void Pengeluaran (Super Admin)
+                    Void (Super Admin)
                 </button>
                 @endaccessRoute
             @endif
@@ -152,7 +152,7 @@
                 <button
                     type="button"
                     class="p-2 text-gray-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent rounded-xl transition"
-                    title="Hapus Draft"
+                    title="Hapus"
                     @click="$dispatch('open-modal-delete-issue')"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -192,7 +192,6 @@
                     1
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Draft Dibuat</span>
-                <span class="text-[10.5px] text-gray-400">Pencatatan Item</span>
             </div>
 
             {{-- Step 2: Menunggu Gudang --}}
@@ -201,7 +200,6 @@
                     2
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Menunggu Gudang</span>
-                <span class="text-[10.5px] text-gray-400">Verifikasi Fisik</span>
             </div>
 
             {{-- Step 3: Disetujui (Reservasi Stok) --}}
@@ -210,7 +208,6 @@
                     3
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Disetujui</span>
-                <span class="text-[10.5px] text-gray-400">Stok Direservasi</span>
             </div>
 
             {{-- Step 4: Selesai (Mutasi Stok & Jurnal BDP) --}}
@@ -219,7 +216,6 @@
                     4
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Selesai</span>
-                <span class="text-[10.5px] text-gray-400">Mutasi Stok & BDP</span>
             </div>
         </div>
 
@@ -228,7 +224,7 @@
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span><strong>Dokumen ini telah ditolak oleh Gudang:</strong> {{ $materialIssue->notes }}</span>
+                <span><strong>Ditolak gudang:</strong> {{ $materialIssue->notes }}</span>
             </div>
         @endif
     </div>
@@ -237,7 +233,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         {{-- Card 1: Informasi Produksi --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Perintah Kerja (SPK)</h3>
+            <h3 class="text-xs font-bold text-gray-400">Perintah Kerja (SPK)</h3>
             <div>
                 @if ($materialIssue->manufacturingOrder && $materialIssue->manufacturingOrder->exists)
                     <div class="flex items-center gap-2">
@@ -258,14 +254,14 @@
                     <span class="text-sm font-bold text-gray-800">{{ $materialIssue->productionPlan->plan_number }}</span>
                     <p class="text-xs text-gray-600">{{ $materialIssue->productionPlan->product?->name ?? '-' }}</p>
                 @else
-                    <span class="text-xs text-gray-400 italic">Pengeluaran Mandiri (Tanpa SPK)</span>
+                    <span class="text-xs text-gray-400 italic">Tanpa SPK</span>
                 @endif
             </div>
         </div>
 
         {{-- Card 2: Gudang & Tanggal --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Lokasi Gudang & Tanggal</h3>
+            <h3 class="text-xs font-bold text-gray-400">Gudang & Tanggal</h3>
             <div>
                 <p class="text-sm font-bold text-gray-900">{{ $materialIssue->warehouse?->name ?? 'Gudang Utama' }}</p>
                 <p class="text-xs text-gray-500">Kode: {{ $materialIssue->warehouse?->kode ?? '-' }} • Cabang: {{ $materialIssue->warehouse?->cabang?->nama ?? '-' }}</p>
@@ -280,17 +276,17 @@
 
         {{-- Card 3: Nilai BDP Bahan --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Nilai Total Bahan Baku</h3>
+            <h3 class="text-xs font-bold text-gray-400">Total Nilai Bahan</h3>
             <div>
                 <p class="text-2xl font-extrabold text-[#15803d]">Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-500 mt-1">{{ $materialIssue->items->count() }} jenis material dikeluarkan</p>
+                <p class="text-xs text-gray-500 mt-1">{{ $materialIssue->items->count() }} bahan</p>
                 @if ($materialIssue->status === 'completed')
                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-1">
-                        ✓ Terjurnal ke Pos BDP 1400.04
+                        Terjurnal ke BDP 1400.04
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 mt-1">
-                        ⏳ Menunggu penyelesaian untuk penjurnalan
+                        Belum dijurnal
                     </span>
                 @endif
             </div>
@@ -304,14 +300,14 @@
                 <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                 </svg>
-                <span><strong>Stok Tersedia:</strong> Seluruh item bahan baku memiliki stok bebas pakai yang mencukupi di gudang terkait.</span>
+                <span>Stok cukup untuk semua bahan.</span>
             </div>
         @else
             <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
                 <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span><strong>Peringatan Stok Kurang:</strong> Beberapa bahan baku memiliki stok bebas di bawah kuantitas yang diminta. Segera lakukan pengadaan atau mutasi antar gudang.</span>
+                <span>Stok sebagian bahan kurang. Beli atau pindahkan stok dulu.</span>
             </div>
         @endif
     @endif
@@ -319,21 +315,21 @@
     {{-- Tabel Rincian Bahan Baku --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
-            <h2 class="text-sm sm:text-base font-bold text-gray-900">Rincian Material & Kebutuhan Fisik</h2>
-            <span class="text-xs font-semibold text-gray-500">{{ $materialIssue->items->count() }} Item Bahan</span>
+            <h2 class="text-sm sm:text-base font-bold text-gray-900">Rincian Bahan</h2>
+            <span class="text-xs font-semibold text-gray-500">({{ $materialIssue->items->count() }})</span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-semibold uppercase tracking-wider text-[10.5px]">
+                    <tr class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-semibold text-[10.5px]">
                         <th class="py-3 px-4 sm:px-6">No.</th>
-                        <th class="py-3 px-4">Bahan Baku (SKU & Nama)</th>
+                        <th class="py-3 px-4">Bahan Baku</th>
                         <th class="py-3 px-4">Satuan</th>
-                        <th class="py-3 px-4 text-right">Kuantitas</th>
+                        <th class="py-3 px-4 text-right">Qty</th>
                         <th class="py-3 px-4 text-right">Harga Pokok</th>
                         <th class="py-3 px-4 text-right">Subtotal</th>
-                        <th class="py-3 px-4 sm:px-6 text-center">Status Stok Bebas</th>
+                        <th class="py-3 px-4 sm:px-6 text-center">Stok Bebas</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-gray-700">
@@ -364,11 +360,11 @@
                                 @if ($sc)
                                     @if ($isSuff)
                                         <span class="inline-flex items-center gap-1 font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full text-xs">
-                                            ✓ Bebas: {{ number_format($sc['free'], 2, ',', '.') }}
+                                            Bebas: {{ number_format($sc['free'], 2, ',', '.') }}
                                         </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 font-semibold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full text-xs">
-                                            ⚠ Kurang (Bebas: {{ number_format($sc['free'], 2, ',', '.') }})
+                                            Kurang (bebas: {{ number_format($sc['free'], 2, ',', '.') }})
                                         </span>
                                     @endif
                                 @else
@@ -384,14 +380,14 @@
                 </tbody>
                 <tfoot>
                     <tr class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 text-xs sm:text-sm">
-                        <td colspan="3" class="py-3 px-4 sm:px-6 text-right uppercase tracking-wider text-[11px] text-gray-500">
-                            Total Kuantitas:
+                        <td colspan="3" class="py-3 px-4 sm:px-6 text-right text-[11px] text-gray-500">
+                            Total qty
                         </td>
                         <td class="py-3 px-4 text-right font-mono">
                             {{ number_format($materialIssue->items->sum('quantity'), 2, ',', '.') }}
                         </td>
-                        <td class="py-3 px-4 text-right uppercase tracking-wider text-[11px] text-gray-500">
-                            Total Biaya:
+                        <td class="py-3 px-4 text-right text-[11px] text-gray-500">
+                            Total biaya
                         </td>
                         <td class="py-3 px-4 text-right font-mono text-[#15803d] text-base">
                             Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}
@@ -409,17 +405,16 @@
             <div class="flex items-center gap-2">
                 <span class="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center text-xs font-extrabold">J</span>
                 <div>
-                    <h3 class="text-sm font-bold text-gray-900">Jurnal Akuntansi BDP (Barang Dalam Proses)</h3>
-                    <p class="text-[11px] text-gray-500">Pencatatan akuntansi otomatis ke buku besar keuangan.</p>
+                    <h3 class="text-sm font-bold text-gray-900">Jurnal BDP</h3>
                 </div>
             </div>
             @if ($materialIssue->journalEntries->isNotEmpty())
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    ✓ Jurnal Terposting ({{ $materialIssue->journalEntries->count() }} Baris)
+                    Terposting ({{ $materialIssue->journalEntries->count() }})
                 </span>
             @else
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
-                    Belum Terposting (Otomatis saat status Selesai)
+                    Belum terposting
                 </span>
             @endif
         </div>
@@ -428,7 +423,7 @@
             <div class="overflow-x-auto border border-gray-100 rounded-xl">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 text-gray-600 font-semibold uppercase tracking-wider text-[10.5px]">
+                        <tr class="bg-gray-50 text-gray-600 font-semibold text-[10.5px]">
                             <th class="py-2.5 px-3">Kode COA</th>
                             <th class="py-2.5 px-3">Nama Akun</th>
                             <th class="py-2.5 px-3">Keterangan</th>
@@ -455,16 +450,16 @@
             </div>
         @else
             <div class="bg-gray-50/50 p-4 rounded-xl border border-dashed border-gray-200 text-xs text-gray-500">
-                <p class="font-semibold text-gray-700">Mekanisme Jurnal yang akan terbentuk saat serah terima selesai:</p>
+                <p class="font-semibold text-gray-700">Jurnal saat selesai:</p>
                 @if ($materialIssue->type === 'issue')
                     <ul class="list-disc pl-5 mt-1 space-y-0.5 font-mono text-[11.5px]">
-                        <li><strong class="text-emerald-700">DEBIT:</strong> 1400.04 Pos Sementara Produksi / BDP sebesar Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
-                        <li><strong class="text-rose-700">KREDIT:</strong> Akun Persediaan Bahan Baku terkait sebesar Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
+                        <li><strong class="text-emerald-700">Debit</strong> 1400.04 BDP Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
+                        <li><strong class="text-rose-700">Kredit</strong> Persediaan bahan baku Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
                     </ul>
                 @else
                     <ul class="list-disc pl-5 mt-1 space-y-0.5 font-mono text-[11.5px]">
-                        <li><strong class="text-emerald-700">DEBIT:</strong> Akun Persediaan Bahan Baku terkait sebesar Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
-                        <li><strong class="text-rose-700">KREDIT:</strong> 1400.04 Pos Sementara Produksi / BDP sebesar Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
+                        <li><strong class="text-emerald-700">Debit</strong> Persediaan bahan baku Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
+                        <li><strong class="text-rose-700">Kredit</strong> 1400.04 BDP Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</li>
                     </ul>
                 @endif
             </div>
@@ -474,7 +469,7 @@
     {{-- Audit Log Konfirmasi Gudang --}}
     @if ($materialIssue->warehouseConfirmations->isNotEmpty())
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Riwayat Konfirmasi Gudang (Warehouse Confirmations)</h3>
+            <h3 class="text-xs font-bold text-gray-400">Riwayat Konfirmasi Gudang</h3>
             <div class="space-y-2">
                 @foreach ($materialIssue->warehouseConfirmations as $wc)
                     <div class="p-3 rounded-xl border border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs">
@@ -516,7 +511,7 @@
         <form action="{{ route('manufaktur.material-issue.reject', $materialIssue) }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label for="rejection_reason" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
+                <label for="rejection_reason" class="block text-xs font-semibold text-gray-700 mb-1">
                     Alasan Penolakan <span class="text-rose-500">*</span>
                 </label>
                 <textarea
@@ -524,7 +519,7 @@
                     id="rejection_reason"
                     rows="3"
                     required
-                    placeholder="Contoh: Fisik bahan baku di gudang basah atau tidak memenuhi standar mutu produksi."
+                    placeholder="Bahan basah"
                     class="w-full py-2 px-3 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500"
                 ></textarea>
             </div>
@@ -541,7 +536,7 @@
                     type="submit"
                     class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-xl shadow-sm transition"
                 >
-                    Konfirmasi Penolakan
+                    Tolak
                 </button>
             </div>
         </form>
@@ -553,19 +548,14 @@
 @accessRoute('manufaktur.material-issue.confirm-warehouse')
 <x-confirmation-modal
     name="confirm-warehouse"
-    title="Konfirmasi & Setujui Pengeluaran Gudang"
+    title="Setujui pengeluaran?"
     variant="success"
-    confirm-text="Ya, Setujui Dokumen"
+    confirm-text="Setujui"
     cancel-text="Batal"
     action="{{ route('manufaktur.material-issue.confirm-warehouse', $materialIssue) }}"
     method="POST"
 >
-    <p class="text-sm text-gray-600">
-        Konfirmasi serah terima fisik barang dan setujui dokumen pengeluaran bahan <strong>{{ $materialIssue->issue_number }}</strong>?
-    </p>
-    <p class="text-xs text-[#15803d] mt-2 font-medium">
-        Dokumen akan ditandai disetujui oleh gudang dan siap dieksekusi pemotongan stok fisik.
-    </p>
+    <p class="text-sm text-gray-600">Setujui <strong>{{ $materialIssue->issue_number }}</strong> setelah barang fisik dicek.</p>
 </x-confirmation-modal>
 @endaccessRoute
 
@@ -573,19 +563,14 @@
 @accessRoute('manufaktur.material-issue.complete')
 <x-confirmation-modal
     name="complete-issue"
-    title="Selesaikan Serah Terima Bahan Baku"
+    title="Selesaikan pengeluaran?"
     variant="success"
-    confirm-text="Ya, Selesaikan & Potong Stok"
+    confirm-text="Selesaikan"
     cancel-text="Batal"
     action="{{ route('manufaktur.material-issue.complete', $materialIssue) }}"
     method="POST"
 >
-    <p class="text-sm text-gray-600">
-        Selesaikan dokumen pengeluaran bahan <strong>{{ $materialIssue->issue_number }}</strong>?
-    </p>
-    <p class="text-xs text-[#15803d] mt-2 font-medium">
-        Stok fisik bahan baku di gudang akan langsung dipotong dan jurnal akuntansi Barang Dalam Proses (BDP) otomatis dibukukan.
-    </p>
+    <p class="text-sm text-gray-600">Stok <strong>{{ $materialIssue->issue_number }}</strong> dipotong dan jurnal BDP dibuat.</p>
 </x-confirmation-modal>
 @endaccessRoute
 
@@ -593,15 +578,15 @@
 @accessRoute('manufaktur.material-issue.destroy')
 <x-confirmation-modal
     name="delete-issue"
-    title="Hapus Draft Pengeluaran Bahan"
+    title="Hapus draft?"
     variant="danger"
-    confirm-text="Ya, Hapus Draft"
+    confirm-text="Hapus"
     cancel-text="Batal"
     action="{{ route('manufaktur.material-issue.destroy', $materialIssue) }}"
     method="DELETE"
 >
     <p class="text-sm text-gray-600">
-        Apakah Anda yakin ingin menghapus draft pengeluaran bahan <strong>{{ $materialIssue->issue_number }}</strong>? Tindakan ini tidak dapat dibatalkan.
+        Draft <strong>{{ $materialIssue->issue_number }}</strong> dihapus permanen.
     </p>
 </x-confirmation-modal>
 @endaccessRoute
@@ -609,22 +594,17 @@
 @accessRoute('manufaktur.material-issue.cancel')
 <x-confirmation-modal
     name="cancel-issue"
-    title="Batalkan Pengajuan Bahan Baku"
+    title="Batalkan pengajuan?"
     variant="danger"
-    confirm-text="Ya, Batalkan"
+    confirm-text="Batalkan"
     cancel-text="Kembali"
     action="{{ route('manufaktur.material-issue.cancel', $materialIssue) }}"
     method="POST"
 >
-    <p class="text-sm text-gray-600">
-        Apakah Anda yakin ingin membatalkan pengajuan pengeluaran bahan <strong>{{ $materialIssue->issue_number }}</strong>?
-    </p>
-    <p class="text-xs text-rose-600 mt-2 font-medium">
-        Seluruh reservasi stok bahan baku yang telah dialokasikan akan dilepaskan kembali ke stok bebas gudang.
-    </p>
+    <p class="text-sm text-gray-600">Reservasi stok <strong>{{ $materialIssue->issue_number }}</strong> dilepas.</p>
     <div class="mt-3 text-left">
-        <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Pembatalan:</label>
-        <input type="text" name="cancel_reason" required placeholder="Contoh: Salah kuantitas / salah gudang asal" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan batal</label>
+        <input type="text" name="cancel_reason" required placeholder="Salah qty" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
     </div>
 </x-confirmation-modal>
 @endaccessRoute
@@ -633,27 +613,17 @@
 @accessRoute('manufaktur.material-issue.void')
 <x-confirmation-modal
     name="void-issue"
-    title="Void Pengeluaran Bahan Baku (Super Admin)"
+    title="Void pengeluaran?"
     variant="danger"
-    confirm-text="Ya, Void Dokumen"
+    confirm-text="Void"
     cancel-text="Batal"
     action="{{ route('manufaktur.material-issue.void', $materialIssue) }}"
     method="POST"
 >
-    <p class="text-sm text-gray-600">
-        Apakah Anda yakin ingin melakukan <strong>Void</strong> pada pengeluaran bahan <strong>{{ $materialIssue->issue_number }}</strong>?
-    </p>
-    <div class="mt-2 p-3 bg-rose-50 border border-rose-200 rounded-xl text-left">
-        <p class="text-xs text-rose-800 font-semibold">Tindakan ini akan membalikkan transaksi secara permanen:</p>
-        <ul class="text-[11px] text-rose-700 list-disc list-inside mt-1 space-y-0.5">
-            <li>Stok fisik bahan baku akan dikembalikan ke saldo gudang asal.</li>
-            <li>Jurnal akuntansi BDP (Barang Dalam Proses) akan dihapus.</li>
-            <li>Status dokumen akan menjadi Dibatalkan (Cancelled).</li>
-        </ul>
-    </div>
+    <p class="text-sm text-gray-600"><strong>{{ $materialIssue->issue_number }}</strong> dibatalkan permanen: stok kembali ke gudang dan jurnal BDP dihapus.</p>
     <div class="mt-3 text-left">
-        <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Void (Wajib Diisi):</label>
-        <input type="text" name="cancel_reason" required placeholder="Contoh: Kesalahan konfirmasi gudang / barang tidak jadi keluar" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+        <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan void <span class="text-rose-500">*</span></label>
+        <input type="text" name="cancel_reason" required placeholder="Barang tidak jadi keluar" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
     </div>
 </x-confirmation-modal>
 @endaccessRoute

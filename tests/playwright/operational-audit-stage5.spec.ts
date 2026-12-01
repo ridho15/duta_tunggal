@@ -15,13 +15,13 @@ test.describe('Audit Verification Suite: Perbaikan Hambatan Operasional Tahap 5'
 
     await expect(page.locator('body')).toContainText(/Pelepasan/i);
 
-    const voidBtn = page.getByRole('button', { name: /Void Pelepasan Aset/i });
+    const voidBtn = page.getByRole('button', { name: /Batalkan Pelepasan/i });
     await expect(voidBtn).toBeVisible({ timeout: 10000 });
     await voidBtn.click();
     await page.waitForTimeout(600);
 
-    await expect(page.locator('body')).toContainText(/Batalkan \/ Void Pelepasan Aset/i);
-    await expect(page.locator('body')).toContainText(/Konfirmasi Void Pelepasan/i);
+    await expect(page.locator('body')).toContainText(/Batalkan Pelepasan Aset/i);
+    await expect(page.locator('body')).toContainText(/Ya, Batalkan Pelepasan/i);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, '32_asset_disposal_void_modal.png'),
@@ -35,13 +35,13 @@ test.describe('Audit Verification Suite: Perbaikan Hambatan Operasional Tahap 5'
 
     await expect(page.locator('body')).toContainText(/Mutasi/i);
 
-    const voidBtn = page.getByRole('button', { name: /Void Transfer Aset/i });
+    const voidBtn = page.getByRole('button', { name: /Batalkan Mutasi Selesai/i });
     await expect(voidBtn).toBeVisible({ timeout: 10000 });
     await voidBtn.click();
     await page.waitForTimeout(600);
 
-    await expect(page.locator('body')).toContainText(/Batalkan \/ Void Transfer Aset/i);
-    await expect(page.locator('body')).toContainText(/Konfirmasi Void Transfer/i);
+    await expect(page.locator('body')).toContainText(/Batalkan Mutasi Selesai/i);
+    await expect(page.locator('body')).toContainText(/Ya, Batalkan Mutasi/i);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, '33_asset_transfer_void_modal.png'),
@@ -54,7 +54,7 @@ test.describe('Audit Verification Suite: Perbaikan Hambatan Operasional Tahap 5'
     await page.waitForLoadState('networkidle');
 
     await expect(page.locator('body')).toContainText(/Neraca Saldo/i);
-    await expect(page.locator('body')).toContainText(/Integritas Mutasi/i);
+    await expect(page.locator('body')).toContainText(/Keseimbangan/i);
 
     await page.screenshot({
       path: path.join(SCREENSHOT_DIR, '34_trial_balance_balance_indicator.png'),

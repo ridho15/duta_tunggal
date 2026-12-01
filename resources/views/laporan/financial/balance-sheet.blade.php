@@ -7,15 +7,14 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Laporan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Neraca</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Laporan Neraca (Balance Sheet)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Laporan posisi keuangan entitas per tanggal buku (Aset = Liabilitas + Ekuitas).</p>
+            <h1 class="text-xl font-semibold text-gray-900">Neraca</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
             @accessRoute('laporan.financial.balance-sheet.pdf')
@@ -25,14 +24,14 @@
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                Cetak PDF (Portrait)
+                Cetak PDF
             </a>
             @endaccessRoute
             <a
                 href="{{ route('keuangan.journal.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                Buka Jurnal Umum &rarr;
+                Jurnal Umum &rarr;
             </a>
         </div>
     </div>
@@ -47,7 +46,7 @@
                 {{-- Tanggal Posisi Neraca (As of Date) --}}
                 <div class="lg:col-span-4">
                     <label for="as_of_date" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Posisi Per Tanggal (As of Date) <span class="text-rose-500">*</span>
+                        Per tanggal <span class="text-rose-500">*</span>
                     </label>
                     <input
                         type="date"
@@ -62,9 +61,9 @@
                 {{-- Filter Cabang --}}
                 <div class="lg:col-span-5">
                     <label for="cabang_id" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Entitas Cabang
+                        Cabang
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua Cabang (Konsolidasian)" size="sm" id="cabang_id" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua cabang" size="sm" id="cabang_id" />
                 </div>
 
                 {{-- Tombol Terapkan --}}
@@ -89,7 +88,7 @@
             {{-- Preset Cepat & Opsi Nol --}}
             <div class="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-gray-100 text-xs">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-gray-400 font-semibold text-[11px] uppercase tracking-wider">Pilih Tanggal Cepat:</span>
+                    <span class="text-gray-400 font-semibold text-[11px]">Cepat:</span>
                     <button type="button" @click="setToday()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Hari Ini</button>
                     <button type="button" @click="setEndOfCurrentMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Akhir Bulan Ini</button>
                     <button type="button" @click="setEndOfLastMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Akhir Bulan Lalu</button>
@@ -106,7 +105,7 @@
                             onchange="this.form.submit()"
                             class="rounded border-gray-300 text-[#15803d] focus:ring-emerald-500 text-xs"
                         >
-                        <span>Tampilkan Akun Bersaldo Nol</span>
+                        <span>Tampilkan saldo nol</span>
                     </label>
                 </div>
             </div>
@@ -126,7 +125,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Card 1: Total Aset --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Total Aset (Aktiva)</span>
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
@@ -135,12 +134,11 @@
             <div class="mt-2 text-xl font-bold font-mono text-gray-900">
                 Rp {{ number_format($totAssets, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Aset Lancar &amp; Aset Tetap Bersih</p>
         </div>
 
         {{-- Card 2: Total Liabilitas --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Total Liabilitas (Utang)</span>
                 <span class="p-1.5 bg-amber-50 text-amber-700 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -149,12 +147,11 @@
             <div class="mt-2 text-xl font-bold font-mono text-gray-900">
                 Rp {{ number_format($totLiab, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Kewajiban jangka pendek &amp; panjang</p>
         </div>
 
         {{-- Card 3: Total Ekuitas Modal --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Total Ekuitas (Modal)</span>
                 <span class="p-1.5 bg-purple-50 text-purple-700 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
@@ -163,13 +160,12 @@
             <div class="mt-2 text-xl font-bold font-mono text-gray-900">
                 Rp {{ number_format($totEq, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Termasuk Laba Ditahan &amp; Berjalan</p>
         </div>
 
         {{-- Card 4: Persamaan Keseimbangan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
-                <span>Status Persamaan Neraca</span>
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
+                <span>Keseimbangan</span>
                 <span class="p-1.5 {{ $isBalanced ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isBalanced)
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
@@ -179,7 +175,7 @@
                 </span>
             </div>
             <div class="mt-2 text-xl font-bold font-mono {{ $isBalanced ? 'text-emerald-700' : 'text-rose-600' }}">
-                {{ $isBalanced ? 'SEIMBANG (0.00)' : 'SELISIH: Rp ' . number_format($diff, 2, ',', '.') }}
+                {{ $isBalanced ? 'Seimbang' : 'Selisih: Rp ' . number_format($diff, 2, ',', '.') }}
             </div>
             <p class="text-[11px] text-gray-400 mt-0.5">Aset = Liabilitas + Ekuitas</p>
         </div>
@@ -192,7 +188,7 @@
             <div class="p-4 border-b border-gray-200 bg-emerald-50/60 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-[#15803d]"></span>
-                    <h3 class="text-sm font-bold text-emerald-950 uppercase tracking-wider">ASET (AKTIVA)</h3>
+                    <h3 class="text-sm font-bold text-emerald-950">ASET (AKTIVA)</h3>
                 </div>
                 <span class="text-xs font-mono font-bold text-emerald-800">Per {{ \Carbon\Carbon::parse($asOfDate)->format('d M Y') }}</span>
             </div>
@@ -200,7 +196,7 @@
             <div class="p-4 space-y-6">
                 {{-- ASET LANCAR --}}
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs uppercase tracking-wider text-gray-800">
+                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs text-gray-800">
                         <span>Aset Lancar (Current Assets)</span>
                         <span>Nominal (Rp)</span>
                     </div>
@@ -225,7 +221,7 @@
 
                 {{-- ASET TETAP & KONTRA ASET --}}
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs uppercase tracking-wider text-gray-800">
+                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs text-gray-800">
                         <span>Aset Tetap (Fixed Assets)</span>
                         <span>Nominal (Rp)</span>
                     </div>
@@ -262,7 +258,7 @@
 
             {{-- TOTAL ASET --}}
             <div class="p-4 bg-emerald-100/75 border-t-2 border-[#15803d] flex items-center justify-between font-bold text-sm text-emerald-950">
-                <span class="uppercase tracking-wider">TOTAL ASET (AKTIVA)</span>
+                <span class="">TOTAL ASET (AKTIVA)</span>
                 <span class="font-mono text-base font-extrabold text-[#15803d]">
                     Rp {{ number_format($totAssets, 2, ',', '.') }}
                 </span>
@@ -274,7 +270,7 @@
             <div class="p-4 border-b border-gray-200 bg-blue-50/60 flex items-center justify-between">
                 <div class="flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-blue-600"></span>
-                    <h3 class="text-sm font-bold text-blue-950 uppercase tracking-wider">LIABILITAS &amp; EKUITAS (PASIVA)</h3>
+                    <h3 class="text-sm font-bold text-blue-950">LIABILITAS &amp; EKUITAS (PASIVA)</h3>
                 </div>
                 <span class="text-xs font-mono font-bold text-blue-800">Per {{ \Carbon\Carbon::parse($asOfDate)->format('d M Y') }}</span>
             </div>
@@ -282,7 +278,7 @@
             <div class="p-4 space-y-6">
                 {{-- LIABILITAS JANGKA PENDEK --}}
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs uppercase tracking-wider text-gray-800">
+                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs text-gray-800">
                         <span>Liabilitas Jangka Pendek (Current Liabilities)</span>
                         <span>Nominal (Rp)</span>
                     </div>
@@ -308,7 +304,7 @@
                 {{-- LIABILITAS JANGKA PANJANG --}}
                 @if ($reportData['long_term_liabilities']['total'] > 0 || count($reportData['long_term_liabilities']['accounts']) > 0)
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs uppercase tracking-wider text-gray-800">
+                        <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs text-gray-800">
                             <span>Liabilitas Jangka Panjang (Long-Term)</span>
                             <span>Nominal (Rp)</span>
                         </div>
@@ -338,7 +334,7 @@
 
                 {{-- EKUITAS (EQUITY) --}}
                 <div class="space-y-2 pt-2 border-t border-gray-200">
-                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs uppercase tracking-wider text-gray-800">
+                    <div class="flex items-center justify-between pb-1 border-b border-gray-100 font-bold text-xs text-gray-800">
                         <span>Ekuitas &amp; Modal Pemilik</span>
                         <span>Nominal (Rp)</span>
                     </div>
@@ -375,7 +371,7 @@
 
             {{-- TOTAL LIABILITAS & EKUITAS --}}
             <div class="p-4 bg-blue-100/75 border-t-2 border-blue-600 flex items-center justify-between font-bold text-sm text-blue-950">
-                <span class="uppercase tracking-wider">TOTAL LIABILITAS &amp; EKUITAS</span>
+                <span class="">TOTAL LIABILITAS &amp; EKUITAS</span>
                 <span class="font-mono text-base font-extrabold text-blue-700">
                     Rp {{ number_format($totLiabEq, 2, ',', '.') }}
                 </span>

@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Detail SPK: ' . $manufacturingOrder->mo_number . ' – Duta Tunggal ERP')
+@section('title', 'SPK ' . $manufacturingOrder->mo_number . ' – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12" x-data>
     {{-- Header & Tombol Aksi --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.spk.index') }}" class="hover:text-gray-700">Perintah Kerja (SPK)</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $manufacturingOrder->mo_number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $manufacturingOrder->mo_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $manufacturingOrder->mo_number }}</h1>
                 @if ($manufacturingOrder->status === 'draft')
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                         Draft (Menunggu Start)
@@ -53,7 +53,7 @@
                 <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                Cetak Lembar SPK (PDF)
+                Cetak PDF
             </a>
             @endaccessRoute
 
@@ -104,7 +104,6 @@
             <div class="space-y-1.5">
                 <div class="h-1.5 rounded-full {{ in_array($manufacturingOrder->status, ['draft', 'in_progress', 'completed']) ? 'bg-emerald-600' : 'bg-gray-200' }}"></div>
                 <div class="text-xs font-bold text-gray-900">1. Terbitkan SPK</div>
-                <div class="text-[10.5px] text-gray-400">Instruksi target output</div>
             </div>
 
             {{-- Tahap 2: Sedang Dikerjakan --}}
@@ -113,21 +112,18 @@
                 <div class="text-xs font-bold {{ $manufacturingOrder->status === 'in_progress' ? 'text-blue-600' : 'text-gray-900' }}">
                     2. In Progress
                 </div>
-                <div class="text-[10.5px] text-gray-400">Lantai produksi aktif</div>
             </div>
 
             {{-- Tahap 3: Pengeluaran Bahan (Material Issue) --}}
             <div class="space-y-1.5">
                 <div class="h-1.5 rounded-full {{ $manufacturingOrder->status === 'completed' ? 'bg-emerald-600' : 'bg-gray-200' }}"></div>
                 <div class="text-xs font-bold text-gray-900">3. Material Issue</div>
-                <div class="text-[10.5px] text-gray-400">Jurnal BDP diposting</div>
             </div>
 
             {{-- Tahap 4: Hasil Produksi & Selesai --}}
             <div class="space-y-1.5">
                 <div class="h-1.5 rounded-full {{ $manufacturingOrder->status === 'completed' ? 'bg-emerald-600' : 'bg-gray-200' }}"></div>
                 <div class="text-xs font-bold text-gray-900">4. Selesai & Masuk Stok</div>
-                <div class="text-[10.5px] text-gray-400">Pengakuan barang jadi</div>
             </div>
         </div>
     </div>
@@ -138,13 +134,13 @@
         <div class="lg:col-span-2 space-y-6">
             {{-- Kartu 1: Identitas Produksi --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
-                <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
-                    Parameter Instruksi Kerja
+                <h2 class="text-xs font-extrabold text-gray-500 border-b border-gray-100 pb-2">
+                    Rincian SPK
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Produk Jadi Target:</span>
+                        <span class="text-gray-400 block text-[11px]">Produk jadi</span>
                         <span class="font-bold text-gray-900 text-sm block mt-0.5">
                             {{ $plan?->product?->name ?? 'Produk Dihapus' }}
                         </span>
@@ -152,18 +148,17 @@
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Kuantitas Perintah Kerja:</span>
+                        <span class="text-gray-400 block text-[11px]">Qty</span>
                         <span class="font-extrabold text-[#15803d] text-base block mt-0.5">
                             {{ rtrim(rtrim((string)$manufacturingOrder->quantity, '0'), '.') }} {{ $plan?->uom?->name ?? 'Pcs' }}
                         </span>
-                        <span class="text-gray-400 text-[11px]">Target selesai dirakit</span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Resep Formula Acuan:</span>
+                        <span class="text-gray-400 block text-[11px]">BOM</span>
                         @if ($bom?->getKey())
                             <a href="{{ route('manufaktur.bom.show', $bom) }}" class="font-bold text-[#15803d] hover:underline block mt-0.5">
-                                {{ $bom->code }} — {{ $bom->nama_bom }}
+                                {{ $bom->code }} · {{ $bom->nama_bom }}
                             </a>
                         @else
                             <span class="text-gray-500 block mt-0.5">-</span>
@@ -171,21 +166,21 @@
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Gudang Pengambilan Bahan:</span>
+                        <span class="text-gray-400 block text-[11px]">Gudang bahan</span>
                         <span class="font-semibold text-gray-900 block mt-0.5">
                             {{ $warehouse?->name ?? 'Gudang Utama' }}
                         </span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Jadwal Mulai Kerja:</span>
+                        <span class="text-gray-400 block text-[11px]">Mulai</span>
                         <span class="font-semibold text-gray-800 block mt-0.5">
                             {{ $manufacturingOrder->start_date ? $manufacturingOrder->start_date->format('d/m/Y H:i') : '-' }}
                         </span>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block text-[11px]">Estimasi Selesai:</span>
+                        <span class="text-gray-400 block text-[11px]">Target selesai</span>
                         <span class="font-semibold text-gray-800 block mt-0.5">
                             {{ $manufacturingOrder->end_date ? $manufacturingOrder->end_date->format('d/m/Y H:i') : '-' }}
                         </span>
@@ -193,7 +188,7 @@
 
                     @if ($plan?->notes)
                         <div class="sm:col-span-2 p-3 bg-gray-50 rounded-xl border border-gray-100">
-                            <span class="text-gray-400 block text-[10.5px] uppercase font-bold tracking-wider mb-0.5">Catatan Instruksi:</span>
+                            <span class="text-gray-400 block text-[10.5px] font-bold mb-0.5">Catatan</span>
                             <p class="text-gray-700 text-xs">{{ $plan->notes }}</p>
                         </div>
                     @endif
@@ -204,33 +199,32 @@
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
-                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-gray-500">
-                            Kebutuhan Bahan Baku & Cek Kesiapan Gudang
+                        <h2 class="text-xs font-extrabold text-gray-500">
+                            Kebutuhan Bahan Baku
                         </h2>
-                        <p class="text-xs text-gray-400 mt-0.5">Pemeriksaan stok bebas gudang saat ini</p>
                     </div>
 
                     @if ($allAvailable)
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Bahan Baku Siap Lengkap
+                            Bahan lengkap
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                            Bahan Baku Belum Cukup
+                            Bahan kurang
                         </span>
                     @endif
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                        <thead class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                             <tr>
                                 <th class="py-2.5 px-3">Bahan Baku</th>
                                 <th class="py-2.5 px-3 text-center">Dibutuhkan</th>
-                                <th class="py-2.5 px-3 text-center">Stok Bebas Gudang</th>
-                                <th class="py-2.5 px-3 text-center">Kesiapan</th>
+                                <th class="py-2.5 px-3 text-center">Stok bebas</th>
+                                <th class="py-2.5 px-3 text-center">Status</th>
                                 <th class="py-2.5 px-3">Catatan</th>
                             </tr>
                         </thead>
@@ -267,7 +261,7 @@
                             @empty
                                 <tr>
                                     <td colspan="5" class="py-6 text-center text-gray-400">
-                                        Tidak ada rincian material untuk SPK ini.
+                                        Belum ada bahan di SPK ini.
                                     </td>
                                 </tr>
                             @endforelse
@@ -281,7 +275,7 @@
         <div class="space-y-6">
             {{-- Kotak Langkah Berikutnya --}}
             <div class="bg-gradient-to-br from-[#f0fdf4] to-white rounded-2xl border border-[#bbf7d0] p-5 shadow-sm space-y-4">
-                <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#14532d]">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-[#14532d]">
                     <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
@@ -290,7 +284,7 @@
 
                 @if ($manufacturingOrder->status === 'draft')
                     <p class="text-xs text-gray-600 leading-relaxed">
-                        SPK saat ini berstatus <strong>Draft</strong>. Silakan cetak lembar kerja untuk mandor pabrik, pastikan stok bahan baku di gudang sudah siap, lalu klik tombol di bawah untuk memulai pengerjaan.
+                        Cek stok bahan, lalu mulai produksi.
                     </p>
                     <div class="pt-2">
                         @accessRoute('manufaktur.spk.start')
@@ -299,13 +293,13 @@
                             @click="$dispatch('open-modal-start-spk')"
                             class="w-full py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
-                            Mulai Produksi (In Progress)
+                            Mulai Produksi
                         </button>
                         @endaccessRoute
                     </div>
                 @elseif ($manufacturingOrder->status === 'in_progress')
                     <p class="text-xs text-gray-600 leading-relaxed">
-                        Produksi sedang berjalan. Lakukan <strong>Pengeluaran Bahan Baku (Material Issue)</strong> dari gudang ke pos sementara produksi untuk membukukan mutasi stok dan jurnal BDP.
+                        Produksi berjalan. Catat pengeluaran bahan dari gudang.
                     </p>
                     <div class="pt-2 space-y-2">
                         @accessRoute('manufaktur.spk.pdf')
@@ -314,21 +308,21 @@
                             target="_blank"
                             class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
-                            Cetak Surat Perintah Kerja
+                            Cetak SPK
                         </a>
                         @endaccessRoute
                     </div>
                 @elseif ($manufacturingOrder->status === 'completed')
                     <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100 text-xs text-emerald-800 font-semibold">
-                        ✅ Proses produksi SPK ini telah selesai sepenuhnya dan barang jadi telah diakui ke stok gudang.
+                        Produksi selesai. Barang jadi sudah masuk stok.
                     </div>
                 @endif
             </div>
 
             {{-- Kartu Riwayat Produksi Aktual --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-                <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">
-                    Catatan Hasil Jadi Aktual
+                <h3 class="text-xs font-extrabold text-gray-500 border-b border-gray-100 pb-2">
+                    Hasil Produksi
                 </h3>
 
                 @if ($manufacturingOrder->productions->count() > 0)
@@ -342,7 +336,7 @@
                     </div>
                 @else
                     <div class="py-4 text-center text-gray-400 text-xs">
-                        Belum ada pencatatan hasil produksi aktual. (Akan diproses di Fase 3).
+                        Belum ada hasil produksi.
                     </div>
                 @endif
             </div>
@@ -353,19 +347,14 @@
     @accessRoute('manufaktur.spk.start')
     <x-confirmation-modal
         name="start-spk"
-        title="Mulai Proses Produksi"
+        title="Mulai produksi?"
         variant="success"
-        confirm-text="Ya, Mulai Produksi"
+        confirm-text="Mulai"
         cancel-text="Batal"
         action="{{ route('manufaktur.spk.start', $manufacturingOrder) }}"
         method="POST"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin memulai proses produksi sekarang untuk SPK <strong>{{ $manufacturingOrder->mo_number }}</strong>?
-        </p>
-        <p class="text-xs text-[#15803d] mt-2 font-medium">
-            Status SPK akan berpindah ke In Progress dan alur pengeluaran bahan serta pencatatan hasil produksi dapat dilakukan.
-        </p>
+        <p class="text-sm text-gray-600">SPK <strong>{{ $manufacturingOrder->mo_number }}</strong> akan berstatus In Progress.</p>
     </x-confirmation-modal>
     @endaccessRoute
 
@@ -373,31 +362,26 @@
     @accessRoute('manufaktur.spk.cancel')
     <x-confirmation-modal
         name="cancel-spk"
-        title="Batalkan SPK Manufaktur"
+        title="Batalkan SPK?"
         variant="danger"
-        confirm-text="Ya, Batalkan SPK"
+        confirm-text="Batalkan SPK"
         cancel-text="Kembali"
         action="{{ route('manufaktur.spk.cancel', $manufacturingOrder) }}"
         method="POST"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin membatalkan SPK <strong>{{ $manufacturingOrder->mo_number }}</strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            SPK yang dibatalkan tidak dapat diproses lagi untuk produksi atau pengeluaran bahan baku. Seluruh alokasi bahan baku draf akan dibersihkan.
-        </p>
+        <p class="text-sm text-gray-600">SPK <strong>{{ $manufacturingOrder->mo_number }}</strong> tidak bisa diproses lagi setelah dibatalkan.</p>
         <div class="mt-3 text-left">
-            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan Pembatalan:</label>
-            <input type="text" name="cancel_reason" required placeholder="Contoh: Kerusakan mesin / Batal pesanan" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
+            <label class="block text-xs font-semibold text-gray-700 mb-1">Alasan batal</label>
+            <input type="text" name="cancel_reason" required placeholder="Mesin rusak" class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-rose-500 focus:border-rose-500">
         </div>
         @if (auth()->user() && (\App\Support\MenuAccess::isSuper(auth()->user()) || (method_exists(auth()->user(), 'canManageAllCabang') && auth()->user()->canManageAllCabang())))
             <div class="mt-3 p-3 bg-rose-50 border border-rose-200 rounded-xl text-left">
                 <label class="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" name="force_cancel" value="1" class="rounded border-rose-300 text-rose-600 focus:ring-rose-500">
-                    <span class="text-xs font-semibold text-rose-900">Intervensi Batal Darurat (Super Admin)</span>
+                    <span class="text-xs font-semibold text-rose-900">Batal paksa (Super Admin)</span>
                 </label>
                 <p class="text-[11px] text-rose-700 mt-1">
-                    Centang untuk membatalkan SPK secara paksa meskipun bahan baku sudah dikeluarkan. Sistem akan mengembalikan sisa stok bahan baku ke gudang secara otomatis dan membatalkan draf hasil produksi terkait.
+                    Bahan yang sudah keluar dikembalikan ke gudang.
                 </p>
             </div>
         @endif

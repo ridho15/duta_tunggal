@@ -26,7 +26,7 @@
             <input
                 type="search"
                 x-model.debounce.150ms="search"
-                placeholder="Contoh: invoice, kirim, approve"
+                placeholder="invoice, kirim, approve"
                 class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none"
             >
         </label>

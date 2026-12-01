@@ -120,7 +120,7 @@
         for (var i = 0; i < list.length; i++) {
             if (list[i].value === '' && clean(list[i].text) !== '') { return clean(list[i].text); }
         }
-        return this.sel.dataset.placeholder || '-- Pilih --';
+        return this.sel.dataset.placeholder || 'Pilih';
     };
 
     Instance.prototype.hasEmpty = function () {
@@ -218,7 +218,7 @@
         this.items.forEach(function (o, i) {
             if (o.group && o.group !== lastGroup) {
                 var g = document.createElement('li');
-                g.className = 'px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400';
+                g.className = 'px-2.5 pt-2 pb-1 text-xs font-semibold text-gray-600';
                 g.textContent = o.group;
                 self.ul.appendChild(g);
             }
@@ -248,7 +248,7 @@
         if (!this.items.length) {
             var e = document.createElement('li');
             e.className = 'py-5 px-3 text-center text-gray-400 select-none';
-            e.innerHTML = '<div class="font-semibold text-gray-600 text-xs">Tidak Ada Hasil Ditemukan</div><div class="text-[11px] text-gray-400 mt-0.5">Coba kata kunci pencarian yang lain.</div>';
+            e.innerHTML = '<div class="font-semibold text-gray-600 text-xs">Tidak ada hasil</div><div class="text-[11px] text-gray-400 mt-0.5">Coba kata kunci lain.</div>';
             this.ul.appendChild(e);
         }
         this.place();

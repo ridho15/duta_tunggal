@@ -10,10 +10,7 @@
             <span class="text-gray-300">/</span>
             <span class="text-gray-700 font-semibold">Buat Baru</span>
         </nav>
-        <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Terbitkan Surat Jalan</h1>
-        <p class="text-xs text-gray-500 mt-0.5">
-            Pilih Pesanan Penjualan (SO), centang Delivery Order yang siap dikirim, dan atur armada logistik.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Terbitkan Surat Jalan</h1>
     </div>
 
     @if(empty($groupedDOs))
@@ -23,13 +20,10 @@
                     <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-width="2"></path>
                 </svg>
             </div>
-            <h3 class="text-base font-bold text-gray-900">Belum Ada Delivery Order yang Siap Dikirim</h3>
-            <p class="text-xs text-gray-600 max-w-md mx-auto">
-                Surat Jalan hanya dapat diterbitkan untuk Delivery Order berstatus <span class="font-bold">approved</span> yang belum pernah dibuatkan Surat Jalan aktif.
-            </p>
+            <p class="text-sm text-gray-700">Belum ada DO approved yang siap dibuatkan SJ.</p>
             <div class="pt-2">
                 <a href="{{ route('penjualan.so.index') }}" class="inline-flex items-center gap-2 bg-[#15803d] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#14532d] transition">
-                    Lihat Pesanan Penjualan
+                    Lihat SO
                 </a>
             </div>
         </div>
@@ -45,14 +39,13 @@
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">1</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Pilih Pesanan Penjualan (SO)</h2>
-                        <p class="text-xs text-gray-400">Surat Jalan menggabungkan DO-DO yang berasal dari Customer & SO yang sama.</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Pilih Transaksi SO <span class="text-red-500">*</span>
+                            SO <span class="text-red-500">*</span>
                         </label>
                         <select data-searchable
                             id="soSelect"
@@ -72,7 +65,7 @@
                         <div>
                             <span class="text-gray-400 block text-[11px]">Customer & Alamat Kirim:</span>
                             <span id="custName" class="font-bold text-gray-800 text-sm block">-</span>
-                            <span id="custAddress" class="text-gray-500 text-[11px] block mt-0.5">Pilih SO terlebih dahulu</span>
+                            <span id="custAddress" class="text-gray-500 text-[11px] block mt-0.5">Pilih SO dulu</span>
                         </div>
                     </div>
                 </div>
@@ -84,8 +77,8 @@
                     <div class="flex items-center gap-3">
                         <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">2</span>
                         <div>
-                            <h2 class="text-base font-bold text-gray-900">Centang Delivery Order yang Dikirim</h2>
-                            <p class="text-xs text-gray-400">Dapat memilih lebih dari 1 DO untuk pengiriman kolektif dari beberapa gudang.</p>
+                            <h2 class="text-base font-bold text-gray-900">DO yang Dikirim</h2>
+                            <p class="text-xs text-gray-400">Bisa pilih lebih dari 1 DO.</p>
                         </div>
                     </div>
                     <span id="doCountBadge" class="text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-600 rounded-lg">
@@ -139,7 +132,7 @@
                         </div>
                     @endforeach
                     <div id="noSoSelectedHint" class="py-8 text-center text-gray-400 text-xs">
-                        Silakan pilih Pesanan Penjualan (SO) di atas untuk menampilkan Delivery Order terkait.
+                        Pilih SO di atas untuk melihat DO-nya.
                     </div>
                 </div>
             </div>
@@ -149,8 +142,7 @@
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
                     <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">3</span>
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">Pengaturan Armada & Kurir</h2>
-                        <p class="text-xs text-gray-400">Pilih kurir internal atau masukkan nomor resi ekspedisi resmi.</p>
+                        <h2 class="text-base font-bold text-gray-900">Armada & Kurir</h2>
                     </div>
                 </div>
 
@@ -180,7 +172,7 @@
                             value="{{ old('delivery_date', date('Y-m-d')) }}"
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
                         >
-                        <p class="text-[11px] text-gray-500 mt-1">Stok berkurang pada tanggal kirim. Bila di masa depan, barang tetap terkunci sampai tanggal itu. Kosong = tanggal Surat Jalan.</p>
+                        <p class="text-[11px] text-gray-500 mt-1">Stok berkurang di tanggal ini. Kosong = tanggal SJ.</p>
                         @error('delivery_date') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
@@ -221,7 +213,7 @@
                             <input
                                 type="text"
                                 name="expedition_name"
-                                placeholder="Contoh: JNE Trucking / Dakota Cargo"
+                                placeholder="JNE Trucking"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
                             >
                         </div>
@@ -231,7 +223,7 @@
                             <input
                                 type="text"
                                 name="tracking_number"
-                                placeholder="Nomor Resi Pelacakan"
+                                placeholder="JNE0012345678"
                                 class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
                             >
                         </div>
@@ -240,12 +232,12 @@
                     {{-- Jumlah paket (tercetak di Surat Jalan; penerima mencocokkan saat terima) --}}
                     <div>
                         <label for="packageCount" class="block text-xs font-semibold text-gray-700 mb-1.5">Jumlah Paket (Koli)</label>
-                        <input type="number" min="1" max="9999" step="1" name="package_count" id="packageCount" value="{{ old('package_count') }}" placeholder="Contoh: 4" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        <input type="number" min="1" max="9999" step="1" name="package_count" id="packageCount" value="{{ old('package_count') }}" placeholder="4" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
                         @error('package_count')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="packageNote" class="block text-xs font-semibold text-gray-700 mb-1.5">Rincian Paket</label>
-                        <input type="text" maxlength="150" name="package_note" id="packageNote" value="{{ old('package_note') }}" placeholder="Contoh: 2 Bundel, 2 Dus" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        <input type="text" maxlength="150" name="package_note" id="packageNote" value="{{ old('package_note') }}" placeholder="2 bundel, 2 dus" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
                         @error('package_note')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
 
@@ -255,7 +247,7 @@
                         <textarea
                             name="notes"
                             rows="2"
-                            placeholder="Catatan tambahan untuk tim logistik atau penerima barang..."
+                            placeholder=""
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]"
                         ></textarea>
                     </div>
@@ -301,7 +293,7 @@
         if (!soId || !soDataMap[soId]) {
             if (hint) hint.style.display = 'block';
             custName.innerText = '-';
-            custAddress.innerText = 'Pilih SO terlebih dahulu';
+            custAddress.innerText = 'Pilih SO dulu';
             updateSelectedCount();
             return;
         }
@@ -359,7 +351,7 @@
 
     // Auto trigger on initial load if soId passed in query
     document.addEventListener('DOMContentLoaded', function () {
-        const initialSo = document.getElementById('soSelect').value;
+        const initialSo = document.getElementById('soSelect')?.value;
         if (initialSo) {
             selectSO(initialSo);
         }

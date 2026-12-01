@@ -12,12 +12,12 @@
 <div class="max-w-5xl mx-auto space-y-6">
     <div class="flex flex-wrap items-start justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.adjustment.index') }}" class="hover:text-gray-700">Penyesuaian Stok</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Detail</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $adjustment->adjustment_number }}</h1>
+            <h1 class="text-xl font-semibold text-gray-900">{{ $adjustment->adjustment_number }}</h1>
             <p class="text-sm mt-0.5">Status: <span class="font-bold {{ $statusClass }}">{{ $statusText }}</span></p>
         </div>
 
@@ -27,7 +27,7 @@
                 <a href="{{ route('gudang.adjustment.edit', $adjustment) }}" class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl transition">Ubah</a>
                 @endaccessRoute
                 @accessRoute('gudang.adjustment.approve')
-                <form method="POST" action="{{ route('gudang.adjustment.approve', $adjustment) }}" onsubmit="return confirm('Setujui penyesuaian ini? Stok dan jurnal akan langsung berubah dan tidak dapat dibatalkan dari layar ini.')">
+                <form method="POST" action="{{ route('gudang.adjustment.approve', $adjustment) }}" onsubmit="return confirm('Setujui? Stok dan jurnal langsung berubah dan tidak bisa dibatalkan.')">
                     @csrf
                     <button type="submit" class="px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Setujui</button>
                 </form>
@@ -60,23 +60,23 @@
     @endif
 
     <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-sm">
-        <div><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tanggal</dt><dd class="font-semibold text-gray-800">{{ $adjustment->adjustment_date?->format('d/m/Y') }}</dd></div>
-        <div><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Gudang</dt><dd class="font-semibold text-gray-800">{{ $adjustment->warehouse->name }}</dd></div>
-        <div><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Tipe</dt><dd class="font-semibold {{ $isIncrease ? 'text-[#15803d]' : 'text-rose-600' }}">{{ $isIncrease ? 'Penambahan (+)' : 'Pengurangan (-)' }}</dd></div>
-        <div><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Dibuat oleh</dt><dd class="font-semibold text-gray-800">{{ $adjustment->creator->name ?? '-' }}</dd></div>
-        <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Alasan</dt><dd class="text-gray-800">{{ $adjustment->reason }}</dd></div>
+        <div><dt class="text-[11px] font-bold text-gray-500">Tanggal</dt><dd class="font-semibold text-gray-800">{{ $adjustment->adjustment_date?->format('d/m/Y') }}</dd></div>
+        <div><dt class="text-[11px] font-bold text-gray-500">Gudang</dt><dd class="font-semibold text-gray-800">{{ $adjustment->warehouse->name }}</dd></div>
+        <div><dt class="text-[11px] font-bold text-gray-500">Tipe</dt><dd class="font-semibold {{ $isIncrease ? 'text-[#15803d]' : 'text-rose-600' }}">{{ $isIncrease ? 'Penambahan (+)' : 'Pengurangan (-)' }}</dd></div>
+        <div><dt class="text-[11px] font-bold text-gray-500">Dibuat oleh</dt><dd class="font-semibold text-gray-800">{{ $adjustment->creator->name ?? '-' }}</dd></div>
+        <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Alasan</dt><dd class="text-gray-800">{{ $adjustment->reason }}</dd></div>
         @if ($adjustment->notes)
-            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Catatan</dt><dd class="text-gray-800 whitespace-pre-line">{{ $adjustment->notes }}</dd></div>
+            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Catatan</dt><dd class="text-gray-800 whitespace-pre-line">{{ $adjustment->notes }}</dd></div>
         @endif
         @if ($adjustment->approved_at)
-            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">{{ $adjustment->status === 'approved' ? 'Disetujui' : 'Ditolak' }} oleh</dt><dd class="text-gray-800">{{ $adjustment->approver->name ?? '-' }}, {{ $adjustment->approved_at->format('d/m/Y H:i') }}</dd></div>
+            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">{{ $adjustment->status === 'approved' ? 'Disetujui' : 'Ditolak' }} oleh</dt><dd class="text-gray-800">{{ $adjustment->approver->name ?? '-' }}, {{ $adjustment->approved_at->format('d/m/Y H:i') }}</dd></div>
         @endif
     </dl>
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="bg-gray-50 text-gray-500 uppercase tracking-wider text-[11px]">
+                <thead class="bg-gray-50 text-gray-500 text-[11px]">
                     <tr>
                         <th scope="col" class="px-4 py-3 font-bold">Produk</th>
                         <th scope="col" class="px-4 py-3 font-bold">Rak</th>

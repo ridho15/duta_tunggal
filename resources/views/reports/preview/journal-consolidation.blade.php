@@ -254,7 +254,7 @@
                 @if($selectedBranches->isNotEmpty())
                     <br>Cabang: {{ $selectedBranches->pluck('nama')->join(', ') }}
                 @else
-                    <br>Cabang: Semua cabang dalam scope akses
+                    <br>Cabang: Semua cabang
                 @endif
                 <br>Tampilan: {{ $report['filters']['group_by_branch'] ? 'Dikelompokkan per cabang' : 'Konsolidasi seluruh cabang' }}
                 @if(!empty($report['filters']['journal_type']))
@@ -305,8 +305,7 @@
 
         @if(! $report['balanced'])
             <div class="note-box">
-                <strong>Perhatian</strong>
-                Total debit dan kredit tidak seimbang. Selisih saat ini adalah Rp {{ number_format(abs($report['difference']), 0, ',', '.') }}.
+                Debit dan kredit tidak seimbang, selisih Rp {{ number_format(abs($report['difference']), 0, ',', '.') }}. Periksa jurnal di bawah.
             </div>
         @endif
 
@@ -314,7 +313,6 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Ringkasan per Akun</h2>
-                    <div class="section-subtitle">Agregasi saldo debit, kredit, dan selisih untuk seluruh akun dalam periode laporan.</div>
                 </div>
                 <div class="section-subtitle">{{ count($report['coa_summary']) }} akun</div>
             </div>
@@ -409,9 +407,6 @@
             </details>
         @endforeach
 
-        <div class="footer">
-            Journal consolidation preview generated from shared report service.
-        </div>
     </div>
 </body>
 </html>

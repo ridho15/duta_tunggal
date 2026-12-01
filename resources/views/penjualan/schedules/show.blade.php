@@ -12,7 +12,7 @@
                 <span class="text-gray-700 font-semibold">{{ $deliverySchedule->schedule_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $deliverySchedule->schedule_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $deliverySchedule->schedule_number }}</h1>
                 @php
                     $badgeColor = match($deliverySchedule->status) {
                         'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
@@ -29,7 +29,7 @@
                 </span>
             </div>
             <p class="text-xs text-gray-500 mt-0.5">
-                Rencana pengiriman cabang {{ $deliverySchedule->cabang->nama ?? '-' }} pada {{ optional($deliverySchedule->scheduled_date)->format('d F Y, H:i') }} WIB.
+                Cabang {{ $deliverySchedule->cabang->nama ?? '-' }} · {{ optional($deliverySchedule->scheduled_date)->format('d F Y, H:i') }} WIB
             </p>
         </div>
 
@@ -137,11 +137,8 @@
                     <div>
                         <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                            Manifes Muatan Dokumen ({{ $relatedDOs->count() }} DO, {{ $relatedSJs->count() }} Surat Jalan)
+                            Muatan ({{ $relatedDOs->count() }} DO, {{ $relatedSJs->count() }} SJ)
                         </h2>
-                        <p class="text-[11px] text-gray-500 mt-0.5">
-                            Daftar tujuan pengantaran customer beserta rincian item barang di masing-masing pesanan.
-                        </p>
                     </div>
                 </div>
 
@@ -184,7 +181,7 @@
                                     <span class="text-gray-500 block text-[11px]">{{ $customer->phone ?? '-' }}</span>
                                 </div>
                                 <div>
-                                    <span class="text-[11px] text-gray-400 block">Alamat Pengantaran:</span>
+                                    <span class="text-[11px] text-gray-400 block">Alamat:</span>
                                     <span class="text-gray-700 text-[11px]">{{ $customer->address ?? '-' }}</span>
                                 </div>
                             </div>
@@ -195,7 +192,7 @@
                             @if($items && $items->count() > 0)
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left text-xs">
-                                        <thead class="bg-gray-50 text-gray-500 font-semibold text-[10px] uppercase">
+                                        <thead class="bg-gray-50 text-gray-500 font-semibold text-[10px]">
                                             <tr>
                                                 <th class="px-3 py-1.5">Produk</th>
                                                 <th class="px-3 py-1.5 text-right">Qty Kirim</th>
@@ -225,7 +222,7 @@
                         </div>
                     @empty
                         <div class="p-8 text-center text-xs text-gray-400">
-                            Tidak ada Delivery Order yang tertaut langsung ke jadwal ini.
+                            Belum ada DO di jadwal ini.
                         </div>
                     @endforelse
                 </div>
@@ -236,7 +233,7 @@
                 <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                        Dokumen Surat Jalan Resmi Tertaut
+                        Surat Jalan
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach($relatedSJs as $sj)
@@ -273,7 +270,7 @@
                 <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-2">
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                        Catatan & Riwayat Status
+                        Catatan & Riwayat
                     </h2>
                     <div class="text-xs text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100 whitespace-pre-line font-mono">
                         {{ $deliverySchedule->notes }}
@@ -289,7 +286,7 @@
             <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
                 <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                    Alokasi Armada & Pengemudi
+                    Armada & Driver
                 </h2>
 
                 <div class="space-y-3 text-xs">
@@ -316,7 +313,7 @@
 
                     @if($deliverySchedule->tracking_number)
                         <div>
-                            <span class="text-gray-400 block text-[11px]">Nomor Resi / AWB</span>
+                            <span class="text-gray-400 block text-[11px]">No. Resi</span>
                             <span class="font-mono font-bold text-gray-900">{{ $deliverySchedule->tracking_number }}</span>
                         </div>
                     @endif
@@ -327,7 +324,7 @@
             <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
                 <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                    Informasi Dokumen
+                    Dokumen
                 </h2>
 
                 <div class="space-y-3 text-xs">
@@ -360,7 +357,7 @@
                             @click="$dispatch('open-modal-delete-schedule', { action: '{{ route('penjualan.schedules.destroy', $deliverySchedule->id) }}' })"
                             class="w-full text-center px-4 py-2 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-xl text-xs font-bold transition"
                         >
-                            Hapus Jadwal Ini
+                            Hapus Jadwal
                         </button>
                     </div>
                     @endaccessRoute
@@ -387,7 +384,7 @@
             @csrf
             <div class="space-y-3">
                 <p class="text-xs text-gray-600">
-                    Jadwal <strong id="failScheduleNumber" class="text-gray-900"></strong> akan ditandai gagal. Seluruh DO terkait yang sedang dikirim akan menjadi <em>delivery_failed</em> dan stok fisik akan dikembalikan ke gudang secara otomatis.
+                    Jadwal <strong id="failScheduleNumber" class="text-gray-900"></strong> ditandai gagal. Stok DO terkait kembali ke gudang.
                 </p>
 
                 <div>
@@ -397,7 +394,7 @@
                         rows="3"
                         required
                         minlength="5"
-                        placeholder="Contoh: Toko penerima tutup, jalan terputus, atau armada mengalami kendala mesin..."
+                        placeholder="Toko penerima tutup"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                     ></textarea>
                 </div>
@@ -433,7 +430,7 @@
             @csrf
             <div class="space-y-3">
                 <p class="text-xs text-gray-600">
-                    Batalkan jadwal <strong id="cancelScheduleNumber" class="text-gray-900"></strong>. Muatan SJ dan DO akan dibebaskan sehingga dapat dijadwalkan kembali.
+                    Batalkan jadwal <strong id="cancelScheduleNumber" class="text-gray-900"></strong>? SJ dan DO bisa dijadwalkan lagi.
                 </p>
 
                 <div>
@@ -441,7 +438,7 @@
                     <input
                         type="text"
                         name="cancel_reason"
-                        placeholder="Contoh: Perubahan rute atau driver berhalangan..."
+                        placeholder="Driver berhalangan"
                         class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-gray-500"
                     >
                 </div>
@@ -493,10 +490,10 @@ function closeCancelModal() {
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin memberangkatkan armada untuk jadwal <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span>?
+            Berangkatkan jadwal <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span>?
         </p>
         <p class="text-xs text-blue-600 bg-blue-50 border border-blue-100 rounded-lg p-2.5 mt-2">
-            Seluruh Surat Jalan dan Delivery Order terkait akan ditandai terkirim dan stok fisik resmi dikeluarkan dari gudang.
+            SJ dan DO terkait ditandai terkirim dan stok keluar dari gudang.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -512,10 +509,10 @@ function closeCancelModal() {
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin jadwal pengiriman <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span> telah selesai dan diterima dengan baik oleh pelanggan?
+            Jadwal <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span> sudah diterima customer?
         </p>
         <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Status seluruh DO terkait akan ditandai selesai dan jurnal akuntansi pengiriman barang akan dibukukan secara otomatis.
+            DO terkait ditandai selesai dan jurnal pengiriman diposting.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -531,10 +528,10 @@ function closeCancelModal() {
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus dokumen jadwal pengiriman <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span>?
+            Hapus jadwal <span class="font-bold text-gray-900 font-mono">{{ $deliverySchedule->schedule_number }}</span>?
         </p>
         <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5 mt-2">
-            Tindakan ini permanen dan tidak dapat dibatalkan.
+            Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

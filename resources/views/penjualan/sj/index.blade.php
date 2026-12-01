@@ -11,10 +11,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">Surat Jalan</span>
             </nav>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Surat Jalan</h1>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Dokumen pengiriman resmi serah-terima barang ke pihak logistik dan customer.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Surat Jalan</h1>
         </div>
 
         <div>
@@ -45,25 +42,25 @@
         <a href="{{ route('penjualan.sj.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'semua' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['semua'] }}</span>
+            <span>({{ $counts['semua'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'terbit', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'terbit') }}">
             <span>Terbit</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'terbit' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $counts['terbit'] }}</span>
+            <span>({{ $counts['terbit'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'draft', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'draft') }}">
             <span>Draft</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'draft' ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">{{ $counts['draft'] }}</span>
+            <span>({{ $counts['draft'] }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'dibatalkan', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'dibatalkan') }}">
             <span>Dibatalkan</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === 'dibatalkan' ? 'bg-white/20 text-white' : 'bg-red-100 text-red-800' }}">{{ $counts['dibatalkan'] }}</span>
+            <span>({{ $counts['dibatalkan'] }})</span>
         </a>
     </div>
 
@@ -84,7 +81,7 @@
                     type="text"
                     name="q"
                     value="{{ $search }}"
-                    placeholder="Cari nomor SJ, nomor DO, customer, atau kurir..."
+                    placeholder="No. SJ, DO, customer, kurir"
                     class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] placeholder-gray-400"
                 >
             </div>
@@ -105,7 +102,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="px-5 py-3.5">No. Surat Jalan</th>
                         <th class="px-4 py-3.5">Customer & SO</th>
                         <th class="px-4 py-3.5">Delivery Order (Gudang)</th>
@@ -218,7 +215,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-5 py-12 text-center text-gray-400 text-sm">
-                                Tidak ada data Surat Jalan ditemukan.
+                                Tidak ada SJ yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse
@@ -311,7 +308,7 @@
             </div>
         @empty
             <div class="bg-white border border-gray-200 rounded-2xl p-8 text-center text-gray-400 text-sm">
-                Tidak ada data Surat Jalan.
+                Tidak ada SJ yang cocok. Coba ubah filter.
             </div>
         @endforelse
 

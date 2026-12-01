@@ -16,13 +16,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Pembayaran Hutang (AP Settlement)</span>
+                <span class="text-[#15803d] font-bold">Pembayaran Hutang</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pembayaran Hutang Vendor</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola pelunasan tagihan faktur pembelian kepada pemasok melalui akun Kas &amp; Bank, otomatisasi saldo hutang (AP), dan jurnal Buku Besar.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Pembayaran Hutang Vendor</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('pembelian.payments.create')
@@ -44,7 +43,7 @@
         {{-- Total Pembayaran Aktif --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Pembayaran (Aktif)</span>
+                <span class="text-xs font-bold text-gray-500">Total Pembayaran (Aktif)</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -54,13 +53,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($kpi['total_paid']) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Akumulasi pengeluaran kas/bank yang telah diposting</p>
         </div>
 
         {{-- Dibayar Bulan Ini --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Dibayar Bulan Ini</span>
+                <span class="text-xs font-bold text-gray-500">Dibayar Bulan Ini</span>
                 <span class="p-2 bg-blue-50 text-blue-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -76,7 +74,7 @@
         {{-- Draft / Belum Diposting --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Draft / Menunggu Posting</span>
+                <span class="text-xs font-bold text-gray-500">Draft / Menunggu Posting</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -87,13 +85,12 @@
                 <span class="text-xl font-bold text-gray-900">{{ number_format($kpi['draft_count']) }}</span>
                 <span class="text-xs text-gray-500">Dokumen</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Belum memotong saldo hutang atau mencatat jurnal</p>
         </div>
 
         {{-- Total Sisa Hutang Dagang --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Sisa Hutang (AP)</span>
+                <span class="text-xs font-bold text-gray-500">Total Sisa Hutang (AP)</span>
                 <span class="p-2 bg-purple-50 text-purple-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -103,7 +100,6 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($kpi['total_ap_remaining']) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Kewajiban hutang dagang perusahaan yang masih outstanding</p>
         </div>
     </div>
 
@@ -157,7 +153,7 @@
                             type="text"
                             name="q"
                             value="{{ $search }}"
-                            placeholder="Cari No. VP, Ref Transfer, atau Supplier..."
+                            placeholder="No. VP, ref transfer, atau supplier"
                             class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
                         >
                     </div>
@@ -210,7 +206,7 @@
         {{-- Data Table --}}
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-100 text-left text-xs">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
                         <th class="px-4 py-3">No. Pembayaran</th>
                         <th class="px-4 py-3">Tanggal</th>
@@ -391,8 +387,7 @@
                                             <path d="M3 10h18M16 15h2" stroke-width="2" stroke-linecap="round"></path>
                                         </svg>
                                     </div>
-                                    <p class="font-bold text-gray-700 text-sm">Tidak ada data pembayaran hutang yang ditemukan</p>
-                                    <p class="text-xs text-gray-400 max-w-sm">Gunakan tombol di atas untuk mencatat pembayaran hutang vendor baru atau sesuaikan filter pencarian Anda.</p>
+                                    <p class="font-bold text-gray-700 text-sm">Tidak ada pembayaran yang cocok. Ubah filter atau catat pembayaran baru.</p>
                                     @accessRoute('pembelian.payments.create')
                                     <a
                                         href="{{ route('pembelian.payments.create') }}"
@@ -468,7 +463,7 @@
                                     Hapus Draft Pembayaran
                                 </h3>
                                 <div class="mt-2 text-xs text-gray-500 leading-relaxed">
-                                    Apakah Anda yakin ingin menghapus draft pembayaran <span class="font-bold text-gray-900" x-text="deletePaymentNumber"></span>? Tindakan ini tidak dapat dibatalkan.
+                                    Hapus draft <span class="font-bold text-gray-900" x-text="deletePaymentNumber"></span>? Tidak bisa dibatalkan.
                                 </div>
                             </div>
                         </div>

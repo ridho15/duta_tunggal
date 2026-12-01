@@ -38,19 +38,19 @@
     {{-- Header Breadcrumb & Actions --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.returns.index') }}" class="text-gray-500 hover:text-gray-900 transition">Retur Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $return->nota_retur }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $return->nota_retur }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $return->nota_retur }}</h1>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $statusClasses[$return->status] ?? 'bg-gray-100 text-gray-700 border-gray-300' }}">
                     <span class="w-2 h-2 rounded-full {{ $return->status === 'approved' ? 'bg-[#15803d]' : ($return->status === 'pending_approval' ? 'bg-amber-500' : ($return->status === 'rejected' ? 'bg-red-500' : 'bg-gray-400')) }}"></span>
                     {{ $statusLabels[$return->status] ?? ucfirst($return->status) }}
                 </span>
             </div>
-            <p class="text-xs text-gray-500 mt-1">Dokumen pengembalian barang atas Surat Jalan: <strong>{{ $receipt?->receipt_number ?: '-' }}</strong></p>
+            <p class="text-xs text-gray-500 mt-1">GRN: <strong>{{ $receipt?->receipt_number ?: '-' }}</strong></p>
         </div>
 
         {{-- Action Buttons --}}
@@ -234,7 +234,7 @@
                 <svg class="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Dokumen Retur Ini Ditolak
+                Retur ditolak
             </div>
             <p><strong>Alasan:</strong> {{ $return->rejection_notes ?: '-' }}</p>
             <p class="text-[11px] text-gray-500">Ditolak oleh: {{ $return->rejectedBy?->name ?? 'Manajer' }}</p>
@@ -247,7 +247,7 @@
         <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-[#15803d]"></span>
-                Informasi Dokumen Retur &amp; Vendor
+                Dokumen &amp; Vendor
             </h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -260,7 +260,7 @@
                 </div>
 
                 <div>
-                    <span class="text-gray-500 block">Surat Jalan Penerimaan (GRN):</span>
+                    <span class="text-gray-500 block">GRN:</span>
                     @if ($receipt)
                         <a href="{{ route('gudang.penerimaan.show', $receipt->id) }}" class="text-[#15803d] font-bold hover:underline inline-flex items-center gap-1 mt-0.5">
                             {{ $receipt->receipt_number }}
@@ -290,7 +290,7 @@
                 </div>
 
                 <div>
-                    <span class="text-gray-500 block">Surat Jalan Pengembalian (Delivery Note):</span>
+                    <span class="text-gray-500 block">Surat Jalan Retur:</span>
                     <strong class="text-gray-900 mt-0.5 block">
                         {{ $return->delivery_note ?: 'Belum Dicatat' }}
                     </strong>
@@ -336,15 +336,15 @@
                 </div>
 
                 <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100 space-y-1">
-                    <div class="text-[11px] font-bold text-[#15803d] uppercase tracking-wider">Potongan Hutang Dagang (AP)</div>
+                    <div class="text-[11px] font-bold text-[#15803d]">Potongan Hutang Dagang (AP)</div>
                     <div class="text-xl font-extrabold text-[#15803d]">
                         {{ \App\Helpers\MoneyHelper::rupiah($totalAmount) }}
                     </div>
                     <div class="text-[10px] text-gray-500">
                         @if ($return->status === 'approved')
-                            <span class="text-emerald-700 font-semibold">✓ Saldo hutang telah dipotong otomatis.</span>
+                            <span class="text-emerald-700 font-semibold">Hutang sudah dipotong.</span>
                         @else
-                            Akan memotong invoice AP saat disetujui.
+                            Hutang dipotong saat disetujui.
                         @endif
                     </div>
                 </div>
@@ -406,14 +406,14 @@
     {{-- Panel Konten Tab 1: Daftar Barang Diretur --}}
     <div x-show="activeTab === 'items'" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-gray-100 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-gray-900">Rincian Fisik Barang &amp; Harga Satuan PO</h2>
+            <h2 class="text-sm font-bold text-gray-900">Barang &amp; Harga PO</h2>
             <span class="text-xs text-gray-500">{{ $return->purchaseReturnItem->count() }} Macam Produk</span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 uppercase font-semibold text-[11px] tracking-wider">
+                    <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 font-semibold text-[11px]">
                         <th class="py-3 px-4 w-12 text-center">No</th>
                         <th class="py-3 px-4">Barang &amp; Kode</th>
                         <th class="py-3 px-4 text-center">Satuan</th>
@@ -454,13 +454,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-8 text-center text-gray-400">Tidak ada item barang pada dokumen retur ini.</td>
+                            <td colspan="7" class="py-8 text-center text-gray-400">Tidak ada barang di retur ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot>
                     <tr class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900">
-                        <td colspan="3" class="py-3.5 px-4 text-right uppercase tracking-wider text-[11px]">Total:</td>
+                        <td colspan="3" class="py-3.5 px-4 text-right text-[11px]">Total:</td>
                         <td class="py-3.5 px-4 text-center text-sm font-extrabold text-amber-700">{{ number_format($totalQty, 2) }}</td>
                         <td></td>
                         <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#15803d]">
@@ -478,9 +478,8 @@
         <div>
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-                Pelacakan Resolusi Vendor &amp; Nota Debit (Credit Note)
+                Resolusi Vendor &amp; Nota Kredit
             </h2>
-            <p class="text-xs text-gray-500 mt-0.5">Catat nomor nota debit supplier, konfirmasi pemotongan tagihan, atau pengembalian dana tunai.</p>
         </div>
 
         @if ($return->status === 'approved')
@@ -491,20 +490,20 @@
                     {{-- Tanggapan / Bentuk Kompensasi Vendor --}}
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
-                            Bentuk Kompensasi / Tanggapan Vendor
+                            Kompensasi Vendor
                         </label>
                         <select
                             name="supplier_response"
                             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                         >
                             <option value="">-- Pilih Bentuk Kompensasi --</option>
-                            <option value="potong_hutang" {{ $return->supplier_response === 'potong_hutang' ? 'selected' : '' }}>Potong Tagihan Faktur (AP Deduction)</option>
-                            <option value="refund_dana" {{ $return->supplier_response === 'refund_dana' ? 'selected' : '' }}>Pengembalian Dana Kas / Bank (Refund)</option>
-                            <option value="ganti_barang" {{ $return->supplier_response === 'ganti_barang' ? 'selected' : '' }}>Penggantian Barang Baru (Replacement)</option>
+                            <option value="potong_hutang" {{ $return->supplier_response === 'potong_hutang' ? 'selected' : '' }}>Potong Tagihan Faktur</option>
+                            <option value="refund_dana" {{ $return->supplier_response === 'refund_dana' ? 'selected' : '' }}>Refund Kas/Bank</option>
+                            <option value="ganti_barang" {{ $return->supplier_response === 'ganti_barang' ? 'selected' : '' }}>Ganti Barang Baru</option>
                         </select>
                     </div>
 
-                    {{-- No. Nota Kredit / Debit Note Supplier --}}
+                    {{-- No. Nota Kredit Supplier --}}
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
                             No. Nota Kredit / Debit Note Supplier
@@ -513,7 +512,7 @@
                             type="text"
                             name="credit_note_number"
                             value="{{ old('credit_note_number', $return->credit_note_number) }}"
-                            placeholder="Contoh: CN-VEND-2026/099"
+                            placeholder="CN-VEND-2026/099"
                             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                         />
                     </div>
@@ -595,7 +594,7 @@
                     {{-- No. Surat Jalan Pengembalian --}}
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1">
-                            No. Surat Jalan Pengembalian / Delivery Note
+                            No. Surat Jalan Retur
                         </label>
                         <input
                             type="text"
@@ -635,12 +634,12 @@
                 {{-- Catatan Pelacakan --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Catatan Pelacakan Resolusi Vendor
+                        Catatan Resolusi
                     </label>
                     <textarea
                         name="tracking_notes"
                         rows="3"
-                        placeholder="Contoh: Barang telah diserahkan ke bagian gudang vendor pada tgl 20/10/2026. Credit note telah dipotongkan pada faktur INV-001..."
+                        placeholder="CN dipotong di faktur INV-001"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     >{{ old('tracking_notes', $return->tracking_notes) }}</textarea>
                 </div>
@@ -653,7 +652,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
-                        Simpan Data Resolusi Vendor
+                        Simpan Resolusi
                     </button>
                 </div>
             </form>
@@ -663,8 +662,8 @@
                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <div class="text-xs font-bold text-gray-600">Fitur Resolusi &amp; Debit Note Terkunci</div>
-                <div class="text-[11px] text-gray-400 mt-1">Pelacakan nota debit supplier dan refund hanya dapat dicatat setelah dokumen retur berstatus <strong>Disetujui (Approved)</strong>.</div>
+                <div class="text-xs font-bold text-gray-600">Resolusi belum bisa dicatat</div>
+                <div class="text-[11px] text-gray-400 mt-1">Setujui retur dulu.</div>
             </div>
         @endif
     </div>
@@ -673,12 +672,11 @@
     <div x-show="activeTab === 'journal'" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <h2 class="text-sm font-bold text-gray-900">Jurnal Akuntansi Buku Besar (General Ledger)</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Pemotongan Hutang Dagang (2110) pada debit dan Persediaan Gudang (1140.01) pada kredit.</p>
+                <h2 class="text-sm font-bold text-gray-900">Jurnal Buku Besar</h2>
             </div>
             @if ($journalEntries->isNotEmpty())
                 <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-[#15803d]">
-                    ✓ Jurnal Seimbang (Balanced)
+                    Jurnal seimbang
                 </span>
             @endif
         </div>
@@ -687,7 +685,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
-                        <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 uppercase font-semibold text-[11px] tracking-wider">
+                        <tr class="bg-gray-50 border-y border-gray-200 text-gray-600 font-semibold text-[11px]">
                             <th class="py-3 px-4">No. Akun (COA)</th>
                             <th class="py-3 px-4">Nama Akun</th>
                             <th class="py-3 px-4">Keterangan Baris Jurnal</th>
@@ -720,7 +718,7 @@
                     </tbody>
                     <tfoot>
                         <tr class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 font-mono">
-                            <td colspan="3" class="py-3.5 px-4 text-right font-sans uppercase tracking-wider text-[11px]">Total Jurnal:</td>
+                            <td colspan="3" class="py-3.5 px-4 text-right font-sans text-[11px]">Total Jurnal:</td>
                             <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#15803d]">
                                 {{ \App\Helpers\MoneyHelper::rupiah($totalDebit) }}
                             </td>
@@ -736,8 +734,8 @@
                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                <div class="text-sm font-semibold text-gray-600">Belum Ada Jurnal Akuntansi</div>
-                <div class="text-xs text-gray-400 mt-1">Jurnal akuntansi otomatis akan di-posting ke Buku Besar saat dokumen retur berstatus <strong>Disetujui (Approved)</strong>.</div>
+                <div class="text-sm font-semibold text-gray-600">Belum ada jurnal.</div>
+                <div class="text-xs text-gray-400 mt-1">Jurnal terbentuk saat retur disetujui.</div>
             </div>
         @endif
     </div>
@@ -746,7 +744,7 @@
     <div x-show="activeTab === 'audit'" class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
         <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-gray-400"></span>
-            Riwayat Dokumen &amp; Jejak Audit (Audit Trail)
+            Riwayat Dokumen
         </h2>
 
         <div class="space-y-4 text-xs">
@@ -803,15 +801,12 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Setujui Retur Pembelian</h3>
-                    <p class="text-xs text-gray-500">Konfirmasi persetujuan dokumen retur {{ $return->nota_retur }}</p>
+                    <p class="text-xs text-gray-500">{{ $return->nota_retur }}</p>
                 </div>
             </div>
 
             <p class="text-xs text-gray-600 bg-amber-50 p-3 rounded-lg border border-amber-200">
-                Persetujuan akan memicu 3 aksi otomatis:
-                <br>1. Mengurangi stok gudang produk terkait.
-                <br>2. Memotong hutang dagang (AP) vendor terkait.
-                <br>3. Menerbitkan jurnal akuntansi otomatis ke Buku Besar.
+                Stok gudang berkurang, hutang vendor terpotong, dan jurnal dibukukan.
             </p>
 
             <form action="{{ route('pembelian.returns.approve', $return->id) }}" method="POST" class="space-y-4">
@@ -821,7 +816,7 @@
                     <textarea
                         name="approval_notes"
                         rows="2"
-                        placeholder="Contoh: Barang fisik telah dicek tim QC dan diserahkan ke vendor..."
+                        placeholder="Sudah dicek QC"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
                     ></textarea>
                 </div>
@@ -865,7 +860,7 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Tolak Retur Pembelian</h3>
-                    <p class="text-xs text-gray-500">Dokumen {{ $return->nota_retur }} akan dikembalikan ke status draft/ditolak.</p>
+                    <p class="text-xs text-gray-500">{{ $return->nota_retur }} dikembalikan ke pembuat.</p>
                 </div>
             </div>
 
@@ -879,7 +874,7 @@
                         name="rejection_notes"
                         rows="3"
                         required
-                        placeholder="Tuliskan alasan penolakan secara jelas (minimal 5 karakter)..."
+                        placeholder="Qty tidak sesuai fisik"
                         class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
                     ></textarea>
                 </div>
@@ -922,7 +917,7 @@
             </div>
             <div>
                 <h3 class="text-base font-bold text-gray-900">Hapus Dokumen Retur?</h3>
-                <p class="text-xs text-gray-500 mt-1">Dokumen <strong>{{ $return->nota_retur }}</strong> dan seluruh item di dalamnya akan dihapus permanen.</p>
+                <p class="text-xs text-gray-500 mt-1"><strong>{{ $return->nota_retur }}</strong> dihapus permanen.</p>
             </div>
 
             <form action="{{ route('pembelian.returns.destroy', $return->id) }}" method="POST" class="flex items-center justify-center gap-2 pt-2">
@@ -957,7 +952,7 @@
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin mengajukan retur pembelian <span class="font-bold text-gray-900 font-mono">{{ $return->nota_retur }}</span> untuk persetujuan manajer?
+            Ajukan retur <span class="font-bold text-gray-900 font-mono">{{ $return->nota_retur }}</span> untuk disetujui?
         </p>
     </x-confirmation-modal>
     @endaccessRoute

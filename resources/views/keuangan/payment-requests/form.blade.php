@@ -16,8 +16,7 @@
         <span class="text-[#15803d] font-bold">{{ $req ? $req->number : 'Buat baru' }}</span>
     </nav>
     <div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $req ? 'Ubah permintaan ' . $req->number : 'Buat permintaan bayar' }}</h1>
-        <p class="mt-1 text-sm text-gray-700">Pilih akun biaya untuk tiap baris (mis. Biaya ATK, Biaya Asuransi, Biaya Perbaikan Kendaraan). Total dihitung otomatis.</p>
+        <h1 class="text-xl font-semibold text-gray-900">{{ $req ? 'Ubah permintaan ' . $req->number : 'Buat permintaan bayar' }}</h1>
         @if ($req && $req->status === 'rejected' && $req->approval_notes)
             <p class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"><b>Ditolak:</b> {{ $req->approval_notes }}. Perbaiki lalu ajukan ulang.</p>
         @endif
@@ -40,11 +39,11 @@
                 </select>
             </label>
             <label class="text-xs font-semibold text-gray-700 sm:col-span-2">Dibayar kepada
-                <input type="text" name="payee" required maxlength="255" value="{{ old('payee', $req?->payee) }}" placeholder="Contoh: Toko ATK Sinar, Bengkel Jaya Motor, PT Asuransi ABC" class="mt-1 {{ $field }}">
+                <input type="text" name="payee" required maxlength="255" value="{{ old('payee', $req?->payee) }}" placeholder="Bengkel Jaya Motor" class="mt-1 {{ $field }}">
                 @error('payee')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
             </label>
             <label class="text-xs font-semibold text-gray-700 sm:col-span-2">Keperluan
-                <textarea name="description" required maxlength="1000" rows="2" placeholder="Contoh: Ganti ban & servis truk B 9123 XY" class="mt-1 {{ $field }}">{{ old('description', $req?->description) }}</textarea>
+                <textarea name="description" required maxlength="1000" rows="2" placeholder="Ganti ban truk B 9123 XY" class="mt-1 {{ $field }}">{{ old('description', $req?->description) }}</textarea>
                 @error('description')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
             </label>
         </section>
@@ -84,7 +83,7 @@
         </section>
 
         <section class="bg-white rounded-2xl border border-gray-200 p-4" aria-label="Lampiran">
-            <label class="text-xs font-semibold text-gray-700">Lampiran (nota / penawaran, PDF / JPG / PNG, maks. 5 MB)
+            <label class="text-xs font-semibold text-gray-700">Lampiran (PDF/JPG/PNG, maks. 5 MB)
                 <input type="file" name="attachment" accept=".pdf,.jpg,.jpeg,.png" class="cursor-pointer mt-1 block w-full text-sm text-gray-800 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-gray-200">
             </label>
             @if ($req?->attachment_path)<p class="mt-1 text-xs text-gray-600">Lampiran sudah ada; pilih file baru hanya bila ingin mengganti.</p>@endif

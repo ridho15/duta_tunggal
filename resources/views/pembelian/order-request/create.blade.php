@@ -18,13 +18,12 @@
     {{-- Header Breadcrumb & Actions --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#15803d] transition">Permintaan Barang (OR)</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Buat Baru</span>
             </div>
-            <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">Formulir Permintaan Pembelian</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Ajukan permohonan pengadaan barang untuk persediaan stok cabang atau keperluan operasional.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Buat Permintaan Pembelian</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -43,7 +42,7 @@
                 <svg class="w-5 h-5 text-red-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
-                Terdapat kesalahan pada input formulir:
+                Periksa isian berikut:
             </div>
             <ul class="list-disc list-inside text-xs space-y-0.5 text-red-700 pl-6">
                 @foreach ($errors->all() as $err)
@@ -63,14 +62,13 @@
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">1</span>
                 <div>
                     <h2 class="text-base font-bold text-gray-900">Informasi Permintaan</h2>
-                    <p class="text-xs text-gray-500">Tentukan cabang pemohon, tanggal kebutuhan, mata uang utama, dan tujuan pengadaan.</p>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {{-- Nomor Request --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Nomor Request (Otomatis)
                     </label>
                     <input
@@ -84,7 +82,7 @@
 
                 {{-- Tanggal Request --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Permintaan <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -98,7 +96,7 @@
 
                 {{-- Tanggal Dibutuhkan --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Dibutuhkan
                     </label>
                     <input
@@ -114,14 +112,14 @@
                 <div>
                     <x-searchable-select
                         name="cabang_id"
-                        label="Cabang Pemohon Utama"
+                        label="Cabang Pemohon"
                         :options="$cabangs->map(fn($c) => [
                             'id' => $c->id,
                             'label' => $c->nama,
                             'subtext' => $c->kode ?? ''
                         ])"
                         :value="old('cabang_id', $defaultCabangId)"
-                        placeholder="-- Pilih Cabang Pemohon --"
+                        placeholder="Pilih cabang"
                         :required="true"
                     />
                 </div>
@@ -130,7 +128,7 @@
                 <div @change="if ($event.detail !== undefined) { headerCurrencyId = $event.detail; }">
                     <x-searchable-select
                         name="currency_id"
-                        label="Mata Uang Dokumen"
+                        label="Mata Uang"
                         :options="$currencies->map(fn($c) => [
                             'id' => $c->id,
                             'label' => $c->code . ' - ' . $c->name,
@@ -138,34 +136,34 @@
                             'badge' => $c->code
                         ])"
                         :value="old('currency_id', $defaultCurrency->id)"
-                        placeholder="-- Pilih Mata Uang Dokumen --"
+                        placeholder="Pilih mata uang"
                         :required="true"
                     />
                 </div>
 
                 {{-- Keperluan / Divisi --}}
                 <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Keperluan / Divisi Peminta
                     </label>
                     <input
                         type="text"
                         name="purpose"
                         value="{{ old('purpose') }}"
-                        placeholder="Contoh: Stok Menipis Cabang / Operasional"
+                        placeholder="Stok menipis"
                         class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                     />
                 </div>
 
                 {{-- Catatan Tambahan --}}
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-1.5">
-                        Catatan Operasional (Opsional)
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                        Catatan (opsional)
                     </label>
                     <textarea
                         name="note"
                         rows="2"
-                        placeholder="Tambahkan informasi khusus atau instruksi kepada bagian Purchasing..."
+                        placeholder="Kirim minggu ini"
                         class="w-full py-2.5 px-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                     >{{ old('note') }}</textarea>
                 </div>
@@ -179,7 +177,6 @@
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">2</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Rincian Barang yang Diminta</h2>
-                        <p class="text-xs text-gray-500">Pencarian cepat server-side, rekomendasi rekanan termurah, cabang per item, diskon, dan kalkulasi pajak terperinci.</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-auto">
@@ -220,8 +217,7 @@
                 <div class="flex items-center justify-between gap-2 mb-2">
                     <label for="quickSearchInput" class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Pencarian Cepat / Scan Barcode Produk</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Scanner Ready</span>
+                        <span>Cari / scan barcode</span>
                     </label>
                     <span x-text="quickFeedback"
                           :class="quickFeedback ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-1'"
@@ -244,7 +240,7 @@
                            @keydown.enter.prevent="selectHighlightedQuick()"
                            @keydown.escape.prevent="clearQuickSearch()"
                            autocomplete="off"
-                           placeholder="Ketik SKU / nama barang atau tembak barcode scanner..."
+                           placeholder="SKU, nama, atau barcode"
                            class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
@@ -300,10 +296,6 @@
                             </div>
                         </template>
                     </div>
-                </div>
-                <div class="mt-2 flex items-center justify-between text-[11px] text-gray-500">
-                    <span>💡 <em>Klik produk atau tekan Enter untuk menambah/menaikkan kuantitas item di posisi paling atas (#1).</em></span>
-                    <span class="text-[10px] text-gray-400 hidden md:inline">Gunakan panah ↑/↓ untuk navigasi</span>
                 </div>
             </div>
 
@@ -363,7 +355,7 @@
                                             <input
                                                 type="text"
                                                 x-model="item.cabangSearchQuery"
-                                                placeholder="Cari cabang..."
+                                                placeholder="Cari cabang"
                                                 class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
                                                 @click.stop
                                             >
@@ -421,7 +413,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
                             {{-- Produk Async Combobox --}}
                             <div class="md:col-span-5 relative" @click.outside="item.dropdownOpen = false">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                     Produk yang Dipesan <span class="text-red-500">*</span>
                                 </label>
                                 <div class="relative">
@@ -430,7 +422,7 @@
                                         x-model="item.searchQuery" 
                                         @focus="item.dropdownOpen = true"
                                         @input="onSearchInput(item)"
-                                        placeholder="Ketik nama produk atau SKU..."
+                                        placeholder="Nama produk atau SKU"
                                         class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] bg-white transition"
                                     />
                                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
@@ -487,7 +479,7 @@
 
                             {{-- Satuan UOM --}}
                             <div class="md:col-span-1">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                     Satuan
                                 </label>
                                 <div class="w-full py-2 px-2.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-bold text-center text-gray-700" x-text="item.uom || 'Pcs'"></div>
@@ -495,7 +487,7 @@
 
                             {{-- Supplier Rekomendasi / Rekanan Pivot (Searchable Dropdown) --}}
                             <div class="md:col-span-3 relative" @click.outside="item.supplierDropdownOpen = false">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                     Pilihan Rekanan / Supplier
                                 </label>
                                 <input type="hidden" :name="'items[' + index + '][supplier_id]'" :value="item.supplierId">
@@ -535,7 +527,7 @@
                                         <input
                                             type="text"
                                             x-model="item.supplierSearchQuery"
-                                            placeholder="Ketik untuk mencari supplier..."
+                                            placeholder="Cari supplier"
                                             class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
                                             @click.stop
                                         >
@@ -569,14 +561,14 @@
 
                             {{-- Catatan / Spek Item --}}
                             <div class="md:col-span-3">
-                                <label class="block text-[11px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[11px] font-bold text-gray-600 mb-1">
                                     Catatan / Spek Teknis
                                 </label>
                                 <input
                                     type="text"
                                     :name="'items[' + index + '][note]'"
                                     x-model="item.note"
-                                    placeholder="Ukuran, merk, atau spesifikasi khusus..."
+                                    placeholder="Merk X, 1/2 inch"
                                     class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#15803d]"
                                 />
                             </div>
@@ -586,7 +578,7 @@
                         <div class="bg-gray-50/70 rounded-xl p-3 border border-gray-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 text-xs">
                             {{-- Kuantitas --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Kuantitas <span class="text-red-500">*</span>
                                 </label>
                                 <input
@@ -602,7 +594,7 @@
 
                             {{-- Harga Pokok Acuan (Original Price) --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Harga Acuan (Master/Pivot)
                                 </label>
                                 <div class="w-full py-1.5 px-2.5 bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-600 truncate" x-text="formatRupiah(item.originalPrice)"></div>
@@ -611,7 +603,7 @@
 
                             {{-- Estimasi Harga Satuan (Unit Price Diajukan - Rupiah Masking) --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Estimasi Harga Satuan <span class="text-red-500">*</span>
                                 </label>
                                 <div class="relative">
@@ -632,7 +624,7 @@
 
                             {{-- Diskon (%) --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Diskon Item (%)
                                 </label>
                                 <input
@@ -649,7 +641,7 @@
 
                             {{-- Tipe Pajak (Pill Buttons) --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Perlakuan Pajak
                                 </label>
                                 <div class="flex items-center rounded-lg border border-gray-300 bg-white p-0.5 text-[11px] font-semibold">
@@ -684,7 +676,7 @@
 
                             {{-- Mata Uang Item (Inherit) --}}
                             <div>
-                                <label class="block text-[10px] font-bold uppercase tracking-wider text-gray-600 mb-1">
+                                <label class="block text-[10px] font-bold text-gray-600 mb-1">
                                     Mata Uang Item
                                 </label>
                                 <select
@@ -728,7 +720,7 @@
                     <span>Total Kuantitas: <strong class="text-gray-900 font-bold" x-text="totalQuantity()"></strong></span>
                 </div>
                 <div class="flex items-center gap-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Estimasi Total Pengadaan:</span>
+                    <span class="text-xs font-bold text-gray-500">Estimasi Total Pengadaan:</span>
                     <span class="text-xl font-extrabold text-[#15803d]" x-text="formatRupiah(totalEstimatedAmount())"></span>
                 </div>
             </div>
@@ -1102,13 +1094,13 @@ function orderRequestForm(config) {
                 this.items.unshift(existingItem);
 
                 const uom = existingItem.uom || 'Pcs';
-                this.showQuickFeedback(`+1 [${p.sku || '-'}] (Dipindahkan ke posisi #1 · Total: ${existingItem.quantity} ${uom})`);
+                this.showQuickFeedback(`+1 [${p.sku || '-'}], total ${existingItem.quantity} ${uom}`);
             } else if (this.items.length === 1 && !this.items[0].productId) {
                 // Ada 1 baris kosong bawaan di paling atas -> Pakai baris tersebut
                 this.selectProduct(this.items[0], p);
                 this.items[0].quantity = 1;
                 this.items[0].isOpen = true;
-                this.showQuickFeedback(`Item [${p.sku || '-'}] dimasukkan ke posisi teratas (#1)`);
+                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             } else {
                 // Item baru -> Buat item baru dan masukkan ke paling atas (unshift)
                 this.collapseAll();
@@ -1117,7 +1109,7 @@ function orderRequestForm(config) {
                 newItem.quantity = 1;
                 newItem.isOpen = true;
                 this.items.unshift(newItem);
-                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan di posisi teratas (#1)`);
+                this.showQuickFeedback(`Item [${p.sku || '-'}] ditambahkan`);
             }
 
             this.clearQuickSearch();

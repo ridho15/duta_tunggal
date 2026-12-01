@@ -17,13 +17,13 @@
     {{-- Header & Status Stepper --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#15803d] transition">Pesanan Pembelian</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $purchaseOrder->po_number }}</span>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
-                <h1 class="text-2xl font-extrabold text-gray-900 tracking-tight">{{ $purchaseOrder->po_number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $purchaseOrder->po_number }}</h1>
                 @php
                     $statusBadge = match($purchaseOrder->status) {
                         'draft' => ['bg' => 'bg-gray-100', 'text' => 'text-gray-700', 'label' => 'Draf'],
@@ -202,7 +202,7 @@
         };
     @endphp
     <div class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Alur Pemrosesan Pesanan (Workflow)</h3>
+        <h3 class="text-xs font-bold text-gray-500 mb-3">Alur Pemrosesan Pesanan (Workflow)</h3>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
             {{-- Step 1 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ $currentStep >= 1 ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
@@ -267,7 +267,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {{-- Card Info Supplier --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">Informasi Supplier</h3>
+            <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">Informasi Supplier</h3>
             <div class="space-y-1.5 text-sm">
                 <div class="font-bold text-gray-900 text-base">{{ $purchaseOrder->supplier->perusahaan ?? '-' }}</div>
                 <div class="text-gray-600 text-xs flex items-center gap-1.5">
@@ -290,7 +290,7 @@
 
         {{-- Card Info Pengiriman & Termin --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">Logistik & Syarat Pembayaran</h3>
+            <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">Logistik & Syarat Pembayaran</h3>
             <div class="space-y-2 text-xs">
                 <div class="flex justify-between">
                     <span class="text-gray-400">Cabang:</span>
@@ -310,7 +310,7 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-400">Termin Pembayaran:</span>
-                    <span class="font-bold text-gray-900 uppercase">{{ str_replace('_', ' ', $purchaseOrder->top_type ?? 'COD') }}</span>
+                    <span class="font-semibold text-gray-900">{{ str_replace('_', ' ', $purchaseOrder->top_type ?? 'COD') }}</span>
                 </div>
                 @if ($purchaseOrder->tempo_hutang > 0)
                     <div class="flex justify-between">
@@ -335,7 +335,7 @@
 
         {{-- Card Ringkasan Finansial & Pemenuhan --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-100 pb-2">Status Pemenuhan & Nilai PO</h3>
+            <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">Status Pemenuhan & Nilai PO</h3>
             <div class="space-y-2 text-sm">
                 <div class="flex justify-between items-baseline">
                     <span class="text-gray-400 text-xs">Grand Total PO:</span>
@@ -378,7 +378,7 @@
 
     {{-- Tabs Navigasi Detail & Dokumen Terkait --}}
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div class="flex border-b border-gray-200 text-xs font-bold uppercase tracking-wider text-gray-500 px-4 pt-2 overflow-x-auto">
+        <div class="flex border-b border-gray-200 text-xs font-bold text-gray-500 px-4 pt-2 overflow-x-auto">
             <button
                 type="button"
                 @click="activeTab = 'items'"
@@ -394,7 +394,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Penerimaan Gudang</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-gray-100 text-gray-600">{{ $purchaseOrder->purchaseReceipt->count() }}</span>
+                <span class="font-normal">({{ $purchaseOrder->purchaseReceipt->count() }})</span>
             </button>
             <button
                 type="button"
@@ -403,7 +403,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Inspeksi QC</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-gray-100 text-gray-600">{{ $purchaseOrder->qualityControls->count() }}</span>
+                <span class="font-normal">({{ $purchaseOrder->qualityControls->count() }})</span>
             </button>
             <button
                 type="button"
@@ -412,7 +412,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Tagihan Supplier</span>
-                <span class="px-1.5 py-0.5 rounded-full text-[10px] bg-gray-100 text-gray-600">{{ $purchaseOrder->invoice->count() }}</span>
+                <span class="font-normal">({{ $purchaseOrder->invoice->count() }})</span>
             </button>
         </div>
 
@@ -421,7 +421,7 @@
             {{-- Desktop Table --}}
             <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                    <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                         <tr>
                             <th class="py-3 px-4 w-10 text-center">#</th>
                             <th class="py-3 px-4">Produk & SKU</th>
@@ -565,7 +565,7 @@
         {{-- Tab 2: Penerimaan Gudang --}}
         <div x-show="activeTab === 'receipts'" class="p-4 space-y-4">
             <div class="flex items-center justify-between pb-2 border-b border-gray-100">
-                <div class="text-xs text-gray-500 font-semibold">Riwayat Surat Jalan Masuk & Penerimaan Fisik Gudang</div>
+                <div class="text-xs text-gray-500 font-semibold">Riwayat Penerimaan Gudang</div>
                 @if (in_array($purchaseOrder->status, ['approved', 'partially_received']))
                     @accessRoute('gudang.penerimaan.create')
                     <a
@@ -584,9 +584,9 @@
             @if ($purchaseOrder->purchaseReceipt->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
-                                <th class="py-2.5 px-3">No. Penerimaan (SJ Masuk)</th>
+                                <th class="py-2.5 px-3">No. Penerimaan</th>
                                 <th class="py-2.5 px-3">Tanggal Terima</th>
                                 <th class="py-2.5 px-3">No. SJ Vendor</th>
                                 <th class="py-2.5 px-3">Penerima Gudang</th>
@@ -635,8 +635,7 @@
                     <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                     </svg>
-                    <div class="text-sm font-semibold text-gray-600">Belum Ada Riwayat Penerimaan Gudang</div>
-                    <div class="text-xs text-gray-400 mt-0.5">Barang pesanan belum diterima di gudang atau belum dibuatkan dokumen Goods Receipt.</div>
+                    <div class="text-sm font-semibold text-gray-600">Belum ada penerimaan.</div>
                     @if (in_array($purchaseOrder->status, ['approved', 'partially_received']))
                         <div class="mt-3">
                             @accessRoute('gudang.penerimaan.create')
@@ -647,7 +646,7 @@
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                                 </svg>
-                                <span>Catat Penerimaan Barang Sekarang</span>
+                                <span>Catat Penerimaan</span>
                             </a>
                             @endaccessRoute
                         </div>
@@ -661,7 +660,7 @@
             @if ($purchaseOrder->qualityControls->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">No. Dokumen QC</th>
                                 <th class="py-2.5 px-3">Tanggal QC</th>
@@ -690,8 +689,7 @@
                     <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <div class="text-sm font-semibold text-gray-600">Belum Ada Pemeriksaan Mutu (QC)</div>
-                    <div class="text-xs text-gray-400 mt-0.5">Pemeriksaan kualitas akan tercatat saat barang tiba dan diinspeksi oleh tim QC.</div>
+                    <div class="text-sm font-semibold text-gray-600">Belum ada pemeriksaan QC.</div>
                 </div>
             @endif
         </div>
@@ -701,7 +699,7 @@
             @if ($purchaseOrder->invoice->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm text-gray-600">
-                        <thead class="bg-gray-50 text-xs uppercase font-bold text-gray-500 border-b border-gray-200">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700 border-b border-gray-200">
                             <tr>
                                 <th class="py-2.5 px-3">No. Tagihan Pembelian</th>
                                 <th class="py-2.5 px-3">Tanggal Tagihan</th>
@@ -734,8 +732,7 @@
                     <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14l6-6m0 0l-6-6m6 6H3" />
                     </svg>
-                    <div class="text-sm font-semibold text-gray-600">Belum Ada Tagihan Pembelian</div>
-                    <div class="text-xs text-gray-400 mt-0.5">Tagihan supplier (Purchase Invoice) belum diterbitkan untuk pesanan ini.</div>
+                    <div class="text-sm font-semibold text-gray-600">Belum ada faktur pembelian.</div>
                 </div>
             @endif
         </div>
@@ -744,7 +741,7 @@
     {{-- Catatan & Alasan Penutupan --}}
     @if ($purchaseOrder->note)
         <div class="bg-amber-50/70 rounded-2xl border border-amber-200/80 p-4 text-xs text-amber-900 leading-relaxed shadow-xs">
-            <span class="font-bold">Catatan Vendor / Instruksi Pengiriman:</span>
+            <span class="font-bold">Catatan untuk supplier:</span>
             <div class="mt-1 text-gray-700 whitespace-pre-line">{{ $purchaseOrder->note }}</div>
         </div>
     @endif
@@ -781,7 +778,7 @@
                 </div>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed">
-                Setelah disetujui, PO ini berstatus resmi dan siap menerima pengiriman barang dari supplier di gudang.
+                PO siap menerima barang dari supplier.
             </p>
             <form action="{{ route('pembelian.po.approve', $purchaseOrder) }}" method="POST" class="pt-2 flex justify-end gap-2">
                 @csrf
@@ -807,12 +804,12 @@
     >
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100" @click.away="requestCloseModalOpen = false">
             <h3 class="text-base font-bold text-gray-900">Ajukan Penutupan PO</h3>
-            <p class="text-xs text-gray-500">Ajukan penutupan transaksi jika sisa pesanan barang tidak akan dikirim lagi oleh vendor.</p>
+            <p class="text-xs text-gray-500">Untuk sisa pesanan yang tidak akan dikirim supplier.</p>
             <form action="{{ route('pembelian.po.request-close', $purchaseOrder) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alasan Pengajuan <span class="text-red-500">*</span></label>
-                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]" placeholder="Contoh: Stok barang di supplier discontinue, sisa PO disepakati batal..."></textarea>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Pengajuan <span class="text-red-500">*</span></label>
+                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]" placeholder="Barang discontinue"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="requestCloseModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">
@@ -837,12 +834,12 @@
     >
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100" @click.away="closeModalOpen = false">
             <h3 class="text-base font-bold text-gray-900">Tutup Pesanan Pembelian Resmi</h3>
-            <p class="text-xs text-gray-500">PO yang ditutup tidak lagi dapat menerima pengiriman barang di gudang. Masukkan alasan penutupan:</p>
+            <p class="text-xs text-gray-500">PO yang ditutup tidak bisa menerima barang lagi.</p>
             <form action="{{ route('pembelian.po.close', $purchaseOrder) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alasan Penutupan <span class="text-red-500">*</span></label>
-                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Alasan resmi penutupan PO..."></textarea>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Penutupan <span class="text-red-500">*</span></label>
+                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Sisa PO dibatalkan supplier"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="closeModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">
@@ -878,7 +875,7 @@
                 </div>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed">
-                Apakah Anda yakin ingin menghapus dokumen draf ini? Tindakan ini tidak dapat dibatalkan.
+                Tidak bisa dibatalkan.
             </p>
             <form action="{{ route('pembelian.po.destroy', $purchaseOrder) }}" method="POST" class="pt-2 flex justify-end gap-2">
                 @csrf
@@ -911,14 +908,14 @@
                 </div>
                 <div>
                     <h3 class="text-base font-bold text-gray-900">Batalkan Pesanan Pembelian</h3>
-                    <p class="text-xs text-gray-500">Membatalkan PO {{ $purchaseOrder->po_number }} & memulihkan kuota Order Request.</p>
+                    <p class="text-xs text-gray-500">{{ $purchaseOrder->po_number }}. Kuota Order Request dipulihkan.</p>
                 </div>
             </div>
             <form action="{{ route('pembelian.po.cancel', $purchaseOrder) }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Alasan Pembatalan <span class="text-red-500">*</span></label>
-                    <textarea name="reason" rows="3" required minlength="5" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Contoh: Supplier mengonfirmasi stok habis / gagal kesepakatan harga..."></textarea>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Pembatalan <span class="text-red-500">*</span></label>
+                    <textarea name="reason" rows="3" required minlength="5" class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" placeholder="Stok supplier habis"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="cancelModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">

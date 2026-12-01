@@ -7,13 +7,12 @@
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Produk</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Katalog Master Produk</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola katalog barang, SKU, harga beli, harga jual, batas diskon kasir, dan akun persediaan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Katalog Master Produk</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.products.create')
@@ -24,7 +23,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Produk Baru
+                Tambah Produk
             </a>
             @endaccessRoute
         </div>
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Produk (SKU)</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Produk (SKU)</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_products'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
@@ -50,7 +49,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Produk Aktif</p>
+                    <p class="text-xs font-semibold text-gray-500">Produk Aktif</p>
                     <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($kpi['active_products'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -64,7 +63,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Non-Aktif</p>
+                    <p class="text-xs font-semibold text-gray-500">Non-Aktif</p>
                     <p class="text-2xl font-bold text-gray-500 mt-1">{{ number_format($kpi['inactive_products'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-gray-50 text-gray-600 rounded-xl">
@@ -78,7 +77,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Kategori</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Kategori</p>
                     <p class="text-2xl font-bold text-indigo-600 mt-1">{{ number_format($kpi['total_categories'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -100,7 +99,7 @@
                         type="text"
                         name="search"
                         value="{{ $search }}"
-                        placeholder="Ketik SKU, nama produk, atau merek..."
+                        placeholder="Cari SKU, nama, merek"
                         class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -146,7 +145,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3 px-4">SKU & Produk</th>
                         <th class="py-3 px-4">Kategori & Merk</th>
                         <th class="py-3 px-4">Satuan</th>
@@ -271,8 +270,7 @@
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                 </svg>
-                                <p class="text-base font-semibold text-gray-800">Tidak ada produk ditemukan</p>
-                                <p class="text-xs text-gray-500 mt-1">Coba sesuaikan kata kunci pencarian atau buat produk baru.</p>
+                                <p class="text-sm font-semibold text-gray-800">Tidak ada produk yang cocok. Ubah pencarian atau tambah produk.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -291,17 +289,14 @@
     @accessRoute('master.products.destroy')
     <x-confirmation-modal
         name="delete-product"
-        title="Hapus Data Produk"
+        title="Hapus produk?"
         variant="danger"
-        confirm-text="Ya, Hapus Produk"
+        confirm-text="Hapus"
         cancel-text="Batal"
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus produk <strong class="text-gray-900" x-text="data.name"></strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan dan akan mempengaruhi riwayat inventori dan katalog harga.
+            Produk <strong class="text-gray-900" x-text="data.name"></strong> akan dihapus permanen.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

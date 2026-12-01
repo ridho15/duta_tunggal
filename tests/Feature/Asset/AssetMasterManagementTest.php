@@ -106,7 +106,7 @@ class AssetMasterManagementTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('keuangan.asset.create');
-        $response->assertSee('Registrasi Aset Tetap Baru');
+        $response->assertSee('Daftarkan Aset Tetap');
         $response->assertSee('Metode Penyusutan');
     }
 
@@ -191,7 +191,7 @@ class AssetMasterManagementTest extends TestCase
         $response->assertViewIs('keuangan.asset.show');
         $response->assertSee('AST-0002');
         $response->assertSee('Printer Barcode Zebra');
-        $response->assertSee('Siklus Hidup dan Parameter Depresiasi');
+        $response->assertSee('Parameter Penyusutan');
     }
 
     public function test_user_can_update_asset(): void

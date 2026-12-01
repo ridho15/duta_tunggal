@@ -7,13 +7,12 @@
     {{-- Header & Tombol Tambah --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Aset Tetap</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Manajemen Aset Tetap (Fixed Assets)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pencatatan inventaris aset berwujud, nilai perolehan, otomatisasi penyusutan, dan integrasi buku besar.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Aset Tetap</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <a
@@ -63,9 +62,8 @@
         {{-- Total Unit --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Unit</p>
+                <p class="text-xs font-medium text-gray-500">Total Unit</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpis['total_units']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Semua fisik aset</p>
             </div>
             <div class="w-12 h-12 bg-gray-50 text-gray-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -77,9 +75,8 @@
         {{-- Total Nilai Perolehan --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai Perolehan</p>
+                <p class="text-xs font-medium text-gray-500">Nilai Perolehan</p>
                 <h3 class="text-lg font-bold text-gray-900 mt-1">{{ \App\Helpers\MoneyHelper::rupiah($kpis['total_cost']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Harga beli tercatat</p>
             </div>
             <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -91,9 +88,8 @@
         {{-- Akumulasi Penyusutan --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-amber-600 uppercase tracking-wider">Akum. Penyusutan</p>
+                <p class="text-xs font-medium text-amber-600">Akum. Penyusutan</p>
                 <h3 class="text-lg font-bold text-amber-600 mt-1">{{ \App\Helpers\MoneyHelper::rupiah($kpis['total_accumulated_depreciation']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Nilai terdepresiasi</p>
             </div>
             <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,9 +101,8 @@
         {{-- Nilai Buku Saat Ini --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-emerald-700 uppercase tracking-wider">Nilai Buku (NBV)</p>
+                <p class="text-xs font-medium text-emerald-700">Nilai Buku (NBV)</p>
                 <h3 class="text-lg font-bold text-emerald-700 mt-1">{{ \App\Helpers\MoneyHelper::rupiah($kpis['total_book_value']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Nilai sisa buku saat ini</p>
             </div>
             <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -119,9 +114,8 @@
         {{-- Aset Aktif --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Unit Aktif</p>
+                <p class="text-xs font-medium text-gray-500">Unit Aktif</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpis['total_active']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Sedang digunakan</p>
             </div>
             <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -136,13 +130,13 @@
         <form method="GET" action="{{ route('keuangan.asset.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             {{-- Input Pencarian --}}
             <div class="lg:col-span-2">
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Cari Aset</label>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Cari Aset</label>
                 <div class="relative">
                     <input
                         type="text"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="Kode AST-XXXX, nama barang, catatan..."
+                        placeholder="AST-0001"
                         class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,14 +148,14 @@
             {{-- Filter Cabang --}}
             @if ($canManageAll)
             <div>
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Cabang</label>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Cabang</label>
                 <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->kode . ' - ' . $cb->nama])->values()" :value="request('cabang_id')" placeholder="Semua Cabang" size="sm" :auto-submit="true" />
             </div>
             @endif
 
             {{-- Filter Status --}}
             <div>
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Status</label>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
                 <select name="status" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition">
                     <option value="all">Semua Status</option>
                     <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
@@ -172,7 +166,7 @@
 
             {{-- Filter Kategori COA --}}
             <div>
-                <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Kategori Akun</label>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Kategori Akun</label>
                 <x-searchable-select name="asset_coa_id" :options="collect($assetCoas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="request('asset_coa_id')" placeholder="Semua Kategori" size="sm" :auto-submit="true" />
             </div>
 
@@ -200,7 +194,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                         <th class="py-3.5 px-4">Kode & Nama Aset</th>
                         <th class="py-3.5 px-4">Cabang</th>
                         <th class="py-3.5 px-4">Kategori Akun</th>
@@ -290,7 +284,7 @@
                                     <a
                                         href="{{ route('keuangan.asset.show', $asset) }}"
                                         class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
-                                        title="Lihat Detail Profil Aset"
+                                        title="Lihat detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -303,7 +297,7 @@
                                     <a
                                         href="{{ route('keuangan.asset.edit', $asset) }}"
                                         class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                                        title="Ubah Data Aset"
+                                        title="Ubah"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -317,7 +311,7 @@
                                         href="{{ route('keuangan.asset.pdf', $asset) }}"
                                         target="_blank"
                                         class="p-1.5 text-gray-500 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
-                                        title="Cetak Kartu Aset / Barcode PDF"
+                                        title="Cetak kartu aset"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -336,14 +330,13 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                         </svg>
                                     </div>
-                                    <p class="font-bold text-gray-700">Belum Ada Data Aset Tetap</p>
-                                    <p class="text-xs text-gray-400 mt-1 mb-4">Mulai daftarkan aset perusahaan untuk mengelola penyusutan dan nilai buku secara otomatis.</p>
+                                    <p class="font-bold text-gray-700 mb-4">Tidak ada aset. Ubah filter atau daftarkan aset baru.</p>
                                     @accessRoute('keuangan.asset.create')
                                     <a
                                         href="{{ route('keuangan.asset.create') }}"
                                         class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                                     >
-                                        Registrasi Aset Sekarang
+                                        Daftarkan Aset
                                     </a>
                                     @endaccessRoute
                                 </div>

@@ -7,15 +7,14 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengaturan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengguna & Peran</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Profil Pengguna</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Detail Profil Pengguna</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Informasi akun staf, hierarki peran yang diemban, dan transparansi izin akses.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Profil Pengguna</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -94,7 +93,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6">
             {{-- Kontak & Identitas --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Informasi Kontak & Akun</h3>
+                <h3 class="text-xs font-bold text-gray-400">Kontak &amp; Akun</h3>
                 <div class="bg-gray-50/70 rounded-xl p-4 border border-gray-100 space-y-2.5 text-xs">
                     <div class="flex justify-between">
                         <span class="text-gray-500">Nama Depan:</span>
@@ -123,7 +122,7 @@
 
             {{-- Wilayah & Penugasan --}}
             <div class="space-y-3">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Wilayah Kerja & Penugasan</h3>
+                <h3 class="text-xs font-bold text-gray-400">Cabang &amp; Gudang</h3>
                 <div class="bg-gray-50/70 rounded-xl p-4 border border-gray-100 space-y-2.5 text-xs">
                     <div class="flex justify-between">
                         <span class="text-gray-500">Akses Kelola:</span>
@@ -162,8 +161,7 @@
     {{-- Peran & Hak Akses (RBAC) Card --}}
     <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
         <div>
-            <h3 class="text-base font-bold text-gray-900">Peran yang Diemban (Roles)</h3>
-            <p class="text-xs text-gray-500 mt-0.5">Daftar peran Spatie yang memberikan hak akses menu dan fungsi sistem kepada pengguna ini.</p>
+            <h3 class="text-base font-bold text-gray-900">Peran</h3>
         </div>
 
         <div class="flex flex-wrap gap-2 pt-1">
@@ -185,7 +183,7 @@
                     <span>{{ $role->name }}</span>
                 </div>
             @empty
-                <div class="text-xs text-gray-400 italic">Pengguna ini belum memiliki peran aktif.</div>
+                <div class="text-xs text-gray-400 italic">Belum ada peran. Atur di Edit Pengguna.</div>
             @endforelse
         </div>
     </div>
@@ -194,11 +192,10 @@
     <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h3 class="text-base font-bold text-gray-900">Transparansi Hak Akses Sistem (Permissions)</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Izin operasi spesifik yang diwarisi dari peran maupun izin langsung.</p>
+                <h3 class="text-base font-bold text-gray-900">Izin</h3>
             </div>
             <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg">
-                {{ $allPermissions->count() }} Izin Terdaftar
+                ({{ $allPermissions->count() }})
             </span>
         </div>
 
@@ -215,7 +212,7 @@
             </div>
         @else
             <div class="text-xs text-gray-400 italic py-2">
-                Tidak ada izin granular eksplisit yang terdaftar untuk akun ini.
+                Belum ada izin. Atur lewat Atur akses.
             </div>
         @endif
     </div>
@@ -238,7 +235,7 @@
             @csrf
             <div class="space-y-4">
                 <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                    Mengatur ulang kata sandi untuk akun: <span id="resetModalTargetUser" class="font-bold text-gray-900"></span>
+                    Akun: <span id="resetModalTargetUser" class="font-bold text-gray-900"></span>
                 </div>
 
                 <div>

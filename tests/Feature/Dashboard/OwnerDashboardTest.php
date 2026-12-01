@@ -65,8 +65,8 @@ it('DB kosong: owner melihat keterangan kosong, tidak ada angka atau dokumen kar
 
     $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))
         ->assertOk()
-        ->assertSee('Menunggu keputusan Anda')
-        ->assertSee('Tidak ada yang menunggu persetujuan Anda.')
+        ->assertSee('Perlu Persetujuan')
+        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.')
         ->assertSee('Belum ada jurnal penjualan, HPP, atau biaya')
         ->assertDontSee('186.400.000')->assertDontSee('186,4 jt')
         ->assertDontSee('31.200.000')->assertDontSee('12.800.000')
@@ -102,7 +102,7 @@ it('saldo kas & bank sama dengan buku besar akun kas/bank (saldo awal + debit - 
         ->assertSee('Kas Besar')->assertSee('Bank BCA');
 });
 
-it('owner melihat SO, PO dan Permintaan Bayar yang menunggu, dengan tombol Setujui hanya untuk PO dan Permintaan Bayar', function () {
+it('owner melihat SO, PO dan Permintaan Bayar yang menunggu, dengan Setujui dan Tolak langsung di tiap baris', function () {
     $docs = dashPendingDocuments();
 
     $res = $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))->assertOk();
@@ -113,8 +113,43 @@ it('owner melihat SO, PO dan Permintaan Bayar yang menunggu, dengan tombol Setuj
         ->assertSee(route('penjualan.so.show', $docs['so']), false)
         ->assertSee(route('pembelian.po.approve', $docs['po']), false)
         ->assertSee(route('keuangan.payment-requests.approve', $docs['er']), false)
-        ->assertDontSee(route('penjualan.so.approve', $docs['so']), false)
-        ->assertDontSee('Tidak ada yang menunggu persetujuan Anda.');
+        ->assertSee(route('penjualan.so.approve', $docs['so']), false)
+        ->assertSee(route('penjualan.so.reject', $docs['so']), false)
+        ->assertSee(route('pembelian.po.cancel', $docs['po']), false)
+        ->assertSee(route('keuangan.payment-requests.reject', $docs['er']), false)
+        ->assertSee('Tolak SO-DASH-0001?')->assertSee('Alasan penolakan')
+        ->assertDontSee('Tidak ada dokumen yang perlu Anda setujui.');
+});
+
+it('tolak dari dashboard: alasan wajib, dokumen ditolak, kembali ke dashboard (termasuk controller yang biasanya ke halaman dokumen)', function () {
+    $docs = dashPendingDocuments();
+    $owner = dashUser('Owner');
+    $back = ['return_to' => 'dashboard', 'return_cabang_id' => (string) $docs['cabang']->id];
+
+    // Tanpa alasan: ditolak validasi, SO tetap menunggu, tetap di dashboard
+    $this->actingAs($owner)->from(route('dashboard'))->post(route('penjualan.so.reject', $docs['so']), $back)
+        ->assertRedirect(route('dashboard', ['cabang_id' => $docs['cabang']->id]))->assertSessionHasErrors('reason');
+    expect($docs['so']->fresh()->status)->toBe('request_approve');
+
+    $this->post(route('penjualan.so.reject', $docs['so']), $back + ['reason' => 'Harga belum disepakati'])
+        ->assertRedirect(route('dashboard', ['cabang_id' => $docs['cabang']->id]));
+    expect($docs['so']->fresh()->status)->toBe('reject');
+
+    // PO: tolak = batalkan PO
+    $this->post(route('pembelian.po.cancel', $docs['po']), $back + ['reason' => 'Supplier lain lebih murah'])
+        ->assertRedirect(route('dashboard', ['cabang_id' => $docs['cabang']->id]));
+    expect($docs['po']->fresh()->status)->toBe('cancelled');
+
+    // OR approve biasanya mengarah ke halaman OR; dari dashboard kembali ke dashboard
+    $or = \App\Models\OrderRequest::factory()->create(['status' => 'request_approve']);
+    $this->from(route('dashboard'))->post(route('pembelian.or.approve', $or), ['return_to' => 'dashboard'])
+        ->assertRedirect(route('dashboard'));
+    expect($or->fresh()->status)->toBe('approved');
+
+    // Nilai return_to selain "dashboard" diabaikan (tidak bisa dipakai untuk open redirect)
+    $or2 = \App\Models\OrderRequest::factory()->create(['status' => 'request_approve']);
+    $this->post(route('pembelian.or.approve', $or2), ['return_to' => 'https://contoh.invalid'])
+        ->assertRedirect(route('pembelian.or.show', $or2));
 });
 
 it('peran yang tidak berwenang tidak melihat jenis persetujuan itu (Accounting: bukan penyetuju SO/PO/Permintaan Bayar)', function () {
@@ -122,9 +157,9 @@ it('peran yang tidak berwenang tidak melihat jenis persetujuan itu (Accounting: 
 
     $res = $this->actingAs(dashUser('Accounting'))->get(route('dashboard', ['refresh' => 1]))->assertOk();
 
-    $res->assertSee('Menunggu keputusan Anda')
+    $res->assertSee('Perlu Persetujuan')
         ->assertDontSee('SO-DASH-0001')->assertDontSee('PO-DASH-0001')->assertDontSee('PB-DASH-0001')
-        ->assertSee('Tidak ada yang menunggu persetujuan Anda.');
+        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.');
 });
 
 it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak dibagi lewat cache antar user', function () {
@@ -134,7 +169,7 @@ it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak di
     $this->actingAs(dashUser('Accounting'))->get(route('dashboard'))->assertOk()->assertDontSee('PB-DASH-0001');
 
     $this->actingAs(dashUser('Finance Manager'))->get(route('dashboard'))->assertOk()
-        ->assertSee('Ringkasan usaha')
+        ->assertSee('Perlu Persetujuan')
         ->assertSee('PB-DASH-0001')->assertSee('PO-DASH-0001');
 });
 
@@ -155,8 +190,8 @@ it('staf (Sales) mendapat dashboard operasional, bukan dashboard owner', functio
     $this->actingAs(dashUser('Sales'))->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Halo,')
-        ->assertDontSee('Menunggu keputusan Anda')
-        ->assertDontSee('Ringkasan usaha');
+        ->assertDontSee('Perlu Persetujuan')
+        ->assertDontSee('data pukul');
 });
 
 it('laba bulan ini dari buku besar dibanding tanggal yang sama bulan lalu', function () {

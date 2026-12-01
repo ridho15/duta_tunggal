@@ -12,20 +12,19 @@
     {{-- Header Form --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.cashbank.index') }}" class="hover:text-gray-700">Kas &amp; Bank</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Catat Transaksi Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Catat Transaksi Kas &amp; Bank</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Membukukan mutasi penerimaan kas/bank (masuk) atau pengeluaran operasional (keluar) beserta jurnal otomatis.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Catat Transaksi Kas &amp; Bank</h1>
         </div>
         <div>
             <a
                 href="{{ route('keuangan.cashbank.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                &larr; Kembali ke Daftar
+                &larr; Kembali
             </a>
         </div>
     </div>
@@ -36,18 +35,18 @@
 
         {{-- Kartu 1: Tipe Transaksi & Rekening Kas/Bank --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
                 </span>
-                1. Tipe Transaksi &amp; Akun Kas / Bank
+                1. Tipe &amp; Rekening
             </h2>
 
             {{-- Pemilihan Tipe Transaksi Visual --}}
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tipe Mutasi <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-gray-700 mb-2">Tipe Mutasi <span class="text-rose-500">*</span></label>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     <label
                         class="border rounded-xl p-3.5 flex flex-col items-center justify-center text-center cursor-pointer transition relative"
@@ -161,10 +160,10 @@
                     @endphp
                     <x-searchable-select
                         name="account_coa_id"
-                        label="Pilih Rekening Kas / Bank (Sumber/Tujuan Dana)"
+                        label="Rekening kas / bank"
                         :options="$cashBankOptions"
                         :value="old('account_coa_id', '')"
-                        placeholder="-- Cari dan Pilih Akun Kas atau Bank (1111* / 1112*) --"
+                        placeholder="Cari rekening"
                         required="true"
                     />
                     @error('account_coa_id')
@@ -177,13 +176,13 @@
         {{-- Kartu 2: Nominal & Alokasi Akun Lawan --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-2.5">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                         </svg>
                     </span>
-                    2. Nominal &amp; Alokasi Akun Lawan
+                    2. Nominal &amp; Akun Lawan
                 </h2>
 
                 {{-- Mode Switch (Single vs Breakdown) --}}
@@ -202,7 +201,7 @@
                         :class="mode === 'breakdown' ? 'bg-white text-gray-900 shadow-xs font-bold' : 'text-gray-500 hover:text-gray-900 font-medium'"
                         class="px-2.5 py-1 text-xs rounded-md transition"
                     >
-                        Rincian Multi-Akun (Breakdown)
+                        Rincian Multi-Akun
                     </button>
                 </div>
             </div>
@@ -225,10 +224,10 @@
                         @endphp
                         <x-searchable-select
                             name="offset_coa_id"
-                            label="Akun Lawan (Pos Beban / Pendapatan / Kewajiban)"
+                            label="Akun lawan"
                             :options="$offsetOptions"
                             :value="old('offset_coa_id', '')"
-                            placeholder="-- Pilih Akun Lawan --"
+                            placeholder="Cari akun"
                         />
                         @error('offset_coa_id')
                             <p class="mt-1 text-xs text-rose-600 font-semibold">{{ $message }}</p>
@@ -268,11 +267,9 @@
 
             {{-- MODE RINCIAN (BREAKDOWN MULTI-AKUN) --}}
             <div x-show="mode === 'breakdown'" class="space-y-3">
-                <p class="text-xs text-gray-500">Gunakan rincian jika 1 transaksi membiayai beberapa pos akun (misal: Biaya Listrik + Biaya Air + Biaya Kebersihan). Total rincian akan otomatis menjadi total transaksi.</p>
-
                 <div class="border border-gray-200 rounded-lg overflow-hidden">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold uppercase text-[11px]">
+                        <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                             <tr>
                                 <th class="py-2.5 px-3 w-1/3">Akun COA Rincian</th>
                                 <th class="py-2.5 px-3">Keterangan / Memo</th>
@@ -304,7 +301,7 @@
                                             x-model="detail.description"
                                             :disabled="mode !== 'breakdown'"
                                             class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
-                                            placeholder="Deskripsi rincian pos..."
+                                            placeholder="Biaya listrik"
                                         >
                                     </td>
                                     <td class="py-2 px-3 text-right">
@@ -342,7 +339,7 @@
                         <tfoot class="bg-gray-50 border-t border-gray-200 font-bold">
                             <tr>
                                 <td colspan="2" class="py-2.5 px-3 text-right text-gray-700">
-                                    Total Akumulasi Rincian:
+                                    Total rincian:
                                 </td>
                                 <td class="py-2.5 px-3 text-right text-sm text-emerald-700 font-bold">
                                     Rp <span x-text="formatNumber(amount)"></span>
@@ -368,20 +365,20 @@
 
         {{-- Kartu 3: Pihak Terkait, Keterangan & Lampiran --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                     </svg>
                 </span>
-                3. Pihak Terkait, Catatan &amp; Dokumen Lampiran
+                3. Pihak, Catatan &amp; Lampiran
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {{-- Pihak Terkait --}}
                 <div>
                     <label for="counterparty" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Pihak Terkait (Penyetor / Penerima / Rekanan)
+                        Pihak terkait
                     </label>
                     <input
                         type="text"
@@ -389,14 +386,14 @@
                         id="counterparty"
                         value="{{ old('counterparty') }}"
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
-                        placeholder="Contoh: PLN, PDAM, Bpk. Ahmad, PT Toko Jaya..."
+                        placeholder="PLN"
                     >
                 </div>
 
                 {{-- Upload Lampiran --}}
                 <div>
                     <label for="attachment" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Lampiran Bukti Transaksi (Struk / Kuitansi / Bukti Transfer)
+                        Lampiran bukti
                     </label>
                     <input
                         type="file"
@@ -405,20 +402,20 @@
                         accept=".pdf,.jpg,.jpeg,.png"
                         class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 text-gray-700 bg-white"
                     >
-                    <p class="text-[10.5px] text-gray-400 mt-1">Format PDF, JPG, PNG (Maks 5 MB)</p>
+                    <p class="text-[10.5px] text-gray-400 mt-1">PDF, JPG, PNG (maks. 5 MB)</p>
                 </div>
 
                 {{-- Catatan / Keterangan --}}
                 <div class="sm:col-span-2">
                     <label for="description" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Keterangan / Memo Transaksi
+                        Keterangan
                     </label>
                     <textarea
                         name="description"
                         id="description"
                         rows="3"
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
-                        placeholder="Tuliskan keterangan detail transaksi operasional ini..."
+                        placeholder="Bayar listrik kantor Oktober"
                     >{{ old('description') }}</textarea>
                 </div>
             </div>

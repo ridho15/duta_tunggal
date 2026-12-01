@@ -126,5 +126,5 @@ it('non Owner tidak bisa mengganti peran user lewat form pengguna', function () 
     Access::flush();
 
     $this->actingAs($it)->get(route('settings.users.edit', $this->staff))->assertOk()
-        ->assertSee('Hanya Owner / Super Admin yang bisa memberi atau mengganti peran');
+        ->assertSee('Peran hanya bisa diubah Owner / Super Admin');
 });

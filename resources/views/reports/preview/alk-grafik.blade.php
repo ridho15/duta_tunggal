@@ -22,12 +22,12 @@
         ], fn ($value) => $value !== null && $value !== '' && $value !== []);
 
         $summaryCards = [
-            ['label' => 'Pendapatan', 'value' => data_get($report, 'summary.revenue', 0), 'hint' => 'Pendapatan periode berjalan.', 'color' => 'emerald'],
-            ['label' => 'Beban', 'value' => data_get($report, 'summary.expense', 0), 'hint' => 'Beban pada periode analisis.', 'color' => 'rose'],
-            ['label' => 'Laba Bersih', 'value' => data_get($report, 'summary.net_profit', 0), 'hint' => 'Kinerja laba bersih akhir periode.', 'color' => data_get($report, 'summary.net_profit', 0) >= 0 ? 'emerald' : 'rose'],
-            ['label' => 'Total Aset', 'value' => data_get($report, 'summary.total_assets', 0), 'hint' => 'Posisi aset pada akhir periode.', 'color' => 'blue'],
-            ['label' => 'Total Liabilitas', 'value' => data_get($report, 'summary.total_liabilities', 0), 'hint' => 'Kewajiban tercatat di neraca.', 'color' => 'amber'],
-            ['label' => 'Total Ekuitas', 'value' => data_get($report, 'summary.total_equity', 0), 'hint' => 'Ekuitas setelah akumulasi laba.', 'color' => 'indigo'],
+            ['label' => 'Pendapatan', 'value' => data_get($report, 'summary.revenue', 0), 'color' => 'emerald'],
+            ['label' => 'Beban', 'value' => data_get($report, 'summary.expense', 0), 'color' => 'rose'],
+            ['label' => 'Laba Bersih', 'value' => data_get($report, 'summary.net_profit', 0), 'color' => data_get($report, 'summary.net_profit', 0) >= 0 ? 'emerald' : 'rose'],
+            ['label' => 'Total Aset', 'value' => data_get($report, 'summary.total_assets', 0), 'color' => 'blue'],
+            ['label' => 'Total Liabilitas', 'value' => data_get($report, 'summary.total_liabilities', 0), 'color' => 'amber'],
+            ['label' => 'Total Ekuitas', 'value' => data_get($report, 'summary.total_equity', 0), 'color' => 'indigo'],
         ];
 
         $ratioCards = [
@@ -84,8 +84,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h1 class="text-sm font-bold text-gray-900 leading-tight">Analisis Laporan Keuangan (ALK) Grafik</h1>
-                        <p class="text-xs text-gray-500">Visualisasi Metrik, Rasio Solvabilitas &amp; Tren Keuangan</p>
+                        <h1 class="text-sm font-bold text-gray-900 leading-tight">Analisis Laporan Keuangan (Grafik)</h1>
                     </div>
                 </div>
 
@@ -133,7 +132,7 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                        <span class="text-[11px] font-bold text-[#15803d] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
                             {{ config('app.name', 'PT Duta Tunggal') }}
                         </span>
                         <span class="text-gray-300">•</span>
@@ -161,10 +160,6 @@
                         </div>
                     @endif
 
-                    <div class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-xs font-medium text-gray-600">
-                        <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        <span>Workbook Excel berisi summary, rasio, komposisi, dan tren</span>
-                    </div>
                 </div>
             </div>
         </div>
@@ -175,7 +170,7 @@
                 <div class="bg-white rounded-xl border border-gray-200 shadow-2xs p-4 flex flex-col justify-between hover:border-gray-300 transition-colors">
                     <div>
                         <div class="flex items-center justify-between gap-1 mb-1.5">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <span class="text-[11px] font-bold text-gray-500">
                                 {{ $card['label'] }}
                             </span>
                             @if($card['color'] === 'emerald')
@@ -194,9 +189,6 @@
                             Rp {{ number_format($card['value'], 0, ',', '.') }}
                         </div>
                     </div>
-                    <div class="text-[10px] text-gray-400 mt-2 line-clamp-1" title="{{ $card['hint'] }}">
-                        {{ $card['hint'] }}
-                    </div>
                 </div>
             @endforeach
         </div>
@@ -205,9 +197,6 @@
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                 <h3 class="text-sm font-bold text-gray-900">Rasio Keuangan Utama</h3>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Likuiditas, solvabilitas, dan profitabilitas memakai payload yang sama dengan admin, PDF, dan workbook Excel.
-                </p>
             </div>
             
             <div class="p-5 sm:p-6 space-y-4">
@@ -220,7 +209,7 @@
                         @endphp
                         <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col justify-between shadow-2xs hover:border-gray-300 transition-colors">
                             <div>
-                                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500 block mb-1">
+                                <span class="text-[11px] font-bold text-gray-500 block mb-1">
                                     {{ $ratio['label'] }}
                                 </span>
                                 <div class="text-xl font-black text-gray-900 font-mono tracking-tight">
@@ -233,8 +222,8 @@
 
                             @if($hasValue)
                                 <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between">
-                                    <span class="text-[10px] uppercase font-bold tracking-wider text-gray-400">Status</span>
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider {{ $statusOk ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
+                                    <span class="text-[10px] font-bold text-gray-400">Status</span>
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold {{ $statusOk ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200' }}">
                                         {{ $statusOk ? 'Baik' : 'Perlu perhatian' }}
                                     </span>
                                 </div>
@@ -250,8 +239,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         </span>
                         <div>
-                            <span class="font-bold">Kondisi Neraca:</span>
-                            Neraca dalam kondisi seimbang. Struktur aset, liabilitas, dan ekuitas dapat dipakai sebagai basis analisis lanjutan.
+                            Neraca seimbang.
                         </div>
                     </div>
                 @else
@@ -260,8 +248,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         </span>
                         <div>
-                            <span class="font-bold">Perhatian Neraca:</span>
-                            Neraca belum seimbang dengan selisih Rp {{ number_format(abs((float) data_get($report, 'summary.difference', 0)), 0, ',', '.') }}.
+                            Neraca belum seimbang, selisih Rp {{ number_format(abs((float) data_get($report, 'summary.difference', 0)), 0, ',', '.') }}.
                         </div>
                     </div>
                 @endif
@@ -271,17 +258,14 @@
         {{-- Section Visualisasi Tren & Komposisi Neraca --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-                <h3 class="text-sm font-bold text-gray-900">Visualisasi Tren dan Komposisi</h3>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Chart difokuskan untuk preview interaktif, sementara PDF dan Excel membawa ringkasan numerik yang sama.
-                </p>
+                <h3 class="text-sm font-bold text-gray-900">Tren dan Komposisi</h3>
             </div>
 
             <div class="p-5 sm:p-6">
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div class="lg:col-span-2 bg-gray-50/40 rounded-xl border border-gray-100 p-4">
                         <div class="flex items-center justify-between mb-3">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-gray-700">Tren Pendapatan, Beban, dan Laba</h4>
+                            <h4 class="text-xs font-bold text-gray-700">Tren Pendapatan, Beban, dan Laba</h4>
                             <span class="text-[11px] text-gray-400">Bulanan</span>
                         </div>
                         <div class="chart-stage">
@@ -292,15 +276,12 @@
                     <div class="bg-gray-50/40 rounded-xl border border-gray-100 p-4 flex flex-col justify-between">
                         <div>
                             <div class="flex items-center justify-between mb-3">
-                                <h4 class="text-xs font-bold uppercase tracking-wider text-gray-700">Komposisi Neraca</h4>
+                                <h4 class="text-xs font-bold text-gray-700">Komposisi Neraca</h4>
                                 <span class="text-[11px] text-gray-400">Liabilitas vs Ekuitas</span>
                             </div>
                             <div class="chart-stage compact">
                                 <canvas id="compositionChart"></canvas>
                             </div>
-                        </div>
-                        <div class="mt-3 pt-3 border-t border-gray-200/60 text-center text-xs text-gray-500">
-                            Perbandingan kewajiban jangka pendek/panjang terhadap modal sendiri.
                         </div>
                     </div>
                 </div>
@@ -311,15 +292,12 @@
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                 <h3 class="text-sm font-bold text-gray-900">Detail Tren Bulanan</h3>
-                <p class="text-xs text-gray-500 mt-0.5">
-                    Rincian bulanan untuk verifikasi angka laporan terhadap periode yang dipilih.
-                </p>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                             <th class="py-3 px-5">Bulan</th>
                             <th class="py-3 px-5 text-right">Pendapatan</th>
                             <th class="py-3 px-5 text-right">Beban</th>

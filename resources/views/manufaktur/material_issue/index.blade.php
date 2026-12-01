@@ -1,19 +1,18 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Pengeluaran & Retur Bahan Baku – Duta Tunggal ERP')
+@section('title', 'Pengeluaran Bahan – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pengeluaran & Retur Bahan</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pengeluaran Bahan Baku (Material Issue &amp; Return)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pencatatan serah terima bahan baku dari gudang ke lantai produksi dan pengembalian sisa bahan beserta mutasi jurnal BDP.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Pengeluaran Bahan</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('manufaktur.material-issue.create')
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Transaksi</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Transaksi</p>
                     <p class="text-2xl font-extrabold text-gray-900 mt-1">{{ number_format($totalCount) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
@@ -55,7 +54,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Menunggu Gudang</p>
+                    <p class="text-xs font-semibold text-gray-500">Menunggu Gudang</p>
                     <p class="text-2xl font-extrabold text-amber-600 mt-1">{{ number_format($pendingCount) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -64,13 +63,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-amber-600 font-medium mt-2">Menunggu konfirmasi fisik stok</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Selesai Dikeluarkan</p>
+                    <p class="text-xs font-semibold text-gray-500">Selesai</p>
                     <p class="text-2xl font-extrabold text-emerald-600 mt-1">{{ number_format($completedCount) }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -79,13 +77,12 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-emerald-600 font-medium mt-2">Stok terpangkas & jurnal BDP aktif</p>
         </div>
 
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nilai BDP Bahan</p>
+                    <p class="text-xs font-semibold text-gray-500">Nilai BDP Bahan</p>
                     <p class="text-xl font-extrabold text-indigo-700 mt-1">Rp {{ number_format($totalBdpCost, 0, ',', '.') }}</p>
                 </div>
                 <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
@@ -94,7 +91,6 @@
                     </svg>
                 </div>
             </div>
-            <p class="text-[11px] text-indigo-600 font-medium mt-2">Akun 1400.04 Pos Sementara</p>
         </div>
     </div>
 
@@ -140,7 +136,7 @@
                         type="text"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari no. bukti, SPK, produk jadi, bahan..."
+                        placeholder="Cari no. bukti, SPK, bahan"
                         class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
                     >
                 </div>
@@ -174,7 +170,7 @@
                     <button
                         type="submit"
                         class="px-4 py-2 bg-gray-900 hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-xl shadow-xs transition"
-                        title="Terapkan Filter"
+                        title="Filter"
                     >
                         Filter
                     </button>
@@ -182,7 +178,7 @@
                         <a
                             href="{{ route('manufaktur.material-issue.index', ['tab' => $tab]) }}"
                             class="p-2 text-gray-400 hover:text-gray-600 rounded-xl hover:bg-gray-200 transition"
-                            title="Reset Filter"
+                            title="Reset"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -197,12 +193,12 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
-                        <th class="py-3 px-4 sm:px-6">Bukti & Tipe</th>
-                        <th class="py-3 px-4">Ref. SPK & Produksi</th>
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
+                        <th class="py-3 px-4 sm:px-6">No. Bukti</th>
+                        <th class="py-3 px-4">SPK</th>
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4">Tanggal</th>
-                        <th class="py-3 px-4 text-right">Total Biaya Bahan</th>
+                        <th class="py-3 px-4 text-right">Total Biaya</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 sm:px-6 text-right">Aksi</th>
                     </tr>
@@ -228,7 +224,7 @@
                                         </span>
                                     @endif
                                 </div>
-                                <p class="text-[11px] text-gray-400 mt-0.5">{{ $issue->items->count() }} jenis bahan baku</p>
+                                <p class="text-[11px] text-gray-400 mt-0.5">{{ $issue->items->count() }} bahan</p>
                             </td>
 
                             <td class="py-3.5 px-4">
@@ -242,7 +238,7 @@
                                 @elseif ($issue->productionPlan && $issue->productionPlan->exists)
                                     <span class="font-semibold text-gray-800">{{ $issue->productionPlan->plan_number }}</span>
                                 @else
-                                    <span class="text-gray-400 italic">Non-SPK / Manual</span>
+                                    <span class="text-gray-400 italic">Tanpa SPK</span>
                                 @endif
                                 <div class="text-[11px] text-gray-500 line-clamp-1">
                                     {{ $issue->productionPlan?->product?->name ?? $issue->manufacturingOrder?->productionPlan?->product?->name ?? '-' }}
@@ -284,7 +280,7 @@
                                     <a
                                         href="{{ route('manufaktur.material-issue.show', $issue) }}"
                                         class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-gray-100 rounded-lg transition"
-                                        title="Lihat Detail"
+                                        title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -297,7 +293,7 @@
                                         href="{{ route('manufaktur.material-issue.pdf', $issue) }}"
                                         target="_blank"
                                         class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-gray-100 rounded-lg transition"
-                                        title="Cetak Bukti PDF"
+                                        title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -310,7 +306,7 @@
                                         <a
                                             href="{{ route('manufaktur.material-issue.edit', $issue) }}"
                                             class="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-gray-100 rounded-lg transition"
-                                            title="Edit Dokumen"
+                                            title="Ubah"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -323,7 +319,7 @@
                                             type="button"
                                             @click="$dispatch('open-modal-delete-material-issue', { action: '{{ route('manufaktur.material-issue.destroy', $issue) }}', number: '{{ $issue->issue_number }}' })"
                                             class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-gray-100 rounded-lg transition"
-                                            title="Hapus Draft"
+                                            title="Hapus"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -340,8 +336,7 @@
                                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                 </svg>
-                                <p class="text-sm font-semibold text-gray-600">Tidak ada data Pengeluaran / Retur Bahan</p>
-                                <p class="text-xs text-gray-400 mt-1">Gunakan tombol "Catat Pengeluaran / Retur" untuk membuat dokumen baru.</p>
+                                <p class="text-sm font-semibold text-gray-600">Belum ada pengeluaran bahan. Klik Catat Pengeluaran / Retur.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -361,18 +356,13 @@
     @accessRoute('manufaktur.material-issue.destroy')
     <x-confirmation-modal
         name="delete-material-issue"
-        title="Hapus Draft Dokumen Pengeluaran Bahan"
+        title="Hapus draft?"
         variant="danger"
-        confirm-text="Ya, Hapus Draft"
+        confirm-text="Hapus"
         cancel-text="Batal"
         method="DELETE"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus draft dokumen <strong class="text-gray-900" x-text="data.number"></strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan.
-        </p>
+        <p class="text-sm text-gray-600">Draft <strong class="text-gray-900" x-text="data.number"></strong> dihapus permanen.</p>
     </x-confirmation-modal>
     @endaccessRoute
 </div>

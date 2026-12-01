@@ -5,16 +5,12 @@
 @section('content')
 <div class="space-y-5" x-data>
     <div>
-        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 uppercase tracking-wider mb-1.5">
+        <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
             <span>Gudang & Stok</span>
             <span class="text-gray-300">/</span>
             <span class="text-[#15803d] font-bold">Persetujuan Retur DO</span>
         </nav>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Persetujuan Retur DO</h1>
-        <p class="text-xs text-gray-500 mt-1">
-            Retur by DO yang dicatat checker di <a href="{{ route('gudang.kiriman.index') }}" class="font-semibold text-[#15803d] hover:underline">Siapkan &amp; Kirim</a> (barang kurang / rusak sebelum Surat Jalan).
-            Setelah disetujui: barang kurang kembali ke stok gudang asal, barang rusak masuk karantina, dan DO pengganti (…C) dibuat untuk dikirim.
-        </p>
+        <h1 class="text-xl font-semibold text-gray-900">Persetujuan Retur DO</h1>
     </div>
 
     <div class="flex items-center gap-2 border-b border-gray-200">
@@ -23,7 +19,7 @@
                class="px-3 py-2 text-sm font-semibold border-b-2 -mb-px {{ $tab === $key ? 'border-[#15803d] text-[#14532d]' : 'border-transparent text-gray-500 hover:text-gray-800' }}">
                 {{ $label }}
                 @if ($key === 'menunggu' && $pendingCount > 0)
-                    <span class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">{{ $pendingCount }}</span>
+                    <span class="font-normal">({{ $pendingCount }})</span>
                 @endif
             </a>
         @endforeach
@@ -31,7 +27,7 @@
 
     @if (! $canApprove && $tab === 'menunggu' && $pendingCount > 0)
         <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
-            Anda bisa melihat daftar ini, tetapi yang dapat menyetujui/menolak hanya kepala gudang atau atasan (izin <span class="font-mono">approve return product</span>).
+            Persetujuan hanya oleh kepala gudang atau atasan.
         </div>
     @endif
 
@@ -101,9 +97,9 @@
                                 <td class="py-1.5"><span class="font-mono text-gray-500">{{ $item->product?->sku }}</span> {{ $item->product?->name }}</td>
                                 <td class="py-1.5">
                                     @if ($item->condition === 'damage')
-                                        <span class="text-rose-700 font-semibold">Rusak / reject → karantina</span>
+                                        <span class="text-rose-700 font-semibold">Rusak, ke karantina</span>
                                     @else
-                                        <span class="text-gray-700 font-semibold">Kurang → kembali ke stok</span>
+                                        <span class="text-gray-700 font-semibold">Kurang, kembali ke stok</span>
                                     @endif
                                 </td>
                                 <td class="py-1.5 text-right font-mono font-bold">{{ rtrim(rtrim(number_format((float) $item->quantity, 2, ',', '.'), '0'), ',') }}</td>
@@ -129,7 +125,7 @@
     <x-confirmation-modal name="approve-do-return" title="Setujui Retur DO" variant="success" confirm-text="Ya, Setujui Retur" cancel-text="Batal" method="POST">
         <p class="text-sm text-gray-600">
             Setujui retur <span class="font-bold font-mono text-gray-900" x-text="data.number"></span>?
-            Barang kurang dikembalikan ke stok gudang asal, barang rusak masuk karantina, dan DO pengganti dibuat untuk barang yang tetap dikirim.
+            Barang kurang kembali ke stok, rusak ke karantina, dan DO pengganti dibuat.
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -137,7 +133,7 @@
     @accessRoute('gudang.retur-do.reject')
     <x-confirmation-modal name="reject-do-return" title="Tolak Retur DO" variant="danger" confirm-text="Ya, Tolak Retur" cancel-text="Batal" method="POST">
         <p class="text-sm text-gray-600">
-            Tolak retur <span class="font-bold font-mono text-gray-900" x-text="data.number"></span>? Stok dan DO tidak berubah; DO bisa dicek dan diretur ulang.
+            Tolak retur <span class="font-bold font-mono text-gray-900" x-text="data.number"></span>? Stok dan DO tidak berubah.
         </p>
         <label class="block mt-3 text-xs font-bold text-gray-700">
             Alasan penolakan <span class="text-red-500">*</span>

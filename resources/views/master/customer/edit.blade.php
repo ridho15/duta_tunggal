@@ -7,15 +7,14 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.customers.index') }}" class="hover:text-gray-700">Master Customer</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $customer->getDisplayCode() }}</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Edit</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Data Customer</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Perbarui informasi profil, alamat penagihan, atau penyesuaian plafon kredit limit.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Edit Data Customer</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -40,7 +39,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -58,13 +57,12 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                 <div>
-                    <h2 class="text-base font-bold text-gray-900">1. Identitas & Legalitas Customer</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Kode customer, nama lengkap, perusahaan, dan NIK/NPWP.</p>
+                    <h2 class="text-base font-bold text-gray-900">1. Identitas</h2>
                 </div>
                 <div>
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
                         <input type="checkbox" name="isSpecial" value="1" {{ old('isSpecial', $customer->isSpecial) ? 'checked' : '' }} class="w-4 h-4 text-amber-600 rounded border-gray-300 focus:ring-amber-500">
-                        <span class="font-bold text-amber-800">⭐ Customer Spesial</span>
+                        <span class="font-bold text-amber-800">Customer Spesial</span>
                     </label>
                 </div>
             </div>
@@ -90,7 +88,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Cabang Pendaftaran
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id', $customer->cabang_id)" placeholder="Semua Cabang (Global)" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id', $customer->cabang_id)" placeholder="Semua cabang" />
                 </div>
 
                 {{-- Nama Customer --}}
@@ -104,7 +102,7 @@
                         id="customer_name"
                         value="{{ old('name', $customer->name) }}"
                         required
-                        placeholder="Contoh: Bpk. Hendra Gunawan"
+                        placeholder="Bpk. Hendra Gunawan"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -120,7 +118,7 @@
                         id="customer_perusahaan"
                         value="{{ old('perusahaan', $customer->perusahaan) }}"
                         required
-                        placeholder="Contoh: PT Daya Teknik Medika"
+                        placeholder="PT Daya Teknik Medika"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -136,7 +134,7 @@
                         id="customer_nik"
                         value="{{ old('nik_npwp', $customer->nik_npwp) }}"
                         required
-                        placeholder="16 digit NIK atau NPWP perusahaan"
+                        placeholder="16 digit"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
@@ -163,8 +161,7 @@
         {{-- Seksi 2: Kontak & Alamat --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">2. Alamat & Kontak Pelanggan</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Alamat pengiriman faktur, nomor handphone, telepon kantor, dan email.</p>
+                <h2 class="text-base font-bold text-gray-900">2. Alamat &amp; Kontak</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -241,8 +238,7 @@
         {{-- Seksi 3: Syarat Pembayaran & Plafon Kredit --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">3. Syarat Pembayaran & Plafon Kredit</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Penetapan metode pembayaran, tempo waktu kredit, dan batas maksimal piutang.</p>
+                <h2 class="text-base font-bold text-gray-900">3. Pembayaran &amp; Kredit</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -308,11 +304,10 @@
 
         {{-- Seksi 4: Catatan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-            <h2 class="text-base font-bold text-gray-900">4. Keterangan Tambahan</h2>
+            <h2 class="text-base font-bold text-gray-900">4. Keterangan</h2>
             <textarea
                 name="keterangan"
                 rows="2"
-                placeholder="Catatan profil customer, preferensi penagihan, atau instruksi khusus..."
                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('keterangan', $customer->keterangan) }}</textarea>
         </div>

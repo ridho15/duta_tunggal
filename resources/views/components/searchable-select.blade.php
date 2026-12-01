@@ -3,7 +3,7 @@
     'label' => null,
     'options' => [],
     'value' => null,
-    'placeholder' => '-- Pilih Opsi --',
+    'placeholder' => 'Pilih',
     'required' => false,
     'disabled' => false,
     'id' => null,
@@ -73,7 +73,7 @@
     @keydown.escape.window="open = false"
 >
     @if ($label)
-        <label for="{{ $elementId }}" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+        <label for="{{ $elementId }}" class="block text-xs font-semibold text-gray-700 mb-1.5">
             {{ $label }}
             @if ($required)
                 <span class="text-red-500">*</span>
@@ -276,7 +276,7 @@ function searchableSelect(config) {
         name: config.name,
         options: config.options || [],
         selected: config.selected || '',
-        placeholder: config.placeholder || '-- Pilih Opsi --',
+        placeholder: config.placeholder || 'Pilih',
         disabled: config.disabled || false,
         autoSubmit: config.autoSubmit || false,
         remoteUrl: config.remoteUrl || null,
@@ -375,13 +375,13 @@ function searchableSelect(config) {
             if (this.remoteUrl && this.searchQuery.trim().length < this.remoteMin) return 'Ketik untuk mencari';
             if (this.loading) return 'Mencari...';
             if (this.remoteError) return 'Gagal memuat hasil pencarian';
-            return 'Tidak Ada Hasil Ditemukan';
+            return 'Tidak ada hasil';
         },
 
         emptyHint() {
             if (this.remoteUrl && this.searchQuery.trim().length < this.remoteMin) return 'Ketik minimal ' + this.remoteMin + ' huruf (nama, kode, atau perusahaan).';
             if (this.remoteError) return 'Periksa koneksi lalu coba ketik ulang.';
-            return 'Coba kata kunci pencarian yang lain.';
+            return 'Coba kata kunci lain.';
         },
 
         toggleDropdown() {

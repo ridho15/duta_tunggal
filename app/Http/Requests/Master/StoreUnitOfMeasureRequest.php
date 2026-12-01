@@ -23,7 +23,7 @@ class StoreUnitOfMeasureRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255', 'unique:unit_of_measures,name'],
             'abbreviation' => ['required', 'string', 'max:50', 'unique:unit_of_measures,abbreviation'],
-            'coretax_code' => ['nullable', 'regex:/^UM\.\d{4}$/'],
+            'coretax_code' => ['nullable', \Illuminate\Validation\Rule::in(array_keys(config('coretax.units')))],
         ];
     }
 
@@ -34,7 +34,7 @@ class StoreUnitOfMeasureRequest extends FormRequest
             'name.unique' => 'Nama satuan sudah terdaftar.',
             'abbreviation.required' => 'Singkatan / simbol satuan wajib diisi.',
             'abbreviation.unique' => 'Singkatan satuan sudah terdaftar.',
-            'coretax_code.regex' => 'Kode satuan Coretax harus berformat UM.xxxx (4 angka), misalnya UM.0021. Lihat daftar kode satuan di Coretax.',
+            'coretax_code.in' => 'Kode satuan Coretax tidak ada di daftar resmi Coretax. Pilih dari daftar.',
         ];
     }
 }

@@ -45,18 +45,17 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.gudang.index') }}" class="hover:text-gray-700">Master Gudang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Detail & Rak</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $gudang->name }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $gudang->name }}</h1>
                 <span class="px-2.5 py-1 text-xs font-mono font-bold bg-gray-100 text-gray-700 rounded-lg">
                     {{ $gudang->kode }}
                 </span>
             </div>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola penataan rak penyimpanan dan informasi gudang cabang.</p>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.gudang.edit')
@@ -84,7 +83,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Cabang Terhubung</p>
+                <p class="text-xs font-semibold text-gray-400">Cabang Terhubung</p>
                 <p class="text-base font-bold text-gray-900 mt-1">
                     {{ $gudang->cabang->nama ?? 'Pusat / Tanpa Cabang' }}
                 </p>
@@ -92,14 +91,14 @@
             </div>
 
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Lokasi / Alamat</p>
+                <p class="text-xs font-semibold text-gray-400">Lokasi / Alamat</p>
                 <p class="text-sm font-medium text-gray-800 mt-1 leading-snug">
                     {{ $gudang->location }}
                 </p>
             </div>
 
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Kontak & Tipe</p>
+                <p class="text-xs font-semibold text-gray-400">Kontak & Tipe</p>
                 <p class="text-sm font-medium text-gray-900 mt-1">
                     {{ $gudang->telepon ?: 'Tidak ada telepon' }}
                 </p>
@@ -109,7 +108,7 @@
             </div>
 
             <div>
-                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Status & Karantina</p>
+                <p class="text-xs font-semibold text-gray-400">Status & Karantina</p>
                 <div class="flex items-center gap-2 mt-1">
                     @if($gudang->status)
                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -135,8 +134,7 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h2 class="text-lg font-bold text-gray-900">Daftar Rak / Slot Penyimpanan</h2>
-                <p class="text-xs text-gray-500">Kelola nomor rak, lorong, atau tingkat penyimpanan inventaris di gudang ini.</p>
+                <h2 class="text-lg font-bold text-gray-900">Rak</h2>
             </div>
             @accessRoute('master.rak.store')
             <button
@@ -156,7 +154,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs sm:text-sm">
                     <thead>
-                        <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold uppercase text-[11px] tracking-wider">
+                        <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                             <th class="py-3 px-4">Kode Rak</th>
                             <th class="py-3 px-4">Nama / Lorong Rak</th>
                             <th class="py-3 px-4">Deskripsi / Keterangan</th>
@@ -177,9 +175,7 @@
                                     {{ $rak->description ?: '-' }}
                                 </td>
                                 <td class="py-3.5 px-4 text-center">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
-                                        {{ $rak->inventory_stock_count ?? 0 }} Produk
-                                    </span>
+                                    {{ $rak->inventory_stock_count ?? 0 }}
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
                                     <div class="flex items-center justify-end gap-1.5">
@@ -217,14 +213,14 @@
                                         <svg class="w-8 h-8 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
                                         </svg>
-                                        <p class="font-medium text-xs">Belum ada rak yang terdaftar di gudang ini.</p>
+                                        <p class="font-medium text-xs">Belum ada rak di gudang ini.</p>
                                         @accessRoute('master.rak.store')
                                         <button
                                             type="button"
                                             @click="openAddRak()"
                                             class="mt-2 text-xs font-semibold text-[#15803d] hover:underline"
                                         >
-                                            Tambah Rak Pertama
+                                            Tambah Rak
                                         </button>
                                         @endaccessRoute
                                     </div>
@@ -262,7 +258,7 @@
                     <input type="hidden" name="warehouse_id" value="{{ $gudang->id }}">
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
                             Kode Rak <span class="text-rose-500">*</span>
                         </label>
                         <input
@@ -270,13 +266,13 @@
                             name="code"
                             x-model="rakCode"
                             required
-                            placeholder="Contoh: RAK-A01"
+                            placeholder="RAK-A01"
                             class="w-full px-3 py-2 text-xs sm:text-sm font-mono border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
                             Nama / Keterangan Rak <span class="text-rose-500">*</span>
                         </label>
                         <input
@@ -284,20 +280,19 @@
                             name="name"
                             x-model="rakName"
                             required
-                            placeholder="Contoh: Lorong A Tingkat 1"
+                            placeholder="Lorong A Tingkat 1"
                             class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none"
                         >
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
                             Deskripsi Tambahan
                         </label>
                         <textarea
                             name="description"
                             x-model="rakDesc"
                             rows="2"
-                            placeholder="Catatan kapasitas beban, jenis barang prioritas, dll."
                             class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none"
                         ></textarea>
                     </div>
@@ -337,13 +332,12 @@
                         </svg>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold text-gray-900">Konfirmasi Hapus Rak</h3>
-                        <p class="text-xs text-gray-500">Tindakan ini tidak dapat dibatalkan jika disetujui.</p>
+                        <h3 class="text-base font-bold text-gray-900">Hapus rak?</h3>
                     </div>
                 </div>
 
                 <p class="text-sm text-gray-600">
-                    Apakah Anda yakin ingin menghapus rak <span class="font-bold text-gray-900" x-text="deleteName"></span>?
+                    Rak <span class="font-bold text-gray-900" x-text="deleteName"></span> akan dihapus permanen.
                 </p>
 
                 <div class="flex items-center justify-end gap-2 pt-2">

@@ -103,8 +103,8 @@ class JournalSourceDocumentLinksTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('keuangan.journal.show', $ref));
 
         $response->assertOk();
-        $response->assertSee('Jurnal Input Manual / Penyesuaian Akuntansi');
-        $response->assertDontSee('Buka Dokumen Sumber');
+        $response->assertSee('Jurnal manual');
+        $response->assertDontSee('Buka dokumen');
     }
 
     public function test_purchase_invoice_journal_links_to_pembelian_invoices_show(): void
@@ -142,7 +142,7 @@ class JournalSourceDocumentLinksTest extends TestCase
         $response->assertSee('Faktur Pembelian');
         $response->assertSee($invoice->invoice_number);
         $response->assertSee(route('pembelian.invoices.show', $invoice->id));
-        $response->assertSee('Buka Dokumen Sumber');
+        $response->assertSee('Buka dokumen');
     }
 
     public function test_sales_invoice_journal_links_to_penjualan_invoices_show(): void
@@ -179,7 +179,7 @@ class JournalSourceDocumentLinksTest extends TestCase
         $response->assertSee('Faktur Penjualan');
         $response->assertSee($invoice->invoice_number);
         $response->assertSee(route('penjualan.invoices.show', $invoice->id));
-        $response->assertSee('Buka Dokumen Sumber');
+        $response->assertSee('Buka dokumen');
     }
 
     public function test_purchase_order_journal_links_to_pembelian_po_show(): void
@@ -203,7 +203,7 @@ class JournalSourceDocumentLinksTest extends TestCase
         $response->assertSee('Pesanan Pembelian (PO)');
         $response->assertSee($po->po_number);
         $response->assertSee(route('pembelian.po.show', $po->id));
-        $response->assertSee('Buka Dokumen Sumber');
+        $response->assertSee('Buka dokumen');
     }
 
     public function test_delivery_order_journal_links_to_penjualan_do_show(): void
@@ -224,6 +224,6 @@ class JournalSourceDocumentLinksTest extends TestCase
         $response->assertSee('Delivery Order (DO)');
         $response->assertSee($do->do_number);
         $response->assertSee(route('penjualan.do.show', $do->id));
-        $response->assertSee('Buka Dokumen Sumber');
+        $response->assertSee('Buka dokumen');
     }
 }

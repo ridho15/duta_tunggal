@@ -230,7 +230,7 @@
             <h1 class="hero-title">Drill Down Financial Report</h1>
             <div class="hero-subtitle">
                 Periode {{ $report['period'] }}
-                <br>Cabang: {{ $selectedBranch?->nama ?? 'Semua cabang dalam scope akses' }}
+                <br>Cabang: {{ $selectedBranch?->nama ?? 'Semua cabang' }}
                 @if(!empty($report['filters']['account_type']))
                     <br>Tipe akun: {{ $report['filters']['account_type'] }}
                 @endif
@@ -304,10 +304,10 @@
                                 @foreach($group['lines'] as $line)
                                     <tr>
                                         <td>{{ \Carbon\Carbon::parse($line->date)->format('d/m/Y') }}</td>
-                                        <td>{{ $line->reference ?: '—' }}</td>
-                                        <td>{{ $line->description ?: '—' }}</td>
-                                        <td class="text-right">{{ $line->debit > 0 ? 'Rp ' . number_format($line->debit, 0, ',', '.') : '—' }}</td>
-                                        <td class="text-right">{{ $line->credit > 0 ? 'Rp ' . number_format($line->credit, 0, ',', '.') : '—' }}</td>
+                                        <td>{{ $line->reference ?: '-' }}</td>
+                                        <td>{{ $line->description ?: '-' }}</td>
+                                        <td class="text-right">{{ $line->debit > 0 ? 'Rp ' . number_format($line->debit, 0, ',', '.') : '-' }}</td>
+                                        <td class="text-right">{{ $line->credit > 0 ? 'Rp ' . number_format($line->credit, 0, ',', '.') : '-' }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

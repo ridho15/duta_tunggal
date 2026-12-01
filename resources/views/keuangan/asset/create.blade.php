@@ -7,15 +7,14 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Registrasi Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Registrasi Aset Tetap Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Mendaftarkan unit aset, menetapkan metode penyusutan, dan menghubungkan akun buku besar.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Daftarkan Aset Tetap</h1>
         </div>
         <div>
             <a
@@ -25,7 +24,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
-                Kembali ke Daftar
+                Kembali
             </a>
         </div>
     </div>
@@ -37,7 +36,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kesalahan input berikut:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside pl-5 text-xs text-rose-700 space-y-0.5">
                 @foreach ($errors->all() as $err)
@@ -56,12 +55,11 @@
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-5">
                 <div class="border-b border-gray-100 pb-3">
                     <h2 class="text-base font-bold text-gray-900">1. Identitas Aset</h2>
-                    <p class="text-xs text-gray-500">Informasi fisik barang dan penempatan lokasi cabang.</p>
                 </div>
 
                 {{-- Kode Aset --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Kode Aset <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -73,12 +71,11 @@
                         class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                         placeholder="AST-0001"
                     >
-                    <span class="text-[11px] text-gray-400 mt-1 block">Kode digenerate otomatis, dapat diubah sesuai standar kode inventaris.</span>
                 </div>
 
                 {{-- Nama Barang / Aset --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Nama Barang / Aset <span class="text-rose-500">*</span>
                     </label>
                     <input
@@ -88,21 +85,21 @@
                         value="{{ old('name') }}"
                         required
                         class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
-                        placeholder="Contoh: Mesin Bor Duduk 16mm / Kendaraan Pick-Up Grand Max"
+                        placeholder="Mesin Bor Duduk 16mm"
                     >
                 </div>
 
                 {{-- Cabang --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Lokasi Cabang <span class="text-rose-500">*</span>
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->kode . ' - ' . $cb->nama])->values()" :value="old('cabang_id', Auth::user()?->cabang_id)" placeholder="-- Pilih Cabang Penempatan --" :required="true" id="cabang_id" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->kode . ' - ' . $cb->nama])->values()" :value="old('cabang_id', Auth::user()?->cabang_id)" placeholder="Pilih cabang" :required="true" id="cabang_id" />
                 </div>
 
                 {{-- Link ke Master Produk (Opsional) --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Tautkan Master Produk (Opsional)
                     </label>
                     <select data-searchable
@@ -110,20 +107,19 @@
                         id="product_id"
                         class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                     >
-                        <option value="">-- Tidak Ditautkan ke Katalog Produk --</option>
+                        <option value="">Tidak ditautkan</option>
                         @foreach ($products as $prd)
                             <option value="{{ $prd->id }}" data-cost="{{ $prd->cost_price }}" {{ old('product_id') == $prd->id ? 'selected' : '' }}>
                                 {{ $prd->sku }} - {{ $prd->name }} (HPP: {{ \App\Helpers\MoneyHelper::rupiah($prd->cost_price) }})
                             </option>
                         @endforeach
                     </select>
-                    <span class="text-[11px] text-gray-400 mt-1 block">Jika barang ini dibeli dari Purchase Order atau tercatat di katalog produk.</span>
                 </div>
 
                 {{-- Tanggal Beli & Tanggal Pakai --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
                             Tanggal Perolehan / Beli <span class="text-rose-500">*</span>
                         </label>
                         <input
@@ -136,7 +132,7 @@
                         >
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
                             Tanggal Mulai Pakai <span class="text-rose-500">*</span>
                         </label>
                         <input
@@ -152,15 +148,15 @@
 
                 {{-- Catatan / Keterangan --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                        Spesifikasi / Catatan Tambahan
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
+                        Spesifikasi / Catatan
                     </label>
                     <textarea
                         name="notes"
                         id="notes"
                         rows="3"
                         class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
-                        placeholder="Nomor seri mesin, plat nomor kendaraan, kondisi barang, dll..."
+                        placeholder="No. seri, plat nomor, kondisi"
                     >{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -169,13 +165,12 @@
             <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-5">
                 <div class="border-b border-gray-100 pb-3">
                     <h2 class="text-base font-bold text-gray-900">2. Parameter Nilai & Akuntansi</h2>
-                    <p class="text-xs text-gray-500">Biaya perolehan, masa manfaat, metode depresiasi, dan akun COA.</p>
                 </div>
 
                 {{-- Biaya Perolehan Aset --}}
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                        Biaya Perolehan Aset (Rp) <span class="text-rose-500">*</span>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">
+                        Biaya Perolehan (Rp) <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute left-3.5 top-2.5 text-sm font-bold text-gray-500 pointer-events-none">Rp</span>
@@ -195,13 +190,13 @@
                             value="{{ old('purchase_cost', '') }}"
                         >
                     </div>
-                    <span class="text-[11px] text-gray-400 mt-1 block">Total harga beli + ongkos angkut + biaya instalasi s/d siap beroperasi.</span>
+                    <span class="text-[11px] text-gray-400 mt-1 block">Harga beli + ongkir + instalasi sampai siap pakai.</span>
                 </div>
 
                 {{-- Umur Manfaat & Metode Penyusutan --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
                             Umur Manfaat (Tahun) <span class="text-rose-500">*</span>
                         </label>
                         <input
@@ -217,7 +212,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
                             Metode Penyusutan <span class="text-rose-500">*</span>
                         </label>
                         <select
@@ -237,7 +232,7 @@
                 {{-- Nilai Sisa (Salvage Value) --}}
                 <div>
                     <div class="flex items-center justify-between mb-1">
-                        <label class="block text-xs font-semibold text-gray-700 uppercase">
+                        <label class="block text-xs font-semibold text-gray-700">
                             Nilai Sisa / Residu (Rp) <span class="text-rose-500">*</span>
                         </label>
                         <button
@@ -245,7 +240,7 @@
                             id="btnAuto5Percent"
                             class="text-[11px] font-bold text-[#15803d] hover:underline"
                         >
-                            Hitung 5% Otomatis
+                            Isi 5%
                         </button>
                     </div>
                     <div class="relative">
@@ -266,28 +261,27 @@
                             value="{{ old('salvage_value', 0) }}"
                         >
                     </div>
-                    <span class="text-[11px] text-gray-400 mt-1 block">Nilai sisa aset di akhir masa manfaat (standar 5% dari biaya perolehan).</span>
                 </div>
 
                 {{-- Live Estimation Card --}}
                 <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-100 flex items-center justify-between">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 block">Estimasi Penyusutan Bulanan</span>
+                        <span class="text-[11px] font-bold text-emerald-800 block">Penyusutan per Bulan</span>
                         <span id="monthlyEstimateText" class="text-lg font-extrabold text-emerald-700 font-mono mt-0.5 block">Rp 0,00</span>
                     </div>
                     <div class="text-right">
-                        <span class="text-[11px] font-medium text-emerald-700 block">Penyusutan Tahunan</span>
+                        <span class="text-[11px] font-medium text-emerald-700 block">Penyusutan per Tahun</span>
                         <span id="annualEstimateText" class="text-sm font-bold text-emerald-800 font-mono block">Rp 0,00</span>
                     </div>
                 </div>
 
                 {{-- Pemetaan Chart of Accounts (COA) --}}
                 <div class="border-t border-gray-100 pt-4 space-y-4">
-                    <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">Pemetaan Akun Buku Besar (COA)</h3>
+                    <h3 class="text-xs font-bold text-gray-500">Pemetaan Akun Buku Besar (COA)</h3>
 
                     {{-- Akun Aset Tetap --}}
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
                             Akun Aset Tetap (Debit) <span class="text-rose-500">*</span>
                         </label>
                         <select data-searchable
@@ -296,7 +290,7 @@
                             required
                             class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                         >
-                            <option value="">-- Pilih Kategori Akun Aset Tetap --</option>
+                            <option value="">Pilih akun aset tetap</option>
                             @foreach ($assetCoas as $coa)
                                 <option value="{{ $coa->id }}" data-code="{{ $coa->code }}" {{ old('asset_coa_id') == $coa->id ? 'selected' : '' }}>
                                     {{ $coa->code }} - {{ $coa->name }}
@@ -308,7 +302,7 @@
                     {{-- Akun Akumulasi & Beban Penyusutan --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">
                                 Akumulasi Penyusutan (Kredit) <span class="text-rose-500">*</span>
                             </label>
                             <select data-searchable
@@ -317,7 +311,7 @@
                                 required
                                 class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                             >
-                                <option value="">-- Akun Akumulasi --</option>
+                                <option value="">Pilih akun</option>
                                 @foreach ($accumulatedCoas as $coa)
                                     <option value="{{ $coa->id }}" data-code="{{ $coa->code }}" {{ old('accumulated_depreciation_coa_id') == $coa->id ? 'selected' : '' }}>
                                         {{ $coa->code }} - {{ $coa->name }}
@@ -327,7 +321,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">
                                 Beban Penyusutan (Debit) <span class="text-rose-500">*</span>
                             </label>
                             <select data-searchable
@@ -336,7 +330,7 @@
                                 required
                                 class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                             >
-                                <option value="">-- Akun Beban --</option>
+                                <option value="">Pilih akun</option>
                                 @foreach ($expenseCoas as $coa)
                                     <option value="{{ $coa->id }}" data-code="{{ $coa->code }}" {{ old('depreciation_expense_coa_id') == $coa->id ? 'selected' : '' }}>
                                         {{ $coa->code }} - {{ $coa->name }}
@@ -348,11 +342,11 @@
 
                     {{-- Akun Sumber Dana / Kredit Jurnal Akuisisi --}}
                     <div>
-                        <label class="block text-xs font-semibold text-gray-700 uppercase mb-1">
-                            Sumber Pendanaan Akuisisi (Akun Kredit Jurnal)
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">
+                            Sumber dana (akun kredit)
                         </label>
-                        <x-searchable-select name="credit_coa_id" :options="collect($fundingCoas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('credit_coa_id')" placeholder="-- Otomatis: Hutang Usaha (AP 2110.01) --" id="credit_coa_id" />
-                        <span class="text-[11px] text-gray-400 mt-1 block">Pilih Kas/Bank jika dibayar tunai saat perolehan, atau biarkan kosong untuk Hutang Usaha (AP).</span>
+                        <x-searchable-select name="credit_coa_id" :options="collect($fundingCoas)->map(fn ($coa) => ['id' => $coa->id, 'label' => $coa->code . ' - ' . $coa->name])->values()" :value="old('credit_coa_id')" placeholder="Hutang Usaha (otomatis)" id="credit_coa_id" />
+                        <span class="text-[11px] text-gray-400 mt-1 block">Kosongkan untuk Hutang Usaha; pilih Kas/Bank jika tunai.</span>
                     </div>
                 </div>
             </div>
@@ -361,7 +355,7 @@
         {{-- Action Buttons --}}
         <div class="mt-6 bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <span class="text-xs text-gray-500 font-medium">
-                Setelah disimpan, Jurnal Akuisisi Aset akan langsung diposting ke Buku Besar secara otomatis.
+                Jurnal perolehan langsung diposting saat disimpan.
             </span>
             <div class="flex items-center gap-3">
                 <a
@@ -377,7 +371,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
-                    Simpan & Posting Akuisisi
+                    Simpan &amp; Posting
                 </button>
             </div>
         </div>

@@ -161,7 +161,7 @@ class BladePurchaseReceiptWorkflowTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('gudang.penerimaan.create', ['purchase_order_id' => $po->id]));
 
         $response->assertStatus(200);
-        $response->assertSee('Pencatatan Penerimaan Barang');
+        $response->assertSee('Terima Barang dari Supplier');
         $response->assertSee($po->po_number);
         $response->assertSee('No. Surat Jalan Vendor');
         $response->assertSee('Simpan Draf');

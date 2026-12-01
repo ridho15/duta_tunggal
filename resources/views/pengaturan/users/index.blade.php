@@ -7,13 +7,12 @@
     {{-- Header & Tombol Tambah --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pengaturan</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pengguna & Peran</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Manajemen Pengguna & Hak Akses</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Kelola akun staf, hierarki peran (RBAC), penugasan cabang/gudang, dan kredensial login.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Pengguna</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('settings.users.create')
@@ -24,7 +23,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                 </svg>
-                Tambah Pengguna Baru
+                Tambah Pengguna
             </a>
             @endaccessRoute
         </div>
@@ -36,7 +35,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Pengguna</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Pengguna</p>
                     <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpi['total_users'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
@@ -50,7 +49,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pengguna Aktif</p>
+                    <p class="text-xs font-semibold text-gray-500">Pengguna Aktif</p>
                     <p class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($kpi['active_users'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
@@ -64,7 +63,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nonaktif</p>
+                    <p class="text-xs font-semibold text-gray-500">Nonaktif</p>
                     <p class="text-2xl font-bold text-amber-600 mt-1">{{ number_format($kpi['inactive_users'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl">
@@ -78,7 +77,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-xs">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Peran (Roles)</p>
+                    <p class="text-xs font-semibold text-gray-500">Total Peran</p>
                     <p class="text-2xl font-bold text-indigo-600 mt-1">{{ number_format($kpi['total_roles'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
@@ -105,7 +104,7 @@
                         type="text"
                         name="search"
                         value="{{ $search }}"
-                        placeholder="Nama, username, email, kode user, posisi..."
+                        placeholder="Cari nama, username, email"
                         class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                     >
                 </div>
@@ -168,7 +167,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-xs">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-700">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
                         <th class="px-5 py-3.5">Pengguna</th>
                         <th class="px-4 py-3.5">Kontak</th>
@@ -356,8 +355,7 @@
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>
-                                <p class="text-base font-semibold text-gray-700">Tidak ada pengguna ditemukan</p>
-                                <p class="text-xs text-gray-400 mt-1">Coba sesuaikan kata kunci pencarian atau filter yang dipilih.</p>
+                                <p class="text-sm font-semibold text-gray-700">Tidak ada pengguna yang cocok. Ubah pencarian atau filter.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -390,7 +388,7 @@
             @csrf
             <div class="space-y-4">
                 <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                    Mengatur ulang kata sandi untuk akun: <span id="resetModalTargetUser" class="font-bold text-gray-900"></span>
+                    Akun: <span id="resetModalTargetUser" class="font-bold text-gray-900"></span>
                 </div>
 
                 <div>
@@ -459,17 +457,14 @@
     @accessRoute('settings.users.destroy')
     <x-confirmation-modal
         name="delete-user"
-        title="Hapus Akun Pengguna"
+        title="Hapus pengguna?"
         variant="danger"
-        confirm-text="Ya, Hapus Pengguna"
+        confirm-text="Hapus"
         cancel-text="Batal"
         method="DELETE"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus akun pengguna <strong class="text-gray-900" x-text="data.name"></strong>?
-        </p>
-        <p class="text-xs text-rose-600 mt-2 font-medium">
-            Tindakan ini tidak dapat dibatalkan. Seluruh akses login untuk akun ini akan langsung dinonaktifkan secara permanen.
+            Akun <strong class="text-gray-900" x-text="data.name"></strong> akan dihapus permanen dan tidak bisa login lagi.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

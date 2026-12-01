@@ -1,19 +1,18 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Hasil Produksi (Production Output) – Duta Tunggal ERP')
+@section('title', 'Hasil Produksi – Duta Tunggal ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
     {{-- Header & Action Button --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Hasil Produksi</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pencatatan Hasil Produksi (Production Output)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pencatatan aktual barang jadi dari lini perakitan pabrik sebelum inspeksi mutu (QC).</p>
+            <h1 class="text-xl font-semibold text-gray-900">Hasil Produksi</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('manufaktur.production.create')
@@ -35,9 +34,8 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Dokumen</p>
+                <p class="text-xs font-medium text-gray-500">Total Dokumen</p>
                 <h3 class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($kpis['total_output']) }}</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Semua pencatatan hasil</p>
             </div>
             <div class="w-12 h-12 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -48,9 +46,8 @@
 
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-amber-600 uppercase tracking-wider">Draft Produksi</p>
+                <p class="text-xs font-medium text-amber-600">Draft Produksi</p>
                 <h3 class="text-2xl font-bold text-amber-700 mt-1">{{ number_format($kpis['total_draft']) }}</h3>
-                <p class="text-xs text-amber-600/70 mt-0.5">Sedang dirakit / belum final</p>
             </div>
             <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-amber-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,9 +58,8 @@
 
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-emerald-600 uppercase tracking-wider">Selesai (Finished)</p>
+                <p class="text-xs font-medium text-emerald-600">Selesai (Finished)</p>
                 <h3 class="text-2xl font-bold text-emerald-700 mt-1">{{ number_format($kpis['total_finished']) }}</h3>
-                <p class="text-xs text-emerald-600/70 mt-0.5">Lanjut inspeksi mutu (QC)</p>
             </div>
             <div class="w-12 h-12 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,9 +70,8 @@
 
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between">
             <div>
-                <p class="text-xs font-medium text-blue-600 uppercase tracking-wider">Total Unit Jadi</p>
+                <p class="text-xs font-medium text-blue-600">Total Unit Jadi</p>
                 <h3 class="text-2xl font-bold text-blue-700 mt-1">{{ number_format($kpis['total_qty_produced'], 0, ',', '.') }}</h3>
-                <p class="text-xs text-blue-600/70 mt-0.5">Kuantitas hasil produksi</p>
             </div>
             <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center text-blue-600">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,7 +128,7 @@
                     type="text"
                     name="search"
                     value="{{ request('search') }}"
-                    placeholder="Cari No. Produksi, No. SPK, nama produk / SKU..."
+                    placeholder="Cari no. produksi, SPK, produk"
                     class="w-full pl-9 pr-3 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
                 >
             </div>
@@ -161,7 +156,7 @@
                 <button
                     type="submit"
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl transition shadow-xs whitespace-nowrap"
-                    title="Terapkan Filter"
+                    title="Filter"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -172,7 +167,7 @@
                     <a
                         href="{{ route('manufaktur.production.index') }}"
                         class="p-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition flex items-center justify-center"
-                        title="Reset Filter"
+                        title="Reset"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -188,13 +183,13 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-                        <th class="py-3 px-4">No. Bukti Produksi</th>
-                        <th class="py-3 px-4">Referensi SPK / Produk Jadi</th>
+                    <tr class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
+                        <th class="py-3 px-4">No. Produksi</th>
+                        <th class="py-3 px-4">Produk / SPK</th>
                         <th class="py-3 px-4 text-right">Target SPK</th>
                         <th class="py-3 px-4 text-right">Qty Hasil</th>
                         <th class="py-3 px-4">Tanggal</th>
-                        <th class="py-3 px-4 text-center">Status Produksi</th>
+                        <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Status QC</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -288,7 +283,7 @@
                                     <a
                                         href="{{ route('manufaktur.production.show', $item) }}"
                                         class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
-                                        title="Lihat Rincian"
+                                        title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -301,7 +296,7 @@
                                         href="{{ route('manufaktur.production.pdf', $item) }}"
                                         target="_blank"
                                         class="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
-                                        title="Cetak Dokumen LHP"
+                                        title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -314,7 +309,7 @@
                                         <a
                                             href="{{ route('manufaktur.production.edit', $item) }}"
                                             class="p-1.5 text-gray-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
-                                            title="Ubah Draft"
+                                            title="Ubah"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -327,7 +322,7 @@
                                             type="button"
                                             @click="$dispatch('open-modal-finish-production', { action: '{{ route('manufaktur.production.finish', $item) }}', number: '{{ $item->production_number }}' })"
                                             class="p-1.5 text-gray-500 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition"
-                                            title="Selesaikan Produksi & Terbitkan QC"
+                                            title="Selesaikan"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -340,7 +335,7 @@
                                             type="button"
                                             @click="$dispatch('open-modal-delete-production', { action: '{{ route('manufaktur.production.destroy', $item) }}', number: '{{ $item->production_number }}' })"
                                             class="p-1.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                                            title="Hapus Draft"
+                                            title="Hapus"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -359,8 +354,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                     </svg>
                                 </div>
-                                <p class="text-sm font-medium text-gray-600">Belum ada dokumen hasil produksi</p>
-                                <p class="text-xs text-gray-400 mt-1">Catat hasil produksi dari Surat Perintah Kerja (SPK) yang sedang berjalan.</p>
+                                <p class="text-sm font-medium text-gray-600">Belum ada hasil produksi. Catat dari SPK yang berjalan.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -379,18 +373,13 @@
     @accessRoute('manufaktur.production.finish')
     <x-confirmation-modal
         name="finish-production"
-        title="Selesaikan Produksi & Terbitkan QC"
+        title="Selesaikan produksi?"
         variant="success"
-        confirm-text="Ya, Selesaikan Produksi"
+        confirm-text="Selesaikan"
         cancel-text="Batal"
         method="POST"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menyelesaikan proses produksi <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span>?
-        </p>
-        <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Status produksi akan berubah menjadi <strong>Finished</strong> dan pemeriksaan Quality Control (QC) akan diterbitkan secara otomatis.
-        </p>
+        <p class="text-sm text-gray-600">Produksi <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span> jadi Finished dan QC dibuat otomatis.</p>
     </x-confirmation-modal>
     @endaccessRoute
 
@@ -398,18 +387,13 @@
     @accessRoute('manufaktur.production.destroy')
     <x-confirmation-modal
         name="delete-production"
-        title="Hapus Draft Bukti Produksi"
+        title="Hapus draft?"
         variant="danger"
-        confirm-text="Ya, Hapus Draft"
+        confirm-text="Hapus"
         cancel-text="Batal"
         method="DELETE"
     >
-        <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin menghapus dokumen draft produksi <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span>?
-        </p>
-        <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5 mt-2">
-            Dokumen draft yang dihapus tidak dapat dipulihkan kembali.
-        </p>
+        <p class="text-sm text-gray-600">Draft <span class="font-bold text-gray-900 font-mono" x-text="data.number"></span> dihapus permanen.</p>
     </x-confirmation-modal>
     @endaccessRoute
 </div>

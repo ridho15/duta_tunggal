@@ -11,10 +11,7 @@
                 <span>&rsaquo;</span>
                 <span class="text-gray-800 font-semibold">Laporan Pembelian</span>
             </div>
-            <h1 class="text-2xl font-black text-gray-900 tracking-tight">Laporan Pembelian</h1>
-            <p class="text-xs text-gray-500 mt-0.5">
-                Rekapitulasi pesanan pembelian ke supplier, pengadaan barang, dan evaluasi pengeluaran operasional.
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Laporan Pembelian</h1>
         </div>
 
         {{-- Action Buttons (PDF & Excel) --}}
@@ -24,7 +21,7 @@
                 href="{{ route('pembelian.laporan.pdf', request()->query()) }}"
                 target="_blank"
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl border border-gray-200 shadow-sm transition active:scale-[0.98]"
-                title="Cetak Laporan PDF (A4 Landscape)"
+                title="Cetak PDF"
             >
                 <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -37,7 +34,7 @@
             <a
                 href="{{ route('pembelian.laporan.excel', request()->query()) }}"
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
-                title="Unduh Data ke Spreadsheet Excel (.xlsx)"
+                title="Unduh Excel"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -52,7 +49,7 @@
     @if (!empty($summary))
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Pembelian
                 </span>
                 <span class="text-base sm:text-lg font-black text-[#15803d] font-mono tracking-tight block">
@@ -61,7 +58,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Transaksi PO
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -70,7 +67,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Rata-rata per PO
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -79,7 +76,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Kuantitas
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -88,7 +85,7 @@
             </div>
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
+                <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Produk Unik
                 </span>
                 <span class="text-base sm:text-lg font-black text-gray-900 font-mono tracking-tight block">
@@ -105,7 +102,7 @@
                 {{-- Tanggal Mulai --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Tanggal Mulai (Order PO)
+                        Tanggal Mulai
                     </label>
                     <input
                         type="date"
@@ -209,7 +206,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold uppercase tracking-wider text-[11px]">
+                <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
                     <tr>
                         <th class="px-3.5 py-3">No. PO</th>
                         <th class="px-3.5 py-3">Tanggal Order</th>
@@ -250,7 +247,7 @@
                                 {{ number_format($totalQty, 0, ',', '.') }} pcs
                             </td>
                             <td class="px-3.5 py-2.5 text-center">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border uppercase tracking-wider {{ $badgeClass }}">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
                                     {{ $statusLabel }}
                                 </span>
                             </td>
@@ -264,7 +261,7 @@
                                 <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                 </svg>
-                                Tidak ada data pesanan pembelian (PO) yang sesuai dengan filter.
+                                Tidak ada PO yang cocok. Coba ubah filter.
                             </td>
                         </tr>
                     @endforelse

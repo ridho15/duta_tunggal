@@ -41,3 +41,18 @@ dashboards and reports. Run the Delivery Gate (bottom) before calling a screen d
 4. Mobile 390px: no horizontal page scroll (browser check).
 5. No em dash, no buzzwords in new copy (grep).
 6. Contrast and focus visible.
+
+## Copy rules for every screen (Ko Handy / owner feedback, 1 Des 2026: "deskripsi terlalu panjang, terasa seperti AI")
+Reference example: `resources/views/penjualan/coretax/index.blade.php` and `resources/views/dashboard/executive.blade.php`.
+- **Title only.** No subtitle paragraph under the H1 that explains what the page does. H1 = `text-xl font-semibold text-gray-900` (no extrabold / tracking-tight).
+- **No system explanations.** Delete sentences that describe how the software works or reassure ("sistem tidak mengarang...", "data akuntansi tidak berubah",
+  "Daftar ini hanya memuat...", "Angka dihitung ulang tiap...", "nilai sama dengan invoice"). The user sees the result; they do not need the mechanism.
+- **Helper text: max one short line (about 60 characters), only where the user would otherwise make a mistake.** Prefer a clear label or placeholder instead.
+- **Empty state: one sentence, what is empty + one action** (about 90 characters max), e.g. "Belum ada SO pada periode ini. Coba ubah tanggal."
+- **Errors keep cause + fix** (No Happy Path rule) but short: "NPWP cabang belum diisi. Isi di Master Cabang."
+- **Short labels and buttons.** "Kode satuan ongkir" not "Kode satuan Coretax untuk ongkir"; "Simpan" not "Simpan kode ongkir" when the context is clear.
+- **Placeholder = the example value only** ("UM.0030"), not "Contoh: ..." and not instructions.
+- **No:** "Silakan ...", "Anda dapat ...", "Pastikan ...", question headings ("Untung atau rugi?"), meta labels ("Informasi", "Catatan penting") wrapping one line,
+  uppercase wide-tracked labels, decorative icons/emoji, badges/pills for counts (write "(14)"), em dash.
+- **Keep:** one-sentence warnings in confirm modals for irreversible actions; legally required tax/accounting notes (shortened); real data, states and links.
+- Out of scope: PDF/print documents, exports, emails (these are documents, not screens).

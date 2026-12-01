@@ -7,15 +7,14 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.suppliers.index') }}" class="hover:text-gray-700">Master Supplier</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $supplier->code }}</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Edit</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Edit Data Supplier</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Perbarui profil kontak, rekening bank pembayaran, atau tempo hutang dagang (TOP).</p>
+            <h1 class="text-xl font-semibold text-gray-900">Edit Data Supplier</h1>
         </div>
         <div class="flex items-center gap-2">
             <a
@@ -40,7 +39,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -57,8 +56,7 @@
         {{-- Seksi 1: Profil Perusahaan Supplier --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">1. Profil Vendor / Pemasok</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Kode supplier, nama resmi badan usaha, kontak person, dan NPWP.</p>
+                <h2 class="text-base font-bold text-gray-900">1. Profil Supplier</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -82,7 +80,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Cabang Pengadaan
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id', $supplier->cabang_id)" placeholder="Semua Cabang (Pusat / Global)" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id', $supplier->cabang_id)" placeholder="Semua cabang" />
                 </div>
 
                 {{-- Nama Perusahaan Supplier --}}
@@ -95,7 +93,7 @@
                         name="perusahaan"
                         value="{{ old('perusahaan', $supplier->perusahaan) }}"
                         required
-                        placeholder="Contoh: PT Sumber Logam Perkasa"
+                        placeholder="PT Sumber Logam Perkasa"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -103,13 +101,13 @@
                 {{-- Kontak Person --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nama Kontak Person (Sales/PIC)
+                        Kontak Person (PIC)
                     </label>
                     <input
                         type="text"
                         name="kontak_person"
                         value="{{ old('kontak_person', $supplier->kontak_person) }}"
-                        placeholder="Contoh: Ibu Rina (Sales Manager)"
+                        placeholder="Ibu Rina (Sales Manager)"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -133,8 +131,7 @@
         {{-- Seksi 2: Alamat & Kontak --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">2. Alamat & Kontak Operasional</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Alamat gudang / kantor supplier, telepon, handphone, dan email pengiriman PO.</p>
+                <h2 class="text-base font-bold text-gray-900">2. Alamat &amp; Kontak</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -169,7 +166,7 @@
                 {{-- Handphone --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nomor Handphone (PIC WhatsApp) <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
+                        HP / WhatsApp PIC <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <input
                         type="text"
@@ -182,7 +179,7 @@
                 {{-- Email --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Alamat Email (Pengiriman PO) <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
+                        Email PO <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <input
                         type="email"
@@ -210,8 +207,7 @@
         {{-- Seksi 3: Rekening Bank Pembayaran & Tempo Hutang (Item C7) --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">3. Rekening Bank Pembayaran & Ketentuan TOP</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Data rekening bank resmi untuk transfer pembayaran hutang pembelian barang oleh divisi Keuangan.</p>
+                <h2 class="text-base font-bold text-gray-900">3. Rekening &amp; Tempo</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -225,7 +221,7 @@
                         name="nama_bank"
                         list="bank_suggestions"
                         value="{{ old('nama_bank', $supplier->nama_bank) }}"
-                        placeholder="Pilih atau ketik bank (misal: BCA)"
+                        placeholder="BCA"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <datalist id="bank_suggestions">
@@ -244,7 +240,7 @@
                         type="text"
                         name="nomor_rekening"
                         value="{{ old('nomor_rekening', $supplier->nomor_rekening) }}"
-                        placeholder="Contoh: 1234567890"
+                        placeholder="1234567890"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
@@ -258,7 +254,7 @@
                         type="text"
                         name="nama_rekening"
                         value="{{ old('nama_rekening', $supplier->nama_rekening) }}"
-                        placeholder="Contoh: PT Sumber Logam Perkasa"
+                        placeholder="PT Sumber Logam Perkasa"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -285,11 +281,10 @@
 
         {{-- Seksi 4: Catatan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-            <h2 class="text-base font-bold text-gray-900">4. Keterangan Tambahan</h2>
+            <h2 class="text-base font-bold text-gray-900">4. Keterangan</h2>
             <textarea
                 name="keterangan"
                 rows="2"
-                placeholder="Catatan khusus, syarat minimum pemesanan (MOQ), atau ketentuan garansi supplier..."
                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('keterangan', $supplier->keterangan) }}</textarea>
         </div>

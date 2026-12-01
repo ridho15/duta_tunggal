@@ -8,14 +8,12 @@
             <span class="font-extrabold text-2xl tracking-tight text-gray-900">DUTA TUNGGAL</span>
             <span class="text-[10px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
         </div>
-        <p class="text-sm text-gray-500">Sistem Operasional & Manajemen Terpadu</p>
     </div>
 
     {{-- Form Card --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-7 shadow-sm">
         <div class="mb-6">
-            <h1 class="text-xl font-bold text-gray-900">Masuk ke Akun Anda</h1>
-            <p class="text-sm text-gray-500 mt-1">Masukkan kredensial Anda untuk membuka modul kerja.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Masuk</h1>
         </div>
 
         {{-- Status Notification --}}
@@ -51,7 +49,7 @@
 
             {{-- Input Email / Username --}}
             <div class="space-y-1.5">
-                <label for="login" class="block text-xs font-bold text-gray-700 tracking-wide uppercase">Email atau Username</label>
+                <label for="login" class="block text-xs font-bold text-gray-700">Email atau Username</label>
                 <input
                     type="text"
                     id="login"
@@ -59,14 +57,13 @@
                     value="{{ old('login') }}"
                     required
                     autofocus
-                    placeholder="Masukkan email atau username"
                     class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
 
             {{-- Input Password --}}
             <div class="space-y-1.5">
-                <label for="password" class="block text-xs font-bold text-gray-700 tracking-wide uppercase">Password</label>
+                <label for="password" class="block text-xs font-bold text-gray-700">Password</label>
                 <input
                     type="password"
                     id="password"
@@ -95,7 +92,7 @@
                     type="submit"
                     class="w-full py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-sm tracking-wide shadow-sm hover:shadow transition flex items-center justify-center gap-2"
                 >
-                    <span>Masuk ke Sistem</span>
+                    <span>Masuk</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 12h14M12 5l7 7-7 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -106,7 +103,7 @@
 
     {{-- Footer Info --}}
     <div class="text-center text-xs text-gray-400">
-        &copy; {{ date('Y') }} PT Duta Tunggal. Seluruh hak cipta dilindungi.
+        &copy; {{ date('Y') }} PT Duta Tunggal
     </div>
 </div>
 @endsection

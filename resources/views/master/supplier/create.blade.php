@@ -7,13 +7,12 @@
     {{-- Header & Breadcrumb --}}
     <div class="flex items-center justify-between">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.suppliers.index') }}" class="hover:text-gray-700">Master Supplier</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Pendaftaran Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Tambah Supplier Baru</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftarkan vendor penyedia barang, syarat tempo hutang (TOP), dan rekening transfer bank.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Tambah Supplier Baru</h1>
         </div>
         <a
             href="{{ route('master.suppliers.index') }}"
@@ -33,7 +32,7 @@
                 <svg class="w-5 h-5 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                <span>Mohon periksa kembali formulir Anda:</span>
+                <span>Periksa isian berikut:</span>
             </div>
             <ul class="list-disc list-inside text-xs pl-6 space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -49,10 +48,10 @@
             <svg class="w-5 h-5 text-amber-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
-            <span>Peringatan: Potensi Data Supplier Ganda Terdeteksi!</span>
+            <span>Ada supplier yang mirip</span>
         </div>
         <p class="text-xs text-amber-700 leading-relaxed">
-            Ditemukan nama perusahaan supplier atau NPWP serupa di database. Pastikan Anda tidak mendaftarkan supplier yang sudah ada.
+            Cek daftar di bawah agar tidak dobel.
         </p>
         <div id="duplicate_list" class="space-y-1.5 pt-1 text-xs">
             {{-- Hasil kemiripan supplier --}}
@@ -65,8 +64,7 @@
         {{-- Seksi 1: Profil Perusahaan Supplier --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">1. Profil Vendor / Pemasok</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Kode supplier, nama resmi badan usaha, kontak person, dan NPWP.</p>
+                <h2 class="text-base font-bold text-gray-900">1. Profil Supplier</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -103,7 +101,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Cabang Pengadaan
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua Cabang (Pusat / Global)" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => '(' . $cb->kode . ') ' . $cb->nama])->values()" :value="old('cabang_id')" placeholder="Semua cabang" />
                 </div>
 
                 {{-- Nama Perusahaan Supplier --}}
@@ -117,7 +115,7 @@
                         id="supplier_perusahaan"
                         value="{{ old('perusahaan') }}"
                         required
-                        placeholder="Contoh: PT Sumber Logam Perkasa"
+                        placeholder="PT Sumber Logam Perkasa"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
@@ -126,13 +124,13 @@
                 {{-- Kontak Person --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nama Kontak Person (Sales/PIC)
+                        Kontak Person (PIC)
                     </label>
                     <input
                         type="text"
                         name="kontak_person"
                         value="{{ old('kontak_person') }}"
-                        placeholder="Contoh: Ibu Rina (Sales Manager)"
+                        placeholder="Ibu Rina (Sales Manager)"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -148,7 +146,7 @@
                         id="supplier_npwp"
                         value="{{ old('npwp') }}"
                         required
-                        placeholder="15 atau 16 digit NPWP"
+                        placeholder="16 digit"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
@@ -159,8 +157,7 @@
         {{-- Seksi 2: Alamat & Kontak --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">2. Alamat & Kontak Operasional</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Alamat gudang / kantor supplier, telepon, handphone, dan email pengiriman PO.</p>
+                <h2 class="text-base font-bold text-gray-900">2. Alamat &amp; Kontak</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -174,7 +171,7 @@
                         name="address"
                         value="{{ old('address') }}"
                         required
-                        placeholder="Jalan, Kawasan Industri, Kota, Kode Pos"
+                        placeholder="Jl. Rungkut Industri 5, Surabaya"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -189,7 +186,7 @@
                         name="phone"
                         value="{{ old('phone') }}"
                         required
-                        placeholder="Contoh: 021-5551234"
+                        placeholder="021-5551234"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
@@ -197,14 +194,14 @@
                 {{-- Handphone --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nomor Handphone (PIC WhatsApp) <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
+                        HP / WhatsApp PIC <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <input
                         type="text"
                         name="handphone"
                         id="supplier_phone"
                         value="{{ old('handphone') }}"
-                        placeholder="Contoh: 081298765432"
+                        placeholder="081298765432"
                         oninput="debounceCheckDuplicates()"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
@@ -213,7 +210,7 @@
                 {{-- Email --}}
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Alamat Email (Pengiriman PO) <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
+                        Email PO <span class="text-xs text-gray-400 font-normal">(Opsional)</span>
                     </label>
                     <input
                         type="email"
@@ -243,8 +240,7 @@
         {{-- Seksi 3: Rekening Bank Pembayaran & Tempo Hutang (Item C7) --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3">
-                <h2 class="text-base font-bold text-gray-900">3. Rekening Bank Pembayaran & Ketentuan TOP</h2>
-                <p class="text-xs text-gray-500 mt-0.5">Data rekening bank resmi untuk transfer pembayaran hutang pembelian barang oleh divisi Keuangan.</p>
+                <h2 class="text-base font-bold text-gray-900">3. Rekening &amp; Tempo</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -258,7 +254,7 @@
                         name="nama_bank"
                         list="bank_suggestions"
                         value="{{ old('nama_bank') }}"
-                        placeholder="Pilih atau ketik bank (misal: BCA)"
+                        placeholder="BCA"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <datalist id="bank_suggestions">
@@ -277,7 +273,7 @@
                         type="text"
                         name="nomor_rekening"
                         value="{{ old('nomor_rekening') }}"
-                        placeholder="Contoh: 1234567890"
+                        placeholder="1234567890"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
@@ -291,7 +287,7 @@
                         type="text"
                         name="nama_rekening"
                         value="{{ old('nama_rekening') }}"
-                        placeholder="Contoh: PT Sumber Logam Perkasa"
+                        placeholder="PT Sumber Logam Perkasa"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
@@ -312,18 +308,16 @@
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400">Hari</span>
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-1">Jangka waktu jatuh tempo faktur pembelian dari supplier ini.</p>
                 </div>
             </div>
         </div>
 
         {{-- Seksi 4: Catatan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-            <h2 class="text-base font-bold text-gray-900">4. Keterangan Tambahan</h2>
+            <h2 class="text-base font-bold text-gray-900">4. Keterangan</h2>
             <textarea
                 name="keterangan"
                 rows="2"
-                placeholder="Catatan khusus, syarat minimum pemesanan (MOQ), atau ketentuan garansi supplier..."
                 class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('keterangan') }}</textarea>
         </div>
@@ -340,7 +334,7 @@
                 type="submit"
                 class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
-                Daftarkan Supplier Baru
+                Simpan Supplier
             </button>
         </div>
     </form>

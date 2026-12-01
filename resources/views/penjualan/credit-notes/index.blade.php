@@ -7,13 +7,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Penjualan</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d]">Nota Kredit</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Nota Kredit (Credit Note)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Koreksi keuangan resmi atas faktur terbit: pembatalan, retur dana, atau penyesuaian nilai tagihan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Nota Kredit (Credit Note)</h1>
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('penjualan.credit-notes.create')
@@ -35,7 +34,7 @@
         {{-- Total Nota Kredit --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Dokumen</span>
+                <span class="text-xs font-bold text-gray-500">Total Dokumen</span>
                 <span class="p-2 bg-gray-100 rounded-lg text-gray-600">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -54,7 +53,7 @@
         {{-- Draf Menunggu Terbit --}}
         <div class="bg-white rounded-2xl border border-amber-100 p-4 shadow-sm hover:border-amber-200 transition bg-gradient-to-br from-amber-50/40 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Draf Menunggu Terbit</span>
+                <span class="text-xs font-bold text-amber-700">Draf Menunggu Terbit</span>
                 <span class="p-2 bg-amber-100 rounded-lg text-amber-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -73,7 +72,7 @@
         {{-- Diterbitkan (Issued) --}}
         <div class="bg-white rounded-2xl border border-emerald-100 p-4 shadow-sm hover:border-emerald-200 transition bg-gradient-to-br from-emerald-50/40 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kredit Diterbitkan</span>
+                <span class="text-xs font-bold text-emerald-700">Kredit Diterbitkan</span>
                 <span class="p-2 bg-emerald-100 rounded-lg text-emerald-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -92,7 +91,7 @@
         {{-- Alokasi Kredit Terbit --}}
         <div class="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm hover:border-blue-200 transition bg-gradient-to-br from-blue-50/40 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-blue-700">Alokasi Finansial</span>
+                <span class="text-xs font-bold text-blue-700">Alokasi Finansial</span>
                 <span class="p-2 bg-blue-100 rounded-lg text-blue-700">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -120,28 +119,19 @@
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'semua', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'semua' ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Semua Dokumen
-                <span class="ml-1.5 px-2 py-0.5 text-xs rounded-full {{ $tab === 'semua' ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-gray-100 text-gray-600' }} font-bold">
-                    {{ $kpis['total_count'] }}
-                </span>
+                Semua ({{ $kpis['total_count'] }})
             </a>
             <a
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'draft', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'draft' ? 'border-amber-600 text-amber-700' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Draf
-                <span class="ml-1.5 px-2 py-0.5 text-xs rounded-full {{ $tab === 'draft' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-600' }} font-bold">
-                    {{ $kpis['draft_count'] }}
-                </span>
+                Draf ({{ $kpis['draft_count'] }})
             </a>
             <a
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'issued', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'issued' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Terbit (Issued)
-                <span class="ml-1.5 px-2 py-0.5 text-xs rounded-full {{ $tab === 'issued' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600' }} font-bold">
-                    {{ $kpis['issued_count'] }}
-                </span>
+                Terbit ({{ $kpis['issued_count'] }})
             </a>
         </div>
 
@@ -158,7 +148,7 @@
                             type="text"
                             name="q"
                             value="{{ $search }}"
-                            placeholder="Cari No. CN, Pelanggan, No. Invoice..."
+                            placeholder="No. CN, customer, invoice"
                             class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                         >
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,7 +217,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <thead class="bg-gray-50/80 border-b border-gray-100 text-[11px] font-semibold text-gray-500">
                     <tr>
                         <th class="py-3 px-4">Dokumen</th>
                         <th class="py-3 px-4">Jenis</th>
@@ -366,15 +356,14 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                         </svg>
                                     </div>
-                                    <p class="font-semibold text-gray-700">Tidak ada dokumen Nota Kredit ditemukan</p>
-                                    <p class="text-xs text-gray-400">Gunakan tombol "Buat Nota Kredit" untuk memulai pengajuan draf baru.</p>
+                                    <p class="text-gray-600">Tidak ada nota kredit yang cocok. Coba ubah filter.</p>
                                     <div class="pt-2">
                                         @accessRoute('penjualan.credit-notes.create')
                                         <a
                                             href="{{ route('penjualan.credit-notes.create') }}"
                                             class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#15803d] text-white text-xs font-semibold rounded-lg hover:bg-[#166534] transition"
                                         >
-                                            Buat Draf Pertama
+                                            Buat Nota Kredit
                                         </a>
                                         @endaccessRoute
                                     </div>

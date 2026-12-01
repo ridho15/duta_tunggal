@@ -27,7 +27,7 @@
             </div>
             <div>
                 <div class="flex items-center gap-2">
-                    <h1 class="text-lg font-extrabold text-gray-900 tracking-tight">Kasir POS Ritel</h1>
+                    <h1 class="text-xl font-semibold text-gray-900">Kasir POS Ritel</h1>
                     @if($activeShift)
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -100,23 +100,19 @@
             {{-- Barcode Scan & Quick Search Bar --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
-                    <label for="barcodeInput" class="text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <label for="barcodeInput" class="text-xs font-bold text-gray-700 flex items-center gap-1.5">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M4 7V4h16v3M4 11h16M4 17h16M4 20h16" stroke-width="2" stroke-linecap="round"></path>
                         </svg>
-                        <span>Scan Barcode / Cari Produk Cepat</span>
+                        <span>Scan / Cari Produk</span>
                     </label>
-                    <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        Autofokus Siap
-                    </span>
                 </div>
 
                 <div class="relative">
                     <input
                         type="text"
                         id="barcodeInput"
-                        placeholder="Scan barcode dengan scanner atau ketik SKU / Nama Produk..."
+                        placeholder="SKU, nama produk, atau barcode"
                         class="w-full pl-11 pr-24 py-3 bg-gray-50 border-2 border-emerald-500 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 rounded-xl text-sm font-semibold text-gray-900 transition placeholder:text-gray-400 placeholder:font-normal"
                         autocomplete="off"
                         autofocus
@@ -148,8 +144,8 @@
             {{-- Quick Product Catalog Grid --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-bold text-gray-700 uppercase tracking-wider">Katalog Produk Cepat</h2>
-                    <span class="text-xs text-gray-400">Klik produk untuk tambah ke keranjang</span>
+                    <h2 class="text-xs font-bold text-gray-700">Katalog Produk</h2>
+                    
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-[500px] overflow-y-auto pr-1">
@@ -185,7 +181,7 @@
                         </button>
                     @empty
                         <div class="col-span-full py-8 text-center text-xs text-gray-400">
-                            Belum ada data produk aktif pada cabang ini.
+                            Belum ada produk aktif di cabang ini.
                         </div>
                     @endforelse
                 </div>
@@ -199,7 +195,7 @@
                 {{-- Cart Header --}}
                 <div class="p-4 border-b border-gray-100 bg-gray-50/70 flex items-center justify-between">
                     <div>
-                        <h2 class="text-sm font-extrabold text-gray-900 tracking-tight">Keranjang Belanja</h2>
+                        <h2 class="text-sm font-extrabold text-gray-900 tracking-tight">Keranjang</h2>
                         <span id="cartCountBadge" class="text-xs text-gray-500">0 item produk</span>
                     </div>
                     <button
@@ -214,17 +210,17 @@
                 {{-- Customer Info --}}
                 <div class="p-3 bg-white border-b border-gray-100 grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-[10.5px] font-bold text-gray-500 uppercase mb-1">Nama Pelanggan</label>
+                        <label class="block text-[10.5px] font-bold text-gray-500 mb-1">Nama Pelanggan</label>
                         <input
                             type="text"
                             id="customerNameInput"
                             value="Pelanggan Umum"
-                            placeholder="Ketik nama pelanggan..."
+                            placeholder="Nama customer"
                             class="w-full px-2.5 py-1.5 text-xs font-semibold border border-gray-300 rounded-lg focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
                         >
                     </div>
                     <div>
-                        <label class="block text-[10.5px] font-bold text-gray-500 uppercase mb-1">Pelanggan Terdaftar</label>
+                        <label class="block text-[10.5px] font-bold text-gray-500 mb-1">Pelanggan Terdaftar</label>
                         <select data-searchable
                             id="customerSelect"
                             onchange="selectCustomer(this)"
@@ -244,7 +240,7 @@
                         <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-width="1.5"></path>
                         </svg>
-                        <div class="text-xs font-medium">Keranjang masih kosong</div>
+                        <div class="text-xs font-medium">Keranjang kosong. Scan atau pilih produk.</div>
                         <div class="text-[11px] text-gray-400 mt-0.5">Scan barcode atau klik katalog untuk mulai</div>
                     </div>
                 </div>
@@ -290,7 +286,7 @@
                         </label>
                     </div>
                     <div class="pt-2 border-t border-gray-200 flex justify-between items-baseline">
-                        <span class="text-xs font-extrabold text-gray-900 uppercase tracking-wider">Total Tagihan</span>
+                        <span class="text-xs font-extrabold text-gray-900">Total Tagihan</span>
                         <span id="labelGrandTotal" class="text-2xl font-black text-emerald-700 tracking-tight">Rp 0</span>
                     </div>
                 </div>
@@ -298,7 +294,7 @@
                 {{-- Payment Method & Settlement Section --}}
                 <div class="p-4 bg-white border-t border-gray-200 space-y-3">
                     <div>
-                        <label class="block text-[11px] font-bold text-gray-600 uppercase mb-1.5">Metode Pembayaran</label>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1.5">Metode Pembayaran</label>
                         <div class="grid grid-cols-4 gap-1.5">
                             <label class="cursor-pointer">
                                 <input type="radio" name="payment_method" value="cash" checked onchange="changePaymentMethod('cash')" class="peer sr-only">
@@ -330,7 +326,7 @@
                     {{-- Cash Specific Options --}}
                     <div id="cashPaymentGroup" class="space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <label class="font-bold text-gray-600 uppercase text-[11px]">Nominal Uang Diterima</label>
+                            <label class="font-bold text-gray-600 text-[11px]">Nominal Uang Diterima</label>
                             <div class="flex gap-1">
                                 <button type="button" onclick="setCashAmount('pas')" class="px-2 py-0.5 rounded bg-gray-100 hover:bg-gray-200 text-[10.5px] font-bold text-gray-700">Pas</button>
                                 <button type="button" onclick="setCashAmount(50000)" class="px-2 py-0.5 rounded bg-gray-100 hover:bg-gray-200 text-[10.5px] font-bold text-gray-700">50rb</button>
@@ -389,22 +385,22 @@
                 <line x1="12" y1="17" x2="12" y2="21" stroke-width="1.8" stroke-linecap="round"></line>
             </svg>
         </div>
-        <h3 class="text-lg font-extrabold text-gray-900 tracking-tight">Buka Shift Kasir Baru</h3>
+        <h3 class="text-lg font-extrabold text-gray-900 tracking-tight">Buka Shift</h3>
         <p class="text-xs text-gray-500 mt-1 mb-4">
-            Masukkan modal awal uang tunai di laci kasir untuk mulai melayani transaksi penjualan ritel.
+            Isi modal awal uang tunai di laci.
         </p>
 
         <form action="{{ route('kasir.shift.open') }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Modal Awal Laci Kasir (Rp) <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Modal Awal (Rp) <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 font-bold text-xs pointer-events-none">Rp</span>
                     <input
                         type="text"
                         id="display_starting_cash"
                         required
-                        placeholder="Contoh: 500.000"
+                        placeholder="500.000"
                         oninput="handleStartingCashInput(this.value)"
                         class="w-full pl-10 pr-3 py-2.5 text-base font-extrabold text-gray-900 font-mono border border-gray-300 rounded-xl focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
                         autofocus
@@ -419,16 +415,16 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Gudang Pengeluaran Barang</label>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Gudang</label>
                 <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($w) => ['id' => $w->id, 'label' => $w->name])->values()" :value="collect($warehouses)->first()?->id" size="sm" />
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Catatan Shift (Opsional)</label>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Catatan (opsional)</label>
                 <input
                     type="text"
                     name="notes"
-                    placeholder="Shift Pagi / Shift Sore..."
+                    placeholder="Shift Pagi"
                     class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:border-emerald-500"
                 >
             </div>
@@ -438,7 +434,7 @@
                     type="submit"
                     class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs rounded-xl shadow-sm transition"
                 >
-                    Buka Shift & Masuk Terminal Kasir
+                    Buka Shift
                 </button>
             </div>
         </form>
@@ -455,7 +451,7 @@
         </div>
         <h3 class="text-lg font-extrabold text-gray-900 tracking-tight">Tutup Shift Kasir (Z-Report)</h3>
         <p class="text-xs text-gray-500 mt-1 mb-4">
-            Hitung uang fisik di laci kasir dan masukkan nominal aktual di bawah ini.
+            Hitung uang di laci, lalu isi jumlahnya.
         </p>
 
         @if($activeShift)
@@ -478,14 +474,14 @@
         <form action="{{ route('kasir.shift.close') }}" method="POST" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Uang Fisik Kasir di Laci (Rp) <span class="text-rose-500">*</span></label>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Uang Fisik di Laci (Rp) <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-400 font-bold text-xs pointer-events-none">Rp</span>
                     <input
                         type="text"
                         id="display_cash_actual"
                         required
-                        placeholder="Hitung uang fisik di laci..."
+                        placeholder="0"
                         oninput="handleCashActualInput(this.value)"
                         class="w-full pl-10 pr-3 py-2.5 text-base font-extrabold text-gray-900 font-mono border border-gray-300 rounded-xl focus:border-rose-500 focus:ring-1 focus:ring-rose-500"
                     >
@@ -499,11 +495,11 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Catatan Penutupan</label>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Catatan Penutupan</label>
                 <input
                     type="text"
                     name="notes"
-                    placeholder="Keterangan selisih kas jika ada..."
+                    placeholder=""
                     class="w-full px-3 py-2 text-xs border border-gray-300 rounded-xl focus:border-emerald-500"
                 >
             </div>
@@ -520,7 +516,7 @@
                     type="submit"
                     class="py-2.5 px-4 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-sm transition"
                 >
-                    Tutup Shift & Lihat Z-Report
+                    Tutup Shift
                 </button>
             </div>
         </form>
@@ -952,7 +948,7 @@
         const received = paymentMethod === 'cash' ? (parseFloat(document.getElementById('cashReceivedRaw')?.value) || 0) : grandTotal;
 
         if (paymentMethod === 'cash' && received < grandTotal) {
-            alert('Uang yang diterima kurang dari total tagihan!');
+            alert('Uang diterima kurang dari total. Isi nominal yang cukup.');
             cashReceivedInput.focus();
             return;
         }
@@ -1008,7 +1004,7 @@
         })
         .catch(err => {
             console.error('Checkout error:', err);
-            alert('Terjadi kesalahan koneksi server.');
+            alert('Koneksi ke server gagal. Periksa jaringan lalu coba lagi.');
             btnCheckout.disabled = false;
             btnCheckout.innerHTML = `<span>Selesaikan Transaksi & Cetak Struk (F9)</span>`;
         });

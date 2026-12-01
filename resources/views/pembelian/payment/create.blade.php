@@ -15,20 +15,19 @@
     {{-- Header Form --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.payments.index') }}" class="hover:text-gray-700">Pembayaran Hutang</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Catat Pembayaran Baru</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Catat Pembayaran Hutang Vendor</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pilih pemasok, tentukan faktur yang akan dilunasi, pilih akun kas/bank, dan tentukan nominal pembayaran.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Catat Pembayaran Hutang Vendor</h1>
         </div>
         <div>
             <a
                 href="{{ route('pembelian.payments.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-xs transition"
             >
-                &larr; Kembali ke Daftar
+                Kembali
             </a>
         </div>
     </div>
@@ -55,13 +54,13 @@
 
         {{-- Kartu 1: Informasi Pembayaran & Vendor --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                     </svg>
                 </span>
-                1. Data Vendor &amp; Rekening Pengeluar Dana
+                1. Vendor &amp; Rekening
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -81,7 +80,7 @@
                         label="Supplier / Vendor"
                         :options="$supplierOptions"
                         :value="old('supplier_id', $preselectedSupplierId ?? '')"
-                        placeholder="-- Pilih Supplier / Vendor --"
+                        placeholder="Pilih supplier"
                         required="true"
                     />
                     @error('supplier_id')
@@ -91,7 +90,7 @@
 
                 {{-- Tanggal Pembayaran --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Tanggal Pembayaran <span class="text-red-500">*</span>
                     </label>
                     <input
@@ -108,7 +107,7 @@
 
                 {{-- Metode Pembayaran --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Metode Pembayaran <span class="text-red-500">*</span>
                     </label>
                     <select
@@ -143,7 +142,7 @@
                         label="Akun Kas / Bank Pengeluar"
                         :options="$coaOptions"
                         :value="old('coa_id', $cashBankAccounts->first()?->id)"
-                        placeholder="-- Pilih Akun Kas / Bank --"
+                        placeholder="Pilih akun kas/bank"
                         required="true"
                     />
                     @error('coa_id')
@@ -153,14 +152,14 @@
 
                 {{-- Rekening Tujuan Supplier --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
                         Rekening Tujuan Supplier
                     </label>
                     <input
                         type="text"
                         name="target_bank_account"
                         x-model="targetBankAccount"
-                        placeholder="Contoh: BCA - 1234567890 (a.n. PT Vendor)"
+                        placeholder="BCA 1234567890 a.n. PT Vendor"
                         class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition font-mono"
                     >
                     <div x-show="targetBankAccount" class="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-900 flex items-start gap-2.5">
@@ -168,7 +167,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                         </svg>
                         <div>
-                            <span class="font-bold text-blue-950 block">Informasi Rekening Tujuan Supplier (Master Data):</span>
+                            <span class="font-bold text-blue-950 block">Rekening supplier di master data:</span>
                             <span class="font-mono text-blue-900 font-semibold" x-text="targetBankAccount"></span>
                         </div>
                     </div>
@@ -179,14 +178,14 @@
 
                 {{-- Nomor Referensi Transfer / Bank --}}
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        No. Referensi Transfer / Bank
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                        No. Referensi Transfer
                     </label>
                     <input
                         type="text"
                         name="transfer_reference_number"
                         value="{{ old('transfer_reference_number') }}"
-                        placeholder="Contoh: TRF-20261021-0091"
+                        placeholder="TRF-20261021-0091"
                         class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
                     >
                     @error('transfer_reference_number')
@@ -197,7 +196,7 @@
                 {{-- Cabang Operasional --}}
                 @if ($cabangs->count() > 1)
                     <div class="sm:col-span-2 lg:col-span-3">
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
                             Cabang Operasional
                         </label>
                         <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => $c->nama])->values()" :value="(old('cabang_id', auth()->user()?->cabang_id)) ?: collect($cabangs)->first()?->id" />
@@ -209,13 +208,13 @@
         {{-- Kartu 2: Daftar Faktur Pembelian Belum Lunas (Unpaid Invoices) --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-3">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                     <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                         </svg>
                     </span>
-                    2. Tagihan Faktur Pembelian yang Akan Dilunasi
+                    2. Faktur yang Dilunasi
                 </h2>
                 <div class="flex items-center gap-2" x-show="invoices.length > 0">
                     <button
@@ -223,7 +222,7 @@
                         @click="selectAllInvoices()"
                         class="text-xs font-bold text-[#15803d] hover:text-[#14532d] hover:underline"
                     >
-                        Pilih &amp; Alokasikan Penuh Semua
+                        Bayar Penuh Semua
                     </button>
                     <span class="text-gray-300">|</span>
                     <button
@@ -255,7 +254,7 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    <span>Memuat daftar faktur tagihan supplier...</span>
+                    <span>Memuat faktur...</span>
                 </div>
             </div>
 
@@ -265,8 +264,7 @@
                     <svg class="w-8 h-8 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                     </svg>
-                    <p class="text-xs font-semibold text-gray-600">Pilih supplier terlebih dahulu</p>
-                    <p class="text-[11px] text-gray-400">Daftar faktur yang belum lunas akan muncul secara otomatis setelah supplier dipilih.</p>
+                    <p class="text-xs font-semibold text-gray-600">Pilih supplier dulu</p>
                 </div>
             </div>
 
@@ -278,20 +276,19 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
-                    <p class="text-xs font-bold text-gray-800">Tidak ada tagihan yang belum lunas</p>
-                    <p class="text-[11px] text-gray-500">Semua faktur pembelian untuk supplier ini telah lunas atau belum ada faktur yang diterbitkan.</p>
+                    <p class="text-xs font-bold text-gray-800">Tidak ada faktur yang belum lunas untuk supplier ini.</p>
                 </div>
             </div>
 
             {{-- Invoices Table --}}
             <div x-show="!loadingInvoices && invoices.length > 0" class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 text-left text-xs">
-                    <thead class="bg-gray-50 text-gray-600 font-bold uppercase tracking-wider">
+                    <thead class="bg-gray-50 text-gray-600 font-bold">
                         <tr>
                             <th class="px-3 py-2.5 w-10 text-center">
                                 <span class="sr-only">Pilih</span>
                             </th>
-                            <th class="px-3 py-2.5">No. Faktur Vendor / Sistem</th>
+                            <th class="px-3 py-2.5">No. Faktur</th>
                             <th class="px-3 py-2.5">Tgl &amp; Jatuh Tempo</th>
                             <th class="px-3 py-2.5 text-right">Total Faktur</th>
                             <th class="px-3 py-2.5 text-right">Sisa Hutang (AP)</th>
@@ -409,20 +406,20 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {{-- Dokumen Pendukung & Catatan --}}
             <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+                <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                     <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                         </svg>
                     </span>
-                    3. Berkas Pendukung &amp; Keterangan
+                    3. Bukti &amp; Catatan
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {{-- File Bukti Transfer --}}
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                            Upload Bukti Pembayaran / Transfer
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
+                            Bukti Transfer
                         </label>
                         <input
                             type="file"
@@ -430,7 +427,7 @@
                             accept="image/jpeg,image/png,image/jpg,application/pdf"
                             class="block w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200 border border-gray-300 rounded-lg cursor-pointer focus:outline-none"
                         >
-                        <p class="text-[11px] text-gray-400 mt-1">Format: JPG, PNG, atau PDF. Maksimal 5 MB.</p>
+                        <p class="text-[11px] text-gray-400 mt-1">JPG, PNG, atau PDF. Maks 5 MB.</p>
                         @error('proof_file')
                             <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                         @enderror
@@ -438,13 +435,13 @@
 
                     {{-- Catatan Pembayaran --}}
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">
                             Catatan Internal / Keterangan
                         </label>
                         <textarea
                             name="notes"
                             rows="2"
-                            placeholder="Tambahkan catatan pembayaran jika ada..."
+                            placeholder="Pelunasan termin 1"
                             class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
                         >{{ old('notes') }}</textarea>
                         @error('notes')
@@ -457,7 +454,7 @@
             {{-- Ringkasan Finansial Card --}}
             <div class="bg-gray-50 rounded-xl border border-gray-200 p-5 sm:p-6 space-y-4 flex flex-col justify-between">
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-gray-700 border-b border-gray-200 pb-2">
+                    <h3 class="text-xs font-bold text-gray-700 border-b border-gray-200 pb-2">
                         Ringkasan Pembayaran
                     </h3>
 
@@ -501,7 +498,7 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Simpan &amp; Posting ke Buku Besar
+                        Simpan &amp; Posting
                     </button>
 
                     <button
@@ -511,7 +508,7 @@
                         :disabled="selectedInvoices.length === 0 || calculateTotalPayment() <= 0"
                         class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border border-gray-300 hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed text-gray-700 text-xs font-semibold rounded-lg shadow-xs transition"
                     >
-                        Simpan sebagai Draft
+                        Simpan Draft
                     </button>
 
                     <a

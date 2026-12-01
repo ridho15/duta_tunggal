@@ -46,7 +46,6 @@
                 </div>
                 <div>
                     <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Harga Pokok Produksi (COGM)</h1>
-                    <p class="text-xs text-gray-500">Kalkulasi Bahan Baku, Tenaga Kerja &amp; Biaya Overhead</p>
                 </div>
             </div>
 
@@ -80,7 +79,7 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+            <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                 {{ config('app.name', 'PT Duta Tunggal') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN HARGA POKOK PRODUKSI</h2>
@@ -93,7 +92,7 @@
         {{-- Summary Cards --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Bahan Baku Digunakan</span>
+                <span class="text-[11px] font-bold text-gray-500">Bahan Baku Digunakan</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-blue-700 mt-1">
                     Rp {{ number_format($raw['used'], 2, ',', '.') }}
                 </div>
@@ -101,7 +100,7 @@
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Biaya Produksi</span>
+                <span class="text-[11px] font-bold text-gray-500">Total Biaya Produksi</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-amber-700 mt-1">
                     Rp {{ number_format($report['production_cost'], 2, ',', '.') }}
                 </div>
@@ -109,11 +108,10 @@
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Harga Pokok Produksi</span>
+                <span class="text-[11px] font-bold text-gray-500">Harga Pokok Produksi</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#15803d] mt-1">
                     Rp {{ number_format($report['cogm'], 2, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Total selesai periode ini</span>
             </div>
         </div>
 
@@ -126,8 +124,8 @@
 
         @if(!empty($warnings))
             <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 no-print">
-                <div class="font-bold mb-1">Peringatan Kualitas Data HPP</div>
-                <p>Laporan ini menggunakan fallback untuk sebagian nilai. Periksa sumber posting jurnal atau stok berikut:</p>
+                <div class="font-bold mb-1">Sebagian nilai HPP memakai perkiraan</div>
+                <p>Periksa jurnal atau stok berikut:</p>
                 <ul class="list-disc pl-5 mt-1.5 space-y-0.5">
                     @foreach($warnings as $warning)
                         <li>{{ is_array($warning) ? ($warning['message'] ?? json_encode($warning)) : $warning }}</li>
@@ -140,14 +138,14 @@
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-xs">
             <table class="w-full text-left border-collapse">
                 <thead>
-                    <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                    <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                         <th class="py-3 px-6">Deskripsi Elemen Biaya</th>
                         <th class="py-3 px-6 text-right">Jumlah (Rp)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     {{-- I. Bahan Baku --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px]">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px]">
                         <td colspan="2" class="py-2.5 px-6">I. Bahan Baku</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -172,7 +170,7 @@
                     </tr>
 
                     {{-- II. Tenaga Kerja Langsung --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">II. Biaya Tenaga Kerja Langsung</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -181,7 +179,7 @@
                     </tr>
 
                     {{-- III. Biaya Overhead Pabrik --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">III. Biaya Overhead Pabrik</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -208,7 +206,7 @@
                     </tr>
 
                     {{-- IV. Barang Dalam Proses (WIP) --}}
-                    <tr class="bg-gray-50 font-bold text-gray-700 uppercase tracking-wide text-[11px] border-t border-gray-200">
+                    <tr class="bg-gray-50 font-bold text-gray-700 text-[11px] border-t border-gray-200">
                         <td colspan="2" class="py-2.5 px-6">IV. Barang Dalam Proses (WIP)</td>
                     </tr>
                     <tr class="hover:bg-gray-50/60">
@@ -223,7 +221,7 @@
 
                 <tfoot>
                     <tr class="bg-slate-800 text-white font-bold">
-                        <td class="py-4 px-6 uppercase tracking-wider text-xs">
+                        <td class="py-4 px-6 text-xs">
                             HARGA POKOK PRODUKSI (Cost of Goods Manufactured)
                         </td>
                         <td class="py-4 px-6 text-right font-mono text-base sm:text-lg font-black">
