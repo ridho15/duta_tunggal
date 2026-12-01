@@ -7,7 +7,7 @@
     {{-- Header & Aksi Cepat --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
@@ -15,7 +15,7 @@
                 <span class="text-[#15803d] font-bold">{{ $asset->code }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight">{{ $asset->name }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900">{{ $asset->name }}</h1>
                 @if (in_array($asset->status, ['active', 'posted']))
                     <span class="inline-flex items-center px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                         Aktif
@@ -157,8 +157,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
                 <div>
-                    <span class="font-bold text-sm block">Aset Telah Dilepaskan / Dihapuskan (Disposed)</span>
-                    <span class="text-rose-700">Aset ini sudah dihentikan dari operasional dan tidak lagi disusutkan.</span>
+                    <span class="font-bold text-sm block">Aset sudah dilepas</span>
+                    <span class="text-rose-700">Tidak lagi disusutkan.</span>
                 </div>
             </div>
             @if ($asset->disposals->isNotEmpty())
@@ -166,7 +166,7 @@
                     href="{{ route('keuangan.asset.disposal.show', $asset->disposals->first()->id) }}"
                     class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl shadow-sm transition whitespace-nowrap self-start sm:self-auto"
                 >
-                    Lihat Berita Acara Pelepasan
+                    Lihat Pelepasan
                 </a>
             @endif
         </div>
@@ -177,38 +177,34 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Biaya Perolehan --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Biaya Perolehan</p>
+            <p class="text-xs font-semibold text-gray-400">Biaya Perolehan</p>
             <h3 class="text-2xl font-bold text-gray-900 mt-1">
                 {{ \App\Helpers\MoneyHelper::rupiah($asset->purchase_cost) }}
             </h3>
-            <span class="text-[11px] text-gray-400 mt-0.5 block">Harga perolehan awal aset</span>
         </div>
 
         {{-- Akumulasi Penyusutan --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Akum. Penyusutan</p>
+            <p class="text-xs font-semibold text-amber-600">Akum. Penyusutan</p>
             <h3 class="text-2xl font-bold text-amber-600 mt-1">
                 {{ \App\Helpers\MoneyHelper::rupiah($asset->accumulated_depreciation) }}
             </h3>
-            <span class="text-[11px] text-gray-400 mt-0.5 block">Total yang telah disusutkan</span>
         </div>
 
         {{-- Nilai Buku Saat Ini --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Nilai Buku Bersih (NBV)</p>
+            <p class="text-xs font-semibold text-emerald-700">Nilai Buku Bersih (NBV)</p>
             <h3 class="text-2xl font-bold text-emerald-700 mt-1">
                 {{ \App\Helpers\MoneyHelper::rupiah($asset->book_value) }}
             </h3>
-            <span class="text-[11px] text-gray-400 mt-0.5 block">Sisa nilai buku saat ini</span>
         </div>
 
         {{-- Nilai Sisa (Salvage) --}}
         <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Nilai Sisa / Residu</p>
+            <p class="text-xs font-semibold text-gray-500">Nilai Sisa / Residu</p>
             <h3 class="text-2xl font-bold text-gray-700 mt-1">
                 {{ \App\Helpers\MoneyHelper::rupiah($asset->salvage_value) }}
             </h3>
-            <span class="text-[11px] text-gray-400 mt-0.5 block">Estimasi nilai akhir manfaat</span>
         </div>
     </div>
 
@@ -217,12 +213,12 @@
         {{-- Kolom Kiri (2 Span): Detail Parameter & Progress Siklus Hidup --}}
         <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-6">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider mb-3">Siklus Hidup dan Parameter Depresiasi</h3>
+                <h3 class="text-sm font-bold text-gray-900 mb-3">Parameter Penyusutan</h3>
 
                 {{-- Progress Bar Masa Manfaat --}}
                 <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
                     <div class="flex items-center justify-between text-xs font-medium text-gray-700">
-                        <span>Penyusutan Nilai Aset Terpakai</span>
+                        <span>Sudah disusutkan</span>
                         <span class="font-bold font-mono">{{ $depreciationPercentage }}%</span>
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
@@ -242,7 +238,7 @@
             {{-- Parameter Rincian --}}
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
                 <div>
-                    <span class="text-[11px] text-gray-400 uppercase font-semibold block">Metode</span>
+                    <span class="text-[11px] text-gray-400 font-semibold block">Metode</span>
                     <span class="text-sm font-bold text-gray-800 block mt-0.5">
                         {{ match($asset->depreciation_method) {
                             'straight_line' => 'Garis Lurus',
@@ -254,19 +250,19 @@
                     </span>
                 </div>
                 <div>
-                    <span class="text-[11px] text-gray-400 uppercase font-semibold block">Depresiasi / Bulan</span>
+                    <span class="text-[11px] text-gray-400 font-semibold block">Depresiasi / Bulan</span>
                     <span class="text-sm font-bold text-gray-900 font-mono block mt-0.5">
                         {{ \App\Helpers\MoneyHelper::rupiah($asset->monthly_depreciation) }}
                     </span>
                 </div>
                 <div>
-                    <span class="text-[11px] text-gray-400 uppercase font-semibold block">Depresiasi / Tahun</span>
+                    <span class="text-[11px] text-gray-400 font-semibold block">Depresiasi / Tahun</span>
                     <span class="text-sm font-bold text-gray-900 font-mono block mt-0.5">
                         {{ \App\Helpers\MoneyHelper::rupiah($asset->annual_depreciation) }}
                     </span>
                 </div>
                 <div>
-                    <span class="text-[11px] text-gray-400 uppercase font-semibold block">Tgl Perolehan</span>
+                    <span class="text-[11px] text-gray-400 font-semibold block">Tgl Perolehan</span>
                     <span class="text-sm font-bold text-gray-800 block mt-0.5">
                         {{ $asset->purchase_date ? $asset->purchase_date->format('d/m/Y') : '-' }}
                     </span>
@@ -276,7 +272,7 @@
             {{-- Keterangan / Spesifikasi --}}
             @if ($asset->notes)
                 <div class="pt-2 border-t border-gray-100">
-                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1">Catatan / Spesifikasi Fisik</span>
+                    <span class="text-xs font-bold text-gray-500 block mb-1">Catatan / Spesifikasi</span>
                     <p class="text-xs text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100 whitespace-pre-line">{{ $asset->notes }}</p>
                 </div>
             @endif
@@ -284,27 +280,27 @@
 
         {{-- Kolom Kanan (1 Span): Pemetaan Akun Buku Besar (COA) --}}
         <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm space-y-4">
-            <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2">
+            <h3 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2">
                 Pemetaan Akun (COA)
             </h3>
 
             {{-- Akun Aset Tetap --}}
             <div class="p-3 bg-blue-50/60 rounded-xl border border-blue-100">
-                <span class="text-[10px] font-bold text-blue-700 uppercase tracking-wider block">Akun Aset Tetap (Debit)</span>
+                <span class="text-[10px] font-bold text-blue-700 block">Akun Aset Tetap (Debit)</span>
                 <span class="font-mono font-bold text-xs text-blue-900 block mt-0.5">{{ $asset->assetCoa->code ?? '-' }}</span>
                 <span class="text-xs text-blue-800 block">{{ $asset->assetCoa->name ?? '-' }}</span>
             </div>
 
             {{-- Akun Akumulasi Penyusutan --}}
             <div class="p-3 bg-amber-50/60 rounded-xl border border-amber-100">
-                <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">Akumulasi Penyusutan (Kredit)</span>
+                <span class="text-[10px] font-bold text-amber-700 block">Akumulasi Penyusutan (Kredit)</span>
                 <span class="font-mono font-bold text-xs text-amber-900 block mt-0.5">{{ $asset->accumulatedDepreciationCoa->code ?? '-' }}</span>
                 <span class="text-xs text-amber-800 block">{{ $asset->accumulatedDepreciationCoa->name ?? '-' }}</span>
             </div>
 
             {{-- Akun Beban Penyusutan --}}
             <div class="p-3 bg-purple-50/60 rounded-xl border border-purple-100">
-                <span class="text-[10px] font-bold text-purple-700 uppercase tracking-wider block">Beban Penyusutan (Debit)</span>
+                <span class="text-[10px] font-bold text-purple-700 block">Beban Penyusutan (Debit)</span>
                 <span class="font-mono font-bold text-xs text-purple-900 block mt-0.5">{{ $asset->depreciationExpenseCoa->code ?? '-' }}</span>
                 <span class="text-xs text-purple-800 block">{{ $asset->depreciationExpenseCoa->name ?? '-' }}</span>
             </div>
@@ -316,14 +312,14 @@
                         <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
-                        <span>Jurnal Terposting ke Buku Besar</span>
+                        <span>Jurnal sudah diposting</span>
                     </div>
                 @else
                     <div class="flex items-center gap-2 text-xs font-bold text-rose-700 bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
                         <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                         </svg>
-                        <span>Belum Ada Jurnal Akuisisi</span>
+                        <span>Belum ada jurnal perolehan</span>
                     </div>
                 @endif
             </div>
@@ -334,18 +330,14 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Riwayat Penyusutan Bulanan (Depreciation History)</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Daftar beban penyusutan periodik yang telah tercatat dan terposting.</p>
+                <h3 class="text-sm font-bold text-gray-900">Riwayat Penyusutan ({{ $asset->depreciationEntries->count() }})</h3>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs font-bold px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg">
-                    {{ $asset->depreciationEntries->count() }} Periode Tercatat
-                </span>
                 <a href="{{ route('keuangan.asset.depreciation.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-xl transition-colors">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                     </svg>
-                    <span>Pusat Depresiasi</span>
+                    <span>Penyusutan</span>
                 </a>
             </div>
         </div>
@@ -353,7 +345,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500">
                         <th class="py-3 px-4">Periode</th>
                         <th class="py-3 px-4">Tanggal Jurnal</th>
                         <th class="py-3 px-4 text-right">Beban Penyusutan (Rp)</th>
@@ -421,7 +413,7 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-8 text-center text-gray-400 text-xs">
-                                Belum ada riwayat penyusutan bulanan untuk aset ini.
+                                Belum ada penyusutan untuk aset ini.
                             </td>
                         </tr>
                     @endforelse
@@ -434,13 +426,9 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Riwayat Mutasi Antar Cabang</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Catatan riwayat perpindahan lokasi fisik aset antar cabang perusahaan.</p>
+                <h3 class="text-sm font-bold text-gray-900">Riwayat Mutasi Cabang ({{ $asset->transfers->count() }})</h3>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs font-bold px-2.5 py-1 bg-blue-50 text-blue-800 border border-blue-200 rounded-lg">
-                    {{ $asset->transfers->count() }} Mutasi Tercatat
-                </span>
                 @if ($asset->status === 'active')
                     @accessRoute('keuangan.asset.transfer.create')
                     <a href="{{ route('keuangan.asset.transfer.create', ['asset_id' => $asset->id]) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl transition">
@@ -457,7 +445,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500">
                         <th class="py-3 px-4">Tgl Rencana</th>
                         <th class="py-3 px-4">Cabang Asal</th>
                         <th class="py-3 px-4">Cabang Tujuan</th>
@@ -514,18 +502,14 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Log Entri Jurnal Buku Besar (General Ledger Entries)</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Semua transaksi debet & kredit terkait aset ini yang tercatat di pembukuan.</p>
+                <h3 class="text-sm font-bold text-gray-900">Jurnal Aset ({{ $asset->journalEntries->count() }})</h3>
             </div>
-            <span class="text-xs font-bold px-2.5 py-1 bg-gray-100 text-gray-700 rounded-lg">
-                {{ $asset->journalEntries->count() }} Baris Jurnal
-            </span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+                    <tr class="bg-gray-50/75 border-b border-gray-100 text-[10px] font-bold text-gray-500">
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">Tipe Transaksi</th>
                         <th class="py-3 px-4">Kode & Nama Akun (COA)</th>
@@ -570,7 +554,7 @@
                     @empty
                         <tr>
                             <td colspan="6" class="py-8 text-center text-gray-400 text-xs">
-                                Belum ada jurnal yang tercatat untuk aset ini.
+                                Belum ada jurnal untuk aset ini.
                             </td>
                         </tr>
                     @endforelse
@@ -578,7 +562,7 @@
                 @if ($asset->journalEntries->isNotEmpty())
                     <tfoot>
                         <tr class="bg-gray-50 border-t-2 border-gray-200 font-bold text-xs text-gray-900">
-                            <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider">Total Mutasi:</td>
+                            <td colspan="4" class="py-3 px-4 text-right">Total Mutasi:</td>
                             <td class="py-3 px-4 text-right font-mono text-emerald-700">{{ \App\Helpers\MoneyHelper::rupiah($sumDebit) }}</td>
                             <td class="py-3 px-4 text-right font-mono text-rose-700">{{ \App\Helpers\MoneyHelper::rupiah($sumCredit) }}</td>
                         </tr>
@@ -589,17 +573,14 @@
     @accessRoute('keuangan.asset.depreciation.process-single')
     <x-confirmation-modal
         name="depreciate-single"
-        title="Proses Penyusutan Aset Bulan Ini"
+        title="Susutkan Bulan Ini"
         variant="success"
         confirm-text="Ya, Proses Penyusutan"
         cancel-text="Batal"
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Proses penyusutan bulan ini untuk aset <span class="font-bold text-gray-900">{{ $asset->name }}</span> sebesar <strong class="text-gray-900 font-mono">{{ \App\Helpers\MoneyHelper::rupiah($asset->monthly_depreciation) }}</strong>?
-        </p>
-        <p class="text-xs text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-lg p-2.5 mt-2">
-            Jurnal depresiasi bulanan (Beban Penyusutan vs Akumulasi Penyusutan) akan otomatis dibukukan ke Buku Besar.
+            Susutkan <span class="font-bold text-gray-900">{{ $asset->name }}</span> sebesar <strong class="text-gray-900 font-mono">{{ \App\Helpers\MoneyHelper::rupiah($asset->monthly_depreciation) }}</strong> dan posting jurnalnya?
         </p>
     </x-confirmation-modal>
     @endaccessRoute
@@ -608,17 +589,14 @@
     @accessRoute('keuangan.asset.depreciation.reverse')
     <x-confirmation-modal
         name="reverse-depreciation"
-        title="Batalkan (Reverse) Depresiasi Periode"
+        title="Batalkan Penyusutan"
         variant="danger"
         confirm-text="Ya, Batalkan Depresiasi"
         cancel-text="Batal"
         method="POST"
     >
         <p class="text-sm text-gray-600">
-            Apakah Anda yakin ingin membatalkan (reverse) depresiasi periode <span class="font-bold text-gray-900 font-mono" x-text="data.period"></span>?
-        </p>
-        <p class="text-xs text-rose-600 bg-rose-50 border border-rose-100 rounded-lg p-2.5 mt-2">
-            Jurnal beban depresiasi dan akumulasi terkait akan dihapus dari buku besar dan nilai buku aset akan disesuaikan kembali.
+            Batalkan penyusutan <span class="font-bold text-gray-900 font-mono" x-text="data.period"></span>? Jurnalnya dihapus dan nilai buku dikembalikan.
         </p>
     </x-confirmation-modal>
     @endaccessRoute

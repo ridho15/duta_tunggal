@@ -49,8 +49,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Neraca Saldo (Trial Balance)</h1>
-                    <p class="text-xs text-gray-500">Daftar Akun Buku Besar, Mutasi Debit/Kredit &amp; Saldo Akhir</p>
+                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Neraca Saldo</h1>
                 </div>
             </div>
 
@@ -76,7 +75,7 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+            <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                 {{ config('app.name', 'PT Duta Tunggal') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">NERACA SALDO (TRIAL BALANCE)</h2>
@@ -94,35 +93,31 @@
         {{-- 4 Meta KPI Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Tanggal Cetak</span>
+                <span class="text-[11px] font-bold text-gray-500">Tanggal Cetak</span>
                 <div class="text-sm sm:text-base font-bold text-gray-900 mt-1">
                     {{ now()->format('d/m/Y H:i') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Waktu dokumen digenerate</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Total Akun</span>
+                <span class="text-[11px] font-bold text-gray-500">Total Akun</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-gray-900 mt-1">
                     {{ $report['rows']->count() }} Akun
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Jumlah akun aktif berelasi</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Periode Debit</span>
+                <span class="text-[11px] font-bold text-gray-500">Periode Debit</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#15803d] mt-1">
                     {{ number_format((float) $report['grand_totals']['period_debit'], 2, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Total mutasi debit berjalan</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Periode Kredit</span>
+                <span class="text-[11px] font-bold text-gray-500">Periode Kredit</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-blue-700 mt-1">
                     {{ number_format((float) $report['grand_totals']['period_credit'], 2, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Total mutasi kredit berjalan</span>
             </div>
         </div>
 
@@ -131,7 +126,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse" id="tb-data-table">
                     <thead>
-                        <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                        <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                             <th class="py-3 px-4 w-28">No Akun</th>
                             <th class="py-3 px-4">Nama Akun</th>
                             <th class="py-3 px-3 w-20 text-center">Saldo Normal</th>
@@ -156,7 +151,7 @@
                                         {{ $row->normal_balance }}
                                     </span>
                                 </td>
-                                <td class="py-2.5 px-3 text-center text-[10px] uppercase font-semibold text-gray-500">
+                                <td class="py-2.5 px-3 text-center text-[10px] font-semibold text-gray-500">
                                     {{ strtoupper($row->type) }}
                                 </td>
                                 <td class="py-2.5 px-4 text-right font-mono font-medium">
@@ -186,7 +181,7 @@
                     </tbody>
                     <tfoot>
                         <tr class="bg-slate-800 text-white font-bold">
-                            <td colspan="4" class="py-3 px-4 uppercase tracking-wider text-xs">TOTAL KESELURUHAN</td>
+                            <td colspan="4" class="py-3 px-4 text-xs">TOTAL KESELURUHAN</td>
                             <td class="py-3 px-4 text-right font-mono font-black">{{ number_format((float) $report['grand_totals']['beginning_balance'], 2, ',', '.') }}</td>
                             <td class="py-3 px-4 text-right font-mono font-black text-emerald-300">{{ number_format((float) $report['grand_totals']['period_debit'], 2, ',', '.') }}</td>
                             <td class="py-3 px-4 text-right font-mono font-black text-blue-300">{{ number_format((float) $report['grand_totals']['period_credit'], 2, ',', '.') }}</td>
@@ -197,10 +192,6 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-between text-xs text-gray-400 no-print">
-            <span>Generated from Trial Balance Service &bull; PT Duta Tunggal</span>
-            <span>ERP Financial Module</span>
-        </div>
 
     </main>
 

@@ -17,7 +17,7 @@
 <div class="space-y-5 max-w-6xl">
     @include('laporan.pusat._owner-head', [
         'title' => 'Laba per Produk & Customer',
-        'question' => 'Produk dan customer mana yang paling menghasilkan laba kotor, dan mana yang rugi. Penjualan tanpa PPN dan ongkir, sebelum nota kredit.',
+        'question' => 'Penjualan tanpa PPN dan ongkir, sebelum nota kredit.',
     ])
 
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end" aria-label="Filter laporan">
@@ -45,7 +45,7 @@
 
     @if ($totals['invoices'] === 0)
         <p class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
-            Tidak ada faktur penjualan pada {{ $period }}. Ubah tanggal di atas, atau pastikan faktur sudah diterbitkan (faktur draf dan batal tidak dihitung).
+            Tidak ada faktur penjualan pada {{ $period }}. Coba ubah tanggal.
         </p>
     @else
         <section aria-labelledby="inti" class="bg-white rounded-2xl border border-gray-200 p-5">
@@ -60,12 +60,12 @@
                     {{ $pareto['top80'] }} dari {{ $pareto['rows'] }} {{ $unit }} menghasilkan 80% laba kotor.
                 @endif
                 @if ($pareto['losing'] > 0)
-                    <b class="text-red-700">{{ $pareto['losing'] }} {{ $unit }} rugi</b> (harga jual di bawah HPP);
+                    <b class="text-red-700">{{ $pareto['losing'] }} {{ $unit }} rugi</b> (jual di bawah HPP);
                     <a href="{{ $q(['urut' => 'terendah']) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">lihat yang rugi dulu</a>.
                 @endif
             </p>
             @if ($totals['estimated'] > 0)
-                <p class="mt-2 text-xs text-gray-600">{{ $totals['estimated'] }} baris faktur belum punya HPP saat posting; HPP-nya diperkirakan dari HPP rata-rata produk saat ini (ditandai *).</p>
+                <p class="mt-2 text-xs text-gray-600">* {{ $totals['estimated'] }} baris tanpa HPP saat posting, HPP diperkirakan dari rata-rata sekarang.</p>
             @endif
         </section>
 

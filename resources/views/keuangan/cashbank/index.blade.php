@@ -18,13 +18,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Kas &amp; Bank</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Kas &amp; Bank</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Monitoring saldo rekening kas &amp; bank secara real-time, pencatatan mutasi operasional, dan transfer internal antar rekening.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Kas &amp; Bank</h1>
         </div>
         <div class="flex items-center gap-2.5">
             @accessRoute('keuangan.cashbank.transfer.create')
@@ -57,7 +56,7 @@
         {{-- Total Kas & Setara Kas --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Kas &amp; Setara Kas</span>
+                <span class="text-xs font-bold text-gray-500">Total Kas &amp; Setara Kas</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -67,13 +66,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($totalLikuiditas) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Saldo likuiditas gabungan seluruh kas &amp; bank</p>
         </div>
 
         {{-- Saldo Rekening Bank --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Saldo Rekening Bank</span>
+                <span class="text-xs font-bold text-gray-500">Saldo Rekening Bank</span>
                 <span class="p-2 bg-blue-50 text-blue-600 rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -83,13 +81,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($totalSaldoBank) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Total saldo di seluruh rekening bank operasional</p>
         </div>
 
         {{-- Saldo Kas Operasional --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Saldo Kas Tunai</span>
+                <span class="text-xs font-bold text-gray-500">Saldo Kas Tunai</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -99,13 +96,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($totalSaldoKas) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Total saldo kas kecil, kas kasir, &amp; kas besar</p>
         </div>
 
         {{-- Mutasi Bulan Berjalan --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Mutasi Bulan Ini</span>
+                <span class="text-xs font-bold text-gray-500">Mutasi Bulan Ini</span>
                 <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
@@ -136,12 +132,12 @@
         <div class="flex items-center justify-between mb-3.5">
             <div class="flex items-center gap-2">
                 <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Daftar Rekening Kas &amp; Bank</h2>
-                <span class="text-xs text-gray-400">({{ $cashBankAccounts->count() }} Akun)</span>
+                <h2 class="text-sm font-bold text-gray-900">Daftar Rekening Kas &amp; Bank</h2>
+                <span class="text-xs text-gray-400">({{ $cashBankAccounts->count() }})</span>
             </div>
             @if ($accountId)
                 <a href="{{ route('keuangan.cashbank.index', array_merge(request()->except('account_id', 'page'))) }}" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
-                    <span>Lihat Semua Rekening</span>
+                    <span>Semua rekening</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </a>
             @endif
@@ -173,7 +169,7 @@
                         </div>
                     </div>
                     <div class="mt-2.5 pt-2 border-t border-gray-100 flex items-center justify-between">
-                        <span class="text-[10px] uppercase font-semibold text-gray-400">Saldo:</span>
+                        <span class="text-[10px] font-semibold text-gray-400">Saldo:</span>
                         <span class="text-xs font-bold {{ $acc->current_balance < 0 ? 'text-rose-600' : 'text-gray-900' }}">
                             {{ \App\Helpers\MoneyHelper::rupiah($acc->current_balance) }}
                         </span>
@@ -190,10 +186,10 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-3 text-xs sm:text-sm font-semibold scrollbar-none">
                 @php
                     $tabs = [
-                        'semua' => ['label' => 'Semua Transaksi', 'count' => $counts['semua']],
-                        'masuk' => ['label' => 'Kas/Bank Masuk (In)', 'count' => $counts['masuk']],
-                        'keluar' => ['label' => 'Kas/Bank Keluar (Out)', 'count' => $counts['keluar']],
-                        'transfer' => ['label' => 'Transfer Antar Rekening', 'count' => $counts['transfer']],
+                        'semua' => ['label' => 'Semua', 'count' => $counts['semua']],
+                        'masuk' => ['label' => 'Masuk', 'count' => $counts['masuk']],
+                        'keluar' => ['label' => 'Keluar', 'count' => $counts['keluar']],
+                        'transfer' => ['label' => 'Transfer', 'count' => $counts['transfer']],
                     ];
                 @endphp
 
@@ -206,9 +202,7 @@
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition {{ $isActive ? 'bg-[#15803d] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                     >
                         <span>{{ $meta['label'] }}</span>
-                        <span class="text-xs px-1.5 py-0.2 rounded-full {{ $isActive ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700' }}">
-                            {{ number_format($meta['count']) }}
-                        </span>
+                        <span class="{{ $isActive ? 'text-white/80' : 'text-gray-500' }}">({{ number_format($meta['count']) }})</span>
                     </a>
                 @endforeach
             </div>
@@ -233,7 +227,7 @@
                         type="text"
                         name="q"
                         value="{{ $search }}"
-                        placeholder="Cari nomor bukti, pihak terkait, referensi, atau keterangan..."
+                        placeholder="Cari no. bukti, pihak, referensi"
                         class="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 placeholder-gray-400"
                     >
                 </div>
@@ -285,7 +279,7 @@
             {{-- TABEL TRANSFER KAS / BANK --}}
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-gray-700">
-                    <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <tr>
                             <th class="py-3 px-4">No. Transfer</th>
                             <th class="py-3 px-4">Tanggal</th>
@@ -365,8 +359,7 @@
                                 <td colspan="8" class="py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center justify-center">
                                         <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                                        <p class="text-sm font-semibold text-gray-600">Belum ada riwayat transfer internal</p>
-                                        <p class="text-xs text-gray-400 mt-0.5">Klik tombol "Transfer Antar Kas/Bank" untuk memindahkan dana antar rekening.</p>
+                                        <p class="text-sm font-semibold text-gray-600">Belum ada transfer. Klik "Transfer Antar Kas/Bank" untuk membuat.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -384,7 +377,7 @@
             {{-- TABEL TRANSAKSI KAS / BANK (MASUK / KELUAR) --}}
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs text-gray-700">
-                    <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold uppercase tracking-wider text-[11px]">
+                    <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <tr>
                             <th class="py-3 px-4">No. Bukti</th>
                             <th class="py-3 px-4">Tanggal</th>
@@ -500,8 +493,7 @@
                                 <td colspan="9" class="py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center justify-center">
                                         <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                                        <p class="text-sm font-semibold text-gray-600">Tidak ada transaksi ditemukan</p>
-                                        <p class="text-xs text-gray-400 mt-0.5">Gunakan tombol "Catat Transaksi Baru" untuk membukukan mutasi kas/bank.</p>
+                                        <p class="text-sm font-semibold text-gray-600">Tidak ada transaksi. Coba ubah filter atau tanggal.</p>
                                     </div>
                                 </td>
                             </tr>
@@ -536,9 +528,7 @@
                 <h3 class="text-lg font-bold text-gray-900">Batalkan / Hapus Transaksi</h3>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed mb-4">
-                Apakah Anda yakin ingin membatalkan dan menghapus <span x-text="deleteItemType"></span> dengan nomor <span class="font-bold text-gray-900 font-mono" x-text="deleteItemNumber"></span>?
-                <br><br>
-                <span class="text-rose-600 font-semibold">Perhatian:</span> Seluruh jurnal akuntansi ganda yang telah dibukukan oleh transaksi ini akan otomatis dihapus dan saldo kas/bank akan dikembalikan ke posisi semula.
+                Hapus <span x-text="deleteItemType"></span> <span class="font-bold text-gray-900 font-mono" x-text="deleteItemNumber"></span>? Jurnalnya ikut dihapus dan saldo kembali seperti semula.
             </p>
             <form :action="deleteActionUrl" method="POST" class="flex items-center justify-end gap-2.5">
                 @csrf
@@ -554,7 +544,7 @@
                     type="submit"
                     class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold rounded-lg shadow-sm transition"
                 >
-                    Ya, Hapus &amp; Rollback Jurnal
+                    Ya, Hapus
                 </button>
             </form>
         </div>

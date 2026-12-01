@@ -58,8 +58,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Laba Rugi (Income Statement)</h1>
-                    <p class="text-xs text-gray-500">Kinerja Pendapatan, Beban &amp; Profitabilitas Bersih</p>
+                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Laba Rugi</h1>
                 </div>
             </div>
 
@@ -87,7 +86,7 @@
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
             <span
-                class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                 {{ config('app.name', 'PT Duta Tunggal') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN LABA RUGI</h2>
@@ -100,15 +99,14 @@
         {{-- Summary Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Pendapatan Usaha</span>
+                <span class="text-[11px] font-bold text-gray-500">Pendapatan Usaha</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#15803d] mt-1">
                     Rp {{ number_format($data['revenue'], 0, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Total penjualan kotor/bersih</span>
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Laba Kotor</span>
+                <span class="text-[11px] font-bold text-gray-500">Laba Kotor</span>
                 <div
                     class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $data['gross_profit'] >= 0 ? 'text-blue-700' : 'text-rose-600' }} mt-1">
                     Rp {{ number_format($data['gross_profit'], 0, ',', '.') }}
@@ -117,7 +115,7 @@
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Laba Usaha (EBIT)</span>
+                <span class="text-[11px] font-bold text-gray-500">Laba Usaha (EBIT)</span>
                 <div
                     class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $data['operating_profit'] >= 0 ? 'text-blue-700' : 'text-rose-600' }} mt-1">
                     Rp {{ number_format($data['operating_profit'], 0, ',', '.') }}
@@ -126,12 +124,11 @@
             </div>
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Laba Bersih</span>
+                <span class="text-[11px] font-bold text-gray-500">Laba Bersih</span>
                 <div
                     class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $data['net_profit'] >= 0 ? 'text-[#15803d]' : 'text-rose-600' }} mt-1">
                     Rp {{ number_format($data['net_profit'], 0, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Hasil akhir setelah pajak</span>
             </div>
         </div>
 
@@ -140,7 +137,7 @@
 
             {{-- 1. Pendapatan Usaha --}}
             <div
-                class="bg-gray-50 border-b border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                class="bg-gray-50 border-b border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                 <span>1. Pendapatan Usaha (Penjualan)</span>
             </div>
@@ -151,7 +148,7 @@
                         {{ number_format($data['revenue'], 0, ',', '.') }}</span>
                 </div>
                 <div class="flex items-center justify-between px-6 py-3 bg-emerald-50/50 font-bold">
-                    <span class="text-emerald-950 uppercase tracking-wider text-[11px]">Subtotal Pendapatan Usaha</span>
+                    <span class="text-emerald-950 text-[11px]">Subtotal Pendapatan Usaha</span>
                     <span class="font-mono text-emerald-800 text-sm">Rp
                         {{ number_format($data['revenue'], 0, ',', '.') }}</span>
                 </div>
@@ -159,7 +156,7 @@
 
             {{-- 2. HPP --}}
             <div
-                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-amber-600"></span>
                 <span>2. Harga Pokok Penjualan (HPP)</span>
             </div>
@@ -171,7 +168,7 @@
                         {{ number_format($cogs, 0, ',', '.') }})</span>
                 </div>
                 <div class="flex items-center justify-between px-6 py-3 bg-blue-50/60 font-bold">
-                    <span class="text-blue-950 uppercase tracking-wider text-[11px]">Laba Kotor (Gross Profit)</span>
+                    <span class="text-blue-950 text-[11px]">Laba Kotor (Gross Profit)</span>
                     <span
                         class="font-mono text-sm {{ $data['gross_profit'] < 0 ? 'text-rose-600' : 'text-blue-800' }}">
                         @if ($data['gross_profit'] < 0)
@@ -185,7 +182,7 @@
 
             {{-- 3. Beban Operasional --}}
             <div
-                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-rose-600"></span>
                 <span>3. Beban Operasional</span>
             </div>
@@ -197,7 +194,7 @@
                         {{ number_format($totalOpEx, 0, ',', '.') }})</span>
                 </div>
                 <div class="flex items-center justify-between px-6 py-3 bg-blue-50/60 font-bold">
-                    <span class="text-blue-950 uppercase tracking-wider text-[11px]">Laba Usaha (Operating Profit /
+                    <span class="text-blue-950 text-[11px]">Laba Usaha (Operating Profit /
                         EBIT)</span>
                     <span
                         class="font-mono text-sm {{ $data['operating_profit'] < 0 ? 'text-rose-600' : 'text-blue-800' }}">
@@ -212,7 +209,7 @@
 
             {{-- 4. Pendapatan / Beban Lain-lain --}}
             <div
-                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
                 <span>4. Pendapatan / (Beban) Lain-lain</span>
             </div>
@@ -237,7 +234,7 @@
                     </span>
                 </div>
                 <div class="flex items-center justify-between px-6 py-3 bg-amber-50/60 font-bold">
-                    <span class="text-amber-950 uppercase tracking-wider text-[11px]">Laba Sebelum Pajak (EBT)</span>
+                    <span class="text-amber-950 text-[11px]">Laba Sebelum Pajak (EBT)</span>
                     <span
                         class="font-mono text-sm {{ $data['profit_before_tax'] < 0 ? 'text-rose-600' : 'text-amber-800' }}">
                         @if ($data['profit_before_tax'] < 0)
@@ -251,7 +248,7 @@
 
             {{-- 5. Beban Pajak Penghasilan --}}
             <div
-                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-purple-600"></span>
                 <span>5. Beban Pajak Penghasilan</span>
             </div>
@@ -267,8 +264,6 @@
             <div
                 class="p-6 {{ $data['net_profit'] >= 0 ? 'bg-emerald-700 text-white' : 'bg-rose-700 text-white' }} flex items-center justify-between">
                 <div>
-                    <span class="text-xs uppercase font-bold tracking-wider opacity-90 block">Hasil Akhir
-                        Periode</span>
                     <h3 class="text-base sm:text-lg font-black tracking-tight mt-0.5">
                         {{ $data['net_profit'] >= 0 ? 'LABA BERSIH (Net Income)' : 'RUGI BERSIH (Net Loss)' }}
                     </h3>
@@ -281,26 +276,6 @@
                             Rp {{ number_format($data['net_profit'], 0, ',', '.') }}
                         @endif
                     </span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Notes & Formula Footnote --}}
-        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4.5 text-xs text-gray-600 no-print">
-            <h4 class="font-bold text-gray-900 uppercase tracking-wider text-[11px] mb-1.5">Standar Akuntansi
-                Perhitungan:</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Laba Kotor</span>
-                    <span class="text-gray-500 font-mono text-[11px]">Penjualan Bersih - HPP</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Laba Usaha (EBIT)</span>
-                    <span class="text-gray-500 font-mono text-[11px]">Laba Kotor - Beban Operasional</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Laba Bersih</span>
-                    <span class="text-gray-500 font-mono text-[11px]">Laba Sebelum Pajak - Pajak PPh</span>
                 </div>
             </div>
         </div>

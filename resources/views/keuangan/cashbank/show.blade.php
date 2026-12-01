@@ -9,13 +9,13 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.cashbank.index') }}" class="hover:text-gray-700">Kas &amp; Bank</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $transaction->number }}</span>
             </div>
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">{{ $transaction->number }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $transaction->number }}</h1>
                 @php
                     $typeLabels = [
                         'cash_in' => ['label' => 'Kas Masuk', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
@@ -74,23 +74,23 @@
         <div class="lg:col-span-2 space-y-6">
             {{-- Kartu Detail Utama --}}
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-                <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center justify-between">
-                    <span>Informasi Mutasi Kas &amp; Bank</span>
+                <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center justify-between">
+                    <span>Detail Transaksi</span>
                     <span class="text-xs font-normal text-gray-400">ID: #{{ $transaction->id }}</span>
                 </h2>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                     <div>
-                        <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Rekening Kas / Bank</span>
+                        <span class="text-gray-400 block font-semibold text-[10.5px]">Rekening Kas / Bank</span>
                         <div class="font-bold text-gray-900 mt-0.5 text-sm">{{ $transaction->accountCoa?->name ?? '-' }}</div>
                         <div class="font-mono text-gray-500 text-[11px]">{{ $transaction->accountCoa?->code }} ({{ $transaction->accountCoa?->type }})</div>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Akun Lawan / Kategori</span>
+                        <span class="text-gray-400 block font-semibold text-[10.5px]">Akun Lawan / Kategori</span>
                         <div class="font-bold text-gray-900 mt-0.5 text-sm">
                             @if ($transaction->transactionDetails->isNotEmpty())
-                                Rincian Multi-Akun ({{ $transaction->transactionDetails->count() }} Pos)
+                                Multi-akun ({{ $transaction->transactionDetails->count() }})
                             @else
                                 {{ $transaction->offsetCoa?->name ?? '-' }}
                             @endif
@@ -99,17 +99,17 @@
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Pihak Terkait (Counterparty)</span>
+                        <span class="text-gray-400 block font-semibold text-[10.5px]">Pihak Terkait</span>
                         <div class="font-bold text-gray-900 mt-0.5">{{ $transaction->counterparty ?: '-' }}</div>
                     </div>
 
                     <div>
-                        <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Cabang</span>
+                        <span class="text-gray-400 block font-semibold text-[10.5px]">Cabang</span>
                         <div class="font-bold text-gray-900 mt-0.5">{{ $transaction->cabang?->nama ?? 'Pusat' }}</div>
                     </div>
 
                     <div class="sm:col-span-2 pt-2 border-t border-gray-100">
-                        <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Total Nominal Transaksi</span>
+                        <span class="text-gray-400 block font-semibold text-[10.5px]">Total</span>
                         <div class="text-2xl font-bold mt-0.5 {{ $isIn ? 'text-emerald-700' : 'text-gray-900' }}">
                             {{ $isIn ? '+' : '-' }} {{ \App\Helpers\MoneyHelper::rupiah($transaction->amount) }}
                         </div>
@@ -117,7 +117,7 @@
 
                     @if ($transaction->description)
                         <div class="sm:col-span-2 pt-2 border-t border-gray-100">
-                            <span class="text-gray-400 block font-semibold uppercase text-[10.5px]">Keterangan / Memo</span>
+                            <span class="text-gray-400 block font-semibold text-[10.5px]">Keterangan / Memo</span>
                             <p class="text-gray-700 mt-0.5 leading-relaxed bg-gray-50 p-2.5 rounded-lg border border-gray-200">
                                 {{ $transaction->description }}
                             </p>
@@ -126,14 +126,14 @@
 
                     @if ($transaction->attachment_path)
                         <div class="sm:col-span-2 pt-2 border-t border-gray-100">
-                            <span class="text-gray-400 block font-semibold uppercase text-[10.5px] mb-1.5">Lampiran Dokumen</span>
+                            <span class="text-gray-400 block font-semibold text-[10.5px] mb-1.5">Lampiran Dokumen</span>
                             <a
                                 href="{{ Storage::url($transaction->attachment_path) }}"
                                 target="_blank"
                                 class="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 hover:bg-gray-100 rounded-lg text-emerald-700 font-semibold transition"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
-                                <span>Lihat File Lampiran</span>
+                                <span>Lihat lampiran</span>
                             </a>
                         </div>
                     @endif
@@ -143,14 +143,13 @@
             {{-- Kartu Rincian Breakdown (Jika Ada) --}}
             @if ($transaction->transactionDetails->isNotEmpty())
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-3">
-                    <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center justify-between">
-                        <span>Rincian Breakdown Akun</span>
-                        <span class="text-xs text-gray-500 font-normal">{{ $transaction->transactionDetails->count() }} Baris</span>
+                    <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center justify-between">
+                        <span>Rincian Akun ({{ $transaction->transactionDetails->count() }})</span>
                     </h2>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-gray-50 text-gray-600 font-bold uppercase text-[11px] border-b border-gray-200">
+                            <thead class="bg-gray-50 text-gray-600 font-bold text-[11px] border-b border-gray-200">
                                 <tr>
                                     <th class="py-2 px-3">Kode COA</th>
                                     <th class="py-2 px-3">Nama Akun</th>
@@ -184,7 +183,7 @@
         <div class="space-y-6">
             <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-                    <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider flex items-center gap-2">
+                    <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                         Jurnal Buku Besar
                     </h2>
@@ -197,7 +196,7 @@
                     <div class="space-y-2">
                         <div class="overflow-x-auto">
                             <table class="w-full text-left text-xs">
-                                <thead class="bg-gray-50 text-gray-500 font-bold uppercase text-[10px] border-b border-gray-200">
+                                <thead class="bg-gray-50 text-gray-500 font-bold text-[10px] border-b border-gray-200">
                                     <tr>
                                         <th class="py-2 px-2.5">Akun</th>
                                         <th class="py-2 px-2 text-right">Debit</th>
@@ -243,7 +242,7 @@
                         </div>
                     </div>
                 @else
-                    <p class="text-xs text-gray-400 italic text-center py-4">Belum ada jurnal yang tercatat untuk transaksi ini.</p>
+                    <p class="text-xs text-gray-400 italic text-center py-4">Belum ada jurnal untuk transaksi ini.</p>
                 @endif
             </div>
 
@@ -276,12 +275,10 @@
                 <div class="p-2.5 bg-rose-50 rounded-full">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
-                <h3 class="text-lg font-bold text-gray-900">Batalkan &amp; Hapus Transaksi</h3>
+                <h3 class="text-lg font-bold text-gray-900">Hapus Transaksi</h3>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed mb-4">
-                Apakah Anda yakin ingin menghapus transaksi nomor <span class="font-bold text-gray-900 font-mono">{{ $transaction->number }}</span>?
-                <br><br>
-                <span class="text-rose-600 font-semibold">Peringatan:</span> Transaksi dan seluruh jurnal buku besar terkait akan dihapus secara permanen dari pembukuan.
+                Hapus <span class="font-bold text-gray-900 font-mono">{{ $transaction->number }}</span>? Transaksi dan jurnalnya dihapus permanen.
             </p>
             <form action="{{ route('keuangan.cashbank.destroy', $transaction) }}" method="POST" class="flex items-center justify-end gap-2.5">
                 @csrf

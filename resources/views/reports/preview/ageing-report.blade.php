@@ -74,8 +74,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Umur Piutang &amp; Hutang (Ageing Report)</h1>
-                    <p class="text-xs text-gray-500">Analisis Jatuh Tempo, Arus Kas &amp; Tingkat Risiko Kolektibilitas</p>
+                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Umur Piutang &amp; Hutang</h1>
                 </div>
             </div>
 
@@ -104,22 +103,20 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                        <span class="text-[11px] font-bold text-[#15803d] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
                             {{ config('app.name', 'PT Duta Tunggal') }}
                         </span>
                         <span class="text-gray-300">•</span>
-                        <span class="text-xs font-medium text-gray-500">
-                            Divisi Finansial &amp; Akuntansi
-                        </span>
+                        <span class="text-xs font-medium text-gray-500">Keuangan</span>
                     </div>
                     <h2 class="text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
-                        Laporan Umur (Ageing Report)
+                        Laporan Umur
                         @if($reportType === 'receivables')
-                            — Piutang Usaha (AR)
+                            : Piutang Usaha
                         @elseif($reportType === 'payables')
-                            — Hutang Usaha (AP)
+                            : Hutang Usaha
                         @else
-                            — Piutang &amp; Hutang (AR &amp; AP)
+                            : Piutang &amp; Hutang
                         @endif
                     </h2>
                     <p class="text-xs sm:text-sm text-gray-500 mt-1">
@@ -142,11 +139,10 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-                        <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                            Piutang Usaha (Account Receivables) — Ringkasan Umur
+                        <h3 class="text-sm font-bold text-gray-900">
+                            Ringkasan Umur Piutang
                         </h3>
                     </div>
-                    <span class="text-xs text-gray-400 hidden sm:inline">Kolektibilitas Tagihan Penjualan</span>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
@@ -154,7 +150,7 @@
                         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between hover:border-gray-300 transition-colors">
                             <div>
                                 <div class="flex items-center justify-between gap-1 mb-1.5">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                    <span class="text-[11px] font-bold text-gray-500">
                                         {{ $bucket }}
                                     </span>
                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border {{ $conf['badge'] }}">
@@ -180,11 +176,10 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-                        <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                            Hutang Usaha (Account Payables) — Ringkasan Umur
+                        <h3 class="text-sm font-bold text-gray-900">
+                            Ringkasan Umur Hutang
                         </h3>
                     </div>
-                    <span class="text-xs text-gray-400 hidden sm:inline">Kewajiban Pembelian Supplier</span>
                 </div>
 
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
@@ -192,7 +187,7 @@
                         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between hover:border-gray-300 transition-colors">
                             <div>
                                 <div class="flex items-center justify-between gap-1 mb-1.5">
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                    <span class="text-[11px] font-bold text-gray-500">
                                         {{ $bucket }}
                                     </span>
                                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border {{ $conf['badge'] }}">
@@ -222,25 +217,25 @@
                             <span class="p-1.5 rounded-lg bg-blue-50 text-blue-700">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             </span>
-                            <h3 class="text-sm font-bold text-gray-900">Dampak Arus Kas (30 Hari ke Depan)</h3>
+                            <h3 class="text-sm font-bold text-gray-900">Proyeksi Kas 30 Hari</h3>
                         </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Proyeksi</span>
+                        <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">Proyeksi</span>
                     </div>
 
                     <div class="space-y-2 text-xs">
                         <div class="flex items-center justify-between py-1.5 border-b border-gray-100">
-                            <span class="text-gray-500 font-medium">Estimasi Penerimaan Kas (Inflow)</span>
+                            <span class="text-gray-500 font-medium">Estimasi kas masuk</span>
                             <span class="font-mono font-bold text-emerald-700">Rp {{ number_format($expectedInflow, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between py-1.5 border-b border-gray-100">
-                            <span class="text-gray-500 font-medium">Estimasi Pengeluaran Kas (Outflow)</span>
+                            <span class="text-gray-500 font-medium">Estimasi kas keluar</span>
                             <span class="font-mono font-bold text-rose-700">Rp {{ number_format($expectedOutflow, 0, ',', '.') }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between">
-                    <span class="text-xs font-bold text-gray-900">Net Proyeksi Kas (Surplus/Defisit)</span>
+                    <span class="text-xs font-bold text-gray-900">Proyeksi bersih</span>
                     <span class="font-mono text-sm font-black {{ ($expectedInflow - $expectedOutflow) >= 0 ? 'text-[#15803d]' : 'text-rose-700' }}">
                         Rp {{ number_format($expectedInflow - $expectedOutflow, 0, ',', '.') }}
                     </span>
@@ -257,23 +252,22 @@
                             </span>
                             <h3 class="text-sm font-bold text-gray-900">Analisis Risiko Jatuh Tempo</h3>
                         </div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-rose-700 bg-rose-50 px-2 py-0.5 rounded">Evaluasi Risiko</span>
                     </div>
 
                     <div class="space-y-2 text-xs">
                         <div class="flex items-center justify-between py-1.5 border-b border-gray-100">
-                            <span class="text-gray-500 font-medium">Piutang Macet / Tertunda (Overdue AR)</span>
+                            <span class="text-gray-500 font-medium">Piutang lewat jatuh tempo</span>
                             <span class="font-mono font-bold text-rose-700">Rp {{ number_format($overdueAR, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex items-center justify-between py-1.5 border-b border-gray-100">
-                            <span class="text-gray-500 font-medium">Hutang Jatuh Tempo (Overdue AP)</span>
+                            <span class="text-gray-500 font-medium">Hutang lewat jatuh tempo</span>
                             <span class="font-mono font-bold text-amber-700">Rp {{ number_format($overdueAP, 0, ',', '.') }}</span>
                         </div>
                     </div>
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between">
-                    <span class="text-xs font-bold text-gray-900">Kesenjangan Modal Kerja (Working Capital Gap)</span>
+                    <span class="text-xs font-bold text-gray-900">Selisih piutang dan hutang lewat tempo</span>
                     <span class="font-mono text-sm font-black text-gray-900">
                         Rp {{ number_format($overdueAR - $overdueAP, 0, ',', '.') }}
                     </span>
@@ -286,18 +280,14 @@
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-900">Detail Piutang Usaha (Account Receivables)</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Daftar rincian faktur piutang beserta usia peredaran tagihan.</p>
+                        <h3 class="text-sm font-bold text-gray-900">Detail Piutang Usaha ({{ $arRecords->count() }})</h3>
                     </div>
-                    <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg">
-                        {{ $arRecords->count() }} Dokumen
-                    </span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                                 <th class="py-3 px-4 w-12 text-center">#</th>
                                 <th class="py-3 px-4">Customer</th>
                                 <th class="py-3 px-4">No Invoice</th>
@@ -331,7 +321,7 @@
                                         {{ $rec->days_outstanding_computed }}
                                     </td>
                                     <td class="py-3 px-4">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $conf['badge'] }}">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $conf['badge'] }}">
                                             {{ $b }}
                                         </span>
                                     </td>
@@ -343,7 +333,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="bg-gray-50/90 border-t-2 border-gray-200 text-xs font-black text-gray-900">
-                                <td colspan="7" class="py-3 px-4 text-right uppercase tracking-wider text-gray-600">Total Piutang Usaha</td>
+                                <td colspan="7" class="py-3 px-4 text-right text-gray-600">Total Piutang Usaha</td>
                                 <td class="py-3 px-4 text-right font-mono text-sm text-[#15803d]">
                                     {{ number_format($arRecords->sum('remaining'), 0, ',', '.') }}
                                 </td>
@@ -354,7 +344,7 @@
             </div>
         @elseif($reportType !== 'payables')
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center text-xs text-gray-400">
-                Tidak ada data Account Receivables pada periode ini.
+                Tidak ada piutang pada tanggal ini.
             </div>
         @endif
 
@@ -363,18 +353,14 @@
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="px-5 sm:px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
                     <div>
-                        <h3 class="text-sm font-bold text-gray-900">Detail Hutang Usaha (Account Payables)</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Daftar rincian tagihan supplier beserta jatuh tempo kewajiban.</p>
+                        <h3 class="text-sm font-bold text-gray-900">Detail Hutang Usaha ({{ $apRecords->count() }})</h3>
                     </div>
-                    <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg">
-                        {{ $apRecords->count() }} Dokumen
-                    </span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                            <tr class="bg-gray-50 border-b border-gray-200 text-[11px] font-bold text-gray-500">
                                 <th class="py-3 px-4 w-12 text-center">#</th>
                                 <th class="py-3 px-4">Supplier</th>
                                 <th class="py-3 px-4">No Invoice</th>
@@ -408,7 +394,7 @@
                                         {{ $rec->days_outstanding_computed }}
                                     </td>
                                     <td class="py-3 px-4">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider border {{ $conf['badge'] }}">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold border {{ $conf['badge'] }}">
                                             {{ $b }}
                                         </span>
                                     </td>
@@ -420,7 +406,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="bg-gray-50/90 border-t-2 border-gray-200 text-xs font-black text-gray-900">
-                                <td colspan="7" class="py-3 px-4 text-right uppercase tracking-wider text-gray-600">Total Hutang Usaha</td>
+                                <td colspan="7" class="py-3 px-4 text-right text-gray-600">Total Hutang Usaha</td>
                                 <td class="py-3 px-4 text-right font-mono text-sm text-rose-700">
                                     {{ number_format($apRecords->sum('remaining'), 0, ',', '.') }}
                                 </td>
@@ -431,7 +417,7 @@
             </div>
         @elseif($reportType !== 'receivables')
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center text-xs text-gray-400">
-                Tidak ada data Account Payables pada periode ini.
+                Tidak ada hutang pada tanggal ini.
             </div>
         @endif
 

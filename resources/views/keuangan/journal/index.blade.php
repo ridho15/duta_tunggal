@@ -21,13 +21,12 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan</span>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Buku Besar &amp; Jurnal</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Jurnal Umum &amp; Buku Besar</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftar seluruh jurnal pembukuan ganda (double-entry) otomatis dari modul operasional dan jurnal penyesuaian manual.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Jurnal Umum &amp; Buku Besar</h1>
         </div>
         <div class="flex items-center gap-2.5">
             <a
@@ -58,7 +57,7 @@
         {{-- Total Mutasi Debit --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Debit (Bulan Ini)</span>
+                <span class="text-xs font-bold text-gray-500">Total Debit (Bulan Ini)</span>
                 <span class="p-2 bg-emerald-50 text-[#15803d] rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
@@ -68,13 +67,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($totalDebitMonth) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Total aliran pembukuan sisi Debit</p>
         </div>
 
         {{-- Total Mutasi Kredit --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Kredit (Bulan Ini)</span>
+                <span class="text-xs font-bold text-gray-500">Total Kredit (Bulan Ini)</span>
                 <span class="p-2 bg-blue-50 text-blue-600 rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6" />
@@ -84,13 +82,12 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($totalCreditMonth) }}</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Total aliran pembukuan sisi Kredit</p>
         </div>
 
         {{-- Total Voucher Transaksi --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Voucher Transaksi</span>
+                <span class="text-xs font-bold text-gray-500">Voucher Transaksi</span>
                 <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -101,13 +98,12 @@
                 <span class="text-xl font-bold text-gray-900">{{ number_format($totalVouchersMonth) }}</span>
                 <span class="text-xs text-gray-500">Voucher</span>
             </div>
-            <p class="text-[11px] text-gray-400 mt-1">Jumlah voucher jurnal terposting</p>
         </div>
 
         {{-- Status Balance --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-gray-500">Integritas Jurnal</span>
+                <span class="text-xs font-bold text-gray-500">Integritas Jurnal</span>
                 <span class="p-2 {{ $balanceDifference < 0.01 ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-600' }} rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -116,11 +112,11 @@
             </div>
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold {{ $balanceDifference < 0.01 ? 'text-emerald-700' : 'text-rose-600' }}">
-                    {{ $balanceDifference < 0.01 ? '100% Balanced' : 'Tidak Seimbang' }}
+                    {{ $balanceDifference < 0.01 ? 'Seimbang' : 'Tidak Seimbang' }}
                 </span>
             </div>
             <p class="text-[11px] text-gray-400 mt-1">
-                {{ $balanceDifference < 0.01 ? 'Debit dan Kredit seimbang sempurna' : 'Selisih: ' . \App\Helpers\MoneyHelper::rupiah($balanceDifference) }}
+                {{ $balanceDifference < 0.01 ? 'Debit = Kredit' : 'Selisih: ' . \App\Helpers\MoneyHelper::rupiah($balanceDifference) }}
             </p>
         </div>
     </div>
@@ -132,7 +128,7 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-3 text-xs sm:text-sm font-semibold scrollbar-none">
                 @php
                     $tabs = [
-                        'semua' => ['label' => 'Semua Modul', 'count' => $counts['semua']],
+                        'semua' => ['label' => 'Semua', 'count' => $counts['semua']],
                         // Urutan mengikuti alur: barang diterima (Persediaan) → tagihan supplier (Pembelian) — permintaan akunting 24 Nov 2026
                         'persediaan' => ['label' => 'Persediaan', 'count' => $counts['persediaan']],
                         'pembelian' => ['label' => 'Pembelian', 'count' => $counts['pembelian']],
@@ -153,9 +149,7 @@
                         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $isActive ? 'bg-[#15803d] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                     >
                         <span>{{ $meta['label'] }}</span>
-                        <span class="text-xs px-1.5 py-0.2 rounded-full {{ $isActive ? 'bg-white/20 text-white' : 'bg-gray-200 text-gray-700' }}">
-                            {{ number_format($meta['count']) }}
-                        </span>
+                        <span class="{{ $isActive ? 'text-white/80' : 'text-gray-500' }}">({{ number_format($meta['count']) }})</span>
                     </a>
                 @endforeach
             </div>
@@ -179,14 +173,14 @@
                             type="text"
                             name="q"
                             value="{{ $search }}"
-                            placeholder="Cari no. referensi, keterangan, akun..."
+                            placeholder="Cari referensi, keterangan, akun"
                             class="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 placeholder-gray-400"
                         >
                     </div>
 
                     {{-- Filter Akun COA --}}
                     <div>
-                        <x-searchable-select name="coa_id" :options="collect($chartOfAccounts)->map(fn ($acc) => ['id' => $acc->id, 'label' => $acc->code . ' - ' . $acc->name])->values()" :value="$coaId" placeholder="-- Semua Akun COA --" size="sm" :auto-submit="true" />
+                        <x-searchable-select name="coa_id" :options="collect($chartOfAccounts)->map(fn ($acc) => ['id' => $acc->id, 'label' => $acc->code . ' - ' . $acc->name])->values()" :value="$coaId" placeholder="Semua akun" size="sm" :auto-submit="true" />
                     </div>
                 </div>
 
@@ -232,11 +226,11 @@
 
         {{-- Header Baris Voucher & Tombol Buka/Tutup Semua --}}
         <div class="px-4 py-3 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between text-xs">
-            <span class="font-bold text-gray-700 uppercase tracking-wider text-[11px] flex items-center gap-2">
+            <span class="font-bold text-gray-700 text-[11px] flex items-center gap-2">
                 <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Daftar Dokumen Voucher Jurnal
+                Voucher Jurnal
             </span>
             <button
                 type="button"
@@ -292,11 +286,11 @@
                             <span class="text-xs text-gray-600">
                                 {{ \Carbon\Carbon::parse($voucher->date)->translatedFormat('d M Y') }}
                             </span>
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-gray-100 text-gray-700 uppercase">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-gray-100 text-gray-700">
                                 {{ str_replace('_', ' ', $voucher->journal_type) }}
                             </span>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                                {{ $lines->count() }} Kaki Jurnal
+                                {{ $lines->count() }} baris
                             </span>
                             @if ($isBalanced)
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -357,7 +351,7 @@
                     {{-- Sub-tabel Baris Jurnal (Double-Entry Legs) dengan Animasi Collapse --}}
                     <div x-show="isExpanded" x-collapse x-cloak class="mt-3 overflow-x-auto rounded-xl border border-gray-100 bg-white shadow-2xs">
                         <table class="w-full text-left text-xs">
-                            <thead class="bg-gray-50/80 text-gray-500 font-semibold uppercase text-[11px] border-b border-gray-100">
+                            <thead class="bg-gray-50/80 text-gray-500 font-semibold text-[11px] border-b border-gray-100">
                                 <tr>
                                     <th class="py-2.5 px-3 w-1/4">Kode &amp; Nama Akun COA</th>
                                     <th class="py-2.5 px-3">Keterangan Baris</th>
@@ -398,8 +392,7 @@
                 <div class="py-12 text-center text-gray-400">
                     <div class="flex flex-col items-center justify-center">
                         <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        <p class="text-sm font-semibold text-gray-600">Tidak ada jurnal ditemukan</p>
-                        <p class="text-xs text-gray-400 mt-0.5">Gunakan filter di atas atau klik tombol "Jurnal Penyesuaian Manual".</p>
+                        <p class="text-sm font-semibold text-gray-600">Tidak ada jurnal. Coba ubah filter atau tanggal.</p>
                     </div>
                 </div>
             @endforelse
@@ -427,12 +420,10 @@
                 <div class="p-2.5 bg-rose-50 rounded-full">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
-                <h3 class="text-lg font-bold text-gray-900">Batalkan / Hapus Jurnal Manual</h3>
+                <h3 class="text-lg font-bold text-gray-900">Hapus Jurnal Manual</h3>
             </div>
             <p class="text-xs text-gray-600 leading-relaxed mb-4">
-                Apakah Anda yakin ingin membatalkan dan menghapus voucher jurnal <span class="font-bold text-gray-900 font-mono" x-text="deleteReference"></span>?
-                <br><br>
-                <span class="text-rose-600 font-semibold">Peringatan:</span> Baris jurnal debit dan kredit pada voucher ini akan dihapus secara permanen dari Buku Besar.
+                Hapus jurnal <span class="font-bold text-gray-900 font-mono" x-text="deleteReference"></span>? Semua barisnya dihapus permanen dari Buku Besar.
             </p>
             <form :action="deleteActionUrl" method="POST" class="flex items-center justify-end gap-2.5">
                 @csrf

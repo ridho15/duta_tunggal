@@ -33,7 +33,7 @@
 <div class="space-y-6 max-w-6xl">
     @include('laporan.pusat._owner-head', [
         'title' => 'Ringkasan Bisnis',
-        'question' => 'Untung berapa bulan ini dibanding bulan lalu, di mana posisi uang usaha sekarang, dan bagaimana arah 12 bulan terakhir. Angka laba rugi dari buku besar, sama dengan Laporan Keuangan.',
+        'question' => 'Sumber laba rugi: buku besar.',
     ])
 
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end" aria-label="Pilih periode">
@@ -69,8 +69,7 @@
             @endif
         @else
             <p class="mt-2 text-sm text-gray-700">
-                Belum ada jurnal penjualan atau beban pada {{ $monthLabel }}. Angka di sini dibaca dari buku besar, jadi muncul setelah faktur dan transaksi diposting.
-                Pilih bulan lain di atas untuk melihat periode sebelumnya.
+                Belum ada jurnal penjualan atau beban pada {{ $monthLabel }}. Coba pilih bulan lain.
             </p>
         @endif
     </section>
@@ -125,7 +124,6 @@
                 <div class="lg:row-span-2 bg-[#f0fdf4] rounded-2xl border border-[#86efac] p-5">
                     <p class="text-xs font-semibold text-[#14532d]">Kas & bank</p>
                     <p class="mt-1 text-3xl font-bold tabular-nums {{ $position['cash'] < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($position['cash']) }}</p>
-                    <p class="mt-2 text-sm text-[#14532d]">Saldo semua akun kas dan bank di buku besar sampai hari ini.</p>
                     @if ($position['ap_due30'] >= 1)
                         <p class="mt-1 text-sm text-[#14532d]">
                             Hutang jatuh tempo 30 hari: <b class="tabular-nums">{{ $rp($position['ap_due30']) }}</b>
@@ -149,7 +147,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-4">
                     <p class="text-xs font-semibold text-gray-600">Hutang supplier</p>
                     <p class="mt-1 text-xl font-bold tabular-nums text-gray-900">{{ $rp($position['ap']) }}</p>
-                    <p class="mt-1 text-sm text-gray-700"><b class="tabular-nums">{{ $rp($position['ap_due30']) }}</b> jatuh tempo dalam 30 hari (termasuk yang sudah lewat).</p>
+                    <p class="mt-1 text-sm text-gray-700"><b class="tabular-nums">{{ $rp($position['ap_due30']) }}</b> jatuh tempo dalam 30 hari (termasuk yang lewat).</p>
                     @accessRoute('pembelian.payments.index')
                         <a href="{{ route('pembelian.payments.index') }}" class="mt-2 inline-block text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Buka pembayaran hutang</a>
                     @endaccessRoute
@@ -167,7 +165,7 @@
             </div>
         @else
             <p class="bg-white rounded-2xl border border-gray-200 p-4 text-sm text-gray-700">
-                Posisi kas, piutang, hutang dan stok hanya tersedia untuk bulan berjalan, karena sistem tidak menyimpan saldonya per tanggal lampau.
+                Posisi kas, piutang, hutang dan stok hanya tersedia untuk bulan berjalan.
                 <a href="{{ route('laporan.ringkasan-bisnis.index', ['cabang_id' => $cabangId]) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Buka bulan ini</a>
             </p>
         @endif

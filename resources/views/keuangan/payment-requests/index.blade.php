@@ -23,11 +23,8 @@
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
             <p class="text-xs font-semibold text-gray-600">Keuangan</p>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Permintaan Bayar</h1>
-            <p class="mt-1 text-sm text-gray-700 max-w-2xl">
-                Untuk pembayaran non-barang dagangan (asuransi, ATK, perbaikan kendaraan, dll). Alur: buat, ajukan, disetujui, dibayar kasir / finance, lalu voucher bertanda tangan bisa dicetak.
-                @unless ($reviewer) Anda melihat permintaan milik Anda sendiri. @endunless
-            </p>
+            <h1 class="text-xl font-semibold text-gray-900">Permintaan Bayar</h1>
+            @unless ($reviewer)<p class="mt-1 text-sm text-gray-700">Hanya permintaan milik sendiri.</p>@endunless
         </div>
         @accessRoute('keuangan.payment-requests.create')
             <a href="{{ route('keuangan.payment-requests.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -42,7 +39,7 @@
             <a href="{{ route('keuangan.payment-requests.index', ['tab' => $key, 'q' => $search ?: null]) }}"
                class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $tab === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($tab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">{{ $counts[$key] ?? 0 }}</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">({{ $counts[$key] ?? 0 }})</span>
             </a>
         @endforeach
     </nav>
@@ -50,7 +47,7 @@
     <form method="GET" class="flex gap-2" role="search">
         <input type="hidden" name="tab" value="{{ $tab }}">
         <label for="pr-q" class="sr-only">Cari permintaan</label>
-        <input id="pr-q" type="search" name="q" value="{{ $search }}" placeholder="No. permintaan, dibayar kepada, keperluan"
+        <input id="pr-q" type="search" name="q" value="{{ $search }}" placeholder="No., penerima, atau keperluan"
                class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
     </form>
@@ -58,7 +55,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
         @if ($list->isEmpty())
             <div class="p-10 text-center text-sm text-gray-700">
-                Tidak ada permintaan di tab ini{{ $search ? ' yang cocok dengan "' . $search . '"' : '' }}.
+                Tidak ada permintaan{{ $search ? ' untuk "' . $search . '"' : '' }}. Coba tab lain atau ubah pencarian.
             </div>
         @else
             <div class="overflow-x-auto">

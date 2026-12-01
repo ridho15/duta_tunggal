@@ -126,7 +126,7 @@ class AssetDisposalWorkflowTest extends TestCase
         $response->assertViewIs('keuangan.asset.disposal.index');
         $response->assertViewHas('disposals');
         $response->assertSee('Pelepasan');
-        $response->assertSee('Disposal Aset');
+        $response->assertSee('Pelepasan Aset');
         $response->assertSee('Mesin Press Otomatis');
     }
 
@@ -140,7 +140,7 @@ class AssetDisposalWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertViewIs('keuangan.asset.disposal.create');
         $response->assertSee($asset->name);
-        $response->assertSee('Pencatatan Pelepasan');
+        $response->assertSee('Catat Pelepasan Aset');
     }
 
     public function test_user_can_store_disposal_sale_with_gain_and_post_balanced_journals(): void
@@ -271,8 +271,8 @@ class AssetDisposalWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('keuangan.asset.disposal.show');
-        $response->assertSee('Disposed');
-        $response->assertSee('Log Entri Jurnal Akuntansi Pelepasan Aset');
+        $response->assertSee('Selesai');
+        $response->assertSee('Jurnal Pelepasan');
     }
 
     public function test_user_can_stream_disposal_pdf(): void

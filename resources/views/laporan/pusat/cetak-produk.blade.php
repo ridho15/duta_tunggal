@@ -13,17 +13,16 @@
 <div class="space-y-5">
     @include('laporan.pusat._head', [
         'title' => 'Cetak Banyak Produk',
-        'question' => 'Daftar stok per produk per gudang untuk rentang kode produk. Pilih filter, cek hasilnya di bawah, lalu Cetak PDF' . (\App\Support\Access::canExportImport() ? ' atau Unduh Excel.' : '.'),
         'pdfRoute' => 'laporan.cetak-produk.pdf',
         'excelRoute' => 'laporan.cetak-produk.excel',
     ])
 
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end" role="search">
         <label class="text-xs font-semibold text-gray-700">Mulai dari kode produk
-            <input type="text" name="sku_from" value="{{ $filters['sku_from'] }}" placeholder="Contoh: ASCR000001" class="{{ $field }} font-mono">
+            <input type="text" name="sku_from" value="{{ $filters['sku_from'] }}" placeholder="ASCR000001" class="{{ $field }} font-mono">
         </label>
         <label class="text-xs font-semibold text-gray-700">Sampai kode produk
-            <input type="text" name="sku_to" value="{{ $filters['sku_to'] }}" placeholder="Kosongkan = sampai akhir" class="{{ $field }} font-mono">
+            <input type="text" name="sku_to" value="{{ $filters['sku_to'] }}" placeholder="Kosong = sampai akhir" class="{{ $field }} font-mono">
         </label>
         <label class="text-xs font-semibold text-gray-700">Cabang
             <select name="cabang_id" class="cursor-pointer {{ $field }}">
@@ -57,7 +56,7 @@
                 @endif
             </select>
             @unless ($canValue)
-                <span class="block mt-1 font-normal text-gray-600">Nilai harga pokok khusus yang dicentang "Lihat Nilai".</span>
+                <span class="block mt-1 font-normal text-gray-600">Nilai hanya untuk peran dengan akses "Lihat Nilai".</span>
             @endunless
         </label>
         <label class="text-xs font-semibold text-gray-700">Qty kosong dimasukkan?

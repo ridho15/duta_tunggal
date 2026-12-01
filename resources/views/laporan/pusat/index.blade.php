@@ -5,8 +5,7 @@
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
     <div>
-        <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Pusat Laporan</h1>
-        <p class="mt-1 text-sm text-gray-700">Semua laporan yang boleh Anda buka, dikelompokkan per bagian. Pilih laporan sesuai pertanyaan yang ingin dijawab.</p>
+        <h1 class="text-xl font-semibold text-gray-900">Pusat Laporan</h1>
     </div>
 
     @forelse ($groups as $group => $reports)
@@ -28,7 +27,7 @@
         </section>
     @empty
         <div class="bg-white rounded-2xl border border-dashed border-gray-300 p-10 text-center text-sm text-gray-700">
-            Belum ada laporan yang dicentang untuk peran Anda. Minta Owner / Super Admin mencentang laporan yang dibutuhkan di Pengaturan → Peran &amp; Hak Akses.
+            Belum ada laporan untuk peran ini. Minta Owner mencentangnya di Pengaturan, Peran &amp; Hak Akses.
         </div>
     @endforelse
 </div>

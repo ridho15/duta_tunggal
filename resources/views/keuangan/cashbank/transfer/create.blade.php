@@ -32,20 +32,19 @@
     {{-- Header Form --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.cashbank.index') }}" class="hover:text-gray-700">Kas &amp; Bank</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Transfer Antar Rekening</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Transfer Antar Kas &amp; Bank</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Pemindahan saldo antar rekening bank, penarikan tunai dari bank ke kas kecil, atau penyetoran uang kas ke rekening bank.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Transfer Antar Kas &amp; Bank</h1>
         </div>
         <div>
             <a
                 href="{{ route('keuangan.cashbank.index', ['tab' => 'transfer']) }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                &larr; Kembali ke Daftar
+                &larr; Kembali
             </a>
         </div>
     </div>
@@ -56,13 +55,13 @@
 
         {{-- Kartu 1: Informasi Dokumen & Rekening Asal - Tujuan --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
                 </span>
-                1. Rekening Sumber Dana &amp; Rekening Tujuan
+                1. Rekening Asal &amp; Tujuan
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -125,10 +124,10 @@
                 <div class="sm:col-span-2 lg:col-span-1">
                     <x-searchable-select
                         name="from_coa_id"
-                        label="Dari Rekening (Sumber Dana)"
+                        label="Dari rekening"
                         :options="$cashBankOptions"
                         :value="old('from_coa_id', '')"
-                        placeholder="-- Pilih Rekening Asal --"
+                        placeholder="Cari rekening"
                         required="true"
                     />
                     @error('from_coa_id')
@@ -140,10 +139,10 @@
                 <div class="sm:col-span-2 lg:col-span-1">
                     <x-searchable-select
                         name="to_coa_id"
-                        label="Ke Rekening (Tujuan Transfer)"
+                        label="Ke rekening"
                         :options="$cashBankOptions"
                         :value="old('to_coa_id', '')"
-                        placeholder="-- Pilih Rekening Tujuan --"
+                        placeholder="Cari rekening"
                         required="true"
                     />
                     @error('to_coa_id')
@@ -154,7 +153,7 @@
                 {{-- Referensi Transaksi Bank --}}
                 <div class="sm:col-span-2 lg:col-span-1">
                     <label for="reference" class="block text-xs font-semibold text-gray-700 mb-1">
-                        No. Referensi / Transaksi Bank
+                        No. referensi bank
                     </label>
                     <input
                         type="text"
@@ -162,7 +161,7 @@
                         id="reference"
                         value="{{ old('reference') }}"
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
-                        placeholder="Contoh: REF982312, Kliring, dsb."
+                        placeholder="REF982312"
                     >
                 </div>
             </div>
@@ -170,20 +169,20 @@
 
         {{-- Kartu 2: Nominal & Biaya Admin --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-blue-50 text-blue-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </span>
-                2. Nominal Transfer &amp; Biaya Administrasi
+                2. Nominal &amp; Biaya Admin
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {{-- Nominal Transfer --}}
                 <div>
                     <label for="amount_display" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nominal Transfer (Dana yang Masuk ke Tujuan) <span class="text-rose-500">*</span>
+                        Nominal diterima tujuan <span class="text-rose-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-gray-400">
@@ -213,7 +212,7 @@
                 {{-- Biaya Administrasi Bank --}}
                 <div>
                     <label for="other_costs_display" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Biaya Admin Bank / Transfer (Jika Ada)
+                        Biaya admin bank (opsional)
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-xs font-bold text-gray-400">
@@ -242,7 +241,7 @@
                 {{-- Akun Beban Admin Bank --}}
                 <div>
                     <label for="other_costs_coa_id" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Pos Akun Biaya Admin Bank
+                        Akun biaya admin
                     </label>
                     @php
                         $oldOtherCostsCoaId = old('other_costs_coa_id');
@@ -253,7 +252,7 @@
                         id="other_costs_coa_id"
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900 bg-white @error('other_costs_coa_id') border-rose-300 bg-rose-50/50 @enderror"
                     >
-                        <option value="">-- Pilih Akun Biaya Admin --</option>
+                        <option value="">Pilih akun</option>
                         @foreach ($expenseCoas as $exp)
                             @php
                                 $isSelected = $hasOldInput
@@ -274,7 +273,7 @@
             {{-- Ringkasan Pengeluaran Saldo Asal --}}
             <div class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
                 <div>
-                    <span class="font-bold text-emerald-900">Total Pengurangan Saldo di Rekening Asal:</span>
+                    <span class="font-bold text-emerald-900">Total keluar dari rekening asal:</span>
                     <span class="text-emerald-700 block text-[11px] mt-0.5">Nominal Transfer (Rp <span x-text="formatRupiah(parseFloat(amount) || 0)"></span>) + Biaya Admin (Rp <span x-text="formatRupiah(parseFloat(otherCosts) || 0)"></span>)</span>
                 </div>
                 <div class="text-right">
@@ -285,20 +284,20 @@
 
         {{-- Kartu 3: Keterangan & Bukti Transfer --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider border-b border-gray-100 pb-2.5 flex items-center gap-2">
+            <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
                 <span class="p-1.5 bg-purple-50 text-purple-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
                     </svg>
                 </span>
-                3. Catatan &amp; Lampiran Bukti Transfer
+                3. Catatan &amp; Lampiran
             </h2>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {{-- Upload Bukti Transfer --}}
                 <div class="sm:col-span-2">
                     <label for="attachment" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Upload Bukti Transfer Bank (Slip / Resi / Screenshot Mobile Banking)
+                        Bukti transfer
                     </label>
                     <input
                         type="file"
@@ -307,20 +306,20 @@
                         accept=".pdf,.jpg,.jpeg,.png"
                         class="w-full px-3 py-1.5 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 text-gray-700 bg-white"
                     >
-                    <p class="text-[10.5px] text-gray-400 mt-1">Format PDF, JPG, PNG (Maksimal 5 MB)</p>
+                    <p class="text-[10.5px] text-gray-400 mt-1">PDF, JPG, PNG (maks. 5 MB)</p>
                 </div>
 
                 {{-- Keterangan --}}
                 <div class="sm:col-span-2">
                     <label for="description" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Keterangan / Keperluan Transfer
+                        Keterangan
                     </label>
                     <textarea
                         name="description"
                         id="description"
                         rows="3"
                         class="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-gray-900"
-                        placeholder="Contoh: Pemindahan dana operasional cabang, penarikan tunai kas kecil mingguan, dsb."
+                        placeholder="Isi kas kecil mingguan"
                     >{{ old('description') }}</textarea>
                 </div>
             </div>

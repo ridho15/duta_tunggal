@@ -10,7 +10,7 @@
     {{-- Header Halaman & Breadcrumb --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Jurnal Umum</a>
@@ -18,7 +18,7 @@
                 <span class="text-[#15803d] font-bold">{{ $header->reference }}</span>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
-                <h1 class="text-2xl font-bold text-gray-900 tracking-tight font-mono">{{ $header->reference }}</h1>
+                <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $header->reference }}</h1>
                 @php
                     $typeBadges = [
                         'manual' => ['label' => 'Jurnal Manual', 'class' => 'bg-indigo-50 text-indigo-700 border-indigo-200'],
@@ -49,7 +49,7 @@
                 @if ($diff < 0.01)
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        Seimbang (Balanced)
+                        Seimbang
                     </span>
                 @else
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
@@ -97,7 +97,7 @@
                     type="button"
                     @click="reverseModalOpen = true"
                     class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
-                    title="Buat Jurnal Pembalik (Reverse Entry)"
+                    title="Buat jurnal pembalik"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     Buat Jurnal Pembalik
@@ -121,7 +121,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {{-- Card 1: Informasi Voucher --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3">
-            <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 pb-2">
+            <h2 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">
                 Informasi Voucher
             </h2>
             <div class="space-y-2 text-xs">
@@ -152,12 +152,12 @@
 
         {{-- Card 2: Dokumen Sumber & Deskripsi --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3">
-            <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 pb-2">
+            <h2 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">
                 Dokumen Sumber
             </h2>
             <div class="space-y-2 text-xs">
                 <div>
-                    <span class="text-gray-400 block mb-0.5">Asal Dokumen Transaksi</span>
+                    <span class="text-gray-400 block mb-0.5">Dokumen asal</span>
                     @if ($header->source_type)
                         @php
                             $sourceUrl = null;
@@ -306,20 +306,20 @@
                         </div>
                         @if ($sourceUrl)
                             <a href="{{ $sourceUrl }}" class="inline-flex items-center gap-1 text-[#15803d] hover:underline font-semibold mt-1">
-                                Buka Dokumen Sumber &rarr;
+                                Buka dokumen &rarr;
                             </a>
                         @endif
                     @else
                         <div class="text-gray-700 italic">
-                            Jurnal Input Manual / Penyesuaian Akuntansi
+                            Jurnal manual
                         </div>
                     @endif
                 </div>
 
                 <div class="pt-1">
-                    <span class="text-gray-400 block mb-0.5">Keterangan / Memo Global</span>
+                    <span class="text-gray-400 block mb-0.5">Keterangan</span>
                     <div class="p-2 bg-gray-50 rounded border border-gray-100 text-gray-800 leading-relaxed font-normal">
-                        {{ $header->description ?: 'Tidak ada keterangan voucher.' }}
+                        {{ $header->description ?: '-' }}
                     </div>
                 </div>
             </div>
@@ -328,7 +328,7 @@
         {{-- Card 3: Total Nominal & Keseimbangan --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 space-y-3 flex flex-col justify-between">
             <div>
-                <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-gray-100 pb-2">
+                <h2 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">
                     Nilai Voucher
                 </h2>
                 <div class="mt-2 space-y-2 text-xs">
@@ -352,10 +352,10 @@
             <div class="mt-3 p-2.5 rounded-lg {{ $diff < 0.01 ? 'bg-emerald-50 border border-emerald-100 text-emerald-800' : 'bg-rose-50 border border-rose-100 text-rose-800' }} text-xs flex items-center gap-2">
                 @if ($diff < 0.01)
                     <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-                    <span>Jurnal valid & seimbang sesuai kaidah akuntansi ganda.</span>
+                    <span>Debit dan kredit seimbang.</span>
                 @else
                     <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                    <span>Perhatian: Entri jurnal ini tidak seimbang. Segera buat jurnal koreksi.</span>
+                    <span>Jurnal tidak seimbang. Buat jurnal koreksi.</span>
                 @endif
             </div>
         </div>
@@ -365,22 +365,21 @@
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-gray-200 bg-gray-50/75 flex items-center justify-between flex-wrap gap-2">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Rincian Baris Jurnal (Double-Entry Posting)</h3>
-                <p class="text-xs text-gray-500 mt-0.5">Daftar akun debit dan kredit yang diposting ke dalam Buku Besar umum.</p>
+                <h3 class="text-sm font-bold text-gray-900">Baris Jurnal</h3>
             </div>
             <span class="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 text-gray-600 rounded-md shadow-xs">
-                {{ $lines->count() }} Baris Pembukuan
+                {{ $lines->count() }} baris
             </span>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
-                <thead class="bg-gray-100/75 text-gray-600 uppercase font-semibold border-b border-gray-200 text-[11px]">
+                <thead class="bg-gray-100/75 text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                     <tr>
                         <th class="py-3 px-4 w-12 text-center">#</th>
                         <th class="py-3 px-4 w-32">Kode Akun</th>
-                        <th class="py-3 px-4">Nama Rekening Akun</th>
-                        <th class="py-3 px-4">Keterangan / Memo Baris</th>
+                        <th class="py-3 px-4">Nama Akun</th>
+                        <th class="py-3 px-4">Keterangan</th>
                         <th class="py-3 px-4 text-right w-44">Debit (DR)</th>
                         <th class="py-3 px-4 text-right w-44">Kredit (CR)</th>
                         <th class="py-3 px-4 text-center w-28">Buku Besar</th>
@@ -437,15 +436,15 @@
                     @empty
                         <tr>
                             <td colspan="7" class="py-8 text-center text-gray-500">
-                                Tidak ada entri data jurnal pada voucher ini.
+                                Voucher ini belum punya baris jurnal.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot class="bg-gray-100/90 font-bold border-t-2 border-gray-300 text-xs">
                     <tr>
-                        <td colspan="4" class="py-3 px-4 text-right uppercase tracking-wider text-gray-700">
-                            Total Keseimbangan (Balance):
+                        <td colspan="4" class="py-3 px-4 text-right text-gray-700">
+                            Total:
                         </td>
                         <td class="py-3 px-4 text-right font-mono text-emerald-800 text-sm">
                             Rp {{ number_format((float) $header->total_debit, 2, ',', '.') }}
@@ -455,9 +454,9 @@
                         </td>
                         <td class="py-3 px-4 text-center">
                             @if ($diff < 0.01)
-                                <span class="text-[11px] text-emerald-700 font-semibold uppercase">0.00 OK</span>
+                                <span class="text-[11px] text-emerald-700 font-semibold">0.00 OK</span>
                             @else
-                                <span class="text-[11px] text-rose-700 font-semibold uppercase">UNBALANCED</span>
+                                <span class="text-[11px] text-rose-700 font-semibold">UNBALANCED</span>
                             @endif
                         </td>
                     </tr>
@@ -515,10 +514,7 @@
                                 </h3>
                                 <div class="mt-2 text-sm text-gray-500 space-y-2">
                                     <p>
-                                        Anda akan menghapus voucher jurnal <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span>.
-                                    </p>
-                                    <p class="text-rose-600 text-xs font-semibold">
-                                        Perhatian: Seluruh {{ $lines->count() }} baris debit dan kredit akan dihapus permanen dari Buku Besar. Tindakan ini tidak dapat dibatalkan.
+                                        {{ $lines->count() }} baris jurnal <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span> dihapus permanen dari Buku Besar.
                                     </p>
                                 </div>
                             </div>
@@ -588,7 +584,7 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
-                            <h3 class="text-base font-extrabold text-gray-900">Buat Jurnal Pembalik (Reversal)</h3>
+                            <h3 class="text-base font-extrabold text-gray-900">Buat Jurnal Pembalik</h3>
                         </div>
                         <button type="button" @click="reverseModalOpen = false" class="text-gray-400 hover:text-gray-600">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -597,22 +593,15 @@
                         </button>
                     </div>
 
-                    <div class="text-xs text-gray-600 space-y-2">
-                        <p>
-                            Sistem akan secara otomatis membuat voucher jurnal pembalik baru untuk meniadakan saldo dari voucher <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span>.
-                        </p>
-                        <ul class="list-disc list-inside space-y-1 text-gray-700 bg-amber-50 p-3 rounded-xl border border-amber-200">
-                            <li>Seluruh posisi <span class="font-bold">Debit</span> akan ditukar menjadi <span class="font-bold">Kredit</span>.</li>
-                            <li>Seluruh posisi <span class="font-bold">Kredit</span> akan ditukar menjadi <span class="font-bold">Debit</span>.</li>
-                            <li>Jejak audit kedua voucher tetap utuh untuk kepatuhan akuntansi.</li>
-                        </ul>
-                    </div>
+                    <p class="text-xs text-gray-700">
+                        Membuat voucher baru dengan debit dan kredit dibalik dari <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span>. Voucher asli tetap ada.
+                    </p>
 
                     <form method="POST" action="{{ route('keuangan.journal.reverse', $header->reference) }}" class="space-y-4">
                         @csrf
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold text-gray-700">
-                                Tanggal Pembukuan Jurnal Pembalik <span class="text-red-500">*</span>
+                                Tanggal <span class="text-red-500">*</span>
                             </label>
                             <input
                                 type="date"
@@ -625,14 +614,14 @@
 
                         <div class="space-y-1.5">
                             <label class="block text-xs font-bold text-gray-700">
-                                Alasan Pembuatan Jurnal Pembalik <span class="text-red-500">* (Minimal 5 karakter)</span>
+                                Alasan <span class="text-red-500">* (min. 5 karakter)</span>
                             </label>
                             <textarea
                                 name="reason"
                                 rows="3"
                                 required
                                 minlength="5"
-                                placeholder="Contoh: Koreksi salah catat akun beban perlengkapan kantor..."
+                                placeholder="Salah akun beban perlengkapan"
                                 class="w-full text-xs p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
                             ></textarea>
                         </div>

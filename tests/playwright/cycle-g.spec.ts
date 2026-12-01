@@ -383,7 +383,7 @@ test.describe.serial('Siklus G: Sub-Alur Logistik Lanjutan, Hulu Pengadaan, Nota
     await page.fill('textarea[name="reason"]', 'Uji penolakan mutasi ke cabang yang sama persis');
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }),
-      page.click('button:has-text("Simpan & Ajukan Mutasi")')
+      page.click('button:has-text("Simpan & Ajukan")')
     ]);
     await page.waitForTimeout(200);
     await expect(page.locator('body')).toContainText(/Cabang tujuan harus berbeda/i);
@@ -402,13 +402,13 @@ test.describe.serial('Siklus G: Sub-Alur Logistik Lanjutan, Hulu Pengadaan, Nota
 
     await Promise.all([
       page.waitForURL(url => /\/keuangan\/aset\/transfer\/\d+$/.test(url.pathname), { timeout: 15000 }),
-      page.click('button:has-text("Simpan & Ajukan Mutasi")')
+      page.click('button:has-text("Simpan & Ajukan")')
     ]);
 
     await expect(page.locator('body')).toContainText(/Menunggu Persetujuan/i);
 
     // Approve Mutasi
-    await page.click('button:has-text("Setujui Mutasi (Approve)")');
+    await page.click('button:has-text("Setujui Mutasi")');
     await page.waitForSelector('button:has-text("Ya, Setujui Mutasi")', { timeout: 5000 });
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }),
@@ -418,7 +418,7 @@ test.describe.serial('Siklus G: Sub-Alur Logistik Lanjutan, Hulu Pengadaan, Nota
     await expect(page.locator('body')).toContainText(/Disetujui/i);
 
     // Complete Mutasi
-    await page.click('button:has-text("Konfirmasi Selesai Serah Terima (Complete)")');
+    await page.click('button:has-text("Selesai Serah Terima")');
     await page.waitForSelector('button:has-text("Ya, Selesaikan Mutasi")', { timeout: 5000 });
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }),
@@ -458,12 +458,12 @@ test.describe.serial('Siklus G: Sub-Alur Logistik Lanjutan, Hulu Pengadaan, Nota
 
     await Promise.all([
       page.waitForURL(url => /\/keuangan\/aset\/disposal\/\d+$/.test(url.pathname), { timeout: 15000 }),
-      page.click('button:has-text("Proses Pelepasan & Posting Jurnal")')
+      page.click('button:has-text("Simpan & Posting")')
     ]);
 
-    await expect(page.locator('body')).toContainText(/Disposed/i);
+    await expect(page.locator('body')).toContainText(/Selesai/i);
     await expect(page.locator('body')).toContainText('55.000.000');
-    await expect(page.locator('body')).toContainText(/4 Baris Jurnal \(Seimbang\)/i);
+    await expect(page.locator('body')).toContainText(/4 baris/i);
     await saveEvidence(page, 'g_08a_disposal_detail.png');
 
     // Unhappy: pastikan aset yang sudah disposed tidak muncul lagi di dropdown disposal

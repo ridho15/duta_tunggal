@@ -132,9 +132,9 @@ class BladeFinancialReportWorkflowTest extends TestCase
             ->get(route('laporan.financial.index'));
 
         $response->assertStatus(200);
-        $response->assertSee('Neraca Saldo (Trial Balance)');
-        $response->assertSee('Mutasi Debit Periode');
-        $response->assertSee('Mutasi Kredit Periode');
+        $response->assertSee('<h1 class="text-xl font-semibold text-gray-900">Neraca Saldo</h1>', false);
+        $response->assertSee('Mutasi Debit');
+        $response->assertSee('Mutasi Kredit');
     }
 
     /**
@@ -168,8 +168,8 @@ class BladeFinancialReportWorkflowTest extends TestCase
             ->get(route('laporan.financial.trial-balance'));
 
         $response->assertStatus(200);
-        $response->assertSee('Lembar Neraca Saldo');
-        $response->assertSee('GRAND TOTAL MUTASI');
+        $response->assertSee('Keseimbangan');
+        $response->assertSee('TOTAL:');
         $response->assertSee($this->cashCoa->code);
         $response->assertSee($this->salesCoa->code);
     }
@@ -188,7 +188,7 @@ class BladeFinancialReportWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee($this->cabang->nama);
-        $response->assertSee('GRAND TOTAL MUTASI');
+        $response->assertSee('TOTAL:');
     }
 
     /**
@@ -215,7 +215,7 @@ class BladeFinancialReportWorkflowTest extends TestCase
             ->get(route('laporan.financial.income-statement'));
 
         $response->assertStatus(200);
-        $response->assertSee('Laporan Laba Rugi (Income Statement)');
+        $response->assertSee('<h1 class="text-xl font-semibold text-gray-900">Laba Rugi</h1>', false);
         $response->assertSee('Pendapatan Usaha');
         $response->assertSee('Laba Kotor (Gross Profit)');
         $response->assertSee('Beban Operasional');
@@ -306,7 +306,7 @@ class BladeFinancialReportWorkflowTest extends TestCase
             ->get(route('laporan.financial.balance-sheet'));
 
         $response->assertStatus(200);
-        $response->assertSee('Laporan Neraca (Balance Sheet)');
+        $response->assertSee('<h1 class="text-xl font-semibold text-gray-900">Neraca</h1>', false);
         $response->assertSee('Total Aset (Aktiva)');
         $response->assertSee('Total Liabilitas (Utang)');
         $response->assertSee('Total Ekuitas (Modal)');

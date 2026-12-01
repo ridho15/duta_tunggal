@@ -20,7 +20,7 @@
 <div class="space-y-5 max-w-6xl">
     @include('laporan.pusat._owner-head', [
         'title' => 'Modal Tertahan di Stok',
-        'question' => 'Berapa uang yang tertahan di barang yang lama tidak laku, dan barang apa saja. Nilai = stok sekarang × HPP rata-rata; "terakhir terjual" dari tanggal faktur penjualan terakhir.',
+        'question' => 'Nilai = stok sekarang × HPP rata-rata.',
     ])
 
     @if (in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user()))
@@ -40,7 +40,7 @@
 
     @if ($total < 1)
         <p class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
-            Tidak ada stok bernilai di gudang {{ $cabangId ? 'cabang ini' : '' }}. Bila stok ada tetapi nilainya nol, isi HPP produk lewat penerimaan barang atau master produk.
+            Tidak ada stok bernilai di gudang {{ $cabangId ? 'cabang ini' : '' }}. Jika nilainya nol, isi HPP lewat penerimaan barang atau master produk.
         </p>
     @else
         <section aria-labelledby="inti" class="bg-white rounded-2xl border border-gray-200 p-5 space-y-4">
@@ -74,7 +74,7 @@
         <section class="bg-white rounded-2xl border border-gray-200 overflow-hidden" aria-labelledby="daftar">
             <h2 id="daftar" class="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-900">{{ $bucketTitle }}, nilai terbesar dulu</h2>
             @if ($rows->isEmpty())
-                <p class="p-6 text-sm text-gray-700">Tidak ada produk di kelompok ini. Pilih kelompok lain di atas.</p>
+                <p class="p-6 text-sm text-gray-700">Tidak ada produk di kelompok ini. Pilih kelompok lain.</p>
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">

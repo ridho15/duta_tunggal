@@ -7,15 +7,14 @@
     {{-- Header Halaman --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
+            <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Laporan</a>
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">Neraca Saldo</span>
             </div>
-            <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Neraca Saldo (Trial Balance)</h1>
-            <p class="text-sm text-gray-500 mt-0.5">Daftar saldo awal, mutasi debit &amp; kredit, serta saldo akhir seluruh akun perkiraan per periode pembukuan.</p>
+            <h1 class="text-xl font-semibold text-gray-900">Neraca Saldo</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
             @accessRoute('laporan.financial.trial-balance.pdf')
@@ -25,14 +24,14 @@
                 class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                Cetak PDF (Landscape)
+                Cetak PDF
             </a>
             @endaccessRoute
             <a
                 href="{{ route('keuangan.journal.index') }}"
                 class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition"
             >
-                Buka Jurnal Umum &rarr;
+                Jurnal Umum &rarr;
             </a>
         </div>
     </div>
@@ -77,9 +76,9 @@
                 {{-- Filter Cabang --}}
                 <div class="lg:col-span-4">
                     <label for="cabang_id" class="block text-xs font-semibold text-gray-700 mb-1">
-                        Entitas Cabang
+                        Cabang
                     </label>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua Cabang (Konsolidasian)" size="sm" id="cabang_id" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua cabang" size="sm" id="cabang_id" />
                 </div>
 
                 {{-- Tombol Terapkan --}}
@@ -104,7 +103,7 @@
             {{-- Preset Cepat & Opsi Nol --}}
             <div class="flex items-center justify-between flex-wrap gap-3 pt-3 border-t border-gray-100 text-xs">
                 <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-gray-400 font-semibold text-[11px] uppercase tracking-wider">Preset Cepat:</span>
+                    <span class="text-gray-400 font-semibold text-[11px]">Cepat:</span>
                     <button type="button" @click="setThisMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Bulan Ini</button>
                     <button type="button" @click="setLastMonth()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Bulan Lalu</button>
                     <button type="button" @click="setThisQuarter()" class="px-2.5 py-1 rounded bg-gray-50 hover:bg-emerald-50 text-gray-600 hover:text-emerald-700 border border-gray-200 transition font-medium text-[11px]">Triwulan Ini</button>
@@ -121,7 +120,7 @@
                             onchange="this.form.submit()"
                             class="rounded border-gray-300 text-[#15803d] focus:ring-emerald-500 text-xs"
                         >
-                        <span>Tampilkan Akun Bersaldo Nol</span>
+                        <span>Tampilkan saldo nol</span>
                     </label>
                 </div>
             </div>
@@ -138,7 +137,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Card 1: Total Saldo Awal --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Total Saldo Awal</span>
                 <span class="p-1.5 bg-gray-100 text-gray-600 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -152,8 +151,8 @@
 
         {{-- Card 2: Mutasi Debit --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
-                <span>Mutasi Debit Periode</span>
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
+                <span>Mutasi Debit</span>
                 <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
                 </span>
@@ -161,13 +160,12 @@
             <div class="mt-2 text-xl font-bold font-mono text-emerald-700">
                 Rp {{ number_format($totals['period_debit'], 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Total posting Debit dalam periode</p>
         </div>
 
         {{-- Card 3: Mutasi Kredit --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
-                <span>Mutasi Kredit Periode</span>
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
+                <span>Mutasi Kredit</span>
                 <span class="p-1.5 bg-blue-50 text-blue-700 rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 13l-5 5m0 0l-5-5m5 5V6"/></svg>
                 </span>
@@ -175,13 +173,12 @@
             <div class="mt-2 text-xl font-bold font-mono text-blue-700">
                 Rp {{ number_format($totals['period_credit'], 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Total posting Kredit dalam periode</p>
         </div>
 
         {{-- Card 4: Keseimbangan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
-            <div class="flex items-center justify-between text-xs font-bold text-gray-500 uppercase tracking-wider">
-                <span>Integritas Mutasi</span>
+            <div class="flex items-center justify-between text-xs font-bold text-gray-500">
+                <span>Keseimbangan</span>
                 <span class="p-1.5 {{ $isMovementBalanced ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isMovementBalanced)
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
@@ -191,9 +188,8 @@
                 </span>
             </div>
             <div class="mt-2 text-xl font-bold font-mono {{ $isMovementBalanced ? 'text-emerald-700' : 'text-rose-600' }}">
-                {{ $isMovementBalanced ? 'SEIMBANG (0.00)' : 'SELISIH: Rp ' . number_format($movementDiff, 2, ',', '.') }}
+                {{ $isMovementBalanced ? 'Seimbang' : 'Selisih: Rp ' . number_format($movementDiff, 2, ',', '.') }}
             </div>
-            <p class="text-[11px] text-gray-400 mt-0.5">Debit = Kredit: {{ $isMovementBalanced ? 'Valid & Sinkron' : 'Ada Ketidakseimbangan' }}</p>
         </div>
     </div>
 
@@ -201,26 +197,23 @@
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-gray-200 bg-gray-50/75 flex items-center justify-between flex-wrap gap-2">
             <div>
-                <h3 class="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                    Lembar Neraca Saldo Per {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} s/d {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}
+                <h3 class="text-sm font-bold text-gray-900">
+                    Neraca Saldo {{ \Carbon\Carbon::parse($startDate)->format('d M Y') }} s/d {{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}
                 </h3>
                 <p class="text-xs text-gray-500 mt-0.5">
-                    Entitas: <span class="font-semibold text-gray-800">{{ $selectedCabang ? $selectedCabang->nama : 'Konsolidasian (Semua Cabang)' }}</span>
-                    &bull; Total {{ count($reportData['rows']) }} akun aktif
+                    Cabang: <span class="font-semibold text-gray-800">{{ $selectedCabang ? $selectedCabang->nama : 'Semua cabang' }}</span>
+                    &bull; {{ count($reportData['rows']) }} akun
                 </p>
-            </div>
-            <div class="text-xs text-gray-400">
-                Mata Uang: <span class="font-bold text-gray-700 font-mono">IDR (Rp)</span>
             </div>
         </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
-                <thead class="bg-gray-100/75 text-gray-600 uppercase font-semibold border-b border-gray-200 text-[11px]">
+                <thead class="bg-gray-100/75 text-gray-600 font-semibold border-b border-gray-200 text-[11px]">
                     <tr>
                         <th class="py-3 px-3 w-12 text-center">#</th>
                         <th class="py-3 px-3 w-28">Kode Akun</th>
-                        <th class="py-3 px-3">Nama Rekening Perkiraan (COA)</th>
+                        <th class="py-3 px-3">Nama Akun</th>
                         <th class="py-3 px-2 w-24 text-center">Kategori</th>
                         <th class="py-3 px-3 text-right w-36">Saldo Awal</th>
                         <th class="py-3 px-3 text-right w-36">Mutasi Debit</th>
@@ -290,16 +283,15 @@
                                 <div class="inline-block p-3 rounded-full bg-gray-100 text-gray-400 mb-2">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                 </div>
-                                <p class="text-sm font-semibold text-gray-700">Tidak ada saldo atau mutasi akun pada periode terpilih.</p>
-                                <p class="text-xs text-gray-400 mt-1">Coba centang opsi "Tampilkan Akun Bersaldo Nol" atau sesuaikan rentang tanggal.</p>
+                                <p class="text-sm font-semibold text-gray-700">Tidak ada saldo atau mutasi pada periode ini. Coba ubah tanggal.</p>
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
                 <tfoot class="bg-gray-100/95 font-bold border-t-2 border-gray-300 text-xs">
                     <tr>
-                        <td colspan="4" class="py-3 px-3 text-right uppercase tracking-wider text-gray-700">
-                            GRAND TOTAL MUTASI:
+                        <td colspan="4" class="py-3 px-3 text-right text-gray-700">
+                            TOTAL:
                         </td>
                         <td class="py-3 px-3 text-right font-mono text-gray-900">
                             {{ number_format($totals['beginning_balance'], 2, ',', '.') }}
@@ -315,9 +307,9 @@
                         </td>
                         <td class="py-3 px-2 text-center">
                             @if ($isMovementBalanced)
-                                <span class="text-[10px] text-emerald-700 font-bold uppercase">BALANCED</span>
+                                <span class="text-[10px] text-emerald-700 font-bold">BALANCED</span>
                             @else
-                                <span class="text-[10px] text-rose-700 font-bold uppercase">UNBALANCED</span>
+                                <span class="text-[10px] text-rose-700 font-bold">UNBALANCED</span>
                             @endif
                         </td>
                     </tr>

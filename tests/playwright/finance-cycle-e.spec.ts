@@ -412,7 +412,7 @@ test.describe.serial('Siklus E: Keuangan, Kas & Bank, Aset Tetap & Tutup Buku (F
   test('E-08: Depresiasi Aset - Eksekusi Penyusutan Bulanan Massal (Periode 2026-01)', async ({ page }) => {
     await page.goto('http://localhost:8009/keuangan/aset/depresiasi');
     await page.waitForLoadState('networkidle');
-    await expect(page.locator('h1')).toContainText(/Pusat Depresiasi & Penyusutan Bulanan/i);
+    await expect(page.locator('h1')).toContainText(/Penyusutan Aset/i);
 
     // 8.1 Pilih Bulan Januari (1) dan Tahun 2026
     await page.selectOption('#period_month_exec', '1');
@@ -422,10 +422,10 @@ test.describe.serial('Siklus E: Keuangan, Kas & Bank, Aset Tetap & Tutup Buku (F
     await page.click('form#batchDepreciationForm button:has-text("Proses Sekarang")');
 
     // 8.3 Klik tombol konfirmasi modal dan tunggu proses submit
-    await page.waitForSelector('button:has-text("Ya, Proses Penyusutan Massal")', { state: 'visible', timeout: 5000 });
+    await page.waitForSelector('button:has-text("Ya, Proses")', { state: 'visible', timeout: 5000 });
     await Promise.all([
       page.waitForNavigation({ waitUntil: 'networkidle', timeout: 15000 }),
-      page.click('button:has-text("Ya, Proses Penyusutan Massal")')
+      page.click('button:has-text("Ya, Proses")')
     ]);
 
     // 8.4 Verifikasi respon sukses dari controller

@@ -48,8 +48,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Arus Kas (Cash Flow Statement)</h1>
-                    <p class="text-xs text-gray-500">Mutasi Kas Operasional, Investasi &amp; Pendanaan</p>
+                    <h1 class="text-sm font-bold text-gray-900 leading-tight">Laporan Arus Kas</h1>
                 </div>
             </div>
 
@@ -75,7 +74,7 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold uppercase tracking-wider text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+            <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
                 {{ config('app.name', 'PT Duta Tunggal') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN ARUS KAS</h2>
@@ -89,17 +88,16 @@
         {{-- Summary Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Saldo Kas Awal</span>
+                <span class="text-[11px] font-bold text-gray-500">Saldo Kas Awal</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-blue-700 mt-1">
                     Rp {{ number_format($report['opening_balance'], 0, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Posisi awal periode</span>
             </div>
 
             @foreach($report['sections'] ?? [] as $sec)
                 @php $tot = $sec['total'] ?? 0; @endphp
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">{{ $sec['label'] ?? '-' }}</span>
+                    <span class="text-[11px] font-bold text-gray-500">{{ $sec['label'] ?? '-' }}</span>
                     <div class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $tot >= 0 ? 'text-[#15803d]' : 'text-rose-600' }} mt-1">
                         @if($tot < 0)
                             (Rp {{ number_format(abs($tot), 0, ',', '.') }})
@@ -107,16 +105,14 @@
                             Rp {{ number_format($tot, 0, ',', '.') }}
                         @endif
                     </div>
-                    <span class="text-[10px] text-gray-400 mt-1">Total arus kas bersih</span>
                 </div>
             @endforeach
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Saldo Kas Akhir</span>
+                <span class="text-[11px] font-bold text-gray-500">Saldo Kas Akhir</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-amber-700 mt-1">
                     Rp {{ number_format($report['closing_balance'], 0, ',', '.') }}
                 </div>
-                <span class="text-[10px] text-gray-400 mt-1">Posisi penutupan kas &amp; bank</span>
             </div>
         </div>
 
@@ -136,7 +132,7 @@
                 @endphp
                 
                 {{-- Section Header --}}
-                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                <div class="bg-gray-50 border-y border-gray-200 px-6 py-2.5 text-xs font-bold text-gray-700 flex items-center gap-2">
                     @if($sKey === 'operating')
                         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                     @elseif($sKey === 'investing')
@@ -180,7 +176,7 @@
 
                     {{-- Section Subtotal --}}
                     <div class="flex items-center justify-between px-6 py-3 bg-gray-50/70 font-bold border-t border-gray-200">
-                        <span class="uppercase tracking-wider text-[11px] text-gray-700">Arus Kas Bersih — {{ $section['label'] ?? '' }}</span>
+                        <span class="text-[11px] text-gray-700">Arus Kas Bersih {{ $section['label'] ?? '' }}</span>
                         <span class="font-mono text-sm {{ $secTotal < 0 ? 'text-rose-600' : 'text-[#15803d]' }}">
                             @if($secTotal < 0)
                                 (Rp {{ number_format(abs($secTotal), 0, ',', '.') }})
@@ -195,7 +191,7 @@
             {{-- Net Cash Change --}}
             @php $netChange = $report['net_change'] ?? 0; @endphp
             <div class="flex items-center justify-between px-6 py-3.5 bg-amber-50/70 border-t-2 border-amber-200 text-xs font-bold text-amber-950">
-                <span class="uppercase tracking-wider">Kenaikan (Penurunan) Bersih Kas</span>
+                <span class="">Kenaikan (Penurunan) Bersih Kas</span>
                 <span class="font-mono text-sm {{ $netChange < 0 ? 'text-rose-600' : 'text-amber-900' }}">
                     @if($netChange < 0)
                         (Rp {{ number_format(abs($netChange), 0, ',', '.') }})
@@ -214,32 +210,12 @@
             {{-- Closing Balance Row --}}
             <div class="p-6 bg-emerald-700 text-white flex items-center justify-between">
                 <div>
-                    <span class="text-xs uppercase font-bold tracking-wider opacity-90 block">Posisi Kas Penutupan</span>
                     <h3 class="text-base sm:text-lg font-black tracking-tight mt-0.5">SALDO KAS AKHIR PERIODE</h3>
                 </div>
                 <div class="text-right">
                     <span class="font-mono text-xl sm:text-2xl font-black">
                         Rp {{ number_format($report['closing_balance'], 0, ',', '.') }}
                     </span>
-                </div>
-            </div>
-        </div>
-
-        {{-- Notes & Reading Tips --}}
-        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4.5 text-xs text-gray-600 no-print">
-            <h4 class="font-bold text-gray-900 uppercase tracking-wider text-[11px] mb-1.5">Klasifikasi Aktivitas Arus Kas:</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Arus Kas Operasional</span>
-                    <span class="text-gray-500 text-[11px]">Penerimaan pelanggan, pembayaran supplier, dan biaya gaji</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Arus Kas Investasi</span>
-                    <span class="text-gray-500 text-[11px]">Perolehan dan pelepasan aset tetap serta investasi jangka panjang</span>
-                </div>
-                <div class="p-2.5 rounded-lg bg-white border border-gray-200/80">
-                    <span class="font-semibold text-gray-800 block">Arus Kas Pendanaan</span>
-                    <span class="text-gray-500 text-[11px]">Penerimaan/pembayaran hutang bank, setoran modal, dan dividen</span>
                 </div>
             </div>
         </div>
