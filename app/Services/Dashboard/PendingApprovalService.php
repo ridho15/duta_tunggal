@@ -90,14 +90,23 @@ class PendingApprovalService
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId)), 'created_at');
 
         $rows = $docs->filter(fn (SaleOrder $so) => $this->approvalControl->canApproveSaleOrder($user, $so)['allowed'])
-            ->map(fn (SaleOrder $so) => $this->row(
-                $so->so_number,
-                $so->customer?->name,
-                (float) $so->total_amount,
-                $so->request_approve_at ?? $so->created_at,
-                route('penjualan.so.show', $so),
-                $this->saleOrderReason($so),
-            ));
+            ->map(function (SaleOrder $so) use ($user) {
+                $reason = $this->saleOrderReason($so);
+
+                return $this->row(
+                    $so->so_number,
+                    $so->customer?->name,
+                    (float) $so->total_amount,
+                    $so->request_approve_at ?? $so->created_at,
+                    route('penjualan.so.show', $so),
+                    $reason,
+                    route('penjualan.so.approve', $so),
+                    $this->action($user, 'penjualan.so.reject', $so),
+                    'reason',
+                    // Server mewajibkan alasan hanya untuk plafon kredit terlampaui dan COD belum diverifikasi kasir.
+                    str_contains($reason, 'Plafon kredit') || str_contains($reason, 'COD'),
+                );
+            });
 
         return $this->group('so', 'Pesanan penjualan (SO)', $rows, $docs, route('penjualan.so.index', ['status' => 'request_approve']), 'Buka SO');
     }
@@ -136,6 +145,10 @@ class PendingApprovalService
                 (float) $q->total_amount,
                 $q->request_approve_at ?? $q->created_at,
                 route('penjualan.quotations.show', $q),
+                null,
+                route('penjualan.quotations.approve', $q),
+                $this->action($user, 'penjualan.quotations.reject', $q),
+                'reason',
             ));
 
         return $this->group('quotation', 'Penawaran harga', $rows, $docs, route('penjualan.quotations.index', ['tab' => 'menunggu_approve']), 'Buka penawaran');
@@ -160,6 +173,10 @@ class PendingApprovalService
                 null,
                 $r->qc_inspected_at ?? $r->created_at,
                 route('penjualan.returns.show', $r),
+                null,
+                route('penjualan.returns.approve', $r),
+                $this->action($user, 'penjualan.returns.reject', $r),
+                'rejection_reason',
             ));
 
         return $this->group('customer_return', 'Retur penjualan', $rows, $docs, route('penjualan.returns.index', ['tab' => 'qc_inspection']), 'Buka retur');
@@ -186,6 +203,8 @@ class PendingApprovalService
                 route('pembelian.po.show', $po),
                 null,
                 route('pembelian.po.approve', $po),
+                $this->action($user, 'pembelian.po.cancel', $po),   // PO tidak punya status "ditolak": tolak = batalkan PO
+                'reason',
             ));
 
         return $this->group('po', 'Pesanan pembelian (PO)', $rows, $docs, route('pembelian.po.index', ['tab' => 'menunggu_approve']), 'Buka PO');
@@ -208,6 +227,8 @@ class PendingApprovalService
             route('pembelian.or.show', $or),
             null,
             route('pembelian.or.approve', $or),
+            $this->action($user, 'pembelian.or.reject', $or),
+            'rejection_note',
         ));
 
         return $this->group('or', 'Permintaan pembelian (OR)', $rows, $docs, route('pembelian.or.index', ['tab' => 'menunggu_approve']), 'Buka OR');
@@ -228,6 +249,10 @@ class PendingApprovalService
             null,
             $r->created_at,
             route('pembelian.returns.show', $r),
+            null,
+            route('pembelian.returns.approve', $r),
+            $this->action($user, 'pembelian.returns.reject', $r),
+            'rejection_notes',
         ));
 
         return $this->group('purchase_return', 'Retur pembelian', $rows, $docs, route('pembelian.returns.index', ['tab' => 'pending_approval']), 'Buka retur');
@@ -255,6 +280,8 @@ class PendingApprovalService
                 $pair[0]->description ? mb_strimwidth($pair[0]->description, 0, 60, '...') : null,
                 // Menyetujui permintaan sendiri wajib beralasan: setujui di halaman dokumen, bukan dari dashboard.
                 $pair[1]['self'] ? null : route('keuangan.payment-requests.approve', $pair[0]),
+                $this->action($user, 'keuangan.payment-requests.reject', $pair[0]),
+                'approval_notes',
             ));
 
         return $this->group('expense_request', 'Permintaan bayar', $rows, $docs, route('keuangan.payment-requests.index', ['tab' => 'menunggu']), 'Buka permintaan');
@@ -276,6 +303,10 @@ class PendingApprovalService
             null,
             $t->created_at,
             route('keuangan.asset.transfer.show', $t),
+            null,
+            route('keuangan.asset.transfer.approve', $t),
+            $this->action($user, 'keuangan.asset.transfer.cancel', $t),   // tolak = batalkan pengajuan mutasi
+            'cancel_reason',
         ));
 
         return $this->group('asset_transfer', 'Mutasi aset', $rows, $docs, route('keuangan.asset.transfer.index', ['status' => 'pending']), 'Buka mutasi');
@@ -299,6 +330,10 @@ class PendingApprovalService
             null,
             $r->created_at,
             route('gudang.retur-do.index'),
+            null,
+            route('gudang.retur-do.approve', $r),
+            $this->action($user, 'gudang.retur-do.reject', $r),
+            'reason',
         ));
 
         return $this->group('do_return', 'Retur DO', $rows, $docs, route('gudang.retur-do.index'), 'Buka daftar retur DO');
@@ -319,6 +354,10 @@ class PendingApprovalService
             null,
             $a->created_at,
             route('gudang.adjustment.show', $a),
+            null,
+            route('gudang.adjustment.approve', $a),
+            $this->action($user, 'gudang.adjustment.reject', $a),
+            null,
         ));
 
         return $this->group('stock_adjustment', 'Penyesuaian stok', $rows, $docs, route('gudang.adjustment.index', ['status' => 'draft']), 'Buka penyesuaian');
@@ -340,6 +379,8 @@ class PendingApprovalService
             null,
             $o->updated_at ?? $o->created_at,
             route('gudang.opname.show', $o),
+            null,
+            route('gudang.opname.approve', $o),
         ));
 
         return $this->group('stock_opname', 'Stock opname', $rows, $docs, route('gudang.opname.index', ['status' => 'completed']), 'Buka opname');
@@ -360,12 +401,22 @@ class PendingApprovalService
             null,
             $t->created_at,
             route('gudang.transfer.show', $t),
+            null,
+            route('gudang.transfer.approve', $t),
+            $this->action($user, 'gudang.transfer.reject', $t),
+            'reason',
         ));
 
         return $this->group('stock_transfer', 'Pindah stok', $rows, $docs, route('gudang.transfer.index', ['status' => 'Request']), 'Buka transfer');
     }
 
     // ------------------------------------------------------------------ helper
+
+    /** URL aksi hanya bila route-nya dicentang untuk user ini (Peran & Hak Akses); aturan lain tetap dicek controller saat diklik. */
+    private function action(User $user, string $route, $model): ?string
+    {
+        return Access::allowsRoute($route, $user) ? route($route, $model) : null;
+    }
 
     private function scan(Builder $query, string $sinceColumn): Collection
     {
@@ -397,7 +448,8 @@ class PendingApprovalService
         return false;
     }
 
-    private function row(?string $number, ?string $party, ?float $amount, $since, string $url, ?string $note = null, ?string $approveUrl = null): array
+    private function row(?string $number, ?string $party, ?float $amount, $since, string $url, ?string $note = null, ?string $approveUrl = null,
+        ?string $rejectUrl = null, ?string $rejectField = null, bool $approveNeedsReason = false): array
     {
         $since = $since ? Carbon::parse($since) : null;
 
@@ -410,6 +462,12 @@ class PendingApprovalService
             'url' => $url,
             'note' => $note,
             'approve_url' => $approveUrl,
+            // Tolak langsung dari dashboard: route reject/batal yang sudah ada + nama field alasan yang diminta controller-nya
+            // (null = controller tidak meminta alasan).
+            'reject_url' => $rejectUrl,
+            'reject_field' => $rejectField,
+            // Persetujuan dengan pengecualian (plafon kredit / COD / batas harga) wajib beralasan, sama dengan di halaman SO.
+            'approve_needs_reason' => $approveNeedsReason,
         ];
     }
 

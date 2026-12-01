@@ -108,7 +108,7 @@ tests/Feature/CustomerReceiptReferenceProofTest.php |   Tests:    4 passed (18 a
 tests/Feature/CustomerReceiptVsVendorPaymentTest.php |   Tests:    1 passed (29 assertions)
 tests/Feature/CustomerReturnAndReturnProductFinancialTest.php |   Tests:    4 passed (29 assertions)
 tests/Feature/CustomerReturnFeatureTest.php |   Tests:    27 passed (79 assertions)
-tests/Feature/Dashboard/OwnerDashboardTest.php |   Tests:    8 passed (70 assertions)
+tests/Feature/Dashboard/OwnerDashboardTest.php |   Tests:    9 passed (91 assertions)
 tests/Feature/DashboardTest.php |   Tests:    2 passed (3 assertions)
 tests/Feature/DataIntegrityTest.php |   Tests:    10 passed (84 assertions)
 tests/Feature/DataMasterCrudTest.php |   Tests:    23 passed (48 assertions)
