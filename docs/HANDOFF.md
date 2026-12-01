@@ -137,7 +137,7 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 - `.claude/worktrees/agent-a3d152cad12af1ff9` is an old agent worktree with **uncommitted changes** (its last commit is merged). Do not delete without reviewing/asking.
 - Purchase invoice supplier fees (`other_fee`): rows flagged "masuk HPP" (landed cost v2) go to 2100.20 and are absorbed; unflagged rows (old invoices, "tidak masuk HPP") still post to expense 6100.
 
-## 8. Status (end of 29 Nov 2026)
+## 8. Status (end of 1 Des 2026)
 - Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
@@ -146,6 +146,8 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 - 1 Des 2026: landed cost v2 built (§4.6 c), committed on an agent worktree branch for review/merge. Also fixed: purchase invoice create/edit pages had a double quote inside a JS comment in the Alpine `x-data` attribute (`("1.576.600,50" ...)`), which cut the attribute and broke the whole form in the browser (no supplier/GR loading, buttons dead); Feature tests could not see it. Deploy needs `php artisan migrate` (100001 landed cost v2) and `npm run build`.
 
 - 1 Des 2026: Ekspor Faktur Pajak (Coretax) built (§4.9), committed on an agent worktree branch for review/merge. Deploy needs `php artisan migrate` (100003) and `npm run build`; after deploy fill NPWP per cabang, Kode Satuan Coretax per satuan and the ongkir unit code on the page.
+
+- 1 Des 2026 (end): landed cost v2, Coretax export, Surat Jalan PDF redesign, No. PO Customer + Jumlah Paket are all merged on `claude/sweet-maxwell-th20g8` and pushed. Full regression: 487 files, 0 failing (2 flaky runs traced to `CabangFactory` kode `CBG-###` collisions, widened to 5 digits). Still **not deployed**; migrations to run: 2026_11_29_100004/100005, 2026_12_01_100001/100002/100003, then `npm run build`, `php artisan optimize:clear`.
 
 ## 9. Open items
 8. Coretax export (§4.9) questions for Ko Handy: (a) file name for Single (now `Faktur_SL{tanggal unduh}-{no invoice}.xlsx`; the sample files used other names); (b) the list of Coretax unit codes per satuan (UM.xxxx) and the one for ongkir; (c) whether Accounting / Finance Manager should get the menu by default; (d) PPN per line = invoice PPN rounded to rupiah (matches the sample, can differ by Rp 1 from 12% × DPP Nilai Lain).
