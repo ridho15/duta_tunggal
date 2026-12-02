@@ -326,10 +326,10 @@
                             @foreach($customerReceipt->journalEntries as $entry)
                                 <tr class="hover:bg-gray-50/70 transition {{ $entry->is_reversal ? 'bg-rose-50/30' : '' }}">
                                     <td class="py-2.5 px-3 text-gray-500 whitespace-nowrap">
-                                        {{ $entry->transaction_date ? \Carbon\Carbon::parse($entry->transaction_date)->format('d/m/Y') : '-' }}
+                                        {{ $entry->date ? \Carbon\Carbon::parse($entry->date)->format('d/m/Y') : '-' }}
                                     </td>
                                     <td class="py-2.5 px-3 font-mono text-gray-800 font-semibold">
-                                        {{ $entry->entry_number ?? '-' }}
+                                        {{ $entry->reference ?? '-' }}
                                     </td>
                                     <td class="py-2.5 px-3 font-mono">
                                         <span class="font-bold text-gray-900">{{ $entry->coa?->code }}</span> - {{ $entry->coa?->name }}
