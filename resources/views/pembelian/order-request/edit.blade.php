@@ -714,7 +714,7 @@
                                     class="w-full py-1.5 px-2 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#15803d]"
                                 >
                                     <template x-for="curr in currencies" :key="curr.id">
-                                        <option :value="curr.id" x-text="curr.code + ' (' + curr.symbol + ')'"></option>
+                                        <option :value="curr.id" :selected="String(curr.id) === String(item.currencyId)" x-text="curr.code + ' (' + curr.symbol + ')'"></option>
                                     </template>
                                 </select>
                             </div>

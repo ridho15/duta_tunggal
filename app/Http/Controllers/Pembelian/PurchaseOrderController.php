@@ -179,7 +179,7 @@ class PurchaseOrderController extends Controller
         $suppliers = Supplier::orderBy('perusahaan')->get([
             'id', 'perusahaan', 'code', 'tempo_hutang', 'phone', 'address', 'kontak_person'
         ]);
-        $warehouses = Warehouse::where('status', 'active')->orWhereNull('status')->orderBy('name')->get(['id', 'name', 'kode']);
+        $warehouses = Warehouse::where('status', 1)->orderBy('name')->get(['id', 'name', 'kode']);
         $cabangs = Cabang::orderBy('nama')->get(['id', 'nama', 'kode']);
         $currencies = Currency::orderBy('code')->get(['id', 'code', 'name', 'symbol', 'to_rupiah']);
 
@@ -350,9 +350,8 @@ class PurchaseOrderController extends Controller
                         'refer_item_model_id' => $orItemId,
                     ]);
 
-                    if ($orItem) {
-                        $orItem->addFulfilledQuantity($qty);
-                    }
+                    // OR terkunci lewat qty PO aktif (OrderRequestQuantityLock); fulfilled_quantity = qty diterima gudang,
+                    // diisi oleh penerimaan barang. Mengisinya di sini membuat PO dari OR gagal saat di-approve (sisa OR 0).
                 }
 
                 if ($orderRequestId) {
@@ -480,7 +479,7 @@ class PurchaseOrderController extends Controller
         $suppliers = Supplier::orderBy('perusahaan')->get([
             'id', 'perusahaan', 'code', 'tempo_hutang', 'phone', 'address', 'kontak_person'
         ]);
-        $warehouses = Warehouse::where('status', 'active')->orWhereNull('status')->orderBy('name')->get(['id', 'name', 'kode']);
+        $warehouses = Warehouse::where('status', 1)->orderBy('name')->get(['id', 'name', 'kode']);
         $cabangs = Cabang::orderBy('nama')->get(['id', 'nama', 'kode']);
         $currencies = Currency::orderBy('code')->get(['id', 'code', 'name', 'symbol', 'to_rupiah']);
 
