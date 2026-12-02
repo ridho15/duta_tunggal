@@ -103,7 +103,7 @@
                         </div>
                         <div>
                             <label :for="'c' + item.key" class="block text-[11px] font-bold text-gray-600 mb-1">Harga satuan</label>
-                            <input :id="'c' + item.key" type="number" step="0.01" min="0" :name="'items[' + i + '][unit_cost]'" x-model.number="item.unit_cost" class="{{ $inputClass }}">
+                            <input :id="'c' + item.key" type="number" step="any" min="0" :name="'items[' + i + '][unit_cost]'" x-model.number="item.unit_cost" class="{{ $inputClass }}">
                         </div>
                         <div>
                             <span class="block text-[11px] font-bold text-gray-600 mb-1">Selisih</span>
