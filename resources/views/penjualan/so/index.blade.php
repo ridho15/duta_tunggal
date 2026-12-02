@@ -164,7 +164,7 @@
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
-                                    @if($so->status === 'request_approve')
+                                    @if($so->status === 'request_approve' && \App\Support\Access::allowsRoute('penjualan.so.approve', auth()->user()))
                                         <a href="{{ route('penjualan.so.show', $so->id) }}" class="text-xs font-bold px-3 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white rounded-xl shadow-sm transition-colors">
                                             Approve
                                         </a>
