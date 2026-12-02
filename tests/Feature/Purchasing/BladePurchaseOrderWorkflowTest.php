@@ -483,5 +483,31 @@ class BladePurchaseOrderWorkflowTest extends TestCase
         $resApproved->assertRedirect(route('pembelian.po.show', $draftPo));
         $resApproved->assertSessionHas('error');
     }
-}
 
+    /**
+     * "Simpan & Setujui Langsung" hanya untuk yang punya akses Approve PO (peran salinan Admin tanpa centang approve ditolak).
+     */
+    public function test_save_and_approve_requires_po_approve_access(): void
+    {
+        $role = Role::firstOrCreate(['name' => 'Operasional Umum', 'guard_name' => 'web']);
+        \Illuminate\Support\Facades\DB::table('roles')->where('id', $role->id)->update(['base_role' => 'Admin']);
+        $role->givePermissionTo(Role::findByName('Super Admin')->permissions->pluck('name')->all());
+        \App\Support\AccessManager::saveRoleKeys($role->fresh(), ['pembelian.po.view', 'pembelian.po.create', 'pembelian.po.update']);
+        $staff = User::factory()->create(['cabang_id' => $this->cabang->id, 'manage_type' => ['all']]);
+        $staff->assignRole($role);
+        \App\Support\Access::flush();
+
+        $this->actingAs($staff)->get(route('pembelian.po.create'))->assertOk()
+            ->assertDontSee('Simpan & Setujui Langsung')->assertSee('Ajukan Approval Atasan');
+
+        $payload = [
+            'supplier_id' => $this->supplier->id, 'cabang_id' => $this->cabang->id, 'warehouse_id' => $this->warehouse->id,
+            'order_date' => now()->toDateString(), 'top_type' => 'cod', 'currency_id' => $this->currency->id, 'action' => 'save_and_approve',
+            'items' => [['product_id' => $this->product->id, 'quantity' => 2, 'unit_price' => 85000, 'discount' => 0, 'tax' => 11, 'tipe_pajak' => 'eklusif', 'currency_id' => $this->currency->id]],
+        ];
+        $before = PurchaseOrder::withoutGlobalScopes()->count();
+        $this->actingAs($staff)->post(route('pembelian.po.store'), $payload)->assertSessionHas('error');
+        $this->assertSame($before, PurchaseOrder::withoutGlobalScopes()->count());
+        $this->assertSame(0, PurchaseOrder::withoutGlobalScopes()->where('status', 'approved')->where('created_by', $staff->id)->count());
+    }
+}

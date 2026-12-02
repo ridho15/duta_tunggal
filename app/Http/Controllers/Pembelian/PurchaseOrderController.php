@@ -24,6 +24,7 @@ use App\Support\CurrencyConversionResolver;
 use App\Support\OrderRequestQuantityLock;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use App\Support\Access;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -279,6 +280,10 @@ class PurchaseOrderController extends Controller
 
         // Tentukan status awal berdasarkan aksi tombol form
         $action = $validated['action'] ?? 'save_draft';
+        if ($action === 'save_and_approve' && ! Access::allowsRoute('pembelian.po.approve', $user)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Anda tidak punya akses menyetujui PO. Solusi: pakai "Ajukan Approval Atasan", atau minta owner mencentang Approve PO.');
+        }
         $status = match ($action) {
             'save_and_approve' => 'approved',
             'save_and_request' => 'request_approve',
@@ -384,6 +389,7 @@ class PurchaseOrderController extends Controller
 
                 // Kalkulasi total amount PO
                 $this->purchaseOrderService->updateTotalAmount($poRecord);
+                $this->assertCanSelfApprove($user, $poRecord, $status);
 
                 return $poRecord;
             });
@@ -534,6 +540,10 @@ class PurchaseOrderController extends Controller
         $user = Auth::user();
 
         $action = $validated['action'] ?? 'save_draft';
+        if ($action === 'save_and_approve' && ! Access::allowsRoute('pembelian.po.approve', $user)) {
+            return redirect()->back()->withInput()
+                ->with('error', 'Anda tidak punya akses menyetujui PO. Solusi: pakai "Ajukan Approval Atasan", atau minta owner mencentang Approve PO.');
+        }
         $status = match ($action) {
             'save_and_approve' => 'approved',
             'save_and_request' => 'request_approve',
@@ -650,6 +660,7 @@ class PurchaseOrderController extends Controller
 
                 // Kalkulasi ulang total amount
                 $this->purchaseOrderService->updateTotalAmount($purchaseOrder);
+                $this->assertCanSelfApprove($user, $purchaseOrder, $status);
             });
 
             return redirect()->route('pembelian.po.show', $purchaseOrder)
@@ -669,6 +680,18 @@ class PurchaseOrderController extends Controller
     /**
      * Setujui transaksi Pesanan Pembelian (Approve)
      */
+    /** "Simpan & Setujui Langsung" memakai aturan yang sama dengan tombol Approve (batas nominal per peran). */
+    private function assertCanSelfApprove($user, PurchaseOrder $po, string $status): void
+    {
+        if ($status !== 'approved') {
+            return;
+        }
+        $check = $this->approvalControlService->canApprovePurchaseOrder($user, $po->fresh());
+        if (! $check['allowed']) {
+            throw new \RuntimeException($check['reason'] . ' Solusi: pakai "Ajukan Approval Atasan".');
+        }
+    }
+
     public function approve(Request $request, PurchaseOrder $purchaseOrder): RedirectResponse
     {
         $user = Auth::user();

@@ -743,6 +743,7 @@
 
                 {{-- Action Buttons --}}
                 <div class="pt-3 border-t border-gray-100 space-y-2.5">
+                    @accessRoute('pembelian.po.approve')
                     <button
                         type="submit"
                         name="action"
@@ -754,6 +755,7 @@
                         </svg>
                         Simpan & Setujui Langsung
                     </button>
+                    @endaccessRoute
 
                     <button
                         type="submit"
