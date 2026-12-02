@@ -351,7 +351,7 @@ class SalesInvoiceController extends Controller
         ]);
 
         $suratJalans = SuratJalan::whereIn('id', $invoice->surat_jalan_ids ?? [])->get();
-        $primarySO = SaleOrder::find($invoice->from_model_id) ?? $suratJalans->flatMap->deliveryOrder->flatMap->salesOrders->first();
+        $primarySO = ($invoice->from_model_type === SaleOrder::class ? SaleOrder::find($invoice->from_model_id) : null) ?? $suratJalans->flatMap->deliveryOrder->flatMap->salesOrders->first();
 
         // Hitung nominal yang sudah dibayar
         $paidAmount = (float) ($invoice->accountReceivable?->paid ?? 0);

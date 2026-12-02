@@ -28,7 +28,7 @@
                 @endif
             </div>
             <p class="text-xs text-gray-500 mt-1">
-                {{ $doc['delivery']['destination_name'] ?? 'Customer' }} · Diterbitkan {{ $suratJalan->issued_at ? $suratJalan->issued_at->format('d F Y') : '-' }} · Tanggal Kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }} · Cabang {{ $suratJalan->cabang->nama ?? 'Pusat' }}
+                {{ $doc['delivery']['destination_name'] ?? 'Customer' }} · Diterbitkan {{ $suratJalan->issued_at ? $suratJalan->issued_at->format('d F Y') : '-' }} · Tanggal Kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }} · {{ $suratJalan->cabang->nama ?? 'Cabang Pusat' }}
             </p>
             @if ($suratJalan->status === \App\Models\SuratJalan::STATUS_ISSUED && ! $suratJalan->isDeliveryDue())
                 <p class="mt-2 inline-block rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
@@ -171,7 +171,7 @@
 
                 <div class="space-y-1">
                     <span class="text-gray-400 block text-[11px]">Penandatangan:</span>
-                    <span class="font-semibold text-gray-800 block">{{ $suratJalan->signed_by ?? '-' }}</span>
+                    <span class="font-semibold text-gray-800 block">{{ $suratJalan->signedBy->name ?: '-' }}</span>
                 </div>
 
                 <div class="space-y-1">
