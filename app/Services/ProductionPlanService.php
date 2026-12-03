@@ -30,7 +30,7 @@ class ProductionPlanService
         if ($cabangId) {
             $query->where('cabang_id', $cabangId);
         } elseif ($user && !in_array('all', $user->manage_type ?? [])) {
-            $query->where('cabang_id', $user->cabang_id);
+            $query->whereIn('cabang_id', $user->cabangIds());
         }
 
         return $query
@@ -51,7 +51,7 @@ class ProductionPlanService
         if ($cabangId) {
             $query->where('cabang_id', $cabangId);
         } elseif ($user && !in_array('all', $user->manage_type ?? [])) {
-            $query->where('cabang_id', $user->cabang_id);
+            $query->whereIn('cabang_id', $user->cabangIds());
         }
 
         return $query

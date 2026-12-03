@@ -20,7 +20,7 @@ class PurchaseReportService
             ->with(['supplier', 'purchaseOrderItem.product']);
 
         if ($user && ! in_array('all', $user->manage_type ?? [], true)) {
-            $query->where('cabang_id', $user->cabang_id);
+            $query->whereIn('cabang_id', $user->cabangIds());
         }
 
         return match ($filters['sort_by_total'] ?? null) {

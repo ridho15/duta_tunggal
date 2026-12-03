@@ -55,7 +55,7 @@ class OrderRequestController extends Controller
         $baseQuery = OrderRequest::query();
         // Cabang ada di baris item (kolom cabang header dihapus Mei 2026)
         if (!$canAccessAll && $cabangId) {
-            $baseQuery->whereHas('orderRequestItem', fn ($q) => $q->where('cabang_id', $cabangId));
+            $baseQuery->whereHas('orderRequestItem', fn ($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         }
 
         // Hitung count per status untuk tab filter
@@ -90,7 +90,7 @@ class OrderRequestController extends Controller
         };
 
         // Filter Cabang
-        if (!empty($cabangFilter) && $canAccessAll) {
+        if (!empty($cabangFilter) && ($canAccessAll || in_array((int) $cabangFilter, $user->cabangIds(), true))) {
             $query->whereHas('orderRequestItem', fn ($q) => $q->where('cabang_id', $cabangFilter));
         }
 

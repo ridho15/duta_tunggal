@@ -8,45 +8,53 @@ use Illuminate\Support\Collection;
 
 /**
  * Gudang yang sedang dikerjakan user di layar HP (checker, opname, picking list).
- * Sumber: kolom users.warehouse_id; bila kosong, pilihan user disimpan di sesi.
+ * Sumber: gudang penugasan user (users.warehouse_id + user_warehouse); pilihan aktif disimpan di sesi.
  */
 class HpWarehouse
 {
     public const SESSION_KEY = 'dt_hp_warehouse_id';
 
-    /** Gudang (bukan karantina) yang boleh dipilih user. */
+    /**
+     * Gudang (bukan karantina/transit, aktif) yang boleh dipilih user.
+     * User dengan gudang penugasan (utama + tambahan) hanya melihat gudang tersebut.
+     */
     public static function options(User $user): Collection
     {
+        $assigned = $user->warehouseIds();
+
+        // Gudang penugasan eksplisit berlaku walau cabangnya bukan cabang penugasan user.
         return Warehouse::query()
+            ->when($assigned, fn ($q) => $q->withoutGlobalScope(\App\Models\Scopes\CabangScope::class))
             ->where(fn ($q) => $q->whereNull('is_quarantine')->orWhere('is_quarantine', false))
             ->where(fn ($q) => $q->whereNull('is_transit')->orWhere('is_transit', false))
             ->where('status', 1)
+            ->when($assigned, fn ($q) => $q->whereIn('id', $assigned))
             ->orderBy('name')
             ->get(['id', 'kode', 'name', 'cabang_id'])
-            ->filter(fn (Warehouse $warehouse) => $user->canAccessCabang($warehouse->cabang_id))
+            ->filter(fn (Warehouse $warehouse) => $assigned || $user->canAccessCabang($warehouse->cabang_id))
             ->values();
     }
 
     public static function currentId(User $user): ?int
     {
-        if ($user->warehouse_id) {
-            return (int) $user->warehouse_id;
-        }
+        $options = static::options($user);
 
         $selected = session(self::SESSION_KEY);
-        if ($selected && static::options($user)->contains('id', (int) $selected)) {
+        if ($selected && $options->contains('id', (int) $selected)) {
             return (int) $selected;
         }
 
-        $options = static::options($user);
+        if ($user->warehouse_id && ($options->contains('id', (int) $user->warehouse_id) || $options->isEmpty())) {
+            return (int) $user->warehouse_id;
+        }
 
         return $options->count() === 1 ? (int) $options->first()->id : null;
     }
 
-    /** User yang terikat ke satu gudang tidak bisa berganti gudang. */
+    /** User yang terikat ke tepat satu gudang tidak bisa berganti gudang. */
     public static function canSwitch(User $user): bool
     {
-        return ! $user->warehouse_id;
+        return count($user->warehouseIds()) !== 1;
     }
 
     public static function select(User $user, int $warehouseId): bool
@@ -66,7 +74,7 @@ class HpWarehouse
             return false;
         }
 
-        if ($user->warehouse_id) {
+        if (count($user->warehouseIds()) === 1) {
             return (int) $user->warehouse_id === (int) $warehouseId;
         }
 

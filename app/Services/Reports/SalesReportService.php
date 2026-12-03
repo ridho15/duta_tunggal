@@ -195,7 +195,7 @@ class SalesReportService
     private function scopeToUserBranch(Builder $query, ?User $user): void
     {
         if ($user && ! in_array('all', $user->manage_type ?? [], true)) {
-            $query->where($query->getModel()->getTable() . '.cabang_id', $user->cabang_id);
+            $query->whereIn($query->getModel()->getTable() . '.cabang_id', $user->cabangIds());
         }
     }
 
@@ -455,7 +455,7 @@ class SalesReportService
             ->where('description', 'like', self::COGS_DESCRIPTION_PREFIX . '%')
             ->when($startDate, fn ($q, $d) => $q->whereDate('date', '>=', $d))
             ->when($endDate, fn ($q, $d) => $q->whereDate('date', '<=', $d))
-            ->when($user && ! in_array('all', $user->manage_type ?? [], true), fn ($q) => $q->where('cabang_id', $user->cabang_id));
+            ->when($user && ! in_array('all', $user->manage_type ?? [], true), fn ($q) => $q->whereIn('cabang_id', $user->cabangIds()));
 
         $journalTotal = round((float) (clone $journal)->sum('debit'), 2);
         $invoiceIds = (clone $journal)->distinct()->pluck('source_id');

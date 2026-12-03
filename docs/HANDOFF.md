@@ -1,4 +1,4 @@
-# HANDOFF — Duta Tunggal ERP (state as of 29 Nov 2026)
+# HANDOFF — Duta Tunggal ERP (state as of 3 Des 2026)
 
 > **Next session: read this file completely before doing anything.** It replaces the conversation history.
 > It is function-focused on purpose: no client data, passwords, server addresses or personal details belong here.
@@ -126,6 +126,15 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 - Blocks (no invented data): seller NPWP missing/not 15-16 digits; buyer customer not linked, NIK/NPWP not 15-16 digits (15 → leading 0), address empty; unit without Coretax code; ongkir without unit setting; foreign-currency invoice; line without qty/PPN; Σ line PPN ≠ invoice PPN (> Rp 1).
 - Test: `tests/Feature/Sales/CoretaxExportTest.php` (5 tests: workbook cells/types/values multi, single xlsx + zip, blocks, settings + master fields, access).
 
+### 4.10 Multi cabang / multi gudang per user — 3 Des 2026
+- Ko Handy: a user can manage more than 1 branch/warehouse but not all. `users.cabang_id` / `users.warehouse_id` stay the **main** one (default for new documents, POS, journal branch); extra ones live in pivots `cabang_user` and `user_warehouse` (migration `2026_12_03_100001`).
+- `User::cabangIds()` / `warehouseIds()` (main + extra, read with `DB::table` so CabangScope does not recurse), `extraCabangIds()`, `syncAssignments()` (empty main → first extra becomes main), `seesAllCabang()`, `canAccessCabang()` uses the list.
+- Every branch filter that used `$user->cabang_id` now uses `whereIn(..., $user->cabangIds())`: `CabangScope`, Product/StockOpname scopes, list controllers, report services, API pickers. Rule for new code: **never filter by `$user->cabang_id`; use `cabangIds()`** (keep `cabang_id` only as a default value).
+- Single-branch reports (Laporan Keuangan, Gambaran Usaha, Coretax, Dashboard Owner) let a restricted user pick one of their branches; "Semua cabang" is hidden for them. Pusat Laporan detail reports: "Semua cabang" = all assigned branches.
+- Warehouse screens (`HpWarehouse`, Siapkan & Kirim, picking list): options = assigned warehouses (explicit assignment wins over branch scope); exactly 1 warehouse = locked as before; URL `warehouse_id` outside the assignment is ignored / 403.
+- Form: Pengaturan > Pengguna, section 3: "Cabang Utama/Gudang Utama" + "Cabang Tambahan/Gudang Tambahan" (`<x-multi-check-select>`). Test: `tests/Feature/Settings/UserMultiCabangWarehouseTest.php`.
+- Not done (pre-existing, same as before): store endpoints do not reject a `cabang_id` outside the user's branches when posted manually; forms only offer the user's branches.
+
 ## 5. Key accounts (codes used by code/config)
 1112.01 Kas/Bank default · 1120 Piutang · 1140.10 Persediaan · 1140.20 Barang Terkirim · 1170.06 PPN Masukan · 2100.10 Pembelian belum ditagih · 2100.20 Biaya pembelian belum ditagih (landed cost REF) · 2110 Hutang Dagang · 2120.02 Hutang PPh 23 · 2120.06 PPN Keluaran · 2160.04 Deposit Pelanggan · 4000 Penjualan · 5100.10 HPP · 5160 Selisih Pembelian · 6100.02 Biaya Pengiriman (old-style ongkir). Mapping: `config/coa.php`, Pengaturan Akuntansi (`AccountingSettings`).
 
@@ -137,7 +146,7 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 - `.claude/worktrees/agent-a3d152cad12af1ff9` is an old agent worktree with **uncommitted changes** (its last commit is merged). Do not delete without reviewing/asking.
 - Purchase invoice supplier fees (`other_fee`): rows flagged "masuk HPP" (landed cost v2) go to 2100.20 and are absorbed; unflagged rows (old invoices, "tidak masuk HPP") still post to expense 6100.
 
-## 8. Status (end of 1 Des 2026)
+## 8. Status (end of 3 Des 2026)
 - Test-fix round done: the 82 long-failing test files were triaged (5 parallel groups); all fixed — real bugs fixed in app code (see §9 item 5), outdated tests updated to the current rules, 2 obsolete test cases deleted (removed Filament grouped-journal route; auto-invoice on SO completion). Full suite: 484 files, 0 failing.
 - All work above is committed and pushed (HEAD includes `72b032ae` + this handoff). Full regression vs previous run: no new failures.
 - **Not deployed** to production yet. WA with deploy steps was given to the user for the developer.
@@ -154,6 +163,7 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 - 2 Des 2026: owner created role "Operasional Umum" (copy of Admin, note "umum", 120 of 258 keys; no Keuangan except Permintaan Bayar, no approvals). Fixed: Admin-based copies without Kas & Bank / Laporan Keuangan access saw the owner dashboard (cash, AR/AP, profit) — now they get the task home page (`DashboardController::index`); SO list "Approve" link now follows `penjualan.so.approve`. Tutorial video for this role made on the demo DB (role recreated from screenshots; demo user `operasional`). Deploy: `git pull` + `php artisan optimize:clear`, no migration.
 
 - 2 Des 2026 (later): A-Z tutorial flow for "Operasional Umum" scripted end to end on the demo DB (OR > PO > GR > SPK > MI > Produksi > QC > Penawaran > SO > DO > Siapkan & Kirim > SJ > Faktur > Coretax > Terima Pembayaran > Pindah Stok > Opname > Penyesuaian > Permintaan Bayar > Laporan). Bugs found and fixed on the way: PO "Simpan & Setujui Langsung" bypassed `pembelian.po.approve` (now guarded + self-approve limit check); PO from OR could not be approved ("sisa Order Request 0") because PO store counted OR qty as fulfilled; PO warehouse list used `status='active'` (warehouses use 1/0); OR currency dropdown lost its selection; quotation cabang default; Siapkan & Kirim defaulted to another cabang's warehouse and listed inactive ones; invoice from SJ showed the wrong SO number (`from_model_id` = SJ id read as SO id); SJ page showed signer user id; receipt journal table read non-existent columns; stock adjustment avg cost with 4 decimals blocked Save (`step=0.01`); topbar showed "Beranda" on pages using `@section('title')`. Deploy: `git pull` + `php artisan optimize:clear`, no migration.
+- 3 Des 2026: multi cabang / multi gudang per user (§4.10). Deploy: `git pull` + `php artisan migrate --force` (new tables `cabang_user`, `user_warehouse`) + `php artisan optimize:clear`. Existing users unchanged until an admin adds extra branches/warehouses.
 
 ## 9. Open items
 9. AR account (2 Des 2026): Pengaturan Akun > Piutang Dagang resolves to 1120 PIUTANG DAGANG, a parent; the code takes its first leaf, which is 1121.01 PIUTANG TOKOPEDIA, so every customer invoice/receipt posts AR to Piutang Tokopedia. Needs Ko Handy/accounting: create a leaf such as 1120.01 Piutang Usaha and set it in Pengaturan Akun (no code change needed).

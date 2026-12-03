@@ -285,7 +285,7 @@ class ReportCenterController extends Controller
         $user = Auth::user();
         $q = Cabang::query()->orderBy('nama');
         if ($user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id) {
-            $q->whereKey($user->cabang_id);
+            $q->whereKey($user->cabangIds());
         }
 
         return $q->get(['id', 'nama', 'kode']);
@@ -296,7 +296,7 @@ class ReportCenterController extends Controller
         $user = Auth::user();
         $q = Warehouse::withoutGlobalScopes()->whereNull('deleted_at')->where(fn ($w) => $w->whereNull('is_transit')->orWhere('is_transit', false))->orderBy('kode');
         if ($user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id) {
-            $q->where('cabang_id', $user->cabang_id);
+            $q->whereIn('cabang_id', $user->cabangIds());
         }
 
         return $q->get(['id', 'kode', 'name', 'cabang_id']);

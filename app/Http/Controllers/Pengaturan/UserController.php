@@ -146,6 +146,7 @@ class UserController extends Controller
             $user->cabang_id = $validated['cabang_id'] ?? null;
             $user->warehouse_id = $validated['warehouse_id'] ?? null;
             $user->save();
+            $user->syncAssignments($validated['extra_cabang_ids'] ?? [], $validated['extra_warehouse_ids'] ?? []);
 
             // Memberi / mengganti peran = mengatur hak akses: hanya Owner / Super Admin (keputusan Ko Handy 27 Nov 2026).
             if (! empty($validated['roles']) && \App\Support\Access::canManageRoles()) {
@@ -223,6 +224,7 @@ class UserController extends Controller
             }
 
             $user->save();
+            $user->syncAssignments($validated['extra_cabang_ids'] ?? [], $validated['extra_warehouse_ids'] ?? []);
 
             if (isset($validated['roles']) && \App\Support\Access::canManageRoles()) {
                 $user->syncRoles($validated['roles']);

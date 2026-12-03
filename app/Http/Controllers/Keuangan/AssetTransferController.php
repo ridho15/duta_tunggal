@@ -57,8 +57,8 @@ class AssetTransferController extends Controller
 
         if (!$canManageAll && $user?->cabang_id) {
             $baseQuery->where(function ($q) use ($user) {
-                $q->where('from_cabang_id', $user->cabang_id)
-                  ->orWhere('to_cabang_id', $user->cabang_id);
+                $q->whereIn('from_cabang_id', $user->cabangIds())
+                  ->orWhereIn('to_cabang_id', $user->cabangIds());
             });
         }
 
@@ -126,7 +126,7 @@ class AssetTransferController extends Controller
             ->orderBy('name');
 
         if (!$canManageAll && $user?->cabang_id) {
-            $assetQuery->where('cabang_id', $user->cabang_id);
+            $assetQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         $assets = $assetQuery->get();

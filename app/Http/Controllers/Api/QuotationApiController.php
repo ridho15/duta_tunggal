@@ -40,7 +40,7 @@ class QuotationApiController extends Controller
             // 1. Fetch Cabangs
             $cabangsQuery = Cabang::query()->orderBy('kode');
             if (! $canAccessAllCabang && $user?->cabang_id) {
-                $cabangsQuery->where('id', $user->cabang_id);
+                $cabangsQuery->whereIn('id', $user->cabangIds());
             }
             $cabangs = $cabangsQuery->get(['id', 'kode', 'nama', 'alamat']);
 

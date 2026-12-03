@@ -23,7 +23,7 @@ class ProductStockList
             ->leftJoin('cabangs as c', 'c.id', '=', 'w.cabang_id')
             ->whereNull('s.deleted_at')->whereNull('p.deleted_at')->whereNull('w.deleted_at')
             ->where(fn ($q) => $q->whereNull('w.is_transit')->orWhere('w.is_transit', false))
-            ->when($restricted, fn ($q) => $q->where('w.cabang_id', $user->cabang_id))
+            ->when($restricted, fn ($q) => $q->whereIn('w.cabang_id', $user->cabangIds()))
             ->when($filters['sku_from'] ?? null, fn ($q, $v) => $q->where('p.sku', '>=', $v))
             ->when($filters['sku_to'] ?? null, fn ($q, $v) => $q->where('p.sku', '<=', $v))
             ->when($filters['cabang_id'] ?? null, fn ($q, $v) => $q->where('w.cabang_id', $v))

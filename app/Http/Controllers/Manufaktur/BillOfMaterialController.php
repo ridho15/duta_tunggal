@@ -46,7 +46,7 @@ class BillOfMaterialController extends Controller
         $baseQuery = BillOfMaterial::with(['product.uom', 'cabang', 'uom', 'items.product']);
 
         if (!$canManageAll && $user?->cabang_id) {
-            $baseQuery->where('cabang_id', $user->cabang_id);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         } elseif ($cabangId) {
             $baseQuery->where('cabang_id', $cabangId);
         }

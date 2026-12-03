@@ -30,6 +30,10 @@ class UpdateUserRequest extends FormRequest
             'manage_type.*' => 'string|in:all,cabang,warehouse',
             'cabang_id' => 'nullable|exists:cabangs,id',
             'warehouse_id' => 'nullable|exists:warehouses,id',
+            'extra_cabang_ids' => 'nullable|array',
+            'extra_cabang_ids.*' => 'integer|exists:cabangs,id',
+            'extra_warehouse_ids' => 'nullable|array',
+            'extra_warehouse_ids.*' => 'integer|exists:warehouses,id',
             'posisi' => 'required|string|max:50',
             'status' => 'nullable|boolean',
         ];
@@ -48,6 +52,8 @@ class UpdateUserRequest extends FormRequest
             'manage_type' => 'Akses Kelola Cabang/Gudang',
             'cabang_id' => 'Cabang',
             'warehouse_id' => 'Gudang',
+            'extra_cabang_ids.*' => 'Cabang Tambahan',
+            'extra_warehouse_ids.*' => 'Gudang Tambahan',
             'posisi' => 'Posisi / Jabatan',
             'status' => 'Status Pengguna',
         ];

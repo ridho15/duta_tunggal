@@ -44,6 +44,10 @@ class KirimanController extends Controller
         $user = Auth::user();
         $warehouses = HpWarehouse::options($user);
         $currentWarehouseId = $request->query('warehouse_id') ? (int) $request->query('warehouse_id') : HpWarehouse::currentId($user);
+        // Gudang di luar penugasan user tidak boleh dibuka lewat URL.
+        if ($currentWarehouseId && ! HpWarehouse::allows($user, $currentWarehouseId) && ! MenuAccess::isSuper($user)) {
+            $currentWarehouseId = HpWarehouse::currentId($user);
+        }
 
         if ($currentWarehouseId) {
             HpWarehouse::select($user, $currentWarehouseId);
@@ -250,6 +254,8 @@ class KirimanController extends Controller
     {
         $this->authorizeWarehouseAccess();
         $warehouseId = $request->query('warehouse_id') ?? HpWarehouse::currentId(Auth::user());
+        abort_unless(MenuAccess::isSuper(Auth::user()) || HpWarehouse::allows(Auth::user(), (int) $warehouseId), 403,
+            'Gudang ini bukan gudang penugasan Anda. Solusi: pilih gudang Anda di halaman Siapkan & Kirim, atau minta admin menambahkan gudang ini di Pengaturan User.');
         $warehouse = Warehouse::findOrFail($warehouseId);
 
         // Ambil DO yang siap dicek di gudang ini

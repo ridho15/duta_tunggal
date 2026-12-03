@@ -20,15 +20,28 @@ class OwnerReportController extends Controller
     {
         $user = Auth::user();
         if ($user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id && ! \App\Support\Access::isSuper($user)) {
-            return (int) $user->cabang_id;
+            $requested = $request->integer('cabang_id');
+
+            return in_array($requested, $user->cabangIds(), true) ? $requested : (int) $user->cabang_id;
         }
 
         return $request->integer('cabang_id') ?: null;
     }
 
+    /** User terbatas cabang hanya memilih salah satu cabang penugasannya (tanpa opsi "Semua cabang"). */
+    private function seesAllBranches(): bool
+    {
+        $user = Auth::user();
+
+        return ! ($user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id && ! \App\Support\Access::isSuper($user));
+    }
+
     private function branches()
     {
-        return Cabang::query()->orderBy('nama')->get(['id', 'nama']);
+        $user = Auth::user();
+        $restricted = ! $this->seesAllBranches();
+
+        return Cabang::query()->when($restricted, fn ($q) => $q->whereIn('id', $user->cabangIds()))->orderBy('nama')->get(['id', 'nama']);
     }
 
     public function summary(Request $request, BusinessSummaryReport $report): View
@@ -43,7 +56,7 @@ class OwnerReportController extends Controller
         $lastYear = $month->subYearNoOverflow();
 
         return view('laporan.pusat.ringkasan-bisnis', [
-            'month' => $month, 'isCurrent' => $isCurrent, 'cabangId' => $cabangId, 'branches' => $this->branches(),
+            'month' => $month, 'isCurrent' => $isCurrent, 'cabangId' => $cabangId, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
             'now' => $report->pnl($month->startOfMonth(), $end, $cabangId),
             // Bulan berjalan dibanding periode yang sama panjang di bulan lalu (1 s/d tanggal hari ini) agar adil
             'prev' => $report->pnl($prev->startOfMonth(), $isCurrent ? $prev->startOfMonth()->addDays($end->day - 1)->min($prev->endOfMonth()) : $prev->endOfMonth(), $cabangId),
@@ -71,7 +84,7 @@ class OwnerReportController extends Controller
 
         return view('laporan.pusat.laba-produk-customer', [
             'filters' => $filters,
-            'branches' => $this->branches(),
+            'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
             'totals' => $report->totals($filters),
             'pareto' => $report->pareto($filters, $filters['by']),
             'rows' => $report->grouped($filters, $filters['by'], $filters['urut'])->paginate(25)->withQueryString(),
@@ -85,7 +98,7 @@ class OwnerReportController extends Controller
         $bucket = $data['kelompok'] ?? 'slow';
 
         return view('laporan.pusat.stok-lambat', [
-            'cabangId' => $cabangId, 'bucket' => $bucket, 'branches' => $this->branches(),
+            'cabangId' => $cabangId, 'bucket' => $bucket, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
             'summary' => $report->summary($cabangId),
             'rows' => $report->rows($cabangId, $bucket)->paginate(25)->withQueryString(),
         ]);

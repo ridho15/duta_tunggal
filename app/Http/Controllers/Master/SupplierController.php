@@ -67,8 +67,8 @@ class SupplierController extends Controller
         $baseQuery = Supplier::query()->with('cabang');
 
         if (! $canAccessAll && $userCabangId) {
-            $baseQuery->where(function ($q) use ($userCabangId) {
-                $q->where('cabang_id', $userCabangId)
+            $baseQuery->where(function ($q) use ($user) {
+                $q->whereIn('cabang_id', $user->cabangIds())
                     ->orWhereNull('cabang_id');
             });
         }

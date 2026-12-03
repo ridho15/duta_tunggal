@@ -22,7 +22,7 @@ class SoldStockReport
         }
         $q = DB::table('warehouses')->whereNull('deleted_at');
         if ($restricted) {
-            $q->where('cabang_id', $user->cabang_id);
+            $q->whereIn('cabang_id', $user->cabangIds());
         }
         if (! empty($filters['cabang_id'])) {
             $q->where('cabang_id', $filters['cabang_id']);

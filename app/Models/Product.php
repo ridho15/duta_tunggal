@@ -136,14 +136,16 @@ class Product extends Model
         return $query->where('is_active', false);
     }
 
-    public function scopeForCabang(Builder $query, ?int $cabangId): Builder
+    /** @param  int|int[]|null  $cabangId  satu cabang atau daftar cabang penugasan user */
+    public function scopeForCabang(Builder $query, int|array|null $cabangId): Builder
     {
-        if (! $cabangId) {
+        $ids = array_filter((array) $cabangId);
+        if (! $ids) {
             return $query;
         }
 
-        return $query->where(function (Builder $branchQuery) use ($cabangId) {
-            $branchQuery->where('cabang_id', $cabangId)
+        return $query->where(function (Builder $branchQuery) use ($ids) {
+            $branchQuery->whereIn('cabang_id', $ids)
                 ->orWhereNull('cabang_id');
         });
     }
@@ -420,7 +422,7 @@ class Product extends Model
                 return;
             }
 
-            $builder->forCabang((int) $user->cabang_id);
+            $builder->forCabang($user->cabangIds());
         });
 
         static::deleting(function ($product) {

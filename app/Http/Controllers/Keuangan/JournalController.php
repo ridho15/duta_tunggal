@@ -44,7 +44,7 @@ class JournalController extends Controller
 
         $monthKpiQuery = JournalEntry::whereBetween('date', [$startOfMonth, $endOfMonth]);
         if (!$canManageAll && $user?->cabang_id) {
-            $monthKpiQuery->where('cabang_id', $user->cabang_id);
+            $monthKpiQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         $totalDebitMonth = (clone $monthKpiQuery)->sum('debit');
@@ -56,7 +56,7 @@ class JournalController extends Controller
         $baseQuery = JournalEntry::whereNotNull('reference');
 
         if (!$canManageAll && $user?->cabang_id) {
-            $baseQuery->where('cabang_id', $user->cabang_id);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         } elseif ($cabangId) {
             $baseQuery->where('cabang_id', $cabangId);
         }
@@ -211,7 +211,7 @@ class JournalController extends Controller
                 ->where('date', '<', $startDate);
 
             if (!$canManageAll && $user?->cabang_id) {
-                $priorQuery->where('cabang_id', $user->cabang_id);
+                $priorQuery->whereIn('cabang_id', $user->cabangIds());
             } elseif ($cabangId) {
                 $priorQuery->where('cabang_id', $cabangId);
             }
@@ -231,7 +231,7 @@ class JournalController extends Controller
                 ->whereBetween('date', [$startDate, $endDate]);
 
             if (!$canManageAll && $user?->cabang_id) {
-                $periodQuery->where('cabang_id', $user->cabang_id);
+                $periodQuery->whereIn('cabang_id', $user->cabangIds());
             } elseif ($cabangId) {
                 $periodQuery->where('cabang_id', $cabangId);
             }

@@ -45,7 +45,7 @@ class AssetDisposalController extends Controller
         $baseQuery = AssetDisposal::query();
 
         if (!$canManageAll && $user?->cabang_id) {
-            $baseQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $user->cabang_id));
+            $baseQuery->whereHas('asset', fn($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         } elseif ($cabangId) {
             $baseQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $cabangId));
         }
@@ -82,7 +82,7 @@ class AssetDisposalController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::where('id', $user?->cabang_id)->get();
+        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::whereIn('id', ($user?->cabangIds() ?? []))->get();
 
         return view('keuangan.asset.disposal.index', compact('disposals', 'kpis', 'cabangs', 'canManageAll'));
     }
@@ -108,7 +108,7 @@ class AssetDisposalController extends Controller
             ->orderBy('name');
 
         if (!$canManageAll && $user?->cabang_id) {
-            $assetQuery->where('cabang_id', $user->cabang_id);
+            $assetQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         $assets = $assetQuery->get();

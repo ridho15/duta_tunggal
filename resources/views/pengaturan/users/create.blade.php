@@ -245,13 +245,27 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Cabang Penugasan</label>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Cabang Utama</label>
                     <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => '(' . $c->kode . ') ' . $c->nama])->values()" :value="old('cabang_id')" placeholder="Pilih cabang" />
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Gudang Penugasan</label>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Gudang Utama</label>
                     <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($w) => ['id' => $w->id, 'label' => '(' . $w->kode . ') ' . $w->name])->values()" :value="old('warehouse_id')" placeholder="Pilih Gudang (Opsional)" />
+                </div>
+
+                <div>
+                    <x-multi-check-select name="extra_cabang_ids" label="Cabang Tambahan"
+                        :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => '(' . $c->kode . ') ' . $c->nama])"
+                        :values="[]"
+                        hint="Untuk user yang mengelola lebih dari 1 cabang (bukan semua). Cabang Utama dipakai sebagai default dokumen baru. Tidak berlaku bila 'Semua cabang / gudang' dicentang." />
+                </div>
+
+                <div>
+                    <x-multi-check-select name="extra_warehouse_ids" label="Gudang Tambahan"
+                        :options="collect($warehouses)->map(fn ($w) => ['id' => $w->id, 'label' => '(' . $w->kode . ') ' . $w->name])"
+                        :values="[]"
+                        hint="User hanya bisa memilih gudang utama + gudang tambahan di layar gudang (Siapkan & Kirim, cek barang)." />
                 </div>
             </div>
         </div>

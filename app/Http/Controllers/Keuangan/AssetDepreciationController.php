@@ -52,7 +52,7 @@ class AssetDepreciationController extends Controller
             ->where('period_year', $selectedYear);
 
         if (!$canManageAll && $user?->cabang_id) {
-            $monthQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $user->cabang_id));
+            $monthQuery->whereHas('asset', fn($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         } elseif ($cabangId) {
             $monthQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $cabangId));
         }
@@ -63,7 +63,7 @@ class AssetDepreciationController extends Controller
         // Total akumulasi seluruh aset aktif
         $activeAssetQuery = Asset::whereIn('status', ['active', 'posted']);
         if (!$canManageAll && $user?->cabang_id) {
-            $activeAssetQuery->where('cabang_id', $user->cabang_id);
+            $activeAssetQuery->whereIn('cabang_id', $user->cabangIds());
         } elseif ($cabangId) {
             $activeAssetQuery->where('cabang_id', $cabangId);
         }
@@ -99,7 +99,7 @@ class AssetDepreciationController extends Controller
         ]);
 
         if (!$canManageAll && $user?->cabang_id) {
-            $historyQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $user->cabang_id));
+            $historyQuery->whereHas('asset', fn($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         } elseif ($cabangId) {
             $historyQuery->whereHas('asset', fn($q) => $q->where('cabang_id', $cabangId));
         }
@@ -129,7 +129,7 @@ class AssetDepreciationController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::where('id', $user?->cabang_id)->get();
+        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::whereIn('id', ($user?->cabangIds() ?? []))->get();
 
         return view('keuangan.asset.depreciation.index', compact(
             'depreciations',
@@ -287,7 +287,7 @@ class AssetDepreciationController extends Controller
         ->where('status', 'recorded');
 
         if (!$canManageAll && $user?->cabang_id) {
-            $query->whereHas('asset', fn($q) => $q->where('cabang_id', $user->cabang_id));
+            $query->whereHas('asset', fn($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         } elseif ($cabangId) {
             $query->whereHas('asset', fn($q) => $q->where('cabang_id', $cabangId));
         }

@@ -31,7 +31,7 @@ class PurchaseCostBillController extends Controller
         $search = trim((string) $request->query('q', ''));
         $user = Auth::user();
         $base = PurchaseCostBill::query()
-            ->when(! in_array('all', (array) ($user?->manage_type ?? []), true) && $user?->cabang_id, fn ($q) => $q->where('cabang_id', $user->cabang_id))
+            ->when(! in_array('all', (array) ($user?->manage_type ?? []), true) && $user?->cabang_id, fn ($q) => $q->whereIn('cabang_id', $user->cabangIds()))
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('number', 'like', "%{$search}%")->orWhere('supplier_ref', 'like', "%{$search}%")
                 ->orWhereHas('supplier', fn ($s) => $s->withoutGlobalScopes()->where('perusahaan', 'like', "%{$search}%"))
                 ->orWhereHas('costs', fn ($c) => $c->where('number', 'like', "%{$search}%"))));

@@ -161,23 +161,111 @@ class User extends Authenticatable implements MustVerifyEmail
         }
     }
 
+    /** @var array<string, int[]> cache per instance: cabang & gudang penugasan */
+    protected array $assignmentCache = [];
+
+    /**
+     * Semua cabang penugasan user: cabang utama (users.cabang_id) + cabang tambahan (cabang_user).
+     * Dibaca lewat DB::table agar tidak memicu CabangScope (yang memanggil fungsi ini).
+     *
+     * @return int[]
+     */
+    public function cabangIds(): array
+    {
+        return $this->assignmentCache['cabang'] ??= $this->assignedIds('cabang_user', 'cabang_id', $this->cabang_id);
+    }
+
+    /**
+     * Semua gudang penugasan user: gudang utama (users.warehouse_id) + gudang tambahan (user_warehouse).
+     *
+     * @return int[]
+     */
+    public function warehouseIds(): array
+    {
+        return $this->assignmentCache['warehouse'] ??= $this->assignedIds('user_warehouse', 'warehouse_id', $this->warehouse_id);
+    }
+
+    /**
+     * Cabang tambahan / gudang tambahan (tanpa yang utama), untuk form.
+     *
+     * @return int[]
+     */
+    public function extraCabangIds(): array
+    {
+        return array_values(array_diff($this->cabangIds(), [(int) $this->cabang_id]));
+    }
+
+    /** @return int[] */
+    public function extraWarehouseIds(): array
+    {
+        return array_values(array_diff($this->warehouseIds(), [(int) $this->warehouse_id]));
+    }
+
+    /**
+     * Simpan penugasan tambahan. Bila utama kosong, item pertama jadi utama
+     * (cabang_id/warehouse_id tetap penanda "user dibatasi").
+     *
+     * @param  int[]  $extraCabangIds
+     * @param  int[]  $extraWarehouseIds
+     */
+    public function syncAssignments(array $extraCabangIds, array $extraWarehouseIds): void
+    {
+        $extraCabangIds = array_values(array_unique(array_map('intval', array_filter($extraCabangIds))));
+        $extraWarehouseIds = array_values(array_unique(array_map('intval', array_filter($extraWarehouseIds))));
+
+        if (! $this->cabang_id && $extraCabangIds) {
+            $this->cabang_id = array_shift($extraCabangIds);
+        }
+        if (! $this->warehouse_id && $extraWarehouseIds) {
+            $this->warehouse_id = array_shift($extraWarehouseIds);
+        }
+        if ($this->isDirty(['cabang_id', 'warehouse_id'])) {
+            $this->save();
+        }
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($extraCabangIds, $extraWarehouseIds) {
+            \Illuminate\Support\Facades\DB::table('cabang_user')->where('user_id', $this->getKey())->delete();
+            \Illuminate\Support\Facades\DB::table('cabang_user')->insert(collect($extraCabangIds)
+                ->reject(fn ($id) => $id === (int) $this->cabang_id)
+                ->map(fn ($id) => ['user_id' => $this->getKey(), 'cabang_id' => $id])->values()->all());
+            \Illuminate\Support\Facades\DB::table('user_warehouse')->where('user_id', $this->getKey())->delete();
+            \Illuminate\Support\Facades\DB::table('user_warehouse')->insert(collect($extraWarehouseIds)
+                ->reject(fn ($id) => $id === (int) $this->warehouse_id)
+                ->map(fn ($id) => ['user_id' => $this->getKey(), 'warehouse_id' => $id])->values()->all());
+        });
+
+        $this->assignmentCache = [];
+    }
+
+    /** @return int[] */
+    protected function assignedIds(string $table, string $column, $primary): array
+    {
+        $ids = $primary ? [(int) $primary] : [];
+        if ($this->getKey()) {
+            $ids = array_merge($ids, \Illuminate\Support\Facades\DB::table($table)
+                ->where('user_id', $this->getKey())->pluck($column)->map(fn ($id) => (int) $id)->all());
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    /** True bila user tidak dibatasi cabang ('all' atau tanpa cabang penugasan). */
+    public function seesAllCabang(): bool
+    {
+        return ! $this->cabang_id || in_array('all', (array) ($this->manage_type ?? []), true);
+    }
+
     /**
      * Determine whether the user can access records for a specific cabang.
      */
     public function canAccessCabang(?int $cabangId): bool
     {
-        // If user has no branch assigned or record has no branch, allow access
-        if (! $this->cabang_id || ! $cabangId) {
+        // If user has no branch assigned, has 'all', or record has no branch, allow access
+        if (! $cabangId || $this->seesAllCabang()) {
             return true;
         }
 
-        // If user has 'all' in manage_type, allow access across all branches
-        $manageType = $this->manage_type ?? [];
-        if (is_array($manageType) && in_array('all', $manageType)) {
-            return true;
-        }
-
-        return (int) $this->cabang_id === (int) $cabangId;
+        return in_array((int) $cabangId, $this->cabangIds(), true);
     }
 
     public function canManageAllCabang(): bool

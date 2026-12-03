@@ -27,7 +27,7 @@ class CabangScope implements Scope
             return;
         }
 
-        // Filter berdasarkan cabang user
-        $builder->where($model->getTable() . '.cabang_id', $user->cabang_id);
+        // Filter berdasarkan cabang penugasan user (utama + tambahan)
+        $builder->whereIn($model->getTable() . '.cabang_id', $user->cabangIds());
     }
 }
