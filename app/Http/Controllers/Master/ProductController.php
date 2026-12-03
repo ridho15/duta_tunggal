@@ -72,7 +72,7 @@ class ProductController extends Controller
         $baseQuery = Product::query()->with(['productCategory', 'uom', 'cabang']);
 
         if (! $canAccessAll && $userCabangId) {
-            $baseQuery->forCabang($userCabangId);
+            $baseQuery->forCabang($user->cabangIds());
         }
 
         // KPI Counts

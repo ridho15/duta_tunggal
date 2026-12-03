@@ -189,7 +189,7 @@ class StockAdjustmentController extends Controller
         $manageType = $user?->manage_type ?? [];
 
         return Warehouse::query()->where('status', 1)
-            ->when(! is_array($manageType) || ! in_array('all', $manageType), fn ($q) => $q->where('cabang_id', $user?->cabang_id))
+            ->when(! is_array($manageType) || ! in_array('all', $manageType), fn ($q) => $q->whereIn('cabang_id', ($user?->cabangIds() ?? [])))
             ->orderBy('name')->get();
     }
 

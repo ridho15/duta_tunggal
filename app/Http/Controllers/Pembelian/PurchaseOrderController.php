@@ -66,7 +66,7 @@ class PurchaseOrderController extends Controller
         // Base query with branch scoping
         $baseQuery = PurchaseOrder::query();
         if (!$canAccessAll && $cabangId) {
-            $baseQuery->where('cabang_id', $cabangId);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         // Hitung count per status untuk tab filter secara efisien
@@ -102,7 +102,7 @@ class PurchaseOrderController extends Controller
         };
 
         // Filter Cabang (jika user punya wewenang melihat semua cabang)
-        if (!empty($cabangFilter) && $canAccessAll) {
+        if (!empty($cabangFilter) && ($canAccessAll || in_array((int) $cabangFilter, $user->cabangIds(), true))) {
             $query->where('cabang_id', $cabangFilter);
         }
 

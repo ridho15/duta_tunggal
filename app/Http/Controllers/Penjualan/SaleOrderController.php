@@ -77,7 +77,7 @@ class SaleOrderController extends Controller
         // Base query with cabang scoping
         $baseQuery = SaleOrder::query();
         if (! $canAccessAll && $cabangId) {
-            $baseQuery->where('cabang_id', $cabangId);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         // Hitung count per tab filter secara efisien
@@ -192,7 +192,7 @@ class SaleOrderController extends Controller
         $canAccessAll = is_array($user?->manage_type) && in_array('all', $user->manage_type);
 
         $cabangs = Cabang::query()
-            ->when(! $canAccessAll && $user?->cabang_id, fn ($q) => $q->where('id', $user->cabang_id))
+            ->when(! $canAccessAll && $user?->cabang_id, fn ($q) => $q->whereIn('id', $user->cabangIds()))
             ->orderBy('kode')
             ->get(['id', 'kode', 'nama']);
 
@@ -545,7 +545,7 @@ class SaleOrderController extends Controller
         $saleOrder->loadMissing('saleOrderItem.product');
         $canAccessAll = is_array($user?->manage_type) && in_array('all', $user->manage_type);
 
-        $cabangs = $canAccessAll ? Cabang::query()->orderBy('nama')->get(['id', 'nama', 'kode']) : collect();
+        $cabangs = Cabang::query()->when(! $canAccessAll && $user?->cabang_id, fn ($q) => $q->whereIn('id', $user->cabangIds()))->orderBy('nama')->get(['id', 'nama', 'kode']);
         $currencies = Currency::query()->orderBy('name')->get(['id', 'name', 'code', 'symbol', 'to_rupiah']);
         $defaultCurrencyId = (int) ($saleOrder->currency_id ?? (CurrencyConversionResolver::resolveCurrencyIdByCode('IDR') ?? $currencies->first()?->id ?? 1));
 

@@ -63,7 +63,7 @@ class MaterialIssueController extends Controller
 
         if (!$canManageAll && $user?->cabang_id) {
             $baseQuery->whereHas('warehouse', function ($q) use ($user) {
-                $q->where('cabang_id', $user->cabang_id);
+                $q->whereIn('cabang_id', $user->cabangIds());
             });
         }
 
@@ -129,7 +129,7 @@ class MaterialIssueController extends Controller
 
         $warehouses = Warehouse::where('status', true);
         if (!$canManageAll && $user?->cabang_id) {
-            $warehouses->where('cabang_id', $user->cabang_id);
+            $warehouses->whereIn('cabang_id', $user->cabangIds());
         }
         $warehouses = $warehouses->orderBy('name')->get();
 
@@ -161,7 +161,7 @@ class MaterialIssueController extends Controller
 
         $warehouses = Warehouse::where('status', true);
         if (!$canManageAll && $user?->cabang_id) {
-            $warehouses->where('cabang_id', $user->cabang_id);
+            $warehouses->whereIn('cabang_id', $user->cabangIds());
         }
         $warehouses = $warehouses->orderBy('name')->get();
 
@@ -348,7 +348,7 @@ class MaterialIssueController extends Controller
 
         $warehouses = Warehouse::where('status', true);
         if (!$canManageAll && $user?->cabang_id) {
-            $warehouses->where('cabang_id', $user->cabang_id);
+            $warehouses->whereIn('cabang_id', $user->cabangIds());
         }
         $warehouses = $warehouses->orderBy('name')->get();
 

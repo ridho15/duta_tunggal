@@ -46,7 +46,7 @@ class PurchaseOrderApiController extends Controller
             // 1. Fetch Cabangs
             $cabangsQuery = Cabang::query()->orderBy('kode');
             if (! $canAccessAllCabang && $user?->cabang_id) {
-                $cabangsQuery->where('id', $user->cabang_id);
+                $cabangsQuery->whereIn('id', $user->cabangIds());
             }
             $cabangs = $cabangsQuery->get(['id', 'kode', 'nama', 'alamat']);
 
@@ -134,7 +134,7 @@ class PurchaseOrderApiController extends Controller
                 ->whereIn('status', ['approved', 'partial', 'approve']);
             if (! $canAccessAllCabang && $user?->cabang_id) {
                 $orderRequestsQuery->whereHas('orderRequestItem', function ($q) use ($user) {
-                    $q->where('cabang_id', $user->cabang_id);
+                    $q->whereIn('cabang_id', $user->cabangIds());
                 });
             }
             $orderRequests = $orderRequestsQuery
@@ -201,7 +201,7 @@ class PurchaseOrderApiController extends Controller
             $salesOrdersQuery = SaleOrder::query()
                 ->whereIn('status', ['approved', 'confirmed', 'draft']);
             if (! $canAccessAllCabang && $user?->cabang_id) {
-                $salesOrdersQuery->where('cabang_id', $user->cabang_id);
+                $salesOrdersQuery->whereIn('cabang_id', $user->cabangIds());
             }
             $salesOrders = $salesOrdersQuery
                 ->with(['customer:id,code,name', 'saleOrderItem'])

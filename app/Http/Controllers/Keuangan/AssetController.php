@@ -62,7 +62,7 @@ class AssetController extends Controller
         // Base Query untuk KPI & Filter
         $kpiQuery = Asset::query();
         if (!$canManageAll && $user?->cabang_id) {
-            $kpiQuery->where('cabang_id', $user->cabang_id);
+            $kpiQuery->whereIn('cabang_id', $user->cabangIds());
         } elseif ($cabangId) {
             $kpiQuery->where('cabang_id', $cabangId);
         }
@@ -85,7 +85,7 @@ class AssetController extends Controller
         ]);
 
         if (!$canManageAll && $user?->cabang_id) {
-            $query->where('cabang_id', $user->cabang_id);
+            $query->whereIn('cabang_id', $user->cabangIds());
         } elseif ($cabangId) {
             $query->where('cabang_id', $cabangId);
         }
@@ -125,7 +125,7 @@ class AssetController extends Controller
         $assets = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
 
         // Data untuk Dropdown Filter
-        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::where('id', $user?->cabang_id)->get();
+        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::whereIn('id', ($user?->cabangIds() ?? []))->get();
         $assetCoas = ChartOfAccount::where(function ($q) {
             $q->where('code', 'like', '1210%')
               ->orWhere('type', 'fixed_asset');
@@ -144,7 +144,7 @@ class AssetController extends Controller
         $user = Auth::user();
         $canManageAll = in_array('all', (array) ($user?->manage_type ?? []), true);
 
-        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::where('id', $user?->cabang_id)->get();
+        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::whereIn('id', ($user?->cabangIds() ?? []))->get();
 
         // COA Aset Tetap (1210.xx)
         $assetCoas = ChartOfAccount::where('code', 'like', '1210%')
@@ -275,7 +275,7 @@ class AssetController extends Controller
         $user = Auth::user();
         $canManageAll = in_array('all', (array) ($user?->manage_type ?? []), true);
 
-        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::where('id', $user?->cabang_id)->get();
+        $cabangs = $canManageAll ? Cabang::orderBy('nama')->get() : Cabang::whereIn('id', ($user?->cabangIds() ?? []))->get();
 
         $assetCoas = ChartOfAccount::where('code', 'like', '1210%')->orderBy('code')->get();
         if ($assetCoas->isEmpty()) {

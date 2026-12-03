@@ -125,8 +125,8 @@ class CustomerReceiptAllocator
 
         $cabangId = $cabangIds->count() === 1 ? $cabangIds->first() : null;
 
-        if ($cabangId && $user && ! $this->canAccessAllBranches($user) && (int) $user->cabang_id !== $cabangId) {
-            $errors['cabang_id'][] = 'Invoice yang dipilih milik cabang lain; Anda hanya dapat mencatat penerimaan untuk cabang Anda sendiri.';
+        if ($cabangId && $user && ! $this->canAccessAllBranches($user) && ! in_array((int) $cabangId, $user->cabangIds(), true)) {
+            $errors['cabang_id'][] = 'Invoice yang dipilih milik cabang lain; Anda hanya dapat mencatat penerimaan untuk cabang penugasan Anda. Minta admin menambahkan cabang tersebut di Pengaturan User bila perlu.';
         }
 
         // ── Kelebihan bayar ──

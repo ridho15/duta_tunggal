@@ -58,7 +58,8 @@ class CoretaxExportController extends Controller
         return [
             'date_from' => $data['date_from'] ?? now()->startOfMonth()->toDateString(),
             'date_to' => $data['date_to'] ?? now()->endOfMonth()->toDateString(),
-            'cabang_id' => self::seesAllBranches() ? ($data['cabang_id'] ?? null) : (int) Auth::user()->cabang_id,
+            'cabang_id' => self::seesAllBranches() ? ($data['cabang_id'] ?? null)
+                : (in_array((int) ($data['cabang_id'] ?? 0), Auth::user()->cabangIds(), true) ? (int) $data['cabang_id'] : (int) Auth::user()->cabang_id),
             'belum' => (bool) ($data['belum'] ?? false),
         ];
     }
@@ -90,7 +91,9 @@ class CoretaxExportController extends Controller
             'checks' => $checks,
             'total' => $invoices->total(),
             'ready' => $ready,
-            'branches' => self::seesAllBranches() ? Cabang::query()->orderBy('nama')->get(['id', 'nama']) : collect(),
+            'allBranches' => self::seesAllBranches(),
+            'branches' => self::seesAllBranches() ? Cabang::query()->orderBy('nama')->get(['id', 'nama'])
+                : (count(Auth::user()->cabangIds()) > 1 ? Cabang::query()->whereIn('id', Auth::user()->cabangIds())->orderBy('nama')->get(['id', 'nama']) : collect()),
             'ongkirUnit' => CoretaxFakturExport::ongkirUnitCode(),
             'canSettings' => Access::allows('penjualan.coretax.settings'),
         ]);

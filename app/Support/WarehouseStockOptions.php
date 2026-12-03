@@ -58,7 +58,7 @@ class WarehouseStockOptions
         } elseif (! $user || ! is_array($manageType) || ! in_array('all', $manageType)) {
             // Fallback: filter dari cabang user login (untuk user non-all).
             if ($user?->cabang_id) {
-                $query->where('cabang_id', $user->cabang_id);
+                $query->whereIn('cabang_id', $user->cabangIds());
             }
         }
         // Super Admin tanpa $cabangId eksplisit → melihat semua gudang (behaviour lama).
@@ -135,7 +135,7 @@ class WarehouseStockOptions
             $manageType = $user?->manage_type ?? [];
 
             if (! $user || ! is_array($manageType) || ! in_array('all', $manageType)) {
-                $query->where('cabang_id', $user?->cabang_id);
+                $query->whereIn('cabang_id', ($user?->cabangIds() ?? []));
             }
         }
 

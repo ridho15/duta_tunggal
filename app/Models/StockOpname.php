@@ -109,7 +109,7 @@ class StockOpname extends Model
                 return;
             }
 
-            $builder->whereHas('warehouse', fn ($q) => $q->where('warehouses.cabang_id', $user->cabang_id));
+            $builder->whereHas('warehouse', fn ($q) => $q->whereIn('warehouses.cabang_id', $user->cabangIds()));
         });
 
         // Sync journal entries when relevant data changes

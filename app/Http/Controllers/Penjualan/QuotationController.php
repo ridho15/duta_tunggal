@@ -58,8 +58,9 @@ class QuotationController extends Controller
         $baseQuery = Quotation::query()->with(['customer:id,name,perusahaan', 'cabang:id,nama,kode', 'createdBy:id,name']);
 
         if (! $canAccessAll && $cabangId) {
-            $baseQuery->where('cabang_id', $cabangId);
-        } elseif ($cabangFilter) {
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
+        }
+        if ($cabangFilter && ($canAccessAll || ! $cabangId || in_array((int) $cabangFilter, $user->cabangIds(), true))) {
             $baseQuery->where('cabang_id', $cabangFilter);
         }
 
@@ -134,7 +135,7 @@ class QuotationController extends Controller
         // Master data untuk dropdown filter
         $customers = CustomerPicker::prefill([$customerId]); // pencarian lewat AJAX; master customer tidak dimuat
         $cabangs = $canAccessAll ? Cabang::query()->orderBy('nama')->get(['id', 'nama', 'kode']) : collect();
-        $cabangNama = (! $canAccessAll && $cabangId) ? (Cabang::find($cabangId)?->nama ?? 'Pusat') : 'Semua Cabang';
+        $cabangNama = (! $canAccessAll && $cabangId) ? (Cabang::whereIn('id', $user->cabangIds())->pluck('nama')->implode(', ') ?: 'Pusat') : 'Semua Cabang';
 
         return view('penjualan.penawaran.index', [
             'quotations' => $quotations,
@@ -165,7 +166,9 @@ class QuotationController extends Controller
 
         $cabangs = Cabang::query()->orderBy('nama')->get(['id', 'nama', 'kode']);
         if (! $canAccessAll && $cabangId) {
-            $selectedCabangId = $cabangId;
+            $requested = (int) $request->query('cabang_id');
+            $selectedCabangId = in_array($requested, $user->cabangIds(), true) ? $requested : $cabangId;
+            $cabangs = $cabangs->whereIn('id', $user->cabangIds())->values();
         } else {
             $selectedCabangId = (int) $request->query('cabang_id', $cabangId ?: ($cabangs->first()?->id ?? 1));
         }

@@ -43,7 +43,7 @@ class SalesDetailReport
             ->orderByDesc('invoices.invoice_date')->orderByDesc('invoices.id')->orderBy('invoice_items.id');
 
         if ($user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id) {
-            $query->where('invoices.cabang_id', $user->cabang_id);
+            $query->whereIn('invoices.cabang_id', $user->cabangIds());
         }
 
         return $query;

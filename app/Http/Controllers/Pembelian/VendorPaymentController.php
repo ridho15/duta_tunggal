@@ -54,7 +54,7 @@ class VendorPaymentController extends Controller
         $baseQuery = VendorPayment::with(['supplier', 'cabang', 'coa', 'vendorPaymentDetail.invoice']);
 
         if (! $canManageAll && $user?->cabang_id) {
-            $baseQuery->where('cabang_id', $user->cabang_id);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         // Live counter per status

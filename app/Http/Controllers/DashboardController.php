@@ -52,14 +52,17 @@ class DashboardController extends Controller
         $cabangId = $request->query('cabang_id');
         $cabangId = ($cabangId === null || $cabangId === '' || $cabangId === 'all') ? null : (int) $cabangId;
 
-        // User eksekutif yang terikat satu cabang selalu melihat cabangnya sendiri.
-        if (! $isSuper && $user->cabang_id) {
+        // User eksekutif yang dibatasi cabang hanya melihat cabang penugasannya (default: cabang utama).
+        $restricted = ! $isSuper && $user->cabang_id;
+        if ($restricted && ! in_array((int) $cabangId, $user->cabangIds(), true)) {
             $cabangId = (int) $user->cabang_id;
         }
 
-        $cabangs = Cabang::query()->orderBy('kode')->get(['id', 'kode', 'nama']);
+        $cabangs = Cabang::query()->when($restricted, fn ($q) => $q->whereIn('id', $user->cabangIds()))
+            ->orderBy('kode')->get(['id', 'kode', 'nama']);
         if ($cabangId && ! $cabangs->contains('id', $cabangId)) {
-            $cabangId = null;   // cabang tidak dikenal / tidak terlihat: kembali ke semua cabang, bukan halaman kosong
+            // cabang tidak dikenal / tidak terlihat: kembali ke semua cabang (user terbatas: cabang penugasan pertama)
+            $cabangId = $restricted ? (int) ($cabangs->first()->id ?? $user->cabang_id) : null;
         }
 
         $data = $this->executiveDashboardService->getDashboardData($user, $cabangId, $request->has('refresh'));
@@ -68,7 +71,8 @@ class DashboardController extends Controller
             'isExecutive'      => true,
             'user'             => $user,
             'isSuper'          => $isSuper,
-            'canChooseCabang'  => $isSuper || ! $user->cabang_id,
+            'canChooseCabang'  => ! $restricted || count($user->cabangIds()) > 1,
+            'canChooseAllCabang' => ! $restricted,
             'cabangs'          => $cabangs,
             'activeCabangName' => $cabangId ? ($cabangs->firstWhere('id', $cabangId)?->nama ?? 'Cabang') : 'Semua cabang',
         ]));
@@ -90,11 +94,9 @@ class DashboardController extends Controller
         $invoiceQuery = Invoice::query();
 
         if (! $isSuper && $cabangId) {
-            $soQuery->where('cabang_id', $cabangId);
-            $doQuery->where('cabang_id', $cabangId);
-            $sjQuery->where('cabang_id', $cabangId);
-            $receiptQuery->where('cabang_id', $cabangId);
-            $invoiceQuery->where('cabang_id', $cabangId);
+            foreach ([$soQuery, $doQuery, $sjQuery, $receiptQuery, $invoiceQuery] as $branchQuery) {
+                $branchQuery->whereIn('cabang_id', $user->cabangIds());
+            }
         }
 
         // 1. SO Menunggu Approve Kasir (Normal / Di Atas Batas Minimum)

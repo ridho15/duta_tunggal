@@ -41,7 +41,9 @@
                 <label for="dash-cabang" class="sr-only">Cabang</label>
                 <select id="dash-cabang" name="cabang_id" onchange="this.form.submit()"
                     class="min-h-11 rounded-lg border-gray-300 text-sm text-gray-900 focus:border-[#15803d] focus:ring-[#15803d] cursor-pointer">
-                    <option value="all" @selected(empty($filterCabangId))>Semua cabang</option>
+                    @if ($canChooseAllCabang ?? true)
+                        <option value="all" @selected(empty($filterCabangId))>Semua cabang</option>
+                    @endif
                     @foreach ($cabangs as $cbg)
                         <option value="{{ $cbg->id }}" @selected((int) $filterCabangId === (int) $cbg->id)>{{ $cbg->nama }}</option>
                     @endforeach

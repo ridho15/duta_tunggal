@@ -271,7 +271,7 @@ class PurchaseInvoiceAccountingService
 
         $user = Auth::user();
         $canManageAllCabang = in_array('all', (array) ($user?->manage_type ?? []), true);
-        if ($user && ! $canManageAllCabang && (int) $user->cabang_id !== $cabangId) {
+        if ($user && ! $canManageAllCabang && ! in_array((int) $cabangId, $user->cabangIds(), true)) {
             throw ValidationException::withMessages([
                 'cabang_id' => 'Anda tidak memiliki akses untuk membuat invoice pada cabang sumber receipt.',
             ]);

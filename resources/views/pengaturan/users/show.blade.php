@@ -141,12 +141,18 @@
                         <span class="text-gray-500">Cabang Penugasan:</span>
                         <span class="font-semibold text-gray-900">
                             {{ $user->cabang ? "({$user->cabang->kode}) {$user->cabang->nama}" : 'Pusat / Semua' }}
+                            @if ($user->extraCabangIds())
+                                <span class="block text-right font-normal text-gray-600">+ {{ \App\Models\Cabang::whereIn('id', $user->extraCabangIds())->orderBy('nama')->pluck('nama')->implode(', ') }}</span>
+                            @endif
                         </span>
                     </div>
                     <div class="flex justify-between">
                         <span class="text-gray-500">Gudang Penugasan:</span>
                         <span class="font-semibold text-gray-900">
                             {{ $user->warehouse ? "({$user->warehouse->kode}) {$user->warehouse->name}" : '–' }}
+                            @if ($user->extraWarehouseIds())
+                                <span class="block text-right font-normal text-gray-600">+ {{ \App\Models\Warehouse::whereIn('id', $user->extraWarehouseIds())->orderBy('name')->pluck('name')->implode(', ') }}</span>
+                            @endif
                         </span>
                     </div>
                     <div class="flex justify-between">

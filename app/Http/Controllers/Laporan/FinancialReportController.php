@@ -40,10 +40,20 @@ class FinancialReportController extends Controller
         $canManageAll = in_array('all', (array) ($user?->manage_type ?? []), true);
 
         if (!$canManageAll && $user?->cabang_id) {
-            return (int) $user->cabang_id;
+            // Cabang yang diminta dipakai bila termasuk cabang penugasan; selain itu cabang utama.
+            return in_array((int) $requestedCabangId, $user->cabangIds(), true) ? (int) $requestedCabangId : (int) $user->cabang_id;
         }
 
         return $requestedCabangId ? (int) $requestedCabangId : null;
+    }
+
+    /** Daftar cabang di filter: semua untuk user 'all', cabang penugasan untuk user terbatas. */
+    protected function visibleCabangs()
+    {
+        $user = Auth::user();
+        $restricted = ! in_array('all', (array) ($user?->manage_type ?? []), true) && $user?->cabang_id;
+
+        return Cabang::where('status', 1)->when($restricted, fn ($q) => $q->whereIn('id', $user->cabangIds()))->orderBy('nama')->get();
     }
 
     /**
@@ -93,7 +103,7 @@ class FinancialReportController extends Controller
             'show_zero_balance' => $showZero,
         ]);
 
-        $cabangs = Cabang::where('status', 1)->orderBy('nama')->get();
+        $cabangs = $this->visibleCabangs();
         $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
 
         return view('laporan.financial.trial-balance', compact(
@@ -154,7 +164,7 @@ class FinancialReportController extends Controller
             'cabang_id' => $cabangId,
         ]);
 
-        $cabangs = Cabang::where('status', 1)->orderBy('nama')->get();
+        $cabangs = $this->visibleCabangs();
         $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
 
         return view('laporan.financial.income-statement', compact(
@@ -213,7 +223,7 @@ class FinancialReportController extends Controller
             'show_zero_balance' => $showZero,
         ]);
 
-        $cabangs = Cabang::where('status', 1)->orderBy('nama')->get();
+        $cabangs = $this->visibleCabangs();
         $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
 
         return view('laporan.financial.balance-sheet', compact(

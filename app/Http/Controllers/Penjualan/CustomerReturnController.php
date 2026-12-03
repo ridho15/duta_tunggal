@@ -67,7 +67,7 @@ class CustomerReturnController extends Controller
         // Pembatasan cabang
         $manageType = $user?->manage_type ?? [];
         if (!in_array('all', (array)$manageType) && $user?->cabang_id) {
-            $baseQuery->where('cabang_id', $user->cabang_id);
+            $baseQuery->whereIn('cabang_id', $user->cabangIds());
         } elseif (!empty($cabangId)) {
             $baseQuery->where('cabang_id', $cabangId);
         }
@@ -182,7 +182,7 @@ class CustomerReturnController extends Controller
         $warehouseQuery = Warehouse::where('status', 1);
         $manageType = $user?->manage_type ?? [];
         if (!in_array('all', (array)$manageType) && $user?->cabang_id) {
-            $warehouseQuery->where('cabang_id', $user->cabang_id);
+            $warehouseQuery->whereIn('cabang_id', $user->cabangIds());
         }
         $warehouses = $warehouseQuery->orderBy('name')->get();
 
@@ -307,7 +307,7 @@ class CustomerReturnController extends Controller
         $user = Auth::user();
 
         // Tentukan cabang (utamakan cabang dari invoice rujukan, fallback ke cabang user yang valid, atau cabang pertama)
-        $userCabangValid = $user?->cabang_id && Cabang::where('id', $user->cabang_id)->exists();
+        $userCabangValid = $user?->cabang_id && Cabang::whereIn('id', $user->cabangIds())->exists();
         $cabangId = $invoice->cabang_id ?: ($userCabangValid ? $user->cabang_id : (Cabang::first()?->id ?? 27));
 
         try {

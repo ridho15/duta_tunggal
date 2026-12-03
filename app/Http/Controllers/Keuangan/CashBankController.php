@@ -81,7 +81,7 @@ class CashBankController extends Controller
 
         $monthTransactionsQuery = CashBankTransaction::whereBetween('date', [$startOfMonth, $endOfMonth]);
         if (! $canManageAll && $user?->cabang_id) {
-            $monthTransactionsQuery->where('cabang_id', $user->cabang_id);
+            $monthTransactionsQuery->whereIn('cabang_id', $user->cabangIds());
         }
         $totalMasukBulanIni = (clone $monthTransactionsQuery)->whereIn('type', ['cash_in', 'bank_in'])->sum('amount');
         $totalKeluarBulanIni = (clone $monthTransactionsQuery)->whereIn('type', ['cash_out', 'bank_out'])->sum('amount');
@@ -91,8 +91,8 @@ class CashBankController extends Controller
         $baseTrfQuery = CashBankTransfer::with(['fromCoa', 'toCoa', 'otherCostsCoa', 'cabang', 'journalEntries']);
 
         if (! $canManageAll && $user?->cabang_id) {
-            $baseTrxQuery->where('cabang_id', $user->cabang_id);
-            $baseTrfQuery->where('cabang_id', $user->cabang_id);
+            $baseTrxQuery->whereIn('cabang_id', $user->cabangIds());
+            $baseTrfQuery->whereIn('cabang_id', $user->cabangIds());
         }
 
         // Live counter per tab

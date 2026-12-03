@@ -42,7 +42,7 @@ class ExpenseRequestController extends Controller
         $base = ExpenseRequest::query()->with(['requester:id,name', 'cabang:id,nama'])
             ->when(! $reviewer, fn ($q) => $q->where('requested_by', $user->getKey()))
             ->when(! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id && $reviewer && ! \App\Support\Access::isSuper($user),
-                fn ($q) => $q->where('cabang_id', $user->cabang_id));
+                fn ($q) => $q->whereIn('cabang_id', $user->cabangIds()));
         $statusOf = [
             'menunggu' => [ExpenseRequest::STATUS_SUBMITTED], 'disetujui' => [ExpenseRequest::STATUS_APPROVED],
             'dibayar' => [ExpenseRequest::STATUS_PAID], 'draf' => [ExpenseRequest::STATUS_DRAFT],

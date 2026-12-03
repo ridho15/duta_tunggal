@@ -28,7 +28,7 @@
             <input type="hidden" name="kelompok" value="{{ $bucket }}">
             <label class="text-xs font-semibold text-gray-700 sm:w-72">Cabang (lokasi gudang)
                 <select name="cabang_id" class="cursor-pointer {{ $field }}">
-                    <option value="">Semua cabang</option>
+                    @if ($allBranches ?? true)<option value="">Semua cabang</option>@endif
                     @foreach ($branches as $b)
                         <option value="{{ $b->id }}" @selected((string) $cabangId === (string) $b->id)>{{ $b->nama }}</option>
                     @endforeach
