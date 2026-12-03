@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\SaleOrder;
 use App\Models\SuratJalan;
 use App\Services\Dashboard\ExecutiveDashboardService;
+use App\Support\Access;
 use App\Support\MenuAccess;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -31,8 +32,10 @@ class DashboardController extends Controller
         $isSuper = MenuAccess::isSuper($user);
         $userCodes = MenuAccess::codesFor($user);
 
-        // Akses Dashboard Eksekutif: Super Admin, Owner, Finance (OWN / FIN)
-        $isExecutive = $isSuper || in_array('OWN', $userCodes) || in_array('FIN', $userCodes);
+        // Akses Dashboard Eksekutif: Super Admin, Owner, Finance (OWN / FIN) yang centang aksesnya masih memuat
+        // data uang. Peran salinan Admin tanpa Kas & Bank / Laporan Keuangan mendapat Beranda Tugas Saya.
+        $isExecutive = ($isSuper || in_array('OWN', $userCodes) || in_array('FIN', $userCodes))
+            && (Access::allowsRoute('keuangan.cashbank.index', $user) || Access::allowsRoute('laporan.financial.index', $user));
 
         if ($isExecutive) {
             return $this->executiveDashboard($request, $user, $isSuper);

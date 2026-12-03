@@ -167,7 +167,7 @@ class QuotationController extends Controller
         if (! $canAccessAll && $cabangId) {
             $selectedCabangId = $cabangId;
         } else {
-            $selectedCabangId = (int) $request->query('cabang_id', $cabangs->first()?->id ?? 1);
+            $selectedCabangId = (int) $request->query('cabang_id', $cabangId ?: ($cabangs->first()?->id ?? 1));
         }
 
         $nextNumber = $this->quotationService->generateCode($selectedCabangId);

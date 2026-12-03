@@ -216,3 +216,19 @@ it('laba bulan ini dari buku besar dibanding tanggal yang sama bulan lalu', func
         ->assertSee('Rp 8.000.000')->assertSee('Rp 3.000.000')       // bulan lalu, tanggal yang sama
         ->assertSee('naik')->assertSee('25,0%');
 });
+
+it('peran salinan Admin tanpa akses Keuangan mendapat beranda tugas, bukan angka kas/laba', function () {
+    $role = Role::firstOrCreate(['name' => 'Operasional Umum', 'guard_name' => 'web']);
+    \Illuminate\Support\Facades\DB::table('roles')->where('id', $role->id)->update(['base_role' => 'Admin']);
+    \App\Support\AccessManager::saveRoleKeys($role->fresh(), ['penjualan.so.view', 'penjualan.so.create', 'keuangan.payment-request.view']);
+    $user = dashUser('Operasional Umum');
+
+    $this->actingAs($user)->get(route('dashboard'))->assertOk()
+        ->assertSee('Halo, ' . $user->name)
+        ->assertDontSee('Kas &amp; bank', false)->assertDontSee('Saldo Rekening')->assertDontSee('Laba Rugi');
+
+    \App\Support\AccessManager::saveRoleKeys($role->fresh(), ['penjualan.so.view', 'keuangan.cashbank.view']);
+    Access::flush();
+    MenuAccess::flush();
+    $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk()->assertSee('Perlu Persetujuan')->assertDontSee('Halo, ' . $user->name);
+});

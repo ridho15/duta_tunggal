@@ -83,7 +83,7 @@
     {{-- Active Warehouse Label Pill --}}
     <div>
         <span class="inline-flex items-center text-[11px] font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2.5 py-1">
-            Gudang {{ $activeWarehouse->name ?? 'cabang' }}
+            {{ $activeWarehouse->name ?? 'Gudang cabang' }}
         </span>
     </div>
 

@@ -451,13 +451,41 @@ class BladeOrderRequestWorkflowTest extends TestCase
             'quantity' => 50,
         ]);
 
-        // Pastikan fulfilled_quantity pada OR item terupdate
+        // fulfilled_quantity = qty diterima gudang; PO baru (belum ada penerimaan) belum memenuhi OR.
         $orItem->refresh();
-        $this->assertEquals(50, (float) $orItem->fulfilled_quantity);
+        $this->assertEquals(0, (float) $orItem->fulfilled_quantity);
+        $this->assertEquals('approved', $orderRequest->fresh()->status);
+    }
 
-        // Pastikan status OR bertransisi ke complete
-        $orderRequest->refresh();
-        $this->assertEquals('complete', $orderRequest->status);
+    /**
+     * PO dari OR yang diajukan ke atasan bisa disetujui (dulu gagal: "sisa Order Request (0)").
+     */
+    public function test_po_from_order_request_submitted_for_approval_can_be_approved(): void
+    {
+        $orderRequest = OrderRequest::create([
+            'request_number' => 'OR-APPR-' . uniqid(), 'request_date' => now()->format('Y-m-d'),
+            'cabang_id' => $this->cabang->id, 'status' => 'approved', 'created_by' => $this->user->id,
+        ]);
+        $orItem = OrderRequestItem::create([
+            'order_request_id' => $orderRequest->id, 'product_id' => $this->productA->id, 'quantity' => 20,
+            'fulfilled_quantity' => 0, 'unit_price' => 25000, 'status' => 'approved',
+        ]);
+        $poNumber = 'PO-OR-APPR-' . uniqid();
+        $this->actingAs($this->user)->post(route('pembelian.po.store'), [
+            'supplier_id' => $this->supplier->id, 'cabang_id' => $this->cabang->id, 'warehouse_id' => $this->warehouse->id,
+            'order_date' => now()->format('Y-m-d'), 'po_number' => $poNumber, 'order_request_id' => $orderRequest->id,
+            'action' => 'save_and_request',
+            'items' => [['product_id' => $this->productA->id, 'order_request_item_id' => $orItem->id, 'quantity' => 20,
+                'unit_price' => 25000, 'discount' => 0, 'tax' => 0, 'tipe_pajak' => 'none']],
+        ])->assertRedirect();
+        $po = PurchaseOrder::withoutGlobalScopes()->where('po_number', $poNumber)->firstOrFail();
+        $this->assertSame('request_approve', $po->status);
+
+        $this->actingAs($this->user)->post(route('pembelian.po.approve', $po))->assertSessionHas('success');
+        $this->assertSame('approved', $po->fresh()->status);
+
+        // Sisa OR habis oleh PO aktif: PO kedua untuk item yang sama ditolak.
+        $this->assertEquals(0, \App\Support\OrderRequestQuantityLock::orderRequestItemLimit($orItem->id)['remaining_for_po']);
     }
 
     /**

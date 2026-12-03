@@ -48,7 +48,8 @@ class KirimanController extends Controller
         if ($currentWarehouseId) {
             HpWarehouse::select($user, $currentWarehouseId);
         } else if ($warehouses->isNotEmpty()) {
-            $currentWarehouseId = $warehouses->first()->id;
+            // Utamakan gudang di cabang user (bukan gudang pertama menurut abjad dari cabang lain).
+            $currentWarehouseId = ($warehouses->firstWhere('cabang_id', $user->cabang_id) ?? $warehouses->first())->id;
             HpWarehouse::select($user, $currentWarehouseId);
         }
 

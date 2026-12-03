@@ -29,7 +29,7 @@
                 <div class="flex items-center gap-2 text-sm">
                     <span class="text-gray-500">Duta Tunggal</span>
                     <span class="text-gray-300">/</span>
-                    <span class="font-bold text-gray-900">{{ $title ?? 'Beranda' }}</span>
+                    <span class="font-bold text-gray-900">{{ $title ?? (trim(preg_replace('/\s*[–·|-]\s*(Duta Tunggal ERP|ERP Duta Tunggal)?\s*$/u', '', html_entity_decode($__env->yieldContent('title')))) ?: 'Beranda') }}</span>
                 </div>
             @endif
         </nav>

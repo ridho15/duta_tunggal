@@ -432,7 +432,8 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
             'sale_order_item_id' => $soItem->id,
         ]);
 
-        $sj = SuratJalan::create([
+        $sj = (new SuratJalan())->forceFill([
+            'id' => max((int) SaleOrder::max('id'), (int) SuratJalan::max('id')) + 500,
             'sj_number' => 'SJ-TEST-INV-' . uniqid(),
             'issued_at' => now(),
             'status' => SuratJalan::STATUS_ISSUED,
@@ -440,6 +441,7 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
             'created_by' => $this->user->id,
             'cabang_id' => $this->cabang->id,
         ]);
+        $sj->save();
         $sj->deliveryOrder()->sync([$do->id]);
 
         $resCreate = $this->actingAs($this->user)->get(route('penjualan.invoices.create', ['so_id' => $so->id]));
@@ -460,6 +462,15 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $inv = Invoice::latest('id')->first();
         $this->assertNotNull($inv);
         $response->assertRedirect(route('penjualan.invoices.show', $inv));
+
+        // Faktur dari SJ: from_model_id = id SJ, jangan dibaca sebagai id SO. Pasang SO pengecoh ber-id sama dengan SJ.
+        (new SaleOrder())->forceFill([
+            'id' => $sj->id, 'so_number' => 'SO-DECOY-' . uniqid(), 'customer_id' => $this->customer->id,
+            'cabang_id' => $this->cabang->id, 'order_date' => now(), 'status' => 'approved', 'created_by' => $this->user->id, 'total_amount' => 0,
+        ])->save();
+        $decoy = SaleOrder::findOrFail($sj->id);
+        $this->actingAs($this->user)->get(route('penjualan.invoices.show', $inv))->assertOk()
+            ->assertSee($so->so_number)->assertDontSee($decoy->so_number);
     }
 
     /** Ko Handy 29 Nov 2026: ongkir diinput di faktur, masuk DPP + PPN, dicatat ke akun penjualan barang (bukan beban). */
