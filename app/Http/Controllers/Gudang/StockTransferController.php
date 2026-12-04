@@ -10,6 +10,7 @@ use App\Models\Rak;
 use App\Models\StockTransfer;
 use App\Models\StockTransferItem;
 use App\Models\StockTransferShipment;
+use App\Models\StockTransferShipmentItem;
 use App\Models\Warehouse;
 use App\Services\StockTransferService;
 use App\Support\MenuAccess;
@@ -281,6 +282,7 @@ class StockTransferController extends Controller
             'shipments.items.transferItem.product',
             'shipments.shipper',
             'shipments.receiver',
+            'shipments.items.resolver',
         ]);
 
         return view('gudang.transfer.show', compact('transfer'));
@@ -511,16 +513,52 @@ class StockTransferController extends Controller
     /**
      * TERIMA oleh gudang tujuan untuk satu pengiriman.
      */
-    public function receive(StockTransferShipment $shipment)
+    public function receive(Request $request, StockTransferShipment $shipment)
     {
         $this->authorizeAccess('update stock transfer');
         $transfer = $shipment->stockTransfer;
+        $validated = $request->validate([
+            'received' => 'nullable|array',
+            'received.*' => 'nullable|numeric|min:0',
+            'receive_note' => 'nullable|string|max:500',
+        ], [
+            'received.*.numeric' => 'Qty diterima harus berupa angka.',
+            'received.*.min' => 'Qty diterima tidak boleh minus.',
+        ]);
 
         try {
-            $this->stockTransferService->receiveShipment($shipment, Auth::id());
+            $received = $this->stockTransferService->receiveShipment($shipment, Auth::id(), $validated['received'] ?? null, $validated['receive_note'] ?? null);
+            $short = $received->items()->get()->contains(fn ($line) => $line->hasPendingShortage());
 
-            return redirect()->route('gudang.transfer.show', $transfer)
-                ->with('success', "Pengiriman {$shipment->shipment_number} diterima. Stok gudang tujuan sudah bertambah.");
+            return redirect()->route('gudang.transfer.show', $transfer)->with('success', $short
+                ? "Pengiriman {$shipment->shipment_number} diterima dengan selisih. Barang yang kurang tetap di gudang transit sampai diputuskan: kembalikan ke gudang asal atau catat kerugian."
+                : "Pengiriman {$shipment->shipment_number} diterima. Stok gudang tujuan sudah bertambah.");
+        } catch (ValidationException $e) {
+            return redirect()->route('gudang.transfer.show', $transfer)->with('error', collect($e->errors())->flatten()->first());
+        }
+    }
+
+    /**
+     * PUTUSKAN SELISIH TERIMA: kekurangan dikembalikan ke gudang asal atau dicatat kerugian cabang pengirim.
+     */
+    public function resolveShortage(Request $request, StockTransferShipmentItem $shipmentItem)
+    {
+        $this->authorizeAccess('response stock transfer');
+        $transfer = $shipmentItem->shipment->stockTransfer;
+        $validated = $request->validate([
+            'resolution' => 'required|in:return,loss',
+            'note' => 'required|string|min:5|max:500',
+        ], [
+            'resolution.required' => 'Pilih keputusan selisih.', 'resolution.in' => 'Keputusan selisih tidak dikenal.',
+            'note.required' => 'Catatan keputusan wajib diisi.', 'note.min' => 'Catatan keputusan minimal 5 karakter.',
+        ]);
+
+        try {
+            $this->stockTransferService->resolveShortage($shipmentItem, $validated['resolution'], $validated['note'], Auth::id());
+
+            return redirect()->route('gudang.transfer.show', $transfer)->with('success', $validated['resolution'] === 'return'
+                ? 'Selisih dikembalikan ke gudang asal. Stok gudang asal sudah bertambah.'
+                : 'Selisih dicatat sebagai kerugian cabang pengirim (jurnal HPP / Persediaan).');
         } catch (ValidationException $e) {
             return redirect()->route('gudang.transfer.show', $transfer)->with('error', collect($e->errors())->flatten()->first());
         }
