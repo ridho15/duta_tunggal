@@ -9,7 +9,7 @@ class StockTransferShipment extends Model
 {
     protected $fillable = [
         'stock_transfer_id', 'shipment_number', 'transit_warehouse_id',
-        'shipped_at', 'shipped_by', 'received_at', 'received_by', 'notes',
+        'shipped_at', 'shipped_by', 'received_at', 'received_by', 'notes', 'receive_note',
     ];
 
     protected $casts = ['shipped_at' => 'datetime', 'received_at' => 'datetime'];

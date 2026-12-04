@@ -336,9 +336,35 @@
                                 @if ($shipment->notes) · {{ $shipment->notes }} @endif</div>
                             <div class="text-gray-700 mt-1">
                                 @foreach ($shipment->items as $line)
-                                    <span class="inline-block mr-3">{{ $line->transferItem?->product?->name ?? '-' }}: <strong>{{ number_format($line->quantity, 0, ',', '.') }}</strong></span>
+                                    <span class="inline-block mr-3">{{ $line->transferItem?->product?->name ?? '-' }}: <strong>{{ number_format($line->quantity, 0, ',', '.') }}</strong>
+                                        @if ($line->shortageQty() > 0)
+                                            <span class="text-rose-700">(diterima {{ number_format($line->received_quantity, 0, ',', '.') }}, kurang {{ number_format($line->shortageQty(), 0, ',', '.') }})</span>
+                                        @endif
+                                    </span>
                                 @endforeach
                             </div>
+                            @if ($shipment->receive_note)
+                                <div class="text-gray-500 mt-1">Alasan selisih: {{ $shipment->receive_note }}</div>
+                            @endif
+                            @foreach ($shipment->items->filter(fn ($l) => $l->shortageQty() > 0) as $line)
+                                @if ($line->hasPendingShortage())
+                                    <div class="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
+                                        <span><strong>Selisih menunggu keputusan:</strong> {{ $line->transferItem?->product?->name ?? '-' }} kurang {{ number_format($line->shortageQty(), 0, ',', '.') }} (masih di gudang transit)</span>
+                                        @accessRoute('gudang.transfer.resolve-shortage')
+                                        <button type="button"
+                                                @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'return', title: 'Kembalikan ke Gudang Asal', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
+                                                class="px-3 py-1.5 font-semibold text-white bg-[#15803d] hover:bg-[#14532d] rounded-lg">Kembalikan ke Gudang Asal</button>
+                                        <button type="button"
+                                                @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'loss', title: 'Catat sebagai Kerugian', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
+                                                class="px-3 py-1.5 font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Catat sebagai Kerugian</button>
+                                        @endaccessRoute
+                                    </div>
+                                @else
+                                    <div class="mt-1 text-gray-500">Selisih {{ $line->transferItem?->product?->name ?? '-' }} ({{ number_format($line->shortageQty(), 0, ',', '.') }}):
+                                        {{ $line->shortage_resolution === 'return' ? 'dikembalikan ke gudang asal' : 'dicatat kerugian cabang pengirim' }}
+                                        · {{ $line->resolver?->name ?? '-' }} {{ $line->shortage_resolved_at?->translatedFormat('d M H:i') }} · {{ $line->shortage_note }}</div>
+                                @endif
+                            @endforeach
                         </div>
                         @if ($shipment->received_at)
                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0fdf4] text-[#15803d] border border-[#86efac] font-semibold whitespace-nowrap">
@@ -347,7 +373,7 @@
                         @else
                             @accessRoute('gudang.transfer.receive')
                             <button type="button"
-                                    @click="$dispatch('open-modal-receive-shipment', { action: @js(route('gudang.transfer.receive', $shipment)), number: @js($shipment->shipment_number) })"
+                                    @click="$dispatch('open-modal-receive-shipment', { action: @js(route('gudang.transfer.receive', $shipment)), number: @js($shipment->shipment_number), lines: @js($shipment->items->map(fn ($l) => ['id' => $l->id, 'name' => $l->transferItem?->product?->name ?? '-', 'qty' => (float) $l->quantity])->values()) })"
                                     class="px-3.5 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl shadow-sm whitespace-nowrap">
                                 Terima di Gudang Tujuan
                             </button>
@@ -518,8 +544,33 @@
     @accessRoute('gudang.transfer.receive')
     <x-confirmation-modal name="receive-shipment" title="Terima Barang di Gudang Tujuan" variant="success"
         confirm-text="Ya, Barang Diterima" cancel-text="Batal" method="POST">
-        <p class="text-sm text-gray-600">Semua barang pengiriman <strong x-text="data.number"></strong> sudah tiba di <strong>{{ $transfer->toWarehouse?->name }}</strong>?</p>
-        <p class="text-xs text-[#15803d] mt-2 font-medium">Stok gudang tujuan langsung bertambah.</p>
+        <p class="text-sm text-gray-600">Isi qty yang benar-benar tiba di <strong>{{ $transfer->toWarehouse?->name }}</strong> untuk pengiriman <strong x-text="data.number"></strong>.</p>
+        <div class="mt-3 space-y-2 text-left">
+            <template x-for="line in (data.lines || [])" :key="line.id">
+                <label class="flex items-center justify-between gap-3 text-xs text-gray-700">
+                    <span><span x-text="line.name"></span> <span class="text-gray-400">(dikirim <span x-text="line.qty"></span>)</span></span>
+                    <input type="number" step="0.01" min="0" :max="line.qty" :name="'received[' + line.id + ']'" :value="line.qty" required
+                           class="w-24 text-right text-xs rounded-lg border border-gray-300 px-2 py-1.5 focus:ring-[#15803d] focus:border-[#15803d]">
+                </label>
+            </template>
+            <input type="text" name="receive_note" maxlength="500" placeholder="Alasan bila ada yang kurang (mis. 2 dus rusak di jalan)"
+                   class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#15803d] focus:border-[#15803d]">
+        </div>
+        <p class="text-xs text-gray-500 mt-2">Stok gudang tujuan bertambah sesuai qty diterima. Kekurangan tetap di gudang transit sampai diputuskan.</p>
+    </x-confirmation-modal>
+    @endaccessRoute
+
+    {{-- Modal PUTUSKAN SELISIH TERIMA --}}
+    @accessRoute('gudang.transfer.resolve-shortage')
+    <x-confirmation-modal name="resolve-shortage" title="Putuskan Selisih Terima" variant="warning"
+        confirm-text="Ya, Simpan Keputusan" cancel-text="Batal" method="POST">
+        <input type="hidden" name="resolution" :value="data.resolution">
+        <p class="text-sm text-gray-600 text-left"><strong x-text="data.product"></strong> kurang <strong x-text="data.qty"></strong>.
+            <span x-show="data.resolution === 'return'">Barang dikembalikan dari gudang transit ke gudang asal; stok gudang asal bertambah.</span>
+            <span x-show="data.resolution === 'loss'">Barang dikeluarkan dari stok dan dicatat sebagai kerugian cabang pengirim (Dr HPP / Cr Persediaan).</span>
+        </p>
+        <input type="text" name="note" required minlength="5" maxlength="500" placeholder="Catatan keputusan (mis. barang ternyata tertinggal di gudang asal)"
+               class="mt-3 w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-amber-500 focus:border-amber-500">
     </x-confirmation-modal>
     @endaccessRoute
 @endsection

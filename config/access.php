@@ -80,7 +80,7 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index', 'show'], ['view any delivery order', 'view delivery order']],
                         'create' => ['Buat DO', ['create', 'store'], ['create delivery order']],
-                        'send' => ['Kirim', ['send'], ['update delivery order']],
+                        'send' => ['Kirim', ['send'], ['update delivery order', 'response delivery order']],
                         'cancel' => ['Batalkan / Minta Batal', ['cancel', 'request-cancel'], ['update delivery order']],
                         'print' => ['Cetak', ['pdf'], ['view delivery order']],
                     ],
@@ -173,7 +173,9 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index', 'pickingList']],
                         'process' => ['Cek / Ubah Qty', ['check', 'submitCheck', 'editQty']],
-                        'confirm' => ['Konfirmasi Stok DO', []],   // route penjualan.do.confirmStock, lihat route_overrides
+                        // route penjualan.do.confirmStock (lihat route_overrides). Izin lama 'response delivery order' ikut diberikan
+                        // agar centang = benar-benar bisa (DeliveryOrderController::canRespond).
+                        'confirm' => ['Konfirmasi Stok DO', [], ['response delivery order']],
                         'retur' => ['Retur DO', ['retur', 'submitRetur']],
                     ],
                 ],
@@ -214,6 +216,7 @@ return [
                         'ship' => ['Kirim Barang', ['ship'], ['update stock transfer']],
                         'receive' => ['Terima Barang', ['receive'], ['update stock transfer']],
                         'close' => ['Tutup Sisa', ['close-remaining'], ['response stock transfer']],
+                        'resolve' => ['Putuskan Selisih Terima', ['resolve-shortage'], ['response stock transfer']],
                         'void' => ['Void', ['void'], ['response stock transfer']],
                         'print' => ['Cetak', ['pdf'], ['view stock transfer']],
                     ],
