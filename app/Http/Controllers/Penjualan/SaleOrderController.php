@@ -832,12 +832,18 @@ class SaleOrderController extends Controller
                 'can_action' => true,
             ];
         } elseif ($dos->isNotEmpty() && ! $hasSj) {
+            // Sama dengan tombol Buat SJ di halaman DO: DO siap setelah dicek Checker. Tombol ke form Buat SJ (bukan daftar SJ,
+            // yang butuh centang Lihat), hanya bila user boleh Buat SJ (feedback tester 4 Des 2026, peran Sales).
+            $readyDo = $dos->first(fn ($do) => $do->status === 'confirmed' && empty($do->returned_at));
+            $mayCreateSj = \App\Support\Access::allowsRoute('penjualan.sj.create');
             $nextStep = [
                 'title' => 'Terbitkan Surat Jalan',
-                'description' => 'DO sedang diproses oleh gudang. Buat Surat Jalan setelah pengiriman siap.',
+                'description' => ! $readyDo
+                    ? 'DO sedang diproses gudang (Konfirmasi Stok, lalu Cek Checker). Tombol Buat Surat Jalan muncul setelah DO dicek.'
+                    : ($mayCreateSj ? 'DO sudah dicek gudang dan siap dibuatkan Surat Jalan.' : 'DO siap dibuatkan Surat Jalan oleh user yang punya akses Buat SJ.'),
                 'action_label' => 'Buat Surat Jalan',
-                'action_url' => route('penjualan.sj.index'),
-                'can_action' => $dos->whereIn('status', ['sent', 'approved'])->isNotEmpty(),
+                'action_url' => $readyDo && $mayCreateSj ? route('penjualan.sj.create', ['so_id' => $saleOrder->id, 'do_id' => $readyDo->id]) : null,
+                'can_action' => $readyDo && $mayCreateSj,
             ];
         }
 

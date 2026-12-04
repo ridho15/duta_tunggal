@@ -274,3 +274,23 @@ it('feedback #sales: peran Sales (akses bawaan) bisa membuat SJ dari DO yang sud
     $res->assertSessionHasNoErrors()->assertRedirect();
     $this->get($res->headers->get('Location'))->assertOk();
 });
+
+it('feedback #sales: tombol Buat Surat Jalan di halaman SO ke form Buat SJ (bukan daftar SJ) dan baru muncul setelah DO dicek', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    \App\Support\AccessManager::saveRoleKeys($role, \App\Support\AccessDefaults::keysFor(Role::firstOrCreate(['name' => 'Sales', 'guard_name' => 'web'])));
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+    $so = $do->salesOrders()->first();
+    \App\Models\SaleOrderItem::where('sale_order_id', $so->id)->update(['quantity' => 12]);   // sisa SO habis: langkah berikutnya = SJ
+
+    $this->actingAs($sales)->get(route('penjualan.so.show', $so))->assertOk()
+        ->assertSee('Tombol Buat Surat Jalan muncul setelah DO dicek')
+        ->assertDontSee(route('penjualan.sj.index').'"', false);
+
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $do->update(['status' => 'confirmed']);
+    $this->get(route('penjualan.so.show', $so))->assertOk()
+        ->assertSee(e(route('penjualan.sj.create', ['so_id' => $so->id, 'do_id' => $do->id])), false);
+});
