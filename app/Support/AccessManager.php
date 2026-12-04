@@ -29,7 +29,7 @@ class AccessManager
     public static function saveRoleKeys(Role $role, array $keys, string $action = 'update', ?string $note = null): array
     {
         $valid = array_flip(Access::allKeys());
-        $keys = array_values(array_unique(array_filter($keys, fn ($k) => isset($valid[$k]))));
+        $keys = array_values(array_unique(array_filter($keys, fn ($k) => isset($valid[$k]) && AccessDefaults::roleMayHold($role, $k))));
         $before = self::roleKeys($role);
 
         AccessDefaults::ensurePermissions();

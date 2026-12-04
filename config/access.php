@@ -36,6 +36,12 @@ return [
     // tingkat manajer (keputusan Ko Handy 27 Nov 2026). Peran lain tidak mendapat centang bawaan; peran duplikat ikut peran asalnya.
     'master_data_roles' => ['Admin', 'Sales Manager', 'Purchasing Manager', 'Inventory Manager', 'Finance Manager'],
 
+    // Aksi yang hanya boleh dimiliki peran tertentu (+ super_roles; peran duplikat dinilai dari peran asalnya), walau dicentang.
+    // Putuskan selisih terima mutasi: keputusan Ko Handy 4 Des 2026.
+    'limited_actions' => [
+        'gudang.transfer.resolve' => ['Inventory Manager'],
+    ],
+
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
     // boleh mencetak semua (keputusan Ko Handy 27 Nov 2026).
     'receipt_voucher_all_roles' => ['Finance Manager'],
@@ -216,7 +222,7 @@ return [
                         'ship' => ['Kirim Barang', ['ship'], ['update stock transfer']],
                         'receive' => ['Terima Barang', ['receive'], ['update stock transfer']],
                         'close' => ['Tutup Sisa', ['close-remaining'], ['response stock transfer']],
-                        'resolve' => ['Putuskan Selisih Terima', ['resolve-shortage'], ['response stock transfer']],
+                        'resolve' => ['Putuskan Selisih Terima (hanya Owner / Inventory Manager)', ['resolve-shortage'], ['response stock transfer']],
                         'void' => ['Void', ['void'], ['response stock transfer']],
                         'print' => ['Cetak', ['pdf'], ['view stock transfer']],
                     ],

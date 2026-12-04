@@ -44,7 +44,8 @@ class AccessDefaults
                 // Checklist hanya mempersempit (aturan lama tetap berlaku): Lihat = menu lama; aksi = semua (aksi lintas modul,
                 // mis. Checker mengirim DO / membuat SJ, dulu diizinkan aturan lama berdasarkan nama peran).
                 $granted = ($action !== 'view' || $canView)
-                    && (! in_array($action, $page['manager_actions'] ?? [], true) || $masterAllowed);
+                    && (! in_array($action, $page['manager_actions'] ?? [], true) || $masterAllowed)
+                    && self::roleMayHold($role, "{$pageKey}.{$action}");
                 if ($granted) {
                     $keys[] = "{$pageKey}.{$action}";
                 }
@@ -61,6 +62,18 @@ class AccessDefaults
     }
 
     public const RECEIPT_VOUCHER_KEYS = ['penjualan.receipts.view', 'penjualan.receipts.print', 'penjualan.receipts.voucher'];
+
+    /** Aksi di config access.limited_actions hanya untuk peran yang disebut (+ super_roles); peran duplikat ikut peran asalnya. */
+    public static function roleMayHold(Role $role, string $key): bool
+    {
+        $only = config('access.limited_actions', [])[$key] ?? null;   // kunci mengandung titik: jangan pakai notasi titik config
+        if ($only === null) {
+            return true;
+        }
+        $allowed = [...config('access.super_roles', []), ...$only];
+
+        return in_array($role->name, $allowed, true) || in_array($role->base_role, $allowed, true);
+    }
 
     /** Data Master hanya untuk peran tingkat manajer (config access.master_data_roles); peran duplikat dinilai dari peran asalnya. */
     public static function mayHoldMasterData(Role $role): bool

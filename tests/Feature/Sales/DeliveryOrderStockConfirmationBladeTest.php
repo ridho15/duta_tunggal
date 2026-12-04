@@ -232,3 +232,99 @@ it('migrasi perbaikan: peran gudang diberi izin, peran non-gudang dicabut centan
         ->and(\App\Support\AccessManager::roleKeys($sales->fresh()))->toContain('gudang.kiriman.view')
         ->and(\App\Support\AccessManager::roleKeys($admin->fresh()))->toContain('gudang.kiriman.confirm');
 });
+
+it('feedback tester #9: SO campuran (1 barang ada stok, 1 tanpa stok) tetap bisa dibuatkan DO untuk barang yang ada stoknya', function () {
+    $ctx = stkContext();
+    stkSetStock($ctx['product'], $ctx['warehouse'], 30);
+    $kosong = stkProduct($ctx);
+    [$so, $item] = stkSaleOrder($ctx, 10);
+    $itemKosong = \App\Models\SaleOrderItem::create(['sale_order_id' => $so->id, 'product_id' => $kosong->id, 'quantity' => 5, 'delivered_quantity' => 0,
+        'unit_price' => 10000, 'discount' => 0, 'tax' => 0, 'tipe_pajak' => 'none', 'currency_id' => $ctx['idr']->id, 'warehouse_id' => $ctx['warehouse']->id]);
+
+    $this->actingAs($ctx['user'])->get(route('penjualan.do.create', ['so_id' => $so->id]))->assertOk()
+        ->assertSee('Tidak ada stok bebas di gudang cabang ini.');
+
+    // form halaman: barang tanpa stok tidak punya kolom gudang sama sekali
+    $this->post(route('penjualan.do.store'), [
+        'sale_order_id' => $so->id,
+        'items' => [
+            ['item_id' => $item->id, 'product_id' => $item->product_id, 'warehouses' => [$ctx['warehouse']->id => 10]],
+            ['item_id' => $itemKosong->id, 'product_id' => $kosong->id],
+        ],
+    ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+    $do = DeliveryOrder::whereHas('salesOrders', fn ($q) => $q->where('sale_orders.id', $so->id))->firstOrFail();
+    expect($do->deliveryOrderItem()->pluck('quantity', 'sale_order_item_id')->map(fn ($q) => (float) $q)->all())->toBe([$item->id => 10.0]);
+});
+
+it('feedback #sales: peran Sales (akses bawaan) bisa membuat SJ dari DO yang sudah dicek, lalu membuka SJ-nya', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $do->update(['status' => 'confirmed']);
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    \App\Support\AccessManager::saveRoleKeys($role, \App\Support\AccessDefaults::keysFor(Role::firstOrCreate(['name' => 'Sales', 'guard_name' => 'web'])));
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+
+    $this->actingAs($sales)->get(route('penjualan.sj.create'))->assertOk()->assertSee($do->do_number);
+    $res = $this->post(route('penjualan.sj.store'), [
+        'delivery_order_ids' => [$do->id], 'issued_at' => now()->toDateString(), 'delivery_method' => 'ekspedisi', 'expedition_name' => 'JNE',
+    ]);
+    $res->assertSessionHasNoErrors()->assertRedirect();
+    $this->get($res->headers->get('Location'))->assertOk();
+});
+
+it('feedback #sales: tombol Buat Surat Jalan di halaman SO ke form Buat SJ (bukan daftar SJ) dan baru muncul setelah DO dicek', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    \App\Support\AccessManager::saveRoleKeys($role, \App\Support\AccessDefaults::keysFor(Role::firstOrCreate(['name' => 'Sales', 'guard_name' => 'web'])));
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+    $so = $do->salesOrders()->first();
+    \App\Models\SaleOrderItem::where('sale_order_id', $so->id)->update(['quantity' => 12]);   // sisa SO habis: langkah berikutnya = SJ
+
+    $this->actingAs($sales)->get(route('penjualan.so.show', $so))->assertOk()
+        ->assertSee('Tombol Buat Surat Jalan muncul setelah DO dicek')
+        ->assertDontSee(route('penjualan.sj.index').'"', false);
+
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $do->update(['status' => 'confirmed']);
+    $this->get(route('penjualan.so.show', $so))->assertOk()
+        ->assertSee(e(route('penjualan.sj.create', ['so_id' => $so->id, 'do_id' => $do->id])), false);
+});
+
+it('bug Sales Umum: centang Siapkan & Kirim (Lihat + Cek) yang disimpan Owner benar-benar berfungsi untuk peran non-gudang', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+
+    \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'penjualan.so.view']);
+    $this->actingAs($sales)->get(route('gudang.kiriman.check', $do->id))->assertForbidden();
+
+    \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'penjualan.so.view', 'gudang.kiriman.view', 'gudang.kiriman.process']);
+    \App\Support\Access::flush();
+    $this->actingAs($sales->fresh())->get(route('gudang.kiriman.index'))->assertOk();
+    $this->get(route('gudang.kiriman.check', $do->id))->assertOk();
+});
+
+it('migrasi Siapkan & Kirim: peran non-gudang yang tercentang tapi dulu tidak bisa dicabut, peran gudang tetap', function () {
+    $make = function (string $name, ?string $base) {
+        $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        $role->forceFill(['base_role' => $base])->save();
+        \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'gudang.kiriman.view', 'gudang.kiriman.process']);
+
+        return $role;
+    };
+    $sales = $make('Sales Mig Uji', 'Sales');
+    $staff = $make('Staff Gudang Mig Uji', 'Warehouse Staff');
+
+    (require database_path('migrations/2026_12_04_140001_fix_kiriman_checklist_access.php'))->up();
+
+    expect(\App\Support\AccessManager::roleKeys($sales->fresh()))->toBe(['penjualan.do.view'])
+        ->and(\App\Support\AccessManager::roleKeys($staff->fresh()))->toContain('gudang.kiriman.process');
+});

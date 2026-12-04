@@ -268,7 +268,12 @@ class DeliveryOrderController extends Controller
             'items' => 'required|array|min:1',
             'items.*.item_id' => 'required|exists:sale_order_items,id',
             'items.*.product_id' => 'required|exists:products,id',
-            'items.*.warehouses' => 'required|array',
+            // Barang tanpa stok bebas tidak punya kolom gudang di form: dilewati, barang lain tetap dibuatkan DO (feedback tester #9)
+            'items.*.warehouses' => 'nullable|array',
+            'items.*.warehouses.*' => 'nullable|numeric|min:0',
+        ], [
+            'items.*.warehouses.*.numeric' => 'Qty kirim per gudang harus berupa angka.',
+            'items.*.warehouses.*.min' => 'Qty kirim per gudang tidak boleh minus.',
         ]);
 
         $saleOrder = SaleOrder::findOrFail($request->input('sale_order_id'));
@@ -303,7 +308,7 @@ class DeliveryOrderController extends Controller
         foreach ($itemsPayload as $itemData) {
             $itemId = (int) $itemData['item_id'];
             $itemAllocated = 0;
-            foreach ($itemData['warehouses'] as $whId => $qty) {
+            foreach (($itemData['warehouses'] ?? []) as $whId => $qty) {
                 $itemAllocated += (float) $qty;
                 $totalAllocatedQty += (float) $qty;
             }
@@ -332,7 +337,7 @@ class DeliveryOrderController extends Controller
                 // Temukan gudang pertama yang memiliki alokasi
                 $firstWarehouseId = null;
                 foreach ($itemsPayload as $itemData) {
-                    foreach ($itemData['warehouses'] as $whId => $qty) {
+                    foreach (($itemData['warehouses'] ?? []) as $whId => $qty) {
                         if ((float) $qty > 0) {
                             $firstWarehouseId = (int) $whId;
                             break 2;
@@ -357,7 +362,7 @@ class DeliveryOrderController extends Controller
                 // Simpan items dan sumber gudang
                 foreach ($itemsPayload as $itemData) {
                     $totalItemQty = 0;
-                    foreach ($itemData['warehouses'] as $qty) {
+                    foreach (($itemData['warehouses'] ?? []) as $qty) {
                         $totalItemQty += (float) $qty;
                     }
 
@@ -372,7 +377,7 @@ class DeliveryOrderController extends Controller
                         'quantity' => $totalItemQty,
                     ]);
 
-                    foreach ($itemData['warehouses'] as $whId => $qty) {
+                    foreach (($itemData['warehouses'] ?? []) as $whId => $qty) {
                         $qtyFloat = (float) $qty;
                         if ($qtyFloat > 0) {
                             DeliveryOrderItemWarehouseSource::create([

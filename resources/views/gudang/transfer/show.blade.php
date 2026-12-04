@@ -350,6 +350,7 @@
                                 @if ($line->hasPendingShortage())
                                     <div class="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-amber-900">
                                         <span><strong>Selisih menunggu keputusan:</strong> {{ $line->transferItem?->product?->name ?? '-' }} kurang {{ number_format($line->shortageQty(), 0, ',', '.') }} (masih di gudang transit)</span>
+                                        @if ($canResolveShortage)
                                         @accessRoute('gudang.transfer.resolve-shortage')
                                         <button type="button"
                                                 @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'return', title: 'Kembalikan ke Gudang Asal', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
@@ -358,6 +359,9 @@
                                                 @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'loss', title: 'Catat sebagai Kerugian', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
                                                 class="px-3 py-1.5 font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Catat sebagai Kerugian</button>
                                         @endaccessRoute
+                                        @else
+                                        <span class="text-amber-800">Menunggu keputusan Owner / Inventory Manager.</span>
+                                        @endif
                                     </div>
                                 @else
                                     <div class="mt-1 text-gray-500">Selisih {{ $line->transferItem?->product?->name ?? '-' }} ({{ number_format($line->shortageQty(), 0, ',', '.') }}):
@@ -561,6 +565,7 @@
     @endaccessRoute
 
     {{-- Modal PUTUSKAN SELISIH TERIMA --}}
+    @if ($canResolveShortage)
     @accessRoute('gudang.transfer.resolve-shortage')
     <x-confirmation-modal name="resolve-shortage" title="Putuskan Selisih Terima" variant="warning"
         confirm-text="Ya, Simpan Keputusan" cancel-text="Batal" method="POST">
@@ -573,4 +578,5 @@
                class="mt-3 w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-amber-500 focus:border-amber-500">
     </x-confirmation-modal>
     @endaccessRoute
+    @endif
 @endsection

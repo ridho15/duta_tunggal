@@ -285,7 +285,9 @@ class StockTransferController extends Controller
             'shipments.items.resolver',
         ]);
 
-        return view('gudang.transfer.show', compact('transfer'));
+        $canResolveShortage = self::mayResolveShortage(Auth::user());
+
+        return view('gudang.transfer.show', compact('transfer', 'canResolveShortage'));
     }
 
     /**
@@ -544,6 +546,9 @@ class StockTransferController extends Controller
     public function resolveShortage(Request $request, StockTransferShipmentItem $shipmentItem)
     {
         $this->authorizeAccess('response stock transfer');
+        if (! self::mayResolveShortage(Auth::user())) {
+            abort(403, 'Selisih terima mutasi hanya bisa diputuskan oleh Owner / Inventory Manager. Solusi: minta Owner atau Inventory Manager membuka mutasi ini.');
+        }
         $transfer = $shipmentItem->shipment->stockTransfer;
         $validated = $request->validate([
             'resolution' => 'required|in:return,loss',
@@ -688,6 +693,13 @@ class StockTransferController extends Controller
     }
 
     /** Aturan akses Pindah Stok; dipakai juga untuk menampilkan tombol yang menuju ke sini (mis. dari detail GRN). */
+    /** Putuskan selisih terima: hanya Owner / Super Admin / Inventory Manager (+ duplikatnya), keputusan Ko Handy 4 Des 2026. */
+    public static function mayResolveShortage($user): bool
+    {
+        return $user && (MenuAccess::isSuper($user)
+            || $user->roles->contains(fn ($role) => \App\Support\AccessDefaults::roleMayHold($role, 'gudang.transfer.resolve')));
+    }
+
     public static function userMay($user, string $permission): bool
     {
         return $user && (MenuAccess::isSuper($user) || in_array('GDG', MenuAccess::codesFor($user)) || $user->can($permission));

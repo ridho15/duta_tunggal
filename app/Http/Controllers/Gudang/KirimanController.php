@@ -10,6 +10,7 @@ use App\Models\DeliveryOrderItemCheck;
 use App\Models\Rak;
 use App\Models\Warehouse;
 use App\Support\HpWarehouse;
+use App\Support\Access;
 use App\Support\MenuAccess;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
@@ -20,8 +21,17 @@ use Illuminate\View\View;
 
 class KirimanController extends Controller
 {
-    private function authorizeWarehouseAccess(): void
+    /**
+     * Peran yang dicentang Owner di checklist (Siapkan & Kirim: Lihat / Cek / Retur DO) boleh, walau bukan peran gudang
+     * (keputusan Rey 4 Des 2026, opsi 1: centang = benar-benar bisa). Selain itu aturan lama per nama peran.
+     */
+    private function authorizeWarehouseAccess(string $action = 'view'): void
     {
+        $user = Auth::user();
+        if ($user && Access::explicitlyGranted($user, "gudang.kiriman.{$action}")) {
+            return;
+        }
+
         abort_unless(
             MenuAccess::allows('hp_kiriman', Auth::user()),
             403,
@@ -122,7 +132,7 @@ class KirimanController extends Controller
      */
     public function check(DeliveryOrder $deliveryOrder): View|RedirectResponse
     {
-        $this->authorizeWarehouseAccess();
+        $this->authorizeWarehouseAccess('process');
         if (in_array($deliveryOrder->status, ['request_stock', 'request_approve'], true)) {
             return redirect()->route('gudang.kiriman.index', ['tab' => 'menunggu_stok', 'warehouse_id' => $deliveryOrder->warehouse_id])
                 ->with('error', "Konfirmasi stok {$deliveryOrder->do_number} dulu sebelum barangnya dicek.");
@@ -143,7 +153,7 @@ class KirimanController extends Controller
      */
     public function submitCheck(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
-        $this->authorizeWarehouseAccess();
+        $this->authorizeWarehouseAccess('process');
         if (! in_array($deliveryOrder->status, ['approved', 'confirmed'], true)) {
             return back()->with('error', "{$deliveryOrder->do_number} berstatus \"".DeliveryOrder::statusLabel($deliveryOrder->status).'", belum bisa dicek.');
         }
@@ -178,7 +188,7 @@ class KirimanController extends Controller
      */
     public function editQty(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
-        $this->authorizeWarehouseAccess();
+        $this->authorizeWarehouseAccess('process');
         $data = $request->validate([
             'quantities' => ['required', 'array'],
             'quantities.*' => ['required', 'numeric', 'min:0'],
@@ -204,7 +214,7 @@ class KirimanController extends Controller
      */
     public function retur(DeliveryOrder $deliveryOrder): View|RedirectResponse
     {
-        $this->authorizeWarehouseAccess();
+        $this->authorizeWarehouseAccess('retur');
         if ($deliveryOrder->hasIssuedSuratJalan()) {
             return redirect()->route('gudang.kiriman.check', $deliveryOrder->id)
                 ->with('error', "{$deliveryOrder->do_number} sudah punya Surat Jalan aktif, jadi tidak bisa diretur dari sini.");
@@ -224,7 +234,7 @@ class KirimanController extends Controller
      */
     public function submitRetur(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
-        $this->authorizeWarehouseAccess();
+        $this->authorizeWarehouseAccess('retur');
         if ($deliveryOrder->hasIssuedSuratJalan()) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'lines' => "{$deliveryOrder->do_number} sudah punya Surat Jalan aktif, jadi tidak bisa diretur dari sini.",
