@@ -256,3 +256,21 @@ it('feedback tester #9: SO campuran (1 barang ada stok, 1 tanpa stok) tetap bisa
     $do = DeliveryOrder::whereHas('salesOrders', fn ($q) => $q->where('sale_orders.id', $so->id))->firstOrFail();
     expect($do->deliveryOrderItem()->pluck('quantity', 'sale_order_item_id')->map(fn ($q) => (float) $q)->all())->toBe([$item->id => 10.0]);
 });
+
+it('feedback #sales: peran Sales (akses bawaan) bisa membuat SJ dari DO yang sudah dicek, lalu membuka SJ-nya', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $do->update(['status' => 'confirmed']);
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    \App\Support\AccessManager::saveRoleKeys($role, \App\Support\AccessDefaults::keysFor(Role::firstOrCreate(['name' => 'Sales', 'guard_name' => 'web'])));
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+
+    $this->actingAs($sales)->get(route('penjualan.sj.create'))->assertOk()->assertSee($do->do_number);
+    $res = $this->post(route('penjualan.sj.store'), [
+        'delivery_order_ids' => [$do->id], 'issued_at' => now()->toDateString(), 'delivery_method' => 'ekspedisi', 'expedition_name' => 'JNE',
+    ]);
+    $res->assertSessionHasNoErrors()->assertRedirect();
+    $this->get($res->headers->get('Location'))->assertOk();
+});
