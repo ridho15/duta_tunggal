@@ -96,7 +96,7 @@
                         </div>
                     @else
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 font-medium">
-                            Tidak ada stok bebas di gudang cabang ini.
+                            Tidak ada stok bebas di gudang cabang ini. Barang ini dilewati, barang lain tetap bisa dibuatkan DO.
                         </div>
                     @endif
                 </section>

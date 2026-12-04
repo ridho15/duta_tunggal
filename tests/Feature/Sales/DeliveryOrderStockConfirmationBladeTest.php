@@ -232,3 +232,27 @@ it('migrasi perbaikan: peran gudang diberi izin, peran non-gudang dicabut centan
         ->and(\App\Support\AccessManager::roleKeys($sales->fresh()))->toContain('gudang.kiriman.view')
         ->and(\App\Support\AccessManager::roleKeys($admin->fresh()))->toContain('gudang.kiriman.confirm');
 });
+
+it('feedback tester #9: SO campuran (1 barang ada stok, 1 tanpa stok) tetap bisa dibuatkan DO untuk barang yang ada stoknya', function () {
+    $ctx = stkContext();
+    stkSetStock($ctx['product'], $ctx['warehouse'], 30);
+    $kosong = stkProduct($ctx);
+    [$so, $item] = stkSaleOrder($ctx, 10);
+    $itemKosong = \App\Models\SaleOrderItem::create(['sale_order_id' => $so->id, 'product_id' => $kosong->id, 'quantity' => 5, 'delivered_quantity' => 0,
+        'unit_price' => 10000, 'discount' => 0, 'tax' => 0, 'tipe_pajak' => 'none', 'currency_id' => $ctx['idr']->id, 'warehouse_id' => $ctx['warehouse']->id]);
+
+    $this->actingAs($ctx['user'])->get(route('penjualan.do.create', ['so_id' => $so->id]))->assertOk()
+        ->assertSee('Tidak ada stok bebas di gudang cabang ini.');
+
+    // form halaman: barang tanpa stok tidak punya kolom gudang sama sekali
+    $this->post(route('penjualan.do.store'), [
+        'sale_order_id' => $so->id,
+        'items' => [
+            ['item_id' => $item->id, 'product_id' => $item->product_id, 'warehouses' => [$ctx['warehouse']->id => 10]],
+            ['item_id' => $itemKosong->id, 'product_id' => $kosong->id],
+        ],
+    ])->assertSessionHasNoErrors()->assertSessionHas('success');
+
+    $do = DeliveryOrder::whereHas('salesOrders', fn ($q) => $q->where('sale_orders.id', $so->id))->firstOrFail();
+    expect($do->deliveryOrderItem()->pluck('quantity', 'sale_order_item_id')->map(fn ($q) => (float) $q)->all())->toBe([$item->id => 10.0]);
+});
