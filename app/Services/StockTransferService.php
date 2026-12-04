@@ -295,6 +295,22 @@ class StockTransferService
         foreach ($stockTransfer->stockTransferItem as $item) {
             $fromCabang = (int) ($item->fromWarehouse?->cabang_id ?? 0);
             $toCabang = (int) ($item->toWarehouse?->cabang_id ?? 0);
+
+            // Selisih terima dicatat kerugian: beban cabang pengirim (Dr HPP / Cr Persediaan), juga untuk mutasi satu cabang
+            $loss = $fromCabang ? round($this->shortageValue($stockTransfer, $item, ['hilang']), 2) : 0.0;
+            if ($loss > 0) {
+                $inventoryCoa = $item->product?->resolveInventoryCoaOrDefault();
+                $cogsCoa = $item->product?->resolveCogsCoaOrDefault();
+                if (! $inventoryCoa || ! $cogsCoa) {
+                    throw ValidationException::withMessages(['journal' => sprintf(
+                        'Kerugian selisih mutasi %s tidak dapat dijurnal: akun %s produk %s tidak ditemukan. Solusi: lengkapi akun di master produk atau Bagan Akun (COA), lalu ulangi.',
+                        $stockTransfer->transfer_number, ! $cogsCoa ? 'HPP' : 'Persediaan', $item->product?->name ?? $item->product_id
+                    )]);
+                }
+                $add($cogsCoa->id, $fromCabang, $loss);
+                $add($inventoryCoa->id, $fromCabang, -$loss);
+            }
+
             if (! $fromCabang || ! $toCabang || $fromCabang === $toCabang) {
                 continue;
             }
@@ -349,7 +365,7 @@ class StockTransferService
                 'coa_id' => $coaId,
                 'date' => $date,
                 'reference' => $stockTransfer->transfer_number,
-                'description' => "Mutasi stok antar cabang {$stockTransfer->transfer_number} (nilai HPP)",
+                'description' => "Mutasi stok {$stockTransfer->transfer_number} (nilai HPP: antar cabang / kerugian selisih terima)",
                 'debit' => $net > 0 ? $net : 0,
                 'credit' => $net < 0 ? abs($net) : 0,
                 'journal_type' => 'stock_transfer',
@@ -363,14 +379,30 @@ class StockTransferService
     /** Nilai mutasi = Σ nilai kartu stok yang keluar dari gudang asal (qty dikirim × HPP) agar jurnal = Laporan Stok. */
     private function transferValue(StockTransfer $stockTransfer, StockTransferItem $item): float
     {
-        // Nilai = barang yang SUDAH keluar dari gudang asal (dikirim); sebelum dikirim belum ada perpindahan persediaan
-        return round(abs((float) StockMovement::query()
+        // Nilai = barang yang SUDAH keluar dari gudang asal (dikirim); sebelum dikirim belum ada perpindahan persediaan.
+        // Selisih terima yang dikembalikan / dicatat kerugian tidak pindah cabang, jadi dikurangkan.
+        $shipped = abs((float) StockMovement::query()
             ->where('from_model_type', StockTransfer::class)
             ->where('from_model_id', $stockTransfer->id)
             ->where('type', 'transfer_out')
             ->where('warehouse_id', $item->from_warehouse_id)
             ->where('meta->stock_transfer_item_id', $item->id)
-            ->sum('value')), 2);
+            ->sum('value'));
+
+        return round($shipped - $this->shortageValue($stockTransfer, $item, ['kembali', 'hilang']), 2);
+    }
+
+    /** Nilai selisih terima per item untuk leg tertentu ('kembali' = dikembalikan ke asal, 'hilang' = kerugian). */
+    private function shortageValue(StockTransfer $stockTransfer, StockTransferItem $item, array $legs): float
+    {
+        return abs((float) StockMovement::query()
+            ->where('from_model_type', StockTransfer::class)
+            ->where('from_model_id', $stockTransfer->id)
+            ->whereIn('type', ['transfer_in', 'adjustment_out'])
+            ->whereIn('meta->leg', $legs)
+            ->where(fn ($q) => $q->where('type', 'adjustment_out')->orWhere('warehouse_id', $item->from_warehouse_id))
+            ->where('meta->stock_transfer_item_id', $item->id)
+            ->sum('value'));
     }
 
     /**
@@ -444,10 +476,15 @@ class StockTransferService
         });
     }
 
-    /** TERIMA (gudang tujuan): seluruh isi satu pengiriman pindah dari gudang transit ke gudang/rak tujuan. */
-    public function receiveShipment(StockTransferShipment $shipment, ?int $userId = null): StockTransferShipment
+    /**
+     * TERIMA (gudang tujuan): qty diterima per barang pindah dari gudang transit ke gudang/rak tujuan. Kekurangan tetap di
+     * gudang transit sampai diputuskan (resolveShortage). Qty diterima tidak boleh melebihi qty dikirim.
+     *
+     * @param  array<int|string, float|int|string|null>|null  $receivedQty  [shipment_item_id => qty diterima]; null = diterima penuh
+     */
+    public function receiveShipment(StockTransferShipment $shipment, ?int $userId = null, ?array $receivedQty = null, ?string $note = null): StockTransferShipment
     {
-        return DB::transaction(function () use ($shipment, $userId) {
+        return DB::transaction(function () use ($shipment, $userId, $receivedQty, $note) {
             $locked = StockTransferShipment::query()->whereKey($shipment->getKey())->lockForUpdate()->firstOrFail();
             if ($locked->received_at !== null) {
                 throw ValidationException::withMessages(['shipment' => "Pengiriman {$locked->shipment_number} sudah diterima sebelumnya."]);
@@ -457,20 +494,119 @@ class StockTransferService
                 throw ValidationException::withMessages(['shipment' => 'Mutasi ini tidak dalam status Dikirim, sehingga tidak bisa diterima.']);
             }
 
-            foreach ($locked->items()->with('transferItem.fromWarehouse')->get() as $line) {
-                $item = $line->transferItem;
-                $meta = ['stock_transfer_item_id' => $item->id, 'shipment_id' => $locked->id, 'shipment_item_id' => $line->id];
-                $this->createMovement($transfer, $item, 'transfer_out', $locked->transit_warehouse_id, null, (float) $line->quantity, $meta + ['leg' => 'transit'],
-                    'Diterima gudang tujuan ' . $locked->shipment_number);
-                $this->createMovement($transfer, $item, 'transfer_in', $item->to_warehouse_id, $item->to_rak_id, (float) $line->quantity, $meta + ['leg' => 'terima'],
-                    'Diterima dari ' . ($item->fromWarehouse?->name ?? '-') . ' (' . $locked->shipment_number . ')');
+            $lines = $locked->items()->with('transferItem.fromWarehouse', 'transferItem.product')->get();
+            $plan = [];
+            $short = false;
+            foreach ($lines as $line) {
+                $shipped = (float) $line->quantity;
+                $raw = $receivedQty === null ? $shipped : ($receivedQty[$line->id] ?? null);
+                if ($raw === null || $raw === '' || ! is_numeric($raw)) {
+                    throw ValidationException::withMessages(['received' => sprintf(
+                        'Qty diterima %s belum diisi. Solusi: isi qty yang benar-benar sampai (0 bila tidak ada yang sampai).',
+                        $line->transferItem?->product?->name ?? $line->stock_transfer_item_id
+                    )]);
+                }
+                $qty = round((float) $raw, 2);
+                if ($qty < 0 || $qty > $shipped + 0.0001) {
+                    throw ValidationException::withMessages(['received' => sprintf(
+                        'Qty diterima %s (%s) harus antara 0 dan qty dikirim (%s). Solusi: kelebihan barang tidak bisa diterima lewat mutasi ini; hubungi gudang asal lalu catat lewat penyesuaian stok.',
+                        $line->transferItem?->product?->name ?? $line->stock_transfer_item_id, $this->qty($qty), $this->qty($shipped)
+                    )]);
+                }
+                $short = $short || $qty < $shipped - 0.0001;
+                $plan[] = [$line, $qty];
+            }
+            $note = trim((string) $note);
+            if ($short && mb_strlen($note) < 5) {
+                throw ValidationException::withMessages(['receive_note' => 'Ada barang yang diterima kurang dari qty dikirim. Solusi: isi alasan selisih minimal 5 karakter (mis. rusak di jalan, belum ikut naik kendaraan).']);
             }
 
-            $locked->update(['received_at' => now(), 'received_by' => $userId]);
+            foreach ($plan as [$line, $qty]) {
+                $item = $line->transferItem;
+                if ($qty > 0.0001) {
+                    $meta = ['stock_transfer_item_id' => $item->id, 'shipment_id' => $locked->id, 'shipment_item_id' => $line->id];
+                    $this->createMovement($transfer, $item, 'transfer_out', $locked->transit_warehouse_id, null, $qty, $meta + ['leg' => 'transit'],
+                        'Diterima gudang tujuan ' . $locked->shipment_number);
+                    $this->createMovement($transfer, $item, 'transfer_in', $item->to_warehouse_id, $item->to_rak_id, $qty, $meta + ['leg' => 'terima'],
+                        'Diterima dari ' . ($item->fromWarehouse?->name ?? '-') . ' (' . $locked->shipment_number . ')');
+                }
+                $line->update(['received_quantity' => $qty]);
+            }
+
+            $locked->update(['received_at' => now(), 'received_by' => $userId, 'receive_note' => $note !== '' ? $note : null]);
             $this->completeIfDone($transfer->fresh('stockTransferItem'));
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * PUTUSKAN SELISIH TERIMA: kekurangan satu barang pada satu pengiriman (masih di gudang transit) dikembalikan ke
+     * gudang asal ('return') atau dicatat sebagai kerugian cabang pengirim ('loss': Dr HPP / Cr Persediaan).
+     */
+    public function resolveShortage(StockTransferShipmentItem $shipmentItem, string $resolution, string $note, ?int $userId = null): StockTransferShipmentItem
+    {
+        if (! in_array($resolution, ['return', 'loss'], true)) {
+            throw ValidationException::withMessages(['resolution' => 'Pilih keputusan: kembalikan ke gudang asal atau catat sebagai kerugian.']);
+        }
+
+        return DB::transaction(function () use ($shipmentItem, $resolution, $note, $userId) {
+            $line = StockTransferShipmentItem::query()->whereKey($shipmentItem->getKey())->lockForUpdate()->firstOrFail();
+            if (! $line->hasPendingShortage()) {
+                throw ValidationException::withMessages(['shortage' => 'Selisih barang ini sudah diputuskan atau tidak ada selisih. Solusi: muat ulang halaman.']);
+            }
+            $shipment = $line->shipment()->firstOrFail();
+            $transfer = StockTransfer::query()->whereKey($shipment->stock_transfer_id)->lockForUpdate()->firstOrFail();
+            $item = $line->transferItem()->with(['product', 'fromWarehouse'])->firstOrFail();
+            $qty = $line->shortageQty();
+            $meta = ['stock_transfer_item_id' => $item->id, 'shipment_id' => $shipment->id, 'shipment_item_id' => $line->id];
+
+            if ($resolution === 'return') {
+                $this->createMovement($transfer, $item, 'transfer_out', $shipment->transit_warehouse_id, null, $qty, $meta + ['leg' => 'kembali'],
+                    'Selisih terima dikembalikan ke gudang asal (' . $shipment->shipment_number . ')');
+                $this->createMovement($transfer, $item, 'transfer_in', $item->from_warehouse_id, $item->from_rak_id, $qty, $meta + ['leg' => 'kembali'],
+                    'Kembali dari transit, selisih terima ' . $shipment->shipment_number);
+            } else {
+                StockMovement::create([
+                    'product_id' => $item->product_id,
+                    'warehouse_id' => $shipment->transit_warehouse_id,
+                    'quantity' => $qty,
+                    'value' => round($qty * $this->shippedUnitValue($line), 2),
+                    'type' => 'adjustment_out',
+                    'reference_id' => $transfer->transfer_number,
+                    'date' => now()->toDateString(),
+                    'notes' => 'Kerugian selisih terima mutasi ' . $shipment->shipment_number . ': ' . $note,
+                    'from_model_type' => StockTransfer::class,
+                    'from_model_id' => $transfer->id,
+                    'meta' => $meta + ['leg' => 'hilang'],
+                ]);
+            }
+
+            $line->update([
+                'shortage_resolution' => $resolution, 'shortage_resolved_at' => now(),
+                'shortage_resolved_by' => $userId, 'shortage_note' => $note,
+            ]);
+            $this->syncInterBranchJournal($transfer->fresh());
+            $this->completeIfDone($transfer->fresh('stockTransferItem'));
+
+            return $line->fresh();
+        });
+    }
+
+    /** Nilai per unit saat dikirim (kartu stok kirim pengiriman ini), agar selisih bernilai sama dengan yang keluar. */
+    private function shippedUnitValue(StockTransferShipmentItem $line): float
+    {
+        $out = StockMovement::query()
+            ->where('from_model_type', StockTransfer::class)
+            ->where('type', 'transfer_out')
+            ->where('meta->shipment_item_id', $line->id)
+            ->where('meta->leg', 'kirim')
+            ->first();
+        if ($out && (float) $out->quantity > 0) {
+            return abs((float) $out->value) / (float) $out->quantity;
+        }
+
+        return (float) ($line->transferItem?->product?->cost_price ?? 0);
     }
 
     /** TUTUP SISA: qty yang belum dikirim batal dikirim; cadangan stok asal dilepas. */
@@ -498,7 +634,11 @@ class StockTransferService
     private function completeIfDone(StockTransfer $transfer): void
     {
         $allReceived = ! $transfer->shipments()->whereNull('received_at')->exists();
-        if ($allReceived && ! $transfer->hasRemainingToShip() && $transfer->shipments()->exists()) {
+        $pendingShortage = StockTransferShipmentItem::query()
+            ->whereIn('stock_transfer_shipment_id', $transfer->shipments()->pluck('id'))
+            ->whereNull('shortage_resolution')->whereNotNull('received_quantity')
+            ->whereColumn('received_quantity', '<', 'quantity')->exists();
+        if ($allReceived && ! $pendingShortage && ! $transfer->hasRemainingToShip() && $transfer->shipments()->exists()) {
             $transfer->update(['status' => 'Completed']);
         }
     }

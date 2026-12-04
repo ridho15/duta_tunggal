@@ -216,6 +216,7 @@ return [
                         'ship' => ['Kirim Barang', ['ship'], ['update stock transfer']],
                         'receive' => ['Terima Barang', ['receive'], ['update stock transfer']],
                         'close' => ['Tutup Sisa', ['close-remaining'], ['response stock transfer']],
+                        'resolve' => ['Putuskan Selisih Terima', ['resolve-shortage'], ['response stock transfer']],
                         'void' => ['Void', ['void'], ['response stock transfer']],
                         'print' => ['Cetak', ['pdf'], ['view stock transfer']],
                     ],
