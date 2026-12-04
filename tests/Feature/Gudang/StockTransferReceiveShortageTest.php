@@ -126,3 +126,30 @@ it('lewat halaman: terima dengan qty diterima lalu putuskan selisih', function (
         ->assertSessionHas('success');
     expect($st->fresh()->status)->toBe('Completed');
 });
+
+it('putuskan selisih hanya Owner / Inventory Manager: peran lain ditolak 403 & tombol tidak tampil, centang tidak bisa diberikan', function () {
+    $staff = Role::firstOrCreate(['name' => 'Warehouse Staff', 'guard_name' => 'web']);
+    \Spatie\Permission\Models\Permission::firstOrCreate(['name' => 'response stock transfer', 'guard_name' => 'web']);
+    $staff->givePermissionTo('response stock transfer');
+    $user = User::factory()->create(['cabang_id' => $this->ctx['cabang']->id]);
+    $user->assignRole($staff);
+    [$st, , $shipment] = rsTransfer($this->ctx, $this->tujuan, 10);
+    $line = $shipment->items->first();
+    $this->svc->receiveShipment($shipment, null, [$line->id => 8], '2 belum dimuat');
+
+    $this->actingAs($user)->get(route('gudang.transfer.show', $st))->assertOk()
+        ->assertSee('Menunggu keputusan Owner / Inventory Manager')->assertDontSee('Catat sebagai Kerugian</button>', false);
+    $this->post(route('gudang.transfer.resolve-shortage', $line), ['resolution' => 'loss', 'note' => 'Coba putuskan'])->assertForbidden();
+    expect($line->fresh()->hasPendingShortage())->toBeTrue();
+
+    \App\Support\AccessManager::saveRoleKeys($staff, ['gudang.transfer.view', 'gudang.transfer.resolve']);
+    expect(\App\Support\AccessManager::roleKeys($staff->fresh()))->not->toContain('gudang.transfer.resolve');
+
+    $manager = Role::firstOrCreate(['name' => 'Inventory Manager', 'guard_name' => 'web']);
+    $manager->givePermissionTo('response stock transfer');
+    $mgr = User::factory()->create(['cabang_id' => $this->ctx['cabang']->id]);
+    $mgr->assignRole($manager);
+    $this->actingAs($mgr)->post(route('gudang.transfer.resolve-shortage', $line), ['resolution' => 'loss', 'note' => 'Pecah di jalan'])
+        ->assertSessionHas('success');
+    expect($line->fresh()->shortage_resolution)->toBe('loss');
+});
