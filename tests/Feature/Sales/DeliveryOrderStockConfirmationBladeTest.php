@@ -196,3 +196,39 @@ it('DO yang dipecah ke 2 gudang: tiap DO bernomor dengan kode gudangnya sendiri 
         ->and($numbers[$second->id])->toMatch('/^DO-'.preg_quote($second->kode, '/').'-\d{8}-\d{2}$/')
         ->and($numbers->unique())->toHaveCount(2);
 });
+
+it('bug 4 Des 2026: salinan Warehouse Staff yang dicentang Konfirmasi Stok DO benar-benar bisa konfirmasi (bukan 403)', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    $role = Role::firstOrCreate(['name' => 'Warehouse Staff Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Warehouse Staff'])->save();
+    \App\Support\AccessManager::saveRoleKeys($role, ['gudang.kiriman.view', 'gudang.kiriman.confirm', 'penjualan.do.view']);
+    $staff = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $staff->assignRole($role);
+
+    $this->actingAs($staff)->post(route('penjualan.do.confirmStock', $do->id))->assertRedirect()->assertSessionHas('success');
+    expect($do->fresh()->status)->toBe('approved');
+});
+
+it('migrasi perbaikan: peran gudang diberi izin, peran non-gudang dicabut centangnya, peran yang sudah bisa tetap', function () {
+    $make = function (string $name, array $keys) {
+        $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        \App\Support\AccessManager::saveRoleKeys($role, $keys);
+        // kondisi sebelum perbaikan: centang tersimpan tanpa izin lama
+        $role->revokePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('response delivery order'));
+
+        return $role;
+    };
+    $keys = ['gudang.kiriman.view', 'gudang.kiriman.confirm', 'penjualan.do.view', 'penjualan.do.send'];
+    $gudang = $make('Warehouse Staff', $keys);
+    $sales = $make('Sales', $keys);
+    $admin = $make('Admin', $keys);
+
+    (require database_path('migrations/2026_12_04_100001_fix_do_confirm_stock_access.php'))->up();
+
+    expect($gudang->fresh()->hasPermissionTo('response delivery order'))->toBeTrue()
+        ->and(\App\Support\AccessManager::roleKeys($gudang->fresh()))->toContain('gudang.kiriman.confirm')
+        ->and($sales->fresh()->hasPermissionTo('response delivery order'))->toBeFalse()
+        ->and(\App\Support\AccessManager::roleKeys($sales->fresh()))->not->toContain('gudang.kiriman.confirm')->not->toContain('penjualan.do.send')
+        ->and(\App\Support\AccessManager::roleKeys($sales->fresh()))->toContain('gudang.kiriman.view')
+        ->and(\App\Support\AccessManager::roleKeys($admin->fresh()))->toContain('gudang.kiriman.confirm');
+});
