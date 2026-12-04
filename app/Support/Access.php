@@ -228,6 +228,26 @@ class Access
         return $user->roles->isEmpty() && self::overrides($user) === [];
     }
 
+    /**
+     * Centang yang SENGAJA diberikan: ada di checklist tersimpan salah satu peran user (bukan akses bawaan) atau ditambahkan
+     * sebagai akses khusus user, dan tidak dicabut. Dipakai modul yang dulu hanya mengenal nama peran, agar centang = benar-benar bisa.
+     */
+    public static function explicitlyGranted(User $user, string $key): bool
+    {
+        if (! self::allows($key, $user)) {
+            return false;
+        }
+        if ((self::overrides($user)[$key] ?? null) === true) {
+            return true;
+        }
+
+        return $user->loadMissing('roles.permissions')->roles->contains(function ($role) use ($key) {
+            $names = $role->permissions->pluck('name');
+
+            return $names->contains(self::CONFIGURED) && $names->contains(self::PREFIX . $key);
+        });
+    }
+
     /** Punya salah satu centang (Lihat atau aksi apa pun) pada halaman ini. */
     public static function allowsAnyOnPage(string $pageKey, ?User $user = null): bool
     {

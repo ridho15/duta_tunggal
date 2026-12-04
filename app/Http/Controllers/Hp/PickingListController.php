@@ -17,7 +17,7 @@ class PickingListController extends Controller
         $user = $request->user();
         $warehouseId = (int) $request->query('warehouse');
 
-        abort_unless(MenuAccess::allows('hp_kiriman'), 403);
+        abort_unless(MenuAccess::allows('hp_kiriman') || \App\Support\Access::explicitlyGranted($user, 'gudang.kiriman.view'), 403);
         abort_unless(HpWarehouse::allows($user, $warehouseId) || MenuAccess::isSuper($user), 403);
 
         $warehouse = Warehouse::findOrFail($warehouseId);

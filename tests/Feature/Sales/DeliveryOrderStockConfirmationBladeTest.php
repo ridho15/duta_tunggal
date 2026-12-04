@@ -294,3 +294,37 @@ it('feedback #sales: tombol Buat Surat Jalan di halaman SO ke form Buat SJ (buka
     $this->get(route('penjualan.so.show', $so))->assertOk()
         ->assertSee(e(route('penjualan.sj.create', ['so_id' => $so->id, 'do_id' => $do->id])), false);
 });
+
+it('bug Sales Umum: centang Siapkan & Kirim (Lihat + Cek) yang disimpan Owner benar-benar berfungsi untuk peran non-gudang', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    app(DeliveryOrderService::class)->confirmStock($do);
+    $role = Role::firstOrCreate(['name' => 'Sales Umum Uji', 'guard_name' => 'web']);
+    $role->forceFill(['base_role' => 'Sales'])->save();
+    $sales = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $sales->assignRole($role);
+
+    \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'penjualan.so.view']);
+    $this->actingAs($sales)->get(route('gudang.kiriman.check', $do->id))->assertForbidden();
+
+    \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'penjualan.so.view', 'gudang.kiriman.view', 'gudang.kiriman.process']);
+    \App\Support\Access::flush();
+    $this->actingAs($sales->fresh())->get(route('gudang.kiriman.index'))->assertOk();
+    $this->get(route('gudang.kiriman.check', $do->id))->assertOk();
+});
+
+it('migrasi Siapkan & Kirim: peran non-gudang yang tercentang tapi dulu tidak bisa dicabut, peran gudang tetap', function () {
+    $make = function (string $name, ?string $base) {
+        $role = Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
+        $role->forceFill(['base_role' => $base])->save();
+        \App\Support\AccessManager::saveRoleKeys($role, ['penjualan.do.view', 'gudang.kiriman.view', 'gudang.kiriman.process']);
+
+        return $role;
+    };
+    $sales = $make('Sales Mig Uji', 'Sales');
+    $staff = $make('Staff Gudang Mig Uji', 'Warehouse Staff');
+
+    (require database_path('migrations/2026_12_04_140001_fix_kiriman_checklist_access.php'))->up();
+
+    expect(\App\Support\AccessManager::roleKeys($sales->fresh()))->toBe(['penjualan.do.view'])
+        ->and(\App\Support\AccessManager::roleKeys($staff->fresh()))->toContain('gudang.kiriman.process');
+});
