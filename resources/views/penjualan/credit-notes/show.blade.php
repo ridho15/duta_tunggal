@@ -3,7 +3,7 @@
 @section('title', "Detail Nota Kredit {$creditNote->credit_note_number} – Duta Tunggal ERP")
 
 @section('content')
-<div class="space-y-6" x-data="{ showIssueModal: false, showTaxDocModal: false, showVoidModal: false }">
+<div class="space-y-6" x-data="{ showIssueModal: {{ $errors->hasAny(['excess_settlement', 'refund_coa_id', 'refund_note']) ? 'true' : 'false' }}, showTaxDocModal: false, showVoidModal: false }">
     {{-- Header & Aksi --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
@@ -222,23 +222,36 @@
             </p>
         </div>
 
-        {{-- Alokasi Deposit Customer --}}
+        {{-- Kelebihan di atas piutang: saldo customer atau uang dikembalikan --}}
+        @php
+            $isRefund = $creditNote->excess_settlement === \App\Models\CreditNote::SETTLEMENT_REFUND;
+            $excessTitle = match (true) {
+                ! $creditNote->isIssued() && ! $creditNote->isVoid() => 'Kelebihan',
+                $isRefund => 'Uang Dikembalikan',
+                default => 'Saldo Customer',
+            };
+            $excessAmount = $creditNote->isDraft()
+                ? (float) ($impact['excess'] ?? 0)
+                : (float) $creditNote->applied_to_deposit + (float) $creditNote->applied_to_refund;
+        @endphp
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm bg-gradient-to-br from-blue-50/30 to-white">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-blue-800">Deposit Customer</span>
+                <span class="text-xs font-bold text-blue-800">{{ $excessTitle }}</span>
                 <span class="text-xs px-2 py-0.5 rounded font-bold {{ $creditNote->isIssued() ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-600' }}">
                     {{ $creditNote->isIssued() ? 'Tereksekusi' : 'Estimasi' }}
                 </span>
             </div>
             <div class="mt-2 text-2xl font-black text-blue-900">
-                @if ($creditNote->isIssued())
-                    Rp {{ number_format((float) $creditNote->applied_to_deposit, 0, ',', '.') }}
-                @else
-                    Rp {{ number_format((float) ($impact['to_deposit'] ?? 0), 0, ',', '.') }}
-                @endif
+                Rp {{ number_format($excessAmount, 0, ',', '.') }}
             </div>
             <p class="mt-2 text-xs text-blue-700">
-                Kelebihan kredit jadi saldo deposit customer.
+                @if ($creditNote->isDraft())
+                    {{ $excessAmount > 0 ? 'Dipilih saat terbit: kembalikan uang atau saldo customer.' : 'Tidak ada kelebihan.' }}
+                @elseif ($isRefund)
+                    Dari {{ $creditNote->refundCoa?->code }} {{ $creditNote->refundCoa?->name }}@if ($creditNote->refund_note) · {{ $creditNote->refund_note }}@endif
+                @else
+                    Masuk saldo deposit customer.
+                @endif
             </p>
         </div>
     </div>
@@ -510,7 +523,7 @@
         class="fixed inset-0 z-50 overflow-y-auto bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
         style="display: none;"
     >
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl" @click.outside="showIssueModal = false">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl" @click.outside="showIssueModal = false" x-data="{ settlement: @js(old('excess_settlement', '')) }">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h3 class="text-base font-bold text-gray-900 flex items-center gap-2">
                     <span class="p-1.5 bg-emerald-100 text-emerald-800 rounded-lg">
@@ -542,12 +555,12 @@
                         Rp {{ number_format((float) ($impact['apply_to_ar'] ?? $creditNote->applied_to_ar), 0, ',', '.') }}
                     </span>
                 </div>
-                <div class="flex justify-between text-blue-800 font-semibold">
-                    <span>Masuk ke Deposit Customer:</span>
-                    <span class="font-bold">
-                        Rp {{ number_format((float) ($impact['to_deposit'] ?? $creditNote->applied_to_deposit), 0, ',', '.') }}
-                    </span>
-                </div>
+                @if (($impact['excess'] ?? 0) > 0)
+                    <div class="flex justify-between text-blue-800 font-semibold">
+                        <span x-text="settlement === 'refund' ? 'Dikembalikan ke customer:' : (settlement === 'deposit' ? 'Masuk saldo customer:' : 'Lebih dari sisa piutang:')"></span>
+                        <span class="font-bold">Rp {{ number_format((float) $impact['excess'], 0, ',', '.') }}</span>
+                    </div>
+                @endif
                 <div class="text-[11px] text-gray-500 pt-1 border-t border-emerald-100">
                     Setelah terbit, dokumen final dan jurnal langsung diposting.
                 </div>
@@ -555,6 +568,43 @@
 
             <form method="POST" action="{{ route('penjualan.credit-notes.issue', $creditNote->id) }}" class="space-y-4">
                 @csrf
+                @if (($impact['excess'] ?? 0) > 0)
+                    <fieldset class="space-y-2">
+                        <legend class="block text-xs font-semibold text-gray-700 mb-1">Kelebihan Rp {{ number_format((float) $impact['excess'], 0, ',', '.') }} <span class="text-red-500">*</span></legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            @foreach (\App\Models\CreditNote::SETTLEMENT_LABELS as $value => $label)
+                                <label class="flex items-center gap-2 p-3 border rounded-lg text-sm cursor-pointer" :class="settlement === '{{ $value }}' ? 'border-[#15803d] bg-emerald-50' : 'border-gray-300'">
+                                    <input type="radio" name="excess_settlement" value="{{ $value }}" x-model="settlement" required class="text-[#15803d] focus:ring-[#15803d]">
+                                    <span class="font-semibold text-gray-800">{{ $label }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('excess_settlement')<span class="text-[11px] text-red-600 block">{{ $message }}</span>@enderror
+                    </fieldset>
+
+                    <div x-show="settlement === 'refund'" x-cloak class="space-y-3">
+                        <div>
+                            <label for="refund_coa_id" class="block text-xs font-semibold text-gray-700 mb-1">Dibayar dari kas/bank <span class="text-red-500">*</span></label>
+                            <select id="refund_coa_id" name="refund_coa_id" :required="settlement === 'refund'" :disabled="settlement !== 'refund'"
+                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]">
+                                <option value="">Pilih akun</option>
+                                @foreach ($cashBankAccounts as $coa)
+                                    <option value="{{ $coa->id }}" @selected((int) old('refund_coa_id') === $coa->id)>{{ $coa->code }} {{ $coa->name }}</option>
+                                @endforeach
+                            </select>
+                            @if ($cashBankAccounts->isEmpty())
+                                <span class="text-[11px] text-red-600 block mt-0.5">Belum ada akun kas/bank. Centang "Akun kas / bank" di Bagan Akun.</span>
+                            @endif
+                            @error('refund_coa_id')<span class="text-[11px] text-red-600 block mt-0.5">{{ $message }}</span>@enderror
+                        </div>
+                        <div>
+                            <label for="refund_note" class="block text-xs font-semibold text-gray-700 mb-1">Catatan pengembalian (opsional)</label>
+                            <input id="refund_note" type="text" name="refund_note" maxlength="255" value="{{ old('refund_note') }}" :disabled="settlement !== 'refund'" placeholder="Transfer BCA 05/12"
+                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]">
+                        </div>
+                    </div>
+                @endif
+
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         No. Nota Retur Pajak (opsional)
@@ -692,6 +742,9 @@
                     <li>Piutang invoice kembali <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_ar, 0, ',', '.') }}</span>.</li>
                     @if((float) $creditNote->applied_to_deposit > 0)
                         <li>Deposit customer ditarik <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_deposit, 0, ',', '.') }}</span>.</li>
+                    @endif
+                    @if((float) $creditNote->applied_to_refund > 0)
+                        <li>Pengembalian uang <span class="font-bold text-gray-900">Rp {{ number_format((float) $creditNote->applied_to_refund, 0, ',', '.') }}</span> dari {{ $creditNote->refundCoa?->code }} dibatalkan; uang harus sudah kembali.</li>
                     @endif
                     <li>Jurnal nota kredit ini dihapus.</li>
                 </ul>

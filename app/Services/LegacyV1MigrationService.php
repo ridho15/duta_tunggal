@@ -21,7 +21,7 @@ class LegacyV1MigrationService
 {
     public const PREFIX = ['inventory' => 'knr', 'inventory_cab' => 'dtm'];
 
-    public function __construct(private readonly LegacyInventoryMigrationService $inventory)
+    public function __construct(private readonly LegacyV1TargetResolver $targets)
     {
     }
 
@@ -37,7 +37,8 @@ class LegacyV1MigrationService
             'supplier_npwp', 'supplier_tempo', 'supplier_code', 'supplier_fax', 'supplier_contact', 'supplier_desc'],
         'inventories' => ['product_id', 'qty', 'qty_booking_mutation', 'qty_booking_sale'],
         'product_stocks' => ['product_id', 'min_qty'],
-        'stores' => ['id', 'store_code', 'store_name', 'status'],
+        'stores' => ['id', 'store_code', 'store_name', 'store_address', 'store_phone', 'status'],
+        'warehouses' => ['id', 'warehouse_name', 'warehouse_code', 'warehouse_address', 'warehouse_phone', 'warehouse_type', 'status'],
     ];
 
     /** Dibaca LegacyOrderRequestRehydrationService; bila tidak ada, Permintaan Barang V1 hanya masuk arsip. */
@@ -48,10 +49,21 @@ class LegacyV1MigrationService
 
     /** Nama kolom yang tidak disalin ke arsip (rahasia login). */
 
-    /** @return array<string, array{label: string, cabang_id: int, warehouse_id: int}> */
+    /**
+     * Target toko per sumber (cabang + gudang tempat toko V1), dicocokkan dari V1 oleh LegacyV1TargetResolver; null bila belum dibuat.
+     * Gudang per tempat V1 lain: LegacyV1TargetResolver::placeWarehouses().
+     *
+     * @return array<string, array{label: string, cabang_id: ?int, warehouse_id: ?int}>
+     */
     public static function targets(): array
     {
-        return config('legacy.v1.sources', []);
+        $resolver = app(LegacyV1TargetResolver::class);
+        $out = [];
+        foreach (array_keys(config('legacy.v1.sources', [])) as $source) {
+            $out[$source] = $resolver->target($source);
+        }
+
+        return $out;
     }
 
     public static function table(string $source, string $suffix): string
@@ -73,11 +85,10 @@ class LegacyV1MigrationService
             $add('error', 'Tabel legacy_transaction_archives belum ada di V2.', 'Jalankan php artisan migrate --force lalu ulangi.');
         }
 
-        $targets = self::targets();
-        $warehouses = [];
+        $labels = config('legacy.v1.sources', []);
+        $destinations = [];
         foreach ($sources as $source) {
-            $target = $targets[$source] ?? null;
-            if (! $target) {
+            if (! isset($labels[$source], self::PREFIX[$source])) {
                 $add('error', "Sumber {$source} tidak dikenal.", 'Pakai inventory dan/atau inventory_cab.');
 
                 continue;
@@ -122,24 +133,6 @@ class LegacyV1MigrationService
                 }
             }
 
-            $cabang = Cabang::withoutGlobalScopes()->find($target['cabang_id']);
-            $warehouse = Warehouse::withoutGlobalScopes()->find($target['warehouse_id']);
-            if (! $cabang) {
-                $add('error', "Cabang V2 id {$target['cabang_id']} untuk {$target['label']} tidak ada.",
-                    'Buat cabangnya di Master Cabang, lalu isi id-nya di .env (LEGACY_V1_*_CABANG_ID).');
-            }
-            if (! $warehouse) {
-                $add('error', "Gudang V2 id {$target['warehouse_id']} untuk {$target['label']} tidak ada.",
-                    'Buat gudangnya di Master Gudang, lalu isi id-nya di .env (LEGACY_V1_*_GUDANG_ID).');
-            } elseif ($cabang && (int) $warehouse->cabang_id !== (int) $cabang->id) {
-                $add('error', "Gudang {$warehouse->name} (id {$warehouse->id}) bukan milik cabang {$cabang->nama}.",
-                    'Pilih gudang yang milik cabang target di .env.');
-            }
-            if ($cabang && $warehouse && (int) $warehouse->cabang_id === (int) $cabang->id) {
-                $add('ok', "{$target['label']} → cabang {$cabang->nama} (id {$cabang->id}), gudang {$warehouse->name} (id {$warehouse->id}).");
-            }
-            $warehouses[$source] = (int) $target['warehouse_id'];
-
             foreach (['products' => 'product_code', 'customers' => 'customer_code', 'suppliers' => 'supplier_code'] as $suffix => $codeColumn) {
                 if (! isset($columns[$suffix])) {
                     continue;
@@ -153,30 +146,63 @@ class LegacyV1MigrationService
             }
 
             try {
-                $place = $this->inventory->stockPlace($source);
-                $add($place ? 'ok' : 'warn', $place ? "Stok V1 {$source} diambil dari {$place['type']} #{$place['id']}." : "Stok V1 {$source}: tidak ada stok dan lebih dari satu toko; semua stok 0.", '');
+                $plan = $this->targets->plan($source, true);
             } catch (\Throwable $e) {
-                $add('error', $e->getMessage(), $e instanceof \InvalidArgumentException ? '' : 'Periksa database V1 dan hak baca user aplikasi, lalu jalankan lagi.');
-            }
+                $add('error', "Target cabang/gudang {$source} tidak bisa ditentukan: " . $e->getMessage(), 'Periksa database V1 dan hak baca user aplikasi, lalu jalankan lagi.');
 
-            if ($warehouse) {
-                $existing = (int) DB::table('inventory_stocks')->where('warehouse_id', $warehouse->id)->where('qty_available', '<>', 0)->count();
-                $legacy = DB::table('legacy_transaction_archives')->where('source_name', $source)->exists();
-                if ($existing > 0 && ! $legacy && ! config('legacy.v1.allow_filled_warehouse')) {
-                    $add('error', "Gudang {$warehouse->name} sudah berisi {$existing} baris stok V2. Migrasi akan MENGGANTI stok barang yang sama dengan saldo V1.",
-                        'Pakai gudang kosong khusus V1 (isi id-nya di .env). Bila stok V2 di gudang ini memang boleh diganti, isi LEGACY_V1_IZINKAN_GUDANG_BERISI=1 lalu php artisan config:clear.');
-                } elseif ($existing > 0) {
-                    $add('warn', "Gudang {$warehouse->name} berisi {$existing} baris stok V2" . ($legacy ? ' (migrasi sebelumnya)' : '') . '. Stok barang yang sama diganti dengan saldo V1.', '');
+                continue;
+            }
+            foreach ($plan['errors'] as [$text, $fix]) {
+                $add('error', $text, $fix);
+            }
+            foreach ($plan['warnings'] as $text) {
+                $add('warn', $text);
+            }
+            if (! $plan['cabang']) {
+                continue;
+            }
+            $state = fn (?int $id, string $status) => $id ? "{$status}, id {$id}" : 'BELUM ADA: dibuat dari data V1 saat --execute';
+            $add('ok', "{$plan['label']}: toko V1 → cabang {$plan['cabang']['nama']} [{$plan['cabang']['kode']}] ({$state($plan['cabang']['id'], $plan['cabang']['status'])}).");
+            $cabangKey = $plan['cabang']['id'] ?: 'baru:' . mb_strtoupper($plan['cabang']['kode']);
+            foreach ($plan['places'] as $key => $place) {
+                $add('ok', "  {$key} V1" . ($place['stock'] ? ' (ada stok / stok minimum)' : ' (dirujuk dokumen)') . ($place['is_store'] ? ' [tempat toko]' : '')
+                    . " → gudang {$place['name']} [{$place['kode']}] ({$state($place['warehouse_id'], $place['status'])}).");
+                $destinations[$place['warehouse_id'] ?: "baru:{$cabangKey}|" . mb_strtoupper((string) $place['kode'])][] = "{$source} {$key}";
+                if (! $place['warehouse_id']) {
+                    continue;
+                }
+                // Stok V2 yang bukan saldo awal migrasi V1 (tidak punya mutasi legacy_opening untuk produk & gudang itu).
+                $foreign = (int) DB::table('inventory_stocks as s')->where('s.warehouse_id', $place['warehouse_id'])->where('s.qty_available', '<>', 0)
+                    ->whereNotExists(fn ($q) => $q->from('stock_movements as m')->whereColumn('m.warehouse_id', 's.warehouse_id')
+                        ->whereColumn('m.product_id', 's.product_id')->whereNull('m.deleted_at')->whereNotNull('m.meta->legacy_opening'))
+                    ->count();
+                if ($foreign > 0 && ! config('legacy.v1.allow_filled_warehouse')) {
+                    $add('error', "Gudang V2 \"{$place['name']}\" (id {$place['warehouse_id']}) sudah berisi {$foreign} baris stok V2 yang bukan hasil migrasi V1. Migrasi akan MENGGANTI stok barang yang sama dengan saldo V1.",
+                        'Pakai gudang kosong: ubah kode/nama gudang V2 itu agar tidak cocok dengan V1 (gudang baru dibuat otomatis) atau isi LEGACY_V1_*_GUDANG_ID. Bila stok V2 di gudang ini memang boleh diganti, isi LEGACY_V1_IZINKAN_GUDANG_BERISI=1 lalu php artisan config:clear.');
+                } elseif ($foreign > 0) {
+                    $add('warn', "Gudang {$place['name']} berisi {$foreign} baris stok V2 bukan hasil migrasi. Stok barang yang sama diganti dengan saldo V1 (diizinkan .env).");
                 }
             }
         }
 
-        if (count($warehouses) > 1 && count(array_unique($warehouses)) < count($warehouses)) {
-            $add('error', 'Pusat dan cabang V1 diarahkan ke gudang V2 yang sama. Stok sumber kedua akan menimpa stok sumber pertama.',
-                'Isi LEGACY_V1_PUSAT_GUDANG_ID dan LEGACY_V1_CABANG_GUDANG_ID dengan gudang berbeda.');
+        foreach ($destinations as $places) {
+            if (count($places) > 1) {
+                $add('error', 'Beberapa tempat V1 diarahkan ke gudang V2 yang sama: ' . implode(', ', $places) . '. Stok tempat kedua akan menimpa stok tempat pertama.',
+                    'Bedakan kode/nama gudang di V1 atau V2, atau ubah LEGACY_V1_*_GUDANG_ID, lalu jalankan lagi.');
+            }
         }
 
         return $checks;
+    }
+
+    /**
+     * Buat cabang/gudang V2 yang di preflight tertulis "BELUM ADA" (dari data toko/gudang V1). Hanya dipanggil dengan --execute; diulang = dipakai ulang.
+     *
+     * @return list<string>
+     */
+    public function createTargets(string $source): array
+    {
+        return $this->targets->apply($source);
     }
 
     /** @return array<string, int> nama tabel lengkap → jumlah baris (tepat) */
@@ -329,33 +355,36 @@ class LegacyV1MigrationService
             $add('Master', "Produk di kategori yang sama ({$label})", count($v1Cat), $catOk, null,
                 $source === 'inventory_cab' && in_array('inventory', $sources, true) ? 'tanpa kode yang juga ada di pusat (memakai kategori pusat)' : '');
 
-            // 3. Stok: per SKU (huruf besar/kecil sama), hanya tempat stok V1 yang dipetakan ke gudang target
-            $warehouseId = (int) (self::targets()[$source]['warehouse_id'] ?? 0);
-            $place = $this->inventory->stockPlace($source);
-            $where = $place ? ' WHERE place_type = ' . DB::getPdo()->quote($place['type']) . ' AND place_id = ' . (int) $place['id'] : '';
-            $v1Stock = [];
-            foreach (DB::cursor('SELECT p.product_code, COALESCE(i.qty, 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN (SELECT product_id, SUM(qty) AS qty FROM '
-                . self::table($source, 'inventories') . "{$where} GROUP BY product_id) i ON i.product_id = p.id") as $r) {
-                $sku = mb_strtoupper(trim((string) $r->product_code));
-                if ($sku !== '') {
-                    $v1Stock[$sku] = ($v1Stock[$sku] ?? 0) + (float) $r->qty;
+            // 3. Stok: per tempat V1 → gudang V2 hasil pemetaan, per SKU (huruf besar/kecil sama)
+            $plan = $this->targets->plan($source, true);
+            $warehouses = $this->targets->placeWarehouses($source);
+            foreach ($plan['places'] as $key => $place) {
+                $warehouseId = $warehouses[$key] ?? 0;
+                $v1Stock = [];
+                foreach (DB::cursor('SELECT p.product_code, COALESCE(i.qty, 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN (SELECT product_id, SUM(qty) AS qty FROM '
+                    . self::table($source, 'inventories') . ' WHERE place_type = ? AND place_id = ? GROUP BY product_id) i ON i.product_id = p.id', [$place['type'], $place['id']]) as $r) {
+                    $sku = mb_strtoupper(trim((string) $r->product_code));
+                    if ($sku !== '') {
+                        $v1Stock[$sku] = ($v1Stock[$sku] ?? 0) + (float) $r->qty;
+                    }
                 }
-            }
-            $v2Stock = [];
-            foreach (array_chunk(array_keys($v1Stock), 1000) as $chunk) {
-                foreach (DB::table('inventory_stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
-                    ->where('s.warehouse_id', $warehouseId)->whereNull('s.rak_id')->whereNull('p.deleted_at')->whereIn('p.sku', $chunk)
-                    ->groupBy('p.sku')->selectRaw('p.sku, SUM(s.qty_available) AS qty')->get() as $r) {
-                    $v2Stock[mb_strtoupper(trim((string) $r->sku))] = (float) $r->qty;
+                $v2Stock = [];
+                foreach (array_chunk(array_keys($v1Stock), 1000) as $chunk) {
+                    foreach (DB::table('inventory_stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
+                        ->where('s.warehouse_id', $warehouseId)->whereNull('s.rak_id')->whereNull('p.deleted_at')->whereIn('p.sku', $chunk)
+                        ->groupBy('p.sku')->selectRaw('p.sku, SUM(s.qty_available) AS qty')->get() as $r) {
+                        $v2Stock[mb_strtoupper(trim((string) $r->sku))] = (float) $r->qty;
+                    }
                 }
+                $diff = array_filter(array_keys($v1Stock), fn ($sku) => abs($v1Stock[$sku] - ($v2Stock[$sku] ?? 0.0)) >= 0.005);
+                $at = "{$label} {$key} → gudang id {$warehouseId}";
+                $add('Stok', "Total qty ({$at})", round(array_sum($v1Stock), 2), round(array_sum(array_intersect_key($v2Stock, $v1Stock)), 2));
+                $add('Stok', "Barang dengan qty V1 = V2 ({$at})", count($v1Stock), count($v1Stock) - count($diff), null,
+                    $diff ? 'contoh selisih: ' . implode(', ', array_slice($diff, 0, 5)) : '');
+                $opening = (float) DB::table('stock_movements')->whereNull('deleted_at')->where('warehouse_id', $warehouseId)->where('meta->legacy_opening', $source)
+                    ->selectRaw("COALESCE(SUM(CASE WHEN type = 'adjustment_out' THEN -quantity ELSE quantity END), 0) AS q")->value('q');
+                $add('Stok', "Saldo awal kartu stok ({$at})", round(array_sum($v1Stock), 2), round($opening, 2));
             }
-            $diff = array_filter(array_keys($v1Stock), fn ($sku) => abs($v1Stock[$sku] - ($v2Stock[$sku] ?? 0.0)) >= 0.005);
-            $add('Stok', "Total qty ({$label}) di gudang id {$warehouseId}", round(array_sum($v1Stock), 2), round(array_sum(array_intersect_key($v2Stock, $v1Stock)), 2));
-            $add('Stok', "Barang dengan qty V1 = V2 ({$label})", count($v1Stock), count($v1Stock) - count($diff), null,
-                $diff ? 'contoh selisih: ' . implode(', ', array_slice($diff, 0, 5)) : '');
-            $opening = (float) DB::table('stock_movements')->whereNull('deleted_at')->where('warehouse_id', $warehouseId)->where('meta->legacy_opening', $source)
-                ->selectRaw("COALESCE(SUM(CASE WHEN type = 'adjustment_out' THEN -quantity ELSE quantity END), 0) AS q")->value('q');
-            $add('Stok', "Saldo awal kartu stok ({$label})", round(array_sum($v1Stock), 2), round($opening, 2));
 
             // 4. Dokumen dibuat ulang di modul V2 (jumlah & nilai)
             $docs = fn (string $table, string $kind = 'document') => DB::table('legacy_transaction_archives')

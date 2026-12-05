@@ -224,7 +224,7 @@ class DocumentPrintBuilder
 
     public function creditNote(CreditNote $creditNote): array
     {
-        $creditNote->loadMissing(['invoice', 'customer', 'items.product', 'items.invoiceItem.product', 'createdBy', 'issuedBy']);
+        $creditNote->loadMissing(['invoice', 'customer', 'items.product', 'items.invoiceItem.product', 'createdBy', 'issuedBy', 'refundCoa']);
         $company = $this->company(Cabang::query()->find($creditNote->cabang_id), true);
 
         return [
@@ -256,6 +256,9 @@ class DocumentPrintBuilder
                 'subtotal' => (float) $creditNote->subtotal, 'tax' => (float) $creditNote->tax_amount,
                 'other_fee' => (float) $creditNote->other_fee_amount, 'total' => (float) $creditNote->total,
                 'to_receivable' => (float) $creditNote->applied_to_ar, 'to_deposit' => (float) $creditNote->applied_to_deposit,
+                'to_refund' => (float) $creditNote->applied_to_refund,
+                'refund_account' => $creditNote->refundCoa ? trim("{$creditNote->refundCoa->code} {$creditNote->refundCoa->name}") : null,
+                'refund_note' => $creditNote->refund_note,
             ],
             'signatures' => [
                 ['role' => 'Dibuat oleh', 'name' => $creditNote->createdBy?->name, 'caption' => 'Nama jelas / tanda tangan'],

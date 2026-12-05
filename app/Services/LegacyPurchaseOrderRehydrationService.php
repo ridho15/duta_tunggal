@@ -190,6 +190,7 @@ class LegacyPurchaseOrderRehydrationService
         $totalReceived = array_sum(array_column($items, '_received'));
         $tempoHutang = (int) (DB::table('suppliers')->where('id', $supplierId)->value('tempo_hutang') ?? 0);
         $now = now();
+        $target['warehouse_id'] = $target['places'][LegacyV1TargetResolver::placeKey($payload['location'] ?? '', $payload['location_id'] ?? 0)] ?? $target['warehouse_id'];
 
         return DB::transaction(function () use ($document, $items, $supplierId, $target, $createdBy, $rupiahCurrencyId, $documentDate, $deliveryDate, $tempoHutang, $status, $payload, $receiptDate, $totalReceived, $now) {
             $existingId = DB::table('purchase_orders')
@@ -455,10 +456,12 @@ class LegacyPurchaseOrderRehydrationService
 
         if ($cabangId <= 0 || $warehouseId <= 0) {
             $option = str_replace('_', '-', $prefix);
-            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum diisi. Solusi: isi LEGACY_V1_* di .env (config/legacy.php) atau opsi --{$option}cabang-id / --{$option}warehouse-id.");
+            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum ada di V2. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data toko V1), atau isi LEGACY_V1_* di .env atau opsi --{$option}cabang-id / --{$option}warehouse-id.");
         }
 
-        return ['cabang_id' => $cabangId, 'warehouse_id' => $warehouseId];
+        // Gudang per tempat V1 (purchases.location + location_id); tempat tanpa gudang V2 memakai gudang toko.
+        return ['cabang_id' => $cabangId, 'warehouse_id' => $warehouseId,
+            'places' => app(LegacyV1TargetResolver::class)->placeWarehouses($sourceName, $warehouseId)];
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

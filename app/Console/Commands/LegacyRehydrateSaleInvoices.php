@@ -67,7 +67,7 @@ class LegacyRehydrateSaleInvoices extends Command
         );
 
         $this->table(
-            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AR Records', 'Receipts', 'Returns', 'Skip: No SO', 'Skip: Duplicate', 'Skip: Belum Faktur V1'],
+            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AR Records', 'Receipts', 'Returns', 'Draf NK', 'Skip: No SO', 'Skip: Duplicate', 'Skip: Belum Faktur V1'],
             array_map(fn (array $row) => [
                 $row['source'],
                 $row['cabang_id'],
@@ -77,6 +77,7 @@ class LegacyRehydrateSaleInvoices extends Command
                 $row['ar_created'],
                 $row['receipts_created'],
                 $row['returns_created'],
+                $row['credit_note_drafts'],
                 $row['skipped_no_so'],
                 $row['skipped_duplicate'],
                 $row['skipped_not_invoiced'],

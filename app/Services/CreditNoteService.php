@@ -143,7 +143,7 @@ class CreditNoteService
      *
      * @throws ValidationException
      */
-    public function draftFromReturn(\App\Models\CustomerReturn $customerReturn, ?User $actor = null): CreditNote
+    public function draftFromReturn(\App\Models\CustomerReturn $customerReturn, ?User $actor = null, ?string $creditDate = null): CreditNote
     {
         $this->assertEnabled();
 
@@ -167,7 +167,7 @@ class CreditNoteService
             CreditNote::TYPE_RETURN,
             $quantities,
             "Retur {$customerReturn->return_number}: ".trim((string) $customerReturn->reason),
-            ['customer_return_id' => $customerReturn->id, 'credit_date' => ($customerReturn->completed_at ?? now())->toDateString()],
+            ['customer_return_id' => $customerReturn->id, 'credit_date' => $creditDate ?? ($customerReturn->completed_at ?? now())->toDateString()],
             $actor
         );
     }
@@ -233,6 +233,7 @@ class CreditNoteService
 
             $appliedToAr = (float) $locked->applied_to_ar;
             $appliedToDeposit = (float) $locked->applied_to_deposit;
+            $appliedToRefund = (float) $locked->applied_to_refund;
             $total = (float) $locked->total;
 
             // 1. Tarik kembali Deposit customer jika sebelumnya dialokasikan ke deposit
@@ -276,7 +277,7 @@ class CreditNoteService
                 $rate = $rate > 0 ? $rate : 1.0;
 
                 $ar->total = max(0.0, round((float) $ar->total + $total, 2));
-                $ar->paid = max(0.0, round((float) $ar->paid + $appliedToDeposit, 2));
+                $ar->paid = max(0.0, round((float) $ar->paid + $appliedToDeposit + $appliedToRefund, 2));
                 $ar->remaining = max(0.0, round((float) $ar->remaining + $appliedToAr, 2));
                 $ar->total_original = round((float) $ar->total / $rate, 4);
                 $ar->paid_original = round((float) $ar->paid / $rate, 4);
@@ -291,7 +292,7 @@ class CreditNoteService
                 $invoice->update(['status' => $invStatus]);
             }
 
-            // 4. Hapus / bersihkan entri jurnal akuntansi GL Credit Note
+            // 4. Hapus / bersihkan entri jurnal akuntansi GL Credit Note (termasuk Cr kas/bank pengembalian uang: uang dianggap kembali)
             JournalEntry::withoutGlobalScopes()
                 ->where('source_type', CreditNote::class)
                 ->where('source_id', $locked->id)
@@ -312,7 +313,10 @@ class CreditNoteService
     /**
      * Terbitkan: persetujuan, jurnal, piutang/Deposit, status invoice — atomik dan idempoten (dua panggilan = satu efek).
      *
-     * @param  array{override_reason?: string|null, tax_document_number?: string|null}  $options
+     * Kelebihan di atas sisa piutang diselesaikan menurut `excess_settlement`: `deposit` (saldo customer) atau `refund`
+     * (uang dikembalikan dari akun kas/bank `refund_coa_id`). Tanpa pilihan = deposit, kecuali `settlement_required` (form): wajib dipilih.
+     *
+     * @param  array{override_reason?: string|null, tax_document_number?: string|null, excess_settlement?: string|null, refund_coa_id?: int|string|null, refund_note?: string|null, settlement_required?: bool}  $options
      *
      * @throws ValidationException
      */
@@ -349,19 +353,23 @@ class CreditNoteService
                 }
             }
 
-            $impact = $this->impact($locked, $invoice, $ar);
+            [$settlement, $refundCoa] = $this->resolveSettlement($locked, $invoice, $ar, $options);
+            $impact = $this->impact($locked, $invoice, $ar, $settlement);
             $total = $impact['total'];
             $applyToAr = $impact['apply_to_ar'];
             $toDeposit = $impact['to_deposit'];
+            $toRefund = $impact['to_refund'];
 
-            $this->postJournal($locked, $invoice, $applyToAr, $toDeposit, $actor);
-            $this->applyToReceivable($ar, $invoice, $total, $applyToAr, $toDeposit);
+            $this->postJournal($locked, $invoice, $applyToAr, $toDeposit, $actor, $toRefund, $refundCoa);
+            $this->applyToReceivable($ar, $invoice, $total, $applyToAr, $impact['excess']);
             if ($toDeposit > self::EPS) {
                 $this->creditDeposit($locked, $invoice, $toDeposit, $actor);
             }
 
             $locked->forceFill([
                 'status' => CreditNote::STATUS_ISSUED, 'applied_to_ar' => $applyToAr, 'applied_to_deposit' => $toDeposit,
+                'excess_settlement' => $settlement, 'applied_to_refund' => $toRefund, 'refund_coa_id' => $refundCoa?->id,
+                'refund_note' => $refundCoa && filled($options['refund_note'] ?? null) ? mb_substr(trim((string) $options['refund_note']), 0, 255) : null,
                 'issued_by' => $actor->getKey(), 'issued_at' => now(),
                 'tax_document_number' => filled($options['tax_document_number'] ?? null) ? trim((string) $options['tax_document_number']) : $locked->tax_document_number,
             ])->save();
@@ -374,26 +382,29 @@ class CreditNoteService
 
     /**
      * Dampak PENERBITAN (fungsi murni): dipakai `issue()` DAN pratinjau modal (ImpactPreview) sehingga pesan tidak pernah berbeda dari hasil nyata.
-     * Bagian piutang = min(total, sisa piutang); kelebihan → Deposit Customer; status invoice sesudahnya.
+     * Bagian piutang = min(total, sisa piutang); kelebihan → Deposit Customer (`deposit`/null) atau dikembalikan tunai (`refund`); status invoice sesudahnya.
      *
-     * @return array{total: float, apply_to_ar: float, to_deposit: float, ar_after: array{total: float, paid: float, remaining: float}, invoice_status_after: ?string, fully_credited: bool}
+     * @return array{total: float, apply_to_ar: float, excess: float, to_deposit: float, to_refund: float, settlement: ?string, ar_after: array{total: float, paid: float, remaining: float}, invoice_status_after: ?string, fully_credited: bool}
      */
-    public function impact(CreditNote $creditNote, Invoice $invoice, AccountReceivable $ar): array
+    public function impact(CreditNote $creditNote, Invoice $invoice, AccountReceivable $ar, ?string $settlement = null): array
     {
         $total = round((float) $creditNote->total, 2);
         $applyToAr = round(min($total, max(0.0, (float) $ar->remaining)), 2);
-        $toDeposit = round($total - $applyToAr, 2);
+        $excess = round($total - $applyToAr, 2);
+        $refund = $settlement === CreditNote::SETTLEMENT_REFUND;
 
         $after = [
             'total' => max(0.0, (float) $ar->total - $total),
-            'paid' => max(0.0, (float) $ar->paid - $toDeposit),
+            'paid' => max(0.0, (float) $ar->paid - $excess),
             'remaining' => max(0.0, (float) $ar->remaining - $applyToAr),
         ];
         $creditedAfter = (float) CreditNote::query()->where('invoice_id', $invoice->id)->where('status', CreditNote::STATUS_ISSUED)->where('id', '!=', $creditNote->id)->sum('total') + $total;
         $status = $this->statusAfter($invoice, $creditedAfter, $after['remaining'], $after['paid']);
 
         return [
-            'total' => $total, 'apply_to_ar' => $applyToAr, 'to_deposit' => $toDeposit, 'ar_after' => $after,
+            'total' => $total, 'apply_to_ar' => $applyToAr, 'excess' => $excess,
+            'to_deposit' => $refund ? 0.0 : $excess, 'to_refund' => $refund ? $excess : 0.0,
+            'settlement' => $excess > self::EPS ? ($settlement ?? CreditNote::SETTLEMENT_DEPOSIT) : null, 'ar_after' => $after,
             'invoice_status_after' => $status, 'fully_credited' => $status === 'cancelled',
         ];
     }
@@ -481,7 +492,7 @@ class CreditNoteService
      *
      * @throws \RuntimeException akun belum diatur / jurnal tidak seimbang
      */
-    public function journalPlan(CreditNote $creditNote, Invoice $invoice, float $applyToAr, float $toDeposit): array
+    public function journalPlan(CreditNote $creditNote, Invoice $invoice, float $applyToAr, float $toDeposit, float $toRefund = 0.0, ?ChartOfAccount $refundCoa = null): array
     {
         $settings = app(AccountingSettings::class);
         $arCoa = ($invoice->arCoa?->exists ? $invoice->arCoa : null) ?? $settings->first('accounts_receivable');
@@ -523,6 +534,9 @@ class CreditNoteService
         if ($toDeposit > self::EPS) {
             $push($this->depositCoa($invoice), 'Nota Kredit - Kelebihan Bayar ke Deposit Customer', 0, $toDeposit, 'Akun Deposit Customer');
         }
+        if ($toRefund > self::EPS) {
+            $push($refundCoa, 'Nota Kredit - Pengembalian Uang ke Customer', 0, $toRefund, 'Akun kas/bank pengembalian uang');
+        }
 
         $debit = round(array_sum(array_column($entries, 'debit')), 2);
         $credit = round(array_sum(array_column($entries, 'credit')), 2);
@@ -533,9 +547,9 @@ class CreditNoteService
         return $entries;
     }
 
-    private function postJournal(CreditNote $creditNote, Invoice $invoice, float $applyToAr, float $toDeposit, User $actor): void
+    private function postJournal(CreditNote $creditNote, Invoice $invoice, float $applyToAr, float $toDeposit, User $actor, float $toRefund = 0.0, ?ChartOfAccount $refundCoa = null): void
     {
-        $entries = $this->journalPlan($creditNote, $invoice, $applyToAr, $toDeposit);
+        $entries = $this->journalPlan($creditNote, $invoice, $applyToAr, $toDeposit, $toRefund, $refundCoa);
         $currencyId = is_numeric($invoice->currency_id ?? null) ? (int) $invoice->currency_id : CurrencyConversionResolver::resolveCurrencyIdByCode('IDR');
         $rate = (float) ($invoice->exchange_rate ?: 1);
         $rate = $rate > 0 ? $rate : 1.0;
@@ -578,6 +592,47 @@ class CreditNoteService
         ])->filter(fn ($entry) => $entry['debit'] > 0 || $entry['credit'] > 0)->values()->all();
     }
 
+    /**
+     * Pilihan penyelesaian kelebihan + akun kas/bank (refund). Tanpa kelebihan → [null, null] (pilihan diabaikan).
+     *
+     * @return array{0: ?string, 1: ?ChartOfAccount}
+     *
+     * @throws ValidationException
+     */
+    private function resolveSettlement(CreditNote $creditNote, Invoice $invoice, AccountReceivable $ar, array $options): array
+    {
+        $excess = $this->impact($creditNote, $invoice, $ar)['excess'];
+        if ($excess <= self::EPS) {
+            return [null, null];
+        }
+
+        $choice = filled($options['excess_settlement'] ?? null) ? (string) $options['excess_settlement'] : null;
+        $amount = \App\Support\LineAmounts::money($excess);
+        if ($choice === null) {
+            if ($options['settlement_required'] ?? false) {
+                throw ValidationException::withMessages(['excess_settlement' => "Nota Kredit melebihi sisa piutang sebesar {$amount}. Pilih \"Kembalikan uang\" atau \"Jadikan saldo customer\", lalu terbitkan lagi."]);
+            }
+            $choice = CreditNote::SETTLEMENT_DEPOSIT;
+        }
+        if (! array_key_exists($choice, CreditNote::SETTLEMENT_LABELS)) {
+            throw ValidationException::withMessages(['excess_settlement' => "Pilihan \"{$choice}\" tidak dikenal. Pilih \"Kembalikan uang\" atau \"Jadikan saldo customer\"."]);
+        }
+        if ($choice === CreditNote::SETTLEMENT_DEPOSIT) {
+            return [$choice, null];
+        }
+
+        $coaId = (int) ($options['refund_coa_id'] ?? 0);
+        if ($coaId <= 0) {
+            throw ValidationException::withMessages(['refund_coa_id' => "Pengembalian uang {$amount} butuh akun kas/bank. Pilih akun kas/bank sumber uang, lalu terbitkan lagi."]);
+        }
+        $coa = ChartOfAccount::query()->cashBank()->where('chart_of_accounts.id', $coaId)->first();
+        if (! $coa) {
+            throw ValidationException::withMessages(['refund_coa_id' => 'Akun yang dipilih bukan akun kas/bank aktif. Pilih akun kas/bank dari daftar.']);
+        }
+
+        return [$choice, $coa];
+    }
+
     private function depositCoa(Invoice $invoice): ?ChartOfAccount
     {
         $settings = app(AccountingSettings::class);
@@ -585,14 +640,14 @@ class CreditNoteService
         return $settings->explicit('customer_deposit') ?? $settings->first('customer_deposit');
     }
 
-    /** AR.total −= NK; remaining −= bagian piutang; paid −= bagian yang dialihkan ke Deposit. Invarian: total − paid = remaining. */
-    private function applyToReceivable(AccountReceivable $ar, Invoice $invoice, float $total, float $applyToAr, float $toDeposit): void
+    /** AR.total −= NK; remaining −= bagian piutang; paid −= kelebihan (ke Deposit atau dikembalikan). Invarian: total − paid = remaining. */
+    private function applyToReceivable(AccountReceivable $ar, Invoice $invoice, float $total, float $applyToAr, float $excess): void
     {
         $rate = (float) ($ar->exchange_rate ?? 1);
         $rate = $rate > 0 ? $rate : 1.0;
 
         $ar->total = max(0.0, (float) $ar->total - $total);
-        $ar->paid = max(0.0, (float) $ar->paid - $toDeposit);
+        $ar->paid = max(0.0, (float) $ar->paid - $excess);
         $ar->remaining = max(0.0, (float) $ar->remaining - $applyToAr);
         $ar->total_original = round((float) $ar->total / $rate, 4);
         $ar->paid_original = round((float) $ar->paid / $rate, 4);

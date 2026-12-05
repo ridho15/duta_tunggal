@@ -72,10 +72,12 @@ class LegacySalesOrderRehydrationService
 
             // Pre-load lookup maps for fast in-memory resolution (avoids per-record DB queries)
             $this->preloadMaps($sourceName, $target['cabang_id']);
+            // Gudang baris = gudang V2 tempat V1 pengambilan barangnya (sales_inventory); tanpa tempat / lebih dari satu tempat = gudang toko.
+            $placeWarehouse = app(LegacyV1TargetResolver::class)->placeWarehouses($sourceName, $target['warehouse_id']);
 
             $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($documents) use (
-                    $sourceName, $target, $execute, $createdBy, $limit, $onProgress,
+                    $sourceName, $target, $placeWarehouse, $execute, $createdBy, $limit, $onProgress,
                     &$processed, &$upserted, &$skippedCustomer, &$skippedItems, &$missingProducts,
                     &$createdCustomers, &$unmappedStatus, &$unknownTaxType, &$goodsMismatch
                 ) {
@@ -90,6 +92,13 @@ class LegacySalesOrderRehydrationService
                         ->orderBy('legacy_id')
                         ->get()
                         ->groupBy('parent_legacy_id');
+                    $placesByLine = [];
+                    foreach (LegacyTransactionArchive::query()->where('source_name', $sourceName)->where('table_name', 'sales_inventory')
+                        ->whereIn('parent_legacy_id', $docIds)->get(['parent_legacy_id', 'payload']) as $link) {
+                        $linkPayload = is_array($link->payload) ? $link->payload : [];
+                        $place = LegacyV1TargetResolver::placeKey($linkPayload['location_type'] ?? '', $linkPayload['location_id'] ?? 0);
+                        $placesByLine[$link->parent_legacy_id . ':' . (int) ($linkPayload['product_id'] ?? 0)][$place] = true;
+                    }
                     $costByParent = LegacyTransactionArchive::query()
                         ->where('source_name', $sourceName)
                         ->where('table_name', 'sales_cost')
@@ -146,6 +155,7 @@ class LegacySalesOrderRehydrationService
                             }
 
                             $lineRate = $taxType === TaxTypeHelper::NONE ? 0.0 : ($headerRate > 0 ? $headerRate : (float) ($payload['tax_value'] ?? 0));
+                            $linePlaces = array_keys($placesByLine[$document->legacy_id . ':' . (int) ($payload['product_id'] ?? 0)] ?? []);
                             $items[] = [
                                 'product_id' => $productId,
                                 'quantity' => $quantity,
@@ -154,7 +164,7 @@ class LegacySalesOrderRehydrationService
                                 'discount' => (int) round((float) ($payload['discount_value'] ?? 0)),
                                 'tax' => (int) round($lineRate),
                                 'tipe_pajak' => $lineRate > 0 ? $taxType : TaxTypeHelper::NONE,
-                                'warehouse_id' => $target['warehouse_id'],
+                                'warehouse_id' => count($linePlaces) === 1 ? ($placeWarehouse[$linePlaces[0]] ?? $target['warehouse_id']) : $target['warehouse_id'],
                                 'rak_id' => null,
                             ];
                         }
@@ -577,8 +587,8 @@ class LegacySalesOrderRehydrationService
 
     private function sourceTarget(string $sourceName, array $options): array
     {
-        // Bawaan: config/legacy.php (LEGACY_V1_*); opsi command hanya menimpa bila diisi.
-        $config = config('legacy.v1.sources.' . $sourceName, []);
+        // Bawaan: target toko V1 hasil pencocokan (LegacyV1MigrationService::targets); opsi command hanya menimpa bila diisi.
+        $config = LegacyV1MigrationService::targets()[$sourceName] ?? [];
         $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
         $target = [
             'cabang_id' => (int) (($options[$prefix . 'cabang_id'] ?? null) ?: ($config['cabang_id'] ?? 0)),
@@ -586,7 +596,7 @@ class LegacySalesOrderRehydrationService
         ];
 
         if ($target['cabang_id'] <= 0 || $target['warehouse_id'] <= 0) {
-            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum diatur. Isi LEGACY_V1_*_CABANG_ID dan LEGACY_V1_*_GUDANG_ID di .env (config/legacy.php) atau opsi --inventory[-cab]-cabang-id / --inventory[-cab]-warehouse-id.");
+            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum ada di V2. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data toko V1), atau isi LEGACY_V1_*_CABANG_ID / _GUDANG_ID di .env atau opsi --inventory[-cab]-cabang-id / --inventory[-cab]-warehouse-id.");
         }
 
         return $target;

@@ -313,6 +313,12 @@
                                                 <span class="font-bold">Rp {{ number_format((float) $cn->applied_to_deposit, 0, ',', '.') }}</span>
                                             </div>
                                         @endif
+                                        @if ((float) $cn->applied_to_refund > 0)
+                                            <div class="flex items-center justify-between text-blue-700 gap-2 font-medium">
+                                                <span>Uang Kembali:</span>
+                                                <span class="font-bold">Rp {{ number_format((float) $cn->applied_to_refund, 0, ',', '.') }}</span>
+                                            </div>
+                                        @endif
                                     </div>
                                 @else
                                     <span class="text-xs text-gray-400 italic">Dihitung saat terbit</span>

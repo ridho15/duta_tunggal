@@ -168,9 +168,9 @@
                                     <div class="text-xs font-extrabold text-emerald-700">
                                         Rp {{ number_format($prod['sell_price'], 0, ',', '.') }}
                                     </div>
-                                    @if($prod['harga_batas'] > 0)
+                                    @if($prod['effective_min_price'] > 0)
                                         <div class="text-[9.5px] text-gray-400">
-                                            Min: Rp {{ number_format($prod['harga_batas'], 0, ',', '.') }}
+                                            Min: Rp {{ number_format($prod['effective_min_price'], 0, ',', '.') }}
                                         </div>
                                     @endif
                                 </div>
@@ -638,7 +638,7 @@
                     </div>
                     <div class="text-right">
                         <div class="font-extrabold text-emerald-700">Rp ${formatNumber(p.sell_price)}</div>
-                        ${p.harga_batas > 0 ? `<div class="text-[10px] text-gray-400">Min: Rp ${formatNumber(p.harga_batas)}</div>` : ''}
+                        ${p.effective_min_price > 0 ? `<div class="text-[10px] text-gray-400">Min: Rp ${formatNumber(p.effective_min_price)}</div>` : ''}
                     </div>
                 </div>
             `;
@@ -810,9 +810,9 @@
 
                         <div>
                             @if(true)
-                                ${item.harga_batas > 0 ? `
+                                ${item.effective_min_price > 0 ? `
                                     <span class="text-[10px] ${isBelowBoundary ? 'font-bold text-rose-600 bg-rose-100 px-1 py-0.5 rounded' : 'text-gray-400'}">
-                                        Batas Min: Rp ${formatNumber(item.harga_batas)}
+                                        Batas Min: Rp ${formatNumber(item.effective_min_price)}
                                     </span>
                                 ` : ''}
                             @endif

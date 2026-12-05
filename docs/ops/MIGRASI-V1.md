@@ -4,8 +4,10 @@ Yang dimigrasi hanya dua database V1 dutatunggal.com:
 
 | File dump | Database sementara | Tabel | Masuk ke V2 |
 |---|---|---|---|
-| `n1605981_inventory.sql` | `inventory` | `knr_*` | pusat: cabang `LEGACY_V1_PUSAT_CABANG_ID`, gudang `LEGACY_V1_PUSAT_GUDANG_ID` (bawaan 2 / 2) |
-| `n1605981_inventorycab.sql` | `inventory_cab` | `dtm_*` | cabang: `LEGACY_V1_CABANG_CABANG_ID`, `LEGACY_V1_CABANG_GUDANG_ID` (bawaan 3 / 3) |
+| `n1605981_inventory.sql` | `inventory` | `knr_*` | cabang & gudang sesuai toko/gudang V1 pusat |
+| `n1605981_inventorycab.sql` | `inventory_cab` | `dtm_*` | cabang & gudang sesuai toko/gudang V1 cabang |
+
+Target diambil dari V1 sendiri: toko V1 → cabang V2 dengan kode = kode toko (atau nama sama), tempat stok toko → gudang V2 toko itu, setiap gudang V1 yang berisi stok atau dirujuk dokumen → gudang V2 sendiri di cabang yang sama. Yang belum ada dibuat dari data V1 saat `--execute` (pengecekan menulis "BELUM ADA"). `LEGACY_V1_PUSAT_CABANG_ID/_GUDANG_ID` dan `LEGACY_V1_CABANG_CABANG_ID/_GUDANG_ID` di `.env` hanya diisi bila toko V1 harus masuk ke cabang/gudang V2 lain.
 
 Database lain (nepelindo, starmed, smd, dtk, ecommerce, panel_duta_tunggal) tidak dimigrasi; script menolak folder yang berisi dump lain.
 
@@ -41,7 +43,9 @@ Aturan yang dipakai (angka V1 selalu jadi patokan):
 - Invoice penjualan dibuat hanya untuk penjualan V1 yang sudah difakturkan atau dibayar; invoice pembelian hanya untuk pembelian yang barangnya sudah diterima.
 - PO lama dicatat sudah diterima sesuai qty V1, jadi tidak bisa diterima ulang di V2.
 - Dokumen hasil migrasi (nomor `LEGACY-`) tidak membuat jurnal. Pembayaran baru atas invoice lama di V2 hanya menjurnal pembayarannya.
-- Kode barang/supplier yang ada di pusat dan cabang memakai data pusat; data cabang tetap ada di arsip.
+- Kode barang/supplier/customer yang ada di pusat dan cabang memakai data pusat (nama, harga, pajak) dan tanpa cabang (terlihat di semua cabang); kode yang hanya ada di satu sumber milik cabang sumber itu. Data cabang tetap ada di arsip.
+- HPP produk dan nilai saldo awal tanpa PPN: `cost` V1 produk Inklusif dibagi (1 + PPN%), sama dengan penerimaan barang V2.
+- `percent_limit` V1 (harga jual minimum dalam % harga jual) → Harga Batas V2 = 100 − percent_limit (diskon maksimal %; 0 = tanpa diskon).
 - Stok dipesan (booking) V1 tidak dipindah sebagai reservasi; pesanan yang masih berjalan diinput ulang di V2.
 
 Semua langkah aman diulang: data dicari lewat kode / pasangan sumber + id V1, tidak dobel.
@@ -50,9 +54,10 @@ Semua langkah aman diulang: data dicari lewat kode / pasangan sumber + id V1, ti
 
 1. Latihan dulu di server staging dengan dump terbaru; baca laporan sampai semua `COCOK`.
 2. Tentukan tanggal potong (cut-off): V1 dibekukan (tidak ada transaksi baru) sejak dump diambil sampai V2 dipakai.
-3. Pastikan id cabang dan gudang target di V2 benar; isi di `.env` bila berbeda dari bawaan, lalu `php artisan config:clear`. Gudang target sebaiknya kosong: gudang yang sudah berisi stok V2 ditolak pengecekan, kecuali `LEGACY_V1_IZINKAN_GUDANG_BERISI=1` (stok barang yang sama diganti saldo V1).
+3. Baca bagian pengecekan: setiap toko/gudang V1 tertulis cabang/gudang V2 yang dipakai (cocok kode/nama) atau BELUM ADA (dibuat). Gudang V2 yang cocok tetapi sudah berisi stok V2 bukan hasil migrasi ditolak, kecuali `LEGACY_V1_IZINKAN_GUDANG_BERISI=1` (stok barang yang sama diganti saldo V1). Dua tempat V1 tidak boleh ke gudang yang sama.
 4. Saldo awal akuntansi (kas, bank, piutang, hutang, persediaan per tanggal cut-off) diinput lewat jurnal saldo awal di V2 oleh Accounting. Migrasi tidak membuat jurnal dari V1 karena V1 tidak punya buku besar.
-5. Foto/lampiran V1 (folder upload) disalin terpisah bila diperlukan; isi arsip menyimpan nama filenya.
+5. Retur V1 ("Retur Semua") dibuatkan draf Nota Kredit. Untuk menerbitkannya (pilih Kembalikan uang / Jadikan saldo customer) `.env` harus berisi `SALES_CONTROLS_CREDIT_NOTES=true`, lalu `php artisan config:clear`.
+6. Foto/lampiran V1 (folder upload) disalin terpisah bila diperlukan; isi arsip menyimpan nama filenya.
 
 ## Kembali ke kondisi sebelum migrasi
 
