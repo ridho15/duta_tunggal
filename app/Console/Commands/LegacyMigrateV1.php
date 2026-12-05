@@ -95,6 +95,9 @@ class LegacyMigrateV1 extends Command
 
                 return $this->finish(self::FAILURE, $execute);
             }
+            if ($command === 'legacy:import-master-data' && $options['source'] === end($sources)) {
+                $this->out('[OK   ] HPP produk dari rata-rata saldo awal V1 semua sumber: ' . $service->applyOpeningCost() . ' produk');
+            }
             if ($command === 'legacy:import-transaction-archive') {
                 foreach ($sources as $source) {
                     try {

@@ -19,6 +19,7 @@ class AuditPurchaseInvoices extends Command
     {
         $query = Invoice::withoutGlobalScopes()
             ->where('from_model_type', \App\Models\PurchaseOrder::class)
+            ->where('invoice_number', 'not like', 'LEGACY-%')   // invoice migrasi V1 memakai angka pajak V1, jangan "diperbaiki"
             ->with('accountPayable', 'invoiceItem');
 
         if ($this->option('invoice')) {

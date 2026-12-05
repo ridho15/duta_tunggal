@@ -432,6 +432,7 @@ class LegacySaleInvoiceRehydrationService
                 'invoice_item_id' => $invoiceItemId,
                 'quantity' => (float) $row->payload['qty_retur'],
                 'decision' => 'credit',
+                'qc_result' => 'pass',   // retur V1 sudah selesai; stok V1 sudah memuat barang retur
                 'qc_notes' => 'Retur V1 ' . ($row->payload['last_retur_date'] ?? ''),
                 'created_at' => $returnDate,
                 'updated_at' => now(),

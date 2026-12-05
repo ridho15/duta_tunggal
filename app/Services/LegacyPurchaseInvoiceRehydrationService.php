@@ -55,7 +55,7 @@ class LegacyPurchaseInvoiceRehydrationService
                 'Invoice pembelian hanya untuk PO V1 yang barangnya sudah diterima (V1 tidak punya hutang untuk PO "Belum Diterima").',
                 'Nilai = V1: total = total_purchases, PPN = total_tax_purchases, biaya include_invoice=1 = other_fee; DPP = total - PPN - biaya. Selisih pembulatan V1 (beberapa rupiah) diserap baris terbesar.',
                 'Idempotensi: skip jika invoice_number LEGACY-INV-PO-{source}-{legacy_id} sudah ada. Tanpa jurnal GL (data historis; saldo awal dari V1).',
-                'Pembayaran V1 → Pembayaran Hutang (VP-) dengan tanggal bayar V1 apa adanya; biaya V1 → Biaya Pembelian (REF-) tanpa serapan HPP/jurnal.',
+                'Pembayaran V1 → Pembayaran Hutang (LEGACY-VP-) dengan tanggal bayar V1 apa adanya; biaya V1 → Biaya Pembelian (REF-) tanpa serapan HPP/jurnal.',
             ],
         ];
 
@@ -278,7 +278,7 @@ class LegacyPurchaseInvoiceRehydrationService
                 $paidSoFar += $payment['value_idr'];
                 $amount = round($payment['value_idr'] / $rate, 2);
                 $vpId = (int) DB::table('vendor_payments')->insertGetId([
-                    'payment_number'            => $this->nextNumber('vendor_payments', 'payment_number', 'VP-' . $payment['date']->format('Ym') . '-'),
+                    'payment_number'            => $this->nextNumber('vendor_payments', 'payment_number', 'LEGACY-VP-' . $payment['date']->format('Ym') . '-'),
                     'cabang_id'                 => $cabangId,
                     'supplier_id'               => (int) $purchaseOrder->supplier_id,
                     'selected_invoices'         => json_encode([['invoice_id' => $invoiceId, 'amount' => $amount]]),
@@ -435,7 +435,7 @@ class LegacyPurchaseInvoiceRehydrationService
             'total_idr' => $totalIdr,
             'total' => $total,
             'subtotal' => $subtotal,
-            'ppn_rate' => $subtotal > 0 ? round($tax / $subtotal * 100, 2) : 0,
+            'ppn_rate' => (float) max([0, ...array_map(fn ($l) => (float) $l['tax_amount'] > 0 ? (float) $l['tax_rate'] : 0, $lines)]),   // tarif nominal; nilai PPN V1 ada di item (Invoice::ppn_amount)
             'tipe_pajak' => $taxTypeOfLargestTax,
             'other_fee' => $otherFee,
             'lines' => $lines,

@@ -374,6 +374,11 @@ class Invoice extends Model
      */
     public function getPpnAmountAttribute(): float
     {
+        // Invoice migrasi V1: PPN apa adanya dari V1 (aturan pajak V1 berbeda), tersimpan per item.
+        if (str_starts_with((string) $this->invoice_number, 'LEGACY-')) {
+            return round((float) $this->invoiceItem()->sum('tax_amount'), 2);
+        }
+
         $dpp = (float) ($this->subtotal ?? $this->dpp ?? 0);
         $rate = $this->effective_ppn_rate;
         return $rate > 0 ? round($dpp * $rate / 100, 2) : 0.0;

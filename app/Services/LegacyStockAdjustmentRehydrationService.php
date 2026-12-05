@@ -150,7 +150,7 @@ class LegacyStockAdjustmentRehydrationService
                                     'rak_id'              => null,
                                     'current_qty'         => round($oldQty, 2),
                                     'adjusted_qty'        => round($newQty, 2),
-                                    'difference_qty'      => round(abs($diffQty), 2),
+                                    'difference_qty'      => round($diffQty, 2),   // V2: negatif untuk pengurangan (StockAdjustmentService)
                                     'unit_cost'           => 0,
                                     'difference_value'    => 0,
                                     'notes'               => null,

@@ -405,12 +405,37 @@ class LegacyV1MigrationService
             }
         }
 
+        $open = DB::table('stock_movements as m')->join('products as p', 'p.id', '=', 'm.product_id')->whereNull('m.deleted_at')
+            ->where('m.type', 'adjustment_in')->whereNotNull('m.meta->legacy_opening')
+            ->selectRaw('COALESCE(SUM(m.value), 0) AS v1, COALESCE(SUM(m.quantity * p.cost_price), 0) AS v2, COALESCE(SUM(m.quantity), 0) AS qty')->first();
+        $add('Stok', 'Nilai persediaan awal (qty × HPP V1 vs qty × HPP produk V2)', round((float) $open->v1, 2), round((float) $open->v2, 2),
+            abs((float) $open->v1 - (float) $open->v2) <= 0.005 * (float) $open->qty + 0.005, 'toleransi pembulatan HPP rata-rata Rp 0,005 per unit');
+
         return $rows;
     }
 
     private function compareDocs(callable $add, string $label, string $name, int $v1, int $v2): void
     {
         $add('Dokumen', "{$name} ({$label})", $v1, $v2, null, $v1 !== $v2 ? 'lihat log langkah rehidrasi: dokumen dilewati beserta alasannya' : '');
+    }
+
+    /**
+     * HPP produk = rata-rata tertimbang qty saldo awal V1 dari semua sumber (nilai movement LEGACY-OPEN = qty × HPP sumbernya).
+     * Tanpa ini HPP ditimpa sumber terakhir (pusat) walau stoknya 0 di pusat, sehingga pengiriman stok cabang dinilai salah.
+     * Produk tanpa saldo awal tetap memakai HPP hasil impor master. Aman diulang.
+     */
+    public function applyOpeningCost(): int
+    {
+        $rows = DB::table('stock_movements')->whereNull('deleted_at')->where('type', 'adjustment_in')->whereNotNull('meta->legacy_opening')
+            ->groupBy('product_id')->havingRaw('SUM(quantity) > 0')
+            ->selectRaw('product_id, SUM(quantity) AS qty, SUM(value) AS value')->get();
+        $updated = 0;
+        foreach ($rows as $r) {
+            $updated += DB::table('products')->where('id', $r->product_id)
+                ->update(['cost_price' => round((float) $r->value / (float) $r->qty, 2), 'updated_at' => now()]);
+        }
+
+        return $updated;
     }
 
     /** Nama di arsip: tanpa prefix knr_/dtm_ (sama dengan legacy:import-transaction-archive), tabel lain nama lengkap. */
