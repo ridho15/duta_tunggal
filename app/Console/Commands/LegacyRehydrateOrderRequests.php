@@ -14,8 +14,8 @@ class LegacyRehydrateOrderRequests extends Command
         {--to= : Tanggal akhir request_date (Y-m-d)}
         {--limit=0 : Batasi jumlah request untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-warehouse-id=2 : Target warehouse untuk source inventory}
-        {--inventory-cab-warehouse-id=3 : Target warehouse untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = config legacy.v1.sources)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = config legacy.v1.sources)}
         {--chunk-size=500 : Jumlah dokumen per batch untuk menghemat memori}
         {--execute : Tulis hasil rehidrasi ke order_requests dan order_request_items}';
 
@@ -33,8 +33,8 @@ class LegacyRehydrateOrderRequests extends Command
                 'to' => $this->option('to'),
                 'limit' => $this->option('limit'),
                 'created_by' => $this->option('created-by'),
-                'inventory_warehouse_id' => $this->option('inventory-warehouse-id'),
-                'inventory_cab_warehouse_id' => $this->option('inventory-cab-warehouse-id'),
+                'inventory_cabang_id' => $this->option('inventory-cabang-id'),
+                'inventory_cab_cabang_id' => $this->option('inventory-cab-cabang-id'),
                 'chunk_size' => $this->option('chunk-size'),
                 'execute' => $execute,
                 'on_progress' => function (int $processed): void {
@@ -64,10 +64,9 @@ class LegacyRehydrateOrderRequests extends Command
         );
 
         $this->table(
-            ['Source', 'Warehouse', 'Cabang', 'Documents', 'Processed', 'Requests', 'Items', 'Skip: Duplicate', 'Skip: No Items', 'Skip: No Product'],
+            ['Source', 'Cabang', 'Documents', 'Processed', 'Requests', 'Items', 'Skip: Duplicate', 'Skip: No Items', 'Skip: No Product'],
             array_map(fn (array $row) => [
                 $row['source'],
-                $row['warehouse_id'],
                 $row['cabang_id'],
                 $row['documents'],
                 $row['processed'],

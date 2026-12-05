@@ -18,7 +18,7 @@ use InvalidArgumentException;
  */
 class LegacyStockAdjustmentRehydrationService
 {
-    private array $productMap = []; // 'sourceName:skuKey' → ERP product_id
+    private array $productMap = []; // SKU (huruf besar) → ERP product_id
 
     public function rehydrate(array $options = []): array
     {
@@ -48,9 +48,12 @@ class LegacyStockAdjustmentRehydrationService
         ];
 
         $this->preloadProductMap();
+        $inventory = app(LegacyInventoryMigrationService::class);
 
         foreach ($sourceNames as $sourceName) {
             $warehouseId = $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId;
+            $place = $this->sourcePlace($inventory, $sourceName);
+            $skippedPlace = 0;
 
             $totalDocuments = $this->adjustmentQuery($sourceName, $dateFrom, $dateTo, 0)->count();
             if ($limit > 0) {
@@ -64,8 +67,8 @@ class LegacyStockAdjustmentRehydrationService
 
             $this->adjustmentQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($rows) use (
-                    $sourceName, $warehouseId, $execute, $createdBy, $limit, $onProgress,
-                    &$processed, &$created, &$skippedDuplicate, &$skippedNoProduct
+                    $sourceName, $warehouseId, $place, $execute, $createdBy, $limit, $onProgress,
+                    &$processed, &$created, &$skippedDuplicate, &$skippedNoProduct, &$skippedPlace
                 ) {
                     $stopRequested = false;
 
@@ -93,10 +96,17 @@ class LegacyStockAdjustmentRehydrationService
                             continue;
                         }
 
-                        // Resolve product
-                        $legacyProductId = (int) ($payload['product_id'] ?? 0);
-                        $productCode     = (string) ($row->product_code ?? '');
-                        $productId = $this->resolveProduct($sourceName, $legacyProductId, $productCode);
+                        // Penyesuaian di tempat V1 lain tidak dipaksa ke gudang sumber ini.
+                        if (! $place || strtolower(trim((string) ($payload['place_type'] ?? ''))) !== strtolower($place['type'])
+                            || (int) ($payload['place_id'] ?? 0) !== $place['id']) {
+                            $skippedPlace++;
+                            if ($onProgress) {
+                                ($onProgress)($processed);
+                            }
+                            continue;
+                        }
+
+                        $productId = $this->resolveProduct($sourceName, (string) ($row->product_code ?? ''));
 
                         if (! $productId) {
                             $skippedNoProduct++;
@@ -117,39 +127,40 @@ class LegacyStockAdjustmentRehydrationService
                         if ($execute) {
                             $now = now();
 
-                            $adjId = (int) DB::table('stock_adjustments')->insertGetId([
-                                'adjustment_number' => $adjNumber,
-                                'adjustment_date'   => $adjDate->toDateString(),
-                                'warehouse_id'      => $warehouseId,
-                                'adjustment_type'   => $adjType,
-                                'reason'            => $payload['description'] ?? 'Legacy stock adjustment',
-                                'notes'             => 'Migrated from ' . $sourceName . ' (legacy ID: ' . $row->legacy_id . ')',
-                                'status'            => 'approved',
-                                'created_by'        => $createdBy,
-                                'approved_by'       => $createdBy,
-                                'approved_at'       => $adjDate,
-                                'created_at'        => $adjDate,
-                                'updated_at'        => $now,
-                            ]);
+                            // Hanya rekam jejak: ditulis lewat DB::table (tanpa observer), inventory_stocks tidak berubah.
+                            DB::transaction(function () use ($adjNumber, $adjDate, $warehouseId, $adjType, $payload, $sourceName, $row, $createdBy, $now, $productId, $oldQty, $newQty, $diffQty): void {
+                                $adjId = (int) DB::table('stock_adjustments')->insertGetId([
+                                    'adjustment_number' => $adjNumber,
+                                    'adjustment_date'   => $adjDate->toDateString(),
+                                    'warehouse_id'      => $warehouseId,
+                                    'adjustment_type'   => $adjType,
+                                    'reason'            => $payload['description'] ?? 'Legacy stock adjustment',
+                                    'notes'             => 'Migrated from ' . $sourceName . ' (legacy ID: ' . $row->legacy_id . ')',
+                                    'status'            => 'approved',
+                                    'created_by'        => $createdBy,
+                                    'approved_by'       => $createdBy,
+                                    'approved_at'       => $adjDate,
+                                    'created_at'        => $adjDate,
+                                    'updated_at'        => $now,
+                                ]);
 
-                            DB::table('stock_adjustment_items')->insert([
-                                'stock_adjustment_id' => $adjId,
-                                'product_id'          => $productId,
-                                'rak_id'              => null,
-                                'current_qty'         => round($oldQty, 2),
-                                'adjusted_qty'        => round($newQty, 2),
-                                'difference_qty'      => round(abs($diffQty), 2),
-                                'unit_cost'           => 0,
-                                'difference_value'    => 0,
-                                'notes'               => null,
-                                'created_at'          => $adjDate,
-                                'updated_at'          => $now,
-                            ]);
-
-                            $created++;
-                        } else {
-                            $created++;
+                                DB::table('stock_adjustment_items')->insert([
+                                    'stock_adjustment_id' => $adjId,
+                                    'product_id'          => $productId,
+                                    'rak_id'              => null,
+                                    'current_qty'         => round($oldQty, 2),
+                                    'adjusted_qty'        => round($newQty, 2),
+                                    'difference_qty'      => round(abs($diffQty), 2),
+                                    'unit_cost'           => 0,
+                                    'difference_value'    => 0,
+                                    'notes'               => null,
+                                    'created_at'          => $adjDate,
+                                    'updated_at'          => $now,
+                                ]);
+                            });
                         }
+
+                        $created++;
 
                         if ($onProgress) {
                             ($onProgress)($processed);
@@ -158,6 +169,10 @@ class LegacyStockAdjustmentRehydrationService
 
                     return ! $stopRequested;
                 });
+
+            if ($skippedPlace > 0) {
+                $summary['notes'][] = "{$sourceName}: {$skippedPlace} penyesuaian dilewati karena tempat V1-nya bukan tempat stok sumber ini (tidak terpetakan ke gudang ERP). Data aslinya tetap di arsip legacy.";
+            }
 
             $summary['rows'][] = [
                 'source'           => $sourceName,
@@ -177,32 +192,42 @@ class LegacyStockAdjustmentRehydrationService
 
     private function preloadProductMap(): void
     {
-        $this->productMap = [];
-        $rows = DB::table('products')->whereNull('deleted_at')->get(['id', 'sku']);
-
-        foreach ($rows as $row) {
-            $sku = strtolower((string) $row->sku);
-            $id  = (int) $row->id;
-            $this->productMap[$sku] = $id;
-        }
+        // Kunci SKU tidak membedakan huruf besar/kecil, sama dengan indeks unik products.sku dan import master data.
+        $this->productMap = DB::table('products')->whereNull('deleted_at')->pluck('id', 'sku')
+            ->mapWithKeys(fn ($id, $sku) => [mb_strtoupper(trim((string) $sku)) => (int) $id])
+            ->all();
     }
 
-    private function resolveProduct(string $sourceName, int $legacyProductId, string $productCode): ?int
+    private function resolveProduct(string $sourceName, string $productCode): ?int
     {
-        // Try product by code from archive
-        if ($productCode !== '') {
-            $candidates = $sourceName === 'inventory_cab'
-                ? ['cab-' . strtolower($productCode), strtolower($productCode)]
-                : [strtolower($productCode)];
+        $code = mb_strtoupper(trim($productCode));
+        if ($code === '') {
+            return null;
+        }
 
-            foreach ($candidates as $c) {
-                if (isset($this->productMap[$c])) {
-                    return $this->productMap[$c];
-                }
+        // 'CAB-' hanya untuk data lama yang diimpor dengan --key-prefix=CAB-.
+        $candidates = $sourceName === 'inventory_cab' ? [$code, 'CAB-' . $code] : [$code];
+        foreach ($candidates as $candidate) {
+            if (isset($this->productMap[$candidate])) {
+                return $this->productMap[$candidate];
             }
         }
 
         return null;
+    }
+
+    private function sourcePlace(LegacyInventoryMigrationService $inventory, string $sourceName): ?array
+    {
+        try {
+            return $inventory->stockPlace($sourceName);
+        } catch (InvalidArgumentException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            throw new InvalidArgumentException(
+                "Tempat stok V1 {$sourceName} tidak bisa dibaca: {$exception->getMessage()}. "
+                . 'Solusi: muat database V1 (inventory / inventory_cab) di server MySQL yang sama lalu ulangi.'
+            );
+        }
     }
 
     private function adjustmentQuery(string $sourceName, ?Carbon $dateFrom, ?Carbon $dateTo, int $limit)

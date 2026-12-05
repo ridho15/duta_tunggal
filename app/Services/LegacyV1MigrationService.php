@@ -21,6 +21,10 @@ class LegacyV1MigrationService
 {
     public const PREFIX = ['inventory' => 'knr', 'inventory_cab' => 'dtm'];
 
+    public function __construct(private readonly LegacyInventoryMigrationService $inventory)
+    {
+    }
+
     /** Kolom V1 yang dibaca langsung oleh LegacyInventoryMigrationService / LegacyTransactionArchiveService. */
     public const REQUIRED = [
         'product_categories' => ['id', 'category_name', 'category_code', 'price_increment_percent'],
@@ -147,6 +151,13 @@ class LegacyV1MigrationService
                     $add('warn', "{$dup} kode ganda di " . self::PREFIX[$source] . "_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 (baris terakhir menang).",
                         'Data asli semua baris tetap tersimpan di arsip. Bila kode ganda itu sebenarnya barang/pihak berbeda, rapikan kodenya di V1 sebelum migrasi.');
                 }
+            }
+
+            try {
+                $place = $this->inventory->stockPlace($source);
+                $add($place ? 'ok' : 'warn', $place ? "Stok V1 {$source} diambil dari {$place['type']} #{$place['id']}." : "Stok V1 {$source}: tidak ada stok dan lebih dari satu toko; semua stok 0.", '');
+            } catch (\Throwable $e) {
+                $add('error', $e->getMessage(), $e instanceof \InvalidArgumentException ? '' : 'Periksa database V1 dan hak baca user aplikasi, lalu jalankan lagi.');
             }
 
             if ($warehouse) {
@@ -294,29 +305,52 @@ class LegacyV1MigrationService
                 }
                 $add('Master', "{$name} ({$label}): kode unik V1 ada di V2", count($codes), $found);
             }
-            $catNames = DB::table(DB::raw(self::table($source, 'product_categories') . ' c'))->count();
-            $catFound = 0;
-            foreach (DB::cursor('SELECT id, category_name, category_code FROM ' . self::table($source, 'product_categories')) as $c) {
-                $kode = trim((string) $c->category_code) !== '' ? trim((string) $c->category_code) : strtoupper('CAT-' . str_replace('_', '-', $source) . '-' . $c->id);
-                $catFound += DB::table('product_categories')->whereNull('deleted_at')
-                    ->where(fn ($q) => $q->where('kode', $kode)->orWhere('name', trim((string) $c->category_name) ?: 'Legacy Category ' . $c->id))->exists() ? 1 : 0;
+            // Kategori: setiap produk V1 di V2 berada di kategori dengan nama yang sama (nama V1 setelah &amp; dll. diterjemahkan)
+            $dec = fn ($v) => mb_strtolower(trim(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            $v1Cat = [];
+            foreach (DB::cursor('SELECT p.product_code AS sku, c.category_name FROM ' . self::table($source, 'products') . ' p JOIN '
+                . self::table($source, 'product_categories') . ' c ON c.id = p.product_category_id') as $r) {
+                if (trim((string) $r->sku) !== '') {
+                    $v1Cat[mb_strtoupper(trim((string) $r->sku))] = $dec($r->category_name);
+                }
             }
-            $add('Master', "Kategori ({$label}): ada di V2", $catNames, $catFound);
+            $catOk = 0;
+            foreach (array_chunk(array_keys($v1Cat), 1000) as $chunk) {
+                foreach (DB::table('products as p')->join('product_categories as c', 'c.id', '=', 'p.product_category_id')
+                    ->whereNull('p.deleted_at')->whereIn('p.sku', $chunk)->get(['p.sku', 'c.name']) as $r) {
+                    $catOk += ($v1Cat[mb_strtoupper(trim((string) $r->sku))] ?? null) === $dec($r->name) ? 1 : 0;
+                }
+            }
+            $add('Master', "Produk di kategori yang sama ({$label})", count($v1Cat), $catOk, null,
+                $source === 'inventory_cab' && count($sources) > 1 ? 'kode yang juga ada di pusat memakai kategori pusat' : '');
 
-            // 3. Stok: total qty per produk V1 = qty gudang target V2 (dibandingkan per SKU, dijumlah)
+            // 3. Stok: per SKU (huruf besar/kecil sama), hanya tempat stok V1 yang dipetakan ke gudang target
             $warehouseId = (int) (self::targets()[$source]['warehouse_id'] ?? 0);
+            $place = $this->inventory->stockPlace($source);
+            $where = $place ? ' WHERE place_type = ' . DB::getPdo()->quote($place['type']) . ' AND place_id = ' . (int) $place['id'] : '';
             $v1Stock = [];
-            foreach (DB::cursor('SELECT p.id, p.product_code, COALESCE(SUM(i.qty), 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN '
-                . self::table($source, 'inventories') . ' i ON i.product_id = p.id GROUP BY p.id, p.product_code') as $r) {
-                $sku = trim((string) $r->product_code) !== '' ? trim((string) $r->product_code) : strtoupper('PRD-' . str_replace('_', '-', $source) . '-' . $r->id);
-                $v1Stock[$sku] = (float) $r->qty;   // kode ganda: baris terakhir menang, sama seperti import
+            foreach (DB::cursor('SELECT p.product_code, COALESCE(i.qty, 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN (SELECT product_id, SUM(qty) AS qty FROM '
+                . self::table($source, 'inventories') . "{$where} GROUP BY product_id) i ON i.product_id = p.id") as $r) {
+                $sku = mb_strtoupper(trim((string) $r->product_code));
+                if ($sku !== '') {
+                    $v1Stock[$sku] = ($v1Stock[$sku] ?? 0) + (float) $r->qty;
+                }
             }
-            $v2Stock = 0.0;
+            $v2Stock = [];
             foreach (array_chunk(array_keys($v1Stock), 1000) as $chunk) {
-                $v2Stock += (float) DB::table('inventory_stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
-                    ->where('s.warehouse_id', $warehouseId)->whereNull('s.rak_id')->whereIn('p.sku', $chunk)->sum('s.qty_available');
+                foreach (DB::table('inventory_stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
+                    ->where('s.warehouse_id', $warehouseId)->whereNull('s.rak_id')->whereNull('p.deleted_at')->whereIn('p.sku', $chunk)
+                    ->groupBy('p.sku')->selectRaw('p.sku, SUM(s.qty_available) AS qty')->get() as $r) {
+                    $v2Stock[mb_strtoupper(trim((string) $r->sku))] = (float) $r->qty;
+                }
             }
-            $add('Stok', "Total qty ({$label}) di gudang id {$warehouseId}", round(array_sum($v1Stock), 2), round($v2Stock, 2));
+            $diff = array_filter(array_keys($v1Stock), fn ($sku) => abs($v1Stock[$sku] - ($v2Stock[$sku] ?? 0.0)) >= 0.005);
+            $add('Stok', "Total qty ({$label}) di gudang id {$warehouseId}", round(array_sum($v1Stock), 2), round(array_sum(array_intersect_key($v2Stock, $v1Stock)), 2));
+            $add('Stok', "Barang dengan qty V1 = V2 ({$label})", count($v1Stock), count($v1Stock) - count($diff), null,
+                $diff ? 'contoh selisih: ' . implode(', ', array_slice($diff, 0, 5)) : '');
+            $opening = (float) DB::table('stock_movements')->whereNull('deleted_at')->where('warehouse_id', $warehouseId)->where('reference_id', 'like', "LEGACY-OPEN-{$source}-%")
+                ->selectRaw("COALESCE(SUM(CASE WHEN type = 'adjustment_out' THEN -quantity ELSE quantity END), 0) AS q")->value('q');
+            $add('Stok', "Saldo awal kartu stok ({$label})", round(array_sum($v1Stock), 2), round($opening, 2));
 
             // 4. Dokumen dibuat ulang di modul V2 (jumlah & nilai)
             $docs = fn (string $table, string $kind = 'document') => DB::table('legacy_transaction_archives')

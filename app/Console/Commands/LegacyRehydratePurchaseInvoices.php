@@ -14,8 +14,8 @@ class LegacyRehydratePurchaseInvoices extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah dokumen untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-cabang-id=2 : Target cabang untuk source inventory}
-        {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = config legacy.v1.sources)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = config legacy.v1.sources)}
         {--chunk-size=500 : Jumlah dokumen per batch untuk menghemat memori}
         {--execute : Tulis hasil rehidrasi ke invoices, account_payables, vendor_payments}';
 
@@ -67,7 +67,7 @@ class LegacyRehydratePurchaseInvoices extends Command
         );
 
         $this->table(
-            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AP Records', 'Payments', 'Skip: No PO', 'Skip: Duplicate'],
+            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AP Records', 'Payments', 'Costs', 'Skip: No PO', 'Skip: Not Received', 'Skip: Duplicate'],
             array_map(fn (array $row) => [
                 $row['source'],
                 $row['cabang_id'],
@@ -76,7 +76,9 @@ class LegacyRehydratePurchaseInvoices extends Command
                 $row['invoices_created'],
                 $row['ap_created'],
                 $row['payments_created'],
+                $row['costs_created'],
                 $row['skipped_no_order'],
+                $row['skipped_not_received'],
                 $row['skipped_duplicate'],
             ], $summary['rows'])
         );

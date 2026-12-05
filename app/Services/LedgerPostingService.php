@@ -23,6 +23,11 @@ class LedgerPostingService
      */
     public function postInvoice(Invoice $invoice, bool $allowRepostAfterReversal = false): array
     {
+        // Invoice pembelian hasil migrasi V1: historis, persediaan & hutang sudah dari saldo awal V1 → tidak pernah dijurnal.
+        if (LegacyPurchaseInvoiceRehydrationService::isLegacyInvoiceNumber($invoice->invoice_number)) {
+            return ['status' => 'skipped', 'message' => 'Invoice migrasi V1 tidak diposting ke ledger'];
+        }
+
         // Atomic duplicate-posting guard: lock a sentinel row (or gap lock) so that two
         // concurrent requests cannot both pass the exists() check before either commits.
         $alreadyPosted = DB::transaction(function () use ($invoice, $allowRepostAfterReversal) {

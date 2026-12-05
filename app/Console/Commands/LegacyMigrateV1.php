@@ -79,7 +79,7 @@ class LegacyMigrateV1 extends Command
             ]];
         }
         $steps[] = ['Arsip transaksi', 'legacy:import-transaction-archive', $sourceOpt + ['--execute' => true]];
-        $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $pick($docOpt, ['--inventory-warehouse-id', '--inventory-cab-warehouse-id'])];
+        $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
         $steps[] = ['Quotation', 'legacy:rehydrate-quotations', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
         $steps[] = ['Sales Order', 'legacy:rehydrate-sales-orders', $docOpt];
         $steps[] = ['Invoice penjualan', 'legacy:rehydrate-sale-invoices', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
