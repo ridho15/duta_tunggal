@@ -523,7 +523,7 @@
                                 <div class="relative">
                                     <button
                                         type="button"
-                                        @click="item.supplierDropdownOpen = !item.supplierDropdownOpen; item.supplierSearchQuery = '';"
+                                        @click="item.supplierDropdownOpen = !item.supplierDropdownOpen; item.supplierSearchQuery = ''; if (item.supplierDropdownOpen) fetchSuppliersForItem(item);"
                                         class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-800 flex items-center justify-between gap-1 text-left hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#15803d] transition"
                                     >
                                         <span class="truncate" x-text="getSupplierLabel(item)"></span>
@@ -556,6 +556,7 @@
                                         <input
                                             type="text"
                                             x-model="item.supplierSearchQuery"
+                                            @input.debounce.300ms="fetchSuppliersForItem(item)"
                                             placeholder="Cari supplier"
                                             class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
                                             @click.stop
@@ -570,7 +571,7 @@
                                             </div>
                                             <template x-for="s in filteredSuppliers(item)" :key="s.id">
                                                 <div
-                                                    @click="item.supplierId = s.id; onSupplierChange(item); item.supplierDropdownOpen = false;"
+                                                    @click="item.supplierId = s.id; item.supplierLabel = s.label; onSupplierChange(item); item.supplierDropdownOpen = false;"
                                                     class="p-2 rounded-lg hover:bg-emerald-50 cursor-pointer flex items-center justify-between gap-1 transition"
                                                     :class="{'bg-emerald-50/80 font-bold text-emerald-900': item.supplierId == s.id}"
                                                 >
@@ -580,7 +581,9 @@
                                                     </template>
                                                 </div>
                                             </template>
-                                            <div x-show="filteredSuppliers(item).length === 0" class="p-2 text-center text-gray-400 select-none">
+                                            <div x-show="item.isLoadingSuppliers" class="p-2 text-center text-gray-400 select-none">Memuat supplier...</div>
+                                            <div x-show="!item.isLoadingSuppliers && item.supplierError" class="p-2 text-center text-rose-600" x-text="item.supplierError"></div>
+                                            <div x-show="!item.isLoadingSuppliers && !item.supplierError && filteredSuppliers(item).length === 0" class="p-2 text-center text-gray-400 select-none">
                                                 Tidak ada supplier yang cocok.
                                             </div>
                                         </div>
@@ -926,19 +929,31 @@ function orderRequestForm(config) {
             item.dropdownOpen = false;
         },
 
+        // Daftar supplier dari server (bisa sebelum produk dipilih); pencarian ikut ke server agar semua supplier bisa dipilih.
+        // Supplier yang terhubung ke produk tampil paling atas beserta harganya.
         async fetchSuppliersForItem(item) {
-            if (!item.productId) return;
+            const params = new URLSearchParams();
+            if (item.productId) params.set('product_id', item.productId);
+            if (item.supplierSearchQuery && item.supplierSearchQuery.trim()) params.set('q', item.supplierSearchQuery.trim());
+            const ticket = (item.supplierFetchTicket = (item.supplierFetchTicket || 0) + 1);
             item.isLoadingSuppliers = true;
+            item.supplierError = '';
             try {
-                const res = await fetch(`${this.suppliersSearchUrl}?product_id=${item.productId}`);
-                const data = await res.json();
-                if (data.success) {
-                    item.suppliersList = data.suppliers || [];
+                const res = await fetch(`${this.suppliersSearchUrl}?${params.toString()}`, { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) {
+                    throw new Error(res.status === 403
+                        ? 'Anda tidak punya akses melihat daftar supplier. Solusi: minta Owner mencentang akses Permintaan (OR).'
+                        : 'Daftar supplier gagal dimuat (kode ' + res.status + '). Solusi: muat ulang halaman.');
                 }
+                const data = await res.json();
+                if (ticket !== item.supplierFetchTicket) return;   // jawaban pencarian lama, abaikan
+                item.suppliersList = data.suppliers || [];
             } catch (e) {
-                console.error('Error fetching suppliers:', e);
+                if (ticket === item.supplierFetchTicket) {
+                    item.supplierError = e.message && !e.message.startsWith('Failed') ? e.message : 'Daftar supplier gagal dimuat. Solusi: cek koneksi lalu buka lagi.';
+                }
             } finally {
-                item.isLoadingSuppliers = false;
+                if (ticket === item.supplierFetchTicket) item.isLoadingSuppliers = false;
             }
         },
 
@@ -954,7 +969,7 @@ function orderRequestForm(config) {
         getSupplierLabel(item) {
             if (!item.supplierId) return '-- Bebas / Rekomendasi Purchasing --';
             const found = (item.suppliersList || []).find(s => String(s.id) === String(item.supplierId));
-            return found ? found.label : (item.recommendedSupplierText || 'Supplier #' + item.supplierId);
+            return found ? found.label : (item.supplierLabel || item.recommendedSupplierText || 'Supplier #' + item.supplierId);
         },
 
         filteredSuppliers(item) {
