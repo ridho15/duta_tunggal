@@ -164,7 +164,11 @@
             <h2 class="text-sm font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center justify-between">
                 <span>Penagihan & Pajak</span>
                 <span class="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-700 rounded">
-                    Tipe Pajak: {{ $invoice->tipe_pajak ?? 'None' }}
+                    @if($invoice->ppn_exempt_reason)
+                        PPN 0%: {{ $invoice->ppn_exempt_reason }}
+                    @else
+                        Tipe Pajak: {{ $invoice->tipe_pajak ?? 'None' }}
+                    @endif
                 </span>
             </h2>
 

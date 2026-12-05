@@ -57,6 +57,7 @@ class Invoice extends Model
         'status', // draft, sent, paid, partially_paid, overdue, cancelled
         'ppn_rate',
         'tipe_pajak',
+        'ppn_exempt_reason', // alasan PPN 0% (invoice penjualan customer bebas PPN)
         'dpp', //Dasar penggunaan pajak,
         'dpp_nilai_lain', // 11/12 × DPP untuk Faktur Pajak (PMK 131/2024)
         'customer_name',

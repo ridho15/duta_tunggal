@@ -215,6 +215,36 @@
                         @error('other_fee')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
 
+                    @if($canEditPpn)
+                        <div>
+                            <label for="ppnModeSelect" class="block text-xs font-semibold text-gray-700 mb-1.5">PPN</label>
+                            <select name="ppn_mode" id="ppnModeSelect" onchange="togglePpnExempt()"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#15803d]">
+                                <option value="so" @selected(old('ppn_mode', 'so') === 'so')>Sesuai SO</option>
+                                <option value="zero" @selected(old('ppn_mode') === 'zero')>0% (customer bebas PPN)</option>
+                            </select>
+                        </div>
+                        <div id="ppnExemptFields" class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4" @if(old('ppn_mode') !== 'zero') style="display: none;" @endif>
+                            <div>
+                                <label for="ppnExemptReason" class="block text-xs font-semibold text-gray-700 mb-1.5">Alasan PPN 0% <span class="text-red-500">*</span></label>
+                                <select name="ppn_exempt_reason" id="ppnExemptReason" onchange="togglePpnExempt()"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#15803d]">
+                                    <option value="">-- Pilih alasan --</option>
+                                    @foreach($ppnExemptReasons as $reason)
+                                        <option value="{{ $reason }}" @selected(old('ppn_exempt_reason') === $reason)>{{ $reason }}</option>
+                                    @endforeach
+                                </select>
+                                @error('ppn_exempt_reason')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                            </div>
+                            <div id="ppnExemptNoteBox" @if(old('ppn_exempt_reason') !== 'Lainnya') style="display: none;" @endif>
+                                <label for="ppnExemptNote" class="block text-xs font-semibold text-gray-700 mb-1.5">Keterangan <span class="text-red-500">*</span></label>
+                                <input type="text" name="ppn_exempt_note" id="ppnExemptNote" maxlength="200" value="{{ old('ppn_exempt_note') }}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]">
+                                @error('ppn_exempt_note')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="sm:col-span-3">
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Catatan Faktur</label>
                         <textarea
@@ -293,6 +323,18 @@
         document.getElementById('otherFeeDisplay').value = numVal > 0 ? Number(numVal).toLocaleString('id-ID') : '0';
     }
 
+    function togglePpnExempt() {
+        const mode = document.getElementById('ppnModeSelect');
+        if (!mode) return;
+        const zero = mode.value === 'zero';
+        const reason = document.getElementById('ppnExemptReason');
+        document.getElementById('ppnExemptFields').style.display = zero ? '' : 'none';
+        reason.required = zero;
+        const other = zero && reason.value === 'Lainnya';
+        document.getElementById('ppnExemptNoteBox').style.display = other ? '' : 'none';
+        document.getElementById('ppnExemptNote').required = other;
+    }
+
     function updateSelectedCount() {
         const checked = document.querySelectorAll('.sj-checkbox:checked').length;
         const badge = document.getElementById('sjCountBadge');
@@ -317,6 +359,7 @@
         if (initialSo) {
             selectSO(initialSo);
         }
+        togglePpnExempt();
     });
 </script>
 @endpush
