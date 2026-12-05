@@ -22,7 +22,7 @@ class LegacyTransactionArchiveService
         ],
     ];
 
-    private const TABLES = [
+    public const TABLES = [   // dipakai juga oleh LegacyV1MigrationService (arsip lengkap tabel lain)
         ['table' => 'sales', 'group' => 'sales', 'transaction_type' => 'sale', 'row_kind' => 'document'],
         ['table' => 'sales_detail', 'group' => 'sales', 'transaction_type' => 'sale', 'row_kind' => 'detail', 'parent_table' => 'sales', 'parent_column' => 'sale_id'],
         ['table' => 'sales_payment', 'group' => 'sales', 'transaction_type' => 'sale', 'row_kind' => 'payment', 'parent_table' => 'sales', 'parent_column' => 'sale_id'],

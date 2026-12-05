@@ -171,7 +171,6 @@ class LegacyPurchaseOrderRehydrationService
                 'note' => $this->filledString($payload['description'] ?? null) ?: $this->filledString($payload['retur_description'] ?? null),
                 'created_by' => $createdBy,
                 'is_import' => 0,
-                'ppn_option' => 'standard',
                 'cabang_id' => $target['cabang_id'],
                 'legacy_source_name' => $document->source_name,
                 'legacy_legacy_id' => (int) $document->legacy_id,

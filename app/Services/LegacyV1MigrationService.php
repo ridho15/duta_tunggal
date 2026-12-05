@@ -1,0 +1,406 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Cabang;
+use App\Models\Warehouse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Migrasi V1 (aplikasi inventory lama: database `inventory` knr_* dan `inventory_cab` dtm_*) ke V2, dipakai
+ * `php artisan legacy:migrasi-v1`. Kelas ini menambah tiga hal di atas alat legacy:* yang sudah ada:
+ *
+ *  1. preflight(): cek database V1, tabel & kolom yang dibaca alat legacy:*, target cabang/gudang V2, data ganda.
+ *  2. archiveAllTables(): SETIAP baris dari SETIAP tabel V1 yang tidak diarsip legacy:import-transaction-archive
+ *     (mis. products, customers, users, funds, logs) disimpan utuh ke legacy_transaction_archives (row_kind "raw"),
+ *     sehingga tidak ada data V1 yang hilang. Kolom rahasia (password/token) tidak disalin.
+ *  3. reconcile(): cocokkan jumlah baris, kode master, stok, dokumen dan nilai V1 vs V2. Satu SELISIH = migrasi belum benar.
+ */
+class LegacyV1MigrationService
+{
+    public const PREFIX = ['inventory' => 'knr', 'inventory_cab' => 'dtm'];
+
+    /** Kolom V1 yang dibaca langsung oleh LegacyInventoryMigrationService / LegacyTransactionArchiveService. */
+    public const REQUIRED = [
+        'product_categories' => ['id', 'category_name', 'category_code', 'price_increment_percent'],
+        'products' => ['id', 'product_code', 'product_name', 'limit_price', 'tax_value', 'tax_type', 'product_category_id',
+            'big_capacity', 'big_sell_qty', 'cost', 'percent_limit', 'satuan', 'kd_merk', 'real_cost'],
+        'customers' => ['id', 'customer_name', 'customer_type', 'customer_address', 'customer_phone', 'customer_special', 'customer_hp',
+            'customer_company', 'customer_email', 'customer_tempo', 'customer_credit', 'customer_code', 'customer_fax', 'customer_desc',
+            'customer_nik', 'customer_paytype'],
+        'suppliers' => ['id', 'supplier_name', 'supplier_address', 'supplier_phone', 'supplier_hp', 'supplier_company', 'supplier_email',
+            'supplier_npwp', 'supplier_tempo', 'supplier_code', 'supplier_fax', 'supplier_contact', 'supplier_desc'],
+        'inventories' => ['product_id', 'qty', 'qty_booking_mutation', 'qty_booking_sale'],
+        'product_stocks' => ['product_id', 'min_qty'],
+        'stores' => ['id', 'store_code', 'store_name', 'status'],
+    ];
+
+    /** Dibaca LegacyOrderRequestRehydrationService; bila tidak ada, Permintaan Barang V1 hanya masuk arsip. */
+    public const OPTIONAL = [
+        'requests' => ['id', 'request_no', 'request_date'],
+        'requests_detail' => ['id', 'request_id', 'product_code', 'qty'],
+    ];
+
+    /** Nama kolom yang tidak disalin ke arsip (rahasia login). */
+    private const SECRET_COLUMN = '/pass|token|secret|remember|api_?key|otp|pin$/i';
+
+    /** @return array<string, array{label: string, cabang_id: int, warehouse_id: int}> */
+    public static function targets(): array
+    {
+        return config('legacy.v1.sources', []);
+    }
+
+    public static function table(string $source, string $suffix): string
+    {
+        return '`' . $source . '`.`' . self::PREFIX[$source] . '_' . $suffix . '`';
+    }
+
+    /**
+     * @return list<array{level: string, text: string, fix: string}>  level: ok | warn | error
+     */
+    public function preflight(array $sources): array
+    {
+        $checks = [];
+        $add = function (string $level, string $text, string $fix = '') use (&$checks): void {
+            $checks[] = ['level' => $level, 'text' => $text, 'fix' => $fix];
+        };
+
+        if (! Schema::hasTable('legacy_transaction_archives')) {
+            $add('error', 'Tabel legacy_transaction_archives belum ada di V2.', 'Jalankan php artisan migrate --force lalu ulangi.');
+        }
+
+        $targets = self::targets();
+        $warehouses = [];
+        foreach ($sources as $source) {
+            $target = $targets[$source] ?? null;
+            if (! $target) {
+                $add('error', "Sumber {$source} tidak dikenal.", 'Pakai inventory dan/atau inventory_cab.');
+
+                continue;
+            }
+
+            if (! $this->databaseExists($source)) {
+                $add('error', "Database V1 `{$source}` belum ada di server MySQL V2.",
+                    "Muat dump dulu: scripts/migrate-v1.sh, atau mysql {$source} < n1605981_" . str_replace('_', '', $source) . '.sql');
+
+                continue;
+            }
+
+            try {
+                DB::select('SELECT 1 FROM ' . self::table($source, 'products') . ' LIMIT 1');
+            } catch (\Throwable $e) {
+                $add('error', "User database V2 tidak bisa membaca `{$source}`: " . $e->getMessage(),
+                    "Beri akses baca: GRANT SELECT ON `{$source}`.* TO '<user DB_USERNAME>'@'%'; (dijalankan sebagai root MySQL).");
+
+                continue;
+            }
+
+            $columns = $this->columns($source);
+            foreach (self::REQUIRED as $suffix => $needed) {
+                $have = $columns[$suffix] ?? null;
+                if ($have === null) {
+                    $add('error', "Tabel " . self::PREFIX[$source] . "_{$suffix} tidak ada di `{$source}`.",
+                        'Pastikan dump yang dimuat adalah database aplikasi inventory V1 yang lengkap.');
+
+                    continue;
+                }
+                $missing = array_diff($needed, $have);
+                if ($missing) {
+                    $add('error', 'Kolom ' . implode(', ', $missing) . ' tidak ada di ' . self::PREFIX[$source] . "_{$suffix} ({$source}).",
+                        'Struktur V1 berbeda dari yang dipetakan. Hentikan dan laporkan ke developer aplikasi (mapping perlu disesuaikan).');
+                }
+            }
+            foreach (self::OPTIONAL as $suffix => $needed) {
+                $have = $columns[$suffix] ?? null;
+                if ($have === null || array_diff($needed, $have)) {
+                    $add('warn', 'Tabel ' . self::PREFIX[$source] . "_{$suffix} tidak ada / tidak lengkap di `{$source}`.",
+                        'Permintaan Barang V1 hanya masuk arsip, tidak dibuat ulang sebagai Order Request.');
+                }
+            }
+
+            $cabang = Cabang::withoutGlobalScopes()->find($target['cabang_id']);
+            $warehouse = Warehouse::withoutGlobalScopes()->find($target['warehouse_id']);
+            if (! $cabang) {
+                $add('error', "Cabang V2 id {$target['cabang_id']} untuk {$target['label']} tidak ada.",
+                    'Buat cabangnya di Master Cabang, lalu isi id-nya di .env (LEGACY_V1_*_CABANG_ID).');
+            }
+            if (! $warehouse) {
+                $add('error', "Gudang V2 id {$target['warehouse_id']} untuk {$target['label']} tidak ada.",
+                    'Buat gudangnya di Master Gudang, lalu isi id-nya di .env (LEGACY_V1_*_GUDANG_ID).');
+            } elseif ($cabang && (int) $warehouse->cabang_id !== (int) $cabang->id) {
+                $add('error', "Gudang {$warehouse->name} (id {$warehouse->id}) bukan milik cabang {$cabang->nama}.",
+                    'Pilih gudang yang milik cabang target di .env.');
+            }
+            if ($cabang && $warehouse && (int) $warehouse->cabang_id === (int) $cabang->id) {
+                $add('ok', "{$target['label']} → cabang {$cabang->nama} (id {$cabang->id}), gudang {$warehouse->name} (id {$warehouse->id}).");
+            }
+            $warehouses[$source] = (int) $target['warehouse_id'];
+
+            foreach (['products' => 'product_code', 'customers' => 'customer_code', 'suppliers' => 'supplier_code'] as $suffix => $codeColumn) {
+                if (! isset($columns[$suffix])) {
+                    continue;
+                }
+                $dup = (int) DB::scalar('SELECT COUNT(*) FROM (SELECT ' . $codeColumn . ' FROM ' . self::table($source, $suffix)
+                    . " WHERE COALESCE(TRIM({$codeColumn}), '') <> '' GROUP BY {$codeColumn} HAVING COUNT(*) > 1) d");
+                if ($dup > 0) {
+                    $add('warn', "{$dup} kode ganda di " . self::PREFIX[$source] . "_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 (baris terakhir menang).",
+                        'Data asli semua baris tetap tersimpan di arsip. Bila kode ganda itu sebenarnya barang/pihak berbeda, rapikan kodenya di V1 sebelum migrasi.');
+                }
+            }
+
+            if ($warehouse) {
+                $existing = (int) DB::table('inventory_stocks')->where('warehouse_id', $warehouse->id)->where('qty_available', '<>', 0)->count();
+                if ($existing > 0) {
+                    $add('warn', "Gudang {$warehouse->name} sudah berisi {$existing} baris stok V2. Stok barang yang sama akan DIGANTI dengan saldo V1.",
+                        'Pakai gudang kosong khusus V1, atau pastikan stok V2 di gudang ini memang boleh diganti.');
+                }
+            }
+        }
+
+        if (count($warehouses) > 1 && count(array_unique($warehouses)) < count($warehouses)) {
+            $add('error', 'Pusat dan cabang V1 diarahkan ke gudang V2 yang sama. Stok sumber kedua akan menimpa stok sumber pertama.',
+                'Isi LEGACY_V1_PUSAT_GUDANG_ID dan LEGACY_V1_CABANG_GUDANG_ID dengan gudang berbeda.');
+        }
+
+        return $checks;
+    }
+
+    /** @return array<string, int> nama tabel lengkap → jumlah baris (tepat) */
+    public function sourceTableCounts(string $source): array
+    {
+        $counts = [];
+        foreach ($this->baseTables($source) as $table) {
+            $counts[$table] = (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}`");
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Arsip utuh tabel V1 yang tidak diarsip legacy:import-transaction-archive. Aman diulang (upsert per baris).
+     *
+     * @return list<array{table: string, rows: int, written: int, note: string}>
+     */
+    public function archiveAllTables(string $source, bool $execute, int $chunk = 500): array
+    {
+        $covered = array_map(fn ($t) => self::PREFIX[$source] . '_' . $t['table'], LegacyTransactionArchiveService::TABLES);
+        $result = [];
+
+        foreach ($this->baseTables($source) as $table) {
+            if (in_array($table, $covered, true)) {
+                continue;
+            }
+            $archiveName = $this->archiveName($source, $table);
+            $rows = (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}`");
+            $columns = $this->columns($source, true)[$table] ?? [];
+            $hasId = in_array('id', $columns, true) && $this->isIntegerColumn($source, $table, 'id');
+            $written = 0;
+
+            if ($execute && $rows > 0) {
+                $write = function (array $buffer): void {
+                    DB::table('legacy_transaction_archives')->upsert($buffer, ['source_name', 'table_name', 'legacy_id'], ['payload', 'updated_at']);
+                };
+                $buffer = [];
+                $build = function (array $row, int $legacyId) use ($source, $archiveName): array {
+                    return [
+                        'source_name' => $source, 'table_name' => $archiveName, 'row_kind' => 'raw', 'transaction_type' => 'raw',
+                        'legacy_id' => $legacyId, 'payload' => $this->encodePayload($row), 'created_at' => now(), 'updated_at' => now(),
+                    ];
+                };
+
+                if ($hasId) {
+                    $last = PHP_INT_MIN;
+                    do {
+                        $batch = DB::select("SELECT * FROM `{$source}`.`{$table}` WHERE id > ? ORDER BY id LIMIT {$chunk}", [$last]);
+                        foreach ($batch as $row) {
+                            $row = (array) $row;
+                            $last = (int) $row['id'];
+                            $buffer[] = $build($row, $last);
+                        }
+                        if ($buffer) {
+                            $write($buffer);
+                            $written += count($buffer);
+                            $buffer = [];
+                        }
+                    } while (count($batch) === $chunk);
+                } else {
+                    // Tanpa kolom id: nomor urut stabil berdasarkan seluruh kolom (data V1 tidak berubah selama migrasi)
+                    $order = implode(', ', array_map(fn ($c) => "`{$c}`", $columns));
+                    $offset = 0;
+                    do {
+                        $batch = DB::select("SELECT * FROM `{$source}`.`{$table}` ORDER BY {$order} LIMIT {$chunk} OFFSET {$offset}");
+                        foreach ($batch as $i => $row) {
+                            $buffer[] = $build((array) $row, $offset + $i + 1);
+                        }
+                        $offset += count($batch);
+                        if ($buffer) {
+                            $write($buffer);
+                            $written += count($buffer);
+                            $buffer = [];
+                        }
+                    } while (count($batch) === $chunk);
+                }
+            }
+
+            $result[] = ['table' => $table, 'rows' => $rows, 'written' => $written,
+                'note' => $hasId ? '' : 'tanpa kolom id: nomor urut dipakai sebagai legacy_id'];
+        }
+
+        return $result;
+    }
+
+    /**
+     * @return list<array{area: string, item: string, v1: string, v2: string, ok: bool, note: string}>
+     */
+    public function reconcile(array $sources): array
+    {
+        $rows = [];
+        $add = function (string $area, string $item, float|int|string $v1, float|int|string $v2, ?bool $ok = null, string $note = '') use (&$rows): void {
+            $ok ??= is_numeric($v1) && is_numeric($v2) ? abs((float) $v1 - (float) $v2) < 0.005 : $v1 === $v2;
+            $fmt = fn ($v) => is_float($v) ? number_format($v, 2, ',', '.') : (string) $v;
+            $rows[] = ['area' => $area, 'item' => $item, 'v1' => $fmt($v1), 'v2' => $fmt($v2), 'ok' => $ok, 'note' => $note];
+        };
+
+        foreach ($sources as $source) {
+            $p = self::PREFIX[$source];
+            $label = $source;
+
+            // 1. Arsip: setiap tabel V1 → jumlah baris arsip sama (tidak ada data hilang)
+            foreach ($this->sourceTableCounts($source) as $table => $count) {
+                $archived = (int) DB::table('legacy_transaction_archives')->where('source_name', $source)
+                    ->where('table_name', $this->archiveName($source, $table))->count();
+                $add('Arsip lengkap', "{$label}.{$table}", $count, $archived);
+            }
+
+            // 2. Master data: setiap kode V1 ada di V2
+            $master = [
+                ['Customer', 'customers', 'customer_code', 'CUST', 'customers', 'code'],
+                ['Supplier', 'suppliers', 'supplier_code', 'SUP', 'suppliers', 'code'],
+                ['Produk', 'products', 'product_code', 'PRD', 'products', 'sku'],
+            ];
+            foreach ($master as [$name, $suffix, $codeColumn, $genPrefix, $v2Table, $v2Column]) {
+                $codes = [];
+                foreach (DB::cursor("SELECT id, {$codeColumn} AS code FROM " . self::table($source, $suffix)) as $r) {
+                    $code = trim((string) $r->code) !== '' ? trim((string) $r->code) : strtoupper($genPrefix . '-' . str_replace('_', '-', $source) . '-' . $r->id);
+                    $codes[strtolower($code)] = $code;
+                }
+                $found = 0;
+                foreach (array_chunk(array_values($codes), 1000) as $chunk) {
+                    $found += (int) DB::table($v2Table)->whereNull('deleted_at')->whereIn($v2Column, $chunk)->count();
+                }
+                $add('Master', "{$name} ({$label}): kode unik V1 ada di V2", count($codes), $found);
+            }
+            $catNames = DB::table(DB::raw(self::table($source, 'product_categories') . ' c'))->count();
+            $catFound = 0;
+            foreach (DB::cursor('SELECT id, category_name, category_code FROM ' . self::table($source, 'product_categories')) as $c) {
+                $kode = trim((string) $c->category_code) !== '' ? trim((string) $c->category_code) : strtoupper('CAT-' . str_replace('_', '-', $source) . '-' . $c->id);
+                $catFound += DB::table('product_categories')->whereNull('deleted_at')
+                    ->where(fn ($q) => $q->where('kode', $kode)->orWhere('name', trim((string) $c->category_name) ?: 'Legacy Category ' . $c->id))->exists() ? 1 : 0;
+            }
+            $add('Master', "Kategori ({$label}): ada di V2", $catNames, $catFound);
+
+            // 3. Stok: total qty per produk V1 = qty gudang target V2 (dibandingkan per SKU, dijumlah)
+            $warehouseId = (int) (self::targets()[$source]['warehouse_id'] ?? 0);
+            $v1Stock = [];
+            foreach (DB::cursor('SELECT p.id, p.product_code, COALESCE(SUM(i.qty), 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN '
+                . self::table($source, 'inventories') . ' i ON i.product_id = p.id GROUP BY p.id, p.product_code') as $r) {
+                $sku = trim((string) $r->product_code) !== '' ? trim((string) $r->product_code) : strtoupper('PRD-' . str_replace('_', '-', $source) . '-' . $r->id);
+                $v1Stock[$sku] = (float) $r->qty;   // kode ganda: baris terakhir menang, sama seperti import
+            }
+            $v2Stock = 0.0;
+            foreach (array_chunk(array_keys($v1Stock), 1000) as $chunk) {
+                $v2Stock += (float) DB::table('inventory_stocks as s')->join('products as p', 'p.id', '=', 's.product_id')
+                    ->where('s.warehouse_id', $warehouseId)->whereNull('s.rak_id')->whereIn('p.sku', $chunk)->sum('s.qty_available');
+            }
+            $add('Stok', "Total qty ({$label}) di gudang id {$warehouseId}", round(array_sum($v1Stock), 2), round($v2Stock, 2));
+
+            // 4. Dokumen dibuat ulang di modul V2 (jumlah & nilai)
+            $docs = fn (string $table, string $kind = 'document') => DB::table('legacy_transaction_archives')
+                ->where('source_name', $source)->where('table_name', $table)->where('row_kind', $kind);
+            $this->compareDocs($add, $label, 'Quotation', $docs('quotations')->count(),
+                DB::table('quotations')->where('legacy_source_name', $source)->count());
+            $this->compareDocs($add, $label, 'Sales Order', $docs('sales')->count(),
+                DB::table('sale_orders')->where('legacy_source_name', $source)->count());
+            $this->compareDocs($add, $label, 'Invoice penjualan', $docs('sales')->count(),
+                DB::table('invoices')->where('invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->count());
+            $this->compareDocs($add, $label, 'Purchase Order', $docs('purchases')->count(),
+                DB::table('purchase_orders')->where('legacy_source_name', $source)->count());
+            $this->compareDocs($add, $label, 'Invoice pembelian', $docs('purchases')->count(),
+                DB::table('invoices')->where('invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->count());
+            $this->compareDocs($add, $label, 'Mutasi stok', $docs('mutations')->count(),
+                DB::table('stock_transfers')->where('transfer_number', 'like', "LEGACY-MT-{$source}-%")->count());
+            $this->compareDocs($add, $label, 'Penyesuaian stok', $docs('stock_adjustment', 'adjustment')->count(),
+                DB::table('stock_adjustments')->where('adjustment_number', 'like', "LEGACY-SA-{$source}-%")->count());
+            if (isset($this->columns($source)['requests'])) {
+                $this->compareDocs($add, $label, 'Permintaan barang (OR)', (int) DB::scalar('SELECT COUNT(*) FROM ' . self::table($source, 'requests')),
+                    DB::table('order_requests')->where('request_number', 'like', "LEGACY-OR-{$source}-%")->count());
+            }
+        }
+
+        return $rows;
+    }
+
+    private function compareDocs(callable $add, string $label, string $name, int $v1, int $v2): void
+    {
+        $add('Dokumen', "{$name} ({$label})", $v1, $v2, null, $v1 !== $v2 ? 'lihat log langkah rehidrasi: dokumen dilewati beserta alasannya' : '');
+    }
+
+    /** Nama di arsip: tanpa prefix knr_/dtm_ (sama dengan legacy:import-transaction-archive), tabel lain nama lengkap. */
+    public function archiveName(string $source, string $table): string
+    {
+        $prefix = self::PREFIX[$source] . '_';
+
+        return str_starts_with($table, $prefix) ? substr($table, strlen($prefix)) : $table;
+    }
+
+    private function encodePayload(array $row): string
+    {
+        foreach ($row as $column => $value) {
+            if (preg_match(self::SECRET_COLUMN, (string) $column)) {
+                $row[$column] = $value === null ? null : '[tidak disalin]';
+            } elseif (is_string($value) && ! mb_check_encoding($value, 'UTF-8')) {
+                $row[$column] = ['__base64' => base64_encode($value)];   // biner/encoding rusak: disimpan utuh, bukan diganti
+            }
+        }
+
+        return json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
+    public function databaseExists(string $source): bool
+    {
+        return (bool) DB::scalar('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$source]);
+    }
+
+    /** @return list<string> */
+    private function baseTables(string $source): array
+    {
+        return array_map(fn ($r) => $r->t, DB::select(
+            "SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME", [$source]
+        ));
+    }
+
+    /** @return array<string, list<string>> suffix (atau nama lengkap bila $fullNames) → kolom */
+    private function columns(string $source, bool $fullNames = false): array
+    {
+        $out = [];
+        $prefix = self::PREFIX[$source] . '_';
+        foreach (DB::select('SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, ORDINAL_POSITION', [$source]) as $r) {
+            $key = $fullNames ? $r->t : (str_starts_with($r->t, $prefix) ? substr($r->t, strlen($prefix)) : null);
+            if ($key !== null) {
+                $out[$key][] = $r->c;
+            }
+        }
+
+        return $out;
+    }
+
+    private function isIntegerColumn(string $source, string $table, string $column): bool
+    {
+        $type = (string) DB::scalar('SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$source, $table, $column]);
+
+        return in_array(strtolower($type), ['int', 'bigint', 'mediumint', 'smallint', 'tinyint'], true)
+            && ! (bool) DB::scalar("SELECT COUNT(*) FROM (SELECT `{$column}` FROM `{$source}`.`{$table}` GROUP BY `{$column}` HAVING COUNT(*) > 1) d")
+            && (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}` WHERE `{$column}` IS NULL OR `{$column}` < 0") === 0;
+    }
+}
