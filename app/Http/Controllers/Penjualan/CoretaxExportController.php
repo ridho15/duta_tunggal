@@ -96,6 +96,7 @@ class CoretaxExportController extends Controller
                 : (count(Auth::user()->cabangIds()) > 1 ? Cabang::query()->whereIn('id', Auth::user()->cabangIds())->orderBy('nama')->get(['id', 'nama']) : collect()),
             'ongkirUnit' => CoretaxFakturExport::ongkirUnitCode(),
             'canSettings' => Access::allows('penjualan.coretax.settings'),
+            'facilityCodes' => CoretaxFakturExport::facilityCodes(),
         ]);
     }
 
@@ -221,5 +222,36 @@ class CoretaxExportController extends Controller
         AppSetting::set(CoretaxFakturExport::ONGKIR_UNIT_SETTING, $data['ongkir_unit_code'], 'Kode satuan Coretax untuk baris Ongkos Kirim (jasa) di Ekspor Faktur Pajak');
 
         return back()->with('success', "Kode satuan Coretax untuk ongkos kirim disimpan: {$data['ongkir_unit_code']}.");
+    }
+
+    /** Kode Coretax per alasan PPN 0% (invoice customer bebas PPN, Ko Handy 5 Des 2026). */
+    public function facility(Request $request): RedirectResponse
+    {
+        self::requireView();
+        $codes = [];
+        $errors = [];
+        foreach (\App\Http\Controllers\Penjualan\SalesInvoiceController::PPN_EXEMPT_REASONS as $i => $reason) {
+            $row = (array) $request->input("facility.{$i}", []);
+            $kode = (string) ($row['kode_transaksi'] ?? '');
+            $ket = strtoupper(trim((string) ($row['keterangan'] ?? '')));
+            $cap = strtoupper(trim((string) ($row['cap'] ?? '')));
+            if ($kode !== '' && ! isset(CoretaxFakturExport::FACILITY_TRANSACTION_CODES[$kode])) {
+                $errors["facility.{$i}.kode_transaksi"] = "Kode transaksi untuk {$reason} tidak dikenal. Pilih 02, 03, 07 atau 08.";
+            }
+            foreach (['keterangan' => [$ket, 'Keterangan Tambahan'], 'cap' => [$cap, 'Cap Fasilitas']] as $field => [$value, $label]) {
+                if (CoretaxFakturExport::needsFacilityDetail($kode) && $value === '') {
+                    $errors["facility.{$i}.{$field}"] = "{$label} untuk {$reason} wajib diisi karena kode {$kode}. Salin kodenya dari daftar resmi Coretax.";
+                } elseif ($value !== '' && ! preg_match('/^[A-Z]{2}\.\d{5}$/', $value)) {
+                    $errors["facility.{$i}.{$field}"] = "{$label} untuk {$reason} tidak sesuai format kode Coretax (contoh bentuk: XX.00000). Salin persis dari daftar resmi Coretax.";
+                }
+            }
+            $codes[$reason] = ['kode_transaksi' => $kode !== '' ? $kode : null, 'keterangan' => $ket !== '' ? $ket : null, 'cap' => $cap !== '' ? $cap : null];
+        }
+        if ($errors !== []) {
+            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+        }
+        AppSetting::set(CoretaxFakturExport::FACILITY_SETTING, json_encode($codes), 'Kode Coretax per alasan PPN 0% (kode transaksi, keterangan tambahan, cap fasilitas)');
+
+        return back()->with('success', 'Kode Coretax untuk invoice PPN 0% disimpan.');
     }
 }

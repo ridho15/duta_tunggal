@@ -28,12 +28,24 @@ class CoretaxFakturExport
 {
     public const ONGKIR_UNIT_SETTING = 'coretax_ongkir_unit_code';
     public const MAX_PER_DOWNLOAD = 500;
+    public const FACILITY_SETTING = 'coretax_facility_codes';
 
-    /** Faktur penjualan kena PPN (bukan draf/batal) dalam filter. */
+    /** Kode Transaksi Coretax untuk faktur PPN 0% (fasilitas): penyerahan ke pemungut / tidak dipungut / dibebaskan. */
+    public const FACILITY_TRANSACTION_CODES = [
+        '02' => '02 Kepada pemungut instansi pemerintah',
+        '03' => '03 Kepada pemungut selain instansi pemerintah',
+        '07' => '07 PPN tidak dipungut',
+        '08' => '08 PPN dibebaskan',
+    ];
+
+    /** Bawaan kode transaksi per alasan PPN 0% (bisa diubah di halaman Ekspor Faktur Pajak). */
+    public const FACILITY_DEFAULT_CODES = ['Kawasan Berikat' => '07', 'BUMN' => '03', 'Bendahara Negara' => '02'];
+
+    /** Faktur penjualan kena PPN, atau PPN 0% karena fasilitas (bukan draf/batal) dalam filter. */
     public function query(array $filters): Builder
     {
         return Invoice::query()->sales()
-            ->where('tax', '>', 0)
+            ->where(fn ($q) => $q->where('tax', '>', 0)->orWhereNotNull('ppn_exempt_reason'))
             ->whereNotIn('status', SalesReportService::EXCLUDED_INVOICE_STATUSES)
             ->whereDate('invoice_date', '>=', $filters['date_from'])
             ->whereDate('invoice_date', '<=', $filters['date_to'])
@@ -41,6 +53,35 @@ class CoretaxFakturExport
             ->when(! empty($filters['belum']), fn ($q) => $q->whereNull('coretax_exported_at'))
             ->with(['cabang', 'saleOrder.customer', 'invoiceItem.product.uom'])
             ->orderBy('invoice_date')->orderBy('id');
+    }
+
+    /**
+     * Kode Coretax per alasan PPN 0%: [alasan => [kode_transaksi, keterangan, cap]]. Keterangan Tambahan & Cap Fasilitas
+     * diisi admin dari daftar resmi Coretax (wajib untuk kode 07/08).
+     *
+     * @return array<string, array{kode_transaksi: ?string, keterangan: ?string, cap: ?string}>
+     */
+    public static function facilityCodes(): array
+    {
+        $saved = json_decode((string) AppSetting::get(self::FACILITY_SETTING, ''), true);
+        $saved = is_array($saved) ? $saved : [];
+        $out = [];
+        foreach (\App\Http\Controllers\Penjualan\SalesInvoiceController::PPN_EXEMPT_REASONS as $reason) {
+            $row = is_array($saved[$reason] ?? null) ? $saved[$reason] : [];
+            $kode = $row['kode_transaksi'] ?? self::FACILITY_DEFAULT_CODES[$reason] ?? null;
+            $out[$reason] = [
+                'kode_transaksi' => isset(self::FACILITY_TRANSACTION_CODES[$kode]) ? $kode : null,
+                'keterangan' => filled($row['keterangan'] ?? null) ? (string) $row['keterangan'] : null,
+                'cap' => filled($row['cap'] ?? null) ? (string) $row['cap'] : null,
+            ];
+        }
+
+        return $out;
+    }
+
+    public static function needsFacilityDetail(?string $kode): bool
+    {
+        return in_array($kode, ['07', '08'], true);
     }
 
     public static function ongkirUnitCode(): ?string
@@ -129,6 +170,30 @@ class CoretaxFakturExport
         }
 
         $rate = (float) $invoice->ppn_rate;
+
+        // PPN 0% karena fasilitas (kawasan berikat / BUMN / bendahara): Faktur Pajak tetap dibuat dengan kode transaksi
+        // fasilitas; PPN baris dihitung dari tarif SO (tidak ditagih di invoice, dipungut pembeli / tidak dipungut / dibebaskan).
+        $facility = null;
+        if (filled($invoice->ppn_exempt_reason)) {
+            $reasonKey = trim(explode(':', (string) $invoice->ppn_exempt_reason, 2)[0]);
+            $facility = self::facilityCodes()[$reasonKey] ?? ['kode_transaksi' => null, 'keterangan' => null, 'cap' => null];
+            $note = trim(explode(':', (string) $invoice->ppn_exempt_reason, 2)[1] ?? '');
+            $facility['dokumen'] = $note !== '' ? $note : null;
+            if ($facility['kode_transaksi'] === null) {
+                $reason("Kode transaksi Coretax untuk PPN 0% \"{$reasonKey}\" belum diatur.", 'Isi di bagian "Kode PPN 0%" halaman ini.');
+            } elseif (self::needsFacilityDetail($facility['kode_transaksi']) && (! $facility['keterangan'] || ! $facility['cap'])) {
+                $reason("Keterangan Tambahan / Cap Fasilitas untuk PPN 0% \"{$reasonKey}\" (kode {$facility['kode_transaksi']}) belum diatur.",
+                    'Isi kodenya dari daftar resmi Coretax di bagian "Kode PPN 0%" halaman ini.');
+            }
+            $so = $invoice->sale_order_id ? $invoice->saleOrder : $invoice->originSaleOrder();
+            $rate = $so instanceof SaleOrder ? (float) app(\App\Services\SalesInvoiceTaxResolver::class)->resolveFromSaleOrder($so)['ppn_rate'] : 0.0;
+            if ($rate <= 0) {
+                $reason('Invoice PPN 0% ini berasal dari SO tanpa PPN, jadi tarif PPN untuk Faktur Pajak tidak diketahui.',
+                    'Buat Faktur Pajak ini manual di Coretax.');
+            }
+        }
+        $facilityPpn = fn (float $dpp): float => round((abs($rate - 12.0) < 0.0001 ? round($dpp * 11 / 12) : $dpp) * $rate / 100);
+
         $lines = [];
         $missingUnits = [];
         $sumDpp = 0.0;
@@ -137,14 +202,14 @@ class CoretaxFakturExport
             $product = $item->product;
             $qty = (float) $item->quantity;
             $dpp = (float) $item->breakdown()['dpp'];
-            $ppn = (float) $item->tax_amount;
-            $itemRate = (float) $item->tax_rate;
+            $ppn = $facility ? $facilityPpn($dpp) : (float) $item->tax_amount;
+            $itemRate = $facility ? $rate : (float) $item->tax_rate;
             if ($qty <= 0 || $dpp <= 0) {
                 $reason("Baris {$product?->name} bernilai/qty 0.", 'Periksa baris faktur; Coretax menolak baris tanpa nilai.');
 
                 continue;
             }
-            if ($itemRate <= 0 || $ppn <= 0) {
+            if (! $facility && ($itemRate <= 0 || $ppn <= 0)) {
                 $reason("Baris {$product?->name} tanpa PPN pada faktur kena pajak.", 'Buat Faktur Pajak ini manual di Coretax atau perbaiki faktur penjualan.');
 
                 continue;
@@ -177,16 +242,17 @@ class CoretaxFakturExport
             if ($unit === null) {
                 $reason('Faktur memuat ongkos kirim, tetapi kode satuan Coretax untuk ongkir belum diatur.', 'Isi "Kode satuan ongkir" di bagian pengaturan halaman ini.');
             }
-            $lines[] = $this->line('B', '000000', 'Ongkos Kirim', (string) $unit, 1, $shippingDpp, (float) $invoice->shipping_tax, $rate);
+            $shippingPpn = $facility ? $facilityPpn($shippingDpp) : (float) $invoice->shipping_tax;
+            $lines[] = $this->line('B', '000000', 'Ongkos Kirim', (string) $unit, 1, $shippingDpp, $shippingPpn, $rate);
             $sumDpp += $shippingDpp;
-            $sumPpn += (float) $invoice->shipping_tax;
+            $sumPpn += $shippingPpn;
         }
 
         if ($lines === [] && $reasons === []) {
             $reason('Faktur tidak memiliki baris barang.', 'Periksa faktur penjualan.');
         }
         // Total baris harus sama dengan PPN faktur (yang dijurnal); selisih = data faktur tidak konsisten
-        if ($lines !== [] && abs($sumPpn - (float) $invoice->tax) > 1) {
+        if (! $facility && $lines !== [] && abs($sumPpn - (float) $invoice->tax) > 1) {
             $reason(
                 'Jumlah PPN baris (' . number_format($sumPpn, 0, ',', '.') . ') berbeda dengan PPN faktur (' . number_format((float) $invoice->tax, 0, ',', '.') . ').',
                 'Faktur lama/tidak konsisten: buat Faktur Pajak ini manual di Coretax dan laporkan ke admin sistem.'
@@ -203,7 +269,10 @@ class CoretaxFakturExport
             'invoice_id' => $invoice->id,
             'seller_npwp' => $seller,
             'date' => $invoice->invoice_date?->format('d/m/Y'),
-            'kode_transaksi' => abs($rate - 12.0) < 0.0001 ? '04' : '01',
+            'kode_transaksi' => $facility['kode_transaksi'] ?? (abs($rate - 12.0) < 0.0001 ? '04' : '01'),
+            'keterangan' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['keterangan'] : null,
+            'dokumen' => $facility['dokumen'] ?? null,
+            'cap' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['cap'] : null,
             'referensi' => (string) $invoice->invoice_number,
             'buyer_npwp' => $buyer,
             'buyer_name' => $name,
@@ -253,7 +322,10 @@ class CoretaxFakturExport
             $text($faktur, "B{$row}", $f['date']);
             $text($faktur, "C{$row}", 'Normal');
             $text($faktur, "D{$row}", $f['kode_transaksi']);
+            $text($faktur, "E{$row}", $f['keterangan'] ?? null);
+            $text($faktur, "F{$row}", $f['dokumen'] ?? null);
             $text($faktur, "G{$row}", $f['referensi']);
+            $text($faktur, "H{$row}", $f['cap'] ?? null);
             $text($faktur, "I{$row}", $f['seller_npwp'] . '000000');
             $text($faktur, "J{$row}", $f['buyer_npwp']);
             $text($faktur, "K{$row}", 'TIN');

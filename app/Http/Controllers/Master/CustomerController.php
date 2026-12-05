@@ -62,6 +62,7 @@ class CustomerController extends Controller
         $tipe = $request->query('tipe', 'all');
         $tipePembayaran = $request->query('tipe_pembayaran', 'all');
         $cabangId = $request->query('cabang_id');
+        $kreditBelum = $request->query('kredit') === 'belum';
 
         $user = Auth::user();
         $userCabangId = $user?->cabang_id;
@@ -83,6 +84,9 @@ class CustomerController extends Controller
             'pri_customers' => (clone $baseQuery)->where('tipe', 'PRI')->count(),
             'credit_customers' => (clone $baseQuery)->where('tipe_pembayaran', 'Kredit')->count(),
             'total_credit_limit' => (clone $baseQuery)->sum('kredit_limit'),
+            // Wajib sejak 5 Des 2026 (Ko Handy): customer lama yang limit / tempo kreditnya belum diisi
+            'kredit_belum' => (clone $baseQuery)->where(fn ($q) => $q->where('kredit_limit', '<=', 0)->orWhereNull('kredit_limit')
+                ->orWhere('tempo_kredit', '<=', 0)->orWhereNull('tempo_kredit'))->count(),
         ];
 
         // Apply filters
@@ -111,10 +115,15 @@ class CustomerController extends Controller
             $query->where('cabang_id', $cabangId);
         }
 
+        if ($kreditBelum) {
+            $query->where(fn ($q) => $q->where('kredit_limit', '<=', 0)->orWhereNull('kredit_limit')
+                ->orWhere('tempo_kredit', '<=', 0)->orWhereNull('tempo_kredit'));
+        }
+
         $customers = $query->orderBy('created_at', 'desc')->paginate(15)->withQueryString();
         $cabangs = Cabang::orderBy('nama')->get();
 
-        return view('master.customer.index', compact('customers', 'cabangs', 'kpi', 'search', 'tipe', 'tipePembayaran', 'cabangId'));
+        return view('master.customer.index', compact('customers', 'cabangs', 'kpi', 'search', 'tipe', 'tipePembayaran', 'cabangId', 'kreditBelum'));
     }
 
     /**

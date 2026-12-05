@@ -84,6 +84,44 @@
         </div>
     </details>
 
+    <details class="bg-white rounded-2xl border border-gray-200 px-4 py-3" @if ($errors->has('facility.*')) open @endif>
+        <summary class="cursor-pointer text-sm font-semibold text-gray-900">Kode PPN 0%</summary>
+        <div class="mt-2 text-sm text-gray-700 space-y-2">
+            <p class="text-gray-600">Untuk invoice PPN 0% (customer bebas PPN). Kode 07/08 wajib Keterangan Tambahan dan Cap Fasilitas dari daftar resmi Coretax.</p>
+            @if ($canSettings)
+                <form method="POST" action="{{ route('penjualan.coretax.facility') }}" class="space-y-2">
+                    @csrf
+                    @foreach ($facilityCodes as $reason => $row)
+                        @php $i = $loop->index; @endphp
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:items-end">
+                            <span class="text-xs font-semibold text-gray-900 sm:pb-2">{{ $reason }}</span>
+                            <label class="text-xs font-semibold text-gray-700">Kode transaksi
+                                <select name="facility[{{ $i }}][kode_transaksi]" class="cursor-pointer {{ $field }}">
+                                    <option value="">Belum diatur</option>
+                                    @foreach (\App\Services\Coretax\CoretaxFakturExport::FACILITY_TRANSACTION_CODES as $code => $label)
+                                        <option value="{{ $code }}" @selected(old("facility.{$i}.kode_transaksi", $row['kode_transaksi']) === $code)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+                            <label class="text-xs font-semibold text-gray-700">Keterangan Tambahan
+                                <input type="text" name="facility[{{ $i }}][keterangan]" value="{{ old("facility.{$i}.keterangan", $row['keterangan']) }}" maxlength="20" class="{{ $field }}">
+                            </label>
+                            <label class="text-xs font-semibold text-gray-700">Cap Fasilitas
+                                <input type="text" name="facility[{{ $i }}][cap]" value="{{ old("facility.{$i}.cap", $row['cap']) }}" maxlength="20" class="{{ $field }}">
+                            </label>
+                        </div>
+                        @foreach (['kode_transaksi', 'keterangan', 'cap'] as $f)
+                            @error("facility.{$i}.{$f}")<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                        @endforeach
+                    @endforeach
+                    <button type="submit" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">Simpan</button>
+                </form>
+            @else
+                <p class="text-gray-600">Belum ada akses untuk mengubah kode ini.</p>
+            @endif
+        </div>
+    </details>
+
     @if ($total === 0)
         <div class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
             @if ($filters['belum'])

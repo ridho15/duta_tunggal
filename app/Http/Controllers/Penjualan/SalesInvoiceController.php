@@ -158,7 +158,20 @@ class SalesInvoiceController extends Controller
             $groupedSJs = array_filter($groupedSJs, fn ($g) => (string) $g['customer_id'] === (string) $customerId);
         }
 
-        return view('penjualan.invoices.create', compact('groupedSJs', 'availableSJs', 'activeCabang', 'soId', 'sjId', 'customerFilterOptions', 'customerId'));
+        $canEditPpn = self::mayEditPpn(Auth::user());
+        $ppnExemptReasons = self::PPN_EXEMPT_REASONS;
+
+        return view('penjualan.invoices.create', compact('groupedSJs', 'availableSJs', 'activeCabang', 'soId', 'sjId', 'customerFilterOptions', 'customerId', 'canEditPpn', 'ppnExemptReasons'));
+    }
+
+    /** Alasan PPN 0% (customer berfasilitas bebas PPN, Ko Handy 5 Des 2026). */
+    public const PPN_EXEMPT_REASONS = ['Kawasan Berikat', 'BUMN', 'Bendahara Negara', 'Lainnya'];
+
+    /** PPN 0% saat buat invoice: Owner / Super Admin / Accounting / Finance Manager (+ duplikatnya) yang dicentang. */
+    public static function mayEditPpn($user): bool
+    {
+        return $user && \App\Support\Access::allows('penjualan.invoices.ppn', $user) && (\App\Support\Access::isSuper($user)
+            || $user->roles->contains(fn ($role) => \App\Support\AccessDefaults::roleMayHold($role, 'penjualan.invoices.ppn')));
     }
 
     /**
@@ -190,11 +203,26 @@ class SalesInvoiceController extends Controller
             'cabang_id' => 'nullable|exists:cabangs,id',
             'other_fee' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string|max:500',
+            'ppn_mode' => 'nullable|in:so,zero',
+            'ppn_exempt_reason' => 'required_if:ppn_mode,zero|nullable|in:' . implode(',', self::PPN_EXEMPT_REASONS),
+            'ppn_exempt_note' => 'required_if:ppn_exempt_reason,Lainnya|nullable|string|max:200',
+        ], [
+            'ppn_exempt_reason.required_if' => 'Alasan PPN 0% belum dipilih. Solusi: pilih Kawasan Berikat, BUMN, Bendahara Negara, atau Lainnya.',
+            'ppn_exempt_reason.in' => 'Alasan PPN 0% tidak dikenal. Solusi: pilih dari daftar.',
+            'ppn_exempt_note.required_if' => 'Alasan "Lainnya" perlu keterangan. Solusi: tulis dasar fasilitas bebas PPN customer ini.',
         ]);
+
+        $ppnZero = ($validated['ppn_mode'] ?? 'so') === 'zero';
+        if ($ppnZero && ! self::mayEditPpn(Auth::user())) {
+            abort(403, 'PPN 0% hanya bisa dipilih Accounting / Finance Manager / Super Admin / Owner. Solusi: minta salah satu dari mereka menerbitkan invoice ini.');
+        }
+        $ppnExemptReason = $ppnZero
+            ? trim($validated['ppn_exempt_reason'] . (filled($validated['ppn_exempt_note'] ?? null) ? ': ' . $validated['ppn_exempt_note'] : ''))
+            : null;
 
         $selectedSjIds = $validated['surat_jalan_ids'];
 
-        $invoice = DB::transaction(function () use ($validated, $selectedSjIds) {
+        $invoice = DB::transaction(function () use ($validated, $selectedSjIds, $ppnZero, $ppnExemptReason) {
             // Lock Surat Jalan rows atomically with lockForUpdate to prevent concurrent double-billing
             $sjs = SuratJalan::with([
                 'deliveryOrder.salesOrders.customer',
@@ -277,6 +305,12 @@ class SalesInvoiceController extends Controller
                             $doItem->product->sales_coa_id
                         );
 
+                        if ($ppnZero) {   // DPP tetap, PPN tidak ditagih
+                            $attrs['tax_rate'] = 0;
+                            $attrs['tax_amount'] = 0;
+                            $attrs['total'] = $attrs['subtotal'];
+                        }
+
                         $lineItems[] = $attrs;
                         $subtotal += (float)$attrs['subtotal'];
                         $totalTax += (float)$attrs['tax_amount'];
@@ -287,6 +321,9 @@ class SalesInvoiceController extends Controller
             // Ongkir (Ko Handy 29 Nov 2026): diinput di sini (bukan SO), nilai sebelum PPN, masuk DPP dan dikenai PPN
             // seperti barang, dicatat ke akun penjualan barang. Ditagih sekali karena hanya diinput pada faktur ini.
             $shipping = $this->shippingAmounts((float) ($validated['other_fee'] ?? 0), $taxData);
+            if ($ppnZero) {
+                $shipping['ppn'] = 0.0;
+            }
             $totalAmount = $subtotal + $totalTax + $shipping['dpp'] + $shipping['ppn'];
             $dpp = $subtotal + $shipping['dpp'];
 
@@ -313,14 +350,15 @@ class SalesInvoiceController extends Controller
                 'subtotal' => $subtotal,
                 'dpp' => $dpp,
                 // DPP Nilai Lain (PMK 131/2024) untuk Faktur Pajak; PPN baris = 12% × DPP Nilai Lain (= 11% × DPP)
-                'dpp_nilai_lain' => $taxable ? round($dpp * 11 / 12, SalesInvoiceLineBuilder::invoiceDecimals()) : 0,
+                'dpp_nilai_lain' => $taxable && ! $ppnZero ? round($dpp * 11 / 12, SalesInvoiceLineBuilder::invoiceDecimals()) : 0,
                 'tax' => $totalTax + $shipping['ppn'],
                 'other_fee' => [],
                 'shipping_dpp' => $shipping['dpp'],
                 'shipping_tax' => $shipping['ppn'],
                 'total' => $totalAmount,
-                'tipe_pajak' => $taxData['tipe_pajak'] ?? 'None',
-                'ppn_rate' => $taxData['ppn_rate'] ?? 0,
+                'tipe_pajak' => $ppnZero ? 'None' : ($taxData['tipe_pajak'] ?? 'None'),
+                'ppn_rate' => $ppnZero ? 0 : ($taxData['ppn_rate'] ?? 0),
+                'ppn_exempt_reason' => $ppnExemptReason,
                 'status' => Invoice::STATUS_SENT,
             ]);
 

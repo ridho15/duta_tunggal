@@ -296,9 +296,10 @@
                         <input
                             type="number"
                             name="tempo_kredit"
-                            value="{{ old('tempo_kredit', 30) }}"
+                            value="{{ old('tempo_kredit') }}"
                             required
-                            min="0"
+                            min="1"
+                            placeholder="30"
                             class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400">Hari</span>
@@ -315,7 +316,7 @@
                         <input
                             type="text"
                             id="display_kredit_limit"
-                            value="{{ old('kredit_limit', 10000000) > 0 ? number_format(old('kredit_limit', 10000000), 0, ',', '.') : '' }}"
+                            value="{{ old('kredit_limit') > 0 ? number_format(old('kredit_limit'), 0, ',', '.') : '' }}"
                             oninput="handleKreditLimitInput(this.value)"
                             required
                             placeholder="0"
@@ -325,7 +326,7 @@
                             type="hidden"
                             name="kredit_limit"
                             id="kredit_limit"
-                            value="{{ old('kredit_limit', 10000000) }}"
+                            value="{{ old('kredit_limit') }}"
                         >
                     </div>
                     <p class="text-[11px] text-gray-500 mt-1">SO tidak bisa disetujui bila piutang melebihi plafon.</p>

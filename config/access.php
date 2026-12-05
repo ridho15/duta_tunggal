@@ -40,6 +40,8 @@ return [
     // Putuskan selisih terima mutasi: keputusan Ko Handy 4 Des 2026.
     'limited_actions' => [
         'gudang.transfer.resolve' => ['Inventory Manager'],
+        // PPN 0% saat buat invoice (customer fasilitas bebas PPN: kawasan berikat, BUMN, bendahara negara): Ko Handy 5 Des 2026.
+        'penjualan.invoices.ppn' => ['Accounting', 'Finance Manager', 'Admin Keuangan'],
     ],
 
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
@@ -116,6 +118,7 @@ return [
                         'create' => ['Buat Invoice', ['create', 'store'], ['create invoice']],
                         'update' => ['Ubah / No. Faktur Pajak', ['edit', 'updateTaxNumber'], ['update invoice']],
                         'print' => ['Cetak', ['pdf'], ['view invoice']],
+                        'ppn' => ['Ubah PPN jadi 0% (bebas PPN)', []],
                     ],
                 ],
                 // File impor Faktur Pajak Coretax (Des 2026): bawaan peran yang bisa membuka Invoice Penjualan
@@ -125,7 +128,7 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index'], ['view any invoice']],
                         'download' => ['Unduh file Coretax', ['download'], ['view any invoice']],
-                        'settings' => ['Atur kode satuan ongkir', ['settings'], ['update invoice']],
+                        'settings' => ['Atur kode satuan ongkir & kode PPN 0%', ['settings', 'facility'], ['update invoice']],
                     ],
                 ],
                 'penjualan.receipts' => [

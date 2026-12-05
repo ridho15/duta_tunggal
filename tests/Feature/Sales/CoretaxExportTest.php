@@ -266,3 +266,46 @@ it('Akses: peran tanpa Invoice Penjualan ditolak 403, peran dengan Invoice Penju
     $this->actingAs($admin)->get(route('penjualan.coretax.index', $this->filter))->assertOk()->assertSee('Ekspor Faktur Pajak')->assertSee('INV/UJI/0001');
     expect(Access::allows('penjualan.coretax.download', $admin))->toBeTrue();
 });
+
+it('invoice PPN 0% (fasilitas) ikut diekspor: kode transaksi per alasan, 07/08 wajib keterangan & cap fasilitas, PPN baris dari tarif SO', function () {
+    [$soPpn] = stkSaleOrder($this->ctx, 2, [], ['tax' => 12, 'tipe_pajak' => 'Eksklusif']);
+    $kb = ctaxInvoice($this->ctx, 'INV/UJI/0004', $soPpn, 'None', [
+        ['quantity' => 2, 'price' => 60000, 'subtotal' => 120000, 'tax_amount' => 0, 'tax_rate' => 0, 'total' => 120000],
+    ], ['ppn_rate' => 0, 'ppn_exempt_reason' => 'Kawasan Berikat']);
+    $bumn = ctaxInvoice($this->ctx, 'INV/UJI/0005', $soPpn, 'None', [
+        ['quantity' => 1, 'price' => 120000, 'subtotal' => 120000, 'tax_amount' => 0, 'tax_rate' => 0, 'total' => 120000],
+    ], ['ppn_rate' => 0, 'ppn_exempt_reason' => 'BUMN']);
+    $export = app(CoretaxFakturExport::class);
+
+    // Kawasan Berikat (07) diblokir sampai Keterangan Tambahan & Cap Fasilitas diisi; BUMN (03) langsung siap
+    expect(collect($export->build($kb->fresh())['reasons'])->pluck('text')->implode(' '))->toContain('Keterangan Tambahan / Cap Fasilitas')
+        ->and($export->build($bumn->fresh())['faktur']['kode_transaksi'])->toBe('03');
+
+    $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()->assertSee('INV/UJI/0004')->assertSee('Kode PPN 0%');
+    $this->post(route('penjualan.coretax.facility'), ['facility' => [0 => ['kode_transaksi' => '07', 'keterangan' => '', 'cap' => 'xx']]])
+        ->assertSessionHasErrors(['facility.0.keterangan', 'facility.0.cap']);
+    $this->post(route('penjualan.coretax.facility'), ['facility' => [
+        0 => ['kode_transaksi' => '07', 'keterangan' => 'td.00501', 'cap' => 'TD.01101'],
+        1 => ['kode_transaksi' => '03'], 2 => ['kode_transaksi' => '02'], 3 => ['kode_transaksi' => ''],
+    ]])->assertSessionHasNoErrors();
+
+    $res = $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$kb->id, $bumn->id]])->assertOk();
+    [$f, $d] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+    expect($f->getCell('D4')->getValue())->toBe('07')
+        ->and($f->getCell('E4')->getValue())->toBe('TD.00501')
+        ->and($f->getCell('H4')->getValue())->toBe('TD.01101')
+        ->and($f->getCell('D5')->getValue())->toBe('03')
+        ->and($f->getCell('E5')->getValue())->toBeNull()
+        ->and($f->getCell('H5')->getValue())->toBeNull()
+        ->and((float) $d->getCell('I2')->getValue())->toBe(120000.0)
+        ->and((float) $d->getCell('J2')->getValue())->toBe(110000.0)     // 11/12 DPP
+        ->and((float) $d->getCell('K2')->getValue())->toBe(12.0)
+        ->and((float) $d->getCell('L2')->getValue())->toBe(13200.0);     // 12% × DPP Nilai Lain, tidak ditagih di invoice
+    expect((float) $kb->fresh()->tax)->toBe(0.0);
+
+    // Lainnya tanpa kode transaksi: diblokir dengan solusi
+    $lain = ctaxInvoice($this->ctx, 'INV/UJI/0006', $soPpn, 'None', [
+        ['quantity' => 1, 'price' => 1000, 'subtotal' => 1000, 'tax_amount' => 0, 'tax_rate' => 0, 'total' => 1000],
+    ], ['ppn_rate' => 0, 'ppn_exempt_reason' => 'Lainnya: SKB 123']);
+    expect(collect($export->build($lain->fresh())['reasons'])->pluck('text')->implode(' '))->toContain('Kode transaksi Coretax untuk PPN 0% "Lainnya" belum diatur');
+});
