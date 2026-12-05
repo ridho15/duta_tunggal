@@ -14,10 +14,10 @@ class LegacyRehydrateSalesOrders extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah sales document untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-cabang-id=2 : Target cabang untuk source inventory}
-        {--inventory-warehouse-id=2 : Target warehouse untuk source inventory}
-        {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
-        {--inventory-cab-warehouse-id=3 : Target warehouse untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = config/legacy.php)}
+        {--inventory-warehouse-id= : Target warehouse untuk source inventory (kosong = config/legacy.php)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = config/legacy.php)}
+        {--inventory-cab-warehouse-id= : Target warehouse untuk source inventory_cab (kosong = config/legacy.php)}
         {--chunk-size=500 : Jumlah dokumen per batch untuk menghemat memori}
         {--execute : Tulis hasil rehidrasi ke sale_orders dan sale_order_items}';
 
@@ -74,7 +74,7 @@ class LegacyRehydrateSalesOrders extends Command
         );
 
         $this->table(
-            ['Source', 'Cabang', 'Warehouse', 'Documents', 'Processed', 'Upserted', 'Missing Customer', 'Without Items', 'Missing Products'],
+            ['Source', 'Cabang', 'Warehouse', 'Documents', 'Processed', 'Upserted', 'Missing Customer', 'Customer Penanda', 'Without Items', 'Missing Products'],
             array_map(fn (array $row) => [
                 $row['source'],
                 $row['target_cabang_id'],
@@ -83,6 +83,7 @@ class LegacyRehydrateSalesOrders extends Command
                 $row['processed'],
                 $row['upserted'],
                 $row['skipped_missing_customer'],
+                $row['created_missing_customers'],
                 $row['skipped_without_items'],
                 $row['missing_products'],
             ], $summary['rows'])

@@ -7,6 +7,22 @@ use InvalidArgumentException;
 
 class LegacyTransactionArchiveService
 {
+    private const SECRET_COLUMN = '/pass|token|secret|remember|api_?key|otp|pin$/i';
+
+    /** JSON baris V1 untuk arsip: kolom rahasia tidak disalin, teks/biner bukan UTF-8 disimpan base64 (utuh, tidak diganti). */
+    public static function encodePayload(array $row): string
+    {
+        foreach ($row as $column => $value) {
+            if (preg_match(self::SECRET_COLUMN, (string) $column)) {
+                $row[$column] = $value === null ? null : '[tidak disalin]';
+            } elseif (is_string($value) && ! mb_check_encoding($value, 'UTF-8')) {
+                $row[$column] = ['__base64' => base64_encode($value)];
+            }
+        }
+
+        return json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    }
+
     private const SOURCES = [
         'inventory' => [
             'name' => 'inventory',
@@ -40,16 +56,16 @@ class LegacyTransactionArchiveService
         ['table' => 'quotations', 'group' => 'quotations', 'transaction_type' => 'quotation', 'row_kind' => 'document'],
         ['table' => 'quotations_detail', 'group' => 'quotations', 'transaction_type' => 'quotation', 'row_kind' => 'detail', 'parent_table' => 'quotations', 'parent_column' => 'quotation_id'],
         ['table' => 'delivery_letters', 'group' => 'delivery_history', 'transaction_type' => 'delivery', 'row_kind' => 'document'],
-        ['table' => 'delivery_letters_detail', 'group' => 'delivery_history', 'transaction_type' => 'delivery', 'row_kind' => 'detail', 'parent_table' => 'delivery_letters', 'parent_column' => 'delivery_letter_id'],
+        ['table' => 'delivery_letters_detail', 'group' => 'delivery_history', 'transaction_type' => 'delivery', 'row_kind' => 'detail', 'parent_table' => 'delivery_letters', 'parent_column' => 'letter_id'],
         ['table' => 'mutations', 'group' => 'mutations', 'transaction_type' => 'mutation', 'row_kind' => 'document'],
         ['table' => 'mutations_detail', 'group' => 'mutations', 'transaction_type' => 'mutation', 'row_kind' => 'detail', 'parent_table' => 'mutations', 'parent_column' => 'mutation_id'],
         ['table' => 'mutations_photo', 'group' => 'mutations', 'transaction_type' => 'mutation', 'row_kind' => 'photo', 'parent_table' => 'mutations', 'parent_column' => 'mutation_id'],
         ['table' => 'stock_adjustment', 'group' => 'adjustments', 'transaction_type' => 'stock_adjustment', 'row_kind' => 'adjustment'],
         ['table' => 'stockflows', 'group' => 'stockflows', 'transaction_type' => 'stockflow', 'row_kind' => 'movement'],
         ['table' => 'stock_modification', 'group' => 'modifications', 'transaction_type' => 'stock_modification', 'row_kind' => 'document'],
-        ['table' => 'stock_modification_detail', 'group' => 'modifications', 'transaction_type' => 'stock_modification', 'row_kind' => 'detail', 'parent_table' => 'stock_modification', 'parent_column' => 'modification_id'],
+        ['table' => 'stock_modification_detail', 'group' => 'modifications', 'transaction_type' => 'stock_modification', 'row_kind' => 'detail', 'parent_table' => 'stock_modification', 'parent_column' => 'stock_modification_id'],
         ['table' => 'stock_opname', 'group' => 'opnames', 'transaction_type' => 'stock_opname', 'row_kind' => 'document'],
-        ['table' => 'stock_opname_results', 'group' => 'opnames', 'transaction_type' => 'stock_opname', 'row_kind' => 'detail', 'parent_table' => 'stock_opname', 'parent_column' => 'opname_id'],
+        ['table' => 'stock_opname_results', 'group' => 'opnames', 'transaction_type' => 'stock_opname', 'row_kind' => 'detail', 'parent_table' => 'stock_opname', 'parent_column' => 'stock_opname_id'],
         ['table' => 'cashflows', 'group' => 'cashflows', 'transaction_type' => 'cashflow', 'row_kind' => 'document'],
         ['table' => 'fund_mutations', 'group' => 'fund_mutations', 'transaction_type' => 'fund_mutation', 'row_kind' => 'document'],
     ];
@@ -268,7 +284,7 @@ class LegacyTransactionArchiveService
             'tax_amount' => $this->pickDecimal($row, ['total_tax_sales', 'total_tax_purchases', 'tax_value', 'sales_tax_value', 'purchase_tax_value']),
             'cost_amount' => $this->pickDecimal($row, ['total_cost_sales', 'cost', 'net_cost']),
             'notes' => $this->pickString($row, ['description', 'retur_description', 'receive_note']),
-            'payload' => json_encode($row, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'payload' => self::encodePayload($row),
             'created_at' => $now,
             'updated_at' => $now,
         ];

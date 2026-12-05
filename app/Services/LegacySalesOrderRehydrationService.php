@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\LegacyTransactionArchive;
+use App\Support\LineAmounts;
+use App\Support\TaxTypeHelper;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +14,15 @@ class LegacySalesOrderRehydrationService
 {
     private array $customerMap = [];
     private array $productMap = [];
+    private array $legacyCustomerExists = [];
+
+    /** sale_status V1 (huruf kecil) → status SO V2. 'Barang Sudah Diterima Semua Di Cabang' & status lain diturunkan dari qty terkirim. */
+    private const STATUS_MAP = [
+        'selesai' => 'completed',
+        'retur semua' => 'closed',
+        'baru' => 'request_approve',
+        'barang sudah diterima semua di cabang' => null,
+    ];
 
     public function rehydrate(array $options = []): array
     {
@@ -35,6 +46,9 @@ class LegacySalesOrderRehydrationService
             'notes' => [
                 'Rehydrasi sales membuat dokumen aktif ke sale_orders dan sale_order_items dari arsip legacy tanpa men-trigger observer model karena memakai query builder.',
                 'Idempotensi dijaga lewat pasangan legacy_source_name + legacy_legacy_id pada sale_orders.',
+                'Pajak baris dari sales_tax_type header V1: 0 = non pajak, 1 = PPN eksklusif, 2 = PPN inklusif (tarif dari sales_tax_value, atau tax_value baris bila 0).',
+                'Biaya penjualan V1 (sales_cost) masuk shipping_cost; total_amount = total_sales V1 dikurangi biaya.',
+                'Qty terkirim = qty_deliver V1 (barang sudah diserahkan ke customer); sisa dapat dikirim lewat Delivery Order V2.',
             ],
         ];
 
@@ -51,6 +65,10 @@ class LegacySalesOrderRehydrationService
             $skippedCustomer = 0;
             $skippedItems = 0;
             $missingProducts = 0;
+            $createdCustomers = 0;
+            $unmappedStatus = [];
+            $unknownTaxType = 0;
+            $goodsMismatch = 0;
 
             // Pre-load lookup maps for fast in-memory resolution (avoids per-record DB queries)
             $this->preloadMaps($sourceName, $target['cabang_id']);
@@ -58,7 +76,8 @@ class LegacySalesOrderRehydrationService
             $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($documents) use (
                     $sourceName, $target, $execute, $createdBy, $limit, $onProgress,
-                    &$processed, &$upserted, &$skippedCustomer, &$skippedItems, &$missingProducts
+                    &$processed, &$upserted, &$skippedCustomer, &$skippedItems, &$missingProducts,
+                    &$createdCustomers, &$unmappedStatus, &$unknownTaxType, &$goodsMismatch
                 ) {
                     $stopRequested = false;
 
@@ -71,6 +90,13 @@ class LegacySalesOrderRehydrationService
                         ->orderBy('legacy_id')
                         ->get()
                         ->groupBy('parent_legacy_id');
+                    $costByParent = LegacyTransactionArchive::query()
+                        ->where('source_name', $sourceName)
+                        ->where('table_name', 'sales_cost')
+                        ->whereIn('parent_legacy_id', $docIds)
+                        ->orderBy('legacy_id')
+                        ->get()
+                        ->groupBy('parent_legacy_id');
 
                     foreach ($documents as $document) {
                         if ($limit > 0 && $processed >= $limit) {
@@ -78,7 +104,15 @@ class LegacySalesOrderRehydrationService
                             break;
                         }
 
-                        $customerId = $this->resolveCustomerIdFromMap($sourceName, (string) $document->party_code);
+                        $docPayload = is_array($document->payload) ? $document->payload : [];
+                        $customerId = $this->resolveCustomerIdFromMap($sourceName, (string) $document->party_code)
+                            ?? $this->resolveCustomerIdFromMap($sourceName, $this->generatedCustomerCode($sourceName, (int) $document->party_legacy_id));
+
+                        if (! $customerId && (int) $document->party_legacy_id > 0 && ! $this->legacyCustomerExists($sourceName, (int) $document->party_legacy_id)) {
+                            // Customer V1 tidak ada di tabel customers V1: dokumen tetap dimigrasi ke customer penanda per id V1.
+                            $customerId = $this->missingCustomerId($sourceName, (int) $document->party_legacy_id, $docPayload, $target['cabang_id'], $execute);
+                            $createdCustomers++;
+                        }
 
                         if (! $customerId) {
                             $skippedCustomer++;
@@ -90,6 +124,9 @@ class LegacySalesOrderRehydrationService
                         }
 
                         $detailRows = $detailByParent->get((string) $document->legacy_id, collect());
+
+                        [$taxType, $headerRate, $taxKnown] = $this->headerTax($docPayload, $detailRows);
+                        $unknownTaxType += $taxKnown ? 0 : 1;
 
                         $items = [];
                         $documentMissingProducts = 0;
@@ -108,14 +145,15 @@ class LegacySalesOrderRehydrationService
                                 continue;
                             }
 
+                            $lineRate = $taxType === TaxTypeHelper::NONE ? 0.0 : ($headerRate > 0 ? $headerRate : (float) ($payload['tax_value'] ?? 0));
                             $items[] = [
                                 'product_id' => $productId,
                                 'quantity' => $quantity,
-                                'delivered_quantity' => min((float) ($detailRow->processed_quantity ?? 0), $quantity),
+                                'delivered_quantity' => min((float) ($payload['qty_deliver'] ?? 0), $quantity),
                                 'unit_price' => round((float) ($detailRow->unit_price ?? 0), 2),
                                 'discount' => (int) round((float) ($payload['discount_value'] ?? 0)),
-                                'tax' => (int) round((float) ($payload['tax_value'] ?? 0)),
-                                'tipe_pajak' => $this->mapTaxType($payload['tax_type'] ?? null),
+                                'tax' => (int) round($lineRate),
+                                'tipe_pajak' => $lineRate > 0 ? $taxType : TaxTypeHelper::NONE,
                                 'warehouse_id' => $target['warehouse_id'],
                                 'rak_id' => null,
                             ];
@@ -132,8 +170,19 @@ class LegacySalesOrderRehydrationService
                             continue;
                         }
 
+                        $shippingCost = round((float) $costByParent->get((string) $document->legacy_id, collect())
+                            ->sum(fn ($row) => (float) (($row->payload['cost_value'] ?? 0))), 2);
+                        $goodsTotal = round((float) ($document->amount ?? 0) - $shippingCost, 2);
+                        $lineTotal = round(array_sum(array_map(fn (array $i) => LineAmounts::calculate($i['quantity'], $i['unit_price'], $i['discount'], $i['tax'], $i['tipe_pajak'])['total'], $items)), 2);
+                        $goodsMismatch += abs($lineTotal - $goodsTotal) > 1 ? 1 : 0;   // diskon header V1 / produk hilang: total V1 tetap dipakai
+
+                        $v1Status = strtolower(trim((string) ($document->status ?? '')));
+                        if (! array_key_exists($v1Status, self::STATUS_MAP)) {
+                            $unmappedStatus[$v1Status] = ($unmappedStatus[$v1Status] ?? 0) + 1;
+                        }
+
                         if ($execute) {
-                            $this->upsertSaleOrder($document, $items, $customerId, $target, $createdBy);
+                            $this->upsertSaleOrder($document, $items, $customerId, $target, $createdBy, $goodsTotal, $shippingCost, $detailRows);
                             $upserted++;
                         }
 
@@ -156,7 +205,22 @@ class LegacySalesOrderRehydrationService
                 'skipped_missing_customer' => $skippedCustomer,
                 'skipped_without_items' => $skippedItems,
                 'missing_products' => $missingProducts,
+                'created_missing_customers' => $createdCustomers,
+                'unknown_tax_type' => $unknownTaxType,
+                'goods_total_differs' => $goodsMismatch,
             ];
+            foreach ($unmappedStatus as $value => $count) {
+                $summary['notes'][] = "{$sourceName}: {$count} SO berstatus V1 \"{$value}\" tidak dikenal; status V2 diturunkan dari qty terkirim (confirmed/partially_delivered/received). Periksa apakah itu benar.";
+            }
+            if ($createdCustomers > 0) {
+                $summary['notes'][] = "{$sourceName}: {$createdCustomers} penjualan merujuk customer yang tidak ada di V1; dibuat customer penanda V1-...-CUST-<id>. Ganti ke customer yang benar bila diketahui.";
+            }
+            if ($unknownTaxType > 0) {
+                $summary['notes'][] = "{$sourceName}: {$unknownTaxType} SO dengan sales_tax_type V1 tidak dikenal; tipe pajak diambil dari tax_type baris V1.";
+            }
+            if ($goodsMismatch > 0) {
+                $summary['notes'][] = "{$sourceName}: {$goodsMismatch} SO dengan jumlah baris V2 berbeda dari total V1 (diskon header atau produk tidak ditemukan); total_amount tetap nilai V1.";
+            }
         }
 
         return $summary;
@@ -186,17 +250,28 @@ class LegacySalesOrderRehydrationService
         return $query;
     }
 
-    private function upsertSaleOrder(LegacyTransactionArchive $document, array $items, int $customerId, array $target, int $createdBy): void
+    private function upsertSaleOrder(LegacyTransactionArchive $document, array $items, int $customerId, array $target, int $createdBy, float $goodsTotal, float $shippingCost, Collection $detailRows): void
     {
         $payload = is_array($document->payload) ? $document->payload : [];
         $documentDate = $document->document_date ? Carbon::parse($document->document_date) : now();
         $deliveryDate = $this->normalizeDate($payload['delivery_date'] ?? null, true) ?: $documentDate;
-        $paymentDueDate = $this->normalizeDate($payload['payment_due_date'] ?? null, true);
-        $tempoPembayaran = $paymentDueDate ? max(0, $documentDate->diffInDays($paymentDueDate, false)) : 0;
-        $status = $this->mapStatus((string) ($document->status ?? ''), (string) ($document->payment_status ?? ''), (string) ($document->delivery_status ?? ''), (string) ($document->receive_status ?? ''));
+        $paymentDueDate = $this->normalizeDate($payload['payment_due_date'] ?? null, false);
+        // Hari kalender utuh (tanggal jual → jatuh tempo); jam diabaikan agar 30 hari tidak menjadi 31.
+        $tempoPembayaran = $paymentDueDate ? max(0, (int) $documentDate->copy()->startOfDay()->diffInDays($paymentDueDate, false)) : 0;
+        $status = $this->mapStatus((string) ($document->status ?? ''), $items);
+        $cashierDate = $this->filledString($payload['cashier_date'] ?? null) ? Carbon::parse($payload['cashier_date']) : null;
         $now = now();
 
-        DB::transaction(function () use ($document, $items, $customerId, $target, $createdBy, $documentDate, $deliveryDate, $tempoPembayaran, $status, $payload, $now) {
+        $returned = $detailRows->filter(fn ($row) => (float) (($row->payload['qty_retur'] ?? 0)) > 0);
+        $returnDate = $returned->map(fn ($row) => $row->payload['last_retur_date'] ?? null)->filter()->max();
+        $notes = array_filter([
+            'Migrasi V1 ' . $document->source_name . ' id ' . $document->legacy_id . ' (status V1: ' . ($document->status ?: '-') . ', pembayaran V1: ' . ($document->payment_status ?: '-') . ').',
+            $this->filledString($payload['invoice_no'] ?? null) ? 'No. faktur V1: ' . trim((string) $payload['invoice_no']) . '.' : null,
+            $this->filledString($payload['efaktur_no'] ?? null) ? 'No. e-Faktur V1: ' . trim((string) $payload['efaktur_no']) . '.' : null,
+            $returned->isNotEmpty() ? 'Retur V1: ' . $returned->sum(fn ($row) => (float) $row->payload['qty_retur']) . ' unit dikembalikan customer.' : null,
+        ]);
+
+        DB::transaction(function () use ($document, $items, $customerId, $target, $createdBy, $documentDate, $deliveryDate, $tempoPembayaran, $status, $payload, $now, $goodsTotal, $shippingCost, $cashierDate, $returnDate, $notes) {
             $existingId = DB::table('sale_orders')
                 ->where('legacy_source_name', $document->source_name)
                 ->where('legacy_legacy_id', $document->legacy_id)
@@ -210,20 +285,31 @@ class LegacySalesOrderRehydrationService
                 'status' => $status,
                 'delivery_date' => $deliveryDate,
                 'tempo_pembayaran' => $tempoPembayaran,
-                'total_amount' => round((float) ($document->amount ?? 0), 2),
+                'total_amount' => $goodsTotal,
+                'shipping_cost' => $shippingCost,
+                'currency_id' => \App\Support\CurrencyConversionResolver::resolveCurrencyIdByCode('IDR'),
+                'exchange_rate' => 1,
                 'created_by' => $createdBy,
                 'shipped_to' => $this->filledString($payload['customer_invaddress'] ?? null) ?: $this->filledString($payload['description'] ?? null) ?: '-',
                 'tipe_pengiriman' => 'Kirim Langsung',
                 'cabang_id' => $target['cabang_id'],
+                'notes' => implode(' ', $notes),
+                // Sudah melewati kasir V1: SO COD boleh dikirim sisanya lewat Delivery Order V2.
+                'approve_by' => $cashierDate ? $createdBy : null,
+                'approve_at' => $cashierDate,
+                'cashier_approved_by' => $cashierDate ? $createdBy : null,
+                'cashier_approved_at' => $cashierDate,
+                'completed_at' => $status === 'completed' ? ($this->normalizeDate($payload['lunas_date'] ?? null, false) ?: $deliveryDate) : null,
+                'close_by' => $status === 'closed' ? $createdBy : null,
+                'close_at' => $status === 'closed' ? ($returnDate ? Carbon::parse($returnDate) : $deliveryDate) : null,
+                'reason_close' => $status === 'closed'
+                    ? 'Retur Semua di V1: seluruh barang dikembalikan customer. ' . ($this->filledString($payload['retur_description'] ?? null) ?: '')
+                    : null,
                 'legacy_source_name' => $document->source_name,
                 'legacy_legacy_id' => (int) $document->legacy_id,
                 'legacy_reference_number' => $document->reference_number,
                 'updated_at' => $now,
             ];
-
-            if ($status === 'completed') {
-                $saleOrderData['completed_at'] = $deliveryDate;
-            }
 
             if ($existingId) {
                 DB::table('sale_orders')->where('id', $existingId)->update($saleOrderData);
@@ -378,28 +464,98 @@ class LegacySalesOrderRehydrationService
         return sprintf('LEGACY-SO-%s-%08d', $prefix, $legacyId);
     }
 
-    private function mapStatus(string $status, string $paymentStatus, string $deliveryStatus, string $receiveStatus): string
+    /** Status SO V2 dari sale_status V1 (cocok persis); status tak dikenal / "Diterima Di Cabang" diturunkan dari qty terkirim. */
+    private function mapStatus(string $status, array $items): string
     {
-        $combined = strtolower(trim($status . ' ' . $paymentStatus . ' ' . $deliveryStatus . ' ' . $receiveStatus));
+        $mapped = self::STATUS_MAP[strtolower(trim($status))] ?? null;
+        if ($mapped !== null) {
+            return $mapped;
+        }
+
+        $ordered = array_sum(array_column($items, 'quantity'));
+        $delivered = array_sum(array_column($items, 'delivered_quantity'));
 
         return match (true) {
-            str_contains($combined, 'batal'), str_contains($combined, 'cancel'), str_contains($combined, 'reject') => 'canceled',
-            str_contains($combined, 'selesai'), str_contains($combined, 'lunas'), str_contains($combined, 'sudah diterima semua'), str_contains($combined, 'sudah dikirim semua') => 'completed',
-            str_contains($combined, 'sebagian'), str_contains($combined, 'partial') => 'confirmed',
-            str_contains($combined, 'approve') => 'approved',
-            default => 'draft',
+            $delivered <= 0 => 'confirmed',
+            $delivered + 0.0001 < $ordered => 'partially_delivered',
+            default => 'received',
         };
     }
 
-    private function mapTaxType(mixed $value): string
+    /**
+     * Tipe & tarif pajak penjualan dari header V1 (sales_tax_type): 0 = non pajak, 1 = PPN eksklusif, 2 = PPN inklusif.
+     * Tarif: sales_tax_value header, atau tax_value baris V1 bila header 0. Nilai tak dikenal: tax_type baris V1 (dilaporkan).
+     *
+     * @return array{0: string, 1: float, 2: bool}  [tipe kanonik TaxTypeHelper, tarif header, dikenal]
+     */
+    private function headerTax(array $payload, Collection $detailRows): array
     {
-        $normalized = strtoupper(trim((string) $value));
+        $rate = (float) ($payload['sales_tax_value'] ?? 0);
 
-        return match ($normalized) {
-            'INKLUSIF' => 'Inklusif',
-            'EKSKLUSIF', 'EKLUSIF' => 'Eksklusif',
-            default => 'Non Pajak',
+        return match (trim((string) ($payload['sales_tax_type'] ?? ''))) {
+            '0' => [TaxTypeHelper::NONE, 0.0, true],
+            '1' => [TaxTypeHelper::EKLUSIF, $rate, true],
+            '2' => [TaxTypeHelper::INKLUSIF, $rate, true],
+            default => [TaxTypeHelper::normalize(($detailRows->first()?->payload['tax_type'] ?? null), TaxTypeHelper::NONE), $rate, false],
         };
+    }
+
+    private function generatedCustomerCode(string $sourceName, int $legacyId): string
+    {
+        // Sama dengan kode buatan LegacyInventoryMigrationService bila customer_code V1 kosong.
+        return strtoupper('CUST-' . str_replace('_', '-', $sourceName) . '-' . $legacyId);
+    }
+
+    private function legacyCustomerExists(string $sourceName, int $legacyId): bool
+    {
+        $key = $sourceName . ':' . $legacyId;
+        if (! isset($this->legacyCustomerExists[$key])) {
+            try {
+                $this->legacyCustomerExists[$key] = DB::table($sourceName . '.' . LegacyV1MigrationService::PREFIX[$sourceName] . '_customers')
+                    ->where('id', $legacyId)->exists();
+            } catch (\Throwable $e) {
+                throw new InvalidArgumentException("Tabel customers V1 di database {$sourceName} tidak dapat dibaca ({$e->getMessage()}). Pastikan database V1 dimuat dan user DB V2 punya akses SELECT, lalu ulangi.");
+            }
+        }
+
+        return $this->legacyCustomerExists[$key];
+    }
+
+    /** Customer penanda untuk penjualan V1 yang merujuk customer_id yang tidak ada di V1 (satu per sumber + id V1). */
+    private function missingCustomerId(string $sourceName, int $legacyId, array $payload, int $cabangId, bool $execute): ?int
+    {
+        $code = 'V1-' . strtoupper(str_replace('_', '-', $sourceName)) . '-CUST-' . $legacyId;
+        if (isset($this->customerMap[strtolower($code)])) {
+            return $this->customerMap[strtolower($code)];
+        }
+        if (! $execute) {
+            return -1;   // dry-run: dihitung sebagai customer penanda yang akan dibuat
+        }
+
+        $now = now();
+        DB::table('customers')->upsert([[
+            'code' => $code,
+            'name' => "Customer V1 tidak ditemukan ({$sourceName} id {$legacyId})",
+            'address' => '-',
+            'phone' => '-',
+            'telephone' => '-',
+            'email' => '',
+            'perusahaan' => '-',
+            'tipe' => trim((string) ($payload['sales_tax_type'] ?? '0')) === '0' ? 'PRI' : 'PKP',
+            'fax' => '',
+            'isSpecial' => 0,
+            'tempo_kredit' => 0,
+            'kredit_limit' => 0,
+            'tipe_pembayaran' => 'Bebas',
+            'nik_npwp' => '',
+            'keterangan' => "Dibuat otomatis saat migrasi V1: penjualan V1 merujuk customer_id {$legacyId} yang tidak ada di tabel customers V1 ({$sourceName}). Nama pada faktur V1 tersimpan di faktur. Gabungkan ke customer yang benar bila diketahui.",
+            'cabang_id' => $cabangId,
+            'deleted_at' => null,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]], ['code'], ['deleted_at', 'updated_at']);
+
+        return $this->customerMap[strtolower($code)] = (int) DB::table('customers')->where('code', $code)->value('id');
     }
 
     private function normalizeSources(array $sourceNames): array
@@ -421,17 +577,19 @@ class LegacySalesOrderRehydrationService
 
     private function sourceTarget(string $sourceName, array $options): array
     {
-        if ($sourceName === 'inventory_cab') {
-            return [
-                'cabang_id' => (int) ($options['inventory_cab_cabang_id'] ?? 3),
-                'warehouse_id' => (int) ($options['inventory_cab_warehouse_id'] ?? 3),
-            ];
+        // Bawaan: config/legacy.php (LEGACY_V1_*); opsi command hanya menimpa bila diisi.
+        $config = config('legacy.v1.sources.' . $sourceName, []);
+        $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
+        $target = [
+            'cabang_id' => (int) (($options[$prefix . 'cabang_id'] ?? null) ?: ($config['cabang_id'] ?? 0)),
+            'warehouse_id' => (int) (($options[$prefix . 'warehouse_id'] ?? null) ?: ($config['warehouse_id'] ?? 0)),
+        ];
+
+        if ($target['cabang_id'] <= 0 || $target['warehouse_id'] <= 0) {
+            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum diatur. Isi LEGACY_V1_*_CABANG_ID dan LEGACY_V1_*_GUDANG_ID di .env (config/legacy.php) atau opsi --inventory[-cab]-cabang-id / --inventory[-cab]-warehouse-id.");
         }
 
-        return [
-            'cabang_id' => (int) ($options['inventory_cabang_id'] ?? 2),
-            'warehouse_id' => (int) ($options['inventory_warehouse_id'] ?? 2),
-        ];
+        return $target;
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

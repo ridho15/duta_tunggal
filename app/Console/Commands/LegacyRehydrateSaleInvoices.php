@@ -14,8 +14,8 @@ class LegacyRehydrateSaleInvoices extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah dokumen untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-cabang-id=2 : Target cabang untuk source inventory}
-        {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = config/legacy.php)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = config/legacy.php)}
         {--chunk-size=500 : Jumlah dokumen per batch untuk menghemat memori}
         {--execute : Tulis hasil rehidrasi ke invoices, account_receivables, customer_receipts}';
 
@@ -67,7 +67,7 @@ class LegacyRehydrateSaleInvoices extends Command
         );
 
         $this->table(
-            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AR Records', 'Receipts', 'Skip: No SO', 'Skip: Duplicate'],
+            ['Source', 'Cabang', 'Documents', 'Processed', 'Invoices', 'AR Records', 'Receipts', 'Returns', 'Skip: No SO', 'Skip: Duplicate', 'Skip: Belum Faktur V1'],
             array_map(fn (array $row) => [
                 $row['source'],
                 $row['cabang_id'],
@@ -76,8 +76,10 @@ class LegacyRehydrateSaleInvoices extends Command
                 $row['invoices_created'],
                 $row['ar_created'],
                 $row['receipts_created'],
+                $row['returns_created'],
                 $row['skipped_no_so'],
                 $row['skipped_duplicate'],
+                $row['skipped_not_invoiced'],
             ], $summary['rows'])
         );
 

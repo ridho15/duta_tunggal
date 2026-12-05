@@ -382,8 +382,17 @@ class InvoiceObserver
         ]);
     }
 
-    public function postSalesInvoice(Invoice $invoice)
+    /**
+     * @param  bool  $allowLegacy  invoice hasil migrasi V1 (nomor LEGACY-...) TIDAK pernah diposting otomatis (histori V1 tidak dijurnal
+     *                             ulang; mengubah atau melunasinya di V2 tidak boleh membuat jurnal pendapatan lama). Isi true hanya bila sengaja.
+     */
+    public function postSalesInvoice(Invoice $invoice, bool $allowLegacy = false)
     {
+        if (! $allowLegacy && str_starts_with((string) $invoice->invoice_number, 'LEGACY-')) {
+            Log::info('postSalesInvoice: invoice migrasi V1 tidak diposting otomatis', ['invoice_id' => $invoice->id, 'invoice_number' => $invoice->invoice_number]);
+            return;
+        }
+
         // Prevent duplicate posting
         if (\App\Models\JournalEntry::where('source_type', Invoice::class)->where('source_id', $invoice->id)->exists()) {
             Log::info('postSalesInvoice: invoice already posted, skipping', ['invoice_id' => $invoice->id]);
