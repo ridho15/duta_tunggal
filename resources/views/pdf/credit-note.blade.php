@@ -86,10 +86,13 @@
         @if ($totals['to_deposit'] > 0)
             <tr><td style="border: none;">Menjadi Deposit Customer</td><td class="right" style="border: none;">{{ $money($totals['to_deposit']) }}</td></tr>
         @endif
+        @if (($totals['to_refund'] ?? 0) > 0)
+            <tr><td style="border: none;">Dikembalikan ke customer ({{ $totals['refund_account'] }}){{ $totals['refund_note'] ? ', '.$totals['refund_note'] : '' }}</td><td class="right" style="border: none;">{{ $money($totals['to_refund']) }}</td></tr>
+        @endif
     </table>
 
     <div style="margin-top: 14px; font-size: 10px;">
-        Nota Kredit ini mengoreksi invoice {{ $creditNote->invoice?->invoice_number ?? '-' }}. Nilai kembali diselesaikan dengan mengurangi piutang; kelebihan atas invoice yang sudah dibayar dicatat sebagai Deposit Customer.
+        Nota Kredit ini mengoreksi invoice {{ $creditNote->invoice?->invoice_number ?? '-' }}. Nilai kembali diselesaikan dengan mengurangi piutang; kelebihan atas invoice yang sudah dibayar @if (($totals['to_refund'] ?? 0) > 0)dikembalikan ke customer.@else dicatat sebagai Deposit Customer.@endif
     </div>
 
     @include('pdf.partials.signature-block')

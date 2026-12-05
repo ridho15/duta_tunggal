@@ -443,6 +443,7 @@ class CreditNoteController extends Controller
             'createdBy',
             'issuedBy',
             'journalEntries.coa',
+            'refundCoa',
         ]);
 
         $ar = AccountReceivable::where('invoice_id', $creditNote->invoice_id)->first();
@@ -453,10 +454,16 @@ class CreditNoteController extends Controller
             $impact = $this->creditNoteService->impact($creditNote, $creditNote->invoice, $ar);
         }
 
+        // Akun kas/bank untuk "Kembalikan uang" (sama dengan Pembayaran Hutang / Penerimaan Customer)
+        $cashBankAccounts = ($impact['excess'] ?? 0) > 0
+            ? \App\Models\ChartOfAccount::query()->cashBank()->orderBy('chart_of_accounts.code')->get(['chart_of_accounts.id', 'chart_of_accounts.code', 'chart_of_accounts.name'])
+            : collect();
+
         return view('penjualan.credit-notes.show', [
             'creditNote' => $creditNote,
             'ar' => $ar,
             'impact' => $impact,
+            'cashBankAccounts' => $cashBankAccounts,
         ]);
     }
 
@@ -472,6 +479,12 @@ class CreditNoteController extends Controller
         $request->validate([
             'tax_document_number' => 'nullable|string|max:100',
             'override_reason' => 'nullable|string|max:500',
+            'excess_settlement' => 'nullable|string|in:'.CreditNote::SETTLEMENT_DEPOSIT.','.CreditNote::SETTLEMENT_REFUND,
+            'refund_coa_id' => 'nullable|integer',
+            'refund_note' => 'nullable|string|max:255',
+        ], [
+            'excess_settlement.in' => 'Pilihan tidak dikenal. Pilih "Kembalikan uang" atau "Jadikan saldo customer".',
+            'refund_note.max' => 'Catatan pengembalian maksimal 255 karakter.',
         ]);
 
         $user = Auth::user();
@@ -480,6 +493,10 @@ class CreditNoteController extends Controller
             $options = [
                 'tax_document_number' => $request->input('tax_document_number'),
                 'override_reason' => $request->input('override_reason'),
+                'excess_settlement' => $request->input('excess_settlement'),
+                'refund_coa_id' => $request->input('refund_coa_id'),
+                'refund_note' => $request->input('refund_note'),
+                'settlement_required' => true,
             ];
 
             $this->creditNoteService->issue($creditNote, $user, $options);

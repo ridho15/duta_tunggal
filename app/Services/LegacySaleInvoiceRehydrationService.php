@@ -3,15 +3,19 @@
 namespace App\Services;
 
 use App\Models\AccountReceivable;
+use App\Models\CreditNote;
+use App\Models\CustomerReturn;
 use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\LegacyTransactionArchive;
 use App\Models\SaleOrder;
 use App\Support\CurrencyConversionResolver;
+use App\Models\User;
 use App\Support\CustomerReceiptAccounts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
 class LegacySaleInvoiceRehydrationService
@@ -23,6 +27,7 @@ class LegacySaleInvoiceRehydrationService
     private array $productSalesCoa = [];  // product_id => sales_coa_id
     private array $coaCache = [];
     private ?int $idrCurrencyId = null;
+    private array $creditNoteErrors = [];  // return_number => pesan (draf Nota Kredit gagal)
 
     public function __construct(private SalesInvoiceLineBuilder $lineBuilder)
     {
@@ -72,8 +77,9 @@ class LegacySaleInvoiceRehydrationService
             }
 
             $counts = array_fill_keys(['processed', 'invoices', 'ar', 'receipts', 'no_so', 'duplicate', 'not_invoiced', 'returns',
-                'status_mismatch', 'line_rule_differs', 'receipts_without_coa'], 0);
+                'credit_notes', 'status_mismatch', 'line_rule_differs', 'receipts_without_coa'], 0);
             $unmappedMethods = [];
+            $this->creditNoteErrors = [];
 
             $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($documents) use (
@@ -119,6 +125,7 @@ class LegacySaleInvoiceRehydrationService
                 'ar_created'          => $counts['ar'],
                 'receipts_created'    => $counts['receipts'],
                 'returns_created'     => $counts['returns'],
+                'credit_note_drafts'  => $counts['credit_notes'],
                 'skipped_no_so'       => $counts['no_so'],
                 'skipped_duplicate'   => $counts['duplicate'],
                 'skipped_not_invoiced' => $counts['not_invoiced'],
@@ -135,6 +142,12 @@ class LegacySaleInvoiceRehydrationService
             }
             if ($counts['receipts_without_coa'] > 0) {
                 $summary['notes'][] = "{$sourceName}: {$counts['receipts_without_coa']} penerimaan tanpa akun kas/bank (akun untuk metodenya tidak ditemukan). Tandai akun kas/bank di Bagan Akun (COA), lalu isi akun pada penerimaan tersebut.";
+            }
+            foreach ($this->creditNoteErrors as $returnNumber => $message) {
+                $summary['notes'][] = "{$sourceName}: draf Nota Kredit untuk {$returnNumber} tidak dibuat: {$message} Buat manual dari halaman retur.";
+            }
+            if ($counts['credit_notes'] > 0 && ! CreditNoteService::enabled()) {
+                $summary['notes'][] = "{$sourceName}: {$counts['credit_notes']} draf Nota Kredit dibuat, tetapi Nota Kredit belum aktif. Set SALES_CONTROLS_CREDIT_NOTES=true agar bisa diterbitkan.";
             }
             foreach ($unmappedMethods as $value => $count) {
                 $summary['notes'][] = "{$sourceName}: {$count} pembayaran V1 berjenis \"{$value}\" tidak dikenal; dicatat sebagai " . ($value === '' ? 'Cash' : 'Cash/Transfer (Transfer bila ada nama bank)') . '. Periksa.';
@@ -155,7 +168,8 @@ class LegacySaleInvoiceRehydrationService
 
         $invoiceNumber = 'LEGACY-INV-SO-' . $sourceName . '-' . (int) $document->legacy_id;
         if (DB::table('invoices')->where('invoice_number', $invoiceNumber)->exists()) {
-            return ['duplicate' => 1];
+            // Jalankan ulang: retur yang sudah ada tetapi belum punya draf Nota Kredit (migrasi sebelum fitur ini) dilengkapi
+            return ['duplicate' => 1, 'credit_notes' => $execute ? $this->draftCreditNote($this->returnNumber($sourceName, $document), $createdBy) : 0];
         }
 
         $payload = is_array($document->payload) ? $document->payload : [];
@@ -188,7 +202,8 @@ class LegacySaleInvoiceRehydrationService
         $costByProduct = [];
         foreach ($detailRows as $row) {
             if ((float) ($row->quantity ?? 0) > 0) {
-                $costByProduct[(string) $row->product_code][] = (float) ($row->payload['cost'] ?? 0);
+                // net_cost = HPP V1 tanpa PPN (cost termasuk PPN); persediaan V2 dinilai tanpa PPN
+                $costByProduct[(string) $row->product_code][] = isset($row->payload['net_cost']) ? (float) $row->payload['net_cost'] : null;
             }
         }
 
@@ -204,7 +219,7 @@ class LegacySaleInvoiceRehydrationService
                 $item->tipe_pajak,
                 $this->productSalesCoa[(int) $item->product_id] ?? null,
             );
-            // HPP V1 per unit (sales_detail.cost) dicocokkan per kode produk sesuai urutan baris
+            // HPP V1 per unit (sales_detail.net_cost) dicocokkan per kode produk sesuai urutan baris
             $unitCost = $this->takeCost($costByProduct, $productCode);
             if ($unitCost !== null) {
                 $line['cost_price'] = $unitCost;
@@ -234,8 +249,9 @@ class LegacySaleInvoiceRehydrationService
         $counts['status_mismatch'] = $expected !== $status ? 1 : 0;
 
         if (! $execute) {
-            return $counts + ['invoices' => 1, 'ar' => 1, 'receipts' => $paymentRows->count(),
-                'returns' => $detailRows->contains(fn ($row) => (float) ($row->payload['qty_retur'] ?? 0) > 0) ? 1 : 0];
+            $returns = $detailRows->contains(fn ($row) => (float) ($row->payload['qty_retur'] ?? 0) > 0) ? 1 : 0;
+
+            return $counts + ['invoices' => 1, 'ar' => 1, 'receipts' => $paymentRows->count(), 'returns' => $returns, 'credit_notes' => $returns];
         }
 
         DB::transaction(function () use (
@@ -369,6 +385,7 @@ class LegacySaleInvoiceRehydrationService
             }
 
             $counts['returns'] = $this->createCustomerReturn($document, $sourceName, $cabangId, $createdBy, $saleOrder, $invoiceId, $invoiceItemIds, $detailRows, $payload);
+            $counts['credit_notes'] = $counts['returns'] ? $this->draftCreditNote($this->returnNumber($sourceName, $document), $createdBy) : 0;
             $counts['invoices'] = 1;
         });
 
@@ -378,7 +395,7 @@ class LegacySaleInvoiceRehydrationService
     /**
      * Retur V1 (sales_detail.qty_retur > 0) → customer_returns berstatus Selesai, keputusan "Refund / Nota Kredit".
      * Stok barang retur sudah termasuk saldo stok V1 yang diimpor, jadi stock_restored_at diisi (tidak ditambah lagi).
-     * V1 tidak mencatat pengembalian uang, maka Nota Kredit / Deposit Customer tidak dibuat otomatis.
+     * V1 tidak mencatat pengembalian uang; draf Nota Kredit dibuat terpisah (draftCreditNote), penyelesaiannya dipilih saat terbit.
      */
     private function createCustomerReturn(LegacyTransactionArchive $document, string $sourceName, int $cabangId, int $createdBy, object $saleOrder, int $invoiceId, array $invoiceItemIds, Collection $detailRows, array $payload): int
     {
@@ -391,7 +408,7 @@ class LegacySaleInvoiceRehydrationService
             ?? $payload['updated_date'] ?? $document->document_date);
         $retDescription = $this->filledString($payload['retur_description'] ?? null);
         $returnId = (int) DB::table('customer_returns')->insertGetId([
-            'return_number' => 'LEGACY-CR-' . $sourceName . '-' . (int) $document->legacy_id,
+            'return_number' => $this->returnNumber($sourceName, $document),
             'invoice_id' => $invoiceId,
             'customer_id' => (int) $saleOrder->customer_id,
             'cabang_id' => $cabangId,
@@ -407,7 +424,7 @@ class LegacySaleInvoiceRehydrationService
             'completed_at' => $returnDate,
             'notes' => 'Migrasi V1: stok barang retur sudah termasuk saldo stok V1. Pengembalian uang V1: '
                 . ($this->filledString($payload['payment_retur_status'] ?? null) ?: 'tidak tercatat')
-                . '; Nota Kredit / Deposit Customer belum dibuat — buat dari retur ini bila memang ada pengembalian dana.',
+                . '. Draf Nota Kredit dibuat; saat terbit pilih Kembalikan uang atau Jadikan saldo customer.',
             'created_at' => $returnDate,
             'updated_at' => now(),
         ]);
@@ -440,6 +457,41 @@ class LegacySaleInvoiceRehydrationService
         }
 
         return 1;
+    }
+
+    /**
+     * Draf Nota Kredit dari retur LEGACY-CR lewat CreditNoteService::draftFromReturn (hanya draf: tanpa jurnal, piutang, deposit
+     * atau stok; semuanya terjadi saat pengguna menerbitkan). Tanggal = tanggal migrasi: penyelesaian uangnya terjadi di V2.
+     * Idempoten: retur yang sudah pernah punya Nota Kredit (termasuk draf yang dihapus pengguna) dilewati.
+     *
+     * @return int 1 bila draf dibuat
+     */
+    private function draftCreditNote(string $returnNumber, int $createdBy): int
+    {
+        $return = CustomerReturn::withoutGlobalScopes()->where('return_number', $returnNumber)->first();
+        if (! $return || CreditNote::withoutGlobalScopes()->withTrashed()->where('customer_return_id', $return->id)->exists()) {
+            return 0;
+        }
+
+        // Flag menu Nota Kredit tidak menghalangi pembuatan draf migrasi; penerbitan tetap mengikuti flag.
+        $enabled = config('sales.controls.credit_notes');
+        config(['sales.controls.credit_notes' => true]);
+        try {
+            app(CreditNoteService::class)->draftFromReturn($return, User::query()->find($createdBy), now()->toDateString());
+
+            return 1;
+        } catch (ValidationException $e) {
+            $this->creditNoteErrors[$returnNumber] = collect($e->errors())->flatten()->first() ?? $e->getMessage();
+
+            return 0;
+        } finally {
+            config(['sales.controls.credit_notes' => $enabled]);
+        }
+    }
+
+    private function returnNumber(string $sourceName, LegacyTransactionArchive $document): string
+    {
+        return 'LEGACY-CR-' . $sourceName . '-' . (int) $document->legacy_id;
     }
 
     // ─── Private Helpers ────────────────────────────────────────────────────────

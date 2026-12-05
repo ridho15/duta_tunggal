@@ -20,7 +20,7 @@ use Illuminate\Support\HtmlString;
 class ImpactPreview
 {
     /** @return array{title: string, lines: array<int, string>, warnings: array<int, string>, data: array<string, mixed>} */
-    public function creditNoteIssue(CreditNote $creditNote): array
+    public function creditNoteIssue(CreditNote $creditNote, ?string $settlement = null, ?ChartOfAccount $refundCoa = null): array
     {
         $creditNote->loadMissing('invoice');
         $invoice = $creditNote->invoice;
@@ -34,7 +34,7 @@ class ImpactPreview
         }
 
         $service = app(CreditNoteService::class);
-        $impact = $service->impact($creditNote, $invoice, $ar);
+        $impact = $service->impact($creditNote, $invoice, $ar, $settlement);
         $money = fn (float $v) => LineAmounts::money($v);
         $out['data'] = $impact;
 
@@ -44,9 +44,12 @@ class ImpactPreview
         if ($impact['to_deposit'] > 0) {
             $out['lines'][] = sprintf('%s yang sudah dibayar customer menjadi Deposit Customer.', $money($impact['to_deposit']));
         }
+        if ($impact['to_refund'] > 0) {
+            $out['lines'][] = sprintf('%s dikembalikan ke customer dari %s.', $money($impact['to_refund']), $refundCoa ? "{$refundCoa->code} {$refundCoa->name}" : 'akun kas/bank yang dipilih');
+        }
 
         try {
-            $plan = $service->journalPlan($creditNote, $invoice, $impact['apply_to_ar'], $impact['to_deposit']);
+            $plan = $service->journalPlan($creditNote, $invoice, $impact['apply_to_ar'], $impact['to_deposit'], $impact['to_refund'], $refundCoa);
             $names = ChartOfAccount::query()->whereIn('id', array_column($plan, 'coa_id'))->pluck('name', 'id');
             $out['data']['journal'] = $plan;
             $out['lines'][] = sprintf('Jurnal %d baris (total %s): %s.', count($plan), $money((float) array_sum(array_column($plan, 'debit'))), collect($plan)->map(
