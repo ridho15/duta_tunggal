@@ -43,14 +43,22 @@ class LegacyQuotationRehydrationService
             $skippedItems = 0;
             $missingProducts = 0;
             $autoCreatedCustomers = 0;
+            $skippedStore = 0;
+            $resolver = app(LegacyV1TargetResolver::class);
 
             foreach ($documents as $document) {
                 $processed++;
+                // Cabang = toko V1 quotation (quotations.store_id; tanpa kolom itu = toko utama sumber); opsi command menimpa semua.
+                $docTarget = $target ?? $resolver->documentTarget($sourceName, is_array($document->payload) ? $document->payload : []);
+                if (! $docTarget) {
+                    $skippedStore++;
+                    continue;
+                }
                 $customerResult = $this->resolveCustomerId(
                     $sourceName,
                     (string) ($document->party_code ?? ''),
                     (string) ($document->party_name ?? ''),
-                    $target['cabang_id'],
+                    $docTarget['cabang_id'],
                     $document,
                     $execute,
                 );
@@ -75,7 +83,7 @@ class LegacyQuotationRehydrationService
                 $documentMissingProducts = 0;
 
                 foreach ($detailRows as $detailRow) {
-                    $productId = $this->resolveProductId($sourceName, (string) ($detailRow->product_code ?? ''), $target['cabang_id']);
+                    $productId = $this->resolveProductId($sourceName, (string) ($detailRow->product_code ?? ''), $docTarget['cabang_id']);
                     if (! $productId) {
                         $documentMissingProducts++;
                         continue;
@@ -109,15 +117,16 @@ class LegacyQuotationRehydrationService
                 }
 
                 if ($execute) {
-                    $this->upsertQuotation($document, $items, (int) $customerResult['id'], $target, $createdBy);
+                    $this->upsertQuotation($document, $items, (int) $customerResult['id'], $docTarget, $createdBy);
                     $upserted++;
                 }
             }
 
             $summary['rows'][] = [
                 'source' => $sourceName,
-                'target_cabang_id' => $target['cabang_id'],
+                'target_cabang_id' => $target['cabang_id'] ?? 'per toko V1',
                 'documents' => $documents->count(),
+                'skipped_unmapped_store' => $skippedStore,
                 'processed' => $processed,
                 'upserted' => $upserted,
                 'skipped_missing_customer' => $skippedCustomer,
@@ -487,15 +496,12 @@ class LegacyQuotationRehydrationService
         return array_values(array_unique($sourceNames));
     }
 
-    private function sourceTarget(string $sourceName, array $options): array
+    /** Opsi command --inventory[-cab]-cabang-id menimpa cabang semua dokumen; null = per toko V1 dokumen (documentTarget). */
+    private function sourceTarget(string $sourceName, array $options): ?array
     {
-        $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
-        $cabangId = (int) (($options[$optionKey] ?? null) ?: (LegacyV1MigrationService::targets()[$sourceName]['cabang_id'] ?? 0));
-        if ($cabangId <= 0) {
-            throw new InvalidArgumentException("Cabang V2 untuk {$sourceName} belum ada. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang dari data toko V1) atau opsi --" . str_replace('_', '-', $optionKey) . '.');
-        }
+        $cabangId = (int) ($options[$sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id'] ?? 0);
 
-        return ['cabang_id' => $cabangId];
+        return $cabangId > 0 ? ['cabang_id' => $cabangId] : null;
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

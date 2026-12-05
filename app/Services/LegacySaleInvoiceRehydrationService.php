@@ -66,10 +66,8 @@ class LegacySaleInvoiceRehydrationService
         $this->preloadCustomerMap();
 
         foreach ($sourceNames as $sourceName) {
-            $cabangId = (int) (($options[$sourceName . '_cabang_id'] ?? null) ?: (app(LegacyV1TargetResolver::class)->target($sourceName)['cabang_id'] ?? 0));
-            if ($cabangId <= 0) {
-                throw new InvalidArgumentException("Cabang V2 untuk toko V1 {$sourceName} belum ada. Jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang dari data V1) atau isi opsi --{$this->optionName($sourceName)}-cabang-id.");
-            }
+            // Bawaan: cabang SO hasil migrasi (= cabang toko V1 penjualan itu, sales.store_id); opsi hanya menimpa semua dokumen bila diisi.
+            $cabangId = (int) ($options[$sourceName . '_cabang_id'] ?? 0);
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();
             if ($limit > 0) {
@@ -118,7 +116,7 @@ class LegacySaleInvoiceRehydrationService
 
             $summary['rows'][] = [
                 'source'              => $sourceName,
-                'cabang_id'           => $cabangId,
+                'cabang_id'           => $cabangId ?: 'per toko V1',
                 'documents'           => $totalDocuments,
                 'processed'           => $counts['processed'],
                 'invoices_created'    => $counts['invoices'],
@@ -165,6 +163,7 @@ class LegacySaleInvoiceRehydrationService
         if (! $saleOrder) {
             return ['no_so' => 1];
         }
+        $cabangId = $cabangId ?: (int) $saleOrder->cabang_id;
 
         $invoiceNumber = 'LEGACY-INV-SO-' . $sourceName . '-' . (int) $document->legacy_id;
         if (DB::table('invoices')->where('invoice_number', $invoiceNumber)->exists()) {
@@ -573,11 +572,6 @@ class LegacySaleInvoiceRehydrationService
         }
 
         return $this->coaCache[$key];
-    }
-
-    private function optionName(string $sourceName): string
-    {
-        return str_replace('_', '-', $sourceName);
     }
 
     private function filledString(mixed $value): ?string

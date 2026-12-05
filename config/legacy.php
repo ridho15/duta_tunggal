@@ -5,9 +5,10 @@
  * dan scripts/migrate-v1.sh. Database V1 dimuat di server MySQL yang sama dengan nama tetap `inventory` (pusat, tabel knr_*)
  * dan `inventory_cab` (cabang, tabel dtm_*), sesuai alat legacy:* yang sudah ada.
  *
- * Target cabang & gudang V2 diambil dari V1 sendiri (LegacyV1TargetResolver): toko V1 → cabang V2 berkode/bernama sama (dibuat bila
- * belum ada), tempat stok toko → gudang V2 toko itu, gudang V1 → gudang V2 sendiri. Variabel .env di bawah HANYA menimpa target toko
- * (kosong = ikut V1). Dua sumber/tempat tidak boleh ke gudang yang sama (stok diimpor per gudang, bukan ditambahkan).
+ * Target cabang & gudang V2 diambil dari V1 sendiri (LegacyV1TargetResolver): setiap toko V1 yang dipakai data → cabang V2 berkode/bernama
+ * sama (dibuat bila belum ada), tempat toko → gudang V2 toko itu, gudang V1 → gudang V2 sendiri di cabang toko pemiliknya. Variabel
+ * *_CABANG_ID/_GUDANG_ID di bawah HANYA menimpa target toko sumber yang memakai satu toko (kosong = ikut V1). Dua sumber/tempat tidak
+ * boleh ke gudang yang sama (stok diimpor per gudang, bukan ditambahkan).
  */
 return [
     'v1' => [
@@ -23,6 +24,9 @@ return [
                 'warehouse_id' => (int) env('LEGACY_V1_CABANG_GUDANG_ID') ?: null,
             ],
         ],
+        // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:
+        // "inventory:warehouse#3=store#1,inventory_cab:warehouse#2=store#4".
+        'warehouse_store' => env('LEGACY_V1_GUDANG_TOKO', ''),
         // Gudang target yang sudah berisi stok V2 ditolak pengecekan awal, kecuali diizinkan eksplisit.
         'allow_filled_warehouse' => (bool) env('LEGACY_V1_IZINKAN_GUDANG_BERISI', false),
         'report_dir' => storage_path('app/migrasi-v1'),

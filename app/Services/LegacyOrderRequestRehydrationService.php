@@ -52,7 +52,9 @@ class LegacyOrderRequestRehydrationService
 
         foreach ($sourceNames as $sourceName) {
             $target = $this->resolveTarget($sourceName, $options);
-            $this->preloadProductMap($target['cabang_id']);
+            $this->preloadProductMap((int) ($target['cabang_id'] ?? 0));
+            $resolver = app(LegacyV1TargetResolver::class);
+            $skippedStore = 0;
             $requestsQuery = $this->requestsQuery($sourceName, $dateFrom, $dateTo, 0);
             $totalDocuments = $requestsQuery->count();
             if ($limit > 0) {
@@ -70,6 +72,7 @@ class LegacyOrderRequestRehydrationService
                 ->chunkById($chunkSize, function ($requests) use (
                     $sourceName,
                     $target,
+                    $resolver,
                     $execute,
                     $createdBy,
                     $currencyId,
@@ -80,7 +83,8 @@ class LegacyOrderRequestRehydrationService
                     &$itemsCreated,
                     &$skippedDuplicate,
                     &$skippedNoItems,
-                    &$skippedNoProduct
+                    &$skippedNoProduct,
+                    &$skippedStore
                 ) {
                     $stopRequested = false;
                     $requestIds = $requests->pluck('id')->all();
@@ -112,6 +116,16 @@ class LegacyOrderRequestRehydrationService
                             continue;
                         }
 
+                        // Cabang = toko pemilik tempat peminta V1 (request_place); opsi command menimpa semua.
+                        $docTarget = $target ?? $resolver->documentTarget($sourceName, (array) $request);
+                        if (! $docTarget) {
+                            $skippedStore++;
+                            if ($onProgress) {
+                                ($onProgress)($processed);
+                            }
+                            continue;
+                        }
+
                         $requestPayload = $this->legacyRequestPayload($request);
                         $status = $this->mapStatus($requestPayload);
                         $itemStatus = match ($status) {
@@ -128,7 +142,7 @@ class LegacyOrderRequestRehydrationService
                         $documentMissingProducts = 0;
 
                         foreach ($detailRows as $detail) {
-                            $productId = $this->resolveProductId($sourceName, (string) ($detail->product_code ?? ''), $target['cabang_id']);
+                            $productId = $this->resolveProductId($sourceName, (string) ($detail->product_code ?? ''), $docTarget['cabang_id']);
 
                             if (! $productId) {
                                 $documentMissingProducts++;
@@ -148,7 +162,7 @@ class LegacyOrderRequestRehydrationService
                             $itemRows[] = [
                                 'product_id' => $productId,
                                 'supplier_id' => null,
-                                'cabang_id' => $target['cabang_id'],
+                                'cabang_id' => $docTarget['cabang_id'],
                                 'status' => $itemStatus,
                                 'currency_id' => $currencyId,
                                 'tipe_pajak' => 'none',
@@ -216,8 +230,9 @@ class LegacyOrderRequestRehydrationService
 
             $summary['rows'][] = [
                 'source' => $sourceName,
-                'cabang_id' => $target['cabang_id'],
+                'cabang_id' => $target['cabang_id'] ?? 'per toko V1',
                 'documents' => $totalDocuments,
+                'skipped_unmapped_store' => $skippedStore,
                 'processed' => $processed,
                 'requests_created' => $requestsCreated,
                 'items_created' => $itemsCreated,
@@ -304,16 +319,12 @@ class LegacyOrderRequestRehydrationService
         };
     }
 
-    /** Order request V2 tidak punya gudang; cabang disimpan per item (order_request_items.cabang_id). */
-    private function resolveTarget(string $sourceName, array $options): array
+    /** Order request V2 tidak punya gudang; cabang disimpan per item. Opsi command menimpa semua; null = per toko V1 dokumen (documentTarget). */
+    private function resolveTarget(string $sourceName, array $options): ?array
     {
-        $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
-        $cabangId = (int) (($options[$optionKey] ?? null) ?: (LegacyV1MigrationService::targets()[$sourceName]['cabang_id'] ?? 0));
-        if ($cabangId <= 0) {
-            throw new InvalidArgumentException("Target cabang untuk {$sourceName} belum diisi. Solusi: isi LEGACY_V1_* di .env (config/legacy.php) atau opsi --" . str_replace('_', '-', $optionKey) . '.');
-        }
+        $cabangId = (int) ($options[$sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id'] ?? 0);
 
-        return ['cabang_id' => $cabangId];
+        return $cabangId > 0 ? ['cabang_id' => $cabangId] : null;
     }
 
     private function legacyRequestPayload(object $request): array
