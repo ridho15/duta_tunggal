@@ -40,34 +40,55 @@ root -e 'SELECT 1' >/dev/null 2>&1 || fail "tidak bisa masuk MySQL sebagai root.
 
 OUT=storage/app/migrasi-v1; mkdir -p "$OUT"; TS=$(date +%Y%m%d-%H%M%S)
 
-echo "== 1. Backup database V2 ($DB_NAME)"
-mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --single-transaction --routines --no-tablespaces "$DB_NAME" | gzip > "$OUT/backup-v2-$TS.sql.gz"
-[ "$(gzip -dc "$OUT/backup-v2-$TS.sql.gz" | tail -c 200 | grep -c 'Dump completed')" = 1 ] \
-    || fail "backup V2 tidak lengkap." "Periksa ruang disk dan hak user database, lalu jalankan lagi. Migrasi belum dimulai."
-echo "   OK: $OUT/backup-v2-$TS.sql.gz"
+case "$DB_NAME" in inventory|inventory_cab) fail "database V2 bernama $DB_NAME, sama dengan nama database sementara V1." "Ganti nama database sementara di script ini atau pakai database V2 lain.";; esac
 
-load() {  # $1 = nama database, $2 = file dump
-    local tables; tables=$(root -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1'")
-    if [ "$tables" != "0" ]; then
-        echo "   Database $1 sudah berisi $tables tabel: dipakai apa adanya (hapus manual database $1 bila ingin memuat ulang)."
-        return
+echo "== 1. Backup database V2 ($DB_NAME)"
+BACKUP="$OUT/backup-v2-$TS.sql.gz"
+mysqldump -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" --single-transaction --routines --no-tablespaces "$DB_NAME" 2>"$OUT/backup-v2-$TS.err" | gzip > "$BACKUP" \
+    || fail "backup V2 gagal: $(head -c 300 "$OUT/backup-v2-$TS.err")" "Periksa ruang disk dan hak user database, lalu jalankan lagi. Migrasi belum dimulai."
+[ "$(gzip -dc "$BACKUP" | tail -c 200 | grep -c 'Dump completed')" = 1 ] \
+    || fail "backup V2 tidak lengkap." "Periksa ruang disk dan hak user database, lalu jalankan lagi. Migrasi belum dimulai."
+rm -f "$OUT/backup-v2-$TS.err"
+echo "   OK: $BACKUP"
+
+dump_cat() { if [[ "$1" == *.gz ]]; then gzip -dc "$1"; else cat "$1"; fi; }
+load() {  # $1 = nama database sementara, $2 = file dump, $3 = prefix tabel V1 (knr / dtm)
+    dump_cat "$2" | tail -c 2000 | grep -qE '^COMMIT;|Dump completed' \
+        || fail "file $2 tidak lengkap (akhir file tidak ditemukan)." "Unduh ulang dump dari server V1 lalu jalankan lagi."
+    if dump_cat "$2" | grep -qiE '^(USE |CREATE DATABASE)'; then
+        fail "file $2 berisi perintah USE/CREATE DATABASE." "Ekspor ulang dari phpMyAdmin tanpa opsi buat database, agar dump hanya masuk ke database $1."
     fi
-    root -e "CREATE DATABASE IF NOT EXISTS \`$1\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+    local expected; expected=$(dump_cat "$2" | grep -c '^CREATE TABLE')
+    local existing; existing=$(root -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1'")
+    if [ "$existing" != "0" ]; then
+        local own; own=$(root -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1' AND TABLE_NAME='$3_products'")
+        [ "$own" = "1" ] || fail "database $1 sudah ada di server tetapi bukan salinan V1 (tidak ada tabel $3_products)." "Database itu milik aplikasi lain: jangan dihapus. Hubungi Ko Handy sebelum lanjut."
+        echo "   Database $1 berisi salinan V1 lama: dimuat ulang dari $2 agar sama persis dengan dump terbaru."
+    fi
+    root -e "DROP DATABASE IF EXISTS \`$1\`; CREATE DATABASE \`$1\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" \
+        || fail "tidak bisa membuat database $1." "Periksa hak root MySQL."
     echo "   Memuat $2 ke $1 (bisa lama untuk file besar)..."
-    if [[ "$2" == *.gz ]]; then gzip -dc "$2" | root "$1"; else root "$1" < "$2"; fi
+    dump_cat "$2" | root "$1" || fail "gagal memuat $2 ke $1 (lihat pesan MySQL di atas)." "Perbaiki file dump lalu jalankan lagi. Data V2 belum diubah."
+    local loaded; loaded=$(root -N -e "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='$1'")
+    [ "$loaded" = "$expected" ] || fail "database $1 berisi $loaded tabel, dump berisi $expected." "Muat ulang: jalankan script ini lagi."
+    echo "   OK: $loaded tabel"
 }
 echo "== 2. Muat dump V1"
-load inventory "$PUSAT"
-load inventory_cab "$CABANG"
-root -e "GRANT SELECT ON \`inventory\`.* TO '$DB_USER'@'%'; GRANT SELECT ON \`inventory_cab\`.* TO '$DB_USER'@'%';" 2>/dev/null \
-    || root -e "GRANT SELECT ON \`inventory\`.* TO '$DB_USER'@'localhost'; GRANT SELECT ON \`inventory_cab\`.* TO '$DB_USER'@'localhost';"
+load inventory "$PUSAT" knr
+load inventory_cab "$CABANG" dtm
+APP_HOSTS=$(root -N -e "SELECT host FROM mysql.user WHERE user='$DB_USER'")
+[ -n "$APP_HOSTS" ] || fail "user database aplikasi $DB_USER tidak ditemukan di MySQL." "Periksa DB_USERNAME di .env."
+for h in $APP_HOSTS; do
+    root -e "GRANT SELECT ON \`inventory\`.* TO '$DB_USER'@'$h'; GRANT SELECT ON \`inventory_cab\`.* TO '$DB_USER'@'$h';" \
+        || fail "GRANT SELECT untuk $DB_USER@$h gagal (lihat pesan MySQL di atas)." "Jalankan GRANT itu manual sebagai root lalu jalankan script lagi."
+done
 
 echo "== 3. Pengecekan (tidak menulis data)"
-php artisan legacy:migrasi-v1 || fail "pengecekan menemukan masalah (lihat [GAGAL] di atas)." "Perbaiki lalu jalankan script ini lagi (dump tidak dimuat ulang)."
+php artisan legacy:migrasi-v1 || fail "pengecekan menemukan masalah (lihat [GAGAL] di atas)." "Perbaiki lalu jalankan script ini lagi (dump dimuat ulang otomatis)."
 
 echo
 echo "Baca hasil pengecekan di atas (target cabang/gudang, jumlah data, peringatan AWAS)."
-read -r -p "Ketik MIGRASI untuk menjalankan migrasi, atau Enter untuk batal: " jawab
+read -r -p "Ketik MIGRASI untuk menjalankan migrasi, atau Enter untuk batal: " jawab || jawab=""
 [ "$jawab" = "MIGRASI" ] || { echo "Dibatalkan. Tidak ada data V2 yang diubah."; exit 0; }
 
 echo "== 4. Migrasi"
@@ -75,6 +96,6 @@ if php artisan legacy:migrasi-v1 --execute; then
     echo; echo "SELESAI: semua pencocokan COCOK. Laporan ada di $OUT/."
 else
     echo; echo "Migrasi selesai dengan SELISIH atau berhenti di satu langkah. Laporan ada di $OUT/."
-    echo "Kembalikan V2 ke kondisi sebelum migrasi bila perlu: gzip -dc $OUT/backup-v2-$TS.sql.gz | mysql -u root -p $DB_NAME"
+    echo "Kembalikan V2 ke kondisi sebelum migrasi bila perlu: gzip -dc $BACKUP | mysql -h $DB_HOST -P $DB_PORT -u root -p $DB_NAME"
     exit 1
 fi

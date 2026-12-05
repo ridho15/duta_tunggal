@@ -22,6 +22,8 @@ return [
                 'warehouse_id' => (int) env('LEGACY_V1_CABANG_GUDANG_ID', 3),
             ],
         ],
+        // Gudang target yang sudah berisi stok V2 ditolak pengecekan awal, kecuali diizinkan eksplisit.
+        'allow_filled_warehouse' => (bool) env('LEGACY_V1_IZINKAN_GUDANG_BERISI', false),
         'report_dir' => storage_path('app/migrasi-v1'),
     ],
 ];

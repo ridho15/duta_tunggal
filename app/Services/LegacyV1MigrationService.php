@@ -151,9 +151,12 @@ class LegacyV1MigrationService
 
             if ($warehouse) {
                 $existing = (int) DB::table('inventory_stocks')->where('warehouse_id', $warehouse->id)->where('qty_available', '<>', 0)->count();
-                if ($existing > 0) {
-                    $add('warn', "Gudang {$warehouse->name} sudah berisi {$existing} baris stok V2. Stok barang yang sama akan DIGANTI dengan saldo V1.",
-                        'Pakai gudang kosong khusus V1, atau pastikan stok V2 di gudang ini memang boleh diganti.');
+                $legacy = DB::table('legacy_transaction_archives')->where('source_name', $source)->exists();
+                if ($existing > 0 && ! $legacy && ! config('legacy.v1.allow_filled_warehouse')) {
+                    $add('error', "Gudang {$warehouse->name} sudah berisi {$existing} baris stok V2. Migrasi akan MENGGANTI stok barang yang sama dengan saldo V1.",
+                        'Pakai gudang kosong khusus V1 (isi id-nya di .env). Bila stok V2 di gudang ini memang boleh diganti, isi LEGACY_V1_IZINKAN_GUDANG_BERISI=1 lalu php artisan config:clear.');
+                } elseif ($existing > 0) {
+                    $add('warn', "Gudang {$warehouse->name} berisi {$existing} baris stok V2" . ($legacy ? ' (migrasi sebelumnya)' : '') . '. Stok barang yang sama diganti dengan saldo V1.', '');
                 }
             }
         }
