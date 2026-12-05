@@ -130,7 +130,9 @@ class MenuAccess
         // Manajer gudang (Inventory Manager) termasuk "Manager" yang boleh melihat harga; staf gudang biasa tidak.
         $isInventoryManager = method_exists($user, 'hasRole') && $user->hasRole('Inventory Manager');
 
-        return static::isSuper($user) || $isInventoryManager || (bool) array_intersect(static::codesFor($user), ['PUR', 'FIN']);
+        return static::isSuper($user) || $isInventoryManager || (bool) array_intersect(static::codesFor($user), ['PUR', 'FIN'])
+            // Centang "PO: Lihat" yang disimpan Owner benar-benar berlaku (bug 5 Des 2026, peran Admin Inventory Umum)
+            || ($user instanceof \App\Models\User && \App\Support\Access::explicitlyGranted($user, 'pembelian.po.view'));
     }
 
     /**

@@ -16,7 +16,7 @@ use InvalidArgumentException;
  */
 class LegacyStockTransferRehydrationService
 {
-    private array $productMap = []; // 'sourceName:legacyProductId' → ERP product_id
+    private array $productMap = []; // SKU (huruf besar) → ERP product_id
 
     public function rehydrate(array $options = []): array
     {
@@ -41,14 +41,18 @@ class LegacyStockTransferRehydrationService
             'notes'     => [
                 'Stock transfer diimpor sebagai referensi historis saja — tidak mengubah inventory_stocks.',
                 'Idempotensi: skip jika transfer_number LEGACY-MT-{source}-{legacy_id} sudah ada.',
-                'from_warehouse_id dan to_warehouse_id keduanya dipetakan ke warehouse ERP yang sama karena original_id/dest_id adalah ID internal legacy.',
+                'Tempat asal/tujuan V1 (place_type + id) dipetakan ke gudang ERP hanya bila itu tempat stok sumber tersebut; mutasi ke/dari tempat lain dilewati (tidak dipaksa ke satu gudang).',
+                'Hanya mutasi yang sudah diterima semua (Completed, qty = qty diterima) atau batal (Cancelled) yang dibuat; mutasi V1 yang masih berjalan dilewati karena stok V1 saat ini sudah mencerminkannya — selesaikan manual di V2 bila barangnya masih di jalan.',
             ],
         ];
 
         $this->preloadProductMap();
+        $inventory = app(LegacyInventoryMigrationService::class);
 
         foreach ($sourceNames as $sourceName) {
             $warehouseId = $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId;
+            $place = $this->sourcePlace($inventory, $sourceName);
+            $placeWarehouse = $place ? [$this->placeKey($place['type'], $place['id']) => $warehouseId] : [];
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();
             if ($limit > 0) {
@@ -59,11 +63,12 @@ class LegacyStockTransferRehydrationService
             $transfersCreated    = 0;
             $skippedDuplicate    = 0;
             $skippedMissingItems = 0;
+            $skipped = ['place' => 0, 'in_progress' => 0, 'line_qty' => 0, 'line_product' => 0];
 
             $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($documents) use (
-                    $sourceName, $warehouseId, $execute, $limit, $onProgress,
-                    &$processed, &$transfersCreated, &$skippedDuplicate, &$skippedMissingItems
+                    $sourceName, $placeWarehouse, $execute, $limit, $onProgress,
+                    &$processed, &$transfersCreated, &$skippedDuplicate, &$skippedMissingItems, &$skipped
                 ) {
                     $stopRequested = false;
 
@@ -101,30 +106,50 @@ class LegacyStockTransferRehydrationService
                             continue;
                         }
 
+                        $fromWarehouseId = $placeWarehouse[$this->placeKey($payload['origin_place'] ?? '', $payload['origin_id'] ?? '')] ?? null;
+                        $toWarehouseId = $placeWarehouse[$this->placeKey($payload['dest_place'] ?? '', $payload['dest_id'] ?? '')] ?? null;
+                        if (! $fromWarehouseId || ! $toWarehouseId) {
+                            $skipped['place']++;
+                            if ($onProgress) {
+                                ($onProgress)($processed);
+                            }
+                            continue;
+                        }
+
+                        $status = $this->mapStatus((string) ($payload['origin_status'] ?? ''), (string) ($payload['dest_status'] ?? ''));
+                        if (! $status) {
+                            $skipped['in_progress']++;
+                            if ($onProgress) {
+                                ($onProgress)($processed);
+                            }
+                            continue;
+                        }
+
                         $details = $detailsByParent->get((string) $document->legacy_id, collect());
                         $items = [];
 
                         foreach ($details as $detail) {
                             $dp = is_array($detail->payload) ? $detail->payload : [];
-                            $legacyProductId = (int) ($dp['product_id'] ?? 0);
-
-                            $productId = $this->productMap[$sourceName . ':' . $legacyProductId] ?? null;
+                            $productId = $this->productMap[$this->skuKey($detail->product_code ?? '')] ?? null;
                             if (! $productId) {
-                                // Try by product_code in the archive
-                                $productId = $this->productMap[$sourceName . ':code:' . ($detail->product_code ?? '')] ?? null;
-                            }
-                            if (! $productId) {
+                                $skipped['line_product']++;
                                 continue;
                             }
 
-                            $qty = max(1, (int) ($dp['qty_deliver'] ?? $dp['qty'] ?? 1));
+                            // Selesai: yang benar-benar diterima; batal: qty yang diminta. Tidak ada qty karangan.
+                            $qty = (int) ($status === 'Completed' ? ($dp['qty_receive'] ?? 0) : ($dp['qty'] ?? 0));
+                            if ($qty <= 0) {
+                                $skipped['line_qty']++;
+                                continue;
+                            }
+
                             $items[] = [
-                                'product_id'       => $productId,
-                                'quantity'         => $qty,
-                                'from_warehouse_id' => $warehouseId,
-                                'from_rak_id'      => 0,
-                                'to_warehouse_id'  => $warehouseId,
-                                'to_rak_id'        => 0,
+                                'product_id'        => $productId,
+                                'quantity'          => $qty,
+                                'from_warehouse_id' => $fromWarehouseId,
+                                'from_rak_id'       => null,
+                                'to_warehouse_id'   => $toWarehouseId,
+                                'to_rak_id'         => null,
                             ];
                         }
 
@@ -141,28 +166,36 @@ class LegacyStockTransferRehydrationService
                                 ? Carbon::parse($document->document_date)
                                 : now();
                             $now = now();
+                            $notes = sprintf(
+                                'Mutasi V1 %s: %s #%s → %s #%s, status asal "%s", tujuan "%s".',
+                                $document->document_number ?? $payload['mutation_no'] ?? $document->legacy_id,
+                                $payload['origin_place'] ?? '-', $payload['origin_id'] ?? '-',
+                                $payload['dest_place'] ?? '-', $payload['dest_id'] ?? '-',
+                                $payload['origin_status'] ?? '-', $payload['dest_status'] ?? '-',
+                            );
 
-                            $transferId = (int) DB::table('stock_transfers')->insertGetId([
-                                'transfer_number'   => $transferNumber,
-                                'from_warehouse_id' => $warehouseId,
-                                'to_warehouse_id'   => $warehouseId,
-                                'transfer_date'     => $transferDate,
-                                'status'            => 'Completed',
-                                'created_at'        => $transferDate,
-                                'updated_at'        => $now,
-                            ]);
+                            // Hanya rekam jejak: ditulis lewat DB::table (tanpa observer), inventory_stocks tidak berubah.
+                            DB::transaction(function () use ($transferNumber, $fromWarehouseId, $toWarehouseId, $transferDate, $status, $notes, $now, $items): void {
+                                $transferId = (int) DB::table('stock_transfers')->insertGetId([
+                                    'transfer_number'   => $transferNumber,
+                                    'from_warehouse_id' => $fromWarehouseId,
+                                    'to_warehouse_id'   => $toWarehouseId,
+                                    'transfer_date'     => $transferDate,
+                                    'status'            => $status,
+                                    'notes'             => mb_substr($notes, 0, 500),
+                                    'created_at'        => $transferDate,
+                                    'updated_at'        => $now,
+                                ]);
 
-                            $itemRows = array_map(fn (array $item) => array_merge($item, [
-                                'stock_transfer_id' => $transferId,
-                                'created_at'        => $transferDate,
-                                'updated_at'        => $now,
-                            ]), $items);
-
-                            DB::table('stock_transfer_items')->insert($itemRows);
-                            $transfersCreated++;
-                        } else {
-                            $transfersCreated++;
+                                DB::table('stock_transfer_items')->insert(array_map(fn (array $item) => array_merge($item, [
+                                    'stock_transfer_id' => $transferId,
+                                    'created_at'        => $transferDate,
+                                    'updated_at'        => $now,
+                                ]), $items));
+                            });
                         }
+
+                        $transfersCreated++;
 
                         if ($onProgress) {
                             ($onProgress)($processed);
@@ -171,6 +204,11 @@ class LegacyStockTransferRehydrationService
 
                     return ! $stopRequested;
                 });
+
+            if (array_sum($skipped) > 0) {
+                $summary['notes'][] = "{$sourceName}: dilewati {$skipped['place']} dokumen tempat V1 tidak terpetakan, {$skipped['in_progress']} dokumen belum selesai/bukan batal, "
+                    . "{$skipped['line_qty']} baris qty ≤ 0, {$skipped['line_product']} baris produk tidak ditemukan di V2. Data aslinya tetap di arsip legacy.";
+            }
 
             $summary['rows'][] = [
                 'source'              => $sourceName,
@@ -190,25 +228,51 @@ class LegacyStockTransferRehydrationService
 
     private function preloadProductMap(): void
     {
-        $this->productMap = [];
+        // Kunci SKU tidak membedakan huruf besar/kecil, sama dengan indeks unik products.sku dan import master data.
+        $this->productMap = DB::table('products')->whereNull('deleted_at')->pluck('id', 'sku')
+            ->mapWithKeys(fn ($id, $sku) => [$this->skuKey($sku) => (int) $id])
+            ->all();
+    }
 
-        // Load all products keyed by (sourceName:legacyProductId) — using sku prefix
-        // inventory_cab SKUs have 'CAB-' prefix, inventory don't
-        $rows = DB::table('products')->whereNull('deleted_at')->get(['id', 'sku']);
+    private function skuKey(mixed $sku): string
+    {
+        return mb_strtoupper(trim((string) $sku));
+    }
 
-        foreach ($rows as $row) {
-            $sku = (string) $row->sku;
-            $id  = (int) $row->id;
+    private function placeKey(mixed $type, mixed $id): string
+    {
+        return strtolower(trim((string) $type)) . '#' . (int) $id;
+    }
 
-            // inventory_cab: CAB-XXXXX → key = 'inventory_cab:code:XXXXX'
-            if (str_starts_with($sku, 'CAB-')) {
-                $this->productMap['inventory_cab:code:' . substr($sku, 4)] = $id;
-                $this->productMap['inventory_cab:code:' . $sku] = $id;
-            } else {
-                // inventory
-                $this->productMap['inventory:code:' . $sku] = $id;
-            }
+    private function sourcePlace(LegacyInventoryMigrationService $inventory, string $sourceName): ?array
+    {
+        try {
+            return $inventory->stockPlace($sourceName);
+        } catch (InvalidArgumentException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            throw new InvalidArgumentException(
+                "Tempat stok V1 {$sourceName} tidak bisa dibaca: {$exception->getMessage()}. "
+                . 'Solusi: muat database V1 (inventory / inventory_cab) di server MySQL yang sama lalu ulangi.'
+            );
         }
+    }
+
+    /** Status V1 (teks bebas, mis. "Sudah Diterima Semua"/"Batal") → status V2 yang tidak memicu pergerakan stok lagi. */
+    private function mapStatus(string $originStatus, string $destStatus): ?string
+    {
+        $origin = mb_strtolower($originStatus);
+        $dest = mb_strtolower($destStatus);
+
+        if (str_contains($origin, 'batal') || str_contains($dest, 'batal')) {
+            return 'Cancelled';
+        }
+
+        if (str_contains($dest, 'diterima') && ! str_contains($dest, 'belum') && ! str_contains($dest, 'sebagian')) {
+            return 'Completed';
+        }
+
+        return null;
     }
 
     private function documentsQuery(string $sourceName, ?Carbon $dateFrom, ?Carbon $dateTo, int $limit)

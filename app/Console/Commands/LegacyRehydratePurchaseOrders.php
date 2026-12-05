@@ -14,10 +14,10 @@ class LegacyRehydratePurchaseOrders extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah purchase document untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-cabang-id=2 : Target cabang untuk source inventory}
-        {--inventory-warehouse-id=2 : Target warehouse untuk source inventory}
-        {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
-        {--inventory-cab-warehouse-id=3 : Target warehouse untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = config legacy.v1.sources)}
+        {--inventory-warehouse-id= : Target warehouse untuk source inventory (kosong = config legacy.v1.sources)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = config legacy.v1.sources)}
+        {--inventory-cab-warehouse-id= : Target warehouse untuk source inventory_cab (kosong = config legacy.v1.sources)}
         {--execute : Tulis hasil rehidrasi ke purchase_orders dan purchase_order_items}';
 
     protected $description = 'Rehidrasi histori purchase legacy dari arsip ke purchase_orders aktif secara idempotent';
@@ -57,7 +57,7 @@ class LegacyRehydratePurchaseOrders extends Command
         );
 
         $this->table(
-            ['Source', 'Cabang', 'Warehouse', 'Documents', 'Processed', 'Upserted', 'Missing Supplier', 'Without Items', 'Missing Products'],
+            ['Source', 'Cabang', 'Warehouse', 'Documents', 'Processed', 'Upserted', 'Receipts', 'Missing Supplier', 'Without Items', 'Missing Currency', 'Missing Products'],
             array_map(fn (array $row) => [
                 $row['source'],
                 $row['target_cabang_id'],
@@ -65,8 +65,10 @@ class LegacyRehydratePurchaseOrders extends Command
                 $row['documents'],
                 $row['processed'],
                 $row['upserted'],
+                $row['receipts'],
                 $row['skipped_missing_supplier'],
                 $row['skipped_without_items'],
+                $row['skipped_missing_currency'],
                 $row['missing_products'],
             ], $summary['rows'])
         );

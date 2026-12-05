@@ -29,8 +29,10 @@ class LegacyOrderRequestRehydrationService
         $dateTo = $this->normalizeDate($options['to'] ?? null, true);
         $createdBy = $this->resolveCreatedBy($options['created_by'] ?? null);
         $onProgress = $options['on_progress'] ?? null;
-        $inventoryWarehouseId = (int) ($options['inventory_warehouse_id'] ?? 2);
-        $inventoryCabWarehouseId = (int) ($options['inventory_cab_warehouse_id'] ?? 3);
+        $currencyId = (int) DB::table('currencies')->where('code', 'IDR')->whereNull('deleted_at')->value('id');
+        if ($currencyId <= 0) {
+            throw new InvalidArgumentException('Mata uang IDR tidak ada di master Mata Uang V2. Solusi: tambahkan mata uang dengan kode IDR lalu jalankan ulang.');
+        }
 
         $summary = [
             'mode' => $execute ? 'execute' : 'dry-run',
@@ -48,10 +50,9 @@ class LegacyOrderRequestRehydrationService
             ],
         ];
 
-        $this->preloadProductMap();
-
         foreach ($sourceNames as $sourceName) {
-            $target = $this->resolveTarget($sourceName, $inventoryWarehouseId, $inventoryCabWarehouseId);
+            $target = $this->resolveTarget($sourceName, $options);
+            $this->preloadProductMap($target['cabang_id']);
             $requestsQuery = $this->requestsQuery($sourceName, $dateFrom, $dateTo, 0);
             $totalDocuments = $requestsQuery->count();
             if ($limit > 0) {
@@ -71,6 +72,7 @@ class LegacyOrderRequestRehydrationService
                     $target,
                     $execute,
                     $createdBy,
+                    $currencyId,
                     $limit,
                     $onProgress,
                     &$processed,
@@ -112,6 +114,11 @@ class LegacyOrderRequestRehydrationService
 
                         $requestPayload = $this->legacyRequestPayload($request);
                         $status = $this->mapStatus($requestPayload);
+                        $itemStatus = match ($status) {
+                            'rejected' => 'rejected',
+                            'draft', 'request_approve' => 'draft',
+                            default => 'approved',
+                        };
                         $requestDate = $this->parseDate($request->request_date) ?? now();
                         $createdAt = $this->parseDate($request->created_date) ?? $requestDate;
                         $updatedAt = $this->parseDate($request->updated_date) ?? now();
@@ -141,10 +148,16 @@ class LegacyOrderRequestRehydrationService
                             $itemRows[] = [
                                 'product_id' => $productId,
                                 'supplier_id' => null,
+                                'cabang_id' => $target['cabang_id'],
+                                'status' => $itemStatus,
+                                'currency_id' => $currencyId,
+                                'tipe_pajak' => 'none',
                                 'quantity' => $quantity,
                                 'fulfilled_quantity' => $fulfilledQuantity,
                                 'unit_price' => 0,
+                                'unit_price_idr' => 0,
                                 'original_price' => 0,
+                                'original_price_idr' => 0,
                                 'discount' => 0,
                                 'tax' => 0,
                                 'subtotal' => 0,
@@ -168,9 +181,8 @@ class LegacyOrderRequestRehydrationService
 
                             $orderRequestId = (int) DB::table('order_requests')->insertGetId([
                                 'request_number' => $requestNumber,
-                                'warehouse_id' => $target['warehouse_id'],
-                                'cabang_id' => $target['cabang_id'],
                                 'request_date' => $requestDate->toDateString(),
+                                'currency_id' => $currencyId,
                                 'status' => $status,
                                 'note' => $legacyNote,
                                 'tax_type' => 'None',
@@ -204,7 +216,6 @@ class LegacyOrderRequestRehydrationService
 
             $summary['rows'][] = [
                 'source' => $sourceName,
-                'warehouse_id' => $target['warehouse_id'],
                 'cabang_id' => $target['cabang_id'],
                 'documents' => $totalDocuments,
                 'processed' => $processed,
@@ -219,12 +230,12 @@ class LegacyOrderRequestRehydrationService
         return $summary;
     }
 
-    private function preloadProductMap(): void
+    private function preloadProductMap(int $cabangId): void
     {
         $this->productMap = [];
         $rows = DB::table('products')
             ->whereNull('deleted_at')
-            ->orderByRaw('CASE WHEN cabang_id = ? THEN 0 ELSE 1 END', [2])
+            ->orderByRaw('CASE WHEN cabang_id = ? THEN 0 ELSE 1 END', [$cabangId])
             ->get(['id', 'sku']);
 
         foreach ($rows as $row) {
@@ -293,19 +304,16 @@ class LegacyOrderRequestRehydrationService
         };
     }
 
-    private function resolveTarget(string $sourceName, int $inventoryWarehouseId, int $inventoryCabWarehouseId): array
+    /** Order request V2 tidak punya gudang; cabang disimpan per item (order_request_items.cabang_id). */
+    private function resolveTarget(string $sourceName, array $options): array
     {
-        if ($sourceName === 'inventory_cab') {
-            return [
-                'warehouse_id' => $inventoryCabWarehouseId,
-                'cabang_id' => 3,
-            ];
+        $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
+        $cabangId = (int) (($options[$optionKey] ?? null) ?: (LegacyV1MigrationService::targets()[$sourceName]['cabang_id'] ?? 0));
+        if ($cabangId <= 0) {
+            throw new InvalidArgumentException("Target cabang untuk {$sourceName} belum diisi. Solusi: isi LEGACY_V1_* di .env (config/legacy.php) atau opsi --" . str_replace('_', '-', $optionKey) . '.');
         }
 
-        return [
-            'warehouse_id' => $inventoryWarehouseId,
-            'cabang_id' => 2,
-        ];
+        return ['cabang_id' => $cabangId];
     }
 
     private function legacyRequestPayload(object $request): array

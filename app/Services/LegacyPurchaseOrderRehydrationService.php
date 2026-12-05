@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Currency;
 use App\Models\LegacyTransactionArchive;
+use App\Support\TaxTypeHelper;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
@@ -19,6 +20,8 @@ class LegacyPurchaseOrderRehydrationService
         $dateTo = $this->normalizeDate($options['to'] ?? null, true);
         $createdBy = $this->resolveCreatedBy($options['created_by'] ?? null);
         $currencyId = $this->resolveRupiahCurrencyId();
+        $currencyIds = DB::table('currencies')->whereNull('deleted_at')->pluck('id', 'code')
+            ->mapWithKeys(fn ($id, $code) => [strtoupper(trim((string) $code)) => (int) $id])->all();
 
         $summary = [
             'mode' => $execute ? 'execute' : 'dry-run',
@@ -32,6 +35,8 @@ class LegacyPurchaseOrderRehydrationService
             'notes' => [
                 'Rehidrasi purchase membuat purchase_orders dan purchase_order_items aktif dari arsip legacy tanpa men-trigger observer model karena memakai query builder.',
                 'Idempotensi dijaga lewat pasangan legacy_source_name + legacy_legacy_id pada purchase_orders.',
+                'Status PO dari qty terima V1: semua diterima = completed, sebagian = partially_received, belum = approved. Status bayar V1 ada di invoice/hutang, bukan di PO (V2 tidak memakai status PO paid).',
+                'Qty terima V1 dicatat sebagai penerimaan barang LEGACY-GRN-* (status completed) TANPA mutasi stok & jurnal: stok sudah dari saldo awal V1. Sisa terima PO di V2 = qty PO - qty terima V1, jadi PO lama tidak bisa diterima ulang.',
             ],
         ];
 
@@ -43,7 +48,9 @@ class LegacyPurchaseOrderRehydrationService
             $upserted = 0;
             $skippedSupplier = 0;
             $skippedItems = 0;
+            $skippedCurrency = 0;
             $missingProducts = 0;
+            $receipts = 0;
 
             foreach ($documents as $document) {
                 $processed++;
@@ -54,6 +61,9 @@ class LegacyPurchaseOrderRehydrationService
                     continue;
                 }
 
+                $documentPayload = is_array($document->payload) ? $document->payload : [];
+                $headerFullyReceived = $this->isFullyReceivedStatus((string) ($documentPayload['purchase_status'] ?? $document->status ?? ''));
+
                 $detailRows = LegacyTransactionArchive::query()
                     ->where('source_name', $sourceName)
                     ->where('table_name', 'purchases_detail')
@@ -63,6 +73,7 @@ class LegacyPurchaseOrderRehydrationService
 
                 $items = [];
                 $documentMissingProducts = 0;
+                $missingCurrency = null;
 
                 foreach ($detailRows as $detailRow) {
                     $productId = $this->resolveProductId($sourceName, (string) $detailRow->product_code, $target['cabang_id']);
@@ -78,15 +89,38 @@ class LegacyPurchaseOrderRehydrationService
                         continue;
                     }
 
+                    $currencyCode = strtoupper(trim((string) ($payload['currency'] ?? ''))) ?: 'IDR';
+                    $rate = $this->lineRate($currencyCode, $payload, $documentPayload);
+                    if (! isset($currencyIds[$currencyCode]) || $rate === null) {
+                        $missingCurrency = $currencyCode;
+                        break;
+                    }
+
+                    $taxRate = round((float) ($payload['purchase_tax_value'] ?? 0), 2);
+                    $taxType = TaxTypeHelper::normalize($payload['purchase_tax_type'] ?? null, $taxRate > 0 ? TaxTypeHelper::EKLUSIF : TaxTypeHelper::NONE);
+                    $receivedRaw = $payload['receive_qty'] ?? null;
+                    $received = ($receivedRaw === null || $receivedRaw === '') ? ($headerFullyReceived ? $quantity : 0.0) : (float) $receivedRaw;
+                    $unitPrice = round((float) ($payload['price'] ?? $detailRow->unit_price ?? 0), 2);
+
                     $items[] = [
                         'product_id' => $productId,
                         'quantity' => $quantity,
-                        'currency_id' => $currencyId,
-                        'unit_price' => round((float) ($detailRow->unit_price ?? 0), 2),
+                        'currency_id' => $currencyIds[$currencyCode],
+                        'unit_price' => $unitPrice,
+                        'original_unit_price' => $unitPrice,
                         'discount' => round((float) ($payload['discount_value'] ?? 0), 2),
-                        'tax' => round((float) ($payload['purchase_tax_value'] ?? 0), 2),
-                        'tipe_pajak' => $this->mapTaxType($payload['purchase_tax_type'] ?? $payload['tax_type'] ?? null),
+                        'tax' => $taxType === TaxTypeHelper::NONE ? 0 : $taxRate,
+                        'tipe_pajak' => $taxType,
+                        '_rate' => $rate,
+                        '_received' => max(0.0, min($quantity, $received)),
+                        '_receive_date' => $this->filledString($payload['receive_date'] ?? null),
                     ];
+                }
+
+                if ($missingCurrency !== null) {
+                    $skippedCurrency++;
+                    $summary['notes'][] = "PO V1 {$document->reference_number} ({$sourceName}) dilewati: mata uang {$missingCurrency} tidak ada di master Mata Uang V2 atau kursnya 0. Solusi: tambahkan mata uang {$missingCurrency} di master Mata Uang V2 lalu jalankan ulang.";
+                    continue;
                 }
 
                 $missingProducts += $documentMissingProducts;
@@ -97,7 +131,7 @@ class LegacyPurchaseOrderRehydrationService
                 }
 
                 if ($execute) {
-                    $this->upsertPurchaseOrder($document, $items, $supplierId, $target, $createdBy, $currencyId);
+                    $receipts += $this->upsertPurchaseOrder($document, $items, $supplierId, $target, $createdBy, $currencyId) ? 1 : 0;
                     $upserted++;
                 }
             }
@@ -109,8 +143,10 @@ class LegacyPurchaseOrderRehydrationService
                 'documents' => $documents->count(),
                 'processed' => $processed,
                 'upserted' => $upserted,
+                'receipts' => $receipts,
                 'skipped_missing_supplier' => $skippedSupplier,
                 'skipped_without_items' => $skippedItems,
+                'skipped_missing_currency' => $skippedCurrency,
                 'missing_products' => $missingProducts,
             ];
         }
@@ -142,17 +178,20 @@ class LegacyPurchaseOrderRehydrationService
         return $query;
     }
 
-    private function upsertPurchaseOrder(LegacyTransactionArchive $document, array $items, int $supplierId, array $target, int $createdBy, int $currencyId): void
+    /** @return bool true bila penerimaan legacy (LEGACY-GRN) ditulis */
+    private function upsertPurchaseOrder(LegacyTransactionArchive $document, array $items, int $supplierId, array $target, int $createdBy, int $rupiahCurrencyId): bool
     {
         $payload = is_array($document->payload) ? $document->payload : [];
         $documentDate = $document->document_date ? Carbon::parse($document->document_date) : now();
         $deliveryDate = $this->normalizeDate($payload['delivery_date'] ?? null, true) ?: $documentDate;
-        $expectedDate = $deliveryDate;
-        $tempoHutang = $this->extractTempoHutang($payload['purchase_status'] ?? null, $payload['payment_status'] ?? null, $payload['lunas_date'] ?? null, $documentDate);
-        $status = $this->mapStatus((string) ($document->status ?? ''), (string) ($document->payment_status ?? ''));
+        $status = $this->mapStatus((string) ($payload['purchase_status'] ?? $document->status ?? ''), $items);
+        $receiveDates = array_filter(array_column($items, '_receive_date'));
+        $receiptDate = $receiveDates !== [] ? Carbon::parse(max($receiveDates)) : $deliveryDate;
+        $totalReceived = array_sum(array_column($items, '_received'));
+        $tempoHutang = (int) (DB::table('suppliers')->where('id', $supplierId)->value('tempo_hutang') ?? 0);
         $now = now();
 
-        DB::transaction(function () use ($document, $items, $supplierId, $target, $createdBy, $currencyId, $documentDate, $deliveryDate, $expectedDate, $tempoHutang, $status, $payload, $now) {
+        return DB::transaction(function () use ($document, $items, $supplierId, $target, $createdBy, $rupiahCurrencyId, $documentDate, $deliveryDate, $tempoHutang, $status, $payload, $receiptDate, $totalReceived, $now) {
             $existingId = DB::table('purchase_orders')
                 ->where('legacy_source_name', $document->source_name)
                 ->where('legacy_legacy_id', $document->legacy_id)
@@ -163,25 +202,24 @@ class LegacyPurchaseOrderRehydrationService
                 'po_number' => $this->legacyPoNumber($document->source_name, (int) $document->legacy_id),
                 'order_date' => $documentDate,
                 'status' => $status,
-                'expected_date' => $expectedDate,
+                'expected_date' => $deliveryDate,
                 'total_amount' => round((float) ($document->amount ?? 0), 2),
                 'is_asset' => 0,
                 'warehouse_id' => $target['warehouse_id'],
                 'tempo_hutang' => $tempoHutang,
                 'note' => $this->filledString($payload['description'] ?? null) ?: $this->filledString($payload['retur_description'] ?? null),
                 'created_by' => $createdBy,
+                'date_approved' => $status === 'closed' ? null : $documentDate,
+                'approved_by' => $status === 'closed' ? null : $createdBy,
+                'completed_at' => $status === 'completed' ? $receiptDate : null,
+                'completed_by' => $status === 'completed' ? $createdBy : null,
                 'is_import' => 0,
-                'ppn_option' => 'standard',
                 'cabang_id' => $target['cabang_id'],
                 'legacy_source_name' => $document->source_name,
                 'legacy_legacy_id' => (int) $document->legacy_id,
                 'legacy_reference_number' => $document->reference_number,
                 'updated_at' => $now,
             ];
-
-            if ($status === 'completed') {
-                $purchaseOrderData['completed_at'] = $deliveryDate;
-            }
 
             if ($existingId) {
                 DB::table('purchase_orders')->where('id', $existingId)->update($purchaseOrderData);
@@ -193,15 +231,72 @@ class LegacyPurchaseOrderRehydrationService
             }
 
             DB::table('purchase_order_items')->where('purchase_order_id', $purchaseOrderId)->delete();
+            DB::table('purchase_order_currencies')->where('purchase_order_id', $purchaseOrderId)->delete();
 
-            $itemRows = array_map(fn (array $item) => array_merge($item, [
+            $receiptItems = [];
+            $currencyRates = [];
+            foreach ($items as $item) {
+                $itemId = (int) DB::table('purchase_order_items')->insertGetId(array_merge(
+                    array_diff_key($item, array_flip(['_rate', '_received', '_receive_date'])),
+                    ['purchase_order_id' => $purchaseOrderId, 'created_at' => $documentDate, 'updated_at' => $now, 'deleted_at' => null]
+                ));
+                $currencyRates[$item['currency_id']] ??= $item['_rate'];
+                if ($item['_received'] > 0) {
+                    $receiptItems[] = [
+                        'purchase_order_item_id' => $itemId,
+                        'product_id' => $item['product_id'],
+                        'qty_received' => $item['_received'],
+                        'qty_accepted' => $item['_received'],
+                        'qty_rejected' => 0,
+                        'warehouse_id' => $target['warehouse_id'],
+                        'status' => 'completed',
+                        'created_at' => $receiptDate,
+                        'updated_at' => $now,
+                    ];
+                }
+            }
+
+            foreach ($currencyRates as $currencyId => $rate) {
+                DB::table('purchase_order_currencies')->insert([
+                    'purchase_order_id' => $purchaseOrderId, 'currency_id' => $currencyId, 'nominal' => $rate,
+                    'created_at' => $documentDate, 'updated_at' => $now,
+                ]);
+            }
+
+            // Penerimaan V1 → purchase_receipts (dibaca V2 untuk sisa terima PO). Tanpa stok & jurnal: stok dari saldo awal V1.
+            $receiptNumber = $this->legacyReceiptNumber($document->source_name, (int) $document->legacy_id);
+            $receiptId = DB::table('purchase_receipts')->where('receipt_number', $receiptNumber)->value('id');
+            if ($receiptId) {
+                DB::table('purchase_receipt_items')->where('purchase_receipt_id', $receiptId)->delete();
+            }
+
+            if ($totalReceived <= 0) {
+                if ($receiptId) {
+                    DB::table('purchase_receipts')->where('id', $receiptId)->delete();
+                }
+
+                return false;
+            }
+
+            $receiptData = [
                 'purchase_order_id' => $purchaseOrderId,
-                'created_at' => $documentDate,
+                'receipt_date' => $receiptDate,
+                'received_by' => $createdBy,
+                'notes' => 'Penerimaan V1 ' . ($document->reference_number ?? '') . ' (migrasi). Stok dari saldo awal V1: tanpa mutasi stok dan jurnal.',
+                'currency_id' => count($currencyRates) === 1 ? (int) array_key_first($currencyRates) : $rupiahCurrencyId,
+                'status' => 'completed',
+                'cabang_id' => $target['cabang_id'],
                 'updated_at' => $now,
-                'deleted_at' => null,
-            ]), $items);
+            ];
+            if ($receiptId) {
+                DB::table('purchase_receipts')->where('id', $receiptId)->update($receiptData);
+            } else {
+                $receiptId = (int) DB::table('purchase_receipts')->insertGetId($receiptData + ['receipt_number' => $receiptNumber, 'created_at' => $receiptDate]);
+            }
 
-            DB::table('purchase_order_items')->insert($itemRows);
+            DB::table('purchase_receipt_items')->insert(array_map(fn (array $row) => $row + ['purchase_receipt_id' => $receiptId], $receiptItems));
+
+            return true;
         });
     }
 
@@ -289,45 +384,49 @@ class LegacyPurchaseOrderRehydrationService
         return sprintf('LEGACY-PO-%s-%08d', $prefix, $legacyId);
     }
 
-    private function mapStatus(string $status, string $paymentStatus): string
+    public static function legacyReceiptNumber(string $sourceName, int $legacyId): string
     {
-        $combined = strtolower(trim($status . ' ' . $paymentStatus));
-
-        return match (true) {
-            str_contains($combined, 'cancel'), str_contains($combined, 'reject') => 'closed',
-            str_contains($combined, 'lunas'), str_contains($combined, 'paid') => 'paid',
-            str_contains($combined, 'selesai'), str_contains($combined, 'completed') => 'completed',
-            str_contains($combined, 'process'), str_contains($combined, 'partial') => 'partially_received',
-            str_contains($combined, 'approve') => 'approved',
-            default => 'draft',
-        };
+        return sprintf('LEGACY-GRN-%s-%08d', $sourceName === 'inventory_cab' ? 'CAB' : 'INV', $legacyId);
     }
 
-    private function mapTaxType(mixed $value): string
+    /** Status PO dari qty terima per baris (kebenaran V1); status teks V1 hanya untuk batal. */
+    private function mapStatus(string $purchaseStatus, array $items): string
     {
-        $normalized = strtoupper(trim((string) $value));
-
-        return match ($normalized) {
-            'INKLUSIF' => 'Inklusif',
-            'EKSKLUSIF', 'EKLUSIF' => 'Eklusif',
-            'NON PAJAK', 'NON-PAJAK', 'NONE' => 'Non Pajak',
-            default => 'Non Pajak',
-        };
-    }
-
-    private function extractTempoHutang(mixed ...$values): int
-    {
-        foreach ($values as $value) {
-            if ($value === null || trim((string) $value) === '') {
-                continue;
-            }
-
-            if (is_numeric($value)) {
-                return (int) $value;
-            }
+        $status = strtolower(trim($purchaseStatus));
+        if (str_contains($status, 'batal') || str_contains($status, 'cancel') || str_contains($status, 'tolak')) {
+            return 'closed';
         }
 
-        return 0;
+        $ordered = array_sum(array_column($items, 'quantity'));
+        $received = array_sum(array_column($items, '_received'));
+
+        return match (true) {
+            $ordered > 0 && $received >= $ordered => 'completed',
+            $received > 0 => 'partially_received',
+            default => 'approved',
+        };
+    }
+
+    /** 'Sudah Diterima Semua' (bukan 'Belum ...' / '... Sebagian'). */
+    private function isFullyReceivedStatus(string $purchaseStatus): bool
+    {
+        $status = strtolower(trim($purchaseStatus));
+
+        return str_contains($status, 'diterima semua') && ! str_contains($status, 'belum');
+    }
+
+    /** Kurs baris ke IDR: currency_value baris, lalu kurs header V1 ({kode}_value); IDR = 1. Null = kurs tidak diketahui. */
+    private function lineRate(string $currencyCode, array $line, array $header): ?float
+    {
+        if ($currencyCode === 'IDR') {
+            return 1.0;
+        }
+        $rate = (float) ($line['currency_value'] ?? 0);
+        if ($rate <= 0) {
+            $rate = (float) ($header[strtolower($currencyCode) . '_value'] ?? 0);
+        }
+
+        return $rate > 0 ? $rate : null;
     }
 
     private function normalizeSources(array $sourceNames): array
@@ -349,17 +448,17 @@ class LegacyPurchaseOrderRehydrationService
 
     private function sourceTarget(string $sourceName, array $options): array
     {
-        if ($sourceName === 'inventory_cab') {
-            return [
-                'cabang_id' => (int) ($options['inventory_cab_cabang_id'] ?? 3),
-                'warehouse_id' => (int) ($options['inventory_cab_warehouse_id'] ?? 3),
-            ];
+        $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
+        $default = LegacyV1MigrationService::targets()[$sourceName] ?? [];
+        $cabangId = (int) (($options[$prefix . 'cabang_id'] ?? null) ?: ($default['cabang_id'] ?? 0));
+        $warehouseId = (int) (($options[$prefix . 'warehouse_id'] ?? null) ?: ($default['warehouse_id'] ?? 0));
+
+        if ($cabangId <= 0 || $warehouseId <= 0) {
+            $option = str_replace('_', '-', $prefix);
+            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum diisi. Solusi: isi LEGACY_V1_* di .env (config/legacy.php) atau opsi --{$option}cabang-id / --{$option}warehouse-id.");
         }
 
-        return [
-            'cabang_id' => (int) ($options['inventory_cabang_id'] ?? 2),
-            'warehouse_id' => (int) ($options['inventory_warehouse_id'] ?? 2),
-        ];
+        return ['cabang_id' => $cabangId, 'warehouse_id' => $warehouseId];
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

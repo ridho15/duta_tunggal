@@ -203,6 +203,21 @@ class InvoiceObserverPostSalesTest extends TestCase
         }
     }
 
+    #[Test]
+    public function legacy_v1_invoice_is_not_posted_unless_explicitly_allowed(): void
+    {
+        $this->makeCoas();
+
+        $invoice = $this->makeInvoice(['invoice_number' => 'LEGACY-INV-SO-inventory_cab-1']);
+        $this->attachInvoiceItemWithCostBasis($invoice);
+
+        $this->observer->postSalesInvoice($invoice);
+        $this->assertSame(0, JournalEntry::where('source_type', Invoice::class)->where('source_id', $invoice->id)->count());
+
+        $this->observer->postSalesInvoice($invoice, allowLegacy: true);
+        $this->assertGreaterThan(0, JournalEntry::where('source_type', Invoice::class)->where('source_id', $invoice->id)->count());
+    }
+
     // ─── Bug D: Duplicate posting guard ──────────────────────────────────────
 
     #[Test]
