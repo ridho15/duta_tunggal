@@ -36,10 +36,21 @@ class UpdateCustomerRequest extends FormRequest
             'fax' => 'nullable|string|max:50',
             'tipe' => 'required|in:PKP,PRI',
             'tipe_pembayaran' => 'required|in:Bebas,COD (Bayar Lunas),Kredit',
-            'tempo_kredit' => 'required|integer|min:0',
-            'kredit_limit' => 'required|numeric|min:0',
+            'tempo_kredit' => 'required|integer|min:1|max:3650',
+            'kredit_limit' => 'required|numeric|min:1',
             'isSpecial' => 'nullable|boolean',
             'keterangan' => 'nullable|string|max:1000',
+        ];
+    }
+
+    public function messages(): array
+    {
+        // Keputusan Ko Handy 5 Des 2026: SEMUA customer wajib punya limit kredit (Rp) dan tempo kredit (hari).
+        return [
+            'tempo_kredit.required' => 'Tempo kredit wajib diisi. Solusi: isi jumlah hari tempo, minimal 1.',
+            'tempo_kredit.min' => 'Tempo kredit wajib lebih dari 0 hari. Solusi: isi jumlah hari tempo yang disepakati, minimal 1.',
+            'kredit_limit.required' => 'Limit kredit wajib diisi. Solusi: isi plafon kredit dalam rupiah.',
+            'kredit_limit.min' => 'Limit kredit wajib lebih dari Rp 0. Solusi: isi plafon kredit yang disetujui untuk customer ini.',
         ];
     }
 

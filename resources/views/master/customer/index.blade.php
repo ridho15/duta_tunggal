@@ -89,9 +89,21 @@
         </div>
     </div>
 
+    @if (($kpi['kredit_belum'] ?? 0) > 0 || $kreditBelum)
+        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span><strong>{{ number_format($kpi['kredit_belum'] ?? 0) }} customer</strong> belum diisi limit kredit atau tempo kredit (wajib).</span>
+            @if ($kreditBelum)
+                <a href="{{ route('master.customers.index') }}" class="font-semibold underline">Tampilkan semua</a>
+            @else
+                <a href="{{ route('master.customers.index', ['kredit' => 'belum']) }}" class="font-semibold underline">Tampilkan yang belum</a>
+            @endif
+        </div>
+    @endif
+
     {{-- Filter & Search Bar --}}
     <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
         <form method="GET" action="{{ route('master.customers.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            @if ($kreditBelum)<input type="hidden" name="kredit" value="belum">@endif
             <div class="lg:col-span-2">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Cari Customer</label>
                 <div class="relative">
@@ -209,9 +221,7 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                                         Kredit
                                     </span>
-                                    @if ($c->tempo_kredit > 0)
-                                        <div class="text-[11px] text-gray-500 font-medium mt-1">{{ $c->tempo_kredit }} Hari</div>
-                                    @endif
+
                                 @elseif ($c->tipe_pembayaran === 'COD (Bayar Lunas)')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -223,6 +233,11 @@
                                         {{ $c->tipe_pembayaran }}
                                     </span>
                                 @endif
+                                @if ($c->tempo_kredit > 0)
+                                    <div class="text-[11px] text-gray-500 font-medium mt-1">{{ $c->tempo_kredit }} Hari</div>
+                                @else
+                                    <div class="text-[11px] text-rose-600 font-semibold mt-1">Tempo belum diisi</div>
+                                @endif
                             </td>
                             <td class="py-3 px-4 text-right">
                                 @if ($c->kredit_limit > 0)
@@ -230,7 +245,7 @@
                                         Rp {{ number_format($c->kredit_limit, 0, ',', '.') }}
                                     </span>
                                 @else
-                                    <span class="text-xs text-gray-400">Tidak ada limit</span>
+                                    <span class="text-xs font-semibold text-rose-600">Belum diisi</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-center">
