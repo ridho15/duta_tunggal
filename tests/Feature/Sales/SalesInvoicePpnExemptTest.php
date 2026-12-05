@@ -127,3 +127,12 @@ it('Finance Manager tanpa centang PPN 0% tidak bisa memilihnya', function () {
     $this->actingAs($fm)->post(route('penjualan.invoices.store'), ppxPayload($ctx, ['ppn_mode' => 'zero', 'ppn_exempt_reason' => 'BUMN']))
         ->assertForbidden();
 });
+
+it('Admin Keuangan juga bisa PPN 0% (Ko Handy 5 Des 2026)', function () {
+    $ctx = ppxSetup($this);
+    $adm = ppxRoleUser($ctx, 'Admin Keuangan');
+    expect(AccessManager::roleKeys(Role::findByName('Admin Keuangan')))->toContain('penjualan.invoices.ppn');
+    $this->actingAs($adm)->post(route('penjualan.invoices.store'), ppxPayload($ctx, ['ppn_mode' => 'zero', 'ppn_exempt_reason' => 'Bendahara Negara']))
+        ->assertSessionHasNoErrors();
+    expect(Invoice::latest('id')->first()->ppn_exempt_reason)->toBe('Bendahara Negara');
+});
