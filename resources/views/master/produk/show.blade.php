@@ -127,7 +127,7 @@
                                 </span>
                             @elseif ($product->harga_batas > 0)
                                 <span class="font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                                    Diskon Maksimal {{ $product->harga_batas }}%
+                                    Diskon Maksimal {{ rtrim(rtrim(number_format($product->harga_batas, 2, ',', '.'), '0'), ',') }}%
                                 </span>
                             @else
                                 <span class="text-gray-400">Tidak dibatasi (Bebas)</span>

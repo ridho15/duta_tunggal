@@ -489,15 +489,13 @@ class LegacyQuotationRehydrationService
 
     private function sourceTarget(string $sourceName, array $options): array
     {
-        if ($sourceName === 'inventory_cab') {
-            return [
-                'cabang_id' => (int) ($options['inventory_cab_cabang_id'] ?? 3),
-            ];
+        $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
+        $cabangId = (int) (($options[$optionKey] ?? null) ?: (LegacyV1MigrationService::targets()[$sourceName]['cabang_id'] ?? 0));
+        if ($cabangId <= 0) {
+            throw new InvalidArgumentException("Cabang V2 untuk {$sourceName} belum ada. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang dari data toko V1) atau opsi --" . str_replace('_', '-', $optionKey) . '.');
         }
 
-        return [
-            'cabang_id' => (int) ($options['inventory_cabang_id'] ?? 2),
-        ];
+        return ['cabang_id' => $cabangId];
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

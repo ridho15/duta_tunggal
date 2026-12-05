@@ -11,6 +11,7 @@ use App\Models\PosShift;
 use App\Models\Product;
 use App\Models\StockMovement;
 use App\Models\User;
+use App\Support\ProductPriceLimitation;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -51,7 +52,7 @@ class PosOrderService
             $stockAvailable = (float) $product->inventoryStocks->sum('qty_available');
             $hargaBatas = (float) $product->harga_batas;
             $costPrice = (float) $product->cost_price;
-            $effectiveMinPrice = $hargaBatas > 0 ? $hargaBatas : $costPrice;
+            $effectiveMinPrice = $hargaBatas > 0 ? ProductPriceLimitation::getMinimumAllowedPrice($product) : $costPrice;
 
             return [
                 'id' => $product->id,
@@ -100,7 +101,7 @@ class PosOrderService
         $stockAvailable = (float) $product->inventoryStocks->sum('qty_available');
         $hargaBatas = (float) $product->harga_batas;
         $costPrice = (float) $product->cost_price;
-        $effectiveMinPrice = $hargaBatas > 0 ? $hargaBatas : $costPrice;
+        $effectiveMinPrice = $hargaBatas > 0 ? ProductPriceLimitation::getMinimumAllowedPrice($product) : $costPrice;
 
         return [
             'id' => $product->id,
@@ -172,7 +173,8 @@ class PosOrderService
 
                 $costPrice = (float) $product->cost_price;
                 $hargaBatas = (float) $product->harga_batas;
-                $effectiveMinPrice = $hargaBatas > 0 ? $hargaBatas : $costPrice;
+                // harga_batas 0–100 = diskon maks (%), > 100 = harga minimum Rp (selalu ≥ HPP); 0 = minimum HPP seperti sebelumnya.
+                $effectiveMinPrice = $hargaBatas > 0 ? ProductPriceLimitation::getMinimumAllowedPrice($product) : $costPrice;
 
                 // Proteksi batas harga minimum
                 $effectiveUnitPrice = $qty > 0 ? round($itemSubtotal / $qty, 2) : $unitPrice;

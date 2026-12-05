@@ -274,6 +274,7 @@
                         name="harga_batas"
                         value="{{ old('harga_batas', 0) }}"
                         min="0"
+                        step="0.01"
                         class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                     <p class="text-[11px] text-gray-500 mt-1"><code>0-100</code> = diskon maks (%), <code>&gt; 100</code> = harga jual minimum (Rp).</p>

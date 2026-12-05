@@ -56,6 +56,7 @@ class Product extends Model
         'last_purchase_price' => 'decimal:2',
         'last_purchase_at' => 'date',
         'sell_price' => 'decimal:2',
+        'harga_batas' => 'float',
         'biaya' => 'decimal:2',
         'pajak' => 'decimal:2',
     ];

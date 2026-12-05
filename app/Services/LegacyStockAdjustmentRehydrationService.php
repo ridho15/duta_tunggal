@@ -30,8 +30,8 @@ class LegacyStockAdjustmentRehydrationService
         $dateTo       = $this->normalizeDate($options['to'] ?? null, true);
         $createdBy    = $this->resolveCreatedBy($options['created_by'] ?? null);
         $onProgress   = $options['on_progress'] ?? null;
-        $inventoryWarehouseId    = (int) ($options['inventory_warehouse_id'] ?? 2);
-        $inventoryCabWarehouseId = (int) ($options['inventory_cab_warehouse_id'] ?? 3);
+        $inventoryWarehouseId    = (int) ($options['inventory_warehouse_id'] ?? 0) ?: null;
+        $inventoryCabWarehouseId = (int) ($options['inventory_cab_warehouse_id'] ?? 0) ?: null;
 
         $summary = [
             'mode'      => $execute ? 'execute' : 'dry-run',
@@ -48,11 +48,10 @@ class LegacyStockAdjustmentRehydrationService
         ];
 
         $this->preloadProductMap();
-        $inventory = app(LegacyInventoryMigrationService::class);
 
         foreach ($sourceNames as $sourceName) {
-            $warehouseId = $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId;
-            $place = $this->sourcePlace($inventory, $sourceName);
+            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId);
+            $warehouseId = implode(', ', array_unique($placeWarehouse));
             $skippedPlace = 0;
 
             $totalDocuments = $this->adjustmentQuery($sourceName, $dateFrom, $dateTo, 0)->count();
@@ -67,7 +66,7 @@ class LegacyStockAdjustmentRehydrationService
 
             $this->adjustmentQuery($sourceName, $dateFrom, $dateTo, 0)
                 ->chunkById($chunkSize, function ($rows) use (
-                    $sourceName, $warehouseId, $place, $execute, $createdBy, $limit, $onProgress,
+                    $sourceName, $placeWarehouse, $execute, $createdBy, $limit, $onProgress,
                     &$processed, &$created, &$skippedDuplicate, &$skippedNoProduct, &$skippedPlace
                 ) {
                     $stopRequested = false;
@@ -96,9 +95,9 @@ class LegacyStockAdjustmentRehydrationService
                             continue;
                         }
 
-                        // Penyesuaian di tempat V1 lain tidak dipaksa ke gudang sumber ini.
-                        if (! $place || strtolower(trim((string) ($payload['place_type'] ?? ''))) !== strtolower($place['type'])
-                            || (int) ($payload['place_id'] ?? 0) !== $place['id']) {
+                        // Penyesuaian masuk ke gudang V2 tempat V1-nya; tempat tanpa gudang V2 tidak dipaksa ke gudang lain.
+                        $warehouseId = $placeWarehouse[LegacyV1TargetResolver::placeKey($payload['place_type'] ?? '', $payload['place_id'] ?? 0)] ?? null;
+                        if (! $warehouseId) {
                             $skippedPlace++;
                             if ($onProgress) {
                                 ($onProgress)($processed);
@@ -171,7 +170,7 @@ class LegacyStockAdjustmentRehydrationService
                 });
 
             if ($skippedPlace > 0) {
-                $summary['notes'][] = "{$sourceName}: {$skippedPlace} penyesuaian dilewati karena tempat V1-nya bukan tempat stok sumber ini (tidak terpetakan ke gudang ERP). Data aslinya tetap di arsip legacy.";
+                $summary['notes'][] = "{$sourceName}: {$skippedPlace} penyesuaian dilewati karena tempat V1-nya tidak terpetakan ke gudang ERP. Data aslinya tetap di arsip legacy.";
             }
 
             $summary['rows'][] = [
@@ -216,12 +215,11 @@ class LegacyStockAdjustmentRehydrationService
         return null;
     }
 
-    private function sourcePlace(LegacyInventoryMigrationService $inventory, string $sourceName): ?array
+    /** @return array<string, int> tempat V1 → gudang V2 (LegacyV1TargetResolver); $storeWarehouseId menimpa gudang tempat toko. */
+    private function placeWarehouses(string $sourceName, ?int $storeWarehouseId): array
     {
         try {
-            return $inventory->stockPlace($sourceName);
-        } catch (InvalidArgumentException $exception) {
-            throw $exception;
+            return app(LegacyV1TargetResolver::class)->placeWarehouses($sourceName, $storeWarehouseId);
         } catch (\Throwable $exception) {
             throw new InvalidArgumentException(
                 "Tempat stok V1 {$sourceName} tidak bisa dibaca: {$exception->getMessage()}. "

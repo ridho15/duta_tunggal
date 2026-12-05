@@ -53,14 +53,28 @@ class LegacyMigrateV1 extends Command
         if (! $execute) {
             $this->section('3. Rencana master data (tanpa menulis)');
             foreach ($sources as $source) {
-                $t = LegacyV1MigrationService::targets()[$source];
-                $this->runStep("Master data {$source} (cek)", 'legacy:import-master-data', [
-                    'source' => $source, '--cabang_id' => $t['cabang_id'], '--warehouse_id' => $t['warehouse_id'],
-                ]);
+                // Cabang/gudang yang belum ada di V2 belum dibuat; rencana stok menampilkan "(dibuat saat --execute)".
+                $this->runStep("Master data {$source} (cek)", 'legacy:import-master-data', ['source' => $source]);
             }
             $this->out("\nTidak ada data yang ditulis. Bila semua benar, jalankan: php artisan legacy:migrasi-v1 --execute");
 
             return $this->finish(self::SUCCESS, $execute);
+        }
+
+        $this->section('3. Cabang & gudang V2 dari V1');
+        foreach ($sources as $source) {
+            try {
+                $created = $service->createTargets($source);
+            } catch (\Throwable $e) {
+                $this->out("[GAGAL] Cabang/gudang {$source}: " . $e->getMessage() . "\n        Solusi: perbaiki penyebab lalu jalankan lagi (aman diulang).");
+
+                return $this->finish(self::FAILURE, $execute);
+            }
+            foreach ($created as $line) {
+                $this->out("[OK   ] {$line}");
+            }
+            $target = LegacyV1MigrationService::targets()[$source];
+            $this->out("[OK   ] {$source}: cabang id {$target['cabang_id']}, gudang toko id {$target['warehouse_id']}" . ($created ? '' : ' (sudah ada, dipakai ulang)'));
         }
 
         $t = LegacyV1MigrationService::targets();
@@ -88,7 +102,7 @@ class LegacyMigrateV1 extends Command
         $steps[] = ['Mutasi stok', 'legacy:rehydrate-stock-transfers', $pick($docOpt, ['--inventory-warehouse-id', '--inventory-cab-warehouse-id'])];
         $steps[] = ['Penyesuaian stok', 'legacy:rehydrate-stock-adjustments', $pick($docOpt, ['--inventory-warehouse-id', '--inventory-cab-warehouse-id'])];
 
-        $this->section('3. Migrasi');
+        $this->section('4. Migrasi');
         foreach ($steps as [$label, $command, $options]) {
             if (! $this->runStep($label, $command, $options)) {
                 $this->out("\nMigrasi berhenti di langkah \"{$label}\". Perbaiki penyebab di atas lalu jalankan lagi: langkah yang sudah selesai aman diulang.");
@@ -112,7 +126,7 @@ class LegacyMigrateV1 extends Command
             }
         }
 
-        $this->section('4. Pencocokan V1 vs V2');
+        $this->section('5. Pencocokan V1 vs V2');
         $rows = $service->reconcile($sources);
         $bad = 0;
         foreach ($rows as $r) {

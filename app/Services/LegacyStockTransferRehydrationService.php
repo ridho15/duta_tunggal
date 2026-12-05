@@ -28,8 +28,8 @@ class LegacyStockTransferRehydrationService
         $dateTo       = $this->normalizeDate($options['to'] ?? null, true);
         $createdBy    = $this->resolveCreatedBy($options['created_by'] ?? null);
         $onProgress   = $options['on_progress'] ?? null;
-        $inventoryWarehouseId    = (int) ($options['inventory_warehouse_id'] ?? 2);
-        $inventoryCabWarehouseId = (int) ($options['inventory_cab_warehouse_id'] ?? 3);
+        $inventoryWarehouseId    = (int) ($options['inventory_warehouse_id'] ?? 0) ?: null;
+        $inventoryCabWarehouseId = (int) ($options['inventory_cab_warehouse_id'] ?? 0) ?: null;
 
         $summary = [
             'mode'      => $execute ? 'execute' : 'dry-run',
@@ -41,18 +41,16 @@ class LegacyStockTransferRehydrationService
             'notes'     => [
                 'Stock transfer diimpor sebagai referensi historis saja — tidak mengubah inventory_stocks.',
                 'Idempotensi: skip jika transfer_number LEGACY-MT-{source}-{legacy_id} sudah ada.',
-                'Tempat asal/tujuan V1 (place_type + id) dipetakan ke gudang ERP hanya bila itu tempat stok sumber tersebut; mutasi ke/dari tempat lain dilewati (tidak dipaksa ke satu gudang).',
+                'Tempat asal/tujuan V1 (place_type + id) dipetakan ke gudang ERP tempat itu (toko / gudang V1 → gudang V2 sendiri); mutasi ke/dari tempat yang tidak punya gudang V2 dilewati (tidak dipaksa ke satu gudang).',
                 'Hanya mutasi yang sudah diterima semua (Completed, qty = qty diterima) atau batal (Cancelled) yang dibuat; mutasi V1 yang masih berjalan dilewati karena stok V1 saat ini sudah mencerminkannya — selesaikan manual di V2 bila barangnya masih di jalan.',
             ],
         ];
 
         $this->preloadProductMap();
-        $inventory = app(LegacyInventoryMigrationService::class);
 
         foreach ($sourceNames as $sourceName) {
-            $warehouseId = $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId;
-            $place = $this->sourcePlace($inventory, $sourceName);
-            $placeWarehouse = $place ? [$this->placeKey($place['type'], $place['id']) => $warehouseId] : [];
+            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId);
+            $warehouseId = implode(', ', array_unique($placeWarehouse));
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();
             if ($limit > 0) {
@@ -241,15 +239,14 @@ class LegacyStockTransferRehydrationService
 
     private function placeKey(mixed $type, mixed $id): string
     {
-        return strtolower(trim((string) $type)) . '#' . (int) $id;
+        return LegacyV1TargetResolver::placeKey($type, $id);
     }
 
-    private function sourcePlace(LegacyInventoryMigrationService $inventory, string $sourceName): ?array
+    /** @return array<string, int> tempat V1 → gudang V2 (LegacyV1TargetResolver); $storeWarehouseId menimpa gudang tempat toko. */
+    private function placeWarehouses(string $sourceName, ?int $storeWarehouseId): array
     {
         try {
-            return $inventory->stockPlace($sourceName);
-        } catch (InvalidArgumentException $exception) {
-            throw $exception;
+            return app(LegacyV1TargetResolver::class)->placeWarehouses($sourceName, $storeWarehouseId);
         } catch (\Throwable $exception) {
             throw new InvalidArgumentException(
                 "Tempat stok V1 {$sourceName} tidak bisa dibaca: {$exception->getMessage()}. "

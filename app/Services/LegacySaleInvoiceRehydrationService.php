@@ -66,9 +66,9 @@ class LegacySaleInvoiceRehydrationService
         $this->preloadCustomerMap();
 
         foreach ($sourceNames as $sourceName) {
-            $cabangId = (int) (($options[$sourceName . '_cabang_id'] ?? null) ?: config('legacy.v1.sources.' . $sourceName . '.cabang_id', 0));
+            $cabangId = (int) (($options[$sourceName . '_cabang_id'] ?? null) ?: (app(LegacyV1TargetResolver::class)->target($sourceName)['cabang_id'] ?? 0));
             if ($cabangId <= 0) {
-                throw new InvalidArgumentException("Target cabang untuk {$sourceName} belum diatur. Isi LEGACY_V1_*_CABANG_ID di .env (config/legacy.php) atau opsi --{$this->optionName($sourceName)}-cabang-id.");
+                throw new InvalidArgumentException("Cabang V2 untuk toko V1 {$sourceName} belum ada. Jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang dari data V1) atau isi opsi --{$this->optionName($sourceName)}-cabang-id.");
             }
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();

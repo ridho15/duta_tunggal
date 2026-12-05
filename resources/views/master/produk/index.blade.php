@@ -200,7 +200,7 @@
                                     </span>
                                 @elseif ($p->harga_batas > 0)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                        Maks {{ $p->harga_batas }}%
+                                        Maks {{ rtrim(rtrim(number_format($p->harga_batas, 2, ',', '.'), '0'), ',') }}%
                                     </span>
                                 @else
                                     <span class="text-xs text-gray-400">Tidak ada batas</span>

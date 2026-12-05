@@ -14,8 +14,8 @@ class LegacyRehydrateStockAdjustments extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah dokumen untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-warehouse-id=2 : Target warehouse untuk source inventory}
-        {--inventory-cab-warehouse-id=3 : Target warehouse untuk source inventory_cab}
+        {--inventory-warehouse-id= : Gudang tempat toko V1 source inventory (kosong = dicocokkan dari V1)}
+        {--inventory-cab-warehouse-id= : Gudang tempat toko V1 source inventory_cab (kosong = dicocokkan dari V1)}
         {--chunk-size=1000 : Jumlah baris per batch untuk menghemat memori}
         {--execute : Tulis hasil rehidrasi ke stock_adjustments dan stock_adjustment_items}';
 

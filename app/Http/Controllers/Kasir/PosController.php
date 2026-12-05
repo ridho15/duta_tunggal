@@ -84,7 +84,7 @@ class PosController extends Controller
                     'sell_price' => (float) $product->sell_price,
                     'cost_price' => $costPrice,
                     'harga_batas' => $hargaBatas,
-                    'effective_min_price' => $hargaBatas > 0 ? $hargaBatas : $costPrice,
+                    'effective_min_price' => $hargaBatas > 0 ? \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($product) : $costPrice,
                     'available_stock' => $stock,
                     'uom' => $product->uom?->name ?? 'Pcs',
                 ];
