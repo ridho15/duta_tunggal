@@ -56,7 +56,8 @@ Semua langkah aman diulang: data dicari lewat kode / pasangan sumber + id V1, ti
 2. Tentukan tanggal potong (cut-off): V1 dibekukan (tidak ada transaksi baru) sejak dump diambil sampai V2 dipakai.
 3. Baca bagian pengecekan: setiap toko/gudang V1 tertulis cabang/gudang V2 yang dipakai (cocok kode/nama) atau BELUM ADA (dibuat). Gudang V2 yang cocok tetapi sudah berisi stok V2 bukan hasil migrasi ditolak, kecuali `LEGACY_V1_IZINKAN_GUDANG_BERISI=1` (stok barang yang sama diganti saldo V1). Dua tempat V1 tidak boleh ke gudang yang sama.
 4. Saldo awal akuntansi (kas, bank, piutang, hutang, persediaan per tanggal cut-off) diinput lewat jurnal saldo awal di V2 oleh Accounting. Migrasi tidak membuat jurnal dari V1 karena V1 tidak punya buku besar.
-5. Foto/lampiran V1 (folder upload) disalin terpisah bila diperlukan; isi arsip menyimpan nama filenya.
+5. Retur V1 ("Retur Semua") dibuatkan draf Nota Kredit. Untuk menerbitkannya (pilih Kembalikan uang / Jadikan saldo customer) `.env` harus berisi `SALES_CONTROLS_CREDIT_NOTES=true`, lalu `php artisan config:clear`.
+6. Foto/lampiran V1 (folder upload) disalin terpisah bila diperlukan; isi arsip menyimpan nama filenya.
 
 ## Kembali ke kondisi sebelum migrasi
 
