@@ -113,6 +113,7 @@
                     <div class="text-xs text-gray-600">
                         <span class="font-semibold text-gray-800">{{ $customer->name ?? 'Customer' }}</span> · {{ $totalItems }} barang · {{ $totalPcs }} pcs
                     </div>
+                    <x-ui.created-at variant="line" :model="$do" />
 
                     <div class="flex items-center justify-between gap-3 pt-1">
                         <a href="{{ route('penjualan.do.show', $do->id) }}" class="text-xs font-bold text-gray-600 hover:text-gray-900 hover:underline">
@@ -145,6 +146,7 @@
                     <div class="text-xs text-gray-600">
                         {{ $customer->name ?? 'Customer' }} · {{ $totalItems }} barang · {{ $totalPcs }} pcs
                     </div>
+                    <x-ui.created-at variant="line" :model="$do" />
                     <div class="text-[11px] text-gray-400">
                         Sudah dicek, menunggu Surat Jalan dari admin.
                     </div>
@@ -163,6 +165,7 @@
                     <div class="text-xs text-gray-600">
                         <span class="font-semibold text-gray-800">{{ $customer->name ?? 'Customer' }}</span> · {{ $totalItems }} barang · {{ $totalPcs }} pcs
                     </div>
+                    <x-ui.created-at variant="line" :model="$do" />
 
                     <div class="flex items-center justify-between pt-1">
                         <span></span>

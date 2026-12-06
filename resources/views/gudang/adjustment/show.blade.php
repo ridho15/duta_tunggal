@@ -18,6 +18,7 @@
                 <span class="text-[#15803d] font-bold">Detail</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">{{ $adjustment->adjustment_number }}</h1>
+            <x-ui.created-at variant="line" :model="$adjustment" />
             <p class="text-sm mt-0.5">Status: <span class="font-bold {{ $statusClass }}">{{ $statusText }}</span></p>
         </div>
 

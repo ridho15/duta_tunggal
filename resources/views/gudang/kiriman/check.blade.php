@@ -30,6 +30,7 @@
             {{ $deliveryOrder->warehouse->name ?? 'GUDANG' }}
         </span>
         <h1 class="text-xl font-semibold text-gray-900 mt-1">{{ $deliveryOrder->do_number }}</h1>
+        <x-ui.created-at variant="line" :model="$deliveryOrder" />
         <p class="text-xs text-gray-500">
             untuk <span class="font-bold text-gray-800">{{ $customer->name ?? 'Customer' }}</span>
         </p>

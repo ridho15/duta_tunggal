@@ -26,6 +26,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" :model="$production" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -228,10 +229,6 @@
                     <div>
                         <span class="text-gray-400 block mb-0.5">Gudang</span>
                         <span class="font-bold text-gray-900">{{ $plan?->warehouse?->name ?? 'Gudang Utama' }}</span>
-                    </div>
-                    <div>
-                        <span class="text-gray-400 block mb-0.5">Dibuat</span>
-                        <span class="font-bold text-gray-900">{{ $production->created_at ? $production->created_at->format('d/m/Y H:i') : '-' }}</span>
                     </div>
                 </div>
             </div>

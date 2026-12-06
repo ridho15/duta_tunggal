@@ -41,6 +41,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" :model="$opname" />
         </div>
 
         {{-- Top Actions --}}

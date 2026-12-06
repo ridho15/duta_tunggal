@@ -15,6 +15,7 @@
                 <span class="text-amber-600 font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah BOM: {{ $billOfMaterial->code }}</h1>
+            <x-ui.created-at variant="line" :model="$billOfMaterial" />
         </div>
         <div class="flex items-center gap-2">
             <a

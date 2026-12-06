@@ -215,6 +215,7 @@
                         <th class="px-4 py-3">Metode &amp; Akun</th>
                         <th class="px-4 py-3 text-right">Total Bayar</th>
                         <th class="px-4 py-3 text-center">Status</th>
+                        <th class="px-4 py-3">Dibuat / Diedit</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -236,7 +237,6 @@
                             {{-- Tanggal --}}
                             <td class="px-4 py-3 whitespace-nowrap text-gray-600">
                                 <div>{{ $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->format('d/m/Y') : '-' }}</div>
-                                <div class="text-[10.5px] text-gray-400">{{ $payment->created_at ? $payment->created_at->format('H:i') : '' }} WIB</div>
                             </td>
 
                             {{-- Supplier --}}
@@ -318,6 +318,7 @@
                             </td>
 
                             {{-- Aksi --}}
+                            <td class="px-4 py-3"><x-ui.created-at :model="$payment" /></td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     {{-- Lihat Detail --}}
@@ -379,7 +380,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-12 text-center text-gray-500">
+                            <td colspan="9" class="px-4 py-12 text-center text-gray-500">
                                 <div class="flex flex-col items-center justify-center gap-2">
                                     <div class="p-3 bg-gray-100 rounded-full text-gray-400">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

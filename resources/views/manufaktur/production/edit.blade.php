@@ -13,6 +13,7 @@
                 <span class="text-amber-700 font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Hasil Produksi: {{ $production->production_number }}</h1>
+            <x-ui.created-at variant="line" :model="$production" />
         </div>
         <a
             href="{{ route('manufaktur.production.show', $production) }}"

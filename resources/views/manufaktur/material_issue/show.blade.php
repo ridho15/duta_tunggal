@@ -24,7 +24,7 @@
                     </span>
                 @endif
             </div>
-            <p class="text-xs text-gray-500 mt-1">Dibuat pada {{ $materialIssue->created_at?->format('d M Y, H:i') }} oleh <span class="font-semibold text-gray-700">{{ $materialIssue->createdBy?->name ?? 'Sistem' }}</span></p>
+            <x-ui.created-at variant="line" :model="$materialIssue" />
         </div>
 
         {{-- Action Buttons --}}

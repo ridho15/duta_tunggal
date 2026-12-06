@@ -15,6 +15,7 @@
                 <span class="text-amber-600 font-bold">Ubah SPK</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah SPK: {{ $manufacturingOrder->mo_number }}</h1>
+            <x-ui.created-at variant="line" :model="$manufacturingOrder" />
         </div>
         <div class="flex items-center gap-2">
             <a

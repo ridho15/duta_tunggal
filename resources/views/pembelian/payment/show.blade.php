@@ -43,6 +43,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" :model="$payment" />
             <p class="text-sm text-gray-500 mt-0.5">
                 Dibayarkan kepada <strong class="text-gray-800">{{ $payment->supplier?->perusahaan ?? 'Vendor' }}</strong> pada {{ $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->translatedFormat('d F Y') : '-' }}.
             </p>

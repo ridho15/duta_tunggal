@@ -70,6 +70,7 @@
                             <th scope="col" class="px-4 py-3">REF</th>
                             <th scope="col" class="px-4 py-3 text-right">Hutang</th>
                             <th scope="col" class="px-4 py-3 text-right">Sisa</th>
+                            <th scope="col" class="px-4 py-3">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                         </tr>
                     </thead>
@@ -85,6 +86,7 @@
                                 <td class="px-4 py-3 text-gray-800 text-xs">{{ $b->costs->pluck('number')->implode(', ') ?: '-' }}</td>
                                 <td class="px-4 py-3 text-right tabular-nums font-semibold text-gray-900 whitespace-nowrap">{{ $rp($b->total) }}</td>
                                 <td class="px-4 py-3 text-right tabular-nums text-gray-800 whitespace-nowrap">{{ $b->isCancelled() ? '-' : $rp($b->invoice?->accountPayable?->remaining ?? $b->total) }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$b" /></td>
                                 <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-md border text-xs font-semibold whitespace-nowrap {{ $tone[$label] ?? '' }}">{{ $label }}</span></td>
                             </tr>
                         @endforeach

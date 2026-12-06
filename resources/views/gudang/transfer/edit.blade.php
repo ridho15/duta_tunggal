@@ -16,6 +16,7 @@
             <span class="text-[#15803d] font-bold">Edit Draft</span>
         </nav>
         <h1 class="text-xl font-semibold text-gray-900">Edit Draft Transfer Stok: {{ $transfer->transfer_number }}</h1>
+        <x-ui.created-at variant="line" :model="$transfer" />
     </div>
 
     {{-- Error Alert --}}

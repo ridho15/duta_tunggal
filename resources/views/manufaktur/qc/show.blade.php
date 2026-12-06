@@ -26,6 +26,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" :model="$qc" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

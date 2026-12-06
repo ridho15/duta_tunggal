@@ -59,8 +59,8 @@
                             @endif
                             @if ($customer) · {{ $customer }} @endif
                             · Gudang {{ $return->warehouse?->name ?? '-' }}
-                            · dicatat {{ $return->created_at?->format('d/m/Y H:i') }}
                         </div>
+                        <x-ui.created-at variant="line" :model="$return" class="mt-1" />
                     </div>
 
                     @if ($canApprove && $return->status === 'draft')
