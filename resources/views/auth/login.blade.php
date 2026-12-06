@@ -5,7 +5,7 @@
     {{-- Header Logo & Brand --}}
     <div class="text-center space-y-2">
         <div class="inline-flex items-center gap-2">
-            <span class="font-extrabold text-2xl tracking-tight text-gray-900">DUTA TUNGGAL</span>
+            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" class="h-9 w-auto object-contain">
             <span class="text-[10px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
         </div>
     </div>

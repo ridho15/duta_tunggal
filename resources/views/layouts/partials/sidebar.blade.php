@@ -38,7 +38,7 @@
     {{-- Header Logo --}}
     <div class="h-[50px] flex items-center justify-between px-4 border-b border-[#eef0f2] flex-shrink-0">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 no-underline">
-            <span class="font-extrabold text-[15px] tracking-wide text-gray-900">DUTA TUNGGAL</span>
+            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" class="h-7 w-auto object-contain">
             <span class="text-[9px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.2">ERP</span>
         </a>
 
