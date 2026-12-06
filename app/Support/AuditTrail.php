@@ -171,11 +171,47 @@ class AuditTrail
         return self::$userNames[(int) $id] ?? null;
     }
 
+    /** Halaman sudah menampilkan bagian audit trail untuk data ini (mencegah dobel bila komponen dipakai 2x). */
+    private static array $sectionShown = [];
+
+    public static function claimSection(Model $model): bool
+    {
+        $key = $model->getMorphClass() . ':' . $model->getKey();
+        if (isset(self::$sectionShown[$key])) {
+            return false;
+        }
+
+        return self::$sectionShown[$key] = true;
+    }
+
+    /**
+     * Riwayat satu data untuk bagian "Audit trail" di bawah halaman: catatan data itu sendiri, ditambah perubahan lain
+     * yang tersimpan pada klik yang sama (mis. barang-barang dokumen). Terbaru dulu.
+     *
+     * @return array{items: \Illuminate\Support\Collection, total: int}
+     */
+    public static function historyFor(Model $model, int $limit = 30): array
+    {
+        $activity = config('activitylog.activity_model', \Spatie\Activitylog\Models\Activity::class);
+        $own = $activity::query()->where('subject_type', $model->getMorphClass())->where('subject_id', $model->getKey());
+        $batches = (clone $own)->whereNotNull('batch_uuid')->distinct()->limit(500)->pluck('batch_uuid');
+
+        $query = $activity::query()->where(function ($q) use ($model, $batches) {
+            $q->where(fn ($s) => $s->where('subject_type', $model->getMorphClass())->where('subject_id', $model->getKey()));
+            if ($batches->isNotEmpty()) {
+                $q->orWhereIn('batch_uuid', $batches);
+            }
+        });
+
+        return ['total' => (clone $query)->count(), 'items' => $query->latest('id')->limit($limit)->get()];
+    }
+
     /** Untuk tes: kosongkan cache nama user dan kolom. */
     public static function flushCache(): void
     {
         self::$userNames = null;
         self::$references = [];
+        self::$sectionShown = [];
         self::$columns = [];
     }
 

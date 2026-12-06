@@ -647,7 +647,7 @@
         @endif
 
         {{-- PENGATURAN --}}
-        @if ($canAny(['settings.users.index', 'settings.approval-rules.index', 'settings.audit-trail.index']))
+        @if ($canAny(['settings.users.index', 'settings.approval-rules.index']))
             <div class="space-y-0.5">
                 <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
                     Pengaturan
@@ -678,14 +678,6 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
                         </svg>
                         <span>Aturan Persetujuan</span>
-                    </a>
-                    @endif
-                    @if ($can('settings.audit-trail.index'))
-                    <a href="{{ route('settings.audit-trail.index') }}" class="{{ $itemClass(request()->is('pengaturan/audit-trail*')) }}">
-                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5"></path>
-                        </svg>
-                        <span>Audit Trail</span>
                     </a>
                     @endif
             </div>
@@ -724,7 +716,7 @@
             pajak: ['pajak', 'coretax'], coretax: ['faktur pajak'], quotation: ['penawaran'], penawaran: ['penawaran'], retur: ['retur'],
             customer: ['customer', 'pelanggan'], pelanggan: ['customer'], vendor: ['supplier', 'vendor'], kurs: ['mata uang'],
             bom: ['resep produksi'], spk: ['perintah kerja'], kas: ['kas & bank'], bank: ['kas & bank'], laporan: ['laporan'],
-            approval: ['persetujuan'], audit: ['audit trail'], riwayat: ['audit trail'], log: ['audit trail'], kendaraan: ['armada'], sopir: ['driver'], credit: ['nota kredit'], cn: ['nota kredit'],
+            approval: ['persetujuan'], kendaraan: ['armada'], sopir: ['driver'], credit: ['nota kredit'], cn: ['nota kredit'],
         };
 
         const groups = Array.from(menu.children).filter(el => el.tagName === 'DIV');

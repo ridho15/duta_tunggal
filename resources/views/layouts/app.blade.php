@@ -41,6 +41,7 @@
 
                 {{-- Page Content --}}
                 @yield('content')
+                @stack('audit-trail')
             </main>
         </div>
     </div>

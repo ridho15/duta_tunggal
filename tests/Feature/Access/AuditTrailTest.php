@@ -145,3 +145,24 @@ it('menampilkan angka jelas: rupiah, persen, ya/tidak, dan selisih naik/turun', 
         ->and(AuditTrail::fieldLabel('sales_coa_id'))->toBe('Akun penjualan')
         ->and(AuditTrail::fieldLabel('is_raw_material'))->toBe('Bahan baku');
 });
+
+it('audit trail tampil di bagian bawah halaman data, bukan di menu Pengaturan', function () {
+    Auth::login($this->owner);
+    $uom = UnitOfMeasure::create(['name' => 'Pak', 'abbreviation' => 'pak']);
+    Auth::login($this->editor);
+    $uom->update(['name' => 'Pak Besar']);
+    AuditTrail::flushCache();
+
+    $this->actingAs($this->owner)->get(route('master.satuan.edit', $uom))
+        ->assertOk()
+        ->assertSee('id="audit-trail"', false)
+        ->assertSee('Lihat audit trail')
+        ->assertSeeInOrder(['Sebelum', 'Pak', 'Pak Besar'])
+        ->assertSee('Editor Uji')
+        ->assertDontSee('href="' . route('settings.audit-trail.index') . '"', false);
+
+    $this->editor->assignRole(Role::findByName('Sales'));
+    Access::flush();
+    AuditTrail::flushCache();
+    $this->actingAs($this->editor)->get(route('master.satuan.edit', $uom))->assertDontSee('id="audit-trail"', false);
+});
