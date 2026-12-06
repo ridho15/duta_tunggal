@@ -44,21 +44,7 @@ class InventoryReportService
 
     public function stockRows(array $filters = []): Collection
     {
-        return $this->stockQuery($filters)
-            ->get()
-            ->filter(function (InventoryStock $stock) {
-                if ($stock->rak_id === null && (float) ($stock->qty_available ?? 0) === 0.0 && (float) ($stock->qty_reserved ?? 0) === 0.0) {
-                    $hasOtherRakStock = InventoryStock::where('product_id', $stock->product_id)
-                        ->where('warehouse_id', $stock->warehouse_id)
-                        ->whereNotNull('rak_id')
-                        ->exists();
-                    if ($hasOtherRakStock) {
-                        return false;
-                    }
-                }
-                return true;
-            })
-            ->values()
+        return $this->withoutEmptyRaklessDuplicates($this->stockQuery($filters)->get())
             ->map(function (InventoryStock $stock) {
                 $qtyOnHand = $this->qtyOnHand($stock);
 
@@ -74,6 +60,30 @@ class InventoryReportService
                     'Status' => $this->stockStatus($qtyOnHand, (float) ($stock->qty_min ?? 0)),
                 ];
             });
+    }
+
+    /**
+     * Baris stok tanpa rak yang kosong dibuang bila produk itu punya baris ber-rak di gudang yang sama (sisa sebelum stok
+     * dipindah ke rak). Pasangan produk:gudang ber-rak diambil sekali, bukan satu kueri exists per baris.
+     */
+    private function withoutEmptyRaklessDuplicates(Collection $stocks): Collection
+    {
+        $candidates = $stocks->filter(fn (InventoryStock $stock) => $stock->rak_id === null
+            && (float) ($stock->qty_available ?? 0) === 0.0 && (float) ($stock->qty_reserved ?? 0) === 0.0);
+        if ($candidates->isEmpty()) {
+            return $stocks->values();
+        }
+
+        $withRak = [];
+        foreach ($candidates->pluck('product_id')->unique()->chunk(1000) as $productIds) {
+            InventoryStock::query()->whereIn('product_id', $productIds->values())->whereNotNull('rak_id')
+                ->distinct()->get(['product_id', 'warehouse_id'])
+                ->each(function ($row) use (&$withRak) { $withRak[$row->product_id . ':' . $row->warehouse_id] = true; });
+        }
+
+        return $stocks->reject(fn (InventoryStock $stock) => $stock->rak_id === null
+            && (float) ($stock->qty_available ?? 0) === 0.0 && (float) ($stock->qty_reserved ?? 0) === 0.0
+            && isset($withRak[$stock->product_id . ':' . $stock->warehouse_id]))->values();
     }
 
     public function movementRows(array $filters = []): Collection
@@ -100,21 +110,10 @@ class InventoryReportService
     {
         $asOf = $this->resolveAsOfDate($filters['as_of_date'] ?? null);
 
-        return $this->agingQuery($filters)
-            ->get()
-            ->filter(function (InventoryStock $stock) {
-                if ($stock->rak_id === null && (float) ($stock->qty_available ?? 0) === 0.0 && (float) ($stock->qty_reserved ?? 0) === 0.0) {
-                    $hasOtherRakStock = InventoryStock::where('product_id', $stock->product_id)
-                        ->where('warehouse_id', $stock->warehouse_id)
-                        ->whereNotNull('rak_id')
-                        ->exists();
-                    if ($hasOtherRakStock) {
-                        return false;
-                    }
-                }
-                return true;
-            })
-            ->values()
+        $stocks = $this->withoutEmptyRaklessDuplicates($this->agingQuery($filters)->get());
+        $this->primeLastMovements($stocks);
+
+        return $stocks
             ->map(function (InventoryStock $stock) use ($asOf) {
                 $qtyOnHand = $this->qtyOnHand($stock);
                 $lastMovement = $this->lastMovement($stock);
@@ -215,13 +214,17 @@ class InventoryReportService
             return;
         }
 
-        $latest = StockMovement::query()
-            ->whereIn('product_id', $stocks->pluck('product_id')->unique()->values())
-            ->whereIn('warehouse_id', $stocks->pluck('warehouse_id')->unique()->values())
-            ->selectRaw('product_id, warehouse_id, rak_id, MAX(date) as date')
-            ->groupBy('product_id', 'warehouse_id', 'rak_id')
-            ->get()
-            ->keyBy(fn (StockMovement $movement) => $this->movementKey($movement));
+        // Per 1000 produk agar daftar IN tetap kecil saat ekspor seluruh stok
+        $latest = collect();
+        foreach ($stocks->pluck('product_id')->unique()->chunk(1000) as $productIds) {
+            $latest = $latest->merge(StockMovement::query()
+                ->whereIn('product_id', $productIds->values())
+                ->whereIn('warehouse_id', $stocks->pluck('warehouse_id')->unique()->values())
+                ->selectRaw('product_id, warehouse_id, rak_id, MAX(date) as date')
+                ->groupBy('product_id', 'warehouse_id', 'rak_id')
+                ->get()
+                ->keyBy(fn (StockMovement $movement) => $this->movementKey($movement)));
+        }
 
         foreach ($stocks as $stock) {
             $this->lastMovements[$this->movementKey($stock)] = $latest->get($this->movementKey($stock));

@@ -443,6 +443,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
             Route::get('/', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'index'])->name('index');
             Route::get('/pdf', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'exportPdf'])->name('pdf');
             Route::get('/excel', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'exportExcel'])->name('excel');
+            Route::get('/produk', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'products'])->name('products');
         });
     });
 
