@@ -142,7 +142,7 @@ class AuditTrail
     /** Isi created_by / updated_by dari user yang login (dipanggil dari event creating / updating). */
     public static function stamp(Model $model, bool $creating): void
     {
-        $userId = Auth::id();
+        $userId = Auth::user()?->getAuthIdentifier();
         if (! $userId || ! $model->usesTimestamps()) {
             return;
         }

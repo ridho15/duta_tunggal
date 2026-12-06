@@ -12,6 +12,9 @@ use Illuminate\Support\Collection;
 
 class InventoryReportService
 {
+    /** @var array<string, StockMovement|null> Movement terakhir per produk:gudang:rak (view aging memanggilnya 3x per baris). */
+    private array $lastMovements = [];
+
     public function stockQuery(array $filters = []): Builder
     {
         return InventoryStock::query()
@@ -201,9 +204,43 @@ class InventoryReportService
         return 'Normal';
     }
 
+    /**
+     * Movement terakhir untuk satu halaman stok dalam satu kueri. Pemakai hanya membaca tanggalnya, jadi cukup MAX(date)
+     * per produk:gudang:rak (sama dengan baris pertama urutan date desc).
+     */
+    public function primeLastMovements(iterable $stocks): void
+    {
+        $stocks = collect($stocks)->reject(fn (InventoryStock $stock) => array_key_exists($this->movementKey($stock), $this->lastMovements));
+        if ($stocks->isEmpty()) {
+            return;
+        }
+
+        $latest = StockMovement::query()
+            ->whereIn('product_id', $stocks->pluck('product_id')->unique()->values())
+            ->whereIn('warehouse_id', $stocks->pluck('warehouse_id')->unique()->values())
+            ->selectRaw('product_id, warehouse_id, rak_id, MAX(date) as date')
+            ->groupBy('product_id', 'warehouse_id', 'rak_id')
+            ->get()
+            ->keyBy(fn (StockMovement $movement) => $this->movementKey($movement));
+
+        foreach ($stocks as $stock) {
+            $this->lastMovements[$this->movementKey($stock)] = $latest->get($this->movementKey($stock));
+        }
+    }
+
+    private function movementKey(InventoryStock|StockMovement $row): string
+    {
+        return $row->product_id . ':' . $row->warehouse_id . ':' . ($row->rak_id ?? 'null');
+    }
+
     private function lastMovement(InventoryStock $stock): ?StockMovement
     {
-        return StockMovement::query()
+        $key = $this->movementKey($stock);
+        if (array_key_exists($key, $this->lastMovements)) {
+            return $this->lastMovements[$key];
+        }
+
+        return $this->lastMovements[$key] = StockMovement::query()
             ->where('product_id', $stock->product_id)
             ->where('warehouse_id', $stock->warehouse_id)
             ->where(function (Builder $query) use ($stock) {

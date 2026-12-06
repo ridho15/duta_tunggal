@@ -27,8 +27,9 @@ class StockReportService
         $productIds = array_values(array_filter((array) ($filters['product_ids'] ?? [])));
         $warehouseIds = array_values(array_filter((array) ($filters['warehouse_ids'] ?? [])));
 
+        // Stok dibaca sebagai baris mentah (tanpa model & relasi): tabel bisa puluhan ribu baris, sedangkan
+        // produk/gudang/rak hanya dimuat untuk baris yang tampil.
         $stockQuery = InventoryStock::query()
-            ->with(['product', 'warehouse', 'rak'])
             ->orderBy('warehouse_id')
             ->orderBy('product_id')
             ->orderBy('rak_id');
@@ -41,11 +42,10 @@ class StockReportService
             $stockQuery->whereIn('warehouse_id', $warehouseIds);
         }
 
-        $stocks = $stockQuery->get();
+        $stocks = $stockQuery->toBase()->get(['product_id', 'warehouse_id', 'rak_id', 'qty_available', 'qty_reserved', 'qty_min']);
         $stockIndex = $stocks->keyBy(fn ($stock) => $this->movementKey($stock->product_id, $stock->warehouse_id, $stock->rak_id));
 
         $movementBaseQuery = StockMovement::query()
-            ->with(['product', 'warehouse', 'rak'])
             ->when($productIds !== [], fn ($query) => $query->whereIn('product_id', $productIds))
             ->when($warehouseIds !== [], fn ($query) => $query->whereIn('warehouse_id', $warehouseIds));
 
@@ -65,11 +65,6 @@ class StockReportService
         $movementClosingSummary = $this->summarizeMovements(
             (clone $movementBaseQuery)->where('date', '<=', $endDate->toDateTimeString())
         );
-
-        $productMap = Product::query()
-            ->when($productIds !== [], fn ($query) => $query->whereIn('id', $productIds))
-            ->get()
-            ->keyBy('id');
 
         $warehouseMap = Warehouse::query()
             ->when($warehouseIds !== [], fn ($query) => $query->whereIn('id', $warehouseIds))
@@ -92,7 +87,7 @@ class StockReportService
             ->unique()
             ->values();
 
-        $rows = $keys->map(function (string $key) use ($stockIndex, $movementPeriodSummary, $movementOpeningSummary, $movementClosingSummary, $productMap, $warehouseMap, $rakMap) {
+        $rows = $keys->map(function (string $key) use ($stockIndex, $movementPeriodSummary, $movementOpeningSummary, $movementClosingSummary) {
             [$productId, $warehouseId, $rakId] = array_map(fn ($segment) => $segment === 'null' ? null : (int) $segment, explode(':', $key));
 
             $stock = $stockIndex->get($key);
@@ -113,14 +108,9 @@ class StockReportService
                 $openingQty = $qtyOnHand - $totalIn + $totalOut;
             }
 
-            $product = $stock?->product ?? $productMap->get($productId);
-            $warehouse = $stock?->warehouse ?? $warehouseMap->get($warehouseId);
-            $rak = $stock?->rak ?? ($rakId ? $rakMap->get($rakId) : null);
-            $costPrice = (float) ($product?->cost_price ?? 0);
             // Nilai persediaan = stok FISIK (qty_available) × HPP. Reservasi SO tidak mengurangi nilai aset (barang masih
             // milik perusahaan sampai dikirim), sehingga Σ nilai laporan = saldo GL persediaan.
             $physicalQty = $stock ? $qtyAvailable : (float) ($closing['net_qty'] ?? 0);
-            $totalValue = $physicalQty * $costPrice;
             $qtyMin = (float) ($stock?->qty_min ?? 0);
 
             if ($qtyOnHand <= 0) {
@@ -132,11 +122,10 @@ class StockReportService
             }
 
             return [
-                'product_code' => $product?->sku ?? '-',
-                'product_name' => $product?->name ?? '-',
-                'warehouse_name' => $warehouse?->name ?? '-',
-                'warehouse_code' => $warehouse?->kode ?? '-',
-                'rak_name' => $rak?->name ?? '-',
+                'product_id' => $productId,
+                'warehouse_id' => $warehouseId,
+                'rak_id' => $rakId,
+                'physical_qty' => $physicalQty,
                 'qty_available' => $qtyAvailable,
                 'qty_reserved' => $qtyReserved,
                 'qty_on_hand' => $qtyOnHand,
@@ -144,11 +133,37 @@ class StockReportService
                 'opening_qty' => $openingQty,
                 'total_in' => $totalIn,
                 'total_out' => $totalOut,
-                'cost_price' => $costPrice,
-                'total_value' => $totalValue,
                 'status' => $status,
             ];
         })->filter(fn (array $row) => $row['qty_on_hand'] != 0 || $row['total_in'] != 0 || $row['total_out'] != 0 || $row['qty_reserved'] != 0)->values();
+
+        // Master hanya untuk baris yang lolos filter (relasi stok memakai withDefault: tidak ketemu = '-' / HPP 0, sama seperti di sini)
+        $productMap = Product::query()->whereIn('id', $rows->pluck('product_id')->filter()->unique()->values())->get()->keyBy('id');
+
+        $rows = $rows->map(function (array $row) use ($productMap, $warehouseMap, $rakMap) {
+            $product = $productMap->get($row['product_id']);
+            $warehouse = $warehouseMap->get($row['warehouse_id']);
+            $rak = $row['rak_id'] ? $rakMap->get($row['rak_id']) : null;
+            $costPrice = (float) ($product?->cost_price ?? 0);
+
+            return [
+                'product_code' => $product?->sku ?? '-',
+                'product_name' => $product?->name ?? '-',
+                'warehouse_name' => $warehouse?->name ?? '-',
+                'warehouse_code' => $warehouse?->kode ?? '-',
+                'rak_name' => $rak?->name ?? '-',
+                'qty_available' => $row['qty_available'],
+                'qty_reserved' => $row['qty_reserved'],
+                'qty_on_hand' => $row['qty_on_hand'],
+                'qty_min' => $row['qty_min'],
+                'opening_qty' => $row['opening_qty'],
+                'total_in' => $row['total_in'],
+                'total_out' => $row['total_out'],
+                'cost_price' => $costPrice,
+                'total_value' => $row['physical_qty'] * $costPrice,
+                'status' => $row['status'],
+            ];
+        });
 
         return [
             'rows' => $rows,

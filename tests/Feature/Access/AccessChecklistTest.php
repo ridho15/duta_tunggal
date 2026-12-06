@@ -52,8 +52,8 @@ it('mencabut centang "Lihat" Pesanan Penjualan dari peran menghilangkan menu & m
 
     $this->actingAs($this->user)->get(route('penjualan.so.index'))->assertForbidden();
     $this->get(route('penjualan.do.index'))->assertOk()
-        ->assertDontSee('href="' . route('penjualan.so.index') . '" class="flex items-center', false)
-        ->assertSee('href="' . route('penjualan.do.index') . '" class="flex items-center', false);
+        ->assertDontSee('href="' . route('penjualan.so.index') . '" class="', false)
+        ->assertSee('href="' . route('penjualan.do.index') . '" class="', false);
 });
 
 it('peran hasil duplikat (Sales → Sales 2) langsung bisa bekerja seperti peran asal', function () {

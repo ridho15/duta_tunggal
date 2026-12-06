@@ -398,6 +398,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($records as $item)
                             @php
+                                $invService->primeLastMovements($records->getCollection());   // sekali per halaman; berikutnya tanpa kueri
                                 $qtyOnHand = $invService->qtyOnHand($item);
                                 $lastMove = $invService->lastMovementDateForRecord($item);
                                 $days = $invService->agingDaysForRecord($item);

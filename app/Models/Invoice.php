@@ -343,6 +343,11 @@ class Invoice extends Model
         }
 
         if ($this->fromModel && method_exists($this->fromModel, 'currency')) {
+            // Sudah dimuat sekaligus (laporan): tanpa kueri per faktur; relasi kosong (withDefault) = tidak ada
+            if ($this->fromModel->relationLoaded('currency')) {
+                return $this->fromModel->currency?->exists ? $this->fromModel->currency : null;
+            }
+
             return $this->fromModel->currency()->first();
         }
 
