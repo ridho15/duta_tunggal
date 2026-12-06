@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Serapan satu REF ke satu baris barang invoice pembelian (averaging). */
 class PurchaseCostAllocation extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'purchase_cost_id', 'invoice_item_id', 'product_id', 'qty', 'unit_idr', 'goods_value_idr', 'share_pct', 'absorbed_idr',
         'per_unit_idr', 'stock_qty', 'stock_idr', 'sold_idr', 'cost_before', 'cost_after',

@@ -17,6 +17,7 @@
                 <span class="text-[#15803d] font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Aset Tetap</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$asset" />
         </div>
         <div>
             <a

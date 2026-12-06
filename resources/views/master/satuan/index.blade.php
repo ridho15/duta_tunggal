@@ -123,6 +123,7 @@
                         <th class="py-3 px-4">Kode Coretax</th>
                         <th class="py-3 px-4 text-center">Produk Terhubung</th>
                         <th class="py-3 px-4 text-center">Aturan Konversi</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -146,6 +147,7 @@
                             <td class="py-3.5 px-4 text-center text-gray-500">
                                 {{ $satuan->product_unit_conversion_count }} Aturan
                             </td>
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$satuan" /></td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @accessRoute('master.satuan.edit')
@@ -176,7 +178,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>

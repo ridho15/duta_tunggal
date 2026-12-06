@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class IncomeStatementItem extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'account_name',
         'debit',

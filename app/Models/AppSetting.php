@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class AppSetting extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $table = 'app_settings';
 
     protected $fillable = ['key', 'value', 'description'];

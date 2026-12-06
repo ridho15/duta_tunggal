@@ -805,6 +805,8 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::resource('pengguna', \App\Http\Controllers\Pengaturan\UserController::class)
             ->names('users')
             ->parameters(['pengguna' => 'user']);
+        Route::get('/audit-trail', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'index'])->name('audit-trail.index');
+        Route::get('/audit-trail/{activity}', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'show'])->name('audit-trail.show')->whereNumber('activity');
         Route::resource('aturan-persetujuan', \App\Http\Controllers\Pengaturan\ApprovalRuleController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->names('approval-rules')

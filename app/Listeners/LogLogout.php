@@ -19,7 +19,7 @@ class LogLogout
     {
         activity()
             ->causedBy($event->user)
-            ->withProperties([
+            ->withProperties(['context' => \App\Support\AuditTrail::context(),
                 'ip' => request()->ip(),
             ])
             ->log('User logout');

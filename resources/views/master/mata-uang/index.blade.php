@@ -116,6 +116,7 @@
                         <th class="py-3 px-4">Nama Mata Uang</th>
                         <th class="py-3 px-4 text-center">Simbol</th>
                         <th class="py-3 px-4 text-right">Nilai Kurs ke IDR</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status Mata Uang</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
@@ -137,6 +138,7 @@
                             <td class="py-3.5 px-4 text-right font-mono font-bold text-gray-900">
                                 Rp {{ number_format($cur->to_rupiah, 2, ',', '.') }}
                             </td>
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$cur" /></td>
                             <td class="py-3.5 px-4 text-center">
                                 @if(strtoupper($cur->code) === 'IDR')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -180,7 +182,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>

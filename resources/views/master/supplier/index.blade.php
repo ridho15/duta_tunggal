@@ -154,6 +154,7 @@
                         <th class="py-3 px-4">Kontak (Telp / Email)</th>
                         <th class="py-3 px-4">Rekening Bank Pembayaran</th>
                         <th class="py-3 px-4 text-center">Tempo Hutang</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -198,6 +199,7 @@
                                     {{ $s->tempo_hutang }} Hari
                                 </span>
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$s" /></td>
                             <td class="py-3 px-4 text-center">
                                 <div class="inline-flex items-center gap-1">
                                     <a
@@ -238,7 +240,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-500">
+                            <td colspan="7" class="py-12 text-center text-gray-500">
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                 </svg>

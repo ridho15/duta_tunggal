@@ -18,6 +18,7 @@
                     Vendor Aktif
                 </span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$supplier" />
             <p class="text-xs text-gray-500 mt-1 flex items-center gap-2">
                 <span class="font-mono">Kode: {{ $supplier->code }}</span>
                 <span>•</span>

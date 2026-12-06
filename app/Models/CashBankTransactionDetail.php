@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CashBankTransactionDetail extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'cash_bank_transaction_id',
         'chart_of_account_id',

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Centang checker per barang DO (Tahap 3, layar Siapkan & Kirim di HP). */
 class DeliveryOrderItemCheck extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = ['delivery_order_item_id', 'checked_by', 'checked_at'];
 
     protected $casts = ['checked_at' => 'datetime'];

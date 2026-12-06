@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
 
 class AccountingPeriod extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory;
 
     protected $fillable = [

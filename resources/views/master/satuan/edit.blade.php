@@ -12,6 +12,7 @@
                 <span class="text-[#15803d] font-bold">Edit Satuan</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Satuan: {{ $satuan->name }}</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$satuan" />
         </div>
         <a
             href="{{ route('master.satuan.index') }}"

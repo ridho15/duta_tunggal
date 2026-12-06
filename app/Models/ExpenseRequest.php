@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /** Permintaan Bayar non-barang: dibuat → diajukan → disetujui → dibayar (voucher bertanda tangan). */
 class ExpenseRequest extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasSignatures, SoftDeletes;
 
     public const STATUS_DRAFT = 'draft';

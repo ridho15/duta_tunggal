@@ -136,6 +136,7 @@
                         <th class="py-3 px-4">Cabang Asal</th>
                         <th class="py-3 px-4">Cabang Tujuan</th>
                         <th class="py-3 px-4">Diajukan Oleh</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -161,6 +162,7 @@
                             <td class="py-3 px-4 whitespace-nowrap text-gray-600">
                                 {{ $item->requestedBy->name ?? 'System' }}
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$item" /></td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 @if ($item->status === 'pending')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
@@ -213,7 +215,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-gray-400">
+                            <td colspan="8" class="py-12 text-center text-gray-400">
                                 <svg class="w-10 h-10 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                                 </svg>

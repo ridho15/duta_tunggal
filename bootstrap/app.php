@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(\App\Http\Middleware\IncreaseMemoryLimit::class);
         // Checklist Peran & Hak Akses (27 Nov 2026): tolak route halaman/aksi yang tidak dicentang
         $middleware->web(append: [\App\Http\Middleware\EnforceAccess::class]);
+        // Audit trail: IP, perangkat, halaman & aksi untuk setiap perubahan; satu simpan = satu kelompok (batch)
+        $middleware->web(append: [\App\Http\Middleware\AuditRequestContext::class]);
         // Setujui / Tolak dari Dashboard Owner: kembali ke dashboard setelah aksi (lihat middleware).
         $middleware->web(append: [\App\Http\Middleware\ReturnToDashboard::class]);
         $middleware->api(\App\Http\Middleware\IncreaseMemoryLimit::class);

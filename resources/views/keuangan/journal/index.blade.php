@@ -286,6 +286,7 @@
                             <span class="text-xs text-gray-600">
                                 {{ \Carbon\Carbon::parse($voucher->date)->translatedFormat('d M Y') }}
                             </span>
+                            <x-ui.created-at variant="line" :at="$voucher->created_at" :updated-at="$voucher->updated_at" />
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-gray-100 text-gray-700">
                                 {{ str_replace('_', ' ', $voucher->journal_type) }}
                             </span>

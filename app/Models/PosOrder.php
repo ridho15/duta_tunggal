@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PosOrder extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory, SoftDeletes;
 
     protected $table = 'pos_orders';

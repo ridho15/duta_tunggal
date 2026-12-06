@@ -36,6 +36,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$transfer" />
         </div>
 
         <div class="flex items-center gap-2">

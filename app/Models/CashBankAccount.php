@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class CashBankAccount extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use SoftDeletes, HasFactory;
 
     protected $table = 'cash_bank_accounts';

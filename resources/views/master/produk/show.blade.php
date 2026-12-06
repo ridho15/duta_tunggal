@@ -19,6 +19,7 @@
                     {{ $product->is_active ? 'Aktif' : 'Non-Aktif' }}
                 </span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$product" />
             <p class="text-xs text-gray-500 mt-1 flex items-center gap-2 font-mono">
                 <span>SKU: {{ $product->sku }}</span>
                 <span>•</span>

@@ -142,6 +142,7 @@
                         <th class="py-3 px-4">Tipe Pajak</th>
                         <th class="py-3 px-4 text-center">Tarif Persentase</th>
                         <th class="py-3 px-4">Tanggal Efektif Berlaku</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
@@ -165,6 +166,7 @@
                             <td class="py-3.5 px-4 text-gray-600">
                                 {{ $tax->effective_date ? \Carbon\Carbon::parse($tax->effective_date)->translatedFormat('d F Y') : '-' }}
                             </td>
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$tax" /></td>
                             <td class="py-3.5 px-4 text-center">
                                 @if($tax->status)
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -206,7 +208,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path>

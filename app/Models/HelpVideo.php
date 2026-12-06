@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Video tutorial per peran (halaman Bantuan, Tahap 3). */
 class HelpVideo extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = ['title', 'description', 'role_code', 'url', 'duration_minutes', 'sort', 'is_active'];
 
     protected $casts = ['is_active' => 'boolean'];

@@ -56,6 +56,7 @@
                     {{ $gudang->kode }}
                 </span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$gudang" />
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('master.gudang.edit')

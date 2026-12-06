@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockReservation extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory;
     protected $fillable = [
         'sale_order_id',

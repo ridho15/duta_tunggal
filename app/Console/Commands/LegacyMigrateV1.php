@@ -24,6 +24,12 @@ class LegacyMigrateV1 extends Command
 
     public function handle(LegacyV1MigrationService $service): int
     {
+        // Ratusan ribu baris V1: tidak dicatat per baris di Audit Trail (riwayat V1 ada di arsip legacy_transaction_archives).
+        return \App\Support\AuditTrail::withoutLogging(fn () => $this->migrate($service));
+    }
+
+    private function migrate(LegacyV1MigrationService $service): int
+    {
         ini_set('memory_limit', '-1');
         set_time_limit(0);
         $execute = (bool) $this->option('execute');

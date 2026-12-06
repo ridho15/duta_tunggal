@@ -41,6 +41,7 @@
                             <th scope="col" class="px-4 py-3 font-bold">Cabang</th>
                             <th scope="col" class="px-4 py-3 font-bold">Mulai</th>
                             <th scope="col" class="px-4 py-3 font-bold">Selesai</th>
+                            <th scope="col" class="px-4 py-3 font-bold">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3 font-bold">Status</th>
                             <th scope="col" class="px-4 py-3 font-bold">Ditutup oleh</th>
                             <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
@@ -53,6 +54,7 @@
                                 <td class="px-4 py-3 text-gray-800">{{ $period->cabang_id ? $period->cabang->nama : 'Tanpa cabang (pusat)' }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-gray-700">{{ $period->period_start->format('d/m/Y') }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-gray-700">{{ $period->period_end->format('d/m/Y') }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$period" /></td>
                                 <td class="px-4 py-3 whitespace-nowrap font-semibold {{ $period->status === 'closed' ? 'text-rose-600' : 'text-[#15803d]' }}">{{ $period->status === 'closed' ? 'Ditutup (terkunci)' : 'Terbuka' }}</td>
                                 <td class="px-4 py-3 text-gray-700">@if ($period->closed_at){{ $period->closedBy->name ?? '-' }}, {{ $period->closed_at->format('d/m/Y H:i') }}@else - @endif</td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap">

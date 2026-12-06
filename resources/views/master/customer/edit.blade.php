@@ -15,6 +15,7 @@
                 <span class="text-[#15803d] font-bold">Edit</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Data Customer</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$customer" />
         </div>
         <div class="flex items-center gap-2">
             <a
