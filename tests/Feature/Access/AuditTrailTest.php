@@ -166,3 +166,13 @@ it('audit trail tampil di bagian bawah halaman data, bukan di menu Pengaturan', 
     AuditTrail::flushCache();
     $this->actingAs($this->editor)->get(route('master.satuan.edit', $uom))->assertDontSee('id="audit-trail"', false);
 });
+
+it('halaman daftar (index) tidak menampilkan kotak audit trail walau kartu barisnya memakai baris "Dibuat"', function () {
+    Auth::login($this->owner);
+    \App\Models\SaleOrder::factory()->create();
+
+    $this->actingAs($this->owner)->get(route('penjualan.so.index'))
+        ->assertOk()
+        ->assertDontSee('id="audit-trail"', false)
+        ->assertDontSee('Lihat audit trail');
+});

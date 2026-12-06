@@ -24,7 +24,9 @@
     // "Diedit" hanya bila memang berubah setelah dibuat (lebih dari 1 menit), agar simpan pertama tidak terbaca sebagai edit
     $edited = $updated && (! $created || $updated->gt($created->copy()->addMinute()));
     // Halaman detail/ubah: riwayat data ini tampil di bagian paling bawah halaman (stack 'audit-trail' di layout)
+    // Tidak di halaman daftar (route *.index): kartu per baris memakai variant line, riwayat hanya untuk halaman satu data
     $showAudit = $variant === 'line' && $model && $model->getKey()
+        && ! str_ends_with((string) request()->route()?->getName(), '.index')
         && \App\Support\Access::allowsRoute('settings.audit-trail.index', auth()->user())
         && AuditTrail::claimSection($model);
     $historyUrl = $showAudit ? '#audit-trail' : null;
