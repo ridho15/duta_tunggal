@@ -31,6 +31,7 @@
             <p class="text-xs text-gray-500 mt-0.5">
                 Cabang {{ $deliverySchedule->cabang->nama ?? '-' }} · {{ optional($deliverySchedule->scheduled_date)->format('d F Y, H:i') }} WIB
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$deliverySchedule" />
         </div>
 
         {{-- Workflow Actions --}}

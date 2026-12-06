@@ -198,20 +198,81 @@ class AuditTrail
     /** Label field yang mudah dibaca. */
     public static function fieldLabel(string $field): string
     {
-        return config('audit.fields.' . $field) ?? Str::of($field)->replace('_id', '')->headline()->toString();
+        if ($label = config('audit.fields.' . $field)) {
+            return $label;
+        }
+        // Terjemahan kata umum agar label bawaan tetap bahasa Indonesia
+        $parts = Str::of($field)->replaceLast('_id', '')->explode('_')->filter()->values();
+        $map = (array) config('audit.words');
+        $known = $parts->every(fn ($w) => array_key_exists(strtolower($w), $map));
+        $translated = $parts->map(fn ($w) => $map[strtolower($w)] ?? $w);
+        // Nama field bahasa Inggris (semua kata dikenal): susunan dibalik ke gaya Indonesia, "sales coa" → "akun penjualan"
+        $words = ($known ? $translated->reverse() : $translated)->implode(' ');
+
+        return Str::ucfirst(trim(preg_replace('/\s+/', ' ', $words)));
     }
 
-    /** Nilai field untuk ditampilkan di riwayat (pendek, tanpa markup). */
-    public static function displayValue(mixed $value): string
+    /** Jenis angka sebuah field: uang (Rp), persen, ya/tidak, atau angka biasa. */
+    public static function fieldKind(?string $field): ?string
+    {
+        if ($field === null) {
+            return null;
+        }
+        $f = strtolower($field);
+        if (str_ends_with($f, '_id') || in_array($f, ['id', 'created_by', 'updated_by'], true)) {
+            return 'id';
+        }
+        if (in_array($f, (array) config('audit.plain_fields'), true)) {
+            return null;
+        }
+        if (str_starts_with($f, 'is_') || str_starts_with($f, 'has_') || str_starts_with($f, 'can_') || str_starts_with($f, 'lihat_')) {
+            return 'bool';
+        }
+        foreach ((array) config('audit.percent_words') as $word) {
+            if (str_contains($f, $word)) {
+                return 'percent';
+            }
+        }
+        foreach ((array) config('audit.money_words') as $word) {
+            if (str_contains($f, $word)) {
+                return 'money';
+            }
+        }
+
+        return null;
+    }
+
+    /** Angka gaya Indonesia: 1.500.000 / 12,5 (desimal nol dibuang). */
+    public static function number(float $value): string
+    {
+        $decimals = fmod(abs($value), 1) < 0.0000001 ? 0 : (fmod(abs($value) * 100, 1) < 0.0000001 ? 2 : 4);
+        $text = number_format($value, $decimals, ',', '.');
+
+        return $decimals > 0 ? rtrim(rtrim($text, '0'), ',') : $text;
+    }
+
+    /** Nilai field untuk ditampilkan di riwayat: uang "Rp 1.500.000", persen "11%", ya/tidak, tanggal lokal. */
+    public static function displayValue(mixed $value, ?string $field = null): string
     {
         if ($value === null || $value === '') {
             return '(kosong)';
         }
-        if (is_bool($value)) {
-            return $value ? 'Ya' : 'Tidak';
+        $kind = self::fieldKind($field);
+        if (is_bool($value) || ($kind === 'bool' && in_array((string) $value, ['0', '1'], true))) {
+            return filter_var($value, FILTER_VALIDATE_BOOLEAN) ? 'Ya' : 'Tidak';
         }
         if (is_array($value)) {
             $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+        }
+        if (is_numeric($value) && $kind !== 'id' && ! preg_match('/^0\d/', (string) $value)) {
+            // Uang: dibulatkan 2 desimal agar terbaca (nilai persis ada di database)
+            $number = self::number($kind === 'money' ? round((float) $value, 2) : (float) $value);
+
+            return match ($kind) {
+                'money' => ((float) $value < 0 ? '-Rp ' . ltrim($number, '-') : 'Rp ' . $number),
+                'percent' => $number . '%',
+                default => $number,
+            };
         }
         // Tanggal tersimpan (ISO / Y-m-d H:i:s) → waktu lokal yang terbaca
         if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/', $value)) {
@@ -221,8 +282,43 @@ class AuditTrail
                 // bukan tanggal valid: tampilkan apa adanya
             }
         }
+        if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            try {
+                return \Illuminate\Support\Carbon::parse($value)->translatedFormat('d M Y');
+            } catch (\Throwable) {
+                // bukan tanggal valid
+            }
+        }
 
-        return Str::limit((string) $value, 120);
+        return Str::limit((string) $value, 160);
+    }
+
+    /**
+     * Selisih angka lama → baru, mis. "naik Rp 250.000 (+20%)" atau "turun 5"; null bila bukan angka.
+     *
+     * @return array{text: string, up: bool}|null
+     */
+    public static function difference(?string $field, mixed $old, mixed $new): ?array
+    {
+        $kind = self::fieldKind($field);
+        if (in_array($kind, ['id', 'bool'], true) || ! is_numeric($old) || ! is_numeric($new)) {
+            return null;
+        }
+        $diff = (float) $new - (float) $old;
+        if (abs($diff) < 0.0000001) {
+            return null;
+        }
+        $amount = self::number($kind === 'money' ? round(abs($diff), 2) : abs($diff));
+        $amount = match ($kind) {
+            'money' => 'Rp ' . $amount,
+            'percent' => $amount . ' poin',
+            default => $amount,
+        };
+        $ratio = abs((float) $old) >= 0.0000001 && $kind !== 'percent'
+            ? ' (' . ($diff > 0 ? '+' : '-') . self::number(round(abs($diff) / abs((float) $old) * 100, 1)) . '%)'
+            : '';
+
+        return ['text' => ($diff > 0 ? 'naik ' : 'turun ') . $amount . $ratio, 'up' => $diff > 0];
     }
 
     /** Nomor/nama dokumen dari atribut tersimpan, untuk judul baris riwayat. */

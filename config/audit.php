@@ -49,6 +49,25 @@ return [
         'payment_status' => 'Status bayar', 'tempo_kredit' => 'Tempo kredit (hari)', 'credit_limit' => 'Limit kredit', 'npwp' => 'NPWP',
     ],
 
+    // Kata di nama field → bahasa Indonesia (dipakai bila field tidak ada di 'fields')
+    'words' => [
+        'is' => '', 'has' => 'punya', 'coa' => 'akun', 'sales' => 'penjualan', 'purchase' => 'pembelian', 'return' => 'retur',
+        'discount' => 'diskon', 'goods' => 'barang', 'delivery' => 'kirim', 'cogs' => 'HPP', 'unbilled' => 'belum ditagih',
+        'temporary' => 'sementara', 'procurement' => 'pengadaan', 'manufacturing' => 'produksi', 'labor' => 'tenaga kerja',
+        'overhead' => 'overhead', 'manufacture' => 'diproduksi', 'raw' => 'baku', 'material' => 'bahan', 'last' => 'terakhir',
+        'price' => 'harga', 'at' => 'pada', 'date' => 'tanggal', 'number' => 'nomor', 'no' => 'nomor', 'item' => 'barang',
+        'value' => 'nilai', 'inventory' => 'persediaan', 'amount' => 'jumlah', 'total' => 'total', 'paid' => 'dibayar',
+        'payment' => 'pembayaran', 'method' => 'metode', 'reference' => 'referensi', 'warehouse' => 'gudang', 'stock' => 'stok',
+        'quantity' => 'qty', 'qty' => 'qty', 'received' => 'diterima', 'delivered' => 'dikirim', 'order' => 'pesanan',
+        'invoice' => 'invoice', 'customer' => 'customer', 'supplier' => 'supplier', 'product' => 'produk', 'unit' => 'satuan',
+        'cost' => 'biaya', 'tax' => 'pajak', 'rate' => 'tarif', 'type' => 'jenis', 'status' => 'status', 'approved' => 'disetujui',
+        'rejected' => 'ditolak', 'by' => 'oleh', 'reason' => 'alasan', 'notes' => 'catatan', 'note' => 'catatan', 'due' => 'jatuh tempo',
+        'shipping' => 'ongkir', 'address' => 'alamat', 'phone' => 'telepon', 'name' => 'nama', 'code' => 'kode', 'active' => 'aktif',
+        'minimum' => 'minimum', 'min' => 'minimum', 'max' => 'maksimum', 'balance' => 'saldo', 'opening' => 'awal', 'account' => 'akun',
+        'bank' => 'bank', 'cash' => 'kas', 'currency' => 'mata uang', 'exchange' => 'kurs', 'description' => 'keterangan',
+        'category' => 'kategori', 'parent' => 'induk', 'level' => 'level', 'cabang' => 'cabang', 'created' => 'dibuat', 'updated' => 'diubah',
+    ],
+
     // Field *_id yang namanya tidak sama dengan nama tabelnya (lainnya ditebak: customer_id → customers)
     'references' => [
         'uom_id' => 'unit_of_measures', 'unit_id' => 'unit_of_measures', 'coa_id' => 'chart_of_accounts', 'parent_id' => null,
@@ -61,6 +80,16 @@ return [
     'reference_suffixes' => [
         '_coa_id' => 'chart_of_accounts', '_warehouse_id' => 'warehouses', '_user_id' => 'users', '_cabang_id' => 'cabangs',
     ],
+
+    // Kata di nama field yang menandakan uang (ditampilkan "Rp ...") atau persen ("...%")
+    'money_words' => [
+        'price', 'harga', 'cost', 'hpp', 'total', 'amount', 'nominal', 'subtotal', 'dpp', 'ppn_amount', 'tax_amount', 'balance',
+        'saldo', 'limit', 'payment', 'paid', 'bayar', 'debit', 'credit', 'ongkir', 'shipping', 'biaya', 'fee', 'value',
+        'nilai', 'piutang', 'hutang', 'deposit', 'down_payment', 'dp_', 'discount_amount', 'potongan',
+    ],
+    // Field angka biasa walau namanya mirip uang (harga_batas: <=100 = diskon maks %, >100 = harga minimum)
+    'plain_fields' => ['harga_batas', 'tempo_kredit', 'tempo_pembayaran', 'tempo_hutang', 'payment_terms'],
+    'percent_words' => ['percent', 'persen', 'rate', 'ppn_rate', 'tax_rate', 'margin', 'discount_percent'],
 
     // Field yang dipakai sebagai nomor/nama data di daftar riwayat (urutan = prioritas)
     'record_label_fields' => [

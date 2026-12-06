@@ -220,6 +220,7 @@
                         <th class="px-4 py-3.5">Tanggal Berangkat</th>
                         <th class="px-4 py-3.5">Metode & Armada</th>
                         <th class="px-4 py-3.5">Manifes Muatan</th>
+                        <th class="px-4 py-3.5">Dibuat / Diedit</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-4 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -304,6 +305,8 @@
                                     DO: {{ $schedule->relatedDeliveryOrderSummary() }}
                                 </div>
                             </td>
+
+                            <td class="px-4 py-3"><x-ui.created-at :model="$schedule" /></td>
 
                             {{-- Status Badge --}}
                             <td class="px-4 py-3">
@@ -423,7 +426,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-12 text-center">
+                            <td colspan="7" class="px-4 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center text-gray-400">
                                     <svg class="w-12 h-12 mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.5"></rect>

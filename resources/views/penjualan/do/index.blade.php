@@ -174,6 +174,7 @@
                         <th class="py-3.5 px-4">Pesanan (SO) & Customer</th>
                         <th class="py-3.5 px-4">Asal Gudang</th>
                         <th class="py-3.5 px-4">Barang</th>
+                        <th class="py-3.5 px-4">Dibuat / Diedit</th>
                         <th class="py-3.5 px-4">Status Pengiriman</th>
                         <th class="py-3.5 px-4">Surat Jalan</th>
                         <th class="py-3.5 px-4 text-right">Aksi</th>
@@ -239,6 +240,8 @@
                                     Total {{ number_format($totalQty, 0, ',', '.') }} pcs
                                 </div>
                             </td>
+
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$do" /></td>
 
                             {{-- Status Pengiriman --}}
                             <td class="py-3.5 px-4">
@@ -340,7 +343,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center">
+                            <td colspan="8" class="py-12 text-center">
                                 <div class="flex flex-col items-center justify-center text-gray-400">
                                     <svg class="w-12 h-12 stroke-[1.2] mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>

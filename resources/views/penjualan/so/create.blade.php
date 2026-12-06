@@ -14,6 +14,7 @@
         </div>
         <h1 class="text-xl font-semibold text-gray-900">{{ $editSaleOrder ? 'Ubah Pesanan Penjualan' : 'Buat Pesanan Penjualan' }}</h1>
         @if($editSaleOrder)<div class="text-sm text-gray-500 mt-1 font-mono">{{ $editSaleOrder->so_number }}</div>@endif
+        @if($editSaleOrder)<x-ui.created-at variant="line" class="mt-0.5" :model="$editSaleOrder" />@endif
     </div>
 
     @if($errors->any())

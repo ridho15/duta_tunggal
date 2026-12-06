@@ -19,8 +19,8 @@
     $changedCount = $fields->where('changed', true)->count();
     $showBefore = in_array($event, ['updated', 'deleted'], true);
     $showAfter = in_array($event, ['created', 'updated'], true);
-    $value = function ($raw, $ref) {
-        $text = AuditTrail::displayValue($raw);
+    $value = function ($raw, $ref, $key) {
+        $text = AuditTrail::displayValue($raw, $key);
         return $ref ? [$ref, $text] : [$text, null];
     };
 @endphp
@@ -112,7 +112,7 @@
                     @if ($event === 'updated') Isi data sebelum dan sesudah @elseif ($event === 'deleted') Isi data yang dihapus @else Isi data saat dibuat @endif
                 </h2>
                 <p class="text-xs text-gray-600">
-                    @if ($event === 'updated'){{ $changedCount }} field berubah (ditandai, di urutan atas) dari {{ $fields->count() }} field @else {{ $fields->count() }} field @endif
+                    @if ($event === 'updated'){{ $changedCount }} dari {{ $fields->count() }} field berubah @else {{ $fields->count() }} field @endif
                 </p>
             </header>
             <div class="overflow-x-auto">
@@ -122,27 +122,43 @@
                             <th scope="col" class="px-4 py-2 text-left w-1/4">Field</th>
                             @if ($showBefore)<th scope="col" class="px-4 py-2 text-left">{{ $event === 'deleted' ? 'Nilai' : 'Sebelum' }}</th>@endif
                             @if ($showAfter)<th scope="col" class="px-4 py-2 text-left">{{ $event === 'created' ? 'Nilai' : 'Sesudah' }}</th>@endif
+                            @if ($event === 'updated')<th scope="col" class="px-4 py-2 text-left">Selisih</th>@endif
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @foreach ($fields as $f)
-                            <tr class="{{ $f['changed'] ? 'bg-amber-50' : '' }}">
+                            @if ($event === 'updated' && ! $f['changed'] && $loop->index === $changedCount)
+                                <tr>
+                                    <td colspan="4" class="px-4 py-2 bg-gray-50">
+                                        <button type="button" class="cursor-pointer text-xs font-semibold text-gray-700 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded"
+                                            aria-expanded="false" aria-controls="audit-unchanged"
+                                            onclick="const rows=document.querySelectorAll('[data-unchanged]');const open=this.getAttribute('aria-expanded')==='true';rows.forEach(r=>r.classList.toggle('hidden',open));this.setAttribute('aria-expanded',String(!open));this.querySelector('span').textContent=open?'Tampilkan':'Sembunyikan';">
+                                            <span>Tampilkan</span> {{ $fields->count() - $changedCount }} field lain yang tidak berubah
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endif
+                            <tr class="{{ $f['changed'] ? 'bg-amber-50' : '' }} {{ $event === 'updated' && ! $f['changed'] ? 'hidden' : '' }}" @if ($event === 'updated' && ! $f['changed']) data-unchanged @endif>
                                 <th scope="row" class="px-4 py-2 text-left align-top font-normal">
                                     <span class="{{ $f['changed'] ? 'font-semibold text-gray-900' : 'text-gray-700' }}">{{ $f['label'] }}</span>
                                     @if ($f['changed'])<span class="ml-1 text-[11px] font-semibold text-amber-900">berubah</span>@endif
                                     <span class="block text-[11px] text-gray-500">{{ $f['key'] }}</span>
                                 </th>
                                 @if ($showBefore)
-                                    @php [$main, $sub] = $value($f['before'], $f['before_ref']); @endphp
-                                    <td class="px-4 py-2 align-top break-words {{ $f['changed'] ? 'text-gray-700 line-through decoration-gray-400' : 'text-gray-900' }}">
+                                    @php [$main, $sub] = $value($f['before'], $f['before_ref'], $f['key']); @endphp
+                                    <td class="px-4 py-2 align-top break-words tabular-nums {{ $f['changed'] ? 'text-gray-700' : 'text-gray-900' }}">
                                         {{ $main }}@if ($sub)<span class="block text-[11px] text-gray-500 no-underline">id {{ $sub }}</span>@endif
                                     </td>
                                 @endif
                                 @if ($showAfter)
-                                    @php [$main, $sub] = $value($f['after'], $f['after_ref']); @endphp
-                                    <td class="px-4 py-2 align-top break-words text-gray-900 {{ $f['changed'] ? 'font-semibold' : '' }}">
+                                    @php [$main, $sub] = $value($f['after'], $f['after_ref'], $f['key']); @endphp
+                                    <td class="px-4 py-2 align-top break-words tabular-nums text-gray-900 {{ $f['changed'] ? 'font-semibold' : '' }}">
                                         {{ $main }}@if ($sub)<span class="block text-[11px] font-normal text-gray-500">id {{ $sub }}</span>@endif
                                     </td>
+                                @endif
+                                @if ($event === 'updated')
+                                    @php $diff = $f['changed'] ? AuditTrail::difference($f['key'], $f['before'], $f['after']) : null; @endphp
+                                    <td class="px-4 py-2 align-top tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#14532d] font-semibold' : 'text-red-700 font-semibold') : 'text-gray-500' }}">{{ $diff['text'] ?? ($f['changed'] ? 'berubah' : '') }}</td>
                                 @endif
                             </tr>
                         @endforeach

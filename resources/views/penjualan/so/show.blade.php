@@ -41,6 +41,7 @@
                     · Penawaran <a href="{{ route('penjualan.quotations.show', $saleOrder->quotation_id) }}" class="font-semibold text-[#15803d] hover:underline">{{ $saleOrder->quotation->quotation_number }}</a>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$saleOrder" />
         </div>
 
         <div class="flex items-center gap-2">

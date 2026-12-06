@@ -37,6 +37,7 @@
             <p class="text-xs text-gray-500 mt-0.5">
                 {{ $customerReceipt->customer?->name ?? 'Customer' }}
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$customerReceipt" />
         </div>
 
         <div class="flex items-center gap-2">

@@ -96,8 +96,14 @@ class AuditTrailController extends Controller
             default => [],
         };
         if ($event === 'updated') {
-            // Isi sesudah = snapshot sebelum + field yang berubah
+            // Isi sesudah = snapshot sebelum + field yang berubah; pengubah & waktu ubah dari catatan ini
             $after = array_replace($before, $after);
+            if (array_key_exists('updated_by', $before) && $activity->causer_id) {
+                $after['updated_by'] = $activity->causer_id;
+            }
+            if (array_key_exists('updated_at', $before) && $activity->created_at) {
+                $after['updated_at'] = $activity->created_at->toIso8601String();
+            }
         } elseif ($event === 'deleted') {
             $after = [];
         }

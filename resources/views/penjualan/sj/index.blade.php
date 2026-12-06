@@ -107,6 +107,7 @@
                         <th class="px-4 py-3.5">Customer & SO</th>
                         <th class="px-4 py-3.5">Delivery Order (Gudang)</th>
                         <th class="px-4 py-3.5">Armada / Driver</th>
+                        <th class="px-4 py-3.5">Dibuat / Diedit</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -166,6 +167,8 @@
                                 @endif
                             </td>
 
+                            <td class="px-4 py-4"><x-ui.created-at :model="$sj" /></td>
+
                             {{-- Status --}}
                             <td class="px-4 py-4">
                                 @if($sj->status === \App\Models\SuratJalan::STATUS_ISSUED)
@@ -214,7 +217,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-gray-400 text-sm">
+                            <td colspan="7" class="px-5 py-12 text-center text-gray-400 text-sm">
                                 Tidak ada SJ yang cocok. Coba ubah filter.
                             </td>
                         </tr>
@@ -249,6 +252,7 @@
                         <div class="text-xs text-gray-500 font-medium mt-0.5">
                             {{ $customer->name ?? 'Customer Umum' }}
                         </div>
+                        <x-ui.created-at variant="line" class="mt-0.5" :model="$sj" />
                     </div>
                     @if($sj->status === \App\Models\SuratJalan::STATUS_ISSUED)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">

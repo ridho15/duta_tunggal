@@ -238,6 +238,7 @@
                         <th class="px-3.5 py-3 text-right font-black">Total Omzet</th>
                         <th class="px-3.5 py-3 text-center">Trx</th>
                         <th class="px-3.5 py-3 text-right">Selisih Kas</th>
+                        <th class="px-3.5 py-3">Dibuat / Diedit</th>
                         <th class="px-3.5 py-3 text-center">Status</th>
                         <th class="px-3.5 py-3 text-center">Aksi</th>
                     </tr>
@@ -282,6 +283,7 @@
                             <td class="px-3.5 py-2.5 text-right font-mono font-bold {{ $diffClass }}">
                                 {{ $s->cash_difference !== null ? 'Rp ' . number_format($diff, 0, ',', '.') : '-' }}
                             </td>
+                            <td class="px-3.5 py-2.5"><x-ui.created-at :model="$s" /></td>
                             <td class="px-3.5 py-2.5 text-center">
                                 @if ($s->status === 'closed')
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 border border-gray-200">

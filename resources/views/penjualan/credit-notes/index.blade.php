@@ -225,6 +225,7 @@
                         <th class="py-3 px-4">Customer & Invoice</th>
                         <th class="py-3 px-4 text-right">Nilai Total</th>
                         <th class="py-3 px-4">Alokasi Finansial</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -324,6 +325,7 @@
                                     <span class="text-xs text-gray-400 italic">Dihitung saat terbit</span>
                                 @endif
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$cn" /></td>
 
                             {{-- Aksi --}}
                             <td class="py-3 px-4 text-center">
@@ -355,7 +357,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-gray-500">
+                            <td colspan="8" class="py-12 text-center text-gray-500">
                                 <div class="max-w-sm mx-auto space-y-3">
                                     <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto text-gray-400">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

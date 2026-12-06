@@ -30,6 +30,7 @@
             <p class="text-xs text-gray-500 mt-1">
                 {{ $doc['delivery']['destination_name'] ?? 'Customer' }} · Diterbitkan {{ $suratJalan->issued_at ? $suratJalan->issued_at->format('d F Y') : '-' }} · Tanggal Kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }} · {{ $suratJalan->cabang->nama ?? 'Cabang Pusat' }}
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$suratJalan" />
             @if ($suratJalan->status === \App\Models\SuratJalan::STATUS_ISSUED && ! $suratJalan->isDeliveryDue())
                 <p class="mt-2 inline-block rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900">
                     Kirim {{ $suratJalan->effectiveDeliveryDate()->format('d F Y') }}. Faktur bisa dibuat setelah tanggal ini.

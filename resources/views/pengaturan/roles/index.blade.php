@@ -46,6 +46,7 @@
                             <th scope="col" class="px-4 py-3">Peran</th>
                             <th scope="col" class="px-4 py-3">Akses</th>
                             <th scope="col" class="px-4 py-3">User</th>
+                            <th scope="col" class="px-4 py-3">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -78,6 +79,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-gray-800">{{ $role->users_count }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$role" /></td>
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap justify-end gap-2">
                                         <a href="{{ route('settings.roles.edit', $role) }}" class="min-h-9 inline-flex items-center px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">

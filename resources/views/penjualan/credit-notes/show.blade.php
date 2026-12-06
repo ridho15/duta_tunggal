@@ -44,6 +44,7 @@
                     • <span class="font-bold text-rose-700">Dibatalkan (Void)</span> oleh <span class="font-semibold text-rose-800">{{ $creditNote->voidedBy->name ?? 'Admin' }}</span> pada {{ $creditNote->voided_at ? \Carbon\Carbon::parse($creditNote->voided_at)->translatedFormat('d M Y H:i') : '-' }} · Alasan: "{{ $creditNote->void_reason }}"
                 @endif
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$creditNote" />
         </div>
 
         {{-- Action Buttons --}}

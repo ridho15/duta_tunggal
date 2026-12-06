@@ -15,6 +15,7 @@
     <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
         <div>
             <h1 class="text-xl font-semibold text-gray-900">Akses {{ $user->name }}</h1>
+            <x-ui.created-at variant="line" class="mt-1" :model="$user" />
             <p class="text-sm text-gray-700 mt-1">
                 Peran: <b>{{ $user->roles->pluck('name')->implode(', ') ?: 'belum ada peran' }}</b>. Perubahan di sini hanya untuk user ini.
             </p>

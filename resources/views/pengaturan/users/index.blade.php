@@ -173,6 +173,7 @@
                         <th class="px-4 py-3.5">Kontak</th>
                         <th class="px-4 py-3.5">Peran (Role)</th>
                         <th class="px-4 py-3.5">Penugasan Cabang / Gudang</th>
+                        <th class="px-4 py-3.5">Dibuat / Diedit</th>
                         <th class="px-4 py-3.5 text-center">Status</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -252,6 +253,8 @@
                                     <span class="text-gray-400 italic">Belum ditentukan</span>
                                 @endif
                             </td>
+
+                            <td class="px-4 py-4"><x-ui.created-at :model="$u" /></td>
 
                             {{-- Status & Toggle --}}
                             <td class="px-4 py-4 text-center">
@@ -351,7 +354,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-500">
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                 </svg>

@@ -41,9 +41,9 @@
             </div>
             <p class="text-xs text-gray-500 mt-1">
                 Gudang: <span class="font-semibold text-gray-700">{{ $deliveryOrder->warehouse?->name ?? 'Gudang Pusat' }}</span> · 
-                Cabang: <span class="font-semibold text-gray-700">{{ $deliveryOrder->cabang?->nama ?? '-' }}</span> · 
-                Dibuat: {{ $deliveryOrder->created_at->format('d F Y, H:i') }}
+                Cabang: <span class="font-semibold text-gray-700">{{ $deliveryOrder->cabang?->nama ?? '-' }}</span>
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$deliveryOrder" />
         </div>
 
         {{-- Top Action Buttons --}}

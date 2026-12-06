@@ -33,6 +33,7 @@
                             <th scope="col" class="px-4 py-3 font-bold text-right">Di atas</th>
                             <th scope="col" class="px-4 py-3 font-bold text-right">Sampai</th>
                             <th scope="col" class="px-4 py-3 font-bold">Peran penyetuju</th>
+                            <th scope="col" class="px-4 py-3 font-bold">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3 font-bold">Status</th>
                             <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
                         </tr>
@@ -45,6 +46,7 @@
                                 <td class="px-4 py-3 text-right whitespace-nowrap text-gray-700">{{ $rule->above_amount !== null ? \App\Helpers\MoneyHelper::rupiah($rule->above_amount) : 'Dari Rp 0' }}</td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap text-gray-700">{{ $rule->up_to_amount !== null ? \App\Helpers\MoneyHelper::rupiah($rule->up_to_amount) : 'Tanpa batas' }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ implode(', ', $rule->roles ?? []) }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$rule" /></td>
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $rule->is_active ? 'text-[#15803d]' : 'text-gray-500' }}">
                                         <span class="w-2 h-2 rounded-full {{ $rule->is_active ? 'bg-[#15803d]' : 'bg-gray-300' }}" aria-hidden="true"></span>

@@ -15,6 +15,7 @@
                 <span class="text-[#15803d] font-bold">Profil Pengguna</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Profil Pengguna</h1>
+            <x-ui.created-at variant="line" class="mt-1" :model="$user" />
         </div>
         <div class="flex items-center gap-2">
             <a

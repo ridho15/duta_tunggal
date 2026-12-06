@@ -107,7 +107,7 @@ it('detail menampilkan semua field sebelum dan sesudah, sumber request, dan peru
     $this->actingAs($this->owner)->get(route('settings.audit-trail.show', $log))
         ->assertOk()
         ->assertSee('Isi data sebelum dan sesudah')
-        ->assertSee('1 field berubah')
+        ->assertSee('1 dari')
         ->assertSee('Karton Besar')
         ->assertSee('Singkatan')
         ->assertSee('Perubahan lain dalam simpan yang sama (1)')
@@ -130,4 +130,18 @@ it('mencatat IP dan halaman dari request web, dan login gagal tanpa password dan
         ->and($log->properties['context']['ip'])->toBe('127.0.0.1')
         ->and($log->batch_uuid)->not->toBeNull()
         ->and($uom->fresh()->updated_by)->toBe($this->owner->id);
+});
+
+it('menampilkan angka jelas: rupiah, persen, ya/tidak, dan selisih naik/turun', function () {
+    expect(AuditTrail::displayValue('1500000.00', 'total_amount'))->toBe('Rp 1.500.000')
+        ->and(AuditTrail::displayValue('11.00', 'ppn_rate'))->toBe('11%')
+        ->and(AuditTrail::displayValue('12.500', 'qty'))->toBe('12,5')
+        ->and(AuditTrail::displayValue(1, 'is_active'))->toBe('Ya')
+        ->and(AuditTrail::displayValue('30', 'tempo_kredit'))->toBe('30')
+        ->and(AuditTrail::displayValue('00123', 'sku'))->toBe('00123')
+        ->and(AuditTrail::difference('sell_price', '15000000', '18000000'))->toBe(['text' => 'naik Rp 3.000.000 (+20%)', 'up' => true])
+        ->and(AuditTrail::difference('qty', '10', '7'))->toBe(['text' => 'turun 3 (-30%)', 'up' => false])
+        ->and(AuditTrail::difference('customer_id', '1', '2'))->toBeNull()
+        ->and(AuditTrail::fieldLabel('sales_coa_id'))->toBe('Akun penjualan')
+        ->and(AuditTrail::fieldLabel('is_raw_material'))->toBe('Bahan baku');
 });

@@ -124,23 +124,36 @@
                                 </p>
 
                                 @if ($changes->isNotEmpty())
-                                    <dl class="mt-1.5 grid grid-cols-1 sm:grid-cols-[minmax(8rem,auto)_1fr] gap-x-3 gap-y-1 text-xs">
-                                        @foreach ($changes as [$key, $before, $after])
-                                            <dt class="text-gray-600">{{ AuditTrail::fieldLabel($key) }}</dt>
-                                            <dd class="text-gray-900 break-words">
-                                                <span class="text-gray-600 line-through decoration-gray-400">{{ AuditTrail::reference($key, $before) ?? AuditTrail::displayValue($before) }}</span>
-                                                <span class="text-gray-500" aria-label="menjadi"> → </span>
-                                                <span class="font-semibold">{{ AuditTrail::reference($key, $after) ?? AuditTrail::displayValue($after) }}</span>
-                                            </dd>
-                                        @endforeach
-                                    </dl>
+                                    <div class="mt-2 overflow-x-auto rounded-lg border border-gray-200">
+                                        <table class="w-full text-xs">
+                                            <thead class="bg-gray-50 text-gray-700">
+                                                <tr>
+                                                    <th scope="col" class="px-3 py-1.5 text-left font-semibold">Field</th>
+                                                    <th scope="col" class="px-3 py-1.5 text-left font-semibold">Sebelum</th>
+                                                    <th scope="col" class="px-3 py-1.5 text-left font-semibold">Sesudah</th>
+                                                    <th scope="col" class="px-3 py-1.5 text-left font-semibold">Selisih</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="divide-y divide-gray-100">
+                                                @foreach ($changes as [$key, $before, $after])
+                                                    @php $diff = AuditTrail::difference($key, $before, $after); @endphp
+                                                    <tr>
+                                                        <th scope="row" class="px-3 py-1.5 text-left font-normal text-gray-700 whitespace-nowrap">{{ AuditTrail::fieldLabel($key) }}</th>
+                                                        <td class="px-3 py-1.5 text-gray-700 tabular-nums break-words">{{ AuditTrail::reference($key, $before) ?? AuditTrail::displayValue($before, $key) }}</td>
+                                                        <td class="px-3 py-1.5 text-gray-900 font-semibold tabular-nums break-words">{{ AuditTrail::reference($key, $after) ?? AuditTrail::displayValue($after, $key) }}</td>
+                                                        <td class="px-3 py-1.5 tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#14532d]' : 'text-red-700') : 'text-gray-500' }}">{{ $diff['text'] ?? '-' }}</td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 @elseif (in_array($event, ['created', 'deleted'], true) && $new !== [])
                                     <details class="mt-1 text-xs">
                                         <summary class="cursor-pointer font-semibold text-gray-700 hover:text-gray-900">Lihat isi data ({{ count($new) }} field)</summary>
                                         <dl class="mt-1.5 grid grid-cols-1 sm:grid-cols-[minmax(8rem,auto)_1fr] gap-x-3 gap-y-1">
                                             @foreach (collect($new)->except(AuditTrail::NOISE_FIELDS) as $key => $value)
                                                 <dt class="text-gray-600">{{ AuditTrail::fieldLabel($key) }}</dt>
-                                                <dd class="text-gray-900 break-words">{{ AuditTrail::displayValue($value) }}</dd>
+                                                <dd class="text-gray-900 break-words tabular-nums">{{ AuditTrail::reference($key, $value) ?? AuditTrail::displayValue($value, $key) }}</dd>
                                             @endforeach
                                         </dl>
                                     </details>

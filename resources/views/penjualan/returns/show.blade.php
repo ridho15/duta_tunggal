@@ -36,6 +36,7 @@
             <p class="text-xs text-gray-500 mt-0.5">
                 {{ $customerReturn->customer->name ?? 'Customer' }} · {{ $customerReturn->invoice->invoice_number ?? '-' }}
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$customerReturn" />
             @if(in_array($st, [\App\Models\CustomerReturn::STATUS_PENDING, \App\Models\CustomerReturn::STATUS_RECEIVED, \App\Models\CustomerReturn::STATUS_QC_INSPECTION, \App\Models\CustomerReturn::STATUS_APPROVED], true))
                 <p class="mt-2 inline-block rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900">
                     Stok bertambah saat retur <span class="font-black">Diselesaikan</span>.
