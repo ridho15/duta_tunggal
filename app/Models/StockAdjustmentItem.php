@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockAdjustmentItem extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory;
 
     protected $table = 'stock_adjustment_items';

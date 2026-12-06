@@ -47,6 +47,7 @@
                             <th scope="col" class="px-4 py-3 font-bold">Tipe</th>
                             <th scope="col" class="px-4 py-3 font-bold">Alasan</th>
                             <th scope="col" class="px-4 py-3 font-bold text-right">Item</th>
+                            <th scope="col" class="px-4 py-3 font-bold">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3 font-bold">Status</th>
                         </tr>
                     </thead>
@@ -59,6 +60,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap font-semibold {{ $adjustment->adjustment_type === 'increase' ? 'text-[#15803d]' : 'text-rose-600' }}">{{ $adjustment->adjustment_type === 'increase' ? 'Penambahan (+)' : 'Pengurangan (-)' }}</td>
                                 <td class="px-4 py-3 text-gray-700">{{ $adjustment->reason }}</td>
                                 <td class="px-4 py-3 text-right text-gray-700">{{ $adjustment->items_count }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$adjustment" /></td>
                                 <td class="px-4 py-3 whitespace-nowrap font-semibold {{ ['approved' => 'text-[#15803d]', 'rejected' => 'text-rose-600'][$adjustment->status] ?? 'text-gray-600' }}">{{ $statuses[$adjustment->status] ?? $adjustment->status }}</td>
                             </tr>
                         @endforeach

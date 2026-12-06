@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 class PurchaseCost extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     public const SOURCE_SUPPLIER = 'supplier';
 
     public const SOURCE_THIRD_PARTY = 'third_party';

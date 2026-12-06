@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockTransferShipmentItem extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'stock_transfer_shipment_id', 'stock_transfer_item_id', 'quantity', 'received_quantity',
         'shortage_resolution', 'shortage_resolved_at', 'shortage_resolved_by', 'shortage_note',

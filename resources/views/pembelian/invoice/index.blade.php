@@ -191,6 +191,7 @@
                         <th class="py-3 px-4 text-right">Total Tagihan</th>
                         <th class="py-3 px-4 text-right">Sisa Hutang</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -258,6 +259,7 @@
                                     {{ $inv->status_label }}
                                 </span>
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$inv" /></td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     {{-- Lihat Detail --}}
@@ -319,7 +321,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-gray-400">
+                            <td colspan="10" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center gap-3">
                                     <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />

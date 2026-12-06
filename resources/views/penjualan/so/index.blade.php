@@ -92,12 +92,13 @@
 
         <!-- Desktop Table View -->
         <div class="hidden md:block overflow-x-auto">
-            <table class="w-full border-collapse text-sm min-w-[760px]">
+            <table class="w-full border-collapse text-sm min-w-[860px]">
                 <thead>
                     <tr class="text-left text-gray-500 text-[11px] font-semibold bg-gray-50/80 border-b border-gray-100">
                         <th class="py-2.5 px-4 font-semibold">No. SO</th>
                         <th class="py-2.5 px-3 font-semibold">Customer</th>
                         <th class="py-2.5 px-3 font-semibold text-right">Total</th>
+                        <th class="py-2.5 px-3 font-semibold">Dibuat / Diedit</th>
                         <th class="py-2.5 px-3 font-semibold">Status</th>
                         <th class="py-2.5 px-3 font-semibold">Kirim</th>
                         <th class="py-2.5 px-4 font-semibold text-right">Aksi</th>
@@ -146,6 +147,7 @@
                             <td class="py-3 px-3 text-right font-semibold font-mono text-gray-900">
                                 Rp {{ number_format($so->grandTotal(), 0, ',', '.') }}
                             </td>
+                            <td class="py-3 px-3"><x-ui.created-at :model="$so" /></td>
                             <td class="py-3 px-3 whitespace-nowrap">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $statusConfig['badge'] }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $statusConfig['dot'] }}"></span>
@@ -212,7 +214,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-500">
+                            <td colspan="7" class="py-12 text-center text-gray-500">
                                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
                                 Tidak ada SO yang cocok. Coba ubah filter.
                             </td>
@@ -262,6 +264,7 @@
                     <div class="text-xs text-gray-600 mt-1">
                         {{ $so->customer?->name ?? '-' }}
                     </div>
+                    <x-ui.created-at variant="line" class="mt-0.5" :model="$so" />
 
                     @if($ordered > 0)
                         <div class="text-xs text-gray-500 mt-2">

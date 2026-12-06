@@ -175,6 +175,7 @@
                         <th class="py-3 px-4 text-right">Nominal</th>
                         <th class="py-3 px-4 text-right">Sisa Saldo</th>
                         <th class="py-3 px-4">Dicatat Oleh</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -191,6 +192,7 @@
                             <td class="py-3 px-4 text-right font-semibold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
                             <td class="py-3 px-4 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#15803d] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
                             <td class="py-3 px-4 text-gray-700">{{ $dep->createdBy?->name ?? '-' }}</td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$dep" /></td>
                             <td class="py-3 px-4 text-right">
                                 @if ($dep->sourceReceipt)
                                     <a href="{{ route('penjualan.receipts.show', $dep->sourceReceipt) }}" class="text-[11px] font-semibold text-[#15803d] underline underline-offset-2" title="Kelebihan bayar: uangnya sudah tercantum di voucher penerimaan ini">
@@ -208,7 +210,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-sm text-gray-700">
+                            <td colspan="9" class="py-12 text-center text-sm text-gray-700">
                                 Belum ada titip dana customer{{ $search ? ' yang cocok dengan "' . $search . '"' : '' }}.
                                 @accessRoute('penjualan.receipts.create')
                                     <a href="{{ route('penjualan.receipts.create') }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Catat titip dana</a>
@@ -236,6 +238,7 @@
                         <th class="py-3 px-4">Metode & Akun Kas/Bank</th>
                         <th class="py-3 px-4">Invoice Terbayar</th>
                         <th class="py-3 px-4 text-right">Total Penerimaan</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
@@ -325,6 +328,8 @@
                                 @endif
                             </td>
 
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$receipt" /></td>
+
                             <td class="py-3.5 px-4 text-center">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold {{ $badgeClass }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
@@ -373,7 +378,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center">
+                            <td colspan="9" class="py-12 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">

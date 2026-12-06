@@ -197,6 +197,7 @@
                         <th class="py-3.5 px-4">Induk (Parent)</th>
                         <th class="py-3.5 px-4 text-center">Kas / Bank</th>
                         <th class="py-3.5 px-4 text-right">Saldo Awal</th>
+                        <th class="py-3.5 px-4">Dibuat / Diedit</th>
                         <th class="py-3.5 px-4 text-center">Status</th>
                         <th class="py-3.5 px-4 text-center w-28">Aksi</th>
                     </tr>
@@ -265,6 +266,7 @@
                                 Rp {{ number_format($acc->opening_balance, 0, ',', '.') }}
                             </td>
 
+                            <td class="py-3 px-4"><x-ui.created-at :model="$acc" /></td>
                             {{-- Status Aktif --}}
                             <td class="py-3 px-4 text-center">
                                 @if($acc->is_active)
@@ -309,7 +311,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center py-12 text-gray-400">
+                            <td colspan="9" class="text-center py-12 text-gray-400">
                                 <svg class="w-12 h-12 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                 </svg>

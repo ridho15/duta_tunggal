@@ -17,6 +17,7 @@
                     Selesai
                 </span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$order" />
         </div>
 
         <div class="flex items-center gap-2">

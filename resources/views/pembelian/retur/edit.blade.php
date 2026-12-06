@@ -132,6 +132,7 @@
                 </span>
                 <div>
                     <h1 class="text-xl font-semibold text-gray-900">Edit Retur Pembelian: {{ $return->nota_retur }}</h1>
+                    <x-ui.created-at variant="line" :model="$return" />
                 </div>
             </div>
         </div>

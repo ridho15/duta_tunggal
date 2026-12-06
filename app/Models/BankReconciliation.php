@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class BankReconciliation extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory, SoftDeletes, CascadesJournalEntries;
 
     protected $fillable = [

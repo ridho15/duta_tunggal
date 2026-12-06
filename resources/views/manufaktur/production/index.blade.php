@@ -191,6 +191,7 @@
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Status QC</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -278,6 +279,7 @@
                                 @endif
                             </td>
 
+                            <td class="py-3 px-4"><x-ui.created-at :model="$item" /></td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
                                     <a
@@ -348,7 +350,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-400">
+                            <td colspan="9" class="py-12 text-center text-gray-400">
                                 <div class="w-12 h-12 mx-auto mb-3 bg-gray-50 rounded-full flex items-center justify-center text-gray-300">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />

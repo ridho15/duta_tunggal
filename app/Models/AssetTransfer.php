@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AssetTransfer extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use SoftDeletes;
 
     protected $fillable = [

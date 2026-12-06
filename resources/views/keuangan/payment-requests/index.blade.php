@@ -67,6 +67,7 @@
                             <th scope="col" class="px-4 py-3">Dibayar kepada</th>
                             <th scope="col" class="px-4 py-3">Diminta oleh</th>
                             <th scope="col" class="px-4 py-3 text-right">Nominal</th>
+                            <th scope="col" class="px-4 py-3">Dibuat / Diedit</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                         </tr>
                     </thead>
@@ -81,6 +82,7 @@
                                 <td class="px-4 py-3 text-gray-800">{{ $r->payee }}</td>
                                 <td class="px-4 py-3 text-gray-800">{{ $r->requester?->name ?? '-' }}<span class="block text-xs text-gray-600">{{ $r->cabang?->nama }}</span></td>
                                 <td class="px-4 py-3 text-right tabular-nums font-semibold text-gray-900 whitespace-nowrap">{{ $rp($r->amount) }}</td>
+                                <td class="px-4 py-3"><x-ui.created-at :model="$r" /></td>
                                 <td class="px-4 py-3"><span class="inline-flex px-2 py-0.5 rounded-md border text-xs font-semibold whitespace-nowrap {{ $tone[$r->status] ?? '' }}">{{ $r->statusLabel() }}</span></td>
                             </tr>
                         @endforeach

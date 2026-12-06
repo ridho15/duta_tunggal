@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Satu pengiriman mutasi dari gudang asal (qty yang benar-benar naik kendaraan) + tanda terima gudang tujuan. */
 class StockTransferShipment extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'stock_transfer_id', 'shipment_number', 'transit_warehouse_id',
         'shipped_at', 'shipped_by', 'received_at', 'received_by', 'notes', 'receive_note',

@@ -142,6 +142,7 @@
                         <th class="py-3 px-4">Kapasitas Muat</th>
                         <th class="py-3 px-4">Cabang</th>
                         <th class="py-3 px-4 text-center">Riwayat DO</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -171,6 +172,7 @@
                             <td class="py-3.5 px-4 text-center">
                                 {{ $veh->delivery_order_count }}
                             </td>
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$veh" /></td>
                             <td class="py-3.5 px-4 text-right">
                                 <div class="flex items-center justify-end gap-1.5">
                                     @accessRoute('master.kendaraan.edit')
@@ -201,7 +203,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7h8m-8 4h8m-8 4h4M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2z"></path>

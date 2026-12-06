@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AssetDisposal extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use SoftDeletes;
 
     protected $fillable = [

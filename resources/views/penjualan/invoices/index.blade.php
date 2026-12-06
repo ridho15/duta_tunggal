@@ -129,6 +129,7 @@
                         <th class="px-4 py-3.5">Customer & Cabang</th>
                         <th class="px-4 py-3.5">Tanggal & Jatuh Tempo</th>
                         <th class="px-4 py-3.5 text-right">Total Tagihan</th>
+                        <th class="px-4 py-3.5">Dibuat / Diedit</th>
                         <th class="px-4 py-3.5">Status</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -182,6 +183,8 @@
                                 @endif
                             </td>
 
+                            <td class="px-4 py-4"><x-ui.created-at :model="$inv" /></td>
+
                             {{-- Status --}}
                             <td class="px-4 py-4 whitespace-nowrap">
                                 @if($inv->status === \App\Models\Invoice::STATUS_PAID)
@@ -230,7 +233,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-12 text-center text-gray-400 text-sm">
+                            <td colspan="7" class="px-5 py-12 text-center text-gray-400 text-sm">
                                 Tidak ada invoice yang cocok. Coba ubah filter.
                             </td>
                         </tr>
@@ -258,6 +261,7 @@
                         <div class="text-xs text-gray-500 font-medium mt-0.5">
                             {{ $inv->customer_name ?? 'Customer Umum' }}
                         </div>
+                        <x-ui.created-at variant="line" class="mt-0.5" :model="$inv" />
                     </div>
                     @if($inv->status === \App\Models\Invoice::STATUS_PAID)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200">

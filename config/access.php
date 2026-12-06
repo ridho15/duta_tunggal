@@ -563,6 +563,12 @@ return [
                         'update' => ['Ubah / Aktif-Nonaktif / Reset Password', ['edit', 'update', 'toggle-active', 'reset-password'], ['update user']],
                     ]),
                 ],
+                'settings.audit-trail' => [
+                    'label' => 'Audit Trail', 'prefix' => 'settings.audit-trail', 'bypass' => true,
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'show']],
+                    ],
+                ],
                 'settings.approval-rules' => [
                     'label' => 'Aturan Persetujuan', 'prefix' => 'settings.approval-rules', 'bypass' => true,
                     'actions' => [

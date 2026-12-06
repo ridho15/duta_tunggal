@@ -12,6 +12,7 @@
         </div>
         <h1 class="text-xl font-semibold text-gray-900">Tutup periode {{ $period->period_start->format('d/m/Y') }} s/d {{ $period->period_end->format('d/m/Y') }}</h1>
         <p class="text-sm text-gray-500 mt-0.5">Cabang: {{ $period->cabang_id ? $period->cabang->nama : 'Tanpa cabang (pusat)' }}</p>
+        <x-ui.created-at variant="line" class="mt-0.5" :model="$period" />
     </div>
 
     @if (session('error') || $errors->any())

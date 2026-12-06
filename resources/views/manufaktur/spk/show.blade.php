@@ -33,7 +33,8 @@
                     </span>
                 @endif
             </div>
-            <p class="text-sm text-gray-500 mt-0.5 font-mono">Diterbitkan: {{ $manufacturingOrder->created_at->format('d/m/Y H:i') }} • Cabang: {{ $manufacturingOrder->cabang?->nama ?? '-' }}</p>
+            <p class="text-sm text-gray-500 mt-0.5 font-mono">Cabang: {{ $manufacturingOrder->cabang?->nama ?? '-' }}</p>
+            <x-ui.created-at variant="line" :model="$manufacturingOrder" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

@@ -99,6 +99,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Jejak audit: isi created_by / updated_by dari user yang login di setiap model
+        \Illuminate\Support\Facades\Event::listen('eloquent.creating: *', function (string $event, array $data) {
+            \App\Support\AuditTrail::stamp($data[0], true);
+        });
+        \Illuminate\Support\Facades\Event::listen('eloquent.updating: *', function (string $event, array $data) {
+            \App\Support\AuditTrail::stamp($data[0], false);
+        });
+
         \Illuminate\Pagination\Paginator::defaultView('vendor.pagination.tailwind');
 
         RateLimiter::for('login', function (Request $request) {

@@ -287,6 +287,7 @@
                             <th class="py-3 px-4">Ke Rekening</th>
                             <th class="py-3 px-4 text-right">Nominal Transfer</th>
                             <th class="py-3 px-4 text-right">Biaya Admin</th>
+                            <th class="py-3 px-4">Dibuat / Diedit</th>
                             <th class="py-3 px-4 text-center">Status</th>
                             <th class="py-3 px-4 text-center">Aksi</th>
                         </tr>
@@ -316,6 +317,7 @@
                                 <td class="py-3 px-4 text-right text-gray-600 whitespace-nowrap">
                                     {{ $trf->other_costs > 0 ? \App\Helpers\MoneyHelper::rupiah($trf->other_costs) : '-' }}
                                 </td>
+                                <td class="py-3 px-4"><x-ui.created-at :model="$trf" /></td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
@@ -356,7 +358,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="py-12 text-center text-gray-400">
+                                <td colspan="9" class="py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center justify-center">
                                         <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
                                         <p class="text-sm font-semibold text-gray-600">Belum ada transfer. Klik "Transfer Antar Kas/Bank" untuk membuat.</p>
@@ -386,6 +388,7 @@
                             <th class="py-3 px-4">Akun Lawan / Rincian</th>
                             <th class="py-3 px-4">Pihak Terkait / Ket.</th>
                             <th class="py-3 px-4 text-right">Nominal</th>
+                            <th class="py-3 px-4">Dibuat / Diedit</th>
                             <th class="py-3 px-4 text-center">Jurnal</th>
                             <th class="py-3 px-4 text-center">Aksi</th>
                         </tr>
@@ -443,6 +446,7 @@
                                 <td class="py-3 px-4 text-right font-bold whitespace-nowrap {{ $isIn ? 'text-emerald-600' : 'text-gray-900' }}">
                                     {{ $isIn ? '+' : '-' }} {{ \App\Helpers\MoneyHelper::rupiah($trx->amount) }}
                                 </td>
+                                <td class="py-3 px-4"><x-ui.created-at :model="$trx" /></td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">
                                     @if ($trx->journalEntries->isNotEmpty())
                                         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -490,7 +494,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="py-12 text-center text-gray-400">
+                                <td colspan="10" class="py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center justify-center">
                                         <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
                                         <p class="text-sm font-semibold text-gray-600">Tidak ada transaksi. Coba ubah filter atau tanggal.</p>

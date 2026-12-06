@@ -52,6 +52,7 @@
                 <span class="text-[#15803d] font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Permintaan Pembelian</h1>
+            <x-ui.created-at variant="line" :model="$orderRequest" />
         </div>
         <div class="flex items-center gap-2">
             <a

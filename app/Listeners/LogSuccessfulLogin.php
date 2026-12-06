@@ -22,7 +22,7 @@ class LogSuccessfulLogin
     {
          activity()
             ->causedBy($event->user)
-            ->withProperties([
+            ->withProperties(['context' => \App\Support\AuditTrail::context(),
                 'ip' => Request::ip(),
                 'user_agent' => Request::header('User-Agent'),
             ])

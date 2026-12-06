@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class PosOrderItem extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory;
 
     protected $table = 'pos_order_items';

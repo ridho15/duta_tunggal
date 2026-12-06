@@ -24,6 +24,7 @@
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div>
             <h1 class="text-xl font-semibold text-gray-900">{{ $req->number }}</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$req" />
             <p class="mt-1 text-sm text-gray-700">{{ $req->description }}</p>
             <p class="mt-1 text-sm text-gray-700">Dibayar kepada <b>{{ $req->payee }}</b> · {{ $req->cabang?->nama }} · {{ $req->request_date?->translatedFormat('d M Y') }}</p>
         </div>

@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /** Tanda tangan digital pada dokumen (salinan gambar saat menandatangani). */
 class DocumentSignature extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = ['signable_type', 'signable_id', 'role', 'user_id', 'signer_name', 'signer_title', 'signature_path', 'signed_at', 'ip_address'];
 
     protected $casts = ['signed_at' => 'datetime'];

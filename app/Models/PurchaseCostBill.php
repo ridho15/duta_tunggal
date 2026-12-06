@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /** Tagihan Biaya Vendor (landed cost v2, Step 3): hutang ke vendor pihak ke-3 dari 1..n REF + PPN. */
 class PurchaseCostBill extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     public const STATUS_POSTED = 'posted';
 
     public const STATUS_CANCELLED = 'cancelled';

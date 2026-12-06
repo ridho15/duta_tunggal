@@ -14,6 +14,9 @@
         <h1 class="text-xl font-semibold text-gray-900">
             {{ $role ? 'Akses peran ' . $role->name : 'Tambah peran baru' }}
         </h1>
+        @if ($role)
+            <x-ui.created-at variant="line" class="mt-1" :model="$role" />
+        @endif
     </div>
 
     @if ($isSuperRole)

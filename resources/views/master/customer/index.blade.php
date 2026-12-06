@@ -174,6 +174,7 @@
                         <th class="py-3 px-4">Kontak (Telp / HP)</th>
                         <th class="py-3 px-4">Syarat Pembayaran</th>
                         <th class="py-3 px-4 text-right">Limit Kredit</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -248,6 +249,7 @@
                                     <span class="text-xs font-semibold text-rose-600">Belum diisi</span>
                                 @endif
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$c" /></td>
                             <td class="py-3 px-4 text-center">
                                 <div class="inline-flex items-center gap-1">
                                     <a
@@ -288,7 +290,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-gray-500">
+                            <td colspan="8" class="py-12 text-center text-gray-500">
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>

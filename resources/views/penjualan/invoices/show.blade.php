@@ -34,6 +34,7 @@
             <p class="text-xs text-gray-500 mt-1">
                 {{ $invoice->customer_name ?? 'Customer' }} · Tanggal Faktur {{ $invoice->invoice_date ? \Carbon\Carbon::parse($invoice->invoice_date)->format('d F Y') : '-' }} · Jatuh Tempo {{ $invoice->due_date ? \Carbon\Carbon::parse($invoice->due_date)->format('d F Y') : '-' }}
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$invoice" />
         </div>
 
         {{-- Top Action Buttons --}}

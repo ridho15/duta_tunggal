@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ExpenseRequestLine extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = ['expense_request_id', 'coa_id', 'description', 'amount'];
 
     protected $casts = ['amount' => 'decimal:2'];

@@ -233,6 +233,7 @@
                         <th class="py-3 px-4 text-right">Nilai Total</th>
                         <th class="py-3 px-4 text-center">Pemenuhan</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -332,6 +333,7 @@
                             </td>
 
                             {{-- Aksi --}}
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$po" /></td>
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
                                     <a
@@ -409,7 +411,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-400">
+                            <td colspan="9" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-16 h-16 bg-emerald-50 text-[#15803d] rounded-2xl flex items-center justify-center mb-3">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ProductionCostEntry extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'production_id',
         'product_id',

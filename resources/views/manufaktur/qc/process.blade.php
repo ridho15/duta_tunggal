@@ -13,6 +13,7 @@
                 <span class="text-blue-700 font-bold font-mono">{{ $qc->qc_number }}</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Inspeksi QC: {{ $qc->qc_number }}</h1>
+            <x-ui.created-at variant="line" :model="$qc" />
         </div>
         <a
             href="{{ route('manufaktur.qc.show', $qc) }}"

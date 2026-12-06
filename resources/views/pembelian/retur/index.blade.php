@@ -203,6 +203,7 @@
                         <th class="px-4 py-3 text-center">Item Retur</th>
                         <th class="px-4 py-3 text-right">Nilai Retur (DPP)</th>
                         <th class="px-4 py-3 text-center">Status</th>
+                        <th class="px-4 py-3">Dibuat / Diedit</th>
                         <th class="px-4 py-3 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -228,7 +229,6 @@
                             {{-- Tanggal --}}
                             <td class="px-4 py-3 whitespace-nowrap text-gray-600">
                                 <div>{{ $ret->return_date ? \Carbon\Carbon::parse($ret->return_date)->format('d/m/Y') : '-' }}</div>
-                                <div class="text-[10px] text-gray-400">{{ $ret->created_at ? $ret->created_at->format('H:i') : '' }} WIB</div>
                             </td>
 
                             {{-- Supplier --}}
@@ -284,6 +284,7 @@
                             </td>
 
                             {{-- Aksi --}}
+                            <td class="px-4 py-3"><x-ui.created-at :model="$ret" /></td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-1.5">
                                     {{-- Lihat --}}
@@ -384,7 +385,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="px-4 py-12 text-center">
+                            <td colspan="9" class="px-4 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center text-gray-400">
                                     <svg class="w-12 h-12 mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14 4 9l5-5m0 0h10a6 6 0 0 1 0 12h-3" />

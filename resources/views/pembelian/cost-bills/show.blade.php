@@ -26,6 +26,7 @@
                 <h1 class="text-xl font-semibold text-gray-900">{{ $bill->number }}</h1>
                 <span class="inline-flex px-2 py-0.5 rounded-md border text-xs font-semibold {{ $tone[$label] ?? '' }}">{{ $label }}</span>
             </div>
+            <x-ui.created-at variant="line" :model="$bill" />
             <p class="mt-1 text-sm text-gray-700 break-words">
                 {{ $bill->supplier?->perusahaan ?? '-' }} · Tagihan {{ $bill->supplier_ref }}{{ $bill->tax_invoice_number ? ' · Faktur pajak ' . $bill->tax_invoice_number : '' }}
                 · {{ $bill->bill_date?->format('d/m/Y') }}, jatuh tempo {{ $bill->due_date?->format('d/m/Y') }}

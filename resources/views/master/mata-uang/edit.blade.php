@@ -12,6 +12,7 @@
                 <span class="text-[#15803d] font-bold">Edit Valuta</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Mata Uang: {{ $mata_uang->code }}</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$mata_uang" />
         </div>
         <a
             href="{{ route('master.mata-uang.index') }}"

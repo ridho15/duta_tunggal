@@ -17,6 +17,9 @@
     </nav>
     <div>
         <h1 class="text-xl font-semibold text-gray-900">{{ $req ? 'Ubah permintaan ' . $req->number : 'Buat permintaan bayar' }}</h1>
+        @if ($req)
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$req" />
+        @endif
         @if ($req && $req->status === 'rejected' && $req->approval_notes)
             <p class="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert"><b>Ditolak:</b> {{ $req->approval_notes }}. Perbaiki lalu ajukan ulang.</p>
         @endif

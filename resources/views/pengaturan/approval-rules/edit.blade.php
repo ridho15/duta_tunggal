@@ -12,6 +12,7 @@
                 <span class="text-[#15803d] font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Aturan Persetujuan</h1>
+            <x-ui.created-at variant="line" class="mt-1" :model="$rule" />
         </div>
         <a href="{{ route('settings.approval-rules.index') }}"
            class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Kembali</a>

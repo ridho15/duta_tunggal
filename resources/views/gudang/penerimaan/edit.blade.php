@@ -49,6 +49,7 @@
                 <span class="text-amber-600 font-bold">Edit Draf</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Draf Penerimaan Barang</h1>
+            <x-ui.created-at variant="line" :model="$receipt" />
         </div>
         <div class="flex items-center gap-2">
             <a

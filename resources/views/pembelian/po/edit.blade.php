@@ -67,6 +67,7 @@
                     {{ $purchaseOrder->po_number }} (Draf)
                 </span>
             </div>
+            <x-ui.created-at variant="line" :model="$purchaseOrder" />
         </div>
         <div class="flex items-center gap-2">
             <a

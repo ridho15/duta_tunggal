@@ -175,6 +175,7 @@
                         <th class="py-3 px-4">Gudang & Rak</th>
                         <th class="py-3 px-4">Petugas QC</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -190,9 +191,6 @@
                                 <a href="{{ route('manufaktur.qc.show', $item) }}" class="text-[#15803d] hover:underline">
                                     {{ $item->qc_number }}
                                 </a>
-                                <div class="text-[10px] text-gray-400 font-sans font-normal">
-                                    {{ $item->created_at ? $item->created_at->format('d/m/Y H:i') : '-' }}
-                                </div>
                             </td>
 
                             <td class="py-3 px-4">
@@ -256,6 +254,7 @@
                                 @endif
                             </td>
 
+                            <td class="py-3 px-4"><x-ui.created-at :model="$item" /></td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1">
                                     <a
@@ -301,7 +300,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-gray-400">
+                            <td colspan="10" class="py-12 text-center text-gray-400">
                                 <div class="w-12 h-12 mx-auto mb-3 bg-gray-50 rounded-full flex items-center justify-center text-gray-300">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />

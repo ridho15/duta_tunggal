@@ -152,6 +152,7 @@
                         <th class="py-3 px-4 text-right">Harga Beli</th>
                         <th class="py-3 px-4 text-right">Harga Jual</th>
                         <th class="py-3 px-4 text-center">Batas Diskon</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -206,6 +207,7 @@
                                     <span class="text-xs text-gray-400">Tidak ada batas</span>
                                 @endif
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$p" /></td>
                             <td class="py-3 px-4 text-center">
                                 @accessRoute('master.products.toggle-active')
                                 <form method="POST" action="{{ route('master.products.toggle-active', $p) }}" class="inline">
@@ -266,7 +268,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-500">
+                            <td colspan="9" class="py-12 text-center text-gray-500">
                                 <svg class="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                                 </svg>

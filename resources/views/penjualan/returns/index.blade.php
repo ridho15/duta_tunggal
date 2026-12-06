@@ -184,6 +184,7 @@
                         <th class="py-3 px-4">Invoice Rujukan</th>
                         <th class="py-3 px-4">Gudang Penerima</th>
                         <th class="py-3 px-4 text-center">Jumlah Item</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
@@ -257,6 +258,8 @@
                                 </span>
                             </td>
 
+                            <td class="py-3 px-4"><x-ui.created-at :model="$item" /></td>
+
                             {{-- Status Badge --}}
                             <td class="py-3 px-4 text-center">
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border {{ $statusConfig['bg'] }} {{ $statusConfig['text'] }} {{ $statusConfig['border'] }}">
@@ -297,7 +300,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center">
+                            <td colspan="8" class="py-12 text-center">
                                 <div class="max-w-xs mx-auto text-gray-400">
                                     <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 14 4 9l5-5m0 0h10a6 6 0 0 1 0 12h-3"></path>

@@ -46,9 +46,7 @@
                     <span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-700">Impor</span>
                 @endif
             </div>
-            <p class="text-xs text-gray-500 mt-1">
-                Dibuat oleh <span class="font-semibold text-gray-700">{{ $purchaseOrder->createdBy->name ?? 'Sistem' }}</span> pada {{ optional($purchaseOrder->created_at)->format('d/m/Y H:i') }}.
-            </p>
+            <x-ui.created-at variant="line" :model="$purchaseOrder" />
         </div>
 
         {{-- Action Buttons Responsive --}}

@@ -15,6 +15,7 @@
                 <span class="text-[#15803d] font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Pengeluaran / Retur Bahan</h1>
+            <x-ui.created-at variant="line" :model="$materialIssue" />
         </div>
         <a
             href="{{ route('manufaktur.material-issue.show', $materialIssue) }}"

@@ -12,6 +12,7 @@
                 <span class="text-[#15803d] font-bold">Edit Driver</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Driver: {{ $driver->name }}</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$driver" />
         </div>
         <a
             href="{{ route('master.driver.index') }}"

@@ -182,6 +182,7 @@
                         <th class="py-3 px-4">Gudang Tujuan</th>
                         <th class="py-3 px-4 text-center">Jumlah Item</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
                 </thead>
@@ -243,6 +244,7 @@
                                 </span>
                             </td>
 
+                            <td class="py-3 px-4"><x-ui.created-at :model="$tf" /></td>
                             {{-- Tombol Aksi --}}
                             <td class="py-3 px-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
@@ -279,7 +281,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-400">
+                            <td colspan="9" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center gap-2">
                                     <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path d="M7 7h13l-3-3M17 17H4l3 3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>

@@ -28,6 +28,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$transfer" />
             <p class="text-sm text-gray-500 mt-0.5">
                 Tanggal transfer: {{ \Carbon\Carbon::parse($transfer->date)->translatedFormat('d F Y') }}
                 @if ($transfer->isCancelled())

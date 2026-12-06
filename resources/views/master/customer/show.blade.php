@@ -23,6 +23,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$customer" />
             <p class="text-xs text-gray-500 mt-1 flex items-center gap-2">
                 <span class="font-bold text-gray-700">{{ $customer->perusahaan ?: 'Pribadi' }}</span>
                 <span>•</span>

@@ -55,8 +55,29 @@
         </button>
     </div>
 
+    {{-- Cari Menu --}}
+    <div class="px-3 pt-3 flex-shrink-0">
+        <label for="menuSearch" class="sr-only">Cari menu</label>
+        <div class="relative">
+            <svg class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke-width="1.8"></circle>
+                <path d="m20 20-3.5-3.5" stroke-width="1.8" stroke-linecap="round"></path>
+            </svg>
+            <input
+                id="menuSearch"
+                type="search"
+                autocomplete="off"
+                placeholder="Cari menu..."
+                class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#86efac] focus:ring-2 focus:ring-[#bbf7d0] focus:outline-none"
+                aria-describedby="menuSearchHint"
+            >
+            <kbd id="menuSearchHint" class="hidden lg:inline absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 border border-gray-200 rounded px-1">Ctrl K</kbd>
+        </div>
+    </div>
+
     {{-- Menu Scroll Container --}}
-    <div class="flex-1 overflow-y-auto px-2 py-3 space-y-4 custom-scrollbar">
+    <div id="sidebarMenu" class="flex-1 overflow-y-auto px-2 py-3 space-y-4 custom-scrollbar">
+        <p id="menuSearchEmpty" class="hidden px-2.5 py-2 text-sm text-gray-500">Menu tidak ditemukan. Coba kata lain, mis. "invoice", "stok", "hutang".</p>
 
         {{-- BERANDA / DASHBOARD --}}
         @php
@@ -679,6 +700,75 @@
 ></div>
 
 <script>
+    (function () {
+        const input = document.getElementById('menuSearch');
+        const menu = document.getElementById('sidebarMenu');
+        const empty = document.getElementById('menuSearchEmpty');
+        if (!input || !menu) return;
+
+        // Istilah sehari-hari → kata yang ada di nama menu
+        const synonyms = {
+            faktur: ['invoice', 'faktur'], piutang: ['terima pembayaran', 'invoice penjualan'], hutang: ['hutang', 'invoice pembelian', 'tagihan'],
+            utang: ['hutang', 'invoice pembelian'], so: ['pesanan penjualan'], po: ['pesanan (po)'], or: ['permintaan (or)'], do: ['perintah kirim'],
+            sj: ['surat jalan'], gr: ['terima barang'], penerimaan: ['terima barang', 'terima pembayaran'], mutasi: ['pindah stok', 'mutasi'],
+            transfer: ['pindah stok'], opname: ['stock opname'], barang: ['produk', 'stok', 'barang'], item: ['produk'], user: ['pengguna'],
+            role: ['peran'], akses: ['peran', 'akses'], coa: ['bagan akun'], akun: ['bagan akun', 'akun'], jurnal: ['buku besar'],
+            pajak: ['pajak', 'coretax'], coretax: ['faktur pajak'], quotation: ['penawaran'], penawaran: ['penawaran'], retur: ['retur'],
+            customer: ['customer', 'pelanggan'], pelanggan: ['customer'], vendor: ['supplier', 'vendor'], kurs: ['mata uang'],
+            bom: ['resep produksi'], spk: ['perintah kerja'], kas: ['kas & bank'], bank: ['kas & bank'], laporan: ['laporan'],
+            approval: ['persetujuan'], kendaraan: ['armada'], sopir: ['driver'], credit: ['nota kredit'], cn: ['nota kredit'],
+        };
+
+        const groups = Array.from(menu.children).filter(el => el.tagName === 'DIV');
+        const items = [];
+        groups.forEach(group => {
+            const header = group.querySelector(':scope > div.text-xs');
+            const section = header ? header.textContent.trim().toLowerCase() : '';
+            group.querySelectorAll('a[href]').forEach(link => {
+                items.push({ link, group, label: link.textContent.replace(/\s+/g, ' ').trim().toLowerCase(), section });
+            });
+        });
+
+        // Nama menu: cocok di bagian mana saja; nama grup: hanya di awal kata (agar "faktur" tidak memunculkan grup "Manufaktur")
+        const atWordStart = (text, term) => (' ' + text).includes(' ' + term) || text.includes('(' + term) || text.includes('/' + term);
+        const terms = word => [word, ...(synonyms[word] || [])];
+        const matches = (item, word) => terms(word).some(term => item.label.includes(term) || atWordStart(item.section, term));
+
+        function filter() {
+            const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+            const visibleGroups = new Set();
+            let shown = 0;
+            items.forEach(item => {
+                const hit = words.every(word => matches(item, word));
+                item.link.classList.toggle('hidden', !hit);
+                if (hit) { visibleGroups.add(item.group); shown++; }
+            });
+            groups.forEach(group => group.classList.toggle('hidden', words.length > 0 && !visibleGroups.has(group)));
+            empty.classList.toggle('hidden', shown > 0);
+        }
+
+        input.addEventListener('input', filter);
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                const first = items.find(item => !item.link.classList.contains('hidden'));
+                if (first) { event.preventDefault(); window.location.href = first.link.href; }
+            } else if (event.key === 'Escape') {
+                input.value = '';
+                filter();
+                input.blur();
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && sidebar.classList.contains('-translate-x-full')) toggleSidebar();
+                input.focus();
+                input.select();
+            }
+        });
+    })();
+
     function toggleSidebar() {
         const sidebar = document.getElementById('sidebar');
         const backdrop = document.getElementById('sidebarBackdrop');

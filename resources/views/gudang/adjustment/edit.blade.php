@@ -12,6 +12,7 @@
                 <span class="text-[#15803d] font-bold">Ubah</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ubah Penyesuaian Stok</h1>
+            <x-ui.created-at variant="line" :model="$adjustment" />
         </div>
         <a href="{{ route('gudang.adjustment.index') }}" class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Kembali</a>
     </div>

@@ -163,6 +163,7 @@
                         <th class="py-3 px-4">Cabang</th>
                         <th class="py-3 px-4">Lokasi / Alamat</th>
                         <th class="py-3 px-4 text-center">Rak</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Tipe / Status</th>
                         <th class="py-3 px-4 text-right">Aksi</th>
                     </tr>
@@ -219,6 +220,7 @@
                                 </a>
                             </td>
 
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$wh" /></td>
                             {{-- Tipe & Status --}}
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex flex-col items-center gap-1">
@@ -281,7 +283,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>

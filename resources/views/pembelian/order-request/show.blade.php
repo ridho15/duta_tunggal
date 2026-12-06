@@ -30,9 +30,7 @@
                     {{ $statusConfig['label'] }}
                 </span>
             </div>
-            <p class="text-sm text-gray-500 mt-0.5">
-                Dibuat oleh <span class="font-semibold text-gray-700">{{ $orderRequest->createdBy?->name ?? 'User' }}</span> pada {{ $orderRequest->created_at ? $orderRequest->created_at->format('d/m/Y H:i') : '-' }}
-            </p>
+            <x-ui.created-at variant="line" :model="$orderRequest" />
         </div>
 
         {{-- Action Buttons --}}

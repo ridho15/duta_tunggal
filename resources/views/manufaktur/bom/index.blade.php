@@ -167,6 +167,7 @@
                         <th class="py-3 px-4 text-right">Biaya Bahan</th>
                         <th class="py-3 px-4 text-right">Total Biaya BOM</th>
                         <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -217,6 +218,7 @@
                                     </span>
                                 @endif
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$bom" /></td>
                             <td class="py-3 px-4 text-center">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a
@@ -274,7 +276,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-400">
+                            <td colspan="9" class="py-12 text-center text-gray-400">
                                 <div class="w-12 h-12 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-3">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />

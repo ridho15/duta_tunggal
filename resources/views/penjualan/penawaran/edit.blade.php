@@ -15,6 +15,7 @@
                 <span class="text-[#15803d] font-bold">Edit</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Edit Penawaran: {{ $quotation->quotation_number }}</h1>
+            <x-ui.created-at variant="line" class="mt-1" :model="$quotation" />
         </div>
         <div class="flex items-center gap-2">
             <a href="{{ route('penjualan.quotations.show', $quotation) }}"

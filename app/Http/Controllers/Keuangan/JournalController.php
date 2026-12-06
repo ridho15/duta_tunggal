@@ -121,7 +121,9 @@ class JournalController extends Controller
             DB::raw('MAX(source_id) as source_id'),
             DB::raw('SUM(debit) as total_debit'),
             DB::raw('SUM(credit) as total_credit'),
-            DB::raw('COUNT(id) as lines_count')
+            DB::raw('COUNT(id) as lines_count'),
+            DB::raw('MIN(created_at) as created_at'),
+            DB::raw('MAX(updated_at) as updated_at')
         )
         ->groupBy('reference')
         ->orderBy('date', 'desc')

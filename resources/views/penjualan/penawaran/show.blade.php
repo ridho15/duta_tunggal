@@ -41,6 +41,7 @@
                     &bull; Berlaku sampai: <span class="{{ $isExpired ? 'text-red-600 font-bold' : 'text-gray-700 font-medium' }}">{{ \Carbon\Carbon::parse($quotation->valid_until)->translatedFormat('d F Y') }}</span>
                 @endif
             </p>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$quotation" />
         </div>
 
         {{-- Top Action Buttons --}}

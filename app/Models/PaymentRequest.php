@@ -10,6 +10,8 @@ use App\Models\Scopes\CabangScope;
 
 class PaymentRequest extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     use HasFactory, SoftDeletes;
 
     protected $table = 'payment_requests';

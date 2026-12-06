@@ -18,6 +18,7 @@
                 <h1 class="text-xl font-semibold text-gray-900">Edit {{ $user->name }}</h1>
                 <span class="text-xs font-mono text-gray-500 bg-gray-100 px-2 py-0.5 rounded-md">{{ $user->kode_user }}</span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$user" />
         </div>
         <div class="flex items-center gap-2">
             <a

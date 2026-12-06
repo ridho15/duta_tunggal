@@ -25,7 +25,8 @@
                     </span>
                 @endif
             </div>
-            <p class="text-sm text-gray-500 mt-0.5 font-mono">Kode: {{ $billOfMaterial->code }} • Dibuat: {{ $billOfMaterial->created_at->format('d/m/Y H:i') }}</p>
+            <p class="text-sm text-gray-500 mt-0.5 font-mono">Kode: {{ $billOfMaterial->code }}</p>
+            <x-ui.created-at variant="line" :model="$billOfMaterial" />
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

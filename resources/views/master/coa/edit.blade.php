@@ -13,6 +13,7 @@
                 <span class="text-[#15803d] font-bold">Edit Akun</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Akun: {{ $coa->name }}</h1>
+            <x-ui.created-at variant="line" class="mt-0.5" :model="$coa" />
         </div>
         <a
             href="{{ route('master.coa.index') }}"

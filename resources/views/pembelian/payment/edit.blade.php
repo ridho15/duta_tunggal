@@ -30,6 +30,7 @@
                 <span class="text-[#15803d] font-bold">Edit Draft {{ $payment->payment_number }}</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Draft Pembayaran Vendor</h1>
+            <x-ui.created-at variant="line" :model="$payment" />
         </div>
         <div class="flex items-center gap-2">
             <a

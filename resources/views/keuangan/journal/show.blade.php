@@ -65,6 +65,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$lines->first()" />
             <p class="text-sm text-gray-500 mt-1">
                 Tanggal Transaksi Buku: <span class="font-medium text-gray-800">{{ \Carbon\Carbon::parse($header->date)->translatedFormat('l, d F Y') }}</span>
                 @if ($header->cabang)

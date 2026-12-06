@@ -17,6 +17,7 @@
                     {{ $shift->status === 'closed' ? 'Shift Ditutup' : 'Shift Masih Aktif' }}
                 </span>
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$shift" />
         </div>
 
         <div class="flex items-center gap-2 print:hidden">

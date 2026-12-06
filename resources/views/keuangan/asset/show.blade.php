@@ -34,6 +34,7 @@
                     </span>
                 @endif
             </div>
+            <x-ui.created-at variant="line" class="mt-1" :model="$asset" />
             <p class="text-xs font-mono font-semibold text-gray-500 mt-1">Kode: {{ $asset->code }} | Cabang: {{ $asset->cabang->nama ?? '-' }}</p>
         </div>
 

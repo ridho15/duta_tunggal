@@ -14,6 +14,7 @@
                 <span class="text-gray-700 font-semibold">Edit</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Edit Jadwal: {{ $deliverySchedule->schedule_number }}</h1>
+            <x-ui.created-at variant="line" class="mt-1" :model="$deliverySchedule" />
         </div>
 
         <a

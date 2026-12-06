@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CostVariance extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'production_cost_entry_id',
         'variance_type',

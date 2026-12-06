@@ -50,6 +50,7 @@
                     {{ $statusLabels[$return->status] ?? ucfirst($return->status) }}
                 </span>
             </div>
+            <x-ui.created-at variant="line" :model="$return" />
             <p class="text-xs text-gray-500 mt-1">GRN: <strong>{{ $receipt?->receipt_number ?: '-' }}</strong></p>
         </div>
 

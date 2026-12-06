@@ -52,8 +52,9 @@
                 @endif
             </div>
             <p class="text-xs text-gray-500 mt-1">
-                Dibuat pada {{ $invoice->created_at ? $invoice->created_at->format('d/m/Y H:i') : '-' }} &bull; Cabang: {{ $invoice->cabang?->name ?? 'Pusat' }}
+                Cabang: {{ $invoice->cabang?->name ?? 'Pusat' }}
             </p>
+            <x-ui.created-at variant="line" :model="$invoice" />
         </div>
 
         {{-- Action Buttons --}}

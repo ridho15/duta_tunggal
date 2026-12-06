@@ -144,6 +144,7 @@
                         <th class="py-3 px-4 text-right">Nilai Buku (NBV)</th>
                         <th class="py-3 px-4 text-right">Harga Jual Kas</th>
                         <th class="py-3 px-4 text-right">Laba / (Rugi) Pelepasan</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
                 </thead>
@@ -203,6 +204,7 @@
                                     -
                                 @endif
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$item" /></td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <a
@@ -232,7 +234,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="py-12 text-center text-gray-400">
+                            <td colspan="9" class="py-12 text-center text-gray-400">
                                 <svg class="w-10 h-10 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                 </svg>

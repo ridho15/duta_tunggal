@@ -103,6 +103,7 @@
                 <span class="text-[#15803d] font-bold">Edit Faktur Draft</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Faktur Pembelian (Draft)</h1>
+            <x-ui.created-at variant="line" :model="$invoice" />
         </div>
         <div>
             <a

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProductStandardCost extends Model
 {
+    use \App\Traits\LogsGlobalActivity;
+
     protected $fillable = [
         'product_id',
         'standard_material_cost',

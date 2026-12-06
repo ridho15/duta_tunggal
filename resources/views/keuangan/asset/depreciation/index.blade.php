@@ -274,6 +274,7 @@
                         <th class="py-3.5 px-4 text-right">Beban Depresiasi</th>
                         <th class="py-3.5 px-4 text-right">Akumulasi Total</th>
                         <th class="py-3.5 px-4 text-right">Nilai Buku Akhir</th>
+                        <th class="py-3.5 px-4">Dibuat / Diedit</th>
                         <th class="py-3.5 px-4 text-center">Status</th>
                         <th class="py-3.5 px-4 text-center">Aksi</th>
                     </tr>
@@ -325,6 +326,7 @@
                                 {{ \App\Helpers\MoneyHelper::rupiah($item->book_value) }}
                             </td>
 
+                            <td class="py-3.5 px-4"><x-ui.created-at :model="$item" /></td>
                             {{-- Status Badge --}}
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 @if ($item->status === 'recorded')
@@ -380,7 +382,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-gray-500">
+                            <td colspan="10" class="py-12 text-center text-gray-500">
                                 <div class="max-w-sm mx-auto flex flex-col items-center justify-center">
                                     <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 mb-3">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">

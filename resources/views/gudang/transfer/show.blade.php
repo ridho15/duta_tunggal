@@ -34,6 +34,7 @@
                     {{ $transfer->statusLabel() }}
                 </span>
             </div>
+            <x-ui.created-at variant="line" :model="$transfer" />
         </div>
 
         {{-- Top Actions --}}

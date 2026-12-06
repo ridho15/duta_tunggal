@@ -86,6 +86,7 @@
                         <th class="py-3 px-4">Gudang</th>
                         <th class="py-3 px-4 text-center">Metode</th>
                         <th class="py-3 px-4 text-right">Total Transaksi</th>
+                        <th class="py-3 px-4">Dibuat / Diedit</th>
                         <th class="py-3 px-4 text-center">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
                     </tr>
@@ -116,6 +117,7 @@
                             <td class="py-3 px-4 text-right font-extrabold text-gray-900">
                                 Rp {{ number_format($order->grand_total, 0, ',', '.') }}
                             </td>
+                            <td class="py-3 px-4"><x-ui.created-at :model="$order" /></td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">
                                 @php
                                     $st = strtolower((string)$order->status);
@@ -153,7 +155,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-gray-400">
+                            <td colspan="10" class="py-12 text-center text-gray-400">
                                 Tidak ada transaksi yang cocok. Coba ubah filter.
                             </td>
                         </tr>

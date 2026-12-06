@@ -41,8 +41,9 @@
                 @endif
             </div>
             <p class="text-xs text-gray-500 mt-1">
-                Dibuat pada {{ optional($receipt->created_at)->format('d/m/Y H:i') }} &bull; Penerima: <span class="font-semibold text-gray-700">{{ $receipt->receivedBy->name ?? 'Gudang' }}</span>
+                Penerima: <span class="font-semibold text-gray-700">{{ $receipt->receivedBy->name ?? 'Gudang' }}</span>
             </p>
+            <x-ui.created-at variant="line" :model="$receipt" />
         </div>
 
         {{-- Action Buttons --}}
