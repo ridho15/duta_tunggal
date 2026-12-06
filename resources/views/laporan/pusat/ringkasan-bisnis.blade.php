@@ -54,21 +54,37 @@
         <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
     </form>
 
-    {{-- Fokus utama: satu kalimat jawaban "untung berapa" --}}
-    <section aria-labelledby="hasil" class="bg-white rounded-2xl border border-gray-200 p-5">
-        <h2 id="hasil" class="text-xs font-semibold text-gray-600">{{ $monthLabel }}</h2>
-        @if ($hasData)
-            <p class="mt-2 text-lg sm:text-xl text-gray-900 leading-relaxed">
-                Penjualan <b class="tabular-nums">{{ $rp($now['sales']) }}</b>, laba kotor <b class="tabular-nums">{{ $rp($now['gross']) }}</b>@if ($now['gross_margin'] !== null) ({{ $pct($now['gross_margin']) }})@endif, laba bersih
-                <b class="tabular-nums {{ $now['net'] < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($now['net']) }}</b>.
-            </p>
-            @if ($salesDelta !== null)
-                <p class="mt-1 text-sm text-gray-700">
-                    Penjualan {{ $salesDelta >= 0 ? 'naik' : 'turun' }} <b class="tabular-nums">{{ number_format(abs($salesDelta), 1, ',', '.') }}%</b> dibanding {{ $prevLabel }}.
+    {{-- Fokus utama: tiga angka "untung berapa" bulan ini --}}
+    <section aria-labelledby="hasil" class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+        <header class="px-5 pt-4 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="hasil" class="text-xs font-semibold text-gray-600">{{ $monthLabel }}</h2>
+            @if ($hasData && $salesDelta !== null)
+                <p class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $salesDelta >= 0 ? 'bg-[#f0fdf4] text-[#14532d]' : 'bg-red-50 text-red-700' }}">
+                    <span aria-hidden="true">{{ $salesDelta >= 0 ? '▲' : '▼' }}</span>
+                    <span>Penjualan {{ $salesDelta >= 0 ? 'naik' : 'turun' }} <span class="tabular-nums">{{ number_format(abs($salesDelta), 1, ',', '.') }}%</span> vs {{ $prevLabel }}</span>
                 </p>
             @endif
+        </header>
+        @if ($hasData)
+            @php
+                $netMargin = abs((float) $now['sales']) >= 1 ? $now['net'] / $now['sales'] * 100 : null;
+                $stats = [
+                    ['Penjualan', $now['sales'], 'tanpa PPN', false],
+                    ['Laba kotor', $now['gross'], $now['gross_margin'] !== null ? 'margin ' . $pct($now['gross_margin']) : null, false],
+                    ['Laba bersih', $now['net'], $netMargin !== null ? 'margin ' . $pct($netMargin) : null, true],
+                ];
+            @endphp
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-px bg-gray-100 border-t border-gray-100 mt-3">
+                @foreach ($stats as [$label, $value, $note, $main])
+                    <div class="bg-white px-5 py-4">
+                        <dt class="text-xs font-semibold text-gray-600">{{ $label }}</dt>
+                        <dd class="mt-1 text-2xl font-bold tabular-nums {{ $value < 0 ? 'text-red-700' : ($main ? 'text-[#14532d]' : 'text-gray-900') }}">{{ $rp($value) }}</dd>
+                        @if ($note)<dd class="mt-0.5 text-xs text-gray-600 tabular-nums">{{ $note }}</dd>@endif
+                    </div>
+                @endforeach
+            </dl>
         @else
-            <p class="mt-2 text-sm text-gray-700">
+            <p class="px-5 pt-2 pb-5 text-sm text-gray-700">
                 Belum ada jurnal penjualan atau beban pada {{ $monthLabel }}. Coba pilih bulan lain.
             </p>
         @endif
