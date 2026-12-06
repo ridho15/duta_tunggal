@@ -54,7 +54,7 @@
         </tr>
         <tr>
             <td>Total Jadwal</td>
-            <td>: <strong>{{ $schedules->count() }}</strong></td>
+            <td>: <strong>{{ formatNumber($schedules->count()) }}</strong></td>
         </tr>
         <tr>
             <td>Dicetak</td>

@@ -19,7 +19,7 @@
         <span>{{ $slot }}</span>
         @if ($count !== null)
             <span class="inline-flex items-center justify-center text-xs font-bold px-1.5 py-0.2 rounded-full {{ $active ? 'bg-white text-[#15803d]' : 'bg-gray-100 text-gray-700' }}">
-                {{ $count }}
+                {{ is_numeric($count) ? formatNumber($count) : $count }}
             </span>
         @endif
     </a>
@@ -28,7 +28,7 @@
         <span>{{ $slot }}</span>
         @if ($count !== null)
             <span class="inline-flex items-center justify-center text-xs font-bold px-1.5 py-0.2 rounded-full {{ $active ? 'bg-white text-[#15803d]' : 'bg-gray-100 text-gray-700' }}">
-                {{ $count }}
+                {{ is_numeric($count) ? formatNumber($count) : $count }}
             </span>
         @endif
     </button>

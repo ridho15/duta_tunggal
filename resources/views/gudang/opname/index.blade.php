@@ -241,7 +241,7 @@
                             {{-- Progres Hitung --}}
                             <td class="py-3 px-4 text-center font-medium">
                                 @if ($totalItems > 0)
-                                    <span>{{ $countedItems }} / {{ $totalItems }}</span>
+                                    <span>{{ formatNumber($countedItems) }} / {{ formatNumber($totalItems) }}</span>
                                     <span class="text-[10px] text-gray-400 block font-mono">({{ round(($countedItems / $totalItems) * 100) }}%)</span>
                                 @else
                                     <span class="text-gray-400 text-xs">Belum Dimulai</span>

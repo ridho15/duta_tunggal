@@ -220,7 +220,7 @@
 
                             {{-- Jumlah Item --}}
                             <td class="py-3 px-4 text-center font-semibold text-gray-800">
-                                {{ $tf->stockTransferItem->count() }} Item
+                                {{ formatNumber($tf->stockTransferItem->count()) }} Item
                                 <span class="text-[10px] text-gray-400 block font-normal">
                                     ({{ number_format($tf->stockTransferItem->sum('quantity'), 0, ',', '.') }} Qty)
                                 </span>

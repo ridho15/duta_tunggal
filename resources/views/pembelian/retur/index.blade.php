@@ -58,7 +58,7 @@
             <div class="min-w-0">
                 <div class="text-[11px] font-medium text-gray-500">Retur Bulan Ini</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
-                    {{ $kpi['this_month_count'] }} Dokumen
+                    {{ formatNumber($kpi['this_month_count']) }} Dokumen
                 </div>
                 <div class="text-[10px] text-gray-400">Periode {{ now()->translatedFormat('F Y') }}</div>
             </div>
@@ -74,7 +74,7 @@
             <div class="min-w-0">
                 <div class="text-[11px] font-medium text-gray-500">Menunggu Persetujuan</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
-                    {{ $kpi['pending_approval_count'] }} Retur
+                    {{ formatNumber($kpi['pending_approval_count']) }} Retur
                 </div>
                 <div class="text-[10px] text-amber-600 font-medium">Perlu ditinjau</div>
             </div>
@@ -90,7 +90,7 @@
             <div class="min-w-0">
                 <div class="text-[11px] font-medium text-gray-500">Draft Disimpan</div>
                 <div class="text-lg font-bold text-gray-900 truncate">
-                    {{ $kpi['draft_count'] }} Retur
+                    {{ formatNumber($kpi['draft_count']) }} Retur
                 </div>
                 <div class="text-[10px] text-gray-400">Belum diajukan</div>
             </div>
@@ -118,7 +118,7 @@
                     >
                         <span>{{ $info['label'] }}</span>
                         <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === $key ? 'bg-emerald-100 text-[#15803d]' : 'bg-gray-200 text-gray-600' }}">
-                            {{ $info['count'] }}
+                            {{ formatNumber($info['count']) }}
                         </span>
                     </a>
                 @endforeach
@@ -257,7 +257,7 @@
 
                             {{-- Jumlah Item & Total Qty --}}
                             <td class="px-4 py-3 text-center whitespace-nowrap">
-                                <span class="font-semibold text-gray-900">{{ $ret->purchaseReturnItem->count() }} item</span>
+                                <span class="font-semibold text-gray-900">{{ formatNumber($ret->purchaseReturnItem->count()) }} item</span>
                                 <span class="text-gray-400 text-[10.5px]">({{ $ret->purchaseReturnItem->sum('qty_returned') }} pcs)</span>
                             </td>
 

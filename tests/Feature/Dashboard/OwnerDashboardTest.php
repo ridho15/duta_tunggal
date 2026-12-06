@@ -65,8 +65,8 @@ it('DB kosong: owner melihat keterangan kosong, tidak ada angka atau dokumen kar
 
     $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))
         ->assertOk()
-        ->assertSee('Perlu Persetujuan')
-        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.')
+        ->assertSee('Perlu Anda kerjakan')
+        ->assertSee('Tidak ada yang menunggu Anda.')
         ->assertSee('Belum ada jurnal penjualan, HPP, atau biaya')
         ->assertDontSee('186.400.000')->assertDontSee('186,4 jt')
         ->assertDontSee('31.200.000')->assertDontSee('12.800.000')
@@ -118,7 +118,7 @@ it('owner melihat SO, PO dan Permintaan Bayar yang menunggu, dengan Setujui dan 
         ->assertSee(route('pembelian.po.cancel', $docs['po']), false)
         ->assertSee(route('keuangan.payment-requests.reject', $docs['er']), false)
         ->assertSee('Tolak SO-DASH-0001?')->assertSee('Alasan penolakan')
-        ->assertDontSee('Tidak ada dokumen yang perlu Anda setujui.');
+        ->assertDontSee('Tidak ada yang menunggu Anda.');
 });
 
 it('tolak dari dashboard: alasan wajib, dokumen ditolak, kembali ke dashboard (termasuk controller yang biasanya ke halaman dokumen)', function () {
@@ -157,9 +157,9 @@ it('peran yang tidak berwenang tidak melihat jenis persetujuan itu (Accounting: 
 
     $res = $this->actingAs(dashUser('Accounting'))->get(route('dashboard', ['refresh' => 1]))->assertOk();
 
-    $res->assertSee('Perlu Persetujuan')
+    $res->assertSee('Perlu Anda kerjakan')
         ->assertDontSee('SO-DASH-0001')->assertDontSee('PO-DASH-0001')->assertDontSee('PB-DASH-0001')
-        ->assertSee('Tidak ada dokumen yang perlu Anda setujui.');
+        ->assertDontSee('menunggu persetujuan Anda');
 });
 
 it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak dibagi lewat cache antar user', function () {
@@ -169,7 +169,7 @@ it('Finance Manager melihat Permintaan Bayar dan PO, tetapi persetujuan tidak di
     $this->actingAs(dashUser('Accounting'))->get(route('dashboard'))->assertOk()->assertDontSee('PB-DASH-0001');
 
     $this->actingAs(dashUser('Finance Manager'))->get(route('dashboard'))->assertOk()
-        ->assertSee('Perlu Persetujuan')
+        ->assertSee('menunggu persetujuan Anda')
         ->assertSee('PB-DASH-0001')->assertSee('PO-DASH-0001');
 });
 
@@ -186,12 +186,45 @@ it('menyetujui PO dari dashboard memakai route approve yang sudah ada', function
     $this->get(route('dashboard'))->assertOk()->assertDontSee('PO-DASH-0001');
 });
 
-it('staf (Sales) mendapat dashboard operasional, bukan dashboard owner', function () {
+it('staf (Sales) memakai beranda yang sama: daftar kerja sesuai hak akses, tanpa angka uang dan laba', function () {
     $this->actingAs(dashUser('Sales'))->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Halo,')
-        ->assertDontSee('Perlu Persetujuan')
-        ->assertDontSee('data pukul');
+        ->assertSee('Perlu Anda kerjakan')
+        ->assertDontSee('Uang &amp; laba', false)
+        ->assertDontSee('Kas &amp; bank', false);
+});
+
+it('tugas antrean muncul sesuai hak akses: piutang lewat tempo hanya untuk yang boleh menerima pembayaran', function () {
+    $cabang = Cabang::factory()->create();
+    $customer = Customer::factory()->create(['cabang_id' => $cabang->id]);
+    $invoice = \App\Models\Invoice::factory()->create([
+        'cabang_id' => $cabang->id, 'due_date' => today()->subDays(10)->toDateString(), 'total' => 1250000,
+        'from_model_type' => SaleOrder::class, 'from_model_id' => SaleOrder::factory()->create(['customer_id' => $customer->id, 'cabang_id' => $cabang->id])->id,
+    ]);
+    \App\Models\AccountReceivable::create([
+        'invoice_id' => $invoice->id, 'customer_id' => $customer->id, 'cabang_id' => $cabang->id,
+        'total' => 1250000, 'paid' => 0, 'remaining' => 1250000, 'status' => 'Belum Lunas',
+    ]);
+
+    $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))->assertOk()
+        ->assertSee('Mendesak:')
+        ->assertSee('1 invoice penjualan lewat jatuh tempo')
+        ->assertSee(route('penjualan.invoices.index', ['tab' => 'overdue']), false);
+
+    // Peran gudang dengan checklist hanya modul gudang: tidak melihat tugas menagih piutang.
+    $role = Role::firstOrCreate(['name' => 'Gudang Uji Beranda', 'guard_name' => 'web']);
+    \App\Support\AccessManager::saveRoleKeys($role, ['gudang.kiriman.view', 'gudang.stok.view']);
+    $this->actingAs(dashUser('Gudang Uji Beranda'))->get(route('dashboard', ['refresh' => 1]))->assertOk()
+        ->assertSee('Perlu Anda kerjakan')
+        ->assertDontSee('invoice penjualan lewat jatuh tempo');
+});
+
+it('sidebar: grup menu bisa dilipat dengan tombol yang terbaca pembaca layar', function () {
+    $this->actingAs(dashUser('Owner'))->get(route('dashboard'))->assertOk()
+        ->assertSee('data-nav-group="penjualan"', false)
+        ->assertSee('aria-controls="nav-group-penjualan"', false)
+        ->assertSee('id="nav-group-penjualan"', false);
 });
 
 it('laba bulan ini dari buku besar dibanding tanggal yang sama bulan lalu', function () {
@@ -225,10 +258,10 @@ it('peran salinan Admin tanpa akses Keuangan mendapat beranda tugas, bukan angka
 
     $this->actingAs($user)->get(route('dashboard'))->assertOk()
         ->assertSee('Halo, ' . $user->name)
-        ->assertDontSee('Kas &amp; bank', false)->assertDontSee('Saldo Rekening')->assertDontSee('Laba Rugi');
+        ->assertDontSee('Uang &amp; laba', false)->assertDontSee('Kas &amp; bank', false)->assertDontSee('Saldo Rekening')->assertDontSee('Laba Rugi');
 
     \App\Support\AccessManager::saveRoleKeys($role->fresh(), ['penjualan.so.view', 'keuangan.cashbank.view']);
     Access::flush();
     MenuAccess::flush();
-    $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk()->assertSee('Perlu Persetujuan')->assertDontSee('Halo, ' . $user->name);
+    $this->actingAs($user->fresh())->get(route('dashboard'))->assertOk()->assertSee('Uang &amp; laba', false)->assertSee('Kas &amp; bank', false);
 });

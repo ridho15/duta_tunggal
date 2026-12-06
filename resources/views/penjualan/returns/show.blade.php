@@ -319,7 +319,7 @@
                 class="px-3 transition flex items-center gap-1.5"
             >
                 <span>Barang & QC</span>
-                <span>({{ count($customerReturn->customerReturnItems) }})</span>
+                <span>({{ formatNumber(count($customerReturn->customerReturnItems)) }})</span>
             </button>
 
             @if($st === \App\Models\CustomerReturn::STATUS_COMPLETED && $journals->isNotEmpty())
@@ -329,7 +329,7 @@
                     :class="activeTab === 'journals' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
-                    <span>Jurnal ({{ $journals->count() }})</span>
+                    <span>Jurnal ({{ formatNumber($journals->count()) }})</span>
                 </button>
             @endif
 
@@ -340,7 +340,7 @@
                     :class="activeTab === 'stock' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
-                    <span>Mutasi Stok ({{ $customerReturn->stockMovements->count() }})</span>
+                    <span>Mutasi Stok ({{ formatNumber($customerReturn->stockMovements->count()) }})</span>
                 </button>
             @endif
         </div>

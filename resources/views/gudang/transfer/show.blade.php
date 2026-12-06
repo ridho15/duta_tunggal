@@ -177,7 +177,7 @@
                 @if ($transfer->status === 'Approved')
                     Stok di <strong>{{ $transfer->fromWarehouse?->name }}</strong> dicadangkan. Gudang asal klik <strong>Kirim Barang</strong> sesuai qty yang naik kendaraan.
                 @elseif ($transfer->status === 'Shipped')
-                    @if ($pendingShipments->isNotEmpty()) {{ $pendingShipments->count() }} pengiriman dalam perjalanan. Gudang tujuan klik <strong>Terima</strong> saat tiba. @endif
+                    @if ($pendingShipments->isNotEmpty()) {{ formatNumber($pendingShipments->count()) }} pengiriman dalam perjalanan. Gudang tujuan klik <strong>Terima</strong> saat tiba. @endif
                     @if ($transfer->hasRemainingToShip()) Ada sisa belum dikirim: kirim lagi atau <strong>Tutup Sisa</strong>. @endif
                 @elseif (in_array($transfer->status, ['Completed', 'completed']))
                     Semua kiriman sudah diterima di <strong>{{ $transfer->toWarehouse?->name }}</strong>.
@@ -228,7 +228,7 @@
                 <span class="font-bold font-mono text-[#15803d] text-sm">
                     {{ number_format($transfer->stockTransferItem->sum('quantity'), 0, ',', '.') }} Unit
                 </span>
-                <span class="text-[11px] text-gray-400 block">({{ $transfer->stockTransferItem->count() }} Varian Barang)</span>
+                <span class="text-[11px] text-gray-400 block">({{ formatNumber($transfer->stockTransferItem->count()) }} Varian Barang)</span>
             </div>
         </div>
     </div>
@@ -237,7 +237,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 bg-gray-50/80 border-b border-gray-100 flex items-center justify-between">
             <h3 class="text-xs font-bold text-gray-700">
-                Barang ({{ $transfer->stockTransferItem->count() }})
+                Barang ({{ formatNumber($transfer->stockTransferItem->count()) }})
             </h3>
         </div>
 
@@ -326,7 +326,7 @@
     @if ($transfer->shipments->isNotEmpty())
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden" x-data>
             <div class="px-5 py-3.5 bg-gray-50/80 border-b border-gray-100">
-                <h3 class="text-xs font-bold text-gray-700">Pengiriman ({{ $transfer->shipments->count() }})</h3>
+                <h3 class="text-xs font-bold text-gray-700">Pengiriman ({{ formatNumber($transfer->shipments->count()) }})</h3>
             </div>
             <div class="divide-y divide-gray-100">
                 @foreach ($transfer->shipments as $shipment)

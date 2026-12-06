@@ -429,7 +429,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                     <span class="text-gray-500">Terpilih:</span>
-                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-[#15803d]" x-text="totalSelectedCount() + ' Item'"></span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-[#15803d]" x-text="Number(totalSelectedCount()).toLocaleString('id-ID') + ' Item'"></span>
                 </div>
             </div>
 
@@ -578,7 +578,7 @@
             {{-- Summary Footer Tabel --}}
             <div x-show="!loadingItems && items.length > 0" class="bg-gray-50 p-4 border-t border-gray-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div class="flex items-center gap-4 text-xs text-gray-600">
-                    <div>Total Item Terpilih: <strong class="text-gray-900" x-text="totalSelectedCount()"></strong></div>
+                    <div>Total Item Terpilih: <strong class="text-gray-900" x-text="Number(totalSelectedCount()).toLocaleString('id-ID')"></strong></div>
                     <div>Total Kuantitas Fisik: <strong class="text-gray-900" x-text="totalQtySum().toFixed(2)"></strong></div>
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3">

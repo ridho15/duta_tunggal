@@ -259,7 +259,7 @@
             <div class="section-header">
                 <div>
                     <h2 class="section-title">Detail per Akun</h2>
-                    <div class="section-subtitle">{{ count($report['grouped']) }} akun ditemukan</div>
+                    <div class="section-subtitle">{{ formatNumber(count($report['grouped'])) }} akun ditemukan</div>
                 </div>
                 <div class="section-subtitle">{{ $report['period'] }}</div>
             </div>
@@ -280,7 +280,7 @@
                     <summary class="detail-summary">
                         <div>
                             <div class="detail-title">{{ $group['coa']?->code ?? '-' }} - {{ $group['coa']?->name ?? '-' }}</div>
-                            <div class="detail-meta">{{ count($group['lines']) }} transaksi</div>
+                            <div class="detail-meta">{{ formatNumber(count($group['lines'])) }} transaksi</div>
                         </div>
                         <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap; justify-content:flex-end;">
                             <span class="badge {{ strtolower($badgeClass) }}">{{ $coaType ?? '-' }}</span>

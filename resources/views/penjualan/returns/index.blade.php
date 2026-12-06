@@ -35,7 +35,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
             <span class="text-[11px] font-bold text-gray-400 block">Total Pengajuan Retur</span>
             <div class="text-xl font-black text-gray-900 mt-1">
-                {{ $kpis['total_returns'] }} Dokumen
+                {{ formatNumber($kpis['total_returns']) }} Dokumen
             </div>
             <span class="text-[11px] text-gray-500 mt-0.5 block">Semua periode</span>
         </div>
@@ -43,7 +43,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
             <span class="text-[11px] font-bold text-amber-600 block">Menunggu Penerimaan & QC</span>
             <div class="text-xl font-black text-amber-700 mt-1">
-                {{ $kpis['waiting_processing'] }} Dokumen
+                {{ formatNumber($kpis['waiting_processing']) }} Dokumen
             </div>
             <span class="text-[11px] text-gray-500 mt-0.5 block">Pending, diterima, QC</span>
         </div>
@@ -51,7 +51,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
             <span class="text-[11px] font-bold text-blue-600 block">Disetujui</span>
             <div class="text-xl font-black text-blue-700 mt-1">
-                {{ $kpis['approved_ready'] }} Dokumen
+                {{ formatNumber($kpis['approved_ready']) }} Dokumen
             </div>
             <span class="text-[11px] text-gray-500 mt-0.5 block">Siap masuk stok</span>
         </div>
@@ -61,7 +61,7 @@
             <div class="text-xl font-black text-[#15803d] mt-1">
                 Rp {{ number_format($kpis['total_financial'], 0, ',', '.') }}
             </div>
-            <span class="text-[11px] text-gray-500 mt-0.5 block">{{ $kpis['completed_count'] }} retur tuntas & terjurnal</span>
+            <span class="text-[11px] text-gray-500 mt-0.5 block">{{ formatNumber($kpis['completed_count']) }} retur tuntas & terjurnal</span>
         </div>
     </div>
 
@@ -78,43 +78,43 @@
         <a href="{{ route('penjualan.returns.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'pending', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'pending') }}">
             <span>Menunggu (Draft)</span>
-            <span>({{ $counts['pending'] }})</span>
+            <span>({{ formatNumber($counts['pending']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'received', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'received') }}">
             <span>Diterima Gudang</span>
-            <span>({{ $counts['received'] }})</span>
+            <span>({{ formatNumber($counts['received']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'qc_inspection', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'qc_inspection') }}">
             <span>Inspeksi QC</span>
-            <span>({{ $counts['qc_inspection'] }})</span>
+            <span>({{ formatNumber($counts['qc_inspection']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'approved', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'approved') }}">
             <span>Disetujui</span>
-            <span>({{ $counts['approved'] }})</span>
+            <span>({{ formatNumber($counts['approved']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'completed', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'completed') }}">
             <span>Selesai</span>
-            <span>({{ $counts['completed'] }})</span>
+            <span>({{ formatNumber($counts['completed']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.returns.index', ['tab' => 'rejected', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
            class="{{ $tabClass($tab === 'rejected') }}">
             <span>Ditolak</span>
-            <span>({{ $counts['rejected'] }})</span>
+            <span>({{ formatNumber($counts['rejected']) }})</span>
         </a>
     </div>
 
@@ -251,7 +251,7 @@
                             {{-- Jumlah Item --}}
                             <td class="py-3 px-4 text-center">
                                 <span class="font-bold text-gray-900 text-xs">
-                                    {{ count($item->customerReturnItems) }} jenis
+                                    {{ formatNumber(count($item->customerReturnItems)) }} jenis
                                 </span>
                                 <span class="text-[10px] text-gray-400 block mt-0.5">
                                     ({{ (float)$totalItemsCount }} pcs)

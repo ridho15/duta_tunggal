@@ -461,7 +461,7 @@
                     <dl class="space-y-2.5 mt-3 text-xs">
                         <div class="flex justify-between items-center text-gray-600">
                             <span>Jumlah Faktur Dipilih</span>
-                            <span class="font-bold text-gray-900" x-text="selectedInvoices.length + ' Faktur'"></span>
+                            <span class="font-bold text-gray-900" x-text="Number(selectedInvoices.length).toLocaleString('id-ID') + ' Faktur'"></span>
                         </div>
                         <div class="flex justify-between items-center text-gray-600">
                             <span>Total Sisa Hutang Terpilih</span>

@@ -107,7 +107,7 @@
             </div>
 
             <div class="text-xs text-gray-400">
-                Menampilkan {{ $productions->firstItem() ?? 0 }} - {{ $productions->lastItem() ?? 0 }} dari {{ $productions->total() }} data
+                Menampilkan {{ $productions->firstItem() ?? 0 }} - {{ $productions->lastItem() ?? 0 }} dari {{ formatNumber($productions->total()) }} data
             </div>
         </div>
 

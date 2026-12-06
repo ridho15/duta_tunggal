@@ -27,7 +27,7 @@
     </div>
 
     @if ($unbilledCount > 0)
-        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">{{ $unbilledCount }} REF biaya pihak ke-3 belum ditagih vendor.</p>
+        <p class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">{{ formatNumber($unbilledCount) }} REF biaya pihak ke-3 belum ditagih vendor.</p>
     @endif
 
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status">
@@ -35,7 +35,7 @@
             <a href="{{ route('pembelian.cost-bills.index', ['tab' => $key === 'semua' ? null : $key, 'q' => $search ?: null]) }}"
                class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $activeTab === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($activeTab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">{{ $counts[$key] ?? 0 }}</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">{{ formatNumber($counts[$key] ?? 0) }}</span>
             </a>
         @endforeach
     </nav>

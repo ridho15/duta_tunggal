@@ -202,7 +202,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-200 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Riwayat Mutasi ({{ count($movements) }})
+                Riwayat Mutasi ({{ formatNumber(count($movements)) }})
             </div>
             <div class="text-[11px] text-gray-500 font-mono">
                 Periode: {{ date('d M Y', strtotime($filters['start_date'])) }} s/d {{ date('d M Y', strtotime($filters['end_date'])) }}

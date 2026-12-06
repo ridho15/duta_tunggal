@@ -111,7 +111,7 @@
                     class="py-3 px-3 text-xs font-bold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition {{ $activeTab === $key ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
                 >
                     <span>{{ $tab['label'] }}</span>
-                    <span class="font-normal">({{ $tab['count'] }})</span>
+                    <span class="font-normal">({{ formatNumber($tab['count']) }})</span>
                 </a>
             @endforeach
         </div>

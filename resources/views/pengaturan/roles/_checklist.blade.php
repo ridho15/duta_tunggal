@@ -31,12 +31,12 @@
             >
         </label>
         <div class="text-sm text-gray-700 lg:px-3" aria-live="polite">
-            <span class="font-bold text-gray-900" x-text="totalAllowed()"></span>
-            dari <span x-text="allKeys.length"></span> akses diizinkan
+            <span class="font-bold text-gray-900" x-text="Number(totalAllowed()).toLocaleString('id-ID')"></span>
+            dari <span x-text="Number(allKeys.length).toLocaleString('id-ID')"></span> akses diizinkan
             <template x-if="mode === 'user'">
                 <span class="block text-xs text-gray-600">
-                    <span class="font-semibold text-[#15803d]" x-text="'+' + addedCount() + ' ditambah'"></span>,
-                    <span class="font-semibold text-red-700" x-text="'-' + revokedCount() + ' dicabut'"></span> khusus user ini
+                    <span class="font-semibold text-[#15803d]" x-text="'+' + Number(addedCount()).toLocaleString('id-ID') + ' ditambah'"></span>,
+                    <span class="font-semibold text-red-700" x-text="'-' + Number(revokedCount()).toLocaleString('id-ID') + ' dicabut'"></span> khusus user ini
                 </span>
             </template>
         </div>

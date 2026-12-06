@@ -202,7 +202,7 @@
                 </h3>
                 <p class="text-xs text-gray-500 mt-0.5">
                     Cabang: <span class="font-semibold text-gray-800">{{ $selectedCabang ? $selectedCabang->nama : 'Semua cabang' }}</span>
-                    &bull; {{ count($reportData['rows']) }} akun
+                    &bull; {{ formatNumber(count($reportData['rows'])) }} akun
                 </p>
             </div>
         </div>

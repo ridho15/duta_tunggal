@@ -87,7 +87,7 @@
                class="text-xs rounded-full px-3.5 py-1.5 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#15803d] text-white border border-[#15803d] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if($tab['count'] > 0)
-                    <span>({{ $tab['count'] }})</span>
+                    <span>({{ formatNumber($tab['count']) }})</span>
                 @endif
             </a>
         @endforeach

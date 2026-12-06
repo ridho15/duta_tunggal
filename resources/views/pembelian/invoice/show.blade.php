@@ -310,7 +310,7 @@
                 class="px-4 py-2 text-xs font-bold rounded-lg transition"
                 :class="activeTab === 'items' ? 'bg-white text-[#15803d] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
             >
-                Rincian Barang ({{ $invoice->invoiceItem->count() }})
+                Rincian Barang ({{ formatNumber($invoice->invoiceItem->count()) }})
             </button>
             <button
                 type="button"

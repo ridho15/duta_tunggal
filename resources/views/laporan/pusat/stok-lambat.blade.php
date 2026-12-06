@@ -57,7 +57,7 @@
                     @php $v = $summary[$key]['value']; $sel = $bucket === $key; @endphp
                     <li>
                         <a href="{{ $q(['kelompok' => $key]) }}" class="grid grid-cols-[1fr_auto] sm:grid-cols-[18rem_1fr_9rem] gap-x-3 gap-y-1 items-center rounded-xl px-2 py-1.5 text-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 {{ $sel ? 'bg-gray-50 font-bold' : '' }}" @if ($sel) aria-current="true" @endif>
-                            <span class="text-gray-800">{{ $label }} <span class="text-xs font-normal text-gray-600">({{ $summary[$key]['products'] }} produk)</span></span>
+                            <span class="text-gray-800">{{ $label }} <span class="text-xs font-normal text-gray-600">({{ formatNumber($summary[$key]['products']) }} produk)</span></span>
                             <span class="order-last col-span-2 sm:col-span-1 sm:order-none h-2.5 rounded bg-gray-100 overflow-hidden" aria-hidden="true">
                                 <span class="block h-full {{ $tone[$key] }}" style="width: {{ $v / $total * 100 }}%"></span>
                             </span>

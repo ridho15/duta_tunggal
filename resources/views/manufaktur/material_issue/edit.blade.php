@@ -439,7 +439,7 @@
             totalCost += (qty * cost);
         });
 
-        document.getElementById('displayTotalRows').innerText = `${count} baris`;
+        document.getElementById('displayTotalRows').innerText = `${Number(count).toLocaleString('id-ID')} baris`;
         document.getElementById('displayTotalCost').innerText = 'Rp ' + formatRupiah(totalCost);
     }
 

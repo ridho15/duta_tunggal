@@ -93,7 +93,7 @@
         </div>
 
         <div style="text-align: right; font-size: 12px;">
-            <b>{{ $deliveryOrders->count() }} DO</b> · {{ count($aggregatedItems) }} produk · {{ (int) collect($aggregatedItems)->sum('total_quantity') }} pcs<br>
+            <b>{{ formatNumber($deliveryOrders->count()) }} DO</b> · {{ formatNumber(count($aggregatedItems)) }} produk · {{ (int) collect($aggregatedItems)->sum('total_quantity') }} pcs<br>
             <span style="color: #6b7280;">Urutan: Rak → Produk</span>
         </div>
     </div>
@@ -154,7 +154,7 @@
                     <td>
                         <b>{{ $do->do_number }}</b> · {{ $customer->name ?? 'Customer' }}
                     </td>
-                    <td>{{ $itemsCount }} barang · {{ $pcsCount }} pcs</td>
+                    <td>{{ formatNumber($itemsCount) }} barang · {{ formatNumber($pcsCount) }} pcs</td>
                     <td style="color: #6b7280;">Dicek: ________________</td>
                 </tr>
             @endforeach

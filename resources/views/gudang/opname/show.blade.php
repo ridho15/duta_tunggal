@@ -259,13 +259,13 @@
             {{-- Total Item --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-xs font-semibold text-gray-600 block mb-1">Total Produk</span>
-                <span class="text-xl font-bold font-mono text-gray-900">{{ $summary['total_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-gray-900">{{ formatNumber($summary['total_items']) }}</span>
             </div>
 
             {{-- Dihitung --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-xs font-semibold text-gray-600 block mb-1">Telah Dihitung</span>
-                <span class="text-xl font-bold font-mono text-sky-600">{{ $summary['counted_items'] }} / {{ $summary['total_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-sky-600">{{ formatNumber($summary['counted_items']) }} / {{ formatNumber($summary['total_items']) }}</span>
             </div>
 
             {{-- Cocok --}}
@@ -307,7 +307,7 @@
                 <div class="p-4 bg-gray-50/80 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div class="flex items-center gap-2">
                         <h3 class="text-xs font-bold text-gray-700">
-                            Hasil Hitung Fisik ({{ $opname->items->count() }})
+                            Hasil Hitung Fisik ({{ formatNumber($opname->items->count()) }})
                         </h3>
                     </div>
 

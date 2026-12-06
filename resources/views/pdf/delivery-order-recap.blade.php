@@ -177,7 +177,7 @@
             </table>
 
             <div class="driver-summary">
-                Total DO: {{ count($orders) }} &nbsp;|&nbsp; Total Item: {{ $driverTotal }}
+                Total DO: {{ formatNumber(count($orders)) }} &nbsp;|&nbsp; Total Item: {{ formatNumber($driverTotal) }}
             </div>
         </div>
     @endforeach
@@ -186,15 +186,15 @@
         <table>
             <tr>
                 <td>Total DO Keseluruhan</td>
-                <td>{{ collect($driverGroups)->sum(fn($orders) => count($orders)) }}</td>
+                <td>{{ formatNumber(collect($driverGroups)->sum(fn($orders) => count($orders))) }}</td>
             </tr>
             <tr>
                 <td>Total Item Keseluruhan</td>
-                <td>{{ $grandTotal }}</td>
+                <td>{{ formatNumber($grandTotal) }}</td>
             </tr>
             <tr>
                 <td>Jumlah Driver</td>
-                <td>{{ count($driverGroups) }}</td>
+                <td>{{ formatNumber(count($driverGroups)) }}</td>
             </tr>
         </table>
     </div>

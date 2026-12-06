@@ -10,7 +10,7 @@
 <table class="kpis"><tr>
     <td><div class="l">Total penjualan (Rp)</div><div class="v">{{ $rp($summary['total']) }}</div></td>
     <td><div class="l">Qty terjual</div><div class="v">{{ $num($summary['qty']) }}</div></td>
-    <td><div class="l">Jumlah faktur</div><div class="v">{{ $summary['invoices'] }}</div></td>
+    <td><div class="l">Jumlah faktur</div><div class="v">{{ formatNumber($summary['invoices']) }}</div></td>
     <td><div class="l">Nilai retur (Rp)</div><div class="v">{{ $rp($summary['returns']) }}</div></td>
 </tr></table>
 <table class="t">

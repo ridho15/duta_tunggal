@@ -132,7 +132,7 @@
                 <div class="p-3 bg-blue-50/50 rounded-xl border border-blue-100">
                     <span class="text-[10.5px] font-bold text-blue-700 block">Jumlah Mutasi</span>
                     <span class="text-sm font-bold text-blue-900 block mt-1">
-                        {{ $ledgerEntries->count() }} Baris Transaksi
+                        {{ formatNumber($ledgerEntries->count()) }} Baris Transaksi
                     </span>
                 </div>
             </div>

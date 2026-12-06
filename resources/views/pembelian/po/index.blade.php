@@ -74,7 +74,7 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-gray-900">{{ $kpi['draft_count'] ?? 0 }}</span>
+                <span class="text-2xl font-bold text-gray-900">{{ formatNumber($kpi['draft_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Draf</span>
             </div>
             <span class="text-xs text-gray-500 mt-1 block">Menunggu verifikasi / diajukan</span>
@@ -91,7 +91,7 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-gray-900">{{ $kpi['active_or_approved_count'] ?? 0 }}</span>
+                <span class="text-2xl font-bold text-gray-900">{{ formatNumber($kpi['active_or_approved_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-indigo-700 bg-indigo-100 px-1.5 py-0.5 rounded">Proses</span>
             </div>
         </div>
@@ -107,7 +107,7 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-gray-900">{{ $kpi['completed_count'] ?? 0 }}</span>
+                <span class="text-2xl font-bold text-gray-900">{{ formatNumber($kpi['completed_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Completed</span>
             </div>
         </div>
@@ -136,7 +136,7 @@
                 >
                     <span>{{ $tabInfo['label'] }}</span>
                     <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === $key ? 'bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0] font-bold' : 'bg-gray-100 text-gray-600' }}">
-                        {{ $tabInfo['count'] }}
+                        {{ formatNumber($tabInfo['count']) }}
                     </span>
                 </a>
             @endforeach

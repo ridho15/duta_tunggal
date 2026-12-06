@@ -434,7 +434,7 @@ function toggleDeliveryMethod(method) {
 
 function updateSelectedCount() {
     const count = document.querySelectorAll('.doc-checkbox:checked').length;
-    document.getElementById('selectedCountText').innerText = count;
+    document.getElementById('selectedCountText').innerText = Number(count).toLocaleString('id-ID');
 }
 
 // Quick Driver Modal

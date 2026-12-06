@@ -507,7 +507,7 @@
             @if($data['has_unbalanced_entries'])
                 <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-900">
                     <div class="font-bold mb-1">Ada jurnal tidak seimbang</div>
-                    <p>{{ count($data['unbalanced_entries']) }} jurnal debit ≠ kredit. Periksa di Jurnal Umum.</p>
+                    <p>{{ formatNumber(count($data['unbalanced_entries'])) }} jurnal debit ≠ kredit. Periksa di Jurnal Umum.</p>
                 </div>
             @endif
 

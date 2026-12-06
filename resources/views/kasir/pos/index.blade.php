@@ -823,7 +823,7 @@
         });
 
         cartContainer.innerHTML = html;
-        cartCountBadge.innerText = `${cart.length} item produk`;
+        cartCountBadge.innerText = `${cart.length.toLocaleString('id-ID')} item produk`;
 
         if (hasPriceBoundaryViolation) {
             priceBoundaryMessage.innerHTML = violationMessages.join('<br>');

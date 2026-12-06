@@ -78,37 +78,37 @@
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'paid', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'paid') }}">
             <span>Lunas Penuh</span>
-            <span>({{ $counts['paid'] }})</span>
+            <span>({{ formatNumber($counts['paid']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'partial', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'partial') }}">
             <span>Sebagian (Partial)</span>
-            <span>({{ $counts['partial'] }})</span>
+            <span>({{ formatNumber($counts['partial']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'draft', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'draft') }}">
             <span>Draft</span>
-            <span>({{ $counts['draft'] }})</span>
+            <span>({{ formatNumber($counts['draft']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'cancelled', 'q' => $search, 'cabang_id' => $cabangId, 'payment_method' => $paymentMethod]) }}"
            class="{{ $tabClass($tab === 'cancelled') }}">
             <span>Dibatalkan</span>
-            <span>({{ $counts['cancelled'] }})</span>
+            <span>({{ formatNumber($counts['cancelled']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.receipts.index', ['tab' => 'titip', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'titip') }}">
             <span>Titip Dana</span>
-            <span>({{ $counts['titip'] ?? 0 }})</span>
+            <span>({{ formatNumber($counts['titip'] ?? 0) }})</span>
         </a>
     </div>
 

@@ -28,10 +28,10 @@
                         <p class="text-gray-700">{{ $log->note }}</p>
                     @endif
                     @if ($log->added)
-                        <p class="mt-1 text-[#14532d]"><span class="font-semibold">{{ $log->target_type === 'user' ? 'Akses khusus baru:' : 'Diizinkan:' }}</span> {{ collect($log->added)->take(8)->map($fmt)->implode(', ') }}@if (count($log->added) > 8), dan {{ count($log->added) - 8 }} lainnya @endif</p>
+                        <p class="mt-1 text-[#14532d]"><span class="font-semibold">{{ $log->target_type === 'user' ? 'Akses khusus baru:' : 'Diizinkan:' }}</span> {{ collect($log->added)->take(8)->map($fmt)->implode(', ') }}@if (count($log->added) > 8), dan {{ formatNumber(count($log->added) - 8) }} lainnya @endif</p>
                     @endif
                     @if ($log->removed)
-                        <p class="mt-1 text-red-800"><span class="font-semibold">{{ $log->target_type === 'user' ? 'Kembali ikut peran:' : 'Dilepas:' }}</span> {{ collect($log->removed)->take(8)->map($fmt)->implode(', ') }}@if (count($log->removed) > 8), dan {{ count($log->removed) - 8 }} lainnya @endif</p>
+                        <p class="mt-1 text-red-800"><span class="font-semibold">{{ $log->target_type === 'user' ? 'Kembali ikut peran:' : 'Dilepas:' }}</span> {{ collect($log->removed)->take(8)->map($fmt)->implode(', ') }}@if (count($log->removed) > 8), dan {{ formatNumber(count($log->removed) - 8) }} lainnya @endif</p>
                     @endif
                 </li>
             @endforeach

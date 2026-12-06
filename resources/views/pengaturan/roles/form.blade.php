@@ -73,7 +73,7 @@
 
             @if ($role && isset($usersCount))
                 <p class="md:col-span-2 text-xs text-gray-700">
-                    Dipakai <b>{{ $usersCount }}</b> user.
+                    Dipakai <b>{{ formatNumber($usersCount) }}</b> user.
                     @if ($usersCount > 0)
                         <a href="{{ route('settings.users.index', ['role' => $role->name]) }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Lihat user</a>
                     @endif

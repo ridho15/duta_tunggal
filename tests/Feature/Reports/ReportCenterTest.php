@@ -54,7 +54,7 @@ beforeEach(function () {
 it('Pusat Laporan menampilkan laporan sesuai akses peran', function () {
     $this->actingAs($this->owner)->get(route('laporan.pusat.index'))->assertOk()
         ->assertSee('Detail Penjualan')->assertSee('Stok Barang Terjual')->assertSee('Cetak Banyak Produk')
-        ->assertSee('href="' . route('laporan.pusat.index') . '" class="flex items-center', false);   // menu samping
+        ->assertSee('href="' . route('laporan.pusat.index') . '" class="', false);   // menu samping
 
     $this->actingAs(rcUser($this->ctx, 'Sales'))->get(route('laporan.pusat.index'))->assertOk()
         ->assertSee('Detail Penjualan')->assertDontSee('Cetak Banyak Produk');

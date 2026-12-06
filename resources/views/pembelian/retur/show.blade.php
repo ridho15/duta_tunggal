@@ -372,7 +372,7 @@
                 class="pb-3 border-b-2 transition"
                 :class="activeTab === 'items' ? 'border-[#15803d] text-[#15803d] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
-                Daftar Barang yang Diretur ({{ $return->purchaseReturnItem->count() }})
+                Daftar Barang yang Diretur ({{ formatNumber($return->purchaseReturnItem->count()) }})
             </button>
 
             <button
@@ -390,7 +390,7 @@
                 class="pb-3 border-b-2 transition"
                 :class="activeTab === 'journal' ? 'border-[#15803d] text-[#15803d] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
-                Jurnal Akuntansi (GL) ({{ $journalEntries->count() }})
+                Jurnal Akuntansi (GL) ({{ formatNumber($journalEntries->count()) }})
             </button>
 
             <button
@@ -408,7 +408,7 @@
     <div x-show="activeTab === 'items'" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-5 border-b border-gray-100 flex items-center justify-between">
             <h2 class="text-sm font-bold text-gray-900">Barang &amp; Harga PO</h2>
-            <span class="text-xs text-gray-500">{{ $return->purchaseReturnItem->count() }} Macam Produk</span>
+            <span class="text-xs text-gray-500">{{ formatNumber($return->purchaseReturnItem->count()) }} Macam Produk</span>
         </div>
 
         <div class="overflow-x-auto">

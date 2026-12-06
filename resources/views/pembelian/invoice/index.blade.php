@@ -59,7 +59,7 @@
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-xl font-bold text-amber-700">Rp {{ number_format($kpi['unpaid_amount'] ?? 0, 0, ',', '.') }}</span>
             </div>
-            <span class="text-xs text-gray-500 mt-1 block">{{ $counts['unpaid'] ?? 0 }} faktur menunggu pembayaran</span>
+            <span class="text-xs text-gray-500 mt-1 block">{{ formatNumber($counts['unpaid'] ?? 0) }} faktur menunggu pembayaran</span>
         </div>
 
         {{-- Jatuh Tempo (Overdue) --}}
@@ -73,7 +73,7 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-red-600">{{ $kpi['overdue_count'] ?? 0 }}</span>
+                <span class="text-2xl font-bold text-red-600">{{ formatNumber($kpi['overdue_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-red-700 bg-red-100 px-1.5 py-0.5 rounded">Perhatian</span>
             </div>
         </div>
@@ -89,7 +89,7 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-gray-900">{{ $kpi['paid_count'] ?? 0 }}</span>
+                <span class="text-2xl font-bold text-gray-900">{{ formatNumber($kpi['paid_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Lunas</span>
             </div>
         </div>
@@ -116,7 +116,7 @@
                 >
                     <span>{{ $tab['label'] }}</span>
                     <span class="text-[11px] px-1.5 py-0.5 rounded-full {{ $activeTab === $key ? 'bg-[#15803d]/10 text-[#15803d] font-bold' : 'bg-gray-200 text-gray-600' }}">
-                        {{ $tab['count'] }}
+                        {{ formatNumber($tab['count']) }}
                     </span>
                 </a>
             @endforeach

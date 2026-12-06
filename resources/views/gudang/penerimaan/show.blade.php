@@ -346,7 +346,7 @@
                         <h3 class="text-sm font-bold text-gray-900">Rincian Barang yang Diterima</h3>
                     </div>
                     <span class="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-lg font-mono">
-                        {{ $receipt->purchaseReceiptItem->count() }} Baris Barang
+                        {{ formatNumber($receipt->purchaseReceiptItem->count()) }} Baris Barang
                     </span>
                 </div>
 
@@ -459,7 +459,7 @@
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <h3 class="text-sm font-bold text-gray-900">Foto Surat Jalan & Barang</h3>
                     <span class="text-xs text-gray-400 font-mono">
-                        {{ $receipt->purchaseReceiptPhoto->count() }} Lampiran
+                        {{ formatNumber($receipt->purchaseReceiptPhoto->count()) }} Lampiran
                     </span>
                 </div>
 
@@ -507,7 +507,7 @@
                 <div class="space-y-3 text-sm">
                     <div class="flex justify-between items-center py-1">
                         <span class="text-gray-500">Total Baris Barang</span>
-                        <span class="font-bold text-gray-900 font-mono">{{ $receipt->purchaseReceiptItem->count() }} item</span>
+                        <span class="font-bold text-gray-900 font-mono">{{ formatNumber($receipt->purchaseReceiptItem->count()) }} item</span>
                     </div>
 
                     <div class="flex justify-between items-center py-1 border-t border-gray-100">

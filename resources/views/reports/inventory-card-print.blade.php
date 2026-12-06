@@ -243,7 +243,7 @@
     <div class="info-bar">
         <div class="info-badge">Produk: <strong>{{ $data['product_label'] }}</strong></div>
         <div class="info-badge">Gudang: <strong>{{ $data['warehouse_label'] }}</strong></div>
-        <div class="info-badge">Jumlah Baris: <strong>{{ count($data['rows']) }}</strong></div>
+        <div class="info-badge">Jumlah Baris: <strong>{{ formatNumber(count($data['rows'])) }}</strong></div>
     </div>
 
     {{-- ---- Table ---- --}}

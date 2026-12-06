@@ -54,28 +54,28 @@
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_stok', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_stok' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Menunggu konfirmasi stok ({{ $counts['menunggu_stok'] }})
+                Menunggu konfirmasi stok ({{ formatNumber($counts['menunggu_stok']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'siap_dicek', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'siap_dicek' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Siap dicek ({{ $counts['siap_dicek'] }})
+                Siap dicek ({{ formatNumber($counts['siap_dicek']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_sj', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_sj' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Menunggu SJ ({{ $counts['menunggu_sj'] }})
+                Menunggu SJ ({{ formatNumber($counts['menunggu_sj']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'terkirim', 'warehouse_id' => $currentWarehouseId]) }}"
                 class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'terkirim' ? 'bg-[#15803d] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
-                Terkirim hari ini ({{ $counts['terkirim'] }})
+                Terkirim hari ini ({{ formatNumber($counts['terkirim']) }})
             </a>
         </div>
     </div>

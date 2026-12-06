@@ -37,18 +37,18 @@
                 Rp {{ number_format($totalUnpaidAmount, 0, ',', '.') }}
             </div>
             <span class="text-xs text-gray-500 mt-0.5 block">
-                {{ $counts['unpaid'] }} invoice
+                {{ formatNumber($counts['unpaid']) }} invoice
             </span>
         </div>
 
         <div class="flex items-center gap-3">
             <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs">
                 <span class="text-gray-400 block text-[11px]">Jatuh Tempo:</span>
-                <span class="font-extrabold text-amber-900 text-sm block">{{ $counts['overdue'] }} Faktur</span>
+                <span class="font-extrabold text-amber-900 text-sm block">{{ formatNumber($counts['overdue']) }} Faktur</span>
             </div>
             <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs">
                 <span class="text-gray-400 block text-[11px]">Sudah Lunas:</span>
-                <span class="font-extrabold text-emerald-900 text-sm block">{{ $counts['paid'] }} Faktur</span>
+                <span class="font-extrabold text-emerald-900 text-sm block">{{ formatNumber($counts['paid']) }} Faktur</span>
             </div>
         </div>
     </div>
@@ -66,25 +66,25 @@
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'unpaid', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'unpaid') }}">
             <span>Menunggu Pembayaran</span>
-            <span>({{ $counts['unpaid'] }})</span>
+            <span>({{ formatNumber($counts['unpaid']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'overdue', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'overdue') }}">
             <span>Jatuh Tempo</span>
-            <span>({{ $counts['overdue'] }})</span>
+            <span>({{ formatNumber($counts['overdue']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.invoices.index', ['tab' => 'paid', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'paid') }}">
             <span>Lunas</span>
-            <span>({{ $counts['paid'] }})</span>
+            <span>({{ formatNumber($counts['paid']) }})</span>
         </a>
     </div>
 
@@ -146,7 +146,7 @@
                                     {{ $inv->invoice_number }}
                                 </a>
                                 <span class="text-xs text-gray-400 block mt-0.5">
-                                    {{ count($inv->surat_jalan_ids ?? []) }} Surat Jalan
+                                    {{ formatNumber(count($inv->surat_jalan_ids ?? [])) }} Surat Jalan
                                 </span>
                             </td>
 

@@ -224,7 +224,7 @@
                 <div class="group-section">
                     <div class="group-header">
                         {{ $groupBy === 'driver' ? 'Driver: ' . $groupKey : 'Tanggal: ' . \Carbon\Carbon::parse($groupKey)->format('d/m/Y') }}
-                        ({{ $suratJalans->count() }} SJ)
+                        ({{ formatNumber($suratJalans->count()) }} SJ)
                     </div>
                 </div>
             @endif

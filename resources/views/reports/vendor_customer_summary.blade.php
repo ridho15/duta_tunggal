@@ -25,8 +25,8 @@
     </div>
 
     <div class="summary">
-        <div><strong>Total Records:</strong> {{ $data->count() }}</div>
-        <div><strong>Total Transaksi:</strong> {{ $data->sum('transaction_count') }}</div>
+        <div><strong>Total Records:</strong> {{ formatNumber($data->count()) }}</div>
+        <div><strong>Total Transaksi:</strong> {{ formatNumber($data->sum('transaction_count')) }}</div>
         <div><strong>Total Nilai:</strong> Rp {{ number_format($data->sum('total_amount'), 0, ',', '.') }}</div>
     </div>
 
@@ -49,7 +49,7 @@
                 <td class="text-center">{{ $index + 1 }}</td>
                 <td>{{ $item->code ?? '-' }}</td>
                 <td>{{ $item->name ?? '-' }}</td>
-                <td class="text-center">{{ $item->transaction_count ?? 0 }}</td>
+                <td class="text-center">{{ formatNumber($item->transaction_count ?? 0) }}</td>
                 <td class="text-right">Rp {{ number_format($item->total_amount ?? 0, 0, ',', '.') }}</td>
                 <td class="text-right">Rp {{ number_format($item->average_amount ?? 0, 0, ',', '.') }}</td>
                 <td>{{ $item->last_transaction_date ? (\is_string($item->last_transaction_date) ? $item->last_transaction_date : $item->last_transaction_date->format('Y-m-d')) : '-' }}</td>
@@ -59,7 +59,7 @@
             @if($data->count() > 0)
             <tr class="total-row">
                 <td colspan="3" class="text-right"><strong>TOTAL</strong></td>
-                <td class="text-center"><strong>{{ $data->sum('transaction_count') }}</strong></td>
+                <td class="text-center"><strong>{{ formatNumber($data->sum('transaction_count')) }}</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($data->sum('total_amount'), 0, ',', '.') }}</strong></td>
                 <td class="text-right"><strong>Rp {{ number_format($data->avg('average_amount'), 0, ',', '.') }}</strong></td>
                 <td colspan="2"></td>

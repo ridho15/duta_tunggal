@@ -783,7 +783,7 @@
 
         document.getElementById('summarySubtotal').innerText = formatRupiah(subtotalBarang);
         document.getElementById('summaryTotal').innerText = formatRupiah(grandTotal);
-        document.getElementById('itemCountLabel').innerText = `${rows.length} item`;
+        document.getElementById('itemCountLabel').innerText = `${rows.length.toLocaleString('id-ID')} item`;
 
         // Update Price Violation Alert
         const alertEl = document.getElementById('priceViolationAlert');

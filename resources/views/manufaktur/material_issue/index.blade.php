@@ -45,9 +45,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 mt-2 text-[11px] text-gray-500">
-                <span class="font-semibold text-emerald-600">{{ $issueCount }} Ambil</span>
+                <span class="font-semibold text-emerald-600">{{ formatNumber($issueCount) }} Ambil</span>
                 <span>•</span>
-                <span class="font-semibold text-amber-600">{{ $returnCount }} Retur</span>
+                <span class="font-semibold text-amber-600">{{ formatNumber($returnCount) }} Retur</span>
             </div>
         </div>
 
@@ -225,7 +225,7 @@
                                         </span>
                                     @endif
                                 </div>
-                                <p class="text-[11px] text-gray-400 mt-0.5">{{ $issue->items->count() }} bahan</p>
+                                <p class="text-[11px] text-gray-400 mt-0.5">{{ formatNumber($issue->items->count()) }} bahan</p>
                             </td>
 
                             <td class="py-3.5 px-4">

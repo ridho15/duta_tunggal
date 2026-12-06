@@ -79,7 +79,7 @@
 
         {{-- Dynamic Progress Text --}}
         <div class="text-xs text-gray-500 text-center font-medium pt-1" id="checkedStatusText">
-            0 dari {{ $totalCount }} barang sudah dicek
+            0 dari {{ formatNumber($totalCount) }} barang sudah dicek
         </div>
 
         {{-- Actions --}}
@@ -188,7 +188,7 @@
         const submitBtn = document.getElementById('submitKirimBtn');
         const hintText = document.getElementById('hintText');
 
-        statusText.innerText = `${checkedCount} dari ${totalItems} barang sudah dicek`;
+        statusText.innerText = `${Number(checkedCount).toLocaleString('id-ID')} dari ${Number(totalItems).toLocaleString('id-ID')} barang sudah dicek`;
 
         if (checkedCount === totalItems && totalItems > 0) {
             submitBtn.disabled = false;

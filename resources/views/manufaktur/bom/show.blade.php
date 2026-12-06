@@ -146,7 +146,7 @@
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
                         <h2 class="text-xs font-extrabold text-gray-500">
-                            Komponen Bahan Baku ({{ $billOfMaterial->items->count() }})
+                            Komponen Bahan Baku ({{ formatNumber($billOfMaterial->items->count()) }})
                         </h2>
                     </div>
                 </div>

@@ -73,12 +73,12 @@
                                     </p>
                                 </td>
                                 <td class="px-4 py-3 min-w-40">
-                                    <p class="text-xs text-gray-800"><b>{{ $counts[$role->id] }}</b> dari {{ $totalKeys }}</p>
+                                    <p class="text-xs text-gray-800"><b>{{ formatNumber($counts[$role->id]) }}</b> dari {{ $totalKeys }}</p>
                                     <div class="mt-1 h-1.5 w-32 rounded-full bg-gray-200" role="img" aria-label="{{ $pct }} persen akses">
                                         <div class="h-1.5 rounded-full bg-[#15803d]" style="width: {{ $pct }}%"></div>
                                     </div>
                                 </td>
-                                <td class="px-4 py-3 text-gray-800">{{ $role->users_count }}</td>
+                                <td class="px-4 py-3 text-gray-800">{{ formatNumber($role->users_count) }}</td>
                                 <td class="px-4 py-3"><x-ui.created-at :model="$role" /></td>
                                 <td class="px-4 py-3">
                                     <div class="flex flex-wrap justify-end gap-2">

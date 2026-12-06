@@ -197,7 +197,7 @@
 
                             {{-- Gudang Terhubung --}}
                             <td class="py-3 px-4 text-center">
-                                {{ $c->warehouse_count }}
+                                {{ formatNumber($c->warehouse_count) }}
                             </td>
 
                             {{-- Kenaikan Harga --}}

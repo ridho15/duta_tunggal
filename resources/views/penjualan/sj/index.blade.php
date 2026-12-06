@@ -42,25 +42,25 @@
         <a href="{{ route('penjualan.sj.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'terbit', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'terbit') }}">
             <span>Terbit</span>
-            <span>({{ $counts['terbit'] }})</span>
+            <span>({{ formatNumber($counts['terbit']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'draft', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'draft') }}">
             <span>Draft</span>
-            <span>({{ $counts['draft'] }})</span>
+            <span>({{ formatNumber($counts['draft']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.sj.index', ['tab' => 'dibatalkan', 'q' => $search, 'cabang_id' => $cabangId]) }}"
            class="{{ $tabClass($tab === 'dibatalkan') }}">
             <span>Dibatalkan</span>
-            <span>({{ $counts['dibatalkan'] }})</span>
+            <span>({{ formatNumber($counts['dibatalkan']) }})</span>
         </a>
     </div>
 

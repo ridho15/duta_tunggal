@@ -24,9 +24,9 @@
 
     $itemClass = function (bool $isActive) {
         if ($isActive) {
-            return 'flex items-center gap-3 px-2.5 py-2 rounded-xl bg-[#ecfdf3] border border-[#bbf7d0] text-[#14532d] font-bold text-sm tracking-tight transition';
+            return 'nav-active flex items-center gap-3 px-2.5 py-2 min-h-11 lg:min-h-0 rounded-xl bg-[#ecfdf3] border border-[#bbf7d0] text-[#14532d] font-bold text-sm tracking-tight transition';
         }
-        return 'flex items-center gap-3 px-2.5 py-2 rounded-xl border border-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-sm tracking-tight transition';
+        return 'flex items-center gap-3 px-2.5 py-2 min-h-11 lg:min-h-0 rounded-xl border border-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-sm tracking-tight transition';
     };
 @endphp
 
@@ -68,15 +68,15 @@
                 type="search"
                 autocomplete="off"
                 placeholder="Cari menu..."
-                class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-400 focus:bg-white focus:border-[#86efac] focus:ring-2 focus:ring-[#bbf7d0] focus:outline-none"
+                class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-[#86efac] focus:ring-2 focus:ring-[#bbf7d0] focus:outline-none"
                 aria-describedby="menuSearchHint"
             >
-            <kbd id="menuSearchHint" class="hidden lg:inline absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-400 border border-gray-200 rounded px-1">Ctrl K</kbd>
+            <kbd id="menuSearchHint" class="hidden lg:inline absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1">Ctrl K</kbd>
         </div>
     </div>
 
     {{-- Menu Scroll Container --}}
-    <div id="sidebarMenu" class="flex-1 overflow-y-auto px-2 py-3 space-y-4 custom-scrollbar">
+    <div id="sidebarMenu" class="flex-1 overflow-y-auto px-2 py-3 space-y-1 custom-scrollbar">
         <p id="menuSearchEmpty" class="hidden px-2.5 py-2 text-sm text-gray-500">Menu tidak ditemukan. Coba kata lain, mis. "invoice", "stok", "hutang".</p>
 
         {{-- BERANDA / DASHBOARD --}}
@@ -99,7 +99,7 @@
                 @endif
                 @if (isset($tugasCount) && $tugasCount > 0)
                     <span class="text-[11px] font-bold bg-[#15803d] text-white rounded-full px-2 py-0.2">
-                        {{ $tugasCount }}
+                        {{ number_format((int) $tugasCount, 0, ',', '.') }}
                     </span>
                 @endif
             </a>
@@ -108,9 +108,12 @@
         {{-- MODUL PENJUALAN --}}
         @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Penjualan
-                </div>
+                <button type="button" data-nav-group="penjualan" aria-expanded="true" aria-controls="nav-group-penjualan"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Penjualan</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-penjualan" data-nav-items class="space-y-0.5">
 
 
                     @if ($can('penjualan.quotations.index'))
@@ -224,15 +227,19 @@
                         <span>Laporan Penjualan</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
         {{-- MODUL GUDANG --}}
         @if ($canAny(['gudang.kiriman.index', 'gudang.retur-do.index', 'gudang.penerimaan.index', 'gudang.stok.index', 'gudang.transfer.index', 'gudang.opname.index', 'gudang.adjustment.index', 'gudang.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Gudang & Stok
-                </div>
+                <button type="button" data-nav-group="gudang-stok" aria-expanded="true" aria-controls="nav-group-gudang-stok"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Gudang & Stok</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-gudang-stok" data-nav-items class="space-y-0.5">
 
                     @if ($can('gudang.kiriman.index'))
                     <a href="{{ route('gudang.kiriman.index') ?? '#' }}" class="{{ $itemClass(request()->is('gudang/kiriman*')) }}">
@@ -257,7 +264,7 @@
                         </svg>
                         <span class="flex-1">Persetujuan Retur DO</span>
                         @if ($pendingDoReturns > 0)
-                            <span class="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">{{ $pendingDoReturns }}</span>
+                            <span class="min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">{{ number_format($pendingDoReturns, 0, ',', '.') }}</span>
                         @endif
                     </a>
                     @endif
@@ -319,15 +326,19 @@
                         <span>Laporan Stok & Mutasi</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
         {{-- MODUL PRODUKSI & MANUFAKTUR --}}
         @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Produksi & Manufaktur
-                </div>
+                <button type="button" data-nav-group="produksi-manufaktur" aria-expanded="true" aria-controls="nav-group-produksi-manufaktur"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Produksi & Manufaktur</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-produksi-manufaktur" data-nav-items class="space-y-0.5">
 
                 @if ($can('manufaktur.bom.index'))
                 <a href="{{ route('manufaktur.bom.index') }}" class="{{ $itemClass(request()->is('manufaktur/bom*')) }}">
@@ -373,15 +384,19 @@
                     <span>QC Pabrik</span>
                 </a>
                 @endif
+                </div>
             </div>
         @endif
 
         {{-- MODUL PEMBELIAN --}}
         @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index','pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Pembelian
-                </div>
+                <button type="button" data-nav-group="pembelian" aria-expanded="true" aria-controls="nav-group-pembelian"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Pembelian</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-pembelian" data-nav-items class="space-y-0.5">
 
                     @if ($can('pembelian.or.index'))
                     <a href="{{ route('pembelian.or.index') ?? '#' }}" class="{{ $itemClass(request()->is('pembelian/permintaan*')) }}">
@@ -451,15 +466,19 @@
                         <span>Laporan Pembelian</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
         {{-- MODUL KEUANGAN & LAPORAN --}}
         @if ($canAny(['keuangan.payment-requests.index', 'keuangan.cashbank.index', 'keuangan.journal.index', 'keuangan.period.index', 'master.coa.index', 'keuangan.asset.index', 'laporan.financial.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Keuangan
-                </div>
+                <button type="button" data-nav-group="keuangan" aria-expanded="true" aria-controls="nav-group-keuangan"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Keuangan</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-keuangan" data-nav-items class="space-y-0.5">
 
                 @if ($can('keuangan.payment-requests.index'))
                 <a href="{{ route('keuangan.payment-requests.index') }}" class="{{ $itemClass(request()->is('keuangan/permintaan-bayar*')) }}">
@@ -525,15 +544,14 @@
                         <span>Laporan Keuangan</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
         {{-- PUSAT LAPORAN: satu pintu untuk semua laporan --}}
         @if ($can('laporan.pusat.index'))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Laporan
-                </div>
+                <p class="px-2.5 pt-1 pb-0.5 text-[13px] font-semibold text-gray-700">Laporan</p>
                 <a href="{{ route('laporan.pusat.index') }}" class="{{ $itemClass(request()->routeIs('laporan.pusat.*', 'laporan.penjualan-detail.*', 'laporan.stok-terjual.*', 'laporan.cetak-produk.*')) }}">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M9 17v-6M13 17V7M17 17v-3M4 21h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -546,9 +564,12 @@
         {{-- MASTER DATA --}}
         @if ($canAny(['master.products.index', 'master.customers.index', 'master.suppliers.index', 'master.cabang.index', 'master.gudang.index', 'master.kategori.index', 'master.satuan.index', 'master.kendaraan.index', 'master.mata-uang.index', 'master.pajak.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Master Data
-                </div>
+                <button type="button" data-nav-group="master-data" aria-expanded="true" aria-controls="nav-group-master-data"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Master Data</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-master-data" data-nav-items class="space-y-0.5">
 
                     @if ($can('master.products.index'))
                     <a href="{{ route('master.products.index') ?? '#' }}" class="{{ $itemClass(request()->is('master/produk*')) }}">
@@ -643,15 +664,19 @@
                         <span>Tarif Pajak</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
         {{-- PENGATURAN --}}
         @if ($canAny(['settings.users.index', 'settings.approval-rules.index']))
             <div class="space-y-0.5">
-                <div class="text-xs text-gray-500 font-semibold px-2.5 pt-2 pb-1">
-                    Pengaturan
-                </div>
+                <button type="button" data-nav-group="pengaturan" aria-expanded="true" aria-controls="nav-group-pengaturan"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    <span>Pengaturan</span>
+                    <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                </button>
+                <div id="nav-group-pengaturan" data-nav-items class="space-y-0.5">
 
                 @if ($can('settings.users.index'))
                 <a href="{{ route('settings.users.index') ?? '#' }}" class="{{ $itemClass(request()->is('pengaturan/pengguna*')) }}">
@@ -680,15 +705,15 @@
                         <span>Aturan Persetujuan</span>
                     </a>
                     @endif
+                </div>
             </div>
         @endif
 
     </div>
 
     {{-- Footer Info --}}
-    <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-400 flex items-center justify-between">
+    <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-500 flex items-center justify-between">
         <span>v2.0</span>
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
     </div>
 </aside>
 
@@ -721,8 +746,30 @@
 
         const groups = Array.from(menu.children).filter(el => el.tagName === 'DIV');
         const items = [];
+
+        // Grup menu bisa dilipat. Saat halaman dibuka hanya grup halaman aktif yang terbuka; membuka satu grup menutup
+        // grup lain, jadi daftar tetap pendek tanpa perlu scroll. Tanpa JavaScript semua grup tetap terbuka.
+        const toggles = Array.from(menu.querySelectorAll('[data-nav-group]'));
+        const panelOf = btn => document.getElementById(btn.getAttribute('aria-controls'));
+        const setOpen = (btn, open) => {
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.querySelector('[data-nav-chevron]')?.classList.toggle('rotate-180', open);
+            const panel = panelOf(btn);
+            if (panel) panel.hidden = !open;
+        };
+        const activeLink = menu.querySelector('a.nav-active');
+        if (activeLink) activeLink.setAttribute('aria-current', 'page');
+        const activePanel = activeLink ? activeLink.closest('[data-nav-items]') : null;
+        let openGroup = activePanel ? toggles.find(btn => panelOf(btn) === activePanel) || null : null;
+        const applyAccordion = () => toggles.forEach(btn => setOpen(btn, btn === openGroup));
+        applyAccordion();
+        toggles.forEach(btn => btn.addEventListener('click', () => {
+            openGroup = btn.getAttribute('aria-expanded') === 'true' ? null : btn;
+            applyAccordion();
+        }));
+
         groups.forEach(group => {
-            const header = group.querySelector(':scope > div.text-xs');
+            const header = group.querySelector(':scope > [data-nav-group] span, :scope > p, :scope > div.text-xs');
             const section = header ? header.textContent.trim().toLowerCase() : '';
             group.querySelectorAll('a[href]').forEach(link => {
                 items.push({ link, group, label: link.textContent.replace(/\s+/g, ' ').trim().toLowerCase(), section });
@@ -744,6 +791,8 @@
                 if (hit) { visibleGroups.add(item.group); shown++; }
             });
             groups.forEach(group => group.classList.toggle('hidden', words.length > 0 && !visibleGroups.has(group)));
+            // Saat mencari, semua grup yang cocok dibuka; setelah kolom dikosongkan, kembali ke grup yang terbuka tadi.
+            if (words.length > 0) toggles.forEach(btn => setOpen(btn, true)); else applyAccordion();
             empty.classList.toggle('hidden', shown > 0);
         }
 

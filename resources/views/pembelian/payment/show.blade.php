@@ -227,7 +227,7 @@
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Faktur yang Dilunasi</span>
-                    <span class="font-normal">({{ $payment->vendorPaymentDetail->count() }})</span>
+                    <span class="font-normal">({{ formatNumber($payment->vendorPaymentDetail->count()) }})</span>
                 </button>
 
                 <button
@@ -237,7 +237,7 @@
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Jurnal Buku Besar (GL)</span>
-                    <span class="font-normal">({{ $payment->journalEntries->count() }})</span>
+                    <span class="font-normal">({{ formatNumber($payment->journalEntries->count()) }})</span>
                 </button>
 
                 <button

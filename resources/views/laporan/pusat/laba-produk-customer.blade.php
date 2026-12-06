@@ -49,7 +49,7 @@
         </p>
     @else
         <section aria-labelledby="inti" class="bg-white rounded-2xl border border-gray-200 p-5">
-            <h2 id="inti" class="text-xs font-semibold text-gray-600">{{ $period }} · {{ $totals['invoices'] }} faktur</h2>
+            <h2 id="inti" class="text-xs font-semibold text-gray-600">{{ $period }} · {{ formatNumber($totals['invoices']) }} faktur</h2>
             <p class="mt-2 text-lg text-gray-900 leading-relaxed">
                 Laba kotor <b class="tabular-nums {{ $totals['gross'] < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($totals['gross']) }}</b>
                 dari penjualan <b class="tabular-nums">{{ $rp($totals['sales']) }}</b>
@@ -65,7 +65,7 @@
                 @endif
             </p>
             @if ($totals['estimated'] > 0)
-                <p class="mt-2 text-xs text-gray-600">* {{ $totals['estimated'] }} baris tanpa HPP saat posting, HPP diperkirakan dari rata-rata sekarang.</p>
+                <p class="mt-2 text-xs text-gray-600">* {{ formatNumber($totals['estimated']) }} baris tanpa HPP saat posting, HPP diperkirakan dari rata-rata sekarang.</p>
             @endif
         </section>
 

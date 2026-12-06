@@ -128,7 +128,7 @@
                     >
                         <span>{{ $tabInfo['label'] }}</span>
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $isActive ? 'bg-white/20 text-white' : 'bg-gray-200/80 text-gray-600' }}">
-                            {{ $tabInfo['count'] }}
+                            {{ formatNumber($tabInfo['count']) }}
                         </span>
                     </a>
                 @endforeach
@@ -264,7 +264,7 @@
                                             </a>
                                         @endforeach
                                         @if ($invoices->count() > 2)
-                                            <span class="text-[10px] text-gray-400 self-center">+{{ $invoices->count() - 2 }} lainnya</span>
+                                            <span class="text-[10px] text-gray-400 self-center">+{{ formatNumber($invoices->count() - 2) }} lainnya</span>
                                         @endif
                                     </div>
                                 @else

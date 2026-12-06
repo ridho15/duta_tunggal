@@ -322,7 +322,7 @@
         {{-- Pagination Footer --}}
         <div class="px-4 py-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <span class="text-xs text-gray-500 font-mono">
-                Menampilkan {{ $shifts->firstItem() ?? 0 }} - {{ $shifts->lastItem() ?? 0 }} dari {{ $shifts->total() }} shift
+                Menampilkan {{ $shifts->firstItem() ?? 0 }} - {{ $shifts->lastItem() ?? 0 }} dari {{ formatNumber($shifts->total()) }} shift
             </span>
 
             <div>

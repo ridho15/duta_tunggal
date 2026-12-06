@@ -5,23 +5,18 @@ namespace App\Services\Dashboard;
 use App\Models\AccountPayable;
 use App\Models\AccountReceivable;
 use App\Models\ChartOfAccount;
-use App\Models\InventoryStock;
 use App\Models\JournalEntry;
-use App\Models\SaleOrder;
-use App\Models\SuratJalan;
 use App\Models\User;
 use App\Services\BalanceSheetService;
 use App\Services\IncomeStatementService;
-use App\Services\SaleOrderDeliveryProgress;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
 /**
  * Dashboard Owner / Eksekutif: menjawab empat pertanyaan pemilik usaha.
- *  1. Apa yang menunggu keputusan saya?  -> PendingApprovalService (per user, tanpa cache)
+ *  (Persetujuan dan antrean kerja: TaskListService, dipakai semua peran.)
  *  2. Uang: kas cukup?                    -> buku besar akun kas/bank, piutang (AR), hutang (AP)
  *  3. Untung bulan ini?                   -> IncomeStatementService (sama dengan Laporan Laba Rugi)
- *  4. Sinyal operasional                  -> stok di bawah minimum, SO belum dibuatkan DO, surat jalan belum ditagih
  *
  * Hanya data nyata. Bila data kosong, nilai tetap 0/null dan view menampilkan penyebab + langkah berikutnya.
  */
@@ -32,7 +27,6 @@ class ExecutiveDashboardService
 
     public function __construct(
         private IncomeStatementService $incomeStatement,
-        private PendingApprovalService $pendingApprovals,
     ) {}
 
     public function getDashboardData(User $user, ?int $cabangId = null, bool $forceRefresh = false): array
@@ -47,15 +41,10 @@ class ExecutiveDashboardService
         $business = Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, fn () => [
             'money' => $this->money($cabangId, $today),
             'profit' => $this->profit($cabangId, $today),
-            'signals' => $this->signals($cabangId),
             'computed_at' => Carbon::now()->format('H:i'),
         ]);
 
-        return $business + [
-            'filterCabangId' => $cabangId,
-            'todayFormatted' => Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y'),
-            'approvals' => $this->pendingApprovals->forUser($user, $cabangId),
-        ];
+        return $business;
     }
 
     // ------------------------------------------------------------------ 2. uang
@@ -204,32 +193,5 @@ class ExecutiveDashboardService
         return $start->day === $end->day
             ? $start->locale('id')->isoFormat('D MMM Y')
             : $start->day . ' s.d. ' . $end->locale('id')->isoFormat('D MMM Y');
-    }
-
-    // ------------------------------------------------------------------ 4. sinyal operasional
-
-    protected function signals(?int $cabangId): array
-    {
-        $low = InventoryStock::query()
-            ->where('qty_min', '>', 0)->whereColumn('qty_available', '<=', 'qty_min')
-            ->when($cabangId, fn ($q) => $q->whereHas('warehouse', fn ($w) => $w->where('cabang_id', $cabangId)));
-
-        $undelivered = SaleOrder::query()
-            ->whereIn('status', SaleOrder::DELIVERABLE_STATUSES)
-            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
-            ->whereHas('saleOrderItem', fn ($i) => $i->whereRaw(SaleOrderDeliveryProgress::availableQuantitySql('sale_order_items') . ' > 0'));
-        $oldestUndelivered = (clone $undelivered)->min('approve_at');
-
-        $unbilled = SuratJalan::query()->where('status', SuratJalan::STATUS_ISSUED)
-            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
-            ->get()->reject(fn (SuratJalan $sj) => $sj->isInvoiced())->count();
-
-        return [
-            'low_stock_products' => (clone $low)->distinct('product_id')->count('product_id'),
-            'out_of_stock_products' => (clone $low)->where('qty_available', '<=', 0)->distinct('product_id')->count('product_id'),
-            'undelivered_so' => $undelivered->count(),
-            'undelivered_oldest_days' => $oldestUndelivered ? (int) Carbon::parse($oldestUndelivered)->startOfDay()->diffInDays(Carbon::today()) : null,
-            'unbilled_sj' => $unbilled,
-        ];
     }
 }

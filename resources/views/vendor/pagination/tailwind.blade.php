@@ -13,7 +13,7 @@
             @endif
 
             <span class="text-xs text-gray-600 self-center font-medium">
-                Hal. {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}
+                Hal. {{ formatNumber($paginator->currentPage()) }} dari {{ formatNumber($paginator->lastPage()) }}
             </span>
 
             @if ($paginator->hasMorePages())
@@ -32,11 +32,11 @@
             <div>
                 <p class="text-xs text-gray-600">
                     Menampilkan
-                    <span class="font-bold text-gray-900">{{ $paginator->firstItem() ?? 0 }}</span>
+                    <span class="font-bold text-gray-900">{{ formatNumber($paginator->firstItem() ?? 0) }}</span>
                     sampai
-                    <span class="font-bold text-gray-900">{{ $paginator->lastItem() ?? 0 }}</span>
+                    <span class="font-bold text-gray-900">{{ formatNumber($paginator->lastItem() ?? 0) }}</span>
                     dari
-                    <span class="font-bold text-gray-900">{{ $paginator->total() }}</span>
+                    <span class="font-bold text-gray-900">{{ formatNumber($paginator->total()) }}</span>
                     data
                 </p>
             </div>
@@ -76,11 +76,11 @@
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page">
-                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-[#15803d] border border-[#15803d] z-10">{{ $page }}</span>
+                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-[#15803d] border border-[#15803d] z-10">{{ formatNumber($page) }}</span>
                                     </span>
                                 @else
                                     <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#15803d] transition" aria-label="Ke halaman {{ $page }}">
-                                        {{ $page }}
+                                        {{ formatNumber($page) }}
                                     </a>
                                 @endif
                             @endforeach

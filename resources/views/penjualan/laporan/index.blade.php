@@ -216,7 +216,7 @@
                                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                                 <span class="text-xs text-gray-500 font-medium">Jumlah Faktur Terbit</span>
                             </div>
-                            <span class="text-sm font-bold text-gray-900 font-mono">{{ $jumlahInvoice }} Faktur</span>
+                            <span class="text-sm font-bold text-gray-900 font-mono">{{ formatNumber($jumlahInvoice) }} Faktur</span>
                         </div>
                         <div
                             class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between">

@@ -718,7 +718,7 @@
             {{-- Summary Bar Total --}}
             <div class="p-4 bg-gray-50 rounded-2xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div class="text-xs text-gray-600 flex items-center gap-2">
-                    <span>Total Baris: <strong class="text-gray-900 font-bold" x-text="items.length + ' item'"></strong></span>
+                    <span>Total Baris: <strong class="text-gray-900 font-bold" x-text="Number(items.length).toLocaleString('id-ID') + ' item'"></strong></span>
                     <span>&bull;</span>
                     <span>Total Kuantitas: <strong class="text-gray-900 font-bold" x-text="totalQuantity()"></strong></span>
                 </div>

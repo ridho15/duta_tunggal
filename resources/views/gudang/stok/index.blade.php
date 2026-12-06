@@ -27,7 +27,7 @@
             @if ($kpi['critical_count'] > 0)
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    {{ $kpi['critical_count'] }} Produk Menipis/Habis
+                    {{ formatNumber($kpi['critical_count']) }} Produk Menipis/Habis
                 </span>
             @endif
         </div>
@@ -168,7 +168,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Daftar Persediaan Produk ({{ $products->total() }})
+                Daftar Persediaan Produk ({{ formatNumber($products->total()) }})
             </div>
         </div>
 

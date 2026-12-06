@@ -130,7 +130,7 @@
     {{-- Tabel Riwayat Disposal --}}
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-gray-900">Daftar Pelepasan ({{ $disposals->total() }})</h3>
+            <h3 class="text-sm font-bold text-gray-900">Daftar Pelepasan ({{ formatNumber($disposals->total()) }})</h3>
         </div>
 
         <div class="overflow-x-auto">

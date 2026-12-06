@@ -106,7 +106,7 @@
                     <span>✓</span> <span>3. DO Multi-Gudang</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
-                    {{ $suratJalan->deliveryOrder->count() }} DO Dibuat
+                    {{ formatNumber($suratJalan->deliveryOrder->count()) }} DO Dibuat
                 </div>
             </div>
 
@@ -166,7 +166,7 @@
                         <span class="text-emerald-700 font-mono font-bold block">Resi: {{ $doc['delivery']['tracking_number'] }}</span>
                     @endif
                     @if($doc['package_count'])
-                        <span class="text-gray-600 block">Paket: {{ $doc['package_count'] }} Koli{{ $doc['package_note'] ? ' (' . $doc['package_note'] . ')' : '' }}</span>
+                        <span class="text-gray-600 block">Paket: {{ formatNumber($doc['package_count']) }} Koli{{ $doc['package_note'] ? ' (' . $doc['package_note'] . ')' : '' }}</span>
                     @endif
                 </div>
 
