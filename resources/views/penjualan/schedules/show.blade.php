@@ -138,7 +138,7 @@
                     <div>
                         <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                            Muatan ({{ $relatedDOs->count() }} DO, {{ $relatedSJs->count() }} SJ)
+                            Muatan ({{ formatNumber($relatedDOs->count()) }} DO, {{ formatNumber($relatedSJs->count()) }} SJ)
                         </h2>
                     </div>
                 </div>

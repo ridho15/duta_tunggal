@@ -244,7 +244,7 @@
                     </div>
                 </div>
                 <div class="text-xs font-semibold text-gray-500">
-                    Total: <span class="text-gray-900 font-bold font-mono" x-text="items.length"></span> Baris Barang
+                    Total: <span class="text-gray-900 font-bold font-mono" x-text="Number(items.length).toLocaleString('id-ID')"></span> Baris Barang
                 </div>
             </div>
 

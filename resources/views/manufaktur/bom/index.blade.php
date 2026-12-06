@@ -197,7 +197,7 @@
                                 <span class="text-gray-500 font-normal text-[11px]">{{ $bom->uom?->name ?? 'Pcs' }}</span>
                             </td>
                             <td class="py-3 px-4 text-center">
-                                {{ $bom->items->count() }} bahan
+                                {{ formatNumber($bom->items->count()) }} bahan
                             </td>
                             <td class="py-3 px-4 text-right font-mono text-gray-700">
                                 Rp {{ number_format($materialCost, 0, ',', '.') }}

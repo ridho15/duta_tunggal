@@ -149,7 +149,7 @@
                                     </div>
                                 @elseif (in_array($event, ['created', 'deleted'], true) && $new !== [])
                                     <details class="mt-1 text-xs">
-                                        <summary class="cursor-pointer font-semibold text-gray-700 hover:text-gray-900">Lihat isi data ({{ count($new) }} field)</summary>
+                                        <summary class="cursor-pointer font-semibold text-gray-700 hover:text-gray-900">Lihat isi data ({{ formatNumber(count($new)) }} field)</summary>
                                         <dl class="mt-1.5 grid grid-cols-1 sm:grid-cols-[minmax(8rem,auto)_1fr] gap-x-3 gap-y-1">
                                             @foreach (collect($new)->except(AuditTrail::NOISE_FIELDS) as $key => $value)
                                                 <dt class="text-gray-600">{{ AuditTrail::fieldLabel($key) }}</dt>

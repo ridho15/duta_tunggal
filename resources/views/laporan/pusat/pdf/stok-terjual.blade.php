@@ -6,8 +6,8 @@
 @section('body')
 <table class="kpis"><tr>
     <td><div class="l">Qty terjual</div><div class="v">{{ $num($summary['qty']) }}</div></td>
-    <td><div class="l">Jenis produk terjual</div><div class="v">{{ $summary['products'] }}</div></td>
-    <td><div class="l">Perlu restok (di bawah minimum)</div><div class="v">{{ $summary['below_min'] }}</div></td>
+    <td><div class="l">Jenis produk terjual</div><div class="v">{{ formatNumber($summary['products']) }}</div></td>
+    <td><div class="l">Perlu restok (di bawah minimum)</div><div class="v">{{ formatNumber($summary['below_min']) }}</div></td>
 </tr></table>
 <table class="t">
     <thead><tr><th>Produk</th><th>Gudang</th><th class="r">Jumlah Jual</th><th class="r">Stok Terakhir</th><th class="r">Stok Min.</th><th>Keterangan</th></tr></thead>

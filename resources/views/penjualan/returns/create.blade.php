@@ -210,7 +210,7 @@
                 </svg>
                 <template x-if="invoices.length > 0">
                     <div>
-                        <p class="text-sm text-gray-600">Pilih invoice di atas (<span x-text="invoices.length"></span>).</p>
+                        <p class="text-sm text-gray-600">Pilih invoice di atas (<span x-text="Number(invoices.length).toLocaleString('id-ID')"></span>).</p>
                     </div>
                 </template>
                 <template x-if="invoices.length === 0">
@@ -312,7 +312,7 @@
                 <span class="text-xs font-bold text-gray-500 block">Ringkasan Retur</span>
                 <div class="flex items-center gap-4 mt-1 text-xs">
                     <span class="text-gray-700">
-                        Dipilih: <strong class="text-gray-900" x-text="selectedItemsCount()"></strong> jenis barang
+                        Dipilih: <strong class="text-gray-900" x-text="Number(selectedItemsCount()).toLocaleString('id-ID')"></strong> jenis barang
                     </span>
                     <span class="text-gray-300">|</span>
                     <span class="text-gray-700">

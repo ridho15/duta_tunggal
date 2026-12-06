@@ -113,7 +113,7 @@
                 <div class="text-lg font-black text-emerald-700 mt-1">
                     Rp {{ number_format($summary['payment_methods']['cash']['total'] ?? 0, 0, ',', '.') }}
                 </div>
-                <div class="text-[10px] text-gray-400 mt-0.5">{{ $summary['payment_methods']['cash']['count'] ?? 0 }} transaksi tunai</div>
+                <div class="text-[10px] text-gray-400 mt-0.5">{{ formatNumber($summary['payment_methods']['cash']['count'] ?? 0) }} transaksi tunai</div>
             </div>
 
             <div class="p-3 bg-white rounded-xl border border-gray-200 shadow-xs">
@@ -147,7 +147,7 @@
                 <div class="flex items-center justify-between text-[11px] font-bold text-gray-500">
                     <span>{{ $pm['label'] }}</span>
                     <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-[10px]">
-                        {{ $pm['count'] }} trx
+                        {{ formatNumber($pm['count']) }} trx
                     </span>
                 </div>
                 <div class="text-xl font-extrabold text-gray-900 mt-2">

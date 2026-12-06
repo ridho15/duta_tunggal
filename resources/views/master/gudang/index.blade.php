@@ -216,7 +216,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
                                     </svg>
-                                    <span>{{ $wh->rak_count ?? 0 }} Rak</span>
+                                    <span>{{ formatNumber($wh->rak_count ?? 0) }} Rak</span>
                                 </a>
                             </td>
 

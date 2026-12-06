@@ -202,7 +202,7 @@
                 <h3 class="text-base font-bold text-gray-900">Izin</h3>
             </div>
             <span class="text-xs font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-lg">
-                ({{ $allPermissions->count() }})
+                ({{ formatNumber($allPermissions->count()) }})
             </span>
         </div>
 

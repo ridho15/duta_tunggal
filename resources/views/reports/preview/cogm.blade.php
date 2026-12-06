@@ -105,7 +105,7 @@
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-gray-500">Jumlah MO</span>
-                <div class="text-lg font-black font-mono text-gray-900 mt-1">{{ $report['mo_count'] }} Order</div>
+                <div class="text-lg font-black font-mono text-gray-900 mt-1">{{ formatNumber($report['mo_count']) }} Order</div>
             </div>
         </div>
 
@@ -215,7 +215,7 @@
         @if($report['mo_count'] > 0)
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden text-xs">
                 <div class="px-6 py-3.5 border-b border-gray-100 bg-gray-50/50 flex items-center justify-between">
-                    <h3 class="text-xs font-bold text-gray-700">Detail MO ({{ $report['mo_count'] }})</h3>
+                    <h3 class="text-xs font-bold text-gray-700">Detail MO ({{ formatNumber($report['mo_count']) }})</h3>
                 </div>
 
                 <div class="overflow-x-auto">

@@ -125,28 +125,28 @@
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'all' ? 'bg-[#f0fdf4] text-[#15803d] font-bold border border-[#bbf7d0]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Semua
-                <span class="font-normal">({{ $counts['total'] ?? 0 }})</span>
+                <span class="font-normal">({{ formatNumber($counts['total'] ?? 0) }})</span>
             </a>
             <a
                 href="{{ $tabUrl('draft') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'draft' ? 'bg-amber-50 text-amber-800 font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Draf
-                <span class="font-normal">({{ $counts['draft'] ?? 0 }})</span>
+                <span class="font-normal">({{ formatNumber($counts['draft'] ?? 0) }})</span>
             </a>
             <a
                 href="{{ $tabUrl('partial') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'partial' ? 'bg-indigo-50 text-indigo-700 font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Sebagian
-                <span class="font-normal">({{ $counts['partial'] ?? 0 }})</span>
+                <span class="font-normal">({{ formatNumber($counts['partial'] ?? 0) }})</span>
             </a>
             <a
                 href="{{ $tabUrl('completed') }}"
                 class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'completed' ? 'bg-[#f0fdf4] text-[#15803d] font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Selesai
-                <span class="font-normal">({{ $counts['completed'] ?? 0 }})</span>
+                <span class="font-normal">({{ formatNumber($counts['completed'] ?? 0) }})</span>
             </a>
         </div>
 
@@ -296,7 +296,7 @@
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 <span class="font-bold text-gray-900">{{ number_format($totalReceivedQty) }}</span>
                                 <span class="text-xs text-gray-500 block">
-                                    ({{ $receipt->purchaseReceiptItem->count() }} item)
+                                    ({{ formatNumber($receipt->purchaseReceiptItem->count()) }} item)
                                 </span>
                                 @if ($totalRejectedQty > 0)
                                     <span class="inline-block mt-0.5 px-1.5 py-0.5 bg-red-100 text-red-700 text-[11px] font-bold rounded">

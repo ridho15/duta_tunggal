@@ -369,7 +369,7 @@
                 <h3 class="text-sm font-bold text-gray-900">Baris Jurnal</h3>
             </div>
             <span class="text-xs font-semibold px-2.5 py-1 bg-white border border-gray-200 text-gray-600 rounded-md shadow-xs">
-                {{ $lines->count() }} baris
+                {{ formatNumber($lines->count()) }} baris
             </span>
         </div>
 
@@ -515,7 +515,7 @@
                                 </h3>
                                 <div class="mt-2 text-sm text-gray-500 space-y-2">
                                     <p>
-                                        {{ $lines->count() }} baris jurnal <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span> dihapus permanen dari Buku Besar.
+                                        {{ formatNumber($lines->count()) }} baris jurnal <span class="font-mono font-bold text-gray-900">{{ $header->reference }}</span> dihapus permanen dari Buku Besar.
                                     </p>
                                 </div>
                             </div>

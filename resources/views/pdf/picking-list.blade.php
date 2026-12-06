@@ -29,7 +29,7 @@
                 <div class="muted">Gudang {{ $warehouse->kode ?: '' }} {{ $warehouse->name }} · Dicetak {{ $printedAt->translatedFormat('l, d M Y H.i') }} oleh {{ $printedBy }}</div>
             </td>
             <td style="border:0;padding:0;text-align:right" class="muted">
-                {{ $orders->count() }} DO · {{ $rows->count() }} baris · {{ rtrim(rtrim(number_format($total_qty, 2, ',', '.'), '0'), ',') }} pcs<br>
+                {{ formatNumber($orders->count()) }} DO · {{ formatNumber($rows->count()) }} baris · {{ rtrim(rtrim(number_format($total_qty, 2, ',', '.'), '0'), ',') }} pcs<br>
                 Urut: Rak → Produk
             </td>
         </tr>
@@ -78,7 +78,7 @@
                 @php $items = $order->deliveryOrderItem->filter(fn ($i) => (float) $i->quantity > 0); @endphp
                 <tr>
                     <td>{{ $order->do_number }} · {{ $order->salesOrders->first()?->customer?->name ?? '-' }}</td>
-                    <td style="width:130px">{{ $items->count() }} barang · {{ rtrim(rtrim(number_format($items->sum('quantity'), 2, ',', '.'), '0'), ',') }} pcs</td>
+                    <td style="width:130px">{{ formatNumber($items->count()) }} barang · {{ rtrim(rtrim(number_format($items->sum('quantity'), 2, ',', '.'), '0'), ',') }} pcs</td>
                     <td style="width:170px">Dicek oleh: ______________</td>
                 </tr>
             @endforeach

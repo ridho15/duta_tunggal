@@ -19,7 +19,7 @@
                class="px-3 py-2 text-sm font-semibold border-b-2 -mb-px {{ $tab === $key ? 'border-[#15803d] text-[#14532d]' : 'border-transparent text-gray-500 hover:text-gray-800' }}">
                 {{ $label }}
                 @if ($key === 'menunggu' && $pendingCount > 0)
-                    <span class="font-normal">({{ $pendingCount }})</span>
+                    <span class="font-normal">({{ formatNumber($pendingCount) }})</span>
                 @endif
             </a>
         @endforeach

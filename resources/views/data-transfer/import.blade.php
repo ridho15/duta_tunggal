@@ -54,7 +54,7 @@
             <dl class="flex flex-wrap gap-6 text-sm">
                 <div><dt class="text-gray-600">Data baru</dt><dd class="text-xl font-bold text-gray-900">{{ $result['created'] }}</dd></div>
                 <div><dt class="text-gray-600">Diperbarui</dt><dd class="text-xl font-bold text-gray-900">{{ $result['updated'] }}</dd></div>
-                <div><dt class="text-gray-600">Masalah</dt><dd class="text-xl font-bold {{ $result['errors'] ? 'text-red-700' : 'text-gray-900' }}">{{ count($result['errors']) }}</dd></div>
+                <div><dt class="text-gray-600">Masalah</dt><dd class="text-xl font-bold {{ $result['errors'] ? 'text-red-700' : 'text-gray-900' }}">{{ formatNumber(count($result['errors'])) }}</dd></div>
             </dl>
 
             @if ($result['unknown'])
@@ -72,7 +72,7 @@
                         @endforeach
                     </ul>
                     @if (count($result['errors']) > 100)
-                        <p class="mt-2 text-xs text-red-900">Dan {{ count($result['errors']) - 100 }} masalah lain.</p>
+                        <p class="mt-2 text-xs text-red-900">Dan {{ formatNumber(count($result['errors']) - 100) }} masalah lain.</p>
                     @endif
                 </div>
                 <a href="{{ route('data-transfer.import', $page) }}" class="min-h-11 inline-flex items-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">

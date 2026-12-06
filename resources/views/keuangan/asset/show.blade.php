@@ -331,7 +331,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h3 class="text-sm font-bold text-gray-900">Riwayat Penyusutan ({{ $asset->depreciationEntries->count() }})</h3>
+                <h3 class="text-sm font-bold text-gray-900">Riwayat Penyusutan ({{ formatNumber($asset->depreciationEntries->count()) }})</h3>
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('keuangan.asset.depreciation.index') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold text-xs rounded-xl transition-colors">
@@ -427,7 +427,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-                <h3 class="text-sm font-bold text-gray-900">Riwayat Mutasi Cabang ({{ $asset->transfers->count() }})</h3>
+                <h3 class="text-sm font-bold text-gray-900">Riwayat Mutasi Cabang ({{ formatNumber($asset->transfers->count()) }})</h3>
             </div>
             <div class="flex items-center gap-2">
                 @if ($asset->status === 'active')
@@ -503,7 +503,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-gray-100 flex items-center justify-between">
             <div>
-                <h3 class="text-sm font-bold text-gray-900">Jurnal Aset ({{ $asset->journalEntries->count() }})</h3>
+                <h3 class="text-sm font-bold text-gray-900">Jurnal Aset ({{ formatNumber($asset->journalEntries->count()) }})</h3>
             </div>
         </div>
 

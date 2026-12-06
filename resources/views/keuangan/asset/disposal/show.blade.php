@@ -220,7 +220,7 @@
                 <h3 class="text-sm font-bold text-gray-900">Jurnal Pelepasan</h3>
             </div>
             <span class="text-xs font-bold px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg">
-                {{ $disposal->journalEntries->count() }} baris
+                {{ formatNumber($disposal->journalEntries->count()) }} baris
             </span>
         </div>
 

@@ -259,7 +259,7 @@
                 <tr>
                     <td class="summary-item">
                         <span class="icon">📋</span>
-                        <span class="value">{{ $summary['total_orders'] }}</span>
+                        <span class="value">{{ formatNumber($summary['total_orders']) }}</span>
                         <span class="label">Total Transaksi</span>
                     </td>
                     <td class="summary-item">
@@ -276,29 +276,29 @@
                 <tr>
                     <td class="summary-item">
                         <span class="icon">📝</span>
-                        <span class="value">{{ $summary['status_counts']['draft'] }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['draft']) }}</span>
                         <span class="label">Draft</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">✅</span>
-                        <span class="value">{{ $summary['status_counts']['approved'] }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['approved']) }}</span>
                         <span class="label">Approved</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">📦</span>
-                        <span class="value">{{ $summary['status_counts']['partially_received'] }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['partially_received']) }}</span>
                         <span class="label">Partially Received</span>
                     </td>
                 </tr>
                 <tr>
                     <td class="summary-item">
                         <span class="icon">🎯</span>
-                        <span class="value">{{ $summary['status_counts']['completed'] }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['completed']) }}</span>
                         <span class="label">Completed</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">🔒</span>
-                        <span class="value">{{ $summary['status_counts']['closed'] }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['closed']) }}</span>
                         <span class="label">Closed</span>
                     </td>
                 </tr>

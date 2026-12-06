@@ -51,7 +51,7 @@
         </tr>
         <tr>
             <td>Total Surat Jalan</td>
-            <td>: <strong>{{ $suratJalans->count() }}</strong></td>
+            <td>: <strong>{{ formatNumber($suratJalans->count()) }}</strong></td>
         </tr>
         <tr>
             <td>Dicetak</td>

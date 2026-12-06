@@ -37,7 +37,7 @@
                class="text-xs sm:text-[13px] rounded-full px-3.5 py-2 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#15803d] text-white border border-[#15803d] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if($tab['count'] > 0)
-                    <span>({{ $tab['count'] }})</span>
+                    <span>({{ formatNumber($tab['count']) }})</span>
                 @endif
             </a>
         @endforeach
@@ -137,7 +137,7 @@
                                 @if ($soDos->isNotEmpty())
                                     {{-- Nomor DO terkait: SO yang sudah dibuatkan DO tetap mudah dicocokkan (Ko Handy 27 Nov 2026) --}}
                                     <div class="text-[11px] text-gray-500 mt-0.5 font-mono leading-snug">
-                                        DO: {{ $soDos->take(2)->pluck('do_number')->implode(', ') }}@if ($soDos->count() > 2) <span class="font-sans">+{{ $soDos->count() - 2 }} lagi</span>@endif
+                                        DO: {{ $soDos->take(2)->pluck('do_number')->implode(', ') }}@if ($soDos->count() > 2) <span class="font-sans">+{{ formatNumber($soDos->count() - 2) }} lagi</span>@endif
                                     </div>
                                 @endif
                             </td>
@@ -253,7 +253,7 @@
                             </a>
                             @php $soDosMob = $so->deliveryOrder->whereNotIn('status', ['reject']); @endphp
                             @if ($soDosMob->isNotEmpty())
-                                <div class="text-[11px] text-gray-500 font-mono">DO: {{ $soDosMob->take(1)->pluck('do_number')->implode('') }}@if ($soDosMob->count() > 1) <span class="font-sans">+{{ $soDosMob->count() - 1 }}</span>@endif</div>
+                                <div class="text-[11px] text-gray-500 font-mono">DO: {{ $soDosMob->take(1)->pluck('do_number')->implode('') }}@if ($soDosMob->count() > 1) <span class="font-sans">+{{ formatNumber($soDosMob->count() - 1) }}</span>@endif</div>
                             @endif
                         </div>
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border {{ $statusConfigMob['badge'] }}">
@@ -293,7 +293,7 @@
 
         <!-- Pagination Footer -->
         <div class="flex flex-wrap justify-between items-center gap-3 p-3.5 sm:p-4 border-t border-gray-100 text-xs sm:text-sm text-gray-500 bg-gray-50/50">
-            <span>{{ $counts[$activeTab] ?? $saleOrders->total() }} SO {{ str_replace('_', ' ', $activeTab) }}</span>
+            <span>{{ formatNumber($counts[$activeTab] ?? $saleOrders->total()) }} SO {{ str_replace('_', ' ', $activeTab) }}</span>
             <div>
                 {{ $saleOrders->links() }}
             </div>

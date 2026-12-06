@@ -371,7 +371,7 @@
                 Barang
             </h2>
             <span class="text-xs text-gray-500 font-medium">
-                {{ $creditNote->items->count() }} baris item
+                {{ formatNumber($creditNote->items->count()) }} baris item
             </span>
         </div>
 

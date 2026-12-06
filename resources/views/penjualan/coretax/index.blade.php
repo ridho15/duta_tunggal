@@ -159,7 +159,7 @@
                 </fieldset>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2">
                     <button type="submit" class="{{ $btn }} bg-[#15803d] text-white hover:bg-[#166534] active:bg-[#14532d]" :disabled="selected.length === 0">
-                        Unduh yang dipilih <span x-show="selected.length > 0" x-text="'(' + selected.length + ')'"></span>
+                        Unduh yang dipilih <span x-show="selected.length > 0" x-text="'(' + Number(selected.length).toLocaleString('id-ID') + ')'"></span>
                     </button>
                     @if ($ready > 0)
                         <button type="submit" name="all" value="1" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">

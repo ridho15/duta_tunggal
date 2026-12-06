@@ -84,7 +84,7 @@
             </div>
 
             <div class="text-xs text-gray-400">
-                Menampilkan {{ $qcList->firstItem() ?? 0 }} - {{ $qcList->lastItem() ?? 0 }} dari {{ $qcList->total() }} inspeksi
+                Menampilkan {{ $qcList->firstItem() ?? 0 }} - {{ $qcList->lastItem() ?? 0 }} dari {{ formatNumber($qcList->total()) }} inspeksi
             </div>
         </div>
 

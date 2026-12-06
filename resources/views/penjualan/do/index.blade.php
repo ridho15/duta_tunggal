@@ -79,37 +79,37 @@
         <a href="{{ route('penjualan.do.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'menunggu_gudang', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'menunggu_gudang') }}">
             <span>Menunggu Gudang</span>
-            <span>({{ $counts['menunggu_gudang'] }})</span>
+            <span>({{ formatNumber($counts['menunggu_gudang']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'siap_dicek', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'siap_dicek') }}">
             <span>Siap Dicek</span>
-            <span>({{ $counts['siap_dicek'] }})</span>
+            <span>({{ formatNumber($counts['siap_dicek']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'siap_sj', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'siap_sj') }}">
             <span>Siap Buat SJ</span>
-            <span>({{ $counts['siap_sj'] }})</span>
+            <span>({{ formatNumber($counts['siap_sj']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'terkirim', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'terkirim') }}">
             <span>Terkirim</span>
-            <span>({{ $counts['terkirim'] }})</span>
+            <span>({{ formatNumber($counts['terkirim']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.do.index', ['tab' => 'diretur', 'q' => $search, 'cabang_id' => $cabangId, 'warehouse_id' => $warehouseId]) }}"
            class="{{ $tabClass($tab === 'diretur') }}">
             <span>Diretur / Batal</span>
-            <span>({{ $counts['diretur'] }})</span>
+            <span>({{ formatNumber($counts['diretur']) }})</span>
         </a>
     </div>
 
@@ -213,7 +213,7 @@
                                             {{ $primarySo->so_number }}
                                         </a>
                                         @if($do->salesOrders->count() > 1)
-                                            <span class="text-[10px] bg-gray-100 text-gray-600 rounded px-1">+{{ $do->salesOrders->count() - 1 }} SO</span>
+                                            <span class="text-[10px] bg-gray-100 text-gray-600 rounded px-1">+{{ formatNumber($do->salesOrders->count() - 1) }} SO</span>
                                         @endif
                                     </div>
                                 @else
@@ -234,7 +234,7 @@
                             {{-- Rincian Barang --}}
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-gray-700">
-                                    {{ $itemCount }} Produk
+                                    {{ formatNumber($itemCount) }} Produk
                                 </div>
                                 <div class="text-[11px] text-gray-500 mt-0.5">
                                     Total {{ number_format($totalQty, 0, ',', '.') }} pcs

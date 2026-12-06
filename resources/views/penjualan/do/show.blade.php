@@ -406,7 +406,7 @@
         <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
             <h3 class="text-sm font-bold text-gray-900 tracking-tight">Barang</h3>
             <span class="text-xs font-semibold text-gray-500">
-                {{ $deliveryOrder->deliveryOrderItem->count() }} Item Barang
+                {{ formatNumber($deliveryOrder->deliveryOrderItem->count()) }} Item Barang
             </span>
         </div>
 

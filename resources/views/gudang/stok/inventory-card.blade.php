@@ -152,7 +152,7 @@
     <div class="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
         <div class="px-5 py-3.5 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
             <div class="text-xs font-semibold text-gray-800">
-                Rekap per produk ({{ count($reportData['rows']) }})
+                Rekap per produk ({{ formatNumber(count($reportData['rows'])) }})
             </div>
             <div class="text-[11px] text-gray-500 font-mono">
                 Periode: {{ date('d M Y', strtotime($filters['start_date'])) }} s/d {{ date('d M Y', strtotime($filters['end_date'])) }}

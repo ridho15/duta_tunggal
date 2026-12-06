@@ -13,8 +13,8 @@
 @section('body')
 <table class="kpis"><tr>
     <td><div class="l">Total qty</div><div class="v">{{ $num($summary['qty']) }}</div></td>
-    <td><div class="l">Jenis produk</div><div class="v">{{ $summary['products'] }}</div></td>
-    <td><div class="l">Baris produk-gudang</div><div class="v">{{ $summary['lines'] }}</div></td>
+    <td><div class="l">Jenis produk</div><div class="v">{{ formatNumber($summary['products']) }}</div></td>
+    <td><div class="l">Baris produk-gudang</div><div class="v">{{ formatNumber($summary['lines']) }}</div></td>
     @if ($v)<td><div class="l">Nilai persediaan (Rp)</div><div class="v">{{ $rp($summary['value']) }}</div></td>@endif
 </tr></table>
 <table class="t">

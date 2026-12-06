@@ -39,7 +39,7 @@
             <a href="{{ route('keuangan.payment-requests.index', ['tab' => $key, 'q' => $search ?: null]) }}"
                class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $tab === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($tab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">({{ $counts[$key] ?? 0 }})</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">({{ formatNumber($counts[$key] ?? 0) }})</span>
             </a>
         @endforeach
     </nav>

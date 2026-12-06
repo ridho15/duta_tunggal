@@ -147,7 +147,7 @@
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                {{ $cat->product_count }}
+                                {{ formatNumber($cat->product_count) }}
                             </td>
                             <td class="py-3.5 px-4"><x-ui.created-at :model="$cat" /></td>
                             <td class="py-3.5 px-4 text-right">

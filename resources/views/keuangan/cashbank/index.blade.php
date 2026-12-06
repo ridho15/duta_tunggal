@@ -133,7 +133,7 @@
             <div class="flex items-center gap-2">
                 <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
                 <h2 class="text-sm font-bold text-gray-900">Daftar Rekening Kas &amp; Bank</h2>
-                <span class="text-xs text-gray-400">({{ $cashBankAccounts->count() }})</span>
+                <span class="text-xs text-gray-400">({{ formatNumber($cashBankAccounts->count()) }})</span>
             </div>
             @if ($accountId)
                 <a href="{{ route('keuangan.cashbank.index', array_merge(request()->except('account_id', 'page'))) }}" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
@@ -427,7 +427,7 @@
                                 <td class="py-3 px-4 max-w-xs">
                                     @if ($trx->transactionDetails->isNotEmpty())
                                         <div class="font-semibold text-gray-900 flex items-center gap-1">
-                                            <span>Breakdown ({{ $trx->transactionDetails->count() }} Akun)</span>
+                                            <span>Breakdown ({{ formatNumber($trx->transactionDetails->count()) }} Akun)</span>
                                         </div>
                                         <div class="text-[10.5px] text-gray-500 truncate">
                                             {{ $trx->transactionDetails->pluck('chartOfAccount.name')->filter()->join(', ') }}

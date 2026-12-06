@@ -234,12 +234,12 @@
                     </td>
                     <td class="summary-item">
                         <span class="icon">🏭</span>
-                        <span class="value">{{ count($report['warehouseData']) }}</span>
+                        <span class="value">{{ formatNumber(count($report['warehouseData'])) }}</span>
                         <span class="label">Total Gudang</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">📦</span>
-                        <span class="value">{{ $report['totals']['total_movements'] ?? 0 }}</span>
+                        <span class="value">{{ formatNumber($report['totals']['total_movements'] ?? 0) }}</span>
                         <span class="label">Total Mutasi</span>
                     </td>
                     <td class="summary-item">

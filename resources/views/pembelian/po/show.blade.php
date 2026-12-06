@@ -244,7 +244,7 @@
                 </div>
                 <div class="text-xs min-w-0">
                     <div class="font-bold text-gray-900 truncate">Tagihan Supplier</div>
-                    <div class="text-[10px] text-gray-500 truncate">{{ $purchaseOrder->invoice->count() > 0 ? $purchaseOrder->invoice->count() . ' Tagihan' : '-' }}</div>
+                    <div class="text-[10px] text-gray-500 truncate">{{ $purchaseOrder->invoice->count() > 0 ? formatNumber($purchaseOrder->invoice->count()) . ' Tagihan' : '-' }}</div>
                 </div>
             </div>
 
@@ -383,7 +383,7 @@
                 :class="activeTab === 'items' ? 'border-[#15803d] text-[#15803d] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
                 class="py-3 px-4 border-b-2 transition cursor-pointer whitespace-nowrap"
             >
-                Rincian Barang Pesanan ({{ $purchaseOrder->purchaseOrderItem->count() }})
+                Rincian Barang Pesanan ({{ formatNumber($purchaseOrder->purchaseOrderItem->count()) }})
             </button>
             <button
                 type="button"
@@ -392,7 +392,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Penerimaan Gudang</span>
-                <span class="font-normal">({{ $purchaseOrder->purchaseReceipt->count() }})</span>
+                <span class="font-normal">({{ formatNumber($purchaseOrder->purchaseReceipt->count()) }})</span>
             </button>
             <button
                 type="button"
@@ -401,7 +401,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Inspeksi QC</span>
-                <span class="font-normal">({{ $purchaseOrder->qualityControls->count() }})</span>
+                <span class="font-normal">({{ formatNumber($purchaseOrder->qualityControls->count()) }})</span>
             </button>
             <button
                 type="button"
@@ -410,7 +410,7 @@
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Tagihan Supplier</span>
-                <span class="font-normal">({{ $purchaseOrder->invoice->count() }})</span>
+                <span class="font-normal">({{ formatNumber($purchaseOrder->invoice->count()) }})</span>
             </button>
         </div>
 

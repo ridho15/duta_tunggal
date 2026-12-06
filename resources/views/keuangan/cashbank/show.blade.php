@@ -91,7 +91,7 @@
                         <span class="text-gray-400 block font-semibold text-[10.5px]">Akun Lawan / Kategori</span>
                         <div class="font-bold text-gray-900 mt-0.5 text-sm">
                             @if ($transaction->transactionDetails->isNotEmpty())
-                                Multi-akun ({{ $transaction->transactionDetails->count() }})
+                                Multi-akun ({{ formatNumber($transaction->transactionDetails->count()) }})
                             @else
                                 {{ $transaction->offsetCoa?->name ?? '-' }}
                             @endif
@@ -145,7 +145,7 @@
             @if ($transaction->transactionDetails->isNotEmpty())
                 <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-3">
                     <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center justify-between">
-                        <span>Rincian Akun ({{ $transaction->transactionDetails->count() }})</span>
+                        <span>Rincian Akun ({{ formatNumber($transaction->transactionDetails->count()) }})</span>
                     </h2>
 
                     <div class="overflow-x-auto">

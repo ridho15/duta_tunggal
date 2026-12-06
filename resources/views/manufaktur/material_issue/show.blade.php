@@ -279,7 +279,7 @@
             <h3 class="text-xs font-bold text-gray-400">Total Nilai Bahan</h3>
             <div>
                 <p class="text-2xl font-extrabold text-[#15803d]">Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</p>
-                <p class="text-xs text-gray-500 mt-1">{{ $materialIssue->items->count() }} bahan</p>
+                <p class="text-xs text-gray-500 mt-1">{{ formatNumber($materialIssue->items->count()) }} bahan</p>
                 @if ($materialIssue->status === 'completed')
                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-1">
                         Terjurnal ke BDP 1400.04
@@ -316,7 +316,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-gray-200 flex items-center justify-between">
             <h2 class="text-sm sm:text-base font-bold text-gray-900">Rincian Bahan</h2>
-            <span class="text-xs font-semibold text-gray-500">({{ $materialIssue->items->count() }})</span>
+            <span class="text-xs font-semibold text-gray-500">({{ formatNumber($materialIssue->items->count()) }})</span>
         </div>
 
         <div class="overflow-x-auto">
@@ -410,7 +410,7 @@
             </div>
             @if ($materialIssue->journalEntries->isNotEmpty())
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    Terposting ({{ $materialIssue->journalEntries->count() }})
+                    Terposting ({{ formatNumber($materialIssue->journalEntries->count()) }})
                 </span>
             @else
                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">

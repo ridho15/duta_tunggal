@@ -102,7 +102,7 @@
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-gray-500">Total Akun</span>
                 <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-gray-900 mt-1">
-                    {{ $report['rows']->count() }} Akun
+                    {{ formatNumber($report['rows']->count()) }} Akun
                 </div>
             </div>
 

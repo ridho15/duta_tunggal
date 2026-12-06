@@ -112,7 +112,7 @@
                     @if ($event === 'updated') Isi data sebelum dan sesudah @elseif ($event === 'deleted') Isi data yang dihapus @else Isi data saat dibuat @endif
                 </h2>
                 <p class="text-xs text-gray-600">
-                    @if ($event === 'updated'){{ $changedCount }} dari {{ $fields->count() }} field berubah @else {{ $fields->count() }} field @endif
+                    @if ($event === 'updated'){{ formatNumber($changedCount) }} dari {{ formatNumber($fields->count()) }} field berubah @else {{ formatNumber($fields->count()) }} field @endif
                 </p>
             </header>
             <div class="overflow-x-auto">
@@ -176,7 +176,7 @@
     @if ($related->isNotEmpty())
         <section aria-labelledby="terkait" class="bg-white rounded-2xl border border-gray-200 overflow-hidden">
             <header class="px-4 py-3 border-b border-gray-100">
-                <h2 id="terkait" class="text-sm font-bold text-gray-900">Perubahan lain dalam simpan yang sama ({{ $related->count() }})</h2>
+                <h2 id="terkait" class="text-sm font-bold text-gray-900">Perubahan lain dalam simpan yang sama ({{ formatNumber($related->count()) }})</h2>
                 <p class="text-xs text-gray-600">Data yang ikut tersimpan pada klik yang sama, mis. barang-barang dalam satu dokumen.</p>
             </header>
             <ul class="divide-y divide-gray-100">

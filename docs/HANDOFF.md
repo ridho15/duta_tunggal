@@ -153,6 +153,7 @@ Ko Handy: "upload (multiple) Faktur Pajak ke Coretax: filter single/multi, filte
 
 ### 4.14 Beranda semua peran + sidebar dilipat, 6 Des 2026
 - One home for every role (`resources/views/dashboard/home.blade.php`; old `executive`/`operational` views removed). Focus = "Perlu Anda kerjakan": approvals (Setujui/Tolak in place, `PendingApprovalService`) then work queues from `App\Services\Dashboard\TaskListService` (overdue receivables, supplier bills due, DO waiting in warehouse, SO without DO, SJ not invoiced, low stock), each shown only if the user has access to its button route. Owner/Finance also get "Uang & laba" (`ExecutiveDashboardService`, now money + profit only); rekening and laba rugi table folded in a `<details>`.
+- Counts use `formatNumber()` (app/Helpers/helpers.php, dot grouping like Rupiah: 176.291) in tab pills (`x-ui.tab-filter`), pagination and ~120 views; Alpine/JS counts use `toLocaleString('id-ID')`. Excel exports keep raw numbers.
 - Sidebar groups are collapsible buttons (`data-nav-group`, `aria-expanded`): only the active page's group opens, opening one closes the others, menu search opens all matches. Without JS all groups stay open.
 
 ### 4.13 Audit trail, pembuat/pengubah, cari menu — 6 Des 2026

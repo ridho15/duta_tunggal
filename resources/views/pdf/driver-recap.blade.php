@@ -87,7 +87,7 @@
         </tr>
         <tr>
             <td><strong>Total DO</strong></td>
-            <td>: {{ $deliveryOrders->count() }}</td>
+            <td>: {{ formatNumber($deliveryOrders->count()) }}</td>
             <td></td>
             <td></td>
         </tr>

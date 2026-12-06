@@ -734,7 +734,7 @@
             <aside class="w-full lg:w-[320px] lg:shrink-0 bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 flex flex-col gap-4 shadow-sm lg:sticky lg:top-[70px]">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <h2 class="text-base font-bold text-gray-900 m-0">Ringkasan Biaya</h2>
-                    <span class="text-xs text-gray-500 font-semibold" x-text="items.length + ' Item'"></span>
+                    <span class="text-xs text-gray-500 font-semibold" x-text="Number(items.length).toLocaleString('id-ID') + ' Item'"></span>
                 </div>
 
                 <div class="space-y-2 text-xs text-gray-600">

@@ -459,7 +459,7 @@
         {{-- Pagination Footer --}}
         <div class="px-4 py-3 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <span class="text-xs text-gray-500 font-mono">
-                Menampilkan {{ $records->firstItem() ?? 0 }} - {{ $records->lastItem() ?? 0 }} dari {{ $records->total() }} baris
+                Menampilkan {{ $records->firstItem() ?? 0 }} - {{ $records->lastItem() ?? 0 }} dari {{ formatNumber($records->total()) }} baris
             </span>
 
             <div>

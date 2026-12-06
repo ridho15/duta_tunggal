@@ -275,7 +275,7 @@
     <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
         <div class="p-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
             <h3 class="text-xs font-bold text-gray-900 flex items-center gap-2">
-                <span>Barang ({{ $quotation->quotationItem->count() }})</span>
+                <span>Barang ({{ formatNumber($quotation->quotationItem->count()) }})</span>
             </h3>
         </div>
 

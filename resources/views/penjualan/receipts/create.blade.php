@@ -385,7 +385,7 @@
                 <div class="p-3 bg-gray-50 rounded-xl border border-gray-200">
                     <span class="text-gray-400 block text-[11px] font-semibold">Sisa Tagihan Terpilih</span>
                     <div class="text-lg font-black text-gray-900 mt-0.5" x-text="formatRupiah(totalSelectedRemaining)"></div>
-                    <span class="text-[10px] text-gray-500" x-text="selectedInvoices.length + ' invoice dipilih'"></span>
+                    <span class="text-[10px] text-gray-500" x-text="Number(selectedInvoices.length).toLocaleString('id-ID') + ' invoice dipilih'"></span>
                 </div>
 
                 <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">

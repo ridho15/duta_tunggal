@@ -114,37 +114,37 @@
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'semua', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'semua') }}">
             <span>Semua</span>
-            <span>({{ $counts['semua'] }})</span>
+            <span>({{ formatNumber($counts['semua']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'pending', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'pending') }}">
             <span>Menunggu</span>
-            <span>({{ $counts['pending'] }})</span>
+            <span>({{ formatNumber($counts['pending']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'on_the_way', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'on_the_way') }}">
             <span>Di Perjalanan</span>
-            <span>({{ $counts['on_the_way'] }})</span>
+            <span>({{ formatNumber($counts['on_the_way']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'delivered', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'delivered') }}">
             <span>Terkirim</span>
-            <span>({{ $counts['delivered'] }})</span>
+            <span>({{ formatNumber($counts['delivered']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'failed', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'failed') }}">
             <span>Gagal</span>
-            <span>({{ $counts['failed'] }})</span>
+            <span>({{ formatNumber($counts['failed']) }})</span>
         </a>
 
         <a href="{{ route('penjualan.schedules.index', ['tab' => 'cancelled', 'q' => $search, 'cabang_id' => $cabangId, 'method' => $method, 'driver_id' => $driverId]) }}"
            class="{{ $tabClass($tab === 'cancelled') }}">
             <span>Dibatalkan</span>
-            <span>({{ $counts['cancelled'] }})</span>
+            <span>({{ formatNumber($counts['cancelled']) }})</span>
         </a>
     </div>
 

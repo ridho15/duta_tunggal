@@ -66,6 +66,20 @@ if (!function_exists('formatCurrencyNoDecimal')) {
     }
 }
 
+if (!function_exists('formatNumber')) {
+    /**
+     * Format jumlah/hitungan bulat dengan pemisah ribuan titik
+     * Format: 176.291
+     *
+     * @param float|int|string|null $value
+     * @return string
+     */
+    function formatNumber($value): string
+    {
+        return number_format((float) ($value ?? 0), 0, ',', '.');
+    }
+}
+
 if (!function_exists('userHasPermission')) {
     /**
      * Check if the authenticated user has a specific permission

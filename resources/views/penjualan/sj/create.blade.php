@@ -55,7 +55,7 @@
                             <option value="">-- Pilih Pesanan Penjualan --</option>
                             @foreach($groupedDOs as $soData)
                                 <option value="{{ $soData['so_id'] }}" {{ (string)$soId === (string)$soData['so_id'] ? 'selected' : '' }}>
-                                    {{ $soData['so_number'] }} · {{ $soData['customer']->name ?? 'Customer' }} ({{ count($soData['delivery_orders']) }} DO Siap)
+                                    {{ $soData['so_number'] }} · {{ $soData['customer']->name ?? 'Customer' }} ({{ formatNumber(count($soData['delivery_orders'])) }} DO Siap)
                                 </option>
                             @endforeach
                         </select>

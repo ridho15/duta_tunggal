@@ -345,7 +345,7 @@
                     <span class="text-xs font-normal text-gray-500">(Wajib minimal 1 dokumen)</span>
                 </h2>
                 <span class="text-xs font-bold text-[#15803d]" x-show="selectedReceiptIds.length > 0">
-                    <span x-text="selectedReceiptIds.length"></span> GRN dipilih
+                    <span x-text="Number(selectedReceiptIds.length).toLocaleString('id-ID')"></span> GRN dipilih
                 </span>
             </div>
 
@@ -401,7 +401,7 @@
                                 PO Terkait: <span class="font-medium text-gray-700" x-text="rcp.po_number"></span>
                             </div>
                             <div class="text-[10px] text-gray-400 mt-1">
-                                <span x-text="rcp.items_count"></span> item barang diterima
+                                <span x-text="Number(rcp.items_count).toLocaleString('id-ID')"></span> item barang diterima
                             </div>
                         </div>
                     </label>

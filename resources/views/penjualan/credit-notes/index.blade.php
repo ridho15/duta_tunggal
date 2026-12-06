@@ -119,19 +119,19 @@
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'semua', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'semua' ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Semua ({{ $kpis['total_count'] }})
+                Semua ({{ formatNumber($kpis['total_count']) }})
             </a>
             <a
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'draft', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'draft' ? 'border-amber-600 text-amber-700' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Draf ({{ $kpis['draft_count'] }})
+                Draf ({{ formatNumber($kpis['draft_count']) }})
             </a>
             <a
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'issued', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
                 class="pb-3 border-b-2 {{ $tab === 'issued' ? 'border-emerald-600 text-emerald-700' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
-                Terbit ({{ $kpis['issued_count'] }})
+                Terbit ({{ formatNumber($kpis['issued_count']) }})
             </a>
         </div>
 

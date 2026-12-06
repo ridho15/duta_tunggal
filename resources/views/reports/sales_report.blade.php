@@ -229,7 +229,7 @@
                 <tr>
                     <td class="summary-item">
                         <span class="icon">📋</span>
-                        <span class="value">{{ $summary['total_orders'] }}</span>
+                        <span class="value">{{ formatNumber($summary['total_orders']) }}</span>
                         <span class="label">Total Transaksi</span>
                     </td>
                     <td class="summary-item">
@@ -246,17 +246,17 @@
                 <tr>
                     <td class="summary-item">
                         <span class="icon">✅</span>
-                        <span class="value">{{ ($summary['status_counts']['approved'] ?? 0) + ($summary['status_counts']['confirmed'] ?? 0) }}</span>
+                        <span class="value">{{ formatNumber(($summary['status_counts']['approved'] ?? 0) + ($summary['status_counts']['confirmed'] ?? 0)) }}</span>
                         <span class="label">Disetujui / Dikonfirmasi</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">🚚</span>
-                        <span class="value">{{ $summary['status_counts']['partially_delivered'] ?? 0 }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['partially_delivered'] ?? 0) }}</span>
                         <span class="label">Dikirim Sebagian</span>
                     </td>
                     <td class="summary-item">
                         <span class="icon">🏁</span>
-                        <span class="value">{{ $summary['status_counts']['completed'] ?? 0 }}</span>
+                        <span class="value">{{ formatNumber($summary['status_counts']['completed'] ?? 0) }}</span>
                         <span class="label">Selesai</span>
                     </td>
                 </tr>
@@ -264,7 +264,7 @@
                     <td class="summary-item" colspan="3" style="text-align: left; font-size: 9px;">
                         @foreach (\App\Models\SaleOrder::STATUS_LABELS as $statusKey => $statusLabel)
                             @if (($summary['status_counts'][$statusKey] ?? 0) > 0)
-                                {{ $statusLabel }}: <strong>{{ $summary['status_counts'][$statusKey] }}</strong> &nbsp;
+                                {{ $statusLabel }}: <strong>{{ formatNumber($summary['status_counts'][$statusKey]) }}</strong> &nbsp;
                             @endif
                         @endforeach
                     </td>

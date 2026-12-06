@@ -142,10 +142,10 @@
                                 {{ $satuan->coretax_code ?: 'Belum diisi' }}
                             </td>
                             <td class="py-3.5 px-4 text-center">
-                                {{ $satuan->product_count }}
+                                {{ formatNumber($satuan->product_count) }}
                             </td>
                             <td class="py-3.5 px-4 text-center text-gray-500">
-                                {{ $satuan->product_unit_conversion_count }} Aturan
+                                {{ formatNumber($satuan->product_unit_conversion_count) }} Aturan
                             </td>
                             <td class="py-3.5 px-4"><x-ui.created-at :model="$satuan" /></td>
                             <td class="py-3.5 px-4 text-right">

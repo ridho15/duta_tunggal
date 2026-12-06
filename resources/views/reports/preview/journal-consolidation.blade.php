@@ -314,7 +314,7 @@
                 <div>
                     <h2 class="section-title">Ringkasan per Akun</h2>
                 </div>
-                <div class="section-subtitle">{{ count($report['coa_summary']) }} akun</div>
+                <div class="section-subtitle">{{ formatNumber(count($report['coa_summary'])) }} akun</div>
             </div>
             <div class="table-wrap">
                 <table>
