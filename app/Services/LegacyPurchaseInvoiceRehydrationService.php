@@ -41,7 +41,6 @@ class LegacyPurchaseInvoiceRehydrationService
         $dateTo       = $this->normalizeDate($options['to'] ?? null, true);
         $createdBy    = $this->resolveCreatedBy($options['created_by'] ?? null);
         $onProgress   = $options['on_progress'] ?? null;
-        $targets      = LegacyV1MigrationService::targets();
 
         $summary = [
             'mode'      => $execute ? 'execute' : 'dry-run',
@@ -70,10 +69,8 @@ class LegacyPurchaseInvoiceRehydrationService
 
         foreach ($sourceNames as $sourceName) {
             $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
-            $cabangId = (int) (($options[$optionKey] ?? null) ?: ($targets[$sourceName]['cabang_id'] ?? 0));
-            if ($cabangId <= 0) {
-                throw new InvalidArgumentException("Target cabang untuk {$sourceName} belum diisi. Solusi: isi LEGACY_V1_* di .env (config/legacy.php) atau opsi --" . str_replace('_', '-', $optionKey) . '.');
-            }
+            // Bawaan: cabang PO hasil migrasi (= cabang toko V1 pembelian itu); opsi hanya menimpa semua dokumen bila diisi.
+            $cabangId = (int) ($options[$optionKey] ?? 0);
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();
             if ($limit > 0) {
@@ -119,7 +116,7 @@ class LegacyPurchaseInvoiceRehydrationService
 
             $summary['rows'][] = [
                 'source'               => $sourceName,
-                'cabang_id'            => $cabangId,
+                'cabang_id'            => $cabangId ?: 'per toko V1',
                 'documents'            => $totalDocuments,
                 'processed'            => $counts['processed'],
                 'invoices_created'     => $counts['invoices'],
@@ -143,6 +140,7 @@ class LegacyPurchaseInvoiceRehydrationService
         if (! $purchaseOrder) {
             return ['no_order' => 1];
         }
+        $cabangId = $cabangId ?: (int) $purchaseOrder->cabang_id;
 
         $invoiceNumber = self::NUMBER_PREFIX . $sourceName . '-' . (int) $document->legacy_id;
         if (DB::table('invoices')->where('invoice_number', $invoiceNumber)->exists()) {

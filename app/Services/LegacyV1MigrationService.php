@@ -86,7 +86,6 @@ class LegacyV1MigrationService
         }
 
         $labels = config('legacy.v1.sources', []);
-        $destinations = [];
         foreach ($sources as $source) {
             if (! isset($labels[$source], self::PREFIX[$source])) {
                 $add('error', "Sumber {$source} tidak dikenal.", 'Pakai inventory dan/atau inventory_cab.');
@@ -140,7 +139,8 @@ class LegacyV1MigrationService
                 $dup = (int) DB::scalar('SELECT COUNT(*) FROM (SELECT ' . $codeColumn . ' FROM ' . self::table($source, $suffix)
                     . " WHERE COALESCE(TRIM({$codeColumn}), '') <> '' GROUP BY {$codeColumn} HAVING COUNT(*) > 1) d");
                 if ($dup > 0) {
-                    $add('warn', "{$dup} kode ganda di " . self::PREFIX[$source] . "_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 (baris terakhir menang).",
+                    $rule = $suffix === 'products' ? 'baris yang memegang stok menang, bila tidak ada baris id terbesar; data V1 pusat menimpa cabang' : 'baris id terbesar menang';
+                    $add('warn', "{$dup} kode ganda di " . self::PREFIX[$source] . "_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 ({$rule}).",
                         'Data asli semua baris tetap tersimpan di arsip. Bila kode ganda itu sebenarnya barang/pihak berbeda, rapikan kodenya di V1 sebelum migrasi.');
                 }
             }
@@ -158,16 +158,21 @@ class LegacyV1MigrationService
             foreach ($plan['warnings'] as $text) {
                 $add('warn', $text);
             }
-            if (! $plan['cabang']) {
-                continue;
+            foreach ($plan['notes'] as $text) {
+                $add('ok', $text);
             }
             $state = fn (?int $id, string $status) => $id ? "{$status}, id {$id}" : 'BELUM ADA: dibuat dari data V1 saat --execute';
-            $add('ok', "{$plan['label']}: toko V1 → cabang {$plan['cabang']['nama']} [{$plan['cabang']['kode']}] ({$state($plan['cabang']['id'], $plan['cabang']['status'])}).");
-            $cabangKey = $plan['cabang']['id'] ?: 'baru:' . mb_strtoupper($plan['cabang']['kode']);
+            foreach ($plan['stores'] as $storeId => $store) {
+                if ($store['cabang']) {
+                    $add('ok', "{$plan['label']}: toko V1 #{$storeId} {$store['kode']} ({$store['nama']}) → cabang {$store['cabang']['nama']} [{$store['cabang']['kode']}] ({$state($store['cabang']['id'], $store['cabang']['status'])}).");
+                }
+            }
+            foreach ($plan['unused'] as $store) {
+                $add('ok', "{$plan['label']}: toko V1 #{$store['id']} {$store['kode']} ({$store['nama']}) tidak dipakai data (tanpa stok/dokumen), tidak dibuat.");
+            }
             foreach ($plan['places'] as $key => $place) {
-                $add('ok', "  {$key} V1" . ($place['stock'] ? ' (ada stok / stok minimum)' : ' (dirujuk dokumen)') . ($place['is_store'] ? ' [tempat toko]' : '')
-                    . " → gudang {$place['name']} [{$place['kode']}] ({$state($place['warehouse_id'], $place['status'])}).");
-                $destinations[$place['warehouse_id'] ?: "baru:{$cabangKey}|" . mb_strtoupper((string) $place['kode'])][] = "{$source} {$key}";
+                $add('ok', "  {$key} V1 (toko #{$place['store_id']})" . ($place['stock'] ? ' (ada stok)' : ' (dirujuk dokumen)') . ($place['is_store'] ? ' [tempat toko]' : '')
+                    . " → gudang {$place['name']} [{$place['kode']}] cabang {$place['cabang_kode']} ({$state($place['warehouse_id'], $place['status'])}).");
                 if (! $place['warehouse_id']) {
                     continue;
                 }
@@ -185,11 +190,12 @@ class LegacyV1MigrationService
             }
         }
 
-        foreach ($destinations as $places) {
-            if (count($places) > 1) {
-                $add('error', 'Beberapa tempat V1 diarahkan ke gudang V2 yang sama: ' . implode(', ', $places) . '. Stok tempat kedua akan menimpa stok tempat pertama.',
-                    'Bedakan kode/nama gudang di V1 atau V2, atau ubah LEGACY_V1_*_GUDANG_ID, lalu jalankan lagi.');
-            }
+        foreach ($this->targets->newCodeCollisions(array_values(array_filter($sources, fn ($s) => isset(self::PREFIX[$s]) && $this->databaseExists($s)))) as $text) {
+            $add('warn', $text);
+        }
+        foreach ($this->targets->duplicateDestinations($sources) as $text) {
+            $add('error', $text . ' Stok/dokumen tempat kedua akan tercampur dengan tempat pertama.',
+                'Bedakan kode/nama gudang di V1 atau V2, atau ubah LEGACY_V1_*_GUDANG_ID, lalu jalankan lagi.');
         }
 
         return $checks;
@@ -332,10 +338,12 @@ class LegacyV1MigrationService
             }
             // Kategori: setiap produk V1 di V2 berada di kategori dengan nama yang sama (nama V1 setelah &amp; dll. diterjemahkan)
             $dec = fn ($v) => mb_strtolower(trim(html_entity_decode((string) $v, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+            // Kode ganda (per toko): kategori baris pemenang yang sama dengan impor produk.
+            $winners = array_flip(app(LegacyInventoryMigrationService::class)->productWinnerIds($source));
             $v1Cat = [];
-            foreach (DB::cursor('SELECT p.product_code AS sku, c.category_name FROM ' . self::table($source, 'products') . ' p JOIN '
+            foreach (DB::cursor('SELECT p.id, p.product_code AS sku, c.category_name FROM ' . self::table($source, 'products') . ' p JOIN '
                 . self::table($source, 'product_categories') . ' c ON c.id = p.product_category_id') as $r) {
-                if (trim((string) $r->sku) !== '') {
+                if (trim((string) $r->sku) !== '' && isset($winners[(int) $r->id])) {
                     $v1Cat[mb_strtoupper(trim((string) $r->sku))] = $dec($r->category_name);
                 }
             }
@@ -359,6 +367,9 @@ class LegacyV1MigrationService
             $plan = $this->targets->plan($source, true);
             $warehouses = $this->targets->placeWarehouses($source);
             foreach ($plan['places'] as $key => $place) {
+                if (! $place['stock']) {
+                    continue; // tempat yang hanya dirujuk dokumen: stok V1 0
+                }
                 $warehouseId = $warehouses[$key] ?? 0;
                 $v1Stock = [];
                 foreach (DB::cursor('SELECT p.product_code, COALESCE(i.qty, 0) AS qty FROM ' . self::table($source, 'products') . ' p LEFT JOIN (SELECT product_id, SUM(qty) AS qty FROM '
@@ -377,7 +388,7 @@ class LegacyV1MigrationService
                     }
                 }
                 $diff = array_filter(array_keys($v1Stock), fn ($sku) => abs($v1Stock[$sku] - ($v2Stock[$sku] ?? 0.0)) >= 0.005);
-                $at = "{$label} {$key} → gudang id {$warehouseId}";
+                $at = "{$label} {$key} (toko #{$place['store_id']}) → gudang id {$warehouseId}";
                 $add('Stok', "Total qty ({$at})", round(array_sum($v1Stock), 2), round(array_sum(array_intersect_key($v2Stock, $v1Stock)), 2));
                 $add('Stok', "Barang dengan qty V1 = V2 ({$at})", count($v1Stock), count($v1Stock) - count($diff), null,
                     $diff ? 'contoh selisih: ' . implode(', ', array_slice($diff, 0, 5)) : '');
@@ -409,6 +420,21 @@ class LegacyV1MigrationService
                 - $v1Scalar("SELECT COALESCE(SUM(payment_value), 0) FROM {$t('sales_payment')} WHERE payment_value > 0"),
                 (float) DB::table('account_receivables as r')->join('invoices as v', 'v.id', '=', 'r.invoice_id')
                     ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('r.remaining'));
+
+            // Per cabang: penjualan V1 per toko (sales.store_id) dan pembelian per toko dokumen → SO/PO V2 di cabang toko itu.
+            foreach ([['Sales Order', 'sales', 'sale_orders'], ['Purchase Order', 'purchases', 'purchase_orders']] as [$name, $suffix, $v2Table]) {
+                $perCabang = [];
+                $cols = in_array('store_id', $this->columns($source)[$suffix] ?? [], true) ? 'store_id' : '0 AS store_id';
+                $cols .= in_array('location', $this->columns($source)[$suffix] ?? [], true) ? ', location, location_id' : '';
+                foreach (DB::select("SELECT {$cols}, COUNT(*) AS n FROM {$t($suffix)} GROUP BY " . (str_contains($cols, 'location') ? '1, 2, 3' : '1')) as $r) {
+                    $target = $this->targets->documentTarget($source, (array) $r);
+                    $perCabang[$target['cabang_id'] ?? 0] = ($perCabang[$target['cabang_id'] ?? 0] ?? 0) + (int) $r->n;
+                }
+                $v2 = DB::table($v2Table)->where('legacy_source_name', $source)->groupBy('cabang_id')->selectRaw('cabang_id, COUNT(*) AS n')->pluck('n', 'cabang_id')->all();
+                foreach ($perCabang as $cabangId => $count) {
+                    $add('Dokumen', "{$name} ({$label}) di cabang id " . ($cabangId ?: '(toko tidak terpetakan)'), $count, (int) ($v2[$cabangId] ?? 0));
+                }
+            }
 
             $received = "EXISTS (SELECT 1 FROM {$t('purchases_detail')} d WHERE d.purchase_id = p.id AND d.receive_qty > 0)";
             $poInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', "LEGACY-INV-PO-{$source}-%");

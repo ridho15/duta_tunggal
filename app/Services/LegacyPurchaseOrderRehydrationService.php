@@ -51,6 +51,8 @@ class LegacyPurchaseOrderRehydrationService
             $skippedCurrency = 0;
             $missingProducts = 0;
             $receipts = 0;
+            $skippedStore = 0;
+            $resolver = app(LegacyV1TargetResolver::class);
 
             foreach ($documents as $document) {
                 $processed++;
@@ -62,6 +64,12 @@ class LegacyPurchaseOrderRehydrationService
                 }
 
                 $documentPayload = is_array($document->payload) ? $document->payload : [];
+                // Cabang = toko V1 pembelian (purchases.store_id, atau toko pemilik purchases.location); gudang = tempat location.
+                $docTarget = $target ?? $resolver->documentTarget($sourceName, $documentPayload);
+                if (! $docTarget || ! $docTarget['warehouse_id']) {
+                    $skippedStore++;
+                    continue;
+                }
                 $headerFullyReceived = $this->isFullyReceivedStatus((string) ($documentPayload['purchase_status'] ?? $document->status ?? ''));
 
                 $detailRows = LegacyTransactionArchive::query()
@@ -76,7 +84,7 @@ class LegacyPurchaseOrderRehydrationService
                 $missingCurrency = null;
 
                 foreach ($detailRows as $detailRow) {
-                    $productId = $this->resolveProductId($sourceName, (string) $detailRow->product_code, $target['cabang_id']);
+                    $productId = $this->resolveProductId($sourceName, (string) $detailRow->product_code, $docTarget['cabang_id']);
                     if (! $productId) {
                         $documentMissingProducts++;
                         continue;
@@ -131,20 +139,21 @@ class LegacyPurchaseOrderRehydrationService
                 }
 
                 if ($execute) {
-                    $receipts += $this->upsertPurchaseOrder($document, $items, $supplierId, $target, $createdBy, $currencyId) ? 1 : 0;
+                    $receipts += $this->upsertPurchaseOrder($document, $items, $supplierId, $docTarget, $createdBy, $currencyId) ? 1 : 0;
                     $upserted++;
                 }
             }
 
             $summary['rows'][] = [
                 'source' => $sourceName,
-                'target_cabang_id' => $target['cabang_id'],
-                'target_warehouse_id' => $target['warehouse_id'],
+                'target_cabang_id' => $target['cabang_id'] ?? 'per toko V1',
+                'target_warehouse_id' => $target['warehouse_id'] ?? 'per tempat V1',
                 'documents' => $documents->count(),
                 'processed' => $processed,
                 'upserted' => $upserted,
                 'receipts' => $receipts,
                 'skipped_missing_supplier' => $skippedSupplier,
+                'skipped_unmapped_store' => $skippedStore,
                 'skipped_without_items' => $skippedItems,
                 'skipped_missing_currency' => $skippedCurrency,
                 'missing_products' => $missingProducts,
@@ -190,7 +199,7 @@ class LegacyPurchaseOrderRehydrationService
         $totalReceived = array_sum(array_column($items, '_received'));
         $tempoHutang = (int) (DB::table('suppliers')->where('id', $supplierId)->value('tempo_hutang') ?? 0);
         $now = now();
-        $target['warehouse_id'] = $target['places'][LegacyV1TargetResolver::placeKey($payload['location'] ?? '', $payload['location_id'] ?? 0)] ?? $target['warehouse_id'];
+        $target['warehouse_id'] = ($target['places'] ?? [])[LegacyV1TargetResolver::placeKey($payload['location'] ?? '', $payload['location_id'] ?? 0)] ?? $target['warehouse_id'];
 
         return DB::transaction(function () use ($document, $items, $supplierId, $target, $createdBy, $rupiahCurrencyId, $documentDate, $deliveryDate, $tempoHutang, $status, $payload, $receiptDate, $totalReceived, $now) {
             $existingId = DB::table('purchase_orders')
@@ -447,19 +456,17 @@ class LegacyPurchaseOrderRehydrationService
         return array_values(array_unique($sourceNames));
     }
 
-    private function sourceTarget(string $sourceName, array $options): array
+    /** Opsi command --inventory[-cab]-cabang-id + -warehouse-id menimpa target semua dokumen; null = per toko/tempat V1 dokumen (documentTarget). */
+    private function sourceTarget(string $sourceName, array $options): ?array
     {
         $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
-        $default = LegacyV1MigrationService::targets()[$sourceName] ?? [];
-        $cabangId = (int) (($options[$prefix . 'cabang_id'] ?? null) ?: ($default['cabang_id'] ?? 0));
-        $warehouseId = (int) (($options[$prefix . 'warehouse_id'] ?? null) ?: ($default['warehouse_id'] ?? 0));
-
+        $cabangId = (int) ($options[$prefix . 'cabang_id'] ?? 0);
+        $warehouseId = (int) ($options[$prefix . 'warehouse_id'] ?? 0);
         if ($cabangId <= 0 || $warehouseId <= 0) {
-            $option = str_replace('_', '-', $prefix);
-            throw new InvalidArgumentException("Target cabang/gudang untuk {$sourceName} belum ada di V2. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data toko V1), atau isi LEGACY_V1_* di .env atau opsi --{$option}cabang-id / --{$option}warehouse-id.");
+            return null;
         }
 
-        // Gudang per tempat V1 (purchases.location + location_id); tempat tanpa gudang V2 memakai gudang toko.
+        // Gudang per tempat V1 (purchases.location + location_id); tempat tanpa gudang V2 memakai gudang opsi.
         return ['cabang_id' => $cabangId, 'warehouse_id' => $warehouseId,
             'places' => app(LegacyV1TargetResolver::class)->placeWarehouses($sourceName, $warehouseId)];
     }

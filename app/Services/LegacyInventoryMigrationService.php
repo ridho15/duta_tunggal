@@ -16,6 +16,8 @@ class LegacyInventoryMigrationService
 
     private array $legacyColumnCache = [];
 
+    private ?LegacyV1TargetResolver $resolver = null;
+
     public function supportedSources(): array
     {
         return [
@@ -44,12 +46,13 @@ class LegacyInventoryMigrationService
         $cabangId = $options['cabang_id'] !== null ? (int) $options['cabang_id'] : null;
         $warehouseId = $options['warehouse_id'] !== null ? (int) $options['warehouse_id'] : null;
 
-        // Tanpa opsi: target diambil dari V1 (toko → cabang, tempat stok → gudang) lewat LegacyV1TargetResolver.
-        $targets = app(LegacyV1TargetResolver::class);
-        $resolvedCabangId = $cabangId ?: $targets->target($sourceName)['cabang_id'];
-        if ($execute && ! $resolvedCabangId) {
-            throw new InvalidArgumentException("Cabang V2 untuk {$source['label']} belum ada. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data toko V1) atau isi --cabang_id.");
+        // Tanpa opsi: target diambil dari V1 (setiap toko → cabang, tempat stok → gudang) lewat LegacyV1TargetResolver.
+        $plan = $this->resolver()->plan($sourceName);
+        $storeCabangs = $this->resolver()->storeCabangs($sourceName);
+        if ($execute && ! $cabangId && ($plan['errors'] || ! $storeCabangs || in_array(null, $storeCabangs, true))) {
+            throw new InvalidArgumentException("Cabang V2 untuk toko V1 {$source['label']} belum lengkap. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data toko V1) atau isi --cabang_id.");
         }
+        $resolvedCabangId = $cabangId;
 
         $notes = [];
 
@@ -79,7 +82,8 @@ class LegacyInventoryMigrationService
             'source' => $source,
             'mode' => $execute ? 'execute' : 'dry-run',
             'steps' => $steps,
-            'cabang_id' => $resolvedCabangId,
+            'cabang_id' => $resolvedCabangId ?: 'per toko V1: ' . implode(', ', array_map(fn ($id, $c) => "toko #{$id} → cabang " . ($c ?: '(dibuat saat --execute)'),
+                array_keys($storeCabangs), $storeCabangs)),
             'warehouse_id' => implode(', ', array_filter(array_column($stockTargets, 'warehouse_id'))) ?: null,
             'notes' => $notes,
             'entities' => [],
@@ -484,6 +488,15 @@ class LegacyInventoryMigrationService
         $coretax = [];
         $sequenceByCode = [];
         $useSourceCodes = $this->categoryCodesAreKeys($source);
+        // Kategori per toko (store_id): salinan bernama, berkode & bermarkup sama di toko lain = satu kategori V2 (id V1 terkecil).
+        $canonical = [];
+        if (! $useSourceCodes && isset($this->legacyColumns($source, 'product_categories')['store_id'])) {
+            $first = [];
+            foreach (DB::cursor("SELECT id, category_name, category_code, price_increment_percent FROM {$this->legacyTable($source, 'product_categories')} ORDER BY id") as $row) {
+                $key = mb_strtolower((string) $this->text($row->category_name)) . '|' . mb_strtoupper(trim((string) $row->category_code)) . '|' . $this->decimal($row->price_increment_percent);
+                $canonical[(int) $row->id] = $first[$key] ??= (int) $row->id;
+            }
+        }
 
         $sql = "SELECT id, category_name, category_code, price_increment_percent FROM {$this->legacyTable($source, 'product_categories')} ORDER BY id" . $this->limitClause($limit);
 
@@ -491,7 +504,7 @@ class LegacyInventoryMigrationService
             $summary['source_rows']++;
 
             $name = $this->text($row->category_name) ?: 'Legacy Category ' . $row->id;
-            $code = $this->resolveEntityKey($this->categoryCode($source, $row, $useSourceCodes), $keyPrefix, $row->id, $sequenceByCode);
+            $code = $this->resolveEntityKey($this->categoryCode($source, (object) (['id' => $canonical[(int) $row->id] ?? $row->id] + (array) $row), $useSourceCodes), $keyPrefix, $row->id, $sequenceByCode);
             $markup = $this->decimal($row->price_increment_percent);
             if ($this->isCoretaxCode($row->category_code)) {
                 $coretax[(string) $row->id] = trim((string) $row->category_code);
@@ -528,22 +541,24 @@ class LegacyInventoryMigrationService
     }
 
     /**
-     * category_code V1 hanya dipakai sebagai kode kategori bila benar-benar kunci unik di sumber itu. Di sebagian data V1
+     * category_code V1 hanya dipakai sebagai kode kategori bila benar-benar kunci di sumber itu (kode sama hanya untuk nama yang sama). Di sebagian data V1
      * kolom ini berisi kode barang Coretax 6 digit yang dipakai banyak kategori sekaligus; kategori lalu dikunci per id V1.
      */
     private function categoryCodesAreKeys(array $source): bool
     {
+        // Salinan kategori per toko (dtm product_categories.store_id) berkode & bernama sama = satu kategori V2.
         $seen = [];
-        foreach (DB::cursor("SELECT category_code FROM {$this->legacyTable($source, 'product_categories')}") as $row) {
+        foreach (DB::cursor("SELECT category_code, category_name FROM {$this->legacyTable($source, 'product_categories')}") as $row) {
             $code = $this->filledString($row->category_code);
             if ($code === null) {
                 continue;
             }
             $key = mb_strtoupper($code);
-            if ($this->isCoretaxCode($code) || isset($seen[$key])) {
+            $name = mb_strtolower((string) $this->text($row->category_name));
+            if ($this->isCoretaxCode($code) || (isset($seen[$key]) && $seen[$key] !== $name)) {
                 return false;
             }
-            $seen[$key] = true;
+            $seen[$key] = $name;
         }
 
         return true;
@@ -627,7 +642,7 @@ class LegacyInventoryMigrationService
         $batch = [];
         $timestamp = now();
         $sequenceByCode = [];
-        $shared = $this->codesInOtherSource($source, 'customers', 'customer_code');
+        $visible = $this->codeCabangs('customers', 'customer_code');
 
         foreach (DB::cursor($sql) as $row) {
             $summary['source_rows']++;
@@ -635,7 +650,7 @@ class LegacyInventoryMigrationService
             $originalCode = $this->filledString($row->customer_code) ?: $this->generatedCode($source['name'], 'CUST', $row->id);
             $code = $this->resolveEntityKey($originalCode, $keyPrefix, $row->id, $sequenceByCode);
             $payload = $this->customerPayload($row, $code, $originalCode, $source['name'], $keyPrefix) + [
-                'cabang_id' => isset($shared[$this->skuKey($originalCode)]) ? null : $cabangId,
+                'cabang_id' => $this->visibleCabang($visible, $originalCode, $cabangId, $source),
                 'deleted_at' => null,
             ];
             if ($hasLegacyCode) {
@@ -689,7 +704,7 @@ class LegacyInventoryMigrationService
         $batch = [];
         $timestamp = now();
         $sequenceByCode = [];
-        $shared = $this->codesInOtherSource($source, 'suppliers', 'supplier_code');
+        $visible = $this->codeCabangs('suppliers', 'supplier_code');
 
         foreach (DB::cursor($sql) as $row) {
             $summary['source_rows']++;
@@ -697,7 +712,7 @@ class LegacyInventoryMigrationService
             $originalCode = $this->filledString($row->supplier_code) ?: $this->generatedCode($source['name'], 'SUP', $row->id);
             $code = $this->resolveEntityKey($originalCode, $keyPrefix, $row->id, $sequenceByCode);
             $payload = $this->supplierPayload($row, $code, $originalCode, $source['name'], $keyPrefix) + [
-                'cabang_id' => isset($shared[$this->skuKey($originalCode)]) ? null : $cabangId,
+                'cabang_id' => $this->visibleCabang($visible, $originalCode, $cabangId, $source),
                 'deleted_at' => null,
             ];
             $this->countMissing($summary, [
@@ -782,14 +797,21 @@ class LegacyInventoryMigrationService
             isset($productColumns['item_value']) ? 'item_value' : '0 AS item_value',
         ];
 
-        $sql = 'SELECT ' . implode(', ', $selectColumns) . " FROM {$this->legacyTable($source, 'products')} ORDER BY id" . $this->limitClause($limit);
+        // Kode ganda (dtm: satu baris per toko): baris pemenang diproses terakhir sehingga nilainya yang tersimpan (upsert per SKU).
+        $sql = 'SELECT ' . implode(', ', array_map(fn ($c) => str_contains($c, ' AS ') ? $c : "p.{$c}", $selectColumns)) . " FROM {$this->legacyTable($source, 'products')} p "
+            . $this->winnerOrder($source) . $this->limitClause($limit);
 
         $batch = [];
         $timestamp = now();
         $nextVirtualId = -1;
         $sequenceByCode = [];
         $legacySkuMap = [];
-        $shared = $this->codesInOtherSource($source, 'products', 'product_code');
+        $visible = $this->codeCabangs('products', 'product_code');
+        $variants = $this->productVariantCodes($source);
+        if ($variants) {
+            $summary['catatan'][] = count($variants) . ' kode produk V1 ' . $source['name'] . ' punya beberapa baris (mis. per toko) dengan nama/harga/pajak/batas harga/HPP berbeda; '
+                . 'data master memakai baris yang memegang stok, bila tidak ada baris id terbesar (contoh: ' . implode(', ', array_slice($variants, 0, 5)) . '). HPP saldo awal tetap per baris toko tempat stoknya.';
+        }
 
         foreach (DB::cursor($sql) as $row) {
             $summary['source_rows']++;
@@ -808,7 +830,7 @@ class LegacyInventoryMigrationService
                 'name' => $this->text($row->product_name) ?: $sku,
                 'coretax_code' => $this->filledString($existing->coretax_code ?? null) ?: ($categoryCoretax[(string) $row->product_category_id] ?? null),
                 'product_category_id' => $categoryId,
-                'cabang_id' => isset($shared[$this->skuKey($originalSku)]) ? null : $cabangId,
+                'cabang_id' => $this->visibleCabang($visible, $originalSku, $cabangId, $source),
                 'cost_price' => $costPrice,
                 'sell_price' => $limitPrice,
                 'description' => $this->mergeLegacyNote(
@@ -1063,46 +1085,53 @@ class LegacyInventoryMigrationService
 
     /**
      * Tempat stok V1 (inventories / product_stocks memakai place_type + place_id: store = tabel stores, warehouse = tabel warehouses)
-     * → gudang V2 hasil LegacyV1TargetResolver. Tempat toko selalu ikut (semua produk mendapat baris stok), lalu setiap tempat lain
-     * yang memegang stok. $storeWarehouseId (opsi --warehouse_id) menimpa gudang tempat toko.
+     * yang memegang stok → gudang V2 hasil LegacyV1TargetResolver. $storeWarehouseId (opsi --warehouse_id) menimpa gudang tempat toko
+     * bila sumber ini hanya memakai satu toko.
      *
-     * @return array<string, array{place: array{type: string, id: int}, warehouse_id: ?int}>
+     * @return array<string, array{place: array{type: string, id: int, store_id: ?int}, warehouse_id: ?int}>
      */
     private function stockTargets(string $sourceName, ?int $storeWarehouseId, bool $execute): array
     {
-        $resolver = app(LegacyV1TargetResolver::class);
-        $plan = $resolver->plan($sourceName);
+        $plan = $this->resolver()->plan($sourceName);
         if ($plan['errors']) {
             throw new InvalidArgumentException($plan['errors'][0][0] . ' Solusi: ' . $plan['errors'][0][1]);
         }
-        $map = $resolver->placeWarehouses($sourceName, $storeWarehouseId);
-        [$type, $id] = explode('#', (string) $plan['store_key']);
-        $places = [$plan['store_key'] => ['type' => $type, 'id' => (int) $id]];
-        foreach ($resolver->stockPlaces($sourceName) as $place) {
-            $places[LegacyV1TargetResolver::placeKey($place['type'], $place['id'])] = $place;
-        }
-
+        $map = $this->resolver()->placeWarehouses($sourceName, $storeWarehouseId);
         $targets = [];
-        foreach ($places as $key => $place) {
+        foreach ($plan['places'] as $key => $place) {
+            if (! $place['stock']) {
+                continue;
+            }
             $warehouseId = $map[$key] ?? null;
             if ($execute && ! $warehouseId) {
                 throw new InvalidArgumentException("Gudang V2 untuk tempat stok V1 {$sourceName} {$key} belum ada. Solusi: jalankan php artisan legacy:migrasi-v1 --execute (membuat cabang/gudang dari data V1).");
             }
-            $targets[$key] = ['place' => $place, 'warehouse_id' => $warehouseId];
+            $targets[$key] = ['place' => ['type' => $place['type'], 'id' => $place['id'], 'store_id' => $place['store_id']], 'warehouse_id' => $warehouseId];
         }
 
         return $targets;
     }
 
+    /**
+     * Saldo V1 satu tempat per baris produk. Produk per toko (dtm products.store_id): HPP diambil dari baris berkode sama milik toko
+     * tempat itu (id terbesar), bila ada; selain itu dari baris yang dirujuk stoknya.
+     */
     private function legacyStockSql(array $source, array $place, int $limit): string
     {
         $where = ' WHERE place_type = ? AND place_id = ?';
+        $products = $this->legacyTable($source, 'products');
+        $perStore = isset($this->legacyColumns($source, 'products')['store_id']) && ($place['store_id'] ?? null);
+        $cost = $perStore
+            ? 'COALESCE(c.real_cost, p.real_cost) AS real_cost, CASE WHEN c.id IS NULL THEN p.cost ELSE c.cost END AS cost, CASE WHEN c.id IS NULL THEN p.tax_type ELSE c.tax_type END AS tax_type, CASE WHEN c.id IS NULL THEN p.tax_value ELSE c.tax_value END AS tax_value'
+            : 'p.real_cost, p.cost, p.tax_type, p.tax_value';
 
-        return "SELECT p.id AS legacy_product_id, p.product_code AS sku, p.real_cost, p.cost, p.tax_type, p.tax_value, COALESCE(inv.qty_available, 0) AS qty_available, COALESCE(mins.qty_min, 0) AS qty_min "
-            . "FROM {$this->legacyTable($source, 'products')} p "
+        return "SELECT p.id AS legacy_product_id, p.product_code AS sku, {$cost}, COALESCE(inv.qty_available, 0) AS qty_available, COALESCE(mins.qty_min, 0) AS qty_min "
+            . "FROM {$products} p "
             . "LEFT JOIN (SELECT product_id, SUM(qty) AS qty_available FROM {$this->legacyTable($source, 'inventories')}{$where} GROUP BY product_id) inv ON inv.product_id = p.id "
             . "LEFT JOIN (SELECT product_id, MAX(min_qty) AS qty_min FROM {$this->legacyTable($source, 'product_stocks')}{$where} GROUP BY product_id) mins ON mins.product_id = p.id "
-            . 'ORDER BY p.id' . $this->limitClause($limit);
+            . ($perStore ? "LEFT JOIN (SELECT product_code, MAX(id) AS id FROM {$products} WHERE store_id = " . (int) $place['store_id'] . " AND COALESCE(TRIM(product_code), '') <> '' GROUP BY product_code) sc ON sc.product_code = p.product_code "
+                . "LEFT JOIN {$products} c ON c.id = sc.id " : '')
+            . 'WHERE inv.product_id IS NOT NULL OR mins.product_id IS NOT NULL ORDER BY p.id' . $this->limitClause($limit);
     }
 
     private function placeBindings(array $place): array
@@ -1550,24 +1579,78 @@ class LegacyInventoryMigrationService
         return round(max(0.0, min(100.0, 100.0 - (float) $percentLimit)), 2);
     }
 
-    /**
-     * Kode yang juga ada di database V1 lain (huruf besar/kecil & spasi tepi diabaikan). Data dengan kode seperti itu dipakai kedua
-     * cabang, jadi di V2 cabang_id dikosongkan (terlihat di semua cabang); kode yang hanya ada di satu sumber tetap milik cabang sumber itu.
-     *
-     * @return array<string, true>
-     */
-    private function codesInOtherSource(array $source, string $tableSuffix, string $codeColumn): array
+    private function resolver(): LegacyV1TargetResolver
     {
-        $other = collect($this->supportedSources())->first(fn ($s) => $s['name'] !== $source['name']);
-        if (! $other || ! DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [$other['database'], $other['prefix'] . '_' . $tableSuffix])) {
-            return [];
+        return $this->resolver ??= app(LegacyV1TargetResolver::class);
+    }
+
+    /** Urutan baris produk V1: per kode, baris pemenang (memegang stok, lalu id terbesar) paling akhir. */
+    private function winnerOrder(array $source): string
+    {
+        return "ORDER BY EXISTS (SELECT 1 FROM {$this->legacyTable($source, 'inventories')} i WHERE i.product_id = p.id AND i.qty <> 0), p.id";
+    }
+
+    /**
+     * Id baris produk V1 yang menjadi data master V2 per kode (aturan yang sama dengan importProducts).
+     *
+     * @return array<string, int> kode (huruf besar) → id baris V1
+     */
+    public function productWinnerIds(string $sourceName): array
+    {
+        $source = $this->resolveSource($sourceName);
+        $out = [];
+        foreach (DB::cursor("SELECT p.id, p.product_code FROM {$this->legacyTable($source, 'products')} p " . $this->winnerOrder($source)) as $row) {
+            $out[$this->skuKey($this->filledString($row->product_code) ?: $this->generatedCode($source['name'], 'PRD', $row->id))] = (int) $row->id;
         }
+
+        return $out;
+    }
+
+    /** @return list<string> kode produk dengan beberapa baris yang isinya berbeda */
+    private function productVariantCodes(array $source): array
+    {
+        return array_map(fn ($r) => (string) $r->code, DB::select("SELECT UPPER(TRIM(product_code)) AS code FROM {$this->legacyTable($source, 'products')}
+            WHERE COALESCE(TRIM(product_code), '') <> '' GROUP BY UPPER(TRIM(product_code))
+            HAVING COUNT(DISTINCT CONCAT_WS('|', product_name, limit_price, tax_type, tax_value, percent_limit, cost)) > 1 ORDER BY 1"));
+    }
+
+    /**
+     * Cabang yang memakai setiap kode, atas semua sumber V1: baris dengan store_id (produk dtm) → cabang toko itu; baris tanpa
+     * store_id (produk knr, customer, supplier) → semua cabang toko yang dipakai sumbernya. Satu cabang = milik cabang itu, lebih = NULL.
+     *
+     * @return array<string, array<string, ?int>> kode → [kode cabang → id cabang]
+     */
+    private function codeCabangs(string $tableSuffix, string $codeColumn): array
+    {
         $codes = [];
-        foreach (DB::cursor("SELECT DISTINCT UPPER(TRIM({$codeColumn})) AS code FROM {$this->legacyTable($other, $tableSuffix)} WHERE COALESCE(TRIM({$codeColumn}), '') <> ''") as $row) {
-            $codes[$this->skuKey($row->code)] = true;
+        foreach ($this->supportedSources() as $other) {
+            if (! DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [$other['database'], $other['prefix'] . '_' . $tableSuffix])) {
+                continue;
+            }
+            $ids = $this->resolver()->storeCabangs($other['name']);
+            $keys = $this->resolver()->storeCabangKeys($other['name']);
+            $all = [];
+            foreach ($keys as $storeId => $key) {
+                $all[$key] = $ids[$storeId];
+            }
+            $byStore = isset($this->legacyColumns($other, $tableSuffix)['store_id']);
+            foreach (DB::cursor("SELECT DISTINCT UPPER(TRIM({$codeColumn})) AS code, " . ($byStore ? 'store_id' : '0') . " AS store_id FROM {$this->legacyTable($other, $tableSuffix)}") as $row) {
+                $code = $this->skuKey((string) $row->code);
+                $storeId = (int) $row->store_id;
+                $codes[$code] = ($codes[$code] ?? []) + (isset($keys[$storeId]) ? [$keys[$storeId] => $ids[$storeId]] : $all);
+            }
         }
 
         return $codes;
+    }
+
+    /** cabang_id V2 data berkode ini: cabang satu-satunya pemakai kode (opsi --cabang_id menimpanya), NULL bila dipakai beberapa cabang. */
+    private function visibleCabang(array $visible, string $code, ?int $cabangOption, ?array $source = null): ?int
+    {
+        // Kode buatan (kode V1 kosong) hanya ada di sumbernya: dipakai semua cabang toko sumber itu.
+        $cabangs = $visible[$this->skuKey($code)] ?? ($source ? array_unique($this->resolver()->storeCabangs($source['name'])) : []);
+
+        return count($cabangs) === 1 ? ($cabangOption ?: reset($cabangs)) : null;
     }
 
     private function decimal(mixed $value): float

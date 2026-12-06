@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Services\LegacyV1MigrationService;
+use App\Services\LegacyV1TargetResolver;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 
@@ -73,34 +74,30 @@ class LegacyMigrateV1 extends Command
             foreach ($created as $line) {
                 $this->out("[OK   ] {$line}");
             }
-            $target = LegacyV1MigrationService::targets()[$source];
-            $this->out("[OK   ] {$source}: cabang id {$target['cabang_id']}, gudang toko id {$target['warehouse_id']}" . ($created ? '' : ' (sudah ada, dipakai ulang)'));
+            $resolver = app(LegacyV1TargetResolver::class);
+            foreach ($resolver->storeCabangs($source) as $storeId => $cabangId) {
+                $this->out("[OK   ] {$source}: toko V1 #{$storeId} → cabang id {$cabangId}, gudang toko id " . ($resolver->storeTarget($source, $storeId)['warehouse_id'] ?? '-'));
+            }
+            if (! $created) {
+                $this->out("[OK   ] {$source}: semua cabang/gudang sudah ada, dipakai ulang.");
+            }
         }
 
-        $t = LegacyV1MigrationService::targets();
-        $sourceOpt = ['--source' => $sources];
-        $docOpt = $sourceOpt + [
-            '--inventory-cabang-id' => $t['inventory']['cabang_id'], '--inventory-warehouse-id' => $t['inventory']['warehouse_id'],
-            '--inventory-cab-cabang-id' => $t['inventory_cab']['cabang_id'], '--inventory-cab-warehouse-id' => $t['inventory_cab']['warehouse_id'],
-            '--execute' => true,
-        ];
-        $pick = fn (array $opts, array $allowed) => array_intersect_key($opts, array_flip([...$allowed, '--source', '--execute']));
-
+        // Cabang & gudang ditentukan per dokumen dari toko/tempat V1-nya (LegacyV1TargetResolver): tidak ada opsi target tunggal.
+        $sourceOpt = ['--source' => $sources, '--execute' => true];
         $steps = [];
         foreach ($sources as $source) {
-            $steps[] = ["Master data {$source}", 'legacy:import-master-data', [
-                'source' => $source, '--cabang_id' => $t[$source]['cabang_id'], '--warehouse_id' => $t[$source]['warehouse_id'], '--execute' => true,
-            ]];
+            $steps[] = ["Master data {$source}", 'legacy:import-master-data', ['source' => $source, '--execute' => true]];
         }
-        $steps[] = ['Arsip transaksi', 'legacy:import-transaction-archive', $sourceOpt + ['--execute' => true]];
-        $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
-        $steps[] = ['Quotation', 'legacy:rehydrate-quotations', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
-        $steps[] = ['Sales Order', 'legacy:rehydrate-sales-orders', $docOpt];
-        $steps[] = ['Invoice penjualan', 'legacy:rehydrate-sale-invoices', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
-        $steps[] = ['Purchase Order', 'legacy:rehydrate-purchase-orders', $docOpt];
-        $steps[] = ['Invoice pembelian', 'legacy:rehydrate-purchase-invoices', $pick($docOpt, ['--inventory-cabang-id', '--inventory-cab-cabang-id'])];
-        $steps[] = ['Mutasi stok', 'legacy:rehydrate-stock-transfers', $pick($docOpt, ['--inventory-warehouse-id', '--inventory-cab-warehouse-id'])];
-        $steps[] = ['Penyesuaian stok', 'legacy:rehydrate-stock-adjustments', $pick($docOpt, ['--inventory-warehouse-id', '--inventory-cab-warehouse-id'])];
+        $steps[] = ['Arsip transaksi', 'legacy:import-transaction-archive', $sourceOpt];
+        $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $sourceOpt];
+        $steps[] = ['Quotation', 'legacy:rehydrate-quotations', $sourceOpt];
+        $steps[] = ['Sales Order', 'legacy:rehydrate-sales-orders', $sourceOpt];
+        $steps[] = ['Invoice penjualan', 'legacy:rehydrate-sale-invoices', $sourceOpt];
+        $steps[] = ['Purchase Order', 'legacy:rehydrate-purchase-orders', $sourceOpt];
+        $steps[] = ['Invoice pembelian', 'legacy:rehydrate-purchase-invoices', $sourceOpt];
+        $steps[] = ['Mutasi stok', 'legacy:rehydrate-stock-transfers', $sourceOpt];
+        $steps[] = ['Penyesuaian stok', 'legacy:rehydrate-stock-adjustments', $sourceOpt];
 
         $this->section('4. Migrasi');
         foreach ($steps as [$label, $command, $options]) {
@@ -143,6 +140,7 @@ class LegacyMigrateV1 extends Command
     private function runStep(string $label, string $command, array $options): bool
     {
         $this->out("\n--- {$label} ({$command})");
+        $started = microtime(true);
         try {
             $code = Artisan::call($command, $options);
             $output = trim(Artisan::output());
@@ -154,7 +152,8 @@ class LegacyMigrateV1 extends Command
         if ($output !== '') {
             $this->out($output);
         }
-        $this->out($code === 0 ? '[OK   ] ' . $label : "[GAGAL] {$label} (kode keluar {$code})");
+        $took = sprintf(' (%s dtk, memori puncak %d MB)', number_format(microtime(true) - $started, 1, ',', '.'), intdiv(memory_get_peak_usage(true), 1048576));
+        $this->out(($code === 0 ? '[OK   ] ' . $label : "[GAGAL] {$label} (kode keluar {$code})") . $took);
 
         return $code === 0;
     }

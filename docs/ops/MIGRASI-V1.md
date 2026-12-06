@@ -7,7 +7,14 @@ Yang dimigrasi hanya dua database V1 dutatunggal.com:
 | `n1605981_inventory.sql` | `inventory` | `knr_*` | cabang & gudang sesuai toko/gudang V1 pusat |
 | `n1605981_inventorycab.sql` | `inventory_cab` | `dtm_*` | cabang & gudang sesuai toko/gudang V1 cabang |
 
-Target diambil dari V1 sendiri: toko V1 → cabang V2 dengan kode = kode toko (atau nama sama), tempat stok toko → gudang V2 toko itu, setiap gudang V1 yang berisi stok atau dirujuk dokumen → gudang V2 sendiri di cabang yang sama. Yang belum ada dibuat dari data V1 saat `--execute` (pengecekan menulis "BELUM ADA"). `LEGACY_V1_PUSAT_CABANG_ID/_GUDANG_ID` dan `LEGACY_V1_CABANG_CABANG_ID/_GUDANG_ID` di `.env` hanya diisi bila toko V1 harus masuk ke cabang/gudang V2 lain.
+Target diambil dari V1 sendiri; satu database V1 bisa berisi beberapa toko (tabel `stores`):
+- Setiap toko V1 yang dipakai data (stok tidak 0, dokumen penjualan/pembelian/quotation/kas/permintaan/mutasi/penyesuaian, atau `store_id` produk/gudang) → cabang V2 sendiri: kode = kode toko, atau nama sama bila tidak ada toko V1 lain bernama sama. Toko yang hanya punya baris stok 0 tidak dibuat (pengecekan menulis "tidak dipakai data, tidak dibuat").
+- Kode toko sama di `inventory` dan `inventory_cab` = satu cabang hanya bila namanya juga sama; kode sama dengan nama berbeda ditolak dengan solusi.
+- Tempat toko (`store#N`) → gudang V2 di cabang toko N. Gudang V1 (`warehouse#W`) yang berisi stok atau dirujuk dokumen → gudang V2 sendiri di cabang toko pemiliknya: `warehouses.store_id` (cabang), atau untuk `knr_warehouses` (tanpa `store_id`) **toko utama** sumber itu = toko dengan baris stok + dokumen terbanyak (ditulis di pengecekan). Bila salah, timpa per gudang: `LEGACY_V1_GUDANG_TOKO="inventory:warehouse#3=store#1,inventory:warehouse#5=store#2"` lalu `php artisan config:clear`. Gudang V1 Tidak Aktif → gudang V2 tidak aktif.
+- Kode gudang V2 unik: bila kode gudang V1 sudah dipakai gudang cabang lain, gudang baru diberi kode `<kode cabang>-<kode V1>` (ditulis di pengecekan).
+- Dokumen masuk cabang tokonya: penjualan/invoice/penerimaan dari `sales.store_id`, pembelian/invoice/pembayaran dari `purchases.store_id` (cabang) atau toko pemilik `purchases.location` (pusat), quotation dari `quotations.store_id`, permintaan/mutasi/penyesuaian dari tempatnya. Dokumen tanpa toko/tempat (mis. quotation pusat) → toko utama.
+
+Yang belum ada dibuat dari data V1 saat `--execute` (pengecekan menulis "BELUM ADA"). `LEGACY_V1_PUSAT_CABANG_ID/_GUDANG_ID` dan `LEGACY_V1_CABANG_CABANG_ID/_GUDANG_ID` di `.env` hanya berlaku bila sumber itu memakai satu toko.
 
 Database lain (nepelindo, starmed, smd, dtk, ecommerce, panel_duta_tunggal) tidak dimigrasi; script menolak folder yang berisi dump lain.
 
@@ -37,13 +44,16 @@ Laporan setiap jalan tersimpan di `storage/app/migrasi-v1/laporan-*.txt`. Kirim 
 1. Master data per sumber (cabang dulu, pusat terakhir: kode yang sama memakai data pusat): kategori, satuan, customer, supplier, produk, saldo stok gudang target.
 2. Arsip: setiap baris setiap tabel V1 disalin utuh ke `legacy_transaction_archives` (kolom password/token tidak disalin). Ini jaminan tidak ada data hilang: data V1 yang tidak punya tempat di modul V2 tetap bisa dibaca dari arsip.
 3. Dokumen dibangun ulang di modul V2 dari arsip: permintaan barang (OR), quotation, sales order, invoice penjualan + piutang + penerimaan, purchase order, invoice pembelian + hutang + pembayaran, mutasi stok, penyesuaian stok. Nomor dokumen memakai awalan `LEGACY-`.
-4. Pencocokan: jumlah baris arsip per tabel, kode master, kategori per produk, stok per barang dan saldo awal kartu stok, jumlah dokumen, total invoice, pembayaran, sisa piutang, qty diterima. Setiap baris `SELISIH` harus dijelaskan sebelum V2 dipakai operasional.
+4. Pencocokan: jumlah baris arsip per tabel, kode master, kategori per produk, stok per barang dan saldo awal kartu stok per tempat V1, jumlah SO/PO per cabang, jumlah dokumen, total invoice, pembayaran, sisa piutang, qty diterima. Setiap baris `SELISIH` harus dijelaskan sebelum V2 dipakai operasional.
 
 Aturan yang dipakai (angka V1 selalu jadi patokan):
 - Invoice penjualan dibuat hanya untuk penjualan V1 yang sudah difakturkan atau dibayar; invoice pembelian hanya untuk pembelian yang barangnya sudah diterima.
 - PO lama dicatat sudah diterima sesuai qty V1, jadi tidak bisa diterima ulang di V2.
 - Dokumen hasil migrasi (nomor `LEGACY-`) tidak membuat jurnal. Pembayaran baru atas invoice lama di V2 hanya menjurnal pembayarannya.
-- Kode barang/supplier/customer yang ada di pusat dan cabang memakai data pusat (nama, harga, pajak) dan tanpa cabang (terlihat di semua cabang); kode yang hanya ada di satu sumber milik cabang sumber itu. Data cabang tetap ada di arsip.
+- Satu produk V2 per kode (SKU = kode V1). Kode ganda dalam satu database (dtm: satu baris per toko): data master dari baris yang memegang stok, bila tidak ada baris id terbesar; jumlah kode yang berbeda nama/harga/pajak/batas harga/HPP antar baris ditulis di laporan. Kode yang ada di pusat dan cabang memakai data pusat. Semua baris tetap ada di arsip.
+- Cabang produk = cabang satu-satunya yang memakai kode itu (produk dtm per `store_id`; produk pusat dipakai semua toko pusat yang terpakai); dipakai lebih dari satu cabang = tanpa cabang (terlihat di semua cabang). Customer/supplier tidak punya toko pemilik di V1 (`from_store_id` = toko yang diwakili), jadi ikut semua toko sumbernya: tanpa cabang bila sumber memakai beberapa toko.
+- Kategori salinan per toko (dtm `product_categories.store_id`) dengan nama, kode dan markup sama = satu kategori V2.
+- Saldo stok per tempat V1 → gudang V2-nya; nilainya memakai HPP baris produk toko pemilik tempat itu.
 - HPP produk dan nilai saldo awal tanpa PPN: `cost` V1 produk Inklusif dibagi (1 + PPN%), sama dengan penerimaan barang V2.
 - `percent_limit` V1 (harga jual minimum dalam % harga jual) → Harga Batas V2 = 100 − percent_limit (diskon maksimal %; 0 = tanpa diskon).
 - Stok dipesan (booking) V1 tidak dipindah sebagai reservasi; pesanan yang masih berjalan diinput ulang di V2.
