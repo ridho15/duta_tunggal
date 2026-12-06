@@ -3,6 +3,7 @@
 namespace App\Services\Reports\Center;
 
 use App\Models\ChartOfAccount;
+use App\Models\JournalEntry;
 use App\Services\IncomeStatementService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -41,14 +42,40 @@ class BusinessSummaryReport
         });
     }
 
-    /** Tren penjualan & laba kotor 12 bulan sampai bulan terpilih (lama → baru). */
+    /**
+     * Tren penjualan & laba kotor 12 bulan sampai bulan terpilih (lama ke baru). Satu kueri dikelompokkan per bulan,
+     * dengan aturan akun yang sama dengan IncomeStatementService (pendapatan 4xxx Revenue, HPP 5xxx Expense, tanpa jurnal penutup).
+     */
     public function trend(CarbonImmutable $month, ?int $cabangId): array
     {
+        $from = $month->subMonthsNoOverflow(11)->startOfMonth();
+        $to = $month->endOfMonth();
+        $key = 'owner-trend:' . $from->toDateString() . ':' . $to->toDateString() . ':' . ($cabangId ?? 'all');
+
+        $byMonth = Cache::remember($key, self::CACHE_SECONDS, function () use ($from, $to, $cabangId) {
+            $salesIds = ChartOfAccount::where('type', 'Revenue')->where('code', 'LIKE', '4%')->where('is_active', true)->pluck('id');
+            $cogsIds = ChartOfAccount::where('type', 'Expense')->where('code', 'LIKE', '5%')->where('is_active', true)->pluck('id');
+            if ($salesIds->isEmpty() && $cogsIds->isEmpty()) {
+                return [];
+            }
+            $sales = $salesIds->isEmpty() ? '0' : 'CASE WHEN coa_id IN (' . $salesIds->implode(',') . ') THEN credit - debit ELSE 0 END';
+            $cogs = $cogsIds->isEmpty() ? '0' : 'CASE WHEN coa_id IN (' . $cogsIds->implode(',') . ') THEN debit - credit ELSE 0 END';
+
+            return JournalEntry::query()->whereIn('coa_id', $salesIds->merge($cogsIds))
+                ->where('date', '>=', $from->toDateString())->where('date', '<=', $to->toDateString())
+                ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+                ->where(fn ($q) => $q->whereNull('journal_type')->orWhere('journal_type', '!=', 'closing'))
+                ->groupByRaw("DATE_FORMAT(date, '%Y-%m')")
+                ->selectRaw("DATE_FORMAT(date, '%Y-%m') AS ym, SUM($sales) AS sales, SUM($cogs) AS cogs")
+                ->get()->mapWithKeys(fn ($r) => [$r->ym => ['sales' => (float) $r->sales, 'cogs' => (float) $r->cogs]])->all();
+        });
+
         $rows = [];
         for ($i = 11; $i >= 0; $i--) {
             $m = $month->subMonthsNoOverflow($i);
-            $p = $this->pnl($m->startOfMonth(), $m->endOfMonth(), $cabangId);
-            $rows[] = ['month' => $m, 'sales' => $p['sales'], 'gross' => $p['gross'], 'margin' => $p['gross_margin']];
+            $sales = $byMonth[$m->format('Y-m')]['sales'] ?? 0.0;
+            $gross = $sales - ($byMonth[$m->format('Y-m')]['cogs'] ?? 0.0);
+            $rows[] = ['month' => $m, 'sales' => $sales, 'gross' => $gross, 'margin' => $sales > 0 ? round($gross / $sales * 100, 1) : null];
         }
 
         return $rows;

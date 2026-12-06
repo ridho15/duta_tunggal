@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Models\Warehouse;
 use App\Services\Reports\InventoryReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -54,7 +55,8 @@ class InventoryReportController extends Controller
 
         // Master Data untuk filter
         $warehouses = Warehouse::orderBy('name')->get(['id', 'kode', 'name']);
-        $products = Product::orderBy('name')->get(['id', 'sku', 'name']);
+        // Filter produk memakai pencarian async (gudang.laporan.products); hanya produk terpilih yang dimuat
+        $selectedProduct = $productId ? Product::query()->find($productId, ['id', 'sku', 'name']) : null;
 
         // KPI Ringkasan
         $kpi = [
@@ -73,7 +75,7 @@ class InventoryReportController extends Controller
             'startDate',
             'endDate',
             'warehouses',
-            'products',
+            'selectedProduct',
             'kpi'
         ));
     }
@@ -144,5 +146,18 @@ class InventoryReportController extends Controller
             new InventoryReportExport($warehouseId, $productId, $type, $startDate, $endDate),
             $filename
         );
+    }
+
+    /** Pencarian produk untuk filter laporan: SKU atau nama, maksimal 20 hasil. */
+    public function products(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        $products = Product::query()
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('sku', 'like', "%{$q}%")->orWhere('name', 'like', "%{$q}%")))
+            ->orderBy('name')
+            ->limit(20)
+            ->get(['id', 'sku', 'name']);
+
+        return response()->json(['items' => $products->map(fn ($p) => ['id' => $p->id, 'label' => trim(($p->sku ? $p->sku . ' - ' : '') . $p->name)])]);
     }
 }

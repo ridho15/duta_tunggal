@@ -16,12 +16,13 @@
     $link = 'font-medium text-[#15803d] hover:text-[#14532d] hover:underline underline-offset-2 rounded cursor-pointer ' . $focus;
     $btnPrimary = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-[#15803d] hover:bg-[#166534] active:bg-[#14532d] text-white text-sm font-semibold whitespace-nowrap cursor-pointer ' . $focus;
     $btnQuiet = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-semibold text-gray-900 whitespace-nowrap cursor-pointer ' . $focus;
+    $sectionHead = 'px-5 pt-4 pb-2 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-700';
     $cabangParam = $filterCabangId ? (string) $filterCabangId : '';
     $hour = (int) now()->format('H');
     $greeting = $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam'));
 @endphp
 
-<div class="max-w-5xl flex flex-col gap-8 min-w-0">
+<div class="{{ $isExecutive ? 'max-w-7xl' : 'max-w-5xl' }} flex flex-col gap-8 min-w-0">
 
     {{-- Kepala: siapa, kapan, cabang --}}
     <header class="flex flex-wrap items-end justify-between gap-3">
@@ -54,110 +55,7 @@
         </div>
     </header>
 
-    {{-- 1. PERLU ANDA KERJAKAN (fokus halaman) --}}
-    <section aria-labelledby="dash-todo" class="min-w-0">
-        <h2 id="dash-todo" class="text-lg font-semibold text-gray-900 m-0">
-            Perlu Anda kerjakan
-            @if ($todoCount > 0)<span class="font-normal text-gray-600 tabular-nums">({{ $n($todoCount) }})</span>@endif
-        </h2>
-
-        @if ($todoCount === 0)
-            <div class="mt-3 bg-white border border-gray-200 rounded-xl px-5 py-6">
-                <p class="text-base font-semibold text-gray-900 m-0">Tidak ada yang menunggu Anda.</p>
-                <p class="text-sm text-gray-700 m-0 mt-1">Persetujuan, DO, invoice, tagihan, dan stok yang perlu ditangani akan muncul di sini sesuai hak akses Anda.</p>
-            </div>
-        @else
-            <ul class="list-none p-0 m-0 mt-3 bg-white border border-gray-200 rounded-xl divide-y divide-gray-200 overflow-hidden">
-
-                {{-- Persetujuan: dibuka untuk melihat dokumennya dan Setujui / Tolak di tempat. Yang paling lama menunggu di atas. --}}
-                @foreach ($groups as $gi => $g)
-                    @php $late = $g['oldest_days'] >= 3; @endphp
-                    <li>
-                        <details class="group" @if ($gi === 0) open @endif>
-                            <summary class="list-none [&::-webkit-details-marker]:hidden flex items-center gap-4 px-5 py-4 cursor-pointer hover:bg-gray-50 {{ $focus }} focus-visible:ring-inset">
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-base text-gray-900 m-0">
-                                        <span class="font-semibold tabular-nums">{{ $n($g['count']) }}{{ $g['scan_limited'] ? '+' : '' }}</span>
-                                        {{ $g['label'] }} menunggu persetujuan Anda
-                                    </p>
-                                    <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">
-                                        @if ((float) $g['total'] > 0){{ $rp($g['total']) }} · @endif
-                                        <span class="{{ $late ? 'text-amber-800 font-medium' : '' }}">terlama {{ $g['oldest_days'] > 0 ? $n($g['oldest_days']) . ' hari' : 'hari ini' }}</span>
-                                    </p>
-                                </div>
-                                <span class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-gray-700">
-                                    <span class="group-open:hidden">Tampilkan</span><span class="hidden group-open:inline">Tutup</span>
-                                    <svg class="w-4 h-4 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
-                                </span>
-                            </summary>
-
-                            <ul class="list-none p-0 m-0 border-t border-gray-100 bg-gray-50/60 divide-y divide-gray-100">
-                                @foreach ($g['rows'] as $row)
-                                    @php
-                                        $warn = $row['note'] && $row['note'] !== 'Persetujuan rutin' ? $row['note'] : null;
-                                        $amount = $row['amount'] !== null ? $rp($row['amount']) : '';
-                                    @endphp
-                                    <li class="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-5 py-3 min-w-0">
-                                        <div class="min-w-0 flex-1 basis-full sm:basis-auto">
-                                            <p class="text-sm m-0 flex flex-wrap items-baseline gap-x-2 min-w-0">
-                                                <a href="{{ $row['url'] }}" class="{{ $link }}">{{ $row['number'] }}</a>
-                                                @if ($row['party'])<span class="text-gray-800 truncate">{{ $row['party'] }}</span>@endif
-                                            </p>
-                                            <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">
-                                                @if ($amount)<span class="font-medium text-gray-900">{{ $amount }}</span> · @endif{{ $row['age_days'] > 0 ? $n($row['age_days']) . ' hari' : 'hari ini' }}@if ($warn) · <span class="text-amber-800">{{ $warn }}</span>@endif
-                                            </p>
-                                        </div>
-                                        <div class="flex items-center gap-2 shrink-0">
-                                            @if ($row['approve_url'])
-                                                <button type="button"
-                                                    data-action="{{ $row['approve_url'] }}" data-number="{{ $row['number'] }}" data-party="{{ (string) $row['party'] }}" data-amount="{{ $amount }}"
-                                                    data-needs-reason="{{ $row['approve_needs_reason'] ? '1' : '' }}" data-warn="{{ $warn }}" data-title="Setujui {{ $row['number'] }}?"
-                                                    @click="$dispatch('open-modal-dash-approve', { ...$el.dataset })"
-                                                    aria-label="Setujui {{ $row['number'] }}" class="{{ $btnPrimary }}">Setujui</button>
-                                            @endif
-                                            @if ($row['reject_url'])
-                                                <button type="button"
-                                                    data-action="{{ $row['reject_url'] }}" data-number="{{ $row['number'] }}" data-party="{{ (string) $row['party'] }}" data-amount="{{ $amount }}"
-                                                    data-field="{{ $row['reject_field'] }}" data-cancels="{{ in_array($g['key'], ['po', 'asset_transfer'], true) ? '1' : '' }}" data-title="Tolak {{ $row['number'] }}?"
-                                                    @click="$dispatch('open-modal-dash-reject', { ...$el.dataset })"
-                                                    aria-label="Tolak {{ $row['number'] }}"
-                                                    class="inline-flex items-center justify-center min-h-11 px-4 rounded-lg border border-gray-300 bg-white hover:bg-red-50 active:bg-red-100 text-sm font-semibold text-red-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1">Tolak</button>
-                                            @endif
-                                            @if (! $row['approve_url'] && ! $row['reject_url'])
-                                                <a href="{{ $row['url'] }}" class="{{ $btnQuiet }}">Buka</a>
-                                            @endif
-                                        </div>
-                                    </li>
-                                @endforeach
-                                @if ($g['count'] > count($g['rows']))
-                                    <li class="px-5 py-3 text-sm">
-                                        <a href="{{ $g['index_url'] }}" class="{{ $link }}">Lihat semua {{ $n($g['count']) }} {{ $g['label'] }}</a>
-                                    </li>
-                                @endif
-                            </ul>
-                        </details>
-                    </li>
-                @endforeach
-
-                {{-- Antrean kerja: satu kalimat, satu tombol. --}}
-                @foreach ($tasks as $task)
-                    <li class="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 px-5 py-4">
-                        <div class="min-w-0 flex-1 basis-full sm:basis-auto">
-                            <p class="text-base text-gray-900 m-0">
-                                @if ($task['urgent'])<span class="font-semibold text-amber-800">Mendesak:</span> @endif{{ $task['title'] }}
-                            </p>
-                            @if ($task['detail'])
-                                <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">{{ $task['detail'] }}</p>
-                            @endif
-                        </div>
-                        <a href="{{ $task['url'] }}" class="{{ $task['urgent'] ? $btnPrimary : $btnQuiet }} shrink-0">{{ $task['action'] }}</a>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </section>
-
-    {{-- 2. UANG & LABA (Owner / Finance) --}}
+    {{-- 1. UANG & LABA (Owner / Finance): ringkasan di paling atas --}}
     @if ($isExecutive)
         @php
             $cash = $money['cash'];
@@ -170,9 +68,9 @@
             $cell = 'block min-w-0 px-5 py-4 bg-white hover:bg-gray-50 cursor-pointer ' . $focus . ' focus-visible:ring-inset';
         @endphp
         <section aria-labelledby="dash-money" class="min-w-0">
-            <h2 id="dash-money" class="text-lg font-semibold text-gray-900 m-0">Uang &amp; laba</h2>
+            <h2 id="dash-money" class="sr-only">Uang &amp; laba</h2>
 
-            <div class="mt-3 bg-white border border-gray-200 rounded-xl overflow-hidden">
+            <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
                 {{-- Garis antar sel = celah 1px di atas latar abu, rapi di 1, 2, dan 4 kolom. --}}
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-gray-200">
                     <a href="{{ route('keuangan.cashbank.index') }}" class="{{ $cell }}">
@@ -194,25 +92,33 @@
                             </span>
                         @endif
                     </a>
+                    {{-- Piutang dan hutang: yang sudah lewat jatuh tempo jadi angka utama (permintaan Ko Handy), total di bawahnya. --}}
                     <a href="{{ route('penjualan.invoices.index', ['tab' => $ar['overdue'] > 0 ? 'overdue' : 'unpaid']) }}" class="{{ $cell }}">
-                        <span class="block text-sm text-gray-600">Piutang</span>
-                        <span class="block text-xl font-semibold text-gray-900 tabular-nums mt-0.5">{{ $rp($ar['total']) }}</span>
-                        <span class="block text-sm tabular-nums mt-0.5 {{ $ar['overdue'] > 0 ? 'text-amber-800' : 'text-gray-600' }}">
-                            {{ $ar['overdue'] > 0 ? $rp($ar['overdue']) . ' telat (' . $n($ar['overdue_customers']) . ' customer)' : 'Tidak ada yang telat' }}
-                        </span>
-                    </a>
-                    <a href="{{ route('pembelian.invoices.index', ['tab' => $ap['overdue'] > 0 ? 'overdue' : 'unpaid']) }}" class="{{ $cell }}">
-                        <span class="block text-sm text-gray-600">Hutang</span>
-                        <span class="block text-xl font-semibold text-gray-900 tabular-nums mt-0.5">{{ $rp($ap['total']) }}</span>
-                        <span class="block text-sm tabular-nums mt-0.5 {{ $ap['overdue'] > 0 ? 'text-red-700' : ($ap['due_soon'] > 0 ? 'text-amber-800' : 'text-gray-600') }}">
-                            @if ($ap['overdue'] > 0)
-                                {{ $rp($ap['overdue']) }} lewat tempo
-                            @elseif ($ap['due_soon'] > 0)
-                                {{ $rp($ap['due_soon']) }} tempo 7 hari
+                        <span class="block text-sm text-gray-600">Piutang lewat jatuh tempo</span>
+                        <span class="block text-xl font-semibold tabular-nums mt-0.5 {{ $ar['overdue'] > 0 ? 'text-amber-800' : 'text-gray-900' }}">{{ $rp($ar['overdue']) }}</span>
+                        <span class="block text-sm text-gray-600 tabular-nums mt-0.5">
+                            @if ($ar['overdue'] > 0)
+                                {{ $n($ar['overdue_count']) }} invoice, {{ $n($ar['overdue_customers']) }} customer{{ $ar['oldest_overdue_days'] ? ', terlama ' . $n($ar['oldest_overdue_days']) . ' hari' : '' }}
                             @else
-                                Tidak ada tempo 7 hari
+                                Tidak ada yang telat
                             @endif
                         </span>
+                        <span class="block text-sm text-gray-600 tabular-nums">Total piutang {{ $rp($ar['total']) }}</span>
+                    </a>
+                    <a href="{{ route('pembelian.invoices.index', ['tab' => $ap['overdue'] > 0 ? 'overdue' : 'unpaid']) }}" class="{{ $cell }}">
+                        <span class="block text-sm text-gray-600">Hutang lewat jatuh tempo</span>
+                        <span class="block text-xl font-semibold tabular-nums mt-0.5 {{ $ap['overdue'] > 0 ? 'text-red-700' : 'text-gray-900' }}">{{ $rp($ap['overdue']) }}</span>
+                        <span class="block text-sm text-gray-600 tabular-nums mt-0.5">
+                            @if ($ap['overdue'] > 0)
+                                {{ $n($ap['overdue_count']) }} tagihan, {{ $n($ap['overdue_suppliers']) }} supplier
+                            @else
+                                Tidak ada yang telat
+                            @endif
+                            @if ($ap['due_soon'] > $ap['overdue'])
+                                <span class="block">Ditambah {{ $rp($ap['due_soon'] - $ap['overdue']) }} jatuh tempo 7 hari</span>
+                            @endif
+                        </span>
+                        <span class="block text-sm text-gray-600 tabular-nums">Total hutang {{ $rp($ap['total']) }}</span>
                     </a>
                     <a href="{{ $profit['report_url'] }}" class="{{ $cell }}">
                         <span class="block text-sm text-gray-600">Laba kotor {{ $cur['label'] }}</span>
@@ -290,6 +196,127 @@
             </div>
         </section>
     @endif
+
+
+    <div class="grid grid-cols-1 {{ $isExecutive ? 'lg:grid-cols-3' : '' }} gap-8 min-w-0">
+    <div class="{{ $isExecutive ? 'lg:col-span-2' : '' }} min-w-0">
+    {{-- 2. PERLU ANDA KERJAKAN (fokus halaman) --}}
+    <section aria-labelledby="dash-todo" class="min-w-0">
+        <h2 id="dash-todo" class="text-lg font-semibold text-gray-900 m-0">
+            Perlu Anda kerjakan
+            @if ($todoCount > 0)<span class="font-normal text-gray-600 tabular-nums">({{ $n($todoCount) }})</span>@endif
+        </h2>
+
+        @if ($todoCount === 0)
+            <div class="mt-3 bg-white border border-gray-200 rounded-xl px-5 py-6">
+                <p class="text-base font-semibold text-gray-900 m-0">Tidak ada yang menunggu Anda.</p>
+                <p class="text-sm text-gray-700 m-0 mt-1">Persetujuan, DO, invoice, tagihan, dan stok yang perlu ditangani akan muncul di sini sesuai hak akses Anda.</p>
+            </div>
+        @else
+            <ul class="list-none p-0 m-0 mt-3 bg-white border border-gray-200 rounded-xl divide-y divide-gray-200 overflow-hidden">
+                @if (count($groups) > 0)
+                    <li class="{{ $sectionHead }}" aria-hidden="true">Persetujuan</li>
+                @endif
+
+                {{-- Persetujuan: dibuka untuk melihat dokumennya dan Setujui / Tolak di tempat. Yang paling lama menunggu di atas. --}}
+                @foreach ($groups as $gi => $g)
+                    @php $late = $g['oldest_days'] >= 3; @endphp
+                    <li>
+                        <details class="group" @if ($gi === 0) open @endif>
+                            <summary class="list-none [&::-webkit-details-marker]:hidden flex items-center gap-4 px-5 py-4 cursor-pointer hover:bg-gray-50 {{ $focus }} focus-visible:ring-inset">
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-base text-gray-900 m-0">
+                                        <span class="font-semibold tabular-nums">{{ $n($g['count']) }}{{ $g['scan_limited'] ? '+' : '' }}</span>
+                                        {{ $g['label'] }} menunggu persetujuan Anda
+                                    </p>
+                                    <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">
+                                        @if ((float) $g['total'] > 0){{ $rp($g['total']) }} · @endif
+                                        <span class="{{ $late ? 'text-amber-800 font-medium' : '' }}">terlama {{ $g['oldest_days'] > 0 ? $n($g['oldest_days']) . ' hari' : 'hari ini' }}</span>
+                                    </p>
+                                </div>
+                                <span class="shrink-0 inline-flex items-center gap-1 text-sm font-semibold text-gray-700">
+                                    <span class="group-open:hidden">Tampilkan</span><span class="hidden group-open:inline">Tutup</span>
+                                    <svg class="w-4 h-4 group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+                                </span>
+                            </summary>
+
+                            <ul class="list-none p-0 m-0 border-t border-gray-100 bg-gray-50/60 divide-y divide-gray-100">
+                                @foreach ($g['rows'] as $row)
+                                    @php
+                                        $warn = $row['note'] && $row['note'] !== 'Persetujuan rutin' ? $row['note'] : null;
+                                        $amount = $row['amount'] !== null ? $rp($row['amount']) : '';
+                                    @endphp
+                                    <li class="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 px-5 py-3 min-w-0">
+                                        <div class="min-w-0 flex-1 basis-full sm:basis-auto">
+                                            <p class="text-sm m-0 flex flex-wrap items-baseline gap-x-2 min-w-0">
+                                                <a href="{{ $row['url'] }}" class="{{ $link }}">{{ $row['number'] }}</a>
+                                                @if ($row['party'])<span class="text-gray-800 truncate">{{ $row['party'] }}</span>@endif
+                                            </p>
+                                            <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">
+                                                @if ($amount)<span class="font-medium text-gray-900">{{ $amount }}</span> · @endif{{ $row['age_days'] > 0 ? $n($row['age_days']) . ' hari' : 'hari ini' }}@if ($warn) · <span class="text-amber-800">{{ $warn }}</span>@endif
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            @if ($row['approve_url'])
+                                                <button type="button"
+                                                    data-action="{{ $row['approve_url'] }}" data-number="{{ $row['number'] }}" data-party="{{ (string) $row['party'] }}" data-amount="{{ $amount }}"
+                                                    data-needs-reason="{{ $row['approve_needs_reason'] ? '1' : '' }}" data-warn="{{ $warn }}" data-title="Setujui {{ $row['number'] }}?"
+                                                    @click="$dispatch('open-modal-dash-approve', { ...$el.dataset })"
+                                                    aria-label="Setujui {{ $row['number'] }}" class="{{ $btnPrimary }}">Setujui</button>
+                                            @endif
+                                            @if ($row['reject_url'])
+                                                <button type="button"
+                                                    data-action="{{ $row['reject_url'] }}" data-number="{{ $row['number'] }}" data-party="{{ (string) $row['party'] }}" data-amount="{{ $amount }}"
+                                                    data-field="{{ $row['reject_field'] }}" data-cancels="{{ in_array($g['key'], ['po', 'asset_transfer'], true) ? '1' : '' }}" data-title="Tolak {{ $row['number'] }}?"
+                                                    @click="$dispatch('open-modal-dash-reject', { ...$el.dataset })"
+                                                    aria-label="Tolak {{ $row['number'] }}"
+                                                    class="inline-flex items-center justify-center min-h-11 px-4 rounded-lg border border-gray-300 bg-white hover:bg-red-50 active:bg-red-100 text-sm font-semibold text-red-700 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1">Tolak</button>
+                                            @endif
+                                            @if (! $row['approve_url'] && ! $row['reject_url'])
+                                                <a href="{{ $row['url'] }}" class="{{ $btnQuiet }}">Buka</a>
+                                            @endif
+                                        </div>
+                                    </li>
+                                @endforeach
+                                @if ($g['count'] > count($g['rows']))
+                                    <li class="px-5 py-3 text-sm">
+                                        <a href="{{ $g['index_url'] }}" class="{{ $link }}">Lihat semua {{ $n($g['count']) }} {{ $g['label'] }}</a>
+                                    </li>
+                                @endif
+                            </ul>
+                        </details>
+                    </li>
+                @endforeach
+
+                {{-- Antrean kerja: satu kalimat, satu tombol, dikelompokkan per bagian. --}}
+                @foreach ($tasks as $task)
+                    @php $section = in_array($task['key'], ['ar_overdue', 'ap_due'], true) ? 'Uang' : 'Kirim & gudang'; @endphp
+                    @if ($loop->first || $section !== ($prevSection ?? null))
+                        <li class="{{ $sectionHead }}" aria-hidden="true">{{ $section }}</li>
+                    @endif
+                    @php $prevSection = $section; @endphp
+                    <li class="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 px-5 py-4">
+                        <div class="min-w-0 flex-1 basis-full sm:basis-auto">
+                            <p class="text-base text-gray-900 m-0">
+                                @if ($task['urgent'])<span class="inline-block mr-1 px-1.5 rounded border border-amber-300 bg-amber-50 text-sm font-semibold text-amber-900">Telat</span> @endif{{ $task['title'] }}
+                            </p>
+                            @if ($task['detail'])
+                                <p class="text-sm text-gray-600 m-0 mt-0.5 tabular-nums">{{ $task['detail'] }}</p>
+                            @endif
+                        </div>
+                        <a href="{{ $task['url'] }}" class="{{ $task['urgent'] ? $btnPrimary : $btnQuiet }} shrink-0">{{ $task['action'] }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+
+    </div>
+
+    @if ($isExecutive)
+        @include('dashboard.partials.business-charts')
+    @endif
+    </div>
 
     {{-- 3. SELESAI HARI INI --}}
     @if (count($today) > 0)

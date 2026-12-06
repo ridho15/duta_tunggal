@@ -173,22 +173,33 @@
                     </select>
                 </div>
 
-                {{-- Produk Filter --}}
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Produk
-                    </label>
-                    <select
-                        name="product_id"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
-                    >
-                        <option value="">-- Semua Produk --</option>
-                        @foreach ($products as $p)
-                            <option value="{{ $p->id }}" {{ (string)$productId === (string)$p->id ? 'selected' : '' }}>
-                                {{ $p->sku }} - {{ $p->name }}
-                            </option>
-                        @endforeach
-                    </select>
+                {{-- Produk Filter: pencarian async (ribuan produk tidak dimuat sekaligus) --}}
+                <div x-data="productFilter(@js(route('gudang.laporan.products')), @js($selectedProduct?->id), @js($selectedProduct ? trim(($selectedProduct->sku ? $selectedProduct->sku . ' - ' : '') . $selectedProduct->name) : ''))"
+                    class="relative" @click.outside="open = false">
+                    <label for="product-filter" class="block text-xs font-bold text-gray-700 mb-1">Produk</label>
+                    <input type="hidden" name="product_id" :value="selectedId ?? ''">
+                    <input id="product-filter" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+                        aria-controls="product-filter-list" :aria-expanded="open ? 'true' : 'false'"
+                        :aria-activedescendant="active >= 0 ? 'product-opt-' + active : null"
+                        placeholder="Semua produk (ketik SKU atau nama)" x-model="query"
+                        @focus="search()" @input.debounce.300ms="selectedId = null; search()"
+                        @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
+                        @keydown.enter="if (open && active >= 0) { $event.preventDefault(); pick(items[active]) }"
+                        @keydown.escape="open = false"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition">
+                    <ul id="product-filter-list" role="listbox" x-show="open" x-cloak
+                        class="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-lg list-none p-1 m-0 text-xs">
+                        <li role="option" id="product-opt-clear" @mousedown.prevent="clear()" class="px-3 py-2 rounded-lg cursor-pointer text-gray-700 hover:bg-gray-100">Semua produk</li>
+                        <template x-for="(item, i) in items" :key="item.id">
+                            <li role="option" :id="'product-opt-' + i" :aria-selected="active === i ? 'true' : 'false'"
+                                @mousedown.prevent="pick(item)" @mouseenter="active = i"
+                                :class="active === i ? 'bg-[#f0fdf4] text-gray-900' : 'text-gray-800'"
+                                class="px-3 py-2 rounded-lg cursor-pointer" x-text="item.label"></li>
+                        </template>
+                        <li x-show="loading" class="px-3 py-2 text-gray-600">Mencari...</li>
+                        <li x-show="!loading && !error && items.length === 0" class="px-3 py-2 text-gray-600">Produk tidak ditemukan. Coba SKU atau sebagian nama.</li>
+                        <li x-show="error" class="px-3 py-2 text-red-700" x-text="error"></li>
+                    </ul>
                 </div>
 
                 {{-- Tanggal Mulai (untuk mutasi) --}}
@@ -398,6 +409,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($records as $item)
                             @php
+                                $invService->primeLastMovements($records->getCollection());   // sekali per halaman; berikutnya tanpa kueri
                                 $qtyOnHand = $invService->qtyOnHand($item);
                                 $lastMove = $invService->lastMovementDateForRecord($item);
                                 $days = $invService->agingDaysForRecord($item);
@@ -469,4 +481,31 @@
     </div>
 
 </div>
+<script>
+    // Filter produk Laporan Gudang: cari di server, hasil terakhir saja yang dipakai (balasan lama diabaikan)
+    function productFilter(url, initialId, initialLabel) {
+        return {
+            query: initialLabel, selectedId: initialId, items: [], open: false, loading: false, error: '', active: -1, seq: 0,
+            async search() {
+                const mine = ++this.seq;
+                this.open = true; this.loading = true; this.error = '';
+                try {
+                    const res = await fetch(url + '?q=' + encodeURIComponent(this.selectedId ? '' : this.query), { headers: { Accept: 'application/json' } });
+                    if (!res.ok) throw new Error(res.status === 403 ? 'Anda tidak punya akses Laporan Gudang. Minta Owner mencentang aksesnya.' : 'Server membalas ' + res.status + '. Muat ulang halaman lalu coba lagi.');
+                    const data = await res.json();
+                    if (mine !== this.seq) return;
+                    this.items = data.items || []; this.active = this.items.length ? 0 : -1;
+                } catch (e) {
+                    if (mine !== this.seq) return;
+                    this.items = []; this.error = e.message.startsWith('Anda') || e.message.startsWith('Server') ? e.message : 'Koneksi terputus. Periksa jaringan lalu ketik ulang.';
+                } finally {
+                    if (mine === this.seq) this.loading = false;
+                }
+            },
+            move(step) { if (!this.open) { this.search(); return; } if (this.items.length) this.active = (this.active + step + this.items.length) % this.items.length; },
+            pick(item) { this.selectedId = item.id; this.query = item.label; this.open = false; },
+            clear() { this.selectedId = null; this.query = ''; this.open = false; },
+        };
+    }
+</script>
 @endsection

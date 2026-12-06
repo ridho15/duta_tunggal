@@ -65,6 +65,24 @@ class SalesReportService
     /** Ada Nota Kredit terbit di sistem? (satu kueri per instance; tanpa Nota Kredit laporan tidak menambah kueri apa pun.) */
     private ?bool $hasIssuedCreditNotes = null;
 
+    /** Batas id per kueri IN saat memuat sekaligus (jauh di bawah batas placeholder MySQL 65.535). */
+    private const PRIME_CHUNK = 5000;
+
+    /** Data pendukung baris yang dimuat sekaligus oleh primeInvoices()/primeDeliveries(), kunci = id dokumen. */
+    private array $primedDoNumbers = [];
+
+    private array $primedCreditTotals = [];
+
+    private array $primedCreditAdjustments = [];
+
+    /** @var array<int, SaleOrder|null> SO asal faktur lama (tanpa sale_order_id), kunci = from_model_id */
+    private array $primedOrigins = [];
+
+    private array $primedDeliveryInvoices = [];
+
+    /** @var array<int, string> Σ nilai stok keluar per baris DO */
+    private array $primedItemHpp = [];
+
     // ───────────────────────────── Mode, status, dan label ─────────────────────────────
 
     /** @return array<string, string> */
@@ -154,7 +172,7 @@ class SalesReportService
                 });
             })
             ->when($filters['status'] ?? null, fn ($builder, $status) => $this->applyPaymentStatusFilter($builder, (string) $status))
-            ->with(['invoiceItem.product', 'accountReceivable', 'saleOrder.customer', 'cabang']);
+            ->with(['invoiceItem.product', 'accountReceivable', 'saleOrder.customer', 'cabang', 'currency']);
 
         $this->scopeToUserBranch($query, $user);
 
@@ -245,7 +263,9 @@ class SalesReportService
         $ppn += $shipPpn;
         $hpp = (float) $lines->sum('hpp');
         $margin = round($dpp - $hpp, 2);
-        $origin = $invoice->originSaleOrder();
+        $origin = ! $invoice->sale_order_id && $invoice->from_model_type === SaleOrder::class && array_key_exists((int) $invoice->from_model_id, $this->primedOrigins)
+            ? $this->primedOrigins[(int) $invoice->from_model_id]
+            : $invoice->originSaleOrder();
         $customer = $origin?->customer;
         $deliveryOrderNumbers = $this->deliveryOrderNumbers($invoice);
         $ar = $invoice->accountReceivable?->getKey() ? $invoice->accountReceivable : null;
@@ -339,6 +359,10 @@ class SalesReportService
             return 0.0;
         }
 
+        if (array_key_exists($invoice->id, $this->primedCreditTotals)) {
+            return $this->primedCreditTotals[$invoice->id];
+        }
+
         return round((float) \App\Models\CreditNote::query()->where('invoice_id', $invoice->id)->where('status', \App\Models\CreditNote::STATUS_ISSUED)->sum('total'), 2);
     }
 
@@ -353,19 +377,33 @@ class SalesReportService
             return [];
         }
 
+        if (array_key_exists($invoice->id, $this->primedCreditAdjustments)) {
+            return $this->primedCreditAdjustments[$invoice->id];
+        }
+
+        return $this->creditAdjustmentQuery([$invoice->id])
+            ->get()
+            ->mapWithKeys(fn ($row) => [(int) $row->item_id => $this->creditAdjustmentValues($row)])
+            ->all();
+    }
+
+    /** Nota Kredit terbit per (faktur, baris faktur) untuk satu atau banyak faktur. */
+    private function creditAdjustmentQuery(array $invoiceIds): Builder
+    {
         return \App\Models\CreditNoteItem::query()
             ->join('credit_notes', 'credit_notes.id', '=', 'credit_note_items.credit_note_id')
             ->whereNull('credit_notes.deleted_at')
-            ->where('credit_notes.invoice_id', $invoice->id)
+            ->whereIn('credit_notes.invoice_id', $invoiceIds)
             ->where('credit_notes.status', \App\Models\CreditNote::STATUS_ISSUED)
             ->whereNotNull('credit_note_items.invoice_item_id')
-            ->selectRaw("credit_note_items.invoice_item_id as item_id, SUM(credit_note_items.subtotal) as subtotal, SUM(credit_note_items.tax_amount) as tax, SUM(credit_note_items.quantity) as quantity, SUM(CASE WHEN credit_notes.type = 'retur' THEN credit_note_items.quantity ELSE 0 END) as returned_qty")
-            ->groupBy('credit_note_items.invoice_item_id')
-            ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->item_id => [
-                'subtotal' => (float) $row->subtotal, 'tax' => (float) $row->tax, 'quantity' => (float) $row->quantity, 'returned_qty' => (float) $row->returned_qty,
-            ]])
-            ->all();
+            ->selectRaw("credit_notes.invoice_id as invoice_id, credit_note_items.invoice_item_id as item_id, SUM(credit_note_items.subtotal) as subtotal, SUM(credit_note_items.tax_amount) as tax, SUM(credit_note_items.quantity) as quantity, SUM(CASE WHEN credit_notes.type = 'retur' THEN credit_note_items.quantity ELSE 0 END) as returned_qty")
+            ->groupBy('credit_notes.invoice_id', 'credit_note_items.invoice_item_id');
+    }
+
+    /** @return array{subtotal: float, tax: float, quantity: float, returned_qty: float} */
+    private function creditAdjustmentValues(object $row): array
+    {
+        return ['subtotal' => (float) $row->subtotal, 'tax' => (float) $row->tax, 'quantity' => (float) $row->quantity, 'returned_qty' => (float) $row->returned_qty];
     }
 
     private function creditNotesExist(): bool
@@ -403,6 +441,10 @@ class SalesReportService
 
         if ($ids === []) {
             return [];
+        }
+
+        if (array_key_exists($invoice->id, $this->primedDoNumbers)) {
+            return $this->primedDoNumbers[$invoice->id];
         }
 
         return DeliveryOrder::withoutGlobalScopes()->whereIn('id', $ids)->orderBy('do_number')->pluck('do_number')->all();
@@ -489,7 +531,8 @@ class SalesReportService
         $deliveryOrder->loadMissing(['salesOrders.customer', 'deliveryOrderItem.product', 'deliveryOrderItem.saleOrderItem', 'cabang']);
 
         $itemIds = $deliveryOrder->deliveryOrderItem->pluck('id');
-        $hppByItem = StockMovement::query()
+        $primed = array_key_exists($deliveryOrder->id, $this->primedDeliveryInvoices);
+        $hppByItem = $primed ? $this->primedItemHpp : StockMovement::query()
             ->where('from_model_type', \App\Models\DeliveryOrderItem::class)
             ->whereIn('from_model_id', $itemIds)
             ->selectRaw('from_model_id, SUM(ABS(value)) as total_value')
@@ -525,7 +568,7 @@ class SalesReportService
         $dpp = (float) $lines->sum('dpp');
         $hpp = (float) $lines->sum('hpp');
 
-        $invoiceNumbers = Invoice::withoutGlobalScopes()
+        $invoiceNumbers = $primed ? $this->primedDeliveryInvoices[$deliveryOrder->id] : Invoice::withoutGlobalScopes()
             ->sales()
             ->whereJsonContains('delivery_orders', $deliveryOrder->id)
             ->pluck('invoice_number')
@@ -572,6 +615,119 @@ class SalesReportService
         ];
     }
 
+    // ───────────────────────────── Muat sekaligus (hindari N+1) ─────────────────────────────
+
+    /**
+     * Muat data pendukung invoiceRow() untuk banyak faktur sekaligus: mata uang dokumen asal, SO asal faktur lama,
+     * nomor DO, dan Nota Kredit. Isi baris sama dengan jalur per faktur; hanya jumlah kuerinya yang tetap.
+     */
+    public function primeInvoices(Collection $invoices): void
+    {
+        $invoices = new \Illuminate\Database\Eloquent\Collection(
+            $invoices->reject(fn (Invoice $invoice) => isset($this->invoiceRowCache[$invoice->id]) || array_key_exists($invoice->id, $this->primedDoNumbers))->values()->all()
+        );
+        if ($invoices->isEmpty()) {
+            return;
+        }
+
+        // Faktur tanpa mata uang sendiri memakai mata uang dokumen asal (accessor display_currency)
+        $invoices->loadMissing('currency');
+        $invoices->reject(fn (Invoice $invoice) => $invoice->currency?->exists)->load([
+            'fromModel' => fn (\Illuminate\Database\Eloquent\Relations\MorphTo $morph) => $morph->morphWith([SaleOrder::class => ['currency']]),
+        ]);
+
+        $originIds = $invoices->filter(fn (Invoice $invoice) => ! $invoice->sale_order_id && $invoice->from_model_type === SaleOrder::class && $invoice->from_model_id)
+            ->map(fn (Invoice $invoice) => (int) $invoice->from_model_id)->unique()->values()->all();
+        $origins = $this->inChunks($originIds, fn (array $ids) => SaleOrder::withoutGlobalScopes()->with('customer')->whereIn('id', $ids)->get())->keyBy('id');
+        foreach ($originIds as $id) {
+            $this->primedOrigins[$id] = $origins->get($id);
+        }
+
+        // Nomor DO: satu kueri terurut do_number (urutan collation DB), lalu dibagi per faktur dengan urutan yang sama
+        $doIds = $invoices->flatMap(fn (Invoice $invoice) => array_filter((array) $invoice->delivery_orders))->unique()->values()->all();
+        if (count($doIds) <= self::PRIME_CHUNK) {
+            $position = [];
+            $numbers = $doIds === [] ? collect() : DeliveryOrder::withoutGlobalScopes()->whereIn('id', $doIds)->orderBy('do_number')->get(['id', 'do_number'])->values();
+            foreach ($numbers as $i => $do) {
+                $position[(int) $do->id] = $i;
+            }
+            foreach ($invoices as $invoice) {
+                $this->primedDoNumbers[$invoice->id] = collect(array_filter((array) $invoice->delivery_orders))
+                    ->map(fn ($id) => (int) $id)->unique()->filter(fn ($id) => isset($position[$id]))
+                    ->sortBy(fn ($id) => $position[$id])->map(fn ($id) => $numbers[$position[$id]]->do_number)->values()->all();
+            }
+        }
+
+        if (! $this->creditNotesExist()) {
+            return;
+        }
+
+        $ids = $invoices->pluck('id')->all();
+        $totals = $this->inChunks($ids, fn (array $chunk) => \App\Models\CreditNote::query()->whereIn('invoice_id', $chunk)
+            ->where('status', \App\Models\CreditNote::STATUS_ISSUED)->groupBy('invoice_id')->selectRaw('invoice_id, SUM(total) as total')->get())
+            ->pluck('total', 'invoice_id');
+        $adjustments = $this->inChunks($ids, fn (array $chunk) => $this->creditAdjustmentQuery($chunk)->get())->groupBy('invoice_id');
+        foreach ($ids as $id) {
+            $this->primedCreditTotals[$id] = round((float) ($totals[$id] ?? 0), 2);
+            $this->primedCreditAdjustments[$id] = collect($adjustments->get($id, []))
+                ->mapWithKeys(fn ($row) => [(int) $row->item_id => $this->creditAdjustmentValues($row)])->all();
+        }
+    }
+
+    /** Muat HPP stok dan nomor faktur untuk banyak DO sekaligus (deliveryRow() tanpa kueri per DO). */
+    public function primeDeliveries(Collection $deliveries): void
+    {
+        $deliveries = $deliveries->reject(fn (DeliveryOrder $do) => isset($this->deliveryRowCache[$do->id]) || array_key_exists($do->id, $this->primedDeliveryInvoices))->values();
+        if ($deliveries->isEmpty()) {
+            return;
+        }
+
+        $itemIds = $deliveries->flatMap(fn (DeliveryOrder $do) => $do->deliveryOrderItem->pluck('id'))->unique()->values()->all();
+        $this->inChunks($itemIds, fn (array $ids) => StockMovement::query()
+            ->where('from_model_type', \App\Models\DeliveryOrderItem::class)
+            ->whereIn('from_model_id', $ids)
+            ->selectRaw('from_model_id, SUM(ABS(value)) as total_value')
+            ->groupBy('from_model_id')
+            ->get())
+            ->each(function ($row) {
+                $this->primedItemHpp[(int) $row->from_model_id] = $row->total_value;
+            });
+
+        // Faktur yang memuat DO (JSON delivery_orders): satu kueri per potongan, dibagi per DO dengan aturan JSON_CONTAINS
+        $doIds = $deliveries->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $invoices = $this->inChunks($doIds, fn (array $ids) => Invoice::withoutGlobalScopes()->sales()
+            ->where(function ($q) use ($ids) {
+                foreach ($ids as $id) {
+                    $q->orWhereJsonContains('delivery_orders', $id);
+                }
+            })
+            ->toBase()->get(['id', 'invoice_number', 'delivery_orders']))
+            ->unique('id')->sortBy('id')->values();
+        $contains = function ($node, int $id) use (&$contains): bool {
+            if (is_array($node)) {
+                foreach ($node as $value) {
+                    if ($contains($value, $id)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            return (is_int($node) || is_float($node)) && $node == $id;
+        };
+        $decoded = $invoices->map(fn ($invoice) => json_decode((string) $invoice->delivery_orders));
+        foreach ($doIds as $doId) {
+            $this->primedDeliveryInvoices[$doId] = $invoices->filter(fn ($invoice, $i) => $contains($decoded[$i], $doId))->pluck('invoice_number')->values()->all();
+        }
+    }
+
+    /** Jalankan kueri per potongan id lalu gabungkan hasilnya. */
+    private function inChunks(array $ids, callable $query): Collection
+    {
+        return collect(array_chunk($ids, self::PRIME_CHUNK))->flatMap(fn (array $chunk) => $query($chunk))->values();
+    }
+
     // ───────────────────────────── Ringkasan & ekspor ─────────────────────────────
 
     public function exportCollectionFromQuery(Builder $query): Collection
@@ -609,6 +765,7 @@ class SalesReportService
     {
         $data = collect();
         $rows = collect();
+        $this->primeInvoices($invoices);
 
         foreach ($invoices as $invoice) {
             $row = $this->invoiceRow($invoice);
@@ -643,6 +800,7 @@ class SalesReportService
     {
         $data = collect();
         $rows = collect();
+        $this->primeDeliveries($deliveries);
 
         foreach ($deliveries as $delivery) {
             $row = $this->deliveryRow($delivery);
@@ -691,7 +849,9 @@ class SalesReportService
         }
 
         if ($mode === self::MODE_DELIVERY) {
-            $rows = $this->deliveryQuery($filters, $user)->get()->map(fn ($do) => $this->deliveryRow($do));
+            $deliveries = $this->deliveryQuery($filters, $user)->get();
+            $this->primeDeliveries($deliveries);
+            $rows = $deliveries->map(fn ($do) => $this->deliveryRow($do));
 
             return [
                 'mode' => $mode,
@@ -713,7 +873,9 @@ class SalesReportService
             ];
         }
 
-        $rows = $this->invoiceQuery($filters, $user)->get()->map(fn ($invoice) => $this->invoiceRow($invoice));
+        $invoices = $this->invoiceQuery($filters, $user)->get();
+        $this->primeInvoices($invoices);
+        $rows = $invoices->map(fn ($invoice) => $this->invoiceRow($invoice));
         $summary = $this->invoiceSummary($rows);
 
         return [

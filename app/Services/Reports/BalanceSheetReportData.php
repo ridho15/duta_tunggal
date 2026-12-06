@@ -340,13 +340,22 @@ class BalanceSheetReportData
         return $coa->opening_balance + ($netActivity * $sign);
     }
 
+    /** Nama akun induk sekaligus (satu kueri, bukan satu per grup). */
+    private function parentNames($parentIds): array
+    {
+        $ids = collect($parentIds)->filter()->values();
+
+        return $ids->isEmpty() ? [] : ChartOfAccount::whereIn('id', $ids)->pluck('name', 'id')->all();
+    }
+
     protected function detailByParent($accounts, Carbon $asOf, string $positiveFor): array
     {
         $grouped = $accounts->groupBy('parent_id');
+        $parentNames = $this->parentNames($grouped->keys());
         $details = [];
         foreach ($grouped as $parentId => $list) {
             // Parent name
-            $parentName = $parentId ? optional(ChartOfAccount::find($parentId))->name : 'Tanpa Induk';
+            $parentName = $parentId ? ($parentNames[$parentId] ?? null) : 'Tanpa Induk';
             $items = [];
             $subtotal = 0;
             foreach ($list as $coa) {
@@ -372,10 +381,11 @@ class BalanceSheetReportData
     protected function detailByParentWithRetainedEarnings($accounts, Carbon $asOf, float $retainedEarnings): array
     {
         $grouped = $accounts->groupBy('parent_id');
+        $parentNames = $this->parentNames($grouped->keys());
         $details = [];
         foreach ($grouped as $parentId => $list) {
             // Parent name
-            $parentName = $parentId ? optional(ChartOfAccount::find($parentId))->name : 'Tanpa Induk';
+            $parentName = $parentId ? ($parentNames[$parentId] ?? null) : 'Tanpa Induk';
             $items = [];
             $subtotal = 0;
             foreach ($list as $coa) {

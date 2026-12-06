@@ -60,7 +60,10 @@ class SalesReportController extends Controller
         $statusOptions = SalesReportService::statusOptions($mode);
         $statusLabel = SalesReportService::statusFilterLabel($mode);
 
+        $salesService = $this->salesReportService;
+
         return view('penjualan.laporan.index', compact(
+            'salesService',
             'records',
             'mode',
             'startDate',

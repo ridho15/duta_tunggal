@@ -24,6 +24,9 @@ use Illuminate\Support\Facades\DB;
  */
 class IncomeStatementService
 {
+    /** @var array<string, \Illuminate\Support\Collection> */
+    private array $accountListCache = [];
+
     /**
      * Generate Income Statement lengkap dengan 5 tingkat perhitungan
      * 
@@ -192,8 +195,8 @@ class IncomeStatementService
         ?int $cabangId = null,
         float $totalRevenue = 0
     ): Collection {
-        // Get all accounts matching code prefix and type
-        $accounts = ChartOfAccount::where('type', $type)
+        // Daftar akun sama untuk setiap periode; disimpan per instance agar laporan multi-periode tidak mengulang kueri COA.
+        $accounts = $this->accountListCache["{$type}|{$codePrefix}"] ??= ChartOfAccount::where('type', $type)
             ->where('code', 'LIKE', $codePrefix . '%')
             ->where('is_active', true)
             ->whereNull('deleted_at')
@@ -285,8 +288,7 @@ class IncomeStatementService
      */
     protected function getAccountsByType(string $type, string $startDate, string $endDate, ?int $cabangId = null): Collection
     {
-        // Get all accounts of this type
-        $accounts = ChartOfAccount::where('type', $type)
+        $accounts = $this->accountListCache["{$type}|*"] ??= ChartOfAccount::where('type', $type)
             ->where('is_active', true)
             ->whereNull('deleted_at')
             ->orderBy('code')

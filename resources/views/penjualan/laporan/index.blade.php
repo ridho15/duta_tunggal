@@ -1,6 +1,9 @@
 @extends('layouts.app', ['title' => 'Laporan Penjualan'])
 
-@inject('salesService', 'App\Services\Reports\SalesReportService')
+{{-- Instance dari controller: baris yang sudah dihitung untuk ringkasan dipakai ulang (tanpa kueri per baris) --}}
+@php
+    $salesService ??= app(\App\Services\Reports\SalesReportService::class);
+@endphp
 
 @section('content')
     <div class="space-y-6">

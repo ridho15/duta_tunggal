@@ -9,6 +9,8 @@ use App\Models\JournalEntry;
 use App\Models\User;
 use App\Services\BalanceSheetService;
 use App\Services\IncomeStatementService;
+use App\Services\Reports\Center\BusinessSummaryReport;
+use Carbon\CarbonImmutable;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 
@@ -27,12 +29,13 @@ class ExecutiveDashboardService
 
     public function __construct(
         private IncomeStatementService $incomeStatement,
+        private BusinessSummaryReport $businessSummary,
     ) {}
 
     public function getDashboardData(User $user, ?int $cabangId = null, bool $forceRefresh = false): array
     {
         $today = Carbon::today();
-        $cacheKey = sprintf('dashboard_owner_v2_%s_%s', $cabangId ?: 'all', $today->toDateString());
+        $cacheKey = sprintf('dashboard_owner_v3_%s_%s', $cabangId ?: 'all', $today->toDateString());
 
         if ($forceRefresh) {
             Cache::forget($cacheKey);
@@ -41,6 +44,8 @@ class ExecutiveDashboardService
         $business = Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, fn () => [
             'money' => $this->money($cabangId, $today),
             'profit' => $this->profit($cabangId, $today),
+            // Penjualan 6 bulan terakhir (bulan ini s.d. hari ini), sumber sama dengan Ringkasan Bisnis
+            'sales_trend' => array_slice($this->businessSummary->trend(CarbonImmutable::today()->startOfMonth(), $cabangId), -6),
             'computed_at' => Carbon::now()->format('H:i'),
         ]);
 
@@ -112,11 +117,16 @@ class ExecutiveDashboardService
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->where('status', '!=', 'Lunas')->where('remaining', '>', 0);
         $overdue = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today));
+        $overdue30 = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today->copy()->subDays(30)));
+        $oldestDue = \App\Models\Invoice::withoutGlobalScopes()->whereIn('id', (clone $overdue)->select('invoice_id'))->min('due_date');
 
         return [
             'total' => (float) (clone $open)->sum('remaining'),
             'overdue' => (float) (clone $overdue)->sum('remaining'),
+            'overdue_count' => (clone $overdue)->count(),
             'overdue_customers' => (clone $overdue)->distinct('customer_id')->count('customer_id'),
+            'overdue_over_30' => (float) $overdue30->sum('remaining'),
+            'oldest_overdue_days' => $oldestDue ? (int) Carbon::parse($oldestDue)->startOfDay()->diffInDays($today) : null,
         ];
     }
 
@@ -135,7 +145,9 @@ class ExecutiveDashboardService
             'total' => (float) (clone $open)->sum('remaining'),
             'due_soon' => (float) (clone $dueSoon)->sum('remaining'),
             'due_soon_suppliers' => (clone $dueSoon)->distinct('supplier_id')->count('supplier_id'),
-            'overdue' => (float) $overdue->sum('remaining'),
+            'overdue' => (float) (clone $overdue)->sum('remaining'),
+            'overdue_count' => (clone $overdue)->count(),
+            'overdue_suppliers' => (clone $overdue)->distinct('supplier_id')->count('supplier_id'),
             'nearest_date' => $nearest ? Carbon::parse($nearest)->locale('id')->isoFormat('D MMM Y') : null,
         ];
     }

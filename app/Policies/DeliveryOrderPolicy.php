@@ -43,7 +43,7 @@ class DeliveryOrderPolicy
         // Sales hanya bisa lihat delivery order dari sale order yang dia buat
         if ($user->hasRole('Sales')) {
             // Cek apakah delivery order ini terkait dengan sale order yang dibuat oleh user ini
-            $userSaleOrders = $deliveryOrder->salesOrders()->where('created_by', $user->id)->exists();
+            $userSaleOrders = $deliveryOrder->salesOrders()->where('sale_orders.created_by', $user->id)->exists();
             
             return $user->hasPermissionTo('view delivery order') && $userSaleOrders;
         }
@@ -80,7 +80,7 @@ class DeliveryOrderPolicy
         
         // Sales hanya bisa update delivery order dari sale order yang dia buat
         if ($user->hasRole('Sales')) {
-            $userSaleOrders = $deliveryOrder->salesOrders()->where('created_by', $user->id)->exists();
+            $userSaleOrders = $deliveryOrder->salesOrders()->where('sale_orders.created_by', $user->id)->exists();
             
             return $user->hasPermissionTo('update delivery order') && $userSaleOrders;
         }
@@ -126,7 +126,7 @@ class DeliveryOrderPolicy
         
         // Sales hanya bisa delete delivery order dari sale order yang dia buat
         if ($user->hasRole('Sales')) {
-            $userSaleOrders = $deliveryOrder->salesOrders()->where('created_by', $user->id)->exists();
+            $userSaleOrders = $deliveryOrder->salesOrders()->where('sale_orders.created_by', $user->id)->exists();
             
             return $user->hasPermissionTo('delete delivery order') && $userSaleOrders;
         }

@@ -19,7 +19,7 @@
 @section('content')
 <div class="space-y-5 max-w-6xl">
     <div>
-        <p class="text-xs font-semibold text-gray-500 mb-1">Pengaturan</p>
+        <p class="text-xs font-semibold text-gray-600 mb-1">Laporan</p>
         <h1 class="text-xl font-semibold text-gray-900">Audit Trail</h1>
         <p class="mt-1 text-sm text-gray-600">
             @if ($recordMode)

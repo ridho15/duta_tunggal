@@ -54,9 +54,9 @@
                     type="text"
                     id="login"
                     name="login"
-                    value="{{ old('login') }}"
+                    value="{{ old('login', request()->cookie('dt_login_name')) }}"
                     required
-                    autofocus
+                    @if (! request()->cookie('dt_login_name')) autofocus @endif
                     class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
@@ -68,6 +68,7 @@
                     type="password"
                     id="password"
                     name="password"
+                    @if (request()->cookie('dt_login_name')) autofocus @endif
                     required
                     placeholder="••••••••"
                     class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/20 transition text-gray-900 bg-white placeholder-gray-400"
@@ -80,6 +81,7 @@
                     <input
                         type="checkbox"
                         name="remember"
+                        @checked(old('remember', request()->cookie('dt_login_name') !== null))
                         class="w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d] focus:ring-offset-0"
                     >
                     <span class="text-sm text-gray-600">Ingat saya</span>
@@ -103,7 +105,7 @@
 
     {{-- Footer Info --}}
     <div class="text-center text-xs text-gray-400">
-        &copy; {{ date('Y') }} PT Duta Tunggal
+        &copy; {{ date('Y') }} PT. Duta Tunggal
     </div>
 </div>
 @endsection

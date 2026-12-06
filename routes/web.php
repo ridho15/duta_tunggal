@@ -16,6 +16,7 @@ use App\Http\Controllers\DashboardController;
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/saran', [DashboardController::class, 'suggestions'])->name('dashboard.suggestions');
 
     Route::get('settings/profile', Profile::class)->name('settings.profile');
     Route::get('settings/password', Password::class)->name('settings.password');
@@ -444,6 +445,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
             Route::get('/', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'index'])->name('index');
             Route::get('/pdf', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'exportPdf'])->name('pdf');
             Route::get('/excel', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'exportExcel'])->name('excel');
+            Route::get('/produk', [\App\Http\Controllers\Gudang\InventoryReportController::class, 'products'])->name('products');
         });
     });
 

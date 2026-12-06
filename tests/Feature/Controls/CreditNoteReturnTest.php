@@ -190,3 +190,40 @@ it('laporan: tanpa Nota Kredit terbit angkanya identik dengan perilaku lama dan 
         ->and(collect($queries)->filter(fn ($sql) => str_contains($sql, 'invoice_id'))->all())->toBe([]);
 });
 
+
+it('laporan: baris yang dimuat sekaligus (primeInvoices) identik dengan jalur per faktur, termasuk Nota Kredit dan nomor DO', function () {
+    $ctx = stkContext();
+    $user = crUser($ctx);
+    [$invoice, $item] = ctlCreditInvoice($ctx);
+    [$invoice2] = ctlCreditInvoice($ctx);
+    $service = app(CreditNoteService::class);
+    $service->issue($service->draft($invoice, CreditNote::TYPE_RETURN, [$item->id => 3], 'Retur fisik tiga unit dari invoice', actor: $user), $user);
+
+    $doB = \App\Models\DeliveryOrder::factory()->create(['do_number' => 'DO-TEST-B', 'cabang_id' => $ctx['cabang']->id]);
+    $doA = \App\Models\DeliveryOrder::factory()->create(['do_number' => 'DO-TEST-A', 'cabang_id' => $ctx['cabang']->id]);
+    $invoice->forceFill(['delivery_orders' => [$doB->id, $doA->id, 999999]])->saveQuietly();
+
+    $filters = ['start_date' => now()->subDay()->toDateString(), 'end_date' => now()->addDay()->toDateString()];
+    $perRow = crSalesReport()->invoiceQuery($filters, $user)->get()->map(fn ($i) => crSalesReport()->invoiceRow($i))->values();
+    $primed = crSalesReport();
+    $invoices = $primed->invoiceQuery($filters, $user)->get();
+    $primed->primeInvoices($invoices);
+
+    $queries = 0;
+    \Illuminate\Support\Facades\DB::listen(function () use (&$queries) {
+        $queries++;
+    });
+    $rows = $invoices->map(fn ($i) => $primed->invoiceRow($i))->values();
+
+    expect($rows->all())->toEqual($perRow->all())->and($queries)->toBe(0)
+        ->and($rows->firstWhere('invoice_id', $invoice->id)['do_numbers'])->toBe(['DO-TEST-A', 'DO-TEST-B'])
+        ->and($rows->firstWhere('invoice_id', $invoice->id)['credit_note_total'])->toBeGreaterThan(0.0);
+
+    // primeDeliveries: nomor faktur per DO dari JSON delivery_orders sama dengan whereJsonContains per DO
+    $deliveries = \App\Models\DeliveryOrder::withoutGlobalScopes()->whereIn('id', [$doA->id, $doB->id])->get();
+    $primedDo = crSalesReport();
+    $primedDo->primeDeliveries($deliveries);
+    $doRows = $deliveries->map(fn ($do) => $primedDo->deliveryRow($do))->values();
+    expect($doRows->all())->toEqual($deliveries->map(fn ($do) => crSalesReport()->deliveryRow($do))->values()->all())
+        ->and($doRows->first()['invoice_numbers'])->toBe([$invoice->invoice_number]);
+});

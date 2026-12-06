@@ -208,7 +208,7 @@ it('tugas antrean muncul sesuai hak akses: piutang lewat tempo hanya untuk yang 
     ]);
 
     $this->actingAs(dashUser('Owner'))->get(route('dashboard', ['refresh' => 1]))->assertOk()
-        ->assertSee('Mendesak:')
+        ->assertSee('>Telat</span>', false)
         ->assertSee('1 invoice penjualan lewat jatuh tempo')
         ->assertSee(route('penjualan.invoices.index', ['tab' => 'overdue']), false);
 
