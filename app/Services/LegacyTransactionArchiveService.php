@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -135,22 +136,14 @@ class LegacyTransactionArchiveService
                         $processedRows++;
 
                         if (count($buffer) >= $chunkSize) {
-                            DB::table('legacy_transaction_archives')->upsert(
-                                $buffer,
-                                ['source_name', 'table_name', 'legacy_id'],
-                                $this->updatableColumns()
-                            );
+                            $this->writeArchiveRows($buffer);
                             $upsertedRows += count($buffer);
                             $buffer = [];
                         }
                     }
 
                     if ($buffer !== []) {
-                        DB::table('legacy_transaction_archives')->upsert(
-                            $buffer,
-                            ['source_name', 'table_name', 'legacy_id'],
-                            $this->updatableColumns()
-                        );
+                        $this->writeArchiveRows($buffer);
                         $upsertedRows += count($buffer);
                     }
                 }
@@ -237,7 +230,79 @@ class LegacyTransactionArchiveService
         return (int) DB::scalar('SELECT COUNT(*) FROM ' . $qualifiedTable);
     }
 
+    /** Panjang kolom teks tabel arsip; nilai lebih panjang dipotong (nilai utuh tetap di payload). */
+    private const STRING_LIMITS = [
+        'row_kind' => 50, 'transaction_type' => 50, 'parent_table_name' => 100, 'document_number' => 150,
+        'reference_number' => 150, 'status' => 100, 'payment_status' => 100, 'delivery_status' => 100,
+        'receive_status' => 100, 'party_type' => 30, 'party_code' => 100, 'party_name' => 255, 'product_code' => 150,
+        'location_type' => 50, 'location_name' => 255, 'origin_type' => 50, 'origin_name' => 255, 'dest_type' => 50,
+        'dest_name' => 255, 'currency_code' => 10,
+    ];
+
+    private const UNSIGNED_COLUMNS = [
+        'parent_legacy_id', 'party_legacy_id', 'product_legacy_id', 'location_legacy_id', 'origin_legacy_id', 'dest_legacy_id',
+    ];
+
+    private const DECIMAL_COLUMNS = ['quantity', 'processed_quantity', 'unit_price', 'amount', 'tax_amount', 'cost_amount'];
+
+    /**
+     * Tulis satu kelompok baris arsip. Bila MySQL menolak kelompok itu, baris ditulis satu per satu supaya baris penyebabnya
+     * bisa disebut (sumber, tabel, id V1) tanpa mencetak isi data V1 (data pribadi customer).
+     */
+    private function writeArchiveRows(array $rows): void
+    {
+        try {
+            DB::table('legacy_transaction_archives')->upsert($rows, ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
+
+            return;
+        } catch (QueryException) {
+            // cari baris penyebab di bawah
+        }
+
+        foreach ($rows as $row) {
+            try {
+                DB::table('legacy_transaction_archives')->upsert([$row], ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
+            } catch (QueryException $e) {
+                $reason = $e->getPrevious()?->getMessage() ?? 'query ditolak database';
+                throw new \RuntimeException(
+                    "baris V1 {$row['source_name']}.{$row['table_name']} id {$row['legacy_id']} ditolak MySQL: " . mb_substr($reason, 0, 300)
+                    . '. Solusi: kirim pesan ini ke tim migrasi; baris itu diperiksa di database ' . $row['source_name'] . '.'
+                );
+            }
+        }
+    }
+
+    /** Nilai yang tidak muat di kolom arsip (tanggal tidak valid, angka negatif/terlalu besar, teks terlalu panjang) tidak membatalkan migrasi: kolom ringkasan dikosongkan/dipotong, nilai asli tetap utuh di payload. */
+    private function fitArchiveColumns(array $archive): array
+    {
+        foreach (self::STRING_LIMITS as $column => $limit) {
+            if (is_string($archive[$column] ?? null) && mb_strlen($archive[$column]) > $limit) {
+                $archive[$column] = mb_substr($archive[$column], 0, $limit);
+            }
+        }
+        foreach (self::UNSIGNED_COLUMNS as $column) {
+            if (($archive[$column] ?? null) !== null && $archive[$column] < 0) {
+                $archive[$column] = null;
+            }
+        }
+        foreach (self::DECIMAL_COLUMNS as $column) {
+            if (($archive[$column] ?? null) !== null && (! is_finite($archive[$column]) || abs($archive[$column]) >= 1e16)) {
+                $archive[$column] = null;
+            }
+        }
+        if ($archive['legacy_id'] < 0) {
+            throw new \RuntimeException("id V1 negatif di {$archive['source_name']}.{$archive['table_name']} ({$archive['legacy_id']}). Solusi: periksa baris itu di database V1.");
+        }
+
+        return $archive;
+    }
+
     private function buildArchiveRow(array $source, array $config, array $row): array
+    {
+        return $this->fitArchiveColumns($this->archiveColumns($source, $config, $row));
+    }
+
+    private function archiveColumns(array $source, array $config, array $row): array
     {
         $now = now();
         $party = $this->resolveParty($source, $row);
@@ -469,11 +534,16 @@ class LegacyTransactionArchiveService
     {
         foreach ($columns as $column) {
             $value = $row[$column] ?? null;
-            if ($value === null || $value === '' || $value === '0000-00-00' || $value === '0000-00-00 00:00:00') {
+            if ($value === null || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?$/', trim((string) $value), $m)) {
+                continue;
+            }
+            // Tanggal V1 tidak valid (0000-00-00, 2022-02-30, jam 24:xx) dilewati; nilai aslinya tetap di payload.
+            if ((int) $m[1] < 1000 || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])
+                || (isset($m[4]) && ((int) $m[4] > 23 || (int) $m[5] > 59 || (int) $m[6] > 59))) {
                 continue;
             }
 
-            return (string) $value;
+            return trim((string) $value);
         }
 
         return null;

@@ -165,6 +165,8 @@ class LegacyMigrateV1 extends Command
 
     private function out(string $text): void
     {
+        // Pesan error query Laravel memuat seluruh SQL beserta isi data V1 (data pribadi customer): cukup sebab dari MySQL.
+        $text = preg_replace('/ \(Connection: [^,]*, (?:Host: [^,]*, Port: [^,]*, Database: [^,]*, )?SQL: .*?\)(?=\s*$|\n)/s', ' (isi query tidak dicetak)', $text) ?? $text;
         $this->log[] = $text;
         $this->line($text);
     }
