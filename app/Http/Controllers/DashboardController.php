@@ -8,6 +8,7 @@ use App\Services\Dashboard\TaskListService;
 use App\Support\Access;
 use App\Support\MenuAccess;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -65,5 +66,27 @@ class DashboardController extends Controller
             'canChooseAllCabang' => ! $restricted || ! $isExecutive,
             'activeCabangName' => $picked !== null ? ($cabangs->firstWhere('id', $picked)?->nama ?? 'Cabang') : ($restricted && $cabangs->count() === 1 ? $cabangs->first()->nama : 'Semua cabang'),
         ]);
+    }
+
+    /**
+     * Saran untuk kolom "Cari menu" (dimuat saat kolom pertama kali dibuka): antrean kerja user dari TaskListService,
+     * cabang sesuai penugasan, memakai cache yang sama dengan Beranda. Persetujuan cukup satu baris ringkas.
+     */
+    public function suggestions(Request $request): JsonResponse
+    {
+        $user = Auth::user();
+        $restricted = ! MenuAccess::isSuper($user) && $user->cabang_id;
+        $data = $this->taskList->forUser($user, $restricted ? array_map('intval', $user->cabangIds()) : null);
+
+        $items = [];
+        $approvalCount = collect($data['approvals']['groups'] ?? [])->sum('count');
+        if ($approvalCount > 0) {
+            $items[] = ['label' => 'Periksa ' . formatNumber($approvalCount) . ' dokumen yang menunggu persetujuan', 'url' => route('dashboard')];
+        }
+        foreach ($data['tasks'] as $task) {
+            $items[] = ['label' => $task['action'] . ': ' . $task['title'], 'url' => $task['url']];
+        }
+
+        return response()->json(['items' => array_slice($items, 0, 5)]);
     }
 }

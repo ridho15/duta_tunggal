@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -62,6 +63,14 @@ class LoginController extends Controller
 
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
+
+        // "Ingat saya": sesi tetap masuk lewat cookie remember Laravel (sekitar 400 hari) dan, setelah keluar, nama login
+        // terisi lagi di form. Hanya nama login yang disimpan (terenkripsi), tidak pernah password.
+        if ($remember) {
+            Cookie::queue('dt_login_name', $loginInput, 60 * 24 * 365);
+        } else {
+            Cookie::queue(Cookie::forget('dt_login_name'));
+        }
 
         return redirect()->intended(route('dashboard'));
     }

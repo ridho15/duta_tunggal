@@ -55,11 +55,27 @@
         </button>
     </div>
 
-    {{-- Cari Menu --}}
-    <div class="px-3 pt-3 flex-shrink-0">
-        <label for="menuSearch" class="sr-only">Cari menu</label>
+    {{-- Cari Menu: saran sebelum mengetik, toleran salah ketik, singkatan, dan aksi "Buat ..." --}}
+    @php
+        $searchActions = collect([
+            ['penjualan.so.create', 'Buat Pesanan Penjualan (SO)'], ['penjualan.quotations.create', 'Buat Penawaran Harga'],
+            ['penjualan.do.create', 'Buat Perintah Kirim (DO)'], ['penjualan.sj.create', 'Buat Surat Jalan'],
+            ['penjualan.invoices.create', 'Buat Invoice Penjualan'], ['penjualan.receipts.create', 'Terima Pembayaran Customer'],
+            ['penjualan.returns.create', 'Buat Retur Penjualan'], ['penjualan.credit-notes.create', 'Buat Nota Kredit'],
+            ['pembelian.or.create', 'Buat Permintaan Pembelian (OR)'], ['pembelian.po.create', 'Buat Pesanan Pembelian (PO)'],
+            ['pembelian.receipts.create', 'Catat Terima Barang (GR)'], ['pembelian.invoices.create', 'Buat Invoice Pembelian'],
+            ['pembelian.payments.create', 'Bayar Supplier'], ['pembelian.returns.create', 'Buat Retur Pembelian'],
+            ['gudang.transfer.create', 'Buat Pindah Stok'], ['gudang.adjustment.create', 'Buat Penyesuaian Stok'],
+            ['gudang.opname.create', 'Buat Stock Opname'], ['keuangan.cashbank.create', 'Catat Kas & Bank'],
+            ['keuangan.journal.create', 'Buat Jurnal Umum'], ['keuangan.payment-requests.create', 'Buat Permintaan Bayar'],
+            ['master.customers.create', 'Tambah Customer'], ['master.suppliers.create', 'Tambah Supplier'],
+            ['master.products.create', 'Tambah Produk'], ['settings.users.create', 'Tambah Pengguna'],
+        ])->filter(fn ($a) => $can($a[0]))->map(fn ($a) => ['label' => $a[1], 'url' => route($a[0])])->values();
+    @endphp
+    <div class="px-3 pt-3 flex-shrink-0 relative" id="menuSearchBox">
+        <label for="menuSearch" class="sr-only">Cari menu atau aksi</label>
         <div class="relative">
-            <svg class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="w-4 h-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" stroke-width="1.8"></circle>
                 <path d="m20 20-3.5-3.5" stroke-width="1.8" stroke-linecap="round"></path>
             </svg>
@@ -68,16 +84,25 @@
                 type="search"
                 autocomplete="off"
                 placeholder="Cari menu..."
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="menuSearchList"
                 class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-[#86efac] focus:ring-2 focus:ring-[#bbf7d0] focus:outline-none"
                 aria-describedby="menuSearchHint"
             >
             <kbd id="menuSearchHint" class="hidden lg:inline absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1">Ctrl K</kbd>
         </div>
+        <div id="menuSearchPanel" hidden
+            class="absolute left-3 right-3 lg:right-auto lg:w-[26rem] top-full mt-1 z-50 bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
+            <ul id="menuSearchList" role="listbox" aria-label="Hasil pencarian menu" class="list-none p-0 m-0 max-h-[60vh] overflow-y-auto py-1"></ul>
+            <p class="m-0 px-3 py-2 border-t border-gray-100 text-xs text-gray-600">&uarr; &darr; pilih &middot; Enter buka &middot; Esc tutup</p>
+        </div>
+        <script type="application/json" id="menuSearchActions">@json($searchActions)</script>
     </div>
 
     {{-- Menu Scroll Container --}}
     <div id="sidebarMenu" class="flex-1 overflow-y-auto px-2 py-3 space-y-1 custom-scrollbar">
-        <p id="menuSearchEmpty" class="hidden px-2.5 py-2 text-sm text-gray-500">Menu tidak ditemukan. Coba kata lain, mis. "invoice", "stok", "hutang".</p>
 
         {{-- BERANDA / DASHBOARD --}}
         @php
@@ -712,7 +737,8 @@
     </div>
 
     {{-- Footer Info --}}
-    <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-500 flex items-center justify-between">
+    <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-600 flex items-center justify-between gap-2">
+        <span>&copy; {{ date('Y') }} PT. Duta Tunggal</span>
         <span>v2.0</span>
     </div>
 </aside>
@@ -728,21 +754,7 @@
     (function () {
         const input = document.getElementById('menuSearch');
         const menu = document.getElementById('sidebarMenu');
-        const empty = document.getElementById('menuSearchEmpty');
         if (!input || !menu) return;
-
-        // Istilah sehari-hari → kata yang ada di nama menu
-        const synonyms = {
-            faktur: ['invoice', 'faktur'], piutang: ['terima pembayaran', 'invoice penjualan'], hutang: ['hutang', 'invoice pembelian', 'tagihan'],
-            utang: ['hutang', 'invoice pembelian'], so: ['pesanan penjualan'], po: ['pesanan (po)'], or: ['permintaan (or)'], do: ['perintah kirim'],
-            sj: ['surat jalan'], gr: ['terima barang'], penerimaan: ['terima barang', 'terima pembayaran'], mutasi: ['pindah stok', 'mutasi'],
-            transfer: ['pindah stok'], opname: ['stock opname'], barang: ['produk', 'stok', 'barang'], item: ['produk'], user: ['pengguna'],
-            role: ['peran'], akses: ['peran', 'akses'], coa: ['bagan akun'], akun: ['bagan akun', 'akun'], jurnal: ['buku besar'],
-            pajak: ['pajak', 'coretax'], coretax: ['faktur pajak'], quotation: ['penawaran'], penawaran: ['penawaran'], retur: ['retur'],
-            customer: ['customer', 'pelanggan'], pelanggan: ['customer'], vendor: ['supplier', 'vendor'], kurs: ['mata uang'],
-            bom: ['resep produksi'], spk: ['perintah kerja'], kas: ['kas & bank'], bank: ['kas & bank'], laporan: ['laporan'],
-            approval: ['persetujuan'], kendaraan: ['armada'], sopir: ['driver'], credit: ['nota kredit'], cn: ['nota kredit'],
-        };
 
         const groups = Array.from(menu.children).filter(el => el.tagName === 'DIV');
         const items = [];
@@ -770,40 +782,149 @@
 
         groups.forEach(group => {
             const header = group.querySelector(':scope > [data-nav-group] span, :scope > p, :scope > div.text-xs');
-            const section = header ? header.textContent.trim().toLowerCase() : '';
+            const section = header ? header.textContent.trim() : '';
             group.querySelectorAll('a[href]').forEach(link => {
-                items.push({ link, group, label: link.textContent.replace(/\s+/g, ' ').trim().toLowerCase(), section });
+                const label = link.textContent.replace(/\s+/g, ' ').trim();
+                if (label) items.push({ kind: 'menu', label, url: link.href, section });
             });
         });
+        let actions = [];
+        try { actions = JSON.parse(document.getElementById('menuSearchActions')?.textContent || '[]').map(a => ({ kind: 'action', label: a.label, url: a.url, section: 'aksi' })); } catch (e) { actions = []; }
 
-        // Nama menu: cocok di bagian mana saja; nama grup: hanya di awal kata (agar "faktur" tidak memunculkan grup "Manufaktur")
-        const atWordStart = (text, term) => (' ' + text).includes(' ' + term) || text.includes('(' + term) || text.includes('/' + term);
-        const terms = word => [word, ...(synonyms[word] || [])];
-        const matches = (item, word) => terms(word).some(term => item.label.includes(term) || atWordStart(item.section, term));
-
-        function filter() {
-            const words = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-            const visibleGroups = new Set();
-            let shown = 0;
-            items.forEach(item => {
-                const hit = words.every(word => matches(item, word));
-                item.link.classList.toggle('hidden', !hit);
-                if (hit) { visibleGroups.add(item.group); shown++; }
-            });
-            groups.forEach(group => group.classList.toggle('hidden', words.length > 0 && !visibleGroups.has(group)));
-            // Saat mencari, semua grup yang cocok dibuka; setelah kolom dikosongkan, kembali ke grup yang terbuka tadi.
-            if (words.length > 0) toggles.forEach(btn => setOpen(btn, true)); else applyAccordion();
-            empty.classList.toggle('hidden', shown > 0);
+        // Riwayat halaman menu yang dibuka (per browser). Gagal baca/tulis (mode privat) cukup diabaikan.
+        const RECENT_KEY = 'dt_recent_menu_v1';
+        const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) { return []; } };
+        if (activeLink) {
+            const url = activeLink.href;
+            const next = [url, ...readRecent().filter(u => u !== url)].slice(0, 5);
+            try { localStorage.setItem(RECENT_KEY, JSON.stringify(next)); } catch (e) { /* abaikan */ }
         }
 
-        input.addEventListener('input', filter);
+        // Saran antrean kerja dari server, dimuat sekali saat kolom pertama kali dibuka.
+        let suggestions = null;
+        const loadSuggestions = () => {
+            if (suggestions !== null) return;
+            suggestions = [];
+            fetch(@json(route('dashboard.suggestions')), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.ok ? r.json() : { items: [] })
+                .then(d => { suggestions = (d.items || []).map(i => ({ kind: 'task', label: i.label, url: i.url, section: 'dari Beranda' })); if (!input.value.trim()) render(); })
+                .catch(() => { suggestions = []; });
+        };
+
+        // Kata sehari-hari dan singkatan -> kata yang ada di nama menu
+        const synonyms = {
+            faktur: ['invoice'], piutang: ['terima pembayaran', 'invoice penjualan'], hutang: ['hutang', 'invoice pembelian', 'tagihan', 'bayar supplier'],
+            utang: ['hutang', 'invoice pembelian', 'bayar supplier'], tagihan: ['invoice', 'tagihan'], so: ['pesanan penjualan'], po: ['pesanan pembelian', 'pesanan (po)'],
+            or: ['permintaan'], do: ['perintah kirim'], sj: ['surat jalan'], gr: ['terima barang'], penerimaan: ['terima barang', 'terima pembayaran'],
+            mutasi: ['pindah stok'], transfer: ['pindah stok'], opname: ['stock opname'], barang: ['produk', 'stok', 'barang'], item: ['produk'],
+            masuk: ['terima barang'], user: ['pengguna'], role: ['peran'], akses: ['peran'], coa: ['bagan akun'], akun: ['bagan akun'],
+            jurnal: ['jurnal', 'buku besar'], pajak: ['pajak', 'coretax'], coretax: ['faktur pajak'], quotation: ['penawaran'], retur: ['retur'],
+            customer: ['customer'], pelanggan: ['customer'], vendor: ['supplier'], kurs: ['mata uang'], bom: ['resep produksi'], spk: ['perintah kerja'],
+            kas: ['kas & bank'], bank: ['kas & bank'], approval: ['persetujuan'], kendaraan: ['armada'], sopir: ['driver'], cn: ['nota kredit'],
+            bayar: ['bayar', 'pembayaran'], laba: ['laba', 'ringkasan bisnis'], rugi: ['laba rugi'], neraca: ['neraca'], stock: ['stok'],
+        };
+        const norm = t => t.toLowerCase().replace(/[^a-z0-9& ]+/g, ' ').replace(/\s+/g, ' ').trim();
+        // Jarak edit (dengan tukar dua huruf berdampingan) untuk toleransi salah ketik: "invioce" tetap "invoice".
+        const editDistance = (a, b) => {
+            const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+            for (let j = 1; j <= b.length; j++) d[0][j] = j;
+            for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+                d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+            }
+            return d[a.length][b.length];
+        };
+        // Skor satu kata terhadap teks: 3 = awal kata, 2 = di tengah, 1 = salah ketik kecil, 0 = tidak cocok
+        const wordScore = (text, word) => {
+            const words = text.split(' ');
+            if (words.some(w => w.startsWith(word))) return 3;
+            if (word.length >= 3 && text.includes(word)) return 2;
+            const allowed = word.length >= 7 ? 2 : (word.length >= 4 ? 1 : 0);
+            if (allowed && words.some(w => editDistance(word, w.slice(0, word.length + 1)) <= allowed || editDistance(word, w) <= allowed)) return 1;
+            return 0;
+        };
+        const scoreItem = (item, words) => {
+            // Cocok di nama menu lebih kuat daripada cocok di nama grupnya ("stok" -> "Cek Stok" sebelum menu lain di Gudang & Stok)
+            const label = norm(item.label);
+            const section = item.kind === 'menu' ? norm(item.section) : '';
+            let total = 0;
+            for (const word of words) {
+                let best = wordScore(label, word);
+                for (const syn of synonyms[word] || []) if (label.includes(syn)) best = Math.max(best, 3);
+                if (!best && section && (wordScore(section, word) >= 2 || (synonyms[word] || []).some(syn => section.includes(syn)))) best = 0.5;
+                if (!best) return 0;
+                total += best;
+            }
+            return total;
+        };
+
+        const panel = document.getElementById('menuSearchPanel');
+        const list = document.getElementById('menuSearchList');
+        let results = [];
+        let active = -1;
+
+        const escapeHtml = t => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        function render() {
+            const words = norm(input.value).split(' ').filter(Boolean);
+            document.getElementById('menuSearchHint')?.classList.toggle('lg:inline', !input.value);
+            const sections = [];
+            if (!words.length) {
+                const recent = readRecent().map(u => items.find(i => i.url === u)).filter(Boolean).slice(0, 4);
+                if (recent.length) sections.push(['Terakhir dibuka', recent]);
+                const sug = (suggestions || []).slice(0, 4);
+                const quick = actions.slice(0, sug.length ? 1 : 3);
+                if (sug.length || quick.length) sections.push(['Saran untuk Anda', [...sug, ...quick]]);
+            } else {
+                const rank = arr => arr.map(i => [i, scoreItem(i, words)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+                const menus = rank(items).slice(0, 6);
+                const acts = rank([...actions, ...(suggestions || [])]).slice(0, 4);
+                if (menus.length) sections.push(['Menu', menus]);
+                if (acts.length) sections.push(['Aksi', acts]);
+            }
+            results = sections.flatMap(s => s[1]);
+            active = results.length ? 0 : -1;
+            let idx = 0;
+            list.innerHTML = sections.map(([title, rows]) =>
+                `<li role="presentation" class="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-gray-600">${title}</li>` +
+                rows.map(r => { const i = idx++; return `<li role="option" id="menuSearchOpt${i}" data-index="${i}" aria-selected="false" class="flex items-center justify-between gap-3 px-3 min-h-10 py-1.5 text-sm text-gray-900 cursor-pointer"><span class="min-w-0">${escapeHtml(r.label)}</span><span class="shrink-0 text-xs text-gray-600">${escapeHtml(r.kind === 'menu' ? r.section : (r.kind === 'action' ? 'aksi' : 'dari Beranda'))}</span></li>`; }).join('')
+            ).join('') || (words.length ? '<li role="presentation" class="px-3 py-3 text-sm text-gray-700">Tidak ditemukan. Coba kata lain, mis. "invoice", "stok", "hutang".</li>' : '');
+            setActive(active);
+            open(list.innerHTML !== '');
+        }
+        function setActive(i) {
+            list.querySelectorAll('[role=option]').forEach(el => {
+                const on = Number(el.dataset.index) === i;
+                el.setAttribute('aria-selected', on ? 'true' : 'false');
+                el.classList.toggle('bg-[#f0fdf4]', on);
+                if (on) el.scrollIntoView({ block: 'nearest' });
+            });
+            active = i;
+            if (i >= 0) input.setAttribute('aria-activedescendant', 'menuSearchOpt' + i); else input.removeAttribute('aria-activedescendant');
+        }
+        function open(show) {
+            panel.hidden = !show;
+            input.setAttribute('aria-expanded', show ? 'true' : 'false');
+        }
+        const go = i => { if (results[i]) window.location.href = results[i].url; };
+
+        input.addEventListener('focus', () => { loadSuggestions(); render(); });
+        input.addEventListener('input', render);
+        input.addEventListener('blur', () => setTimeout(() => open(false), 150));
+        list.addEventListener('mousedown', event => {
+            const opt = event.target.closest('[role=option]');
+            if (opt) { event.preventDefault(); go(Number(opt.dataset.index)); }
+        });
         input.addEventListener('keydown', event => {
-            if (event.key === 'Enter') {
-                const first = items.find(item => !item.link.classList.contains('hidden'));
-                if (first) { event.preventDefault(); window.location.href = first.link.href; }
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (panel.hidden) render();
+                if (!results.length) return;
+                event.preventDefault();
+                setActive((active + (event.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);
+            } else if (event.key === 'Enter') {
+                if (active >= 0) { event.preventDefault(); go(active); }
             } else if (event.key === 'Escape') {
                 input.value = '';
-                filter();
+                open(false);
                 input.blur();
             }
         });
