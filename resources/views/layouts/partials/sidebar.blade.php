@@ -573,16 +573,26 @@
             </div>
         @endif
 
-        {{-- PUSAT LAPORAN: satu pintu untuk semua laporan --}}
-        @if ($can('laporan.pusat.index'))
+        {{-- PUSAT LAPORAN: satu pintu untuk semua laporan; Audit Trail di sini (Rey 6 Des: bukan di Pengaturan) --}}
+        @if ($canAny(['laporan.pusat.index', 'settings.audit-trail.index']))
             <div class="space-y-0.5">
                 <p class="px-2.5 pt-1 pb-0.5 text-[13px] font-semibold text-gray-700">Laporan</p>
+                @if ($can('laporan.pusat.index'))
                 <a href="{{ route('laporan.pusat.index') }}" class="{{ $itemClass(request()->routeIs('laporan.pusat.*', 'laporan.penjualan-detail.*', 'laporan.stok-terjual.*', 'laporan.cetak-produk.*')) }}">
                     <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M9 17v-6M13 17V7M17 17v-3M4 21h16a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1Z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>Pusat Laporan</span>
                 </a>
+                @endif
+                @if ($can('settings.audit-trail.index'))
+                <a href="{{ route('settings.audit-trail.index') }}" class="{{ $itemClass(request()->routeIs('settings.audit-trail.*')) }}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 8v4l3 2M3.05 11a9 9 0 1 1 .5 4M3 4v5h5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <span>Audit Trail</span>
+                </a>
+                @endif
             </div>
         @endif
 

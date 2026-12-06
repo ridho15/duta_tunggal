@@ -146,7 +146,7 @@ it('menampilkan angka jelas: rupiah, persen, ya/tidak, dan selisih naik/turun', 
         ->and(AuditTrail::fieldLabel('is_raw_material'))->toBe('Bahan baku');
 });
 
-it('audit trail tampil di bagian bawah halaman data, bukan di menu Pengaturan', function () {
+it('audit trail tampil di bagian bawah halaman data dan sebagai menu di bawah Laporan', function () {
     Auth::login($this->owner);
     $uom = UnitOfMeasure::create(['name' => 'Pak', 'abbreviation' => 'pak']);
     Auth::login($this->editor);
@@ -159,7 +159,7 @@ it('audit trail tampil di bagian bawah halaman data, bukan di menu Pengaturan', 
         ->assertSee('Lihat audit trail')
         ->assertSeeInOrder(['Sebelum', 'Pak', 'Pak Besar'])
         ->assertSee('Editor Uji')
-        ->assertDontSee('href="' . route('settings.audit-trail.index') . '"', false);
+        ->assertSeeInOrder(['>Laporan</p>', 'href="' . route('settings.audit-trail.index') . '"'], false);
 
     $this->editor->assignRole(Role::findByName('Sales'));
     Access::flush();
