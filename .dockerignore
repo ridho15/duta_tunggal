@@ -22,4 +22,8 @@ docker-compose*.yaml
 tests
 docs
 tmp
+dump_sql
+storage/app/migrasi-v1
+*.sql
+*.sql.gz
 .DS_Store

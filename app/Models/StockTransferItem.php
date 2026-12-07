@@ -41,7 +41,10 @@ class StockTransferItem extends Model
 
     public function receivedQuantity(): float
     {
-        return (float) $this->shipmentItems()->whereHas('shipment', fn ($q) => $q->whereNotNull('received_at'))->sum('quantity');
+        return (float) $this->shipmentItems()
+            ->whereHas('shipment', fn ($q) => $q->whereNotNull('received_at'))
+            ->selectRaw('COALESCE(SUM(COALESCE(received_quantity, quantity)), 0) as total')
+            ->value('total');
     }
 
     /** Sisa yang masih boleh dikirim (0 bila sisa sudah ditutup). */

@@ -229,7 +229,7 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('images/logo.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
         </div>
 
         <div class="company-info">
