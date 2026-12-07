@@ -54,3 +54,27 @@ it('ringkasan, piutang V1, customer, laporan migrasi dan log bisa dibaca dengan 
     $this->getJson('/api/diagnostik/migrasi-v1', $headers)->assertOk()->assertJsonStructure(['laporan', 'isi']);
     $this->getJson('/api/diagnostik/log', $headers)->assertOk();
 });
+
+it('kartu stok: stok sekarang, kunci aktif, gerakan dengan saldo, dan selisih karena stok diubah tanpa gerakan', function () {
+    config(['diagnostics.token' => DIAG_TOKEN]);
+    $headers = ['Authorization' => 'Bearer ' . DIAG_TOKEN];
+    $ctx = stkContext();
+    stkSetStock($ctx['product'], $ctx['warehouse'], 0);
+    foreach ([['adjustment_in', 40, 3], ['sales', 4, 2]] as [$type, $qty, $daysAgo]) {
+        DB::table('stock_movements')->insert([
+            'product_id' => $ctx['product']->id, 'warehouse_id' => $ctx['warehouse']->id, 'type' => $type, 'quantity' => $qty,
+            'value' => 0, 'date' => now()->subDays($daysAgo), 'notes' => 'hubungi 081234567890', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+    }
+
+    $response = $this->getJson('/api/diagnostik/kartu-stok?produk=' . $ctx['product']->id . '&gudang=' . urlencode($ctx['warehouse']->name), $headers)->assertOk()
+        ->assertJsonPath('stok_sekarang.fisik', 0)
+        ->assertJsonPath('saldo_dari_gerakan.seluruhnya', 36)
+        ->assertJsonPath('selisih_tanpa_gerakan', -36)
+        ->assertJsonPath('gerakan.1.masuk_keluar', -4)
+        ->assertJsonPath('gerakan.1.saldo_dari_gerakan', 36);
+    expect($response->getContent())->not->toContain('081234567890');
+
+    $this->getJson('/api/diagnostik/kartu-stok?produk=zzzz-tidak-ada&gudang=' . $ctx['warehouse']->id, $headers)->assertStatus(422)
+        ->assertJsonPath('produk_cocok', []);
+});
