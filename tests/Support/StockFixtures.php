@@ -44,6 +44,7 @@ function stkContext(array $overrides = []): array
     $cogs = $coa('5100.10', 'HPP', 'Expense');
     $goods = $coa('1140.20', 'Barang Terkirim', 'Asset');
     $inventory = $coa('1140.10', 'Persediaan', 'Asset');
+    $coa('1180.02', 'REKENING ANTAR CABANG', 'Asset');
     $coa('4120.10', 'Retur Penjualan', 'Revenue');
     $coa('6100.02', 'Biaya Pengiriman', 'Expense');
 

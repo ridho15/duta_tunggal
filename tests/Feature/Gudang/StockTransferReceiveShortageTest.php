@@ -120,7 +120,11 @@ it('lewat halaman: terima dengan qty diterima lalu putuskan selisih', function (
     $this->actingAs($user)
         ->post(route('gudang.transfer.receive', $shipment), ['received' => [$line->id => 7], 'receive_note' => '3 belum dimuat'])
         ->assertSessionHas('success', fn ($m) => str_contains($m, 'diterima dengan selisih'));
-    $this->get(route('gudang.transfer.show', $st))->assertOk()->assertSee('Selisih menunggu keputusan');
+    expect($line->fresh()->transferItem->receivedQuantity())->toBe(7.0);
+    $this->get(route('gudang.transfer.show', $st))
+        ->assertOk()
+        ->assertSee('Selisih menunggu keputusan')
+        ->assertSee('<td class="py-3 px-4 text-right font-mono text-[#15803d] font-semibold">7</td>', false);
 
     $this->post(route('gudang.transfer.resolve-shortage', $line), ['resolution' => 'return', 'note' => 'Dikirim minggu depan'])
         ->assertSessionHas('success');

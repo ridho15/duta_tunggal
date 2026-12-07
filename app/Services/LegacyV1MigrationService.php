@@ -416,8 +416,8 @@ class LegacyV1MigrationService
             $add('Nilai', "Pembayaran customer ({$label})", $v1Scalar("SELECT COALESCE(SUM(payment_value), 0) FROM {$t('sales_payment')} WHERE payment_value > 0"),
                 (float) DB::table('customer_receipt_items as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')->whereNull('i.deleted_at')
                     ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('i.amount'));
-            $add('Nilai', "Sisa piutang ({$label})", $v1Scalar("SELECT COALESCE(SUM(s.total_sales), 0) FROM {$t('sales')} s WHERE {$invoiced}")
-                - $v1Scalar("SELECT COALESCE(SUM(payment_value), 0) FROM {$t('sales_payment')} WHERE payment_value > 0"),
+            $v1ArRemaining = $v1Scalar("SELECT COALESCE(SUM(GREATEST(0, s.total_sales - COALESCE(p.paid, 0))), 0) FROM {$t('sales')} s LEFT JOIN (SELECT sale_id, SUM(payment_value) AS paid FROM {$t('sales_payment')} WHERE payment_value > 0 GROUP BY sale_id) p ON p.sale_id = s.id WHERE {$invoiced}");
+            $add('Nilai', "Sisa piutang ({$label})", $v1ArRemaining,
                 (float) DB::table('account_receivables as r')->join('invoices as v', 'v.id', '=', 'r.invoice_id')
                     ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('r.remaining'));
 
@@ -436,20 +436,25 @@ class LegacyV1MigrationService
                 }
             }
 
-            $received = "EXISTS (SELECT 1 FROM {$t('purchases_detail')} d WHERE d.purchase_id = p.id AND d.receive_qty > 0)";
+            $fullyReceivedStatus = "LOWER(TRIM(COALESCE(p.purchase_status, ''))) LIKE '%diterima semua%' AND LOWER(TRIM(COALESCE(p.purchase_status, ''))) NOT LIKE '%belum%'";
+            $receivedLineExpr = "LEAST(d.qty, CASE WHEN (d.receive_qty IS NULL OR d.receive_qty = '') AND {$fullyReceivedStatus} THEN d.qty ELSE COALESCE(d.receive_qty, 0) END)";
+            $received = "EXISTS (SELECT 1 FROM {$t('purchases_detail')} d WHERE d.purchase_id = p.id AND d.qty > 0 AND ((d.receive_qty IS NOT NULL AND d.receive_qty <> '' AND d.receive_qty > 0) OR ((d.receive_qty IS NULL OR d.receive_qty = '') AND {$fullyReceivedStatus})))";
             $poInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', "LEGACY-INV-PO-{$source}-%");
             $this->compareDocs($add, $label, 'Purchase Order', (int) DB::scalar("SELECT COUNT(*) FROM {$t('purchases')}"),
                 DB::table('purchase_orders')->where('legacy_source_name', $source)->count());
-            $add('Nilai', "Qty diterima ({$label})", $v1Scalar("SELECT COALESCE(SUM(receive_qty), 0) FROM {$t('purchases_detail')}"),
+            $add('Nilai', "Qty diterima ({$label})", $v1Scalar("SELECT COALESCE(SUM({$receivedLineExpr}), 0) FROM {$t('purchases_detail')} d JOIN {$t('purchases')} p ON p.id = d.purchase_id WHERE d.qty > 0"),
                 (float) DB::table('purchase_receipt_items as i')->join('purchase_receipts as r', 'r.id', '=', 'i.purchase_receipt_id')
                     ->whereNull('r.deleted_at')->where('r.receipt_number', 'like', 'LEGACY-GRN-' . ($source === 'inventory_cab' ? 'CAB' : 'INV') . '-%')->sum('i.qty_accepted'));
             $this->compareDocs($add, $label, 'Invoice pembelian (pembelian yang sudah diterima di V1)',
                 (int) DB::scalar("SELECT COUNT(*) FROM {$t('purchases')} p WHERE {$received}"), (clone $poInv)->count());
             $add('Nilai', "Total invoice pembelian ({$label})", $v1Scalar("SELECT COALESCE(SUM(p.total_purchases), 0) FROM {$t('purchases')} p WHERE {$received}"),
-                (float) (clone $poInv)->sum('total'));
+                (float) DB::table('account_payables as ap')->join('invoices as v', 'v.id', '=', 'ap.invoice_id')
+                    ->whereNull('v.deleted_at')->whereNull('ap.deleted_at')
+                    ->where('v.invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->sum('ap.total'));
             $add('Nilai', "Pembayaran supplier ({$label})", $v1Scalar("SELECT COALESCE(SUM(y.payment_value), 0) FROM {$t('purchases_payment')} y JOIN {$t('purchases')} p ON p.id = y.purchase_id WHERE y.payment_value > 0 AND {$received}"),
-                (float) DB::table('vendor_payment_details as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')->whereNull('i.deleted_at')
-                    ->where('v.invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->sum('i.amount'));
+                (float) DB::table('vendor_payment_details as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')
+                    ->whereNull('i.deleted_at')->whereNull('v.deleted_at')
+                    ->where('v.invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->sum('i.amount_idr'));
             $this->compareDocs($add, $label, 'Mutasi stok', $docs('mutations')->count(),
                 DB::table('stock_transfers')->where('transfer_number', 'like', "LEGACY-MT-{$source}-%")->count());
             $this->compareDocs($add, $label, 'Penyesuaian stok', $docs('stock_adjustment', 'adjustment')->count(),

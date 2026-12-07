@@ -464,7 +464,7 @@ class LegacyPurchaseInvoiceRehydrationService
 
             $type = trim((string) ($p['payment_type'] ?? ''));
             [$method, $kind] = match (strtolower($type)) {
-                'cash', 'cash cabang', 'tunai' => ['Cash', 'cash'],
+                'cash', 'cash cabang', 'cash caban', 'cash toko', 'tunai' => ['Cash', 'cash'],
                 'transfer', 'debit' => ['Bank Transfer', 'bank'],
                 'giro' => ['Giro', 'bank'],
                 'cek', 'cheque' => ['Cheque', 'bank'],

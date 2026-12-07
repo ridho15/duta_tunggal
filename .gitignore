@@ -37,3 +37,4 @@ yarn-error.log
 tmp/
 tmp/*.html
 tmp/*.htm
+dump_sql/
