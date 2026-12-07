@@ -76,6 +76,20 @@ it('pengguna tanpa peran gudang tidak boleh konfirmasi stok maupun mengirim (403
     expect($do->fresh()->status)->toBe('request_stock');
 });
 
+it('user dengan centang Konfirmasi Stok DO (tanpa izin lama) bisa konfirmasi stok dari Siapkan & Kirim', function () {
+    [$ctx, $do] = cnfWaitingDo();
+    $role = Role::firstOrCreate(['name' => 'Gudang Cabang', 'guard_name' => 'web']);
+    \App\Support\AccessManager::saveRoleKeys($role, ['gudang.kiriman.view', 'gudang.kiriman.confirm']);
+    $role->revokePermissionTo('response delivery order');   // seperti peran yang centangnya disimpan sebelum izin lama dipetakan
+    $gudang = User::factory()->create(['cabang_id' => $ctx['cabang']->id, 'manage_type' => 'all']);
+    $gudang->assignRole($role);
+    \App\Support\Access::flush();
+    expect($gudang->fresh()->can('response delivery order'))->toBeFalse();
+
+    $this->actingAs($gudang->fresh())->post(route('penjualan.do.confirmStock', $do->id))->assertRedirect()->assertSessionHas('success');
+    expect($do->fresh()->status)->toBe('approved');
+});
+
 it('halaman checker menolak DO yang belum dikonfirmasi stoknya, dan submitCheck tidak melompati konfirmasi', function () {
     [$ctx, $do, $checker] = cnfWaitingDo();
     $itemId = $do->deliveryOrderItem()->value('id');

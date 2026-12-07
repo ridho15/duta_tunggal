@@ -437,9 +437,17 @@ class SaleOrderController extends Controller
         // Tentukan status awal: jika minta 'request_approve', status = request_approve; jika draft, status = draft
         $status = $validated['action'] === 'request_approve' ? 'request_approve' : 'draft';
 
+        // Nomor + simpan dalam satu kunci: dua user bersamaan tidak mendapat nomor sama, klik ganda tidak membuat SO kedua dari penawaran yang sama
+        $saleOrder = \App\Support\DocumentNumberLock::run('sale_order', function () use ($validated, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
+        if (! empty($validated['quotation_id'])) {
+            $reason = Quotation::withoutGlobalScopes()->find($validated['quotation_id'])?->unusableReasonForSaleOrder();
+            if ($reason) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['quotation_id' => $reason . ' Buka SO tersebut dari daftar Pesanan Penjualan.']);
+            }
+        }
         $soNumber = $this->salesOrderService->generateSoNumber((int) $validated['cabang_id']);
 
-        $saleOrder = DB::transaction(function () use ($validated, $soNumber, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
+        return DB::transaction(function () use ($validated, $soNumber, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
             $so = SaleOrder::create([
                 'so_number' => $soNumber,
                 'customer_id' => $validated['customer_id'],
@@ -490,6 +498,8 @@ class SaleOrderController extends Controller
 
             return $so;
         });
+        });
+        $soNumber = $saleOrder->so_number;
 
         $msg = $status === 'request_approve'
             ? "Pesanan Penjualan {$soNumber} berhasil disimpan dan diajukan untuk persetujuan."
