@@ -141,6 +141,14 @@ return [
                         'voucher' => ['Cetak Voucher Penerimaan', ['voucher', 'deposit-voucher'], ['view customer receipt']],
                     ],
                 ],
+                // Daftar piutang per customer (7 Des 2026, permintaan akuntan): bawaan peran yang bisa membuka Terima Pembayaran / Invoice
+                'penjualan.piutang' => [
+                    'label' => 'Piutang Customer', 'prefix' => 'penjualan.piutang', 'subject' => 'customer receipt',
+                    'default_from' => ['penjualan.receipts', 'penjualan.invoices'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'show'], ['view any customer receipt', 'view any invoice']],
+                    ],
+                ],
                 'penjualan.returns' => [
                     'label' => 'Retur Penjualan', 'prefix' => 'penjualan.returns', 'subject' => 'customer return',
                     'actions' => [

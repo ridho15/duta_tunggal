@@ -1,0 +1,52 @@
+<?php
+
+/** Endpoint diagnostik hanya-baca (7 Des 2026): mati tanpa token, menolak token salah, tidak mengirim kontak pribadi. */
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+
+uses(RefreshDatabase::class);
+
+const DIAG_TOKEN = 'uji-token-diagnostik-yang-panjang-sekali-123';
+
+it('404 tanpa token di server, 401 untuk token salah', function () {
+    config(['diagnostics.token' => '']);
+    $this->getJson('/api/diagnostik/ringkasan', ['Authorization' => 'Bearer ' . DIAG_TOKEN])->assertNotFound();
+
+    config(['diagnostics.token' => DIAG_TOKEN]);
+    $this->getJson('/api/diagnostik/ringkasan')->assertUnauthorized();
+    $this->getJson('/api/diagnostik/ringkasan', ['Authorization' => 'Bearer salah'])->assertUnauthorized();
+});
+
+it('ringkasan, piutang V1, customer, laporan migrasi dan log bisa dibaca dengan token', function () {
+    config(['diagnostics.token' => DIAG_TOKEN]);
+    $headers = ['Authorization' => 'Bearer ' . DIAG_TOKEN];
+
+    $ctx = stkContext();
+    $ctx['customer']->update(['email' => 'rahasia@contoh.test', 'phone' => '081234567890', 'tipe_pembayaran' => 'Kredit']);
+    [$so] = stkSaleOrder($ctx, 1, ['status' => 'completed', 'total_amount' => 5000000]);
+    $so->forceFill(['legacy_source_name' => 'tidak_ada_db', 'legacy_legacy_id' => 9270])->saveQuietly();
+    $inv = ctlInvoiceWithAr($ctx, $so, 5000000, 5000000, 'sent', now()->subDays(30)->toDateString());
+    $inv->forceFill(['invoice_number' => 'LEGACY-INV-SO-tidak_ada_db-9270', 'sale_order_id' => $so->id])->saveQuietly();
+    DB::table('legacy_transaction_archives')->insert([
+        'source_name' => 'tidak_ada_db', 'table_name' => 'sales', 'legacy_id' => 9270, 'row_kind' => 'document',
+        'payment_status' => 'Lunas', 'created_at' => now(), 'updated_at' => now(),
+    ]);
+
+    $this->getJson('/api/diagnostik/ringkasan', $headers)->assertOk()
+        ->assertJsonPath('piutang_terbuka_v1.invoice', 1)
+        ->assertJsonStructure(['commit', 'migrasi_belum_jalan', 'jumlah', 'arsip_v1', 'database_v1']);
+
+    $this->getJson('/api/diagnostik/piutang-v1?lewat=1', $headers)->assertOk()
+        ->assertJsonPath('jumlah', 1)
+        ->assertJsonPath('data.0.arsip.status', 'Lunas')
+        ->assertJsonPath('data.0.v1_sekarang', null)
+        ->assertJsonPath('data.0.temuan', fn ($t) => str_contains($t, 'Arsip V1 bilang Lunas'));
+
+    $customer = $this->getJson('/api/diagnostik/customer?q=' . urlencode($ctx['customer']->name), $headers)->assertOk();
+    expect($customer->getContent())->not->toContain('rahasia@contoh.test')->not->toContain('081234567890')
+        ->and($customer->json('0.piutang.n'))->toBe(1);
+
+    $this->getJson('/api/diagnostik/migrasi-v1', $headers)->assertOk()->assertJsonStructure(['laporan', 'isi']);
+    $this->getJson('/api/diagnostik/log', $headers)->assertOk();
+});

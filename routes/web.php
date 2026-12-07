@@ -248,6 +248,8 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/invoices/{invoice}', function ($invoice) { return redirect()->route('penjualan.invoices.show', $invoice); });
 
         // Terima Pembayaran Customer (Pelunasan Piutang)
+        Route::get('/piutang', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'index'])->name('piutang.index');
+        Route::get('/piutang/{customer}', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'show'])->name('piutang.show');
         Route::get('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'index'])->name('receipts.index');
         Route::get('/terima-pembayaran/create', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'create'])->name('receipts.create');
         Route::get('/terima-pembayaran/customer-invoices/{customer}', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'customerInvoices'])->name('receipts.customerInvoices');
