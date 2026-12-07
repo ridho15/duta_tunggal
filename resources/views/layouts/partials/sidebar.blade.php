@@ -131,7 +131,7 @@
         </div>
 
         {{-- MODUL PENJUALAN --}}
-        @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
+        @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.piutang.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="penjualan" aria-expanded="true" aria-controls="nav-group-penjualan"
                     class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
@@ -211,6 +211,16 @@
                             <path d="M12 10v7m-3-3 3 3 3-3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                         </svg>
                         <span>Ekspor Faktur Pajak</span>
+                    </a>
+                    @endif
+
+                    @if ($can('penjualan.piutang.index'))
+                    <a href="{{ route('penjualan.piutang.index') }}" class="{{ $itemClass(request()->is('penjualan/piutang*')) }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z" stroke-width="1.8" stroke-linejoin="round"></path>
+                            <path d="M10 8h4M10 12h4" stroke-width="1.8" stroke-linecap="round"></path>
+                        </svg>
+                        <span>Piutang Customer</span>
                     </a>
                     @endif
 
@@ -823,7 +833,7 @@
 
         // Kata sehari-hari dan singkatan -> kata yang ada di nama menu
         const synonyms = {
-            faktur: ['invoice'], piutang: ['terima pembayaran', 'invoice penjualan'], hutang: ['hutang', 'invoice pembelian', 'tagihan', 'bayar supplier'],
+            faktur: ['invoice'], piutang: ['piutang customer', 'terima pembayaran', 'invoice penjualan'], ar: ['piutang customer'], hutang: ['hutang', 'invoice pembelian', 'tagihan', 'bayar supplier'],
             utang: ['hutang', 'invoice pembelian', 'bayar supplier'], tagihan: ['invoice', 'tagihan'], so: ['pesanan penjualan'], po: ['pesanan pembelian', 'pesanan (po)'],
             or: ['permintaan'], do: ['perintah kirim'], sj: ['surat jalan'], gr: ['terima barang'], penerimaan: ['terima barang', 'terima pembayaran'],
             mutasi: ['pindah stok'], transfer: ['pindah stok'], opname: ['stock opname'], barang: ['produk', 'stok', 'barang'], item: ['produk'],

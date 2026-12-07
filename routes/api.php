@@ -62,3 +62,15 @@ Route::prefix('v1')->middleware(['web', 'auth'])->group(function () {
 
 // Observability: cek kesehatan mendalam untuk monitor eksternal (config/ops.php). Tanpa HEALTH_TOKEN = 404.
 Route::get('ops/health', \App\Http\Controllers\OpsHealthController::class)->middleware('throttle:30,1')->name('ops.health');
+
+// Diagnostik hanya-baca untuk tim pengembang (config/diagnostics.php); 404 bila DIAGNOSTIC_TOKEN tidak diisi
+Route::prefix('diagnostik')
+    ->middleware([\App\Http\Middleware\DiagnosticToken::class, 'throttle:60,1'])
+    ->controller(\App\Http\Controllers\Api\DiagnosticController::class)
+    ->group(function () {
+        Route::get('/ringkasan', 'summary')->name('api.diagnostik.ringkasan');
+        Route::get('/piutang-v1', 'legacyReceivables')->name('api.diagnostik.piutang-v1');
+        Route::get('/customer', 'customers')->name('api.diagnostik.customer');
+        Route::get('/migrasi-v1', 'migrationReports')->name('api.diagnostik.migrasi-v1');
+        Route::get('/log', 'errorLog')->name('api.diagnostik.log');
+    });

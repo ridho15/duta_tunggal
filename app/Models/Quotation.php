@@ -52,6 +52,32 @@ class Quotation extends Model
     }
 
     /**
+     * Harga efektif (setelah diskon) terendah per produk dari penawaran yang sudah disetujui: jalur sah untuk harga di bawah batas.
+     * $allowExpired: SO yang sudah dibuat dari penawaran itu tetap sah walau penawarannya kemudian lewat masa berlaku.
+     *
+     * @return array<int, float> product_id => harga efektif yang disetujui
+     */
+    public static function approvedEffectivePrices($quotationId, bool $allowExpired = false): array
+    {
+        if (! $quotationId) {
+            return [];
+        }
+        $quotation = static::query()->with('quotationItem')->find($quotationId);
+        $statuses = $allowExpired ? [self::STATUS_APPROVE, self::STATUS_EXPIRED] : [self::STATUS_APPROVE];
+        if (! $quotation || ! in_array($quotation->status, $statuses, true)) {
+            return [];
+        }
+
+        $prices = [];
+        foreach ($quotation->quotationItem as $qi) {
+            $effective = (float) $qi->unit_price * (1 - max(0.0, min(100.0, (float) ($qi->discount ?? 0))) / 100);
+            $prices[(int) $qi->product_id] = min($prices[(int) $qi->product_id] ?? INF, $effective);
+        }
+
+        return $prices;
+    }
+
+    /**
      * Sudah lewat masa berlaku: ditandai expired oleh job harian, ATAU masih "approve" tetapi
      * valid_until sudah lewat (job belum berjalan). valid_until yang jatuh HARI INI masih berlaku.
      */
