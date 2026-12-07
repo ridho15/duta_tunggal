@@ -164,8 +164,9 @@ class SuratJalanService
                     ]);
                 }
             }
-        } catch (\App\Exceptions\ProductCoaMissingException $e) {
-            // Dipanggil di dalam transaksi pemanggil: melempar ValidationException membatalkan penerbitan dan tampil sebagai pesan, bukan halaman 500.
+        } catch (\App\Exceptions\ProductCoaMissingException|\App\Exceptions\DeliveryOrderTransitionException $e) {
+            // Dipanggil di dalam transaksi pemanggil: melempar ValidationException membatalkan penerbitan dan tampil sebagai pesan, bukan halaman 500
+            // (mis. stok fisik gudang DO kurang).
             throw ValidationException::withMessages(['delivery_order_ids' => $e->getMessage()]);
         }
     }
