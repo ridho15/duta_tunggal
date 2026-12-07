@@ -331,13 +331,28 @@
                 </div>
             @endif
 
+            @if(!empty($creditBlock))
+                <div role="alert" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-sm text-amber-900">
+                    {{ $creditBlock['message'] }}
+                </div>
+                @if($creditBlock['may_override'])
+                    <div class="flex flex-col gap-1">
+                        <label for="credit_override_reason" class="text-xs font-semibold text-gray-800">Alasan menyetujui (min. 10 karakter)</label>
+                        <textarea id="credit_override_reason" name="credit_override_reason" rows="2" required minlength="10" maxlength="500"
+                            class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                    </div>
+                @endif
+            @endif
+
             <div class="flex justify-end gap-2 mt-2">
                 <button type="button" onclick="document.getElementById('approveModal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">
                     Batal
                 </button>
+                @if(empty($creditBlock) || $creditBlock['may_override'])
                 <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer">
                     Ya, Setujui SO
                 </button>
+                @endif
             </div>
         </form>
     </div>
