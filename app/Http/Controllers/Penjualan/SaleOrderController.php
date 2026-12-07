@@ -313,22 +313,7 @@ class SaleOrderController extends Controller
      */
     private function approvedQuotationEffectivePrices($quotationId): array
     {
-        if (! $quotationId) {
-            return [];
-        }
-
-        $quotation = Quotation::query()->with('quotationItem')->find($quotationId);
-        if (! $quotation || $quotation->status !== Quotation::STATUS_APPROVE) {
-            return [];
-        }
-
-        $prices = [];
-        foreach ($quotation->quotationItem as $qi) {
-            $effective = (float) $qi->unit_price * (1 - max(0.0, min(100.0, (float) ($qi->discount ?? 0))) / 100);
-            $prices[(int) $qi->product_id] = min($prices[(int) $qi->product_id] ?? INF, $effective);
-        }
-
-        return $prices;
+        return Quotation::approvedEffectivePrices($quotationId);
     }
 
     private function activeProducts()
