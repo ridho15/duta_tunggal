@@ -23,9 +23,26 @@ class CreditExposure
     /** @return float piutang berjalan (Σ sisa AR aktif belum lunas/partial) */
     public function receivables(Customer $customer): float
     {
-        return (float) (AccountReceivable::where('customer_id', $customer->id)
+        return (float) (self::withoutLegacyInvoices(AccountReceivable::where('customer_id', $customer->id), 'invoice_id')
             ->where('remaining', '>', 0)
             ->sum('remaining') ?? 0);
+    }
+
+    /** Masa transisi: invoice migrasi V1 (LEGACY-) tidak dihitung sampai akhir sales.controls.ignore_legacy_ar_until. */
+    public static function ignoresLegacyInvoices(): bool
+    {
+        $until = config('sales.controls.ignore_legacy_ar_until');
+
+        return filled($until) && Carbon::today()->lte(Carbon::parse($until)->startOfDay());
+    }
+
+    public static function withoutLegacyInvoices($query, string $invoiceIdColumn)
+    {
+        if (! self::ignoresLegacyInvoices()) {
+            return $query;
+        }
+
+        return $query->whereNotIn($invoiceIdColumn, DB::table('invoices')->where('invoice_number', 'like', 'LEGACY-%')->select('id'));
     }
 
     /**
@@ -118,7 +135,7 @@ class CreditExposure
         $open = $this->openSalesOrders($customer);
         $exposure = round($receivables + $open['total'], 2);
 
-        $overdue = DB::table('invoices')
+        $overdue = self::withoutLegacyInvoices(DB::table('invoices'), 'invoices.id')
             ->join('account_receivables', 'invoices.id', '=', 'account_receivables.invoice_id')
             ->where('account_receivables.customer_id', $customer->id)
             ->where('account_receivables.remaining', '>', 0)

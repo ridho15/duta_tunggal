@@ -132,7 +132,7 @@ class CreditValidationService
     public function getCurrentCreditUsage(Customer $customer): float
     {
         // Hitung seluruh sisa piutang aktif yang masih memiliki outstanding balance (Unpaid maupun Partial)
-        return (float) (AccountReceivable::where('customer_id', $customer->id)
+        return (float) (CreditExposure::withoutLegacyInvoices(AccountReceivable::where('customer_id', $customer->id), 'invoice_id')
             ->where('remaining', '>', 0)
             ->sum('remaining') ?? 0);
     }
@@ -150,7 +150,7 @@ class CreditValidationService
     public function getOverdueInvoices(Customer $customer)
     {
         // Cari faktur jatuh tempo yang masih memiliki sisa piutang aktif (mendukung model SuratJalan maupun SaleOrder)
-        return Invoice::withoutGlobalScope('App\Models\Scopes\CabangScope')
+        return CreditExposure::withoutLegacyInvoices(Invoice::withoutGlobalScope('App\Models\Scopes\CabangScope'), 'invoices.id')
             ->join('account_receivables', 'invoices.id', '=', 'account_receivables.invoice_id')
             ->where('account_receivables.customer_id', $customer->id)
             ->where('account_receivables.remaining', '>', 0)
