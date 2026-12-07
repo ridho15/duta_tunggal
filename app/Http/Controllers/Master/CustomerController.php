@@ -165,7 +165,7 @@ class CustomerController extends Controller
         } catch (Throwable $e) {
             Log::error('Gagal menambahkan customer master: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
 
-            return back()->withInput()->with('error', 'Terjadi kesalahan saat menyimpan customer: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Customer belum tersimpan karena kesalahan sistem. Coba simpan lagi; bila masih gagal, kirim jam kejadian ini ke admin untuk dicek di log.');
         }
     }
 
@@ -229,9 +229,9 @@ class CustomerController extends Controller
             return redirect()->route('master.customers.index')
                 ->with('success', "Data customer '{$customer->name}' ({$customer->code}) berhasil diperbarui.");
         } catch (Throwable $e) {
-            Log::error('Gagal memperbarui customer master: ' . $e->getMessage());
+            Log::error('Gagal memperbarui customer master: ' . $e->getMessage(), ['customer_id' => $customer->id]);
 
-            return back()->withInput()->with('error', 'Terjadi kesalahan saat memperbarui customer: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Perubahan customer belum tersimpan karena kesalahan sistem. Coba simpan lagi; bila masih gagal, kirim jam kejadian ini ke admin untuk dicek di log.');
         }
     }
 

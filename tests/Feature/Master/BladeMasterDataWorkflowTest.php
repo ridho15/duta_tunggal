@@ -290,6 +290,26 @@ class BladeMasterDataWorkflowTest extends TestCase
         $showResponse->assertSeeText('Bpk. Ahmad Fauzi Test');
     }
 
+    public function test_customer_without_email_and_fax_can_be_updated_for_credit_limit(): void
+    {
+        // Customer migrasi V1 sering tanpa email/fax; form membolehkan kosong, kolom DB harus ikut boleh kosong.
+        $customer = Customer::create([
+            'code' => 'CUST-NOMAIL-' . uniqid(), 'name' => 'Toko Tanpa Email', 'perusahaan' => 'Toko Tanpa Email',
+            'nik_npwp' => '0123456789000001', 'cabang_id' => $this->cabang->id, 'address' => 'Jakarta',
+            'phone' => '081200000001', 'email' => null, 'fax' => null, 'telephone' => null, 'tipe' => 'PRI',
+            'tipe_pembayaran' => 'Kredit', 'tempo_kredit' => 30, 'kredit_limit' => 1,
+        ]);
+
+        $this->actingAs($this->superAdmin)->put(route('master.customers.update', $customer), [
+            'code' => $customer->code, 'name' => $customer->name, 'perusahaan' => $customer->perusahaan,
+            'nik_npwp' => $customer->nik_npwp, 'cabang_id' => $this->cabang->id, 'address' => $customer->address,
+            'phone' => $customer->phone, 'email' => '', 'fax' => '', 'telephone' => '', 'tipe' => 'PRI',
+            'tipe_pembayaran' => 'Kredit', 'tempo_kredit' => 30, 'kredit_limit' => 150000000,
+        ])->assertSessionHasNoErrors()->assertRedirect(route('master.customers.index'))->assertSessionHas('success');
+
+        $this->assertSame(150000000, (int) $customer->fresh()->kredit_limit);
+    }
+
     public function test_customer_duplicate_check_endpoint_detects_matches(): void
     {
         Customer::create([
