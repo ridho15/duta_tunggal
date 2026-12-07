@@ -51,3 +51,23 @@ it('penawaran yang sudah menjadi SO aktif tidak bisa dibuatkan SO kedua (klik ga
 
     expect(SaleOrder::where('quotation_id', $quotation->id)->count())->toBe(1);
 });
+
+it('perintah server membatalkan SO dobel yang dibuat belakangan, yang lain tetap', function () {
+    $ctx = stkContext();
+    [$first] = stkSaleOrder($ctx, 1, ['status' => 'approved', 'so_number' => 'SO-00033']);
+    [$second] = stkSaleOrder($ctx, 1, ['status' => 'approved', 'so_number' => 'SO-00033']);
+
+    $this->artisan('sales:cancel-duplicate-so', ['so_number' => 'SO-00033'])->assertSuccessful();
+    expect($second->fresh()->status)->toBe('approved');   // mode cek tidak mengubah apa pun
+
+    $this->artisan('sales:cancel-duplicate-so', ['so_number' => 'SO-00033', '--execute' => true, '--reason' => 'SO dobel, keputusan Owner'])
+        ->assertSuccessful();
+    expect($second->fresh()->status)->toBe('canceled')
+        ->and($second->fresh()->notes)->toContain('SO dobel, keputusan Owner')
+        ->and($first->fresh()->status)->toBe('approved');
+
+    // Sisa satu yang aktif: tidak boleh dibatalkan lagi
+    $this->artisan('sales:cancel-duplicate-so', ['so_number' => 'SO-00033', '--id' => $first->id, '--execute' => true, '--reason' => 'coba lagi'])
+        ->assertFailed();
+    expect($first->fresh()->status)->toBe('approved');
+});
