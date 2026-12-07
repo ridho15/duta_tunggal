@@ -484,10 +484,10 @@ class LegacyQuotationRehydrationService
         return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
-    /** Opsi command --inventory[-cab]-cabang-id menimpa cabang semua dokumen; null = per toko V1 dokumen (documentTarget). */
+    /** Opsi command --<source>-cabang-id menimpa cabang semua dokumen; null = per toko V1 dokumen (documentTarget). */
     private function sourceTarget(string $sourceName, array $options): ?array
     {
-        $cabangId = (int) ($options[$sourceName === 'inventory' ? 'inventory_cabang_id' : 'inventory_cab_cabang_id'] ?? 0);
+        $cabangId = (int) ($options[$sourceName . '_cabang_id'] ?? 0);
 
         return $cabangId > 0 ? ['cabang_id' => $cabangId] : null;
     }

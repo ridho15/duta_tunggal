@@ -479,7 +479,7 @@ class LegacyV1MigrationService
                 (int) DB::scalar("SELECT COUNT(*) FROM {$t('sales')} s WHERE {$invoiced}"), (clone $soInv)->count());
             $add('Nilai', "Total invoice penjualan ({$label})", $v1Scalar("SELECT COALESCE(SUM(s.total_sales), 0) FROM {$t('sales')} s WHERE {$invoiced}"),
                 (float) (clone $soInv)->sum('total'));
-            $add('Nilai', "Pembayaran customer ({$label})", $v1Scalar("SELECT COALESCE(SUM(payment_value), 0) FROM {$t('sales_payment')} WHERE payment_value > 0"),
+            $add('Nilai', "Pembayaran customer ({$label})", $v1Scalar("SELECT COALESCE(SUM(sp.payment_value), 0) FROM {$t('sales_payment')} sp JOIN {$t('sales')} s ON s.id = sp.sale_id WHERE sp.payment_value > 0"),
                 (float) DB::table('customer_receipt_items as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')->whereNull('i.deleted_at')
                     ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('i.amount'));
             $v1ArRemaining = $v1Scalar("SELECT COALESCE(SUM(GREATEST(0, s.total_sales - COALESCE(p.paid, 0))), 0) FROM {$t('sales')} s LEFT JOIN (SELECT sale_id, SUM(payment_value) AS paid FROM {$t('sales_payment')} WHERE payment_value > 0 GROUP BY sale_id) p ON p.sale_id = s.id WHERE {$invoiced}");
