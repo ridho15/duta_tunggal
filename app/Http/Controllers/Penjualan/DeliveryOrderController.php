@@ -456,11 +456,10 @@ class DeliveryOrderController extends Controller
         $canRequestCancel = $isCancellable && $this->canRequestDoCancel($deliveryOrder) && empty($deliveryOrder->cancel_requested_at);
         $canCancel = $isCancellable && $this->canExecuteDoCancel();
 
-        $canWarehouse = $this->canRespond();
-        $canConfirmStock = $canWarehouse
+        $canConfirmStock = $this->canRespond('gudang.kiriman.confirm')
             && in_array($deliveryOrder->status, ['request_stock', 'request_approve'], true)
             && empty($deliveryOrder->returned_at);
-        $canSend = $canWarehouse
+        $canSend = $this->canRespond('penjualan.do.send')
             && in_array($deliveryOrder->status, ['approved', 'confirmed', 'partial', 'delivery_failed'], true)
             && empty($deliveryOrder->returned_at)
             && (! DeliveryOrderTransitions::requiresSuratJalan() || $deliveryOrder->hasIssuedSuratJalan());
@@ -548,7 +547,7 @@ class DeliveryOrderController extends Controller
      */
     public function confirmStock(DeliveryOrder $deliveryOrder): RedirectResponse
     {
-        abort_unless($this->canRespond(), 403);
+        abort_unless($this->canRespond('gudang.kiriman.confirm'), 403);
 
         try {
             $this->deliveryOrderService->confirmStock($deliveryOrder);
@@ -564,7 +563,7 @@ class DeliveryOrderController extends Controller
      */
     public function send(DeliveryOrder $deliveryOrder): RedirectResponse
     {
-        abort_unless($this->canRespond(), 403);
+        abort_unless($this->canRespond('penjualan.do.send'), 403);
 
         try {
             app(DeliveryOrderTransitions::class)->to($deliveryOrder, 'sent', ['source' => 'blade']);
@@ -643,10 +642,12 @@ class DeliveryOrderController extends Controller
             "Pengajuan pembatalan Perintah Kirim {$deliveryOrder->do_number} terkirim. Menunggu Gudang/Manager menghapus DO ini.");
     }
 
-    private function canRespond(): bool
+    /** $accessKey: centang di Peran & Hak Akses yang menampilkan tombolnya; tombol tampil = aksi boleh (bug 7 Des 2026). */
+    private function canRespond(string $accessKey): bool
     {
         $user = Auth::user();
 
-        return (bool) ($user?->hasRole(['Super Admin', 'Owner', 'Admin', 'Checker']) || $user?->can('response delivery order'));
+        return (bool) ($user?->hasRole(['Super Admin', 'Owner', 'Admin', 'Checker']) || $user?->can('response delivery order')
+            || ($user && \App\Support\Access::explicitlyGranted($user, $accessKey)));
     }
 }

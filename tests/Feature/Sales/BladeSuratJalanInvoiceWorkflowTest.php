@@ -285,6 +285,35 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $this->actingAs($this->user)->get(route('penjualan.sj.show', $sj))->assertOk()->assertSee('4 Koli (2 Bundel, 2 Dus)');
     }
 
+    public function test_stok_gudang_kurang_saat_terbit_surat_jalan_tampil_sebagai_pesan_bukan_error_500(): void
+    {
+        $so = SaleOrder::create([
+            'so_number' => 'SO-TEST-SJ-' . uniqid(), 'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id,
+            'order_date' => now(), 'status' => 'approved', 'approve_at' => now(), 'approve_by' => $this->user->id,
+            'created_by' => $this->user->id, 'total_amount' => 100000,
+        ]);
+        $soItem = SaleOrderItem::create(['sale_order_id' => $so->id, 'product_id' => $this->product->id, 'quantity' => 2, 'delivered_quantity' => 0, 'unit_price' => 50000]);
+        $do = DeliveryOrder::create([
+            'do_number' => 'DO-TEST-SJ-' . uniqid(), 'delivery_date' => now(), 'warehouse_id' => $this->warehouse->id,
+            'cabang_id' => $this->cabang->id, 'status' => 'approved', 'created_by' => $this->user->id,
+        ]);
+        $do->salesOrders()->sync([$so->id]);
+        DeliveryOrderItem::create(['delivery_order_id' => $do->id, 'product_id' => $this->product->id, 'quantity' => 2, 'sale_order_item_id' => $soItem->id]);
+        // Kasus DO-DUTA-S02-20261207-01: DO sudah dibuat, tetapi stok fisik gudangnya di V2 nol saat Surat Jalan diterbitkan.
+        InventoryStock::where('product_id', $this->product->id)->where('warehouse_id', $this->warehouse->id)->update(['qty_available' => 0, 'qty_reserved' => 0]);
+        $before = SuratJalan::count();
+
+        $this->actingAs($this->user)->from(route('penjualan.sj.create'))->post(route('penjualan.sj.store'), [
+            'delivery_order_ids' => [$do->id], 'issued_at' => now()->format('Y-m-d H:i:s'), 'delivery_method' => 'internal',
+            'driver_id' => $this->driver->id, 'vehicle_id' => $this->vehicle->id, 'cabang_id' => $this->cabang->id,
+        ])->assertRedirect(route('penjualan.sj.create'))->assertSessionHasErrors('delivery_order_ids');
+
+        $this->assertStringContainsString('stok fisik tidak cukup', session('errors')->first('delivery_order_ids'));
+
+        $this->assertSame($before, SuratJalan::count());
+        $this->assertSame('approved', $do->fresh()->status);
+    }
+
     public function test_surat_jalan_show_and_pdf_download(): void
     {
         $sj = SuratJalan::first() ?? SuratJalan::create([

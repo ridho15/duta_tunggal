@@ -105,6 +105,32 @@ class DiagnosticController extends Controller
         return response()->json(['jumlah' => $data->count(), 'sisa' => round($rows->sum('remaining'), 2), 'data' => $data]);
     }
 
+    /** Rekap piutang terbuka dari invoice V1: per tahun jatuh tempo, per status bayar di V1, dan 25 customer terbesar. */
+    public function legacyReceivablesSummary(): JsonResponse
+    {
+        $base = fn () => DB::table('invoices as i')
+            ->join('account_receivables as ar', 'ar.invoice_id', '=', 'i.id')
+            ->join('customers as c', 'c.id', '=', 'ar.customer_id')
+            ->leftJoin('sale_orders as so', 'so.id', '=', 'i.sale_order_id')
+            ->leftJoin('legacy_transaction_archives as a', function ($join) {
+                $join->on('a.source_name', '=', 'so.legacy_source_name')->on('a.legacy_id', '=', 'so.legacy_legacy_id')
+                    ->where('a.table_name', 'sales')->where('a.row_kind', 'document');
+            })
+            ->where('i.invoice_number', 'like', 'LEGACY-INV-SO-%')
+            ->whereNull('i.deleted_at')->whereNull('ar.deleted_at')->where('ar.remaining', '>', 0);
+
+        return response()->json([
+            'per_tahun_jatuh_tempo' => $base()->selectRaw('YEAR(i.due_date) tahun, COUNT(*) n, SUM(ar.remaining) sisa')
+                ->groupByRaw('YEAR(i.due_date)')->orderBy('tahun')->get(),
+            'per_status_v1' => $base()->selectRaw("COALESCE(a.payment_status, '-') status_v1, COUNT(*) n, SUM(ar.remaining) sisa, SUM(ar.paid > 0) ada_bayar")
+                ->groupBy('a.payment_status')->get(),
+            'sisa_kecil_lunas_di_v1' => $base()->where('a.payment_status', 'Lunas')
+                ->selectRaw('COUNT(*) n, COALESCE(SUM(ar.remaining),0) sisa')->first(),
+            'customer_terbesar' => $base()->selectRaw('c.code, c.name, c.tipe_pembayaran, COUNT(*) n, SUM(ar.remaining) sisa, MIN(i.due_date) tertua, MAX(i.due_date) terbaru')
+                ->groupBy('c.id', 'c.code', 'c.name', 'c.tipe_pembayaran')->orderByDesc('sisa')->limit(25)->get(),
+        ]);
+    }
+
     public function customers(Request $request): JsonResponse
     {
         $q = (string) $request->validate(['q' => ['required', 'string', 'min:2', 'max:100']])['q'];
@@ -163,6 +189,122 @@ class DiagnosticController extends Controller
         usort($entries, fn ($a, $b) => strcmp($b['waktu'], $a['waktu']));
 
         return response()->json(array_slice($entries, 0, $limit));
+    }
+
+    /**
+     * Kartu stok satu produk di satu gudang: stok tercatat sekarang, kunci stok (reservasi) yang aktif, dan riwayat gerakan stok +
+     * peristiwa kunci/lepas stok pada rentang tanggal. `selisih_tanpa_gerakan` ≠ 0 berarti stok pernah diubah langsung tanpa
+     * gerakan stok (mis. impor stok V1/stok awal).
+     */
+    public function stockCard(Request $request): JsonResponse
+    {
+        $input = $request->validate([
+            'produk' => ['required', 'string', 'max:100'],
+            'gudang' => ['required', 'string', 'max:100'],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+        $from = \Carbon\Carbon::parse($input['dari'] ?? now()->subDays(30))->startOfDay();
+        $to = \Carbon\Carbon::parse($input['sampai'] ?? now())->endOfDay();
+
+        $products = $this->matchRows('products', $input['produk'], ['sku'], ['id', 'sku', 'name']);
+        $warehouses = $this->matchRows('warehouses', $input['gudang'], ['kode'], ['id', 'kode', 'name']);
+        if ($products->count() !== 1 || $warehouses->count() !== 1) {
+            return response()->json([
+                'pesan' => 'Produk dan gudang harus cocok tepat satu. Ulangi dengan id, kode, atau nama yang lebih lengkap.',
+                'produk_cocok' => $products, 'gudang_cocok' => $warehouses,
+            ], 422);
+        }
+        $product = $products->first();
+        $warehouse = $warehouses->first();
+        $pair = fn ($q, string $alias = '') => $q->where($alias . 'product_id', $product->id)->where($alias . 'warehouse_id', $warehouse->id);
+
+        $stocks = $pair(DB::table('inventory_stocks'))->whereNull('deleted_at')
+            ->get(['rak_id', 'qty_available', 'qty_reserved', 'updated_at']);
+
+        $signed = 'CASE WHEN type IN (' . $this->quoted(\App\Models\StockMovement::IN_TYPES) . ') THEN quantity '
+            . 'WHEN type IN (' . $this->quoted(\App\Models\StockMovement::OUT_TYPES) . ') THEN -quantity ELSE 0 END';
+        $movements = $pair(DB::table('stock_movements'))->whereNull('deleted_at');
+        $netAll = (float) (clone $movements)->sum(DB::raw($signed));
+        $netAfter = (float) (clone $movements)->where('date', '>', $to)->sum(DB::raw($signed));
+        $netBefore = (float) (clone $movements)->where('date', '<', $from)->sum(DB::raw($signed));
+        $physical = (float) $stocks->sum('qty_available');
+
+        $rows = (clone $movements)->whereBetween('date', [$from, $to])->orderBy('date')->orderBy('id')->limit(300)
+            ->get(['id', 'date', 'type', 'quantity', 'rak_id', 'from_model_type', 'from_model_id', 'notes', 'created_at', 'created_by']);
+        $balance = $netBefore;
+        $rows = $rows->map(function ($m) use (&$balance) {
+            $delta = in_array($m->type, \App\Models\StockMovement::IN_TYPES, true) ? (float) $m->quantity
+                : (in_array($m->type, \App\Models\StockMovement::OUT_TYPES, true) ? -(float) $m->quantity : 0.0);
+            $balance += $delta;
+
+            return [
+                'tanggal' => $m->date, 'dicatat' => $m->created_at, 'jenis' => $m->type, 'masuk_keluar' => $delta, 'saldo_dari_gerakan' => round($balance, 4),
+                'dokumen' => $m->from_model_type ? class_basename($m->from_model_type) . ' #' . $m->from_model_id : null,
+                'nomor_dokumen' => $this->documentNumber($m->from_model_type, $m->from_model_id),
+                'rak_id' => $m->rak_id, 'oleh_user_id' => $m->created_by, 'catatan' => $m->notes ? mb_substr($this->mask((string) $m->notes), 0, 200) : null,
+            ];
+        });
+
+        $reservations = $pair(DB::table('stock_reservations as r'), 'r.')
+            ->leftJoin('delivery_orders as d', 'd.id', '=', 'r.delivery_order_id')
+            ->leftJoin('sale_orders as s', 's.id', '=', 'r.sale_order_id')
+            ->get(['r.quantity', 'd.do_number', 'd.status as do_status', 's.so_number', 'r.stock_transfer_item_id', 'r.material_issue_id', 'r.created_at']);
+
+        $events = $pair(DB::table('stock_reservation_events as e'), 'e.')
+            ->leftJoin('delivery_orders as d', 'd.id', '=', 'e.delivery_order_id')
+            ->leftJoin('sale_orders as s', 's.id', '=', 'e.sale_order_id')
+            ->whereBetween('e.created_at', [$from, $to])->orderBy('e.id')->limit(200)
+            ->get(['e.created_at as waktu', 'e.event', 'e.quantity', 'd.do_number', 's.so_number', 'e.reason', 'e.actor_id']);
+
+        return response()->json([
+            'produk' => $product, 'gudang' => $warehouse,
+            'rentang' => [$from->toDateString(), $to->toDateString()],
+            'stok_sekarang' => [
+                'fisik' => $physical, 'dikunci' => (float) $stocks->sum('qty_reserved'),
+                'bebas' => $physical - (float) $stocks->sum('qty_reserved'), 'per_rak' => $stocks,
+            ],
+            'saldo_dari_gerakan' => ['awal_rentang' => $netBefore, 'akhir_rentang' => $netAll - $netAfter, 'seluruhnya' => $netAll],
+            'selisih_tanpa_gerakan' => round($physical - $netAll, 4),
+            'kunci_aktif' => $reservations,
+            'gerakan' => $rows,
+            'gerakan_terpotong' => $rows->count() === 300,
+            'kunci_lepas' => $events->map(fn ($e) => (array) $e + ['reason' => $e->reason ? mb_substr($this->mask((string) $e->reason), 0, 200) : null]),
+        ]);
+    }
+
+    /** Cari baris aktif menurut id, kode persis, atau potongan nama (maks. 10). */
+    private function matchRows(string $table, string $term, array $codeColumns, array $columns): Collection
+    {
+        $base = DB::table($table)->whereNull('deleted_at');
+        if (ctype_digit($term) && ($row = (clone $base)->where('id', (int) $term)->first($columns))) {
+            return collect([$row]);
+        }
+        $exact = (clone $base)->where(fn ($w) => collect($codeColumns)->each(fn ($c) => $w->orWhere($c, $term)))
+            ->orWhere(fn ($w) => $w->whereNull('deleted_at')->where('name', $term))->limit(10)->get($columns);
+
+        return $exact->isNotEmpty() ? $exact : (clone $base)->where('name', 'like', '%' . $term . '%')->limit(10)->get($columns);
+    }
+
+    private function quoted(array $values): string
+    {
+        return implode(',', array_map(fn ($v) => DB::getPdo()->quote($v), $values));
+    }
+
+    /** Nomor dokumen sumber gerakan stok (kolom nomor yang umum), bila ada. */
+    private function documentNumber(?string $type, $id): ?string
+    {
+        if (! $type || ! $id || ! class_exists($type) || ! is_subclass_of($type, \Illuminate\Database\Eloquent\Model::class)) {
+            return null;
+        }
+        $table = (new $type)->getTable();
+        foreach (['do_number', 'sj_number', 'transfer_number', 'adjustment_number', 'number', 'code', 'receipt_number', 'so_number'] as $column) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn($table, $column)) {
+                return DB::table($table)->where('id', $id)->value($column);
+            }
+        }
+
+        return null;
     }
 
     private function finding(float $remaining, float $total, ?string $archiveStatus, float $archivePaid, ?array $v1): string
@@ -274,7 +416,7 @@ class DiagnosticController extends Controller
     private function tail(string $file, int $lines): string
     {
         $size = filesize($file) ?: 0;
-        $handle = fopen($file, 'rb');
+        $handle = $size > 0 ? fopen($file, 'rb') : false;   // log kosong (mis. baru dirotasi): fread(0) error di PHP 8
         if (! $handle) {
             return '';
         }

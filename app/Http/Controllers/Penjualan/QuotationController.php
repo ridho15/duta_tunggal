@@ -235,10 +235,12 @@ class QuotationController extends Controller
 
         $this->assertNotBelowCostPrice($validated['items']);
 
-        return DB::transaction(function () use ($validated, $request) {
+        return \App\Support\DocumentNumberLock::run('quotation', fn () => DB::transaction(function () use ($validated, $request) {
             $cabangId = (int) $validated['cabang_id'];
-            $number = ! empty($validated['quotation_number'])
-                ? $validated['quotation_number']
+            // Nomor yang tampil di form hanya perkiraan: bila sudah dipakai (user lain menyimpan lebih dulu), ambil nomor berikutnya
+            $typed = trim((string) ($validated['quotation_number'] ?? ''));
+            $number = $typed !== '' && ! Quotation::withoutGlobalScopes()->where('quotation_number', $typed)->exists()
+                ? $typed
                 : $this->quotationService->generateCode($cabangId);
 
             $quotation = Quotation::create([
@@ -281,7 +283,7 @@ class QuotationController extends Controller
 
             return redirect()->route('penjualan.quotations.show', $quotation)
                 ->with('success', "Draft Penawaran {$quotation->quotation_number} berhasil disimpan.");
-        });
+        }));
     }
 
     /**

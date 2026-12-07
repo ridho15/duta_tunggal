@@ -203,6 +203,7 @@ it('penjaga balapan: baris customer dikunci (SELECT … FOR UPDATE) selama perse
 });
 
 it('tagihan lewat tempo memblokir walau limit cukup; pesan menyebut sisa, data V1, dan jalan keluarnya', function () {
+    config(['sales.controls.ignore_legacy_ar_until' => now()->subDay()->toDateString()]);   // setelah masa transisi
     $ctx = stkContext();
     $customer = crdCustomer($ctx);
     $invoice = ctlInvoiceWithAr($ctx, crdSo($ctx, 5000000, 'completed'), 5000000, 3000000, 'partially_paid', now()->subDays(40)->toDateString());
@@ -227,4 +228,23 @@ it('tagihan lewat tempo memblokir walau limit cukup; pesan menyebut sisa, data V
         ->assertSessionHas('success');
     expect($so->fresh()->status)->toBe('approved')
         ->and(ApprovalOverride::where('document_id', $so->id)->value('reason'))->toBe('Saldo V1 sedang dicocokkan finance');
+});
+
+it('masa transisi: invoice migrasi V1 (LEGACY-) tidak menahan SO, invoice V2 yang telat tetap menahan; setelah batas tanggal V1 dihitung lagi', function () {
+    $ctx = stkContext();
+    $customer = crdCustomer($ctx);
+    $service = app(\App\Services\CreditValidationService::class);
+    $legacy = ctlInvoiceWithAr($ctx, crdSo($ctx, 50000000, 'completed'), 50000000, null, 'unpaid', now()->subDays(800)->toDateString());
+    $legacy->forceFill(['invoice_number' => 'LEGACY-INV-SO-inventory_cab-1'])->saveQuietly();
+
+    config(['sales.controls.ignore_legacy_ar_until' => now()->addDay()->toDateString()]);
+    expect($service->canCustomerMakePurchase($customer, 1000000)['can_purchase'])->toBeTrue()
+        ->and(app(CreditExposure::class)->receivables($customer))->toBe(0.0);
+
+    ctlInvoiceWithAr($ctx, crdSo($ctx, 5000000, 'completed'), 5000000, null, 'unpaid', now()->subDays(5)->toDateString());
+    expect($service->canCustomerMakePurchase($customer, 1000000)['blocks'])->toHaveKey('overdue');
+
+    config(['sales.controls.ignore_legacy_ar_until' => now()->subDay()->toDateString()]);
+    expect($service->checkOverdueCredits($customer)['message'])->toContain('2 tagihan')
+        ->and(app(CreditExposure::class)->receivables($customer))->toBe(55000000.0);
 });

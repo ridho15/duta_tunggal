@@ -342,6 +342,28 @@ class BladeDeliveryOrderWorkflowTest extends TestCase
         $this->assertDatabaseHas('delivery_orders', ['warehouse_id' => $this->warehouseB->id]);
     }
 
+    public function test_split_do_ditolak_bila_gudang_kedua_tidak_punya_stok(): void
+    {
+        // Kasus SO-00016 (7 Des): 21 pcs dari gudang berstok, 36 pcs dari gudang yang tidak pernah punya stok barang itu
+        InventoryStock::updateOrCreate(
+            ['warehouse_id' => $this->warehouseA->id, 'product_id' => $this->product->id],
+            ['qty_available' => 30, 'qty_reserved' => 0]
+        );
+        $so = $this->createSampleSaleOrder(57);
+        $soItem = $so->saleOrderItem->first();
+        $before = \App\Models\DeliveryOrder::count();
+
+        $this->actingAs($this->user)->post(route('penjualan.do.store'), [
+            'sale_order_id' => $so->id,
+            'items' => [[
+                'item_id' => $soItem->id, 'product_id' => $this->product->id,
+                'warehouses' => [$this->warehouseA->id => 21, $this->warehouseB->id => 36],
+            ]],
+        ])->assertSessionHasErrors();
+
+        $this->assertSame($before, \App\Models\DeliveryOrder::count());
+    }
+
     public function test_delivery_order_creation_validates_positive_quantity(): void
     {
         $so = $this->createSampleSaleOrder(10);
