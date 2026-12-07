@@ -80,7 +80,7 @@ class LegacyV1TargetResolver
         if (isset($this->references[$source])) {
             return $this->references[$source];
         }
-        $prefix = LegacyV1MigrationService::PREFIX[$source];
+        $prefix = LegacyV1MigrationService::prefix($source);
         $columns = $this->columnsOf($source);
         $out = ['stores' => [], 'used' => [], 'warehouse_store' => [], 'main_store' => null, 'errors' => [], 'warnings' => [], 'notes' => [], 'places' => [], 'stock' => []];
         foreach (DB::select('SELECT * FROM ' . LegacyV1MigrationService::table($source, 'stores') . ' ORDER BY id') as $row) {
@@ -98,19 +98,25 @@ class LegacyV1TargetResolver
 
         // 1. Toko yang dirujuk langsung: tempat toko (stok tidak 0 / dokumen) + kolom store_id dokumen/master. Bobot = jumlah baris (toko utama).
         $weight = [];
+        $activeStores = [];
         foreach ($out['places'] as $key => $p) {
             if ($p['type'] === 'store') {
                 $out['used'][$p['id']] = true;
+                if (isset($out['stock'][$key])) {
+                    $activeStores[$p['id']] = true;
+                }
             }
         }
         foreach (DB::select('SELECT place_id AS s, COUNT(*) AS n FROM ' . LegacyV1MigrationService::table($source, 'inventories')
             . " WHERE LOWER(TRIM(place_type)) = 'store' AND (qty <> 0 OR qty_booking_mutation <> 0 OR qty_booking_sale <> 0) GROUP BY place_id") as $r) {
             $weight[(int) $r->s] = ($weight[(int) $r->s] ?? 0) + (int) $r->n;
+            $activeStores[(int) $r->s] = true;
         }
         foreach (self::STORE_REFERENCES as $suffix) {
             if (in_array('store_id', $columns["{$prefix}_{$suffix}"] ?? [], true)) {
                 foreach (DB::select('SELECT store_id AS s, COUNT(*) AS n FROM ' . LegacyV1MigrationService::table($source, $suffix) . ' WHERE store_id > 0 GROUP BY store_id') as $r) {
                     $out['used'][(int) $r->s] = true;
+                    $activeStores[(int) $r->s] = true;
                     $weight[(int) $r->s] = ($weight[(int) $r->s] ?? 0) + (int) $r->n;
                 }
             }
@@ -138,8 +144,16 @@ class LegacyV1TargetResolver
         // 2. Toko pemilik gudang V1: LEGACY_V1_GUDANG_TOKO, kolom warehouses.store_id, lalu toko utama sumber ini.
         $warehouses = [];
         foreach (DB::select('SELECT * FROM ' . LegacyV1MigrationService::table($source, 'warehouses')) as $w) {
-            $warehouses[(int) $w->id] = (array) $w;
+            $wArr = (array) $w;
+            $wId = (int) $w->id;
+            $warehouses[$wId] = $wArr;
+            $wStoreId = (int) ($wArr['store_id'] ?? 0);
+            if ($wStoreId > 0 && isset($out['stores'][$wStoreId]) && $this->active($wArr['status'] ?? 'Aktif')) {
+                $out['places'][self::placeKey('warehouse', $wId)] ??= ['type' => 'warehouse', 'id' => $wId];
+                $activeStores[$wStoreId] = true;
+            }
         }
+        ksort($out['places']);
         try {
             $overrides = $this->warehouseStoreOverrides()[$source] ?? [];
         } catch (\InvalidArgumentException $e) {
@@ -167,6 +181,7 @@ class LegacyV1TargetResolver
             }
             $out['warehouse_store'][$p['id']] = $storeId;
             $out['used'][$storeId] = true;
+            $activeStores[$storeId] = true;
         }
         if ($byMain) {
             $store = $out['stores'][$main] ?? [];
@@ -181,8 +196,12 @@ class LegacyV1TargetResolver
         ksort($out['used']);
         foreach (array_keys($out['used']) as $storeId) {
             if (! isset($out['stores'][$storeId])) {
-                $out['errors'][] = ["Data V1 {$source} merujuk toko #{$storeId} yang tidak ada di tabel {$prefix}_stores.",
-                    'Periksa dump V1 (tabel stores harus lengkap) atau minta developer memetakan toko ini.'];
+                if (! isset($activeStores[$storeId])) {
+                    $out['warnings'][] = "Dokumen historis V1 {$source} merujuk toko #{$storeId} yang tidak ada di {$prefix}_stores (kemungkinan dari cabang lain sebelum pemisahan DB): dokumen tersebut dilewati atau memakai gudang toko aktif.";
+                } else {
+                    $out['errors'][] = ["Data V1 {$source} merujuk toko #{$storeId} yang tidak ada di tabel {$prefix}_stores.",
+                        'Periksa dump V1 (tabel stores harus lengkap) atau minta developer memetakan toko ini.'];
+                }
                 unset($out['used'][$storeId]);
             }
         }
@@ -213,7 +232,7 @@ class LegacyV1TargetResolver
             $plan['errors'][] = [$text, $fix];
         };
         if (! $refs['stores']) {
-            $error('Tabel ' . LegacyV1MigrationService::PREFIX[$source] . "_stores di `{$source}` kosong.", 'Pastikan dump yang dimuat adalah database V1 yang lengkap.');
+            $error('Tabel ' . LegacyV1MigrationService::prefix($source) . "_stores di `{$source}` kosong.", 'Pastikan dump yang dimuat adalah database V1 yang lengkap.');
 
             return $this->plans[$source] = $plan;
         }
@@ -379,7 +398,7 @@ class LegacyV1TargetResolver
      */
     private function assertDistinctWarehouses(string $source): void
     {
-        foreach ($this->duplicateDestinations([$source, ...array_keys(config('legacy.v1.sources', []))]) as $text) {
+        foreach ($this->duplicateDestinations([$source]) as $text) {
             throw new \RuntimeException($text . ' Solusi: bedakan kode/nama gudang di V1 atau V2, lalu jalankan lagi.');
         }
     }
@@ -393,7 +412,7 @@ class LegacyV1TargetResolver
         $within = [];
         $stock = [];
         foreach (array_unique($sources) as $name) {
-            if (! DB::scalar('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$name])) {
+            if (! DB::scalar('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [LegacyV1MigrationService::database($name)])) {
                 continue;
             }
             foreach ($this->plan($name, true)['places'] as $key => $place) {
@@ -658,8 +677,8 @@ class LegacyV1TargetResolver
             return $this->allStores;
         }
         $out = [];
-        foreach (array_keys(LegacyV1MigrationService::PREFIX) as $source) {
-            if (! DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [$source, LegacyV1MigrationService::PREFIX[$source] . '_stores'])) {
+        foreach (LegacyV1MigrationService::sources() as $source => $meta) {
+            if (! DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [$meta['database'], $meta['prefix'] . '_stores'])) {
                 continue;
             }
             $refs = $this->references($source);
@@ -680,7 +699,7 @@ class LegacyV1TargetResolver
     private function columnsOf(string $source): array
     {
         return $this->columns[$source] ??= collect(DB::select(
-            'SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ?', [$source]
+            'SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ?', [LegacyV1MigrationService::database($source)]
         ))->groupBy('t')->map(fn ($rows) => $rows->pluck('c')->all())->all();
     }
 
@@ -692,9 +711,10 @@ class LegacyV1TargetResolver
     public function warehouseStoreOverrides(): array
     {
         $out = [];
+        $allowedSources = LegacyV1MigrationService::sources();
         foreach (array_filter(array_map('trim', explode(',', (string) config('legacy.v1.warehouse_store', '')))) as $entry) {
-            if (! preg_match('/^([a-z_]+):warehouse#(\d+)=store#(\d+)$/i', $entry, $m) || ! isset(LegacyV1MigrationService::PREFIX[$m[1]])) {
-                throw new \InvalidArgumentException("Isi LEGACY_V1_GUDANG_TOKO tidak dikenali: \"{$entry}\". Solusi: tulis sebagai <inventory|inventory_cab>:warehouse#<id>=store#<id>, pisahkan dengan koma, lalu php artisan config:clear.");
+            if (! preg_match('/^([a-z0-9_]+):warehouse#(\d+)=store#(\d+)$/i', $entry, $m) || ! isset($allowedSources[$m[1]])) {
+                throw new \InvalidArgumentException("Isi LEGACY_V1_GUDANG_TOKO tidak dikenali: \"{$entry}\". Solusi: tulis sebagai <sumber>:warehouse#<id>=store#<id>, pisahkan dengan koma, lalu php artisan config:clear.");
             }
             $out[$m[1]][self::placeKey('warehouse', $m[2])] = (int) $m[3];
         }
@@ -708,7 +728,7 @@ class LegacyV1TargetResolver
         $columns = $this->columnsOf($source);
         $parts = [];
         foreach (self::DOCUMENT_PLACES as [$suffix, $typeColumn, $idColumn]) {
-            $table = LegacyV1MigrationService::PREFIX[$source] . '_' . $suffix;
+            $table = LegacyV1MigrationService::prefix($source) . '_' . $suffix;
             if (! array_diff([$typeColumn, $idColumn], $columns[$table] ?? [])) {
                 $parts[] = "SELECT DISTINCT LOWER(TRIM({$typeColumn})) AS t, {$idColumn} AS i FROM " . LegacyV1MigrationService::table($source, $suffix)
                     . " WHERE LOWER(TRIM({$typeColumn})) IN ('store', 'warehouse')";

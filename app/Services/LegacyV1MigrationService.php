@@ -19,7 +19,68 @@ use Illuminate\Support\Facades\Schema;
  */
 class LegacyV1MigrationService
 {
-    public const PREFIX = ['inventory' => 'knr', 'inventory_cab' => 'dtm'];
+    public const PREFIX = ['inventory' => 'knr', 'inventory_cab' => 'dtm', 'duabelas' => 'dtm'];
+
+    /** Definisi sumber V1 aktif dari config/legacy.php (termasuk database, prefix tabel, dan doc_tag). */
+    public static function sources(): array
+    {
+        $out = [];
+        foreach (config('legacy.v1.sources', []) as $name => $cfg) {
+            $prefix = $cfg['prefix'] ?? (self::PREFIX[$name] ?? 'dtm');
+            $out[$name] = [
+                'name' => $name,
+                'database' => (string) ($cfg['database'] ?? $name),
+                'prefix' => (string) $prefix,
+                'doc_tag' => (string) ($cfg['doc_tag'] ?? ($name === 'inventory' ? 'INV' : ($name === 'inventory_cab' ? 'CAB' : strtoupper(substr($name, 0, 3))))),
+                'label' => (string) ($cfg['label'] ?? $name),
+            ];
+        }
+
+        return $out;
+    }
+
+    public static function sourceMeta(string $source): ?array
+    {
+        return self::sources()[$source] ?? null;
+    }
+
+    public static function database(string $source): string
+    {
+        return self::sourceMeta($source)['database'] ?? $source;
+    }
+
+    public static function prefix(string $source): string
+    {
+        return self::sourceMeta($source)['prefix'] ?? (self::PREFIX[$source] ?? 'dtm');
+    }
+
+    public static function docTag(string $source): string
+    {
+        return self::sourceMeta($source)['doc_tag'] ?? ($source === 'inventory_cab' ? 'CAB' : 'INV');
+    }
+
+    public static function isCabangSource(string $source): bool
+    {
+        return self::prefix($source) === 'dtm';
+    }
+
+    /** Validasi daftar sumber dari input CLI/service; kosong berarti default sources. */
+    public static function normalizeSourceList(array $sourceNames, array $default = ['inventory', 'inventory_cab']): array
+    {
+        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
+        if ($sourceNames === []) {
+            return $default;
+        }
+
+        $allowed = array_keys(self::sources());
+        foreach ($sourceNames as $sourceName) {
+            if (! in_array($sourceName, $allowed, true)) {
+                throw new \InvalidArgumentException('Source tidak valid. Gunakan: ' . implode(', ', $allowed) . '.');
+            }
+        }
+
+        return array_values(array_unique($sourceNames));
+    }
 
     public function __construct(private readonly LegacyV1TargetResolver $targets)
     {
@@ -68,7 +129,7 @@ class LegacyV1MigrationService
 
     public static function table(string $source, string $suffix): string
     {
-        return '`' . $source . '`.`' . self::PREFIX[$source] . '_' . $suffix . '`';
+        return '`' . self::database($source) . '`.`' . self::prefix($source) . '_' . $suffix . '`';
     }
 
     /**
@@ -85,17 +146,19 @@ class LegacyV1MigrationService
             $add('error', 'Tabel legacy_transaction_archives belum ada di V2.', 'Jalankan php artisan migrate --force lalu ulangi.');
         }
 
-        $labels = config('legacy.v1.sources', []);
+        $labels = self::sources();
         foreach ($sources as $source) {
-            if (! isset($labels[$source], self::PREFIX[$source])) {
-                $add('error', "Sumber {$source} tidak dikenal.", 'Pakai inventory dan/atau inventory_cab.');
+            if (! isset($labels[$source])) {
+                $add('error', "Sumber {$source} tidak dikenal.", 'Pakai salah satu dari: ' . implode(', ', array_keys($labels)) . '.');
 
                 continue;
             }
 
+            $dbName = self::database($source);
+            $prefix = self::prefix($source);
             if (! $this->databaseExists($source)) {
-                $add('error', "Database V1 `{$source}` belum ada di server MySQL V2.",
-                    "Muat dump dulu: scripts/migrate-v1.sh, atau mysql {$source} < n1605981_" . str_replace('_', '', $source) . '.sql');
+                $add('error', "Database V1 `{$dbName}` (sumber `{$source}`) belum ada di server MySQL V2.",
+                    "Muat dump dulu: mysql {$dbName} < file_dump.sql");
 
                 continue;
             }
@@ -113,21 +176,21 @@ class LegacyV1MigrationService
             foreach (self::REQUIRED as $suffix => $needed) {
                 $have = $columns[$suffix] ?? null;
                 if ($have === null) {
-                    $add('error', "Tabel " . self::PREFIX[$source] . "_{$suffix} tidak ada di `{$source}`.",
+                    $add('error', "Tabel {$prefix}_{$suffix} tidak ada di `{$dbName}`.",
                         'Pastikan dump yang dimuat adalah database aplikasi inventory V1 yang lengkap.');
 
                     continue;
                 }
                 $missing = array_diff($needed, $have);
                 if ($missing) {
-                    $add('error', 'Kolom ' . implode(', ', $missing) . ' tidak ada di ' . self::PREFIX[$source] . "_{$suffix} ({$source}).",
+                    $add('error', 'Kolom ' . implode(', ', $missing) . " tidak ada di {$prefix}_{$suffix} ({$source}).",
                         'Struktur V1 berbeda dari yang dipetakan. Hentikan dan laporkan ke developer aplikasi (mapping perlu disesuaikan).');
                 }
             }
             foreach (self::OPTIONAL as $suffix => $needed) {
                 $have = $columns[$suffix] ?? null;
                 if ($have === null || array_diff($needed, $have)) {
-                    $add('warn', 'Tabel ' . self::PREFIX[$source] . "_{$suffix} tidak ada / tidak lengkap di `{$source}`.",
+                    $add('warn', "Tabel {$prefix}_{$suffix} tidak ada / tidak lengkap di `{$dbName}`.",
                         'Permintaan Barang V1 hanya masuk arsip, tidak dibuat ulang sebagai Order Request.');
                 }
             }
@@ -140,7 +203,7 @@ class LegacyV1MigrationService
                     . " WHERE COALESCE(TRIM({$codeColumn}), '') <> '' GROUP BY {$codeColumn} HAVING COUNT(*) > 1) d");
                 if ($dup > 0) {
                     $rule = $suffix === 'products' ? 'baris yang memegang stok menang, bila tidak ada baris id terbesar; data V1 pusat menimpa cabang' : 'baris id terbesar menang';
-                    $add('warn', "{$dup} kode ganda di " . self::PREFIX[$source] . "_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 ({$rule}).",
+                    $add('warn', "{$dup} kode ganda di {$prefix}_{$suffix} ({$source}): baris dengan kode sama menjadi satu data di V2 ({$rule}).",
                         'Data asli semua baris tetap tersimpan di arsip. Bila kode ganda itu sebenarnya barang/pihak berbeda, rapikan kodenya di V1 sebelum migrasi.');
                 }
             }
@@ -190,7 +253,7 @@ class LegacyV1MigrationService
             }
         }
 
-        foreach ($this->targets->newCodeCollisions(array_values(array_filter($sources, fn ($s) => isset(self::PREFIX[$s]) && $this->databaseExists($s)))) as $text) {
+        foreach ($this->targets->newCodeCollisions(array_values(array_filter($sources, fn ($s) => self::sourceMeta($s) && $this->databaseExists($s)))) as $text) {
             $add('warn', $text);
         }
         foreach ($this->targets->duplicateDestinations($sources) as $text) {
@@ -215,8 +278,9 @@ class LegacyV1MigrationService
     public function sourceTableCounts(string $source): array
     {
         $counts = [];
+        $db = self::database($source);
         foreach ($this->baseTables($source) as $table) {
-            $counts[$table] = (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}`");
+            $counts[$table] = (int) DB::scalar("SELECT COUNT(*) FROM `{$db}`.`{$table}`");
         }
 
         return $counts;
@@ -229,7 +293,9 @@ class LegacyV1MigrationService
      */
     public function archiveAllTables(string $source, bool $execute, int $chunk = 500): array
     {
-        $covered = array_map(fn ($t) => self::PREFIX[$source] . '_' . $t['table'], LegacyTransactionArchiveService::TABLES);
+        $db = self::database($source);
+        $prefix = self::prefix($source);
+        $covered = array_map(fn ($t) => $prefix . '_' . $t['table'], LegacyTransactionArchiveService::TABLES);
         $result = [];
 
         foreach ($this->baseTables($source) as $table) {
@@ -237,7 +303,7 @@ class LegacyV1MigrationService
                 continue;
             }
             $archiveName = $this->archiveName($source, $table);
-            $rows = (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}`");
+            $rows = (int) DB::scalar("SELECT COUNT(*) FROM `{$db}`.`{$table}`");
             $columns = $this->columns($source, true)[$table] ?? [];
             $hasId = in_array('id', $columns, true) && $this->isIntegerColumn($source, $table, 'id');
             $written = 0;
@@ -257,7 +323,7 @@ class LegacyV1MigrationService
                 if ($hasId) {
                     $last = PHP_INT_MIN;
                     do {
-                        $batch = DB::select("SELECT * FROM `{$source}`.`{$table}` WHERE id > ? ORDER BY id LIMIT {$chunk}", [$last]);
+                        $batch = DB::select("SELECT * FROM `{$db}`.`{$table}` WHERE id > ? ORDER BY id LIMIT {$chunk}", [$last]);
                         foreach ($batch as $row) {
                             $row = (array) $row;
                             $last = (int) $row['id'];
@@ -274,7 +340,7 @@ class LegacyV1MigrationService
                     $order = implode(', ', array_map(fn ($c) => "`{$c}`", $columns));
                     $offset = 0;
                     do {
-                        $batch = DB::select("SELECT * FROM `{$source}`.`{$table}` ORDER BY {$order} LIMIT {$chunk} OFFSET {$offset}");
+                        $batch = DB::select("SELECT * FROM `{$db}`.`{$table}` ORDER BY {$order} LIMIT {$chunk} OFFSET {$offset}");
                         foreach ($batch as $i => $row) {
                             $buffer[] = $build((array) $row, $offset + $i + 1);
                         }
@@ -308,7 +374,7 @@ class LegacyV1MigrationService
         };
 
         foreach ($sources as $source) {
-            $p = self::PREFIX[$source];
+            $p = self::prefix($source);
             $label = $source;
 
             // 1. Arsip: setiap tabel V1 → jumlah baris arsip sama (tidak ada data hilang)
@@ -444,7 +510,7 @@ class LegacyV1MigrationService
                 DB::table('purchase_orders')->where('legacy_source_name', $source)->count());
             $add('Nilai', "Qty diterima ({$label})", $v1Scalar("SELECT COALESCE(SUM({$receivedLineExpr}), 0) FROM {$t('purchases_detail')} d JOIN {$t('purchases')} p ON p.id = d.purchase_id WHERE d.qty > 0"),
                 (float) DB::table('purchase_receipt_items as i')->join('purchase_receipts as r', 'r.id', '=', 'i.purchase_receipt_id')
-                    ->whereNull('r.deleted_at')->where('r.receipt_number', 'like', 'LEGACY-GRN-' . ($source === 'inventory_cab' ? 'CAB' : 'INV') . '-%')->sum('i.qty_accepted'));
+                    ->whereNull('r.deleted_at')->where('r.receipt_number', 'like', 'LEGACY-GRN-' . self::docTag($source) . '-%')->sum('i.qty_accepted'));
             $this->compareDocs($add, $label, 'Invoice pembelian (pembelian yang sudah diterima di V1)',
                 (int) DB::scalar("SELECT COUNT(*) FROM {$t('purchases')} p WHERE {$received}"), (clone $poInv)->count());
             $add('Nilai', "Total invoice pembelian ({$label})", $v1Scalar("SELECT COALESCE(SUM(p.total_purchases), 0) FROM {$t('purchases')} p WHERE {$received}"),
@@ -501,21 +567,21 @@ class LegacyV1MigrationService
     /** Nama di arsip: tanpa prefix knr_/dtm_ (sama dengan legacy:import-transaction-archive), tabel lain nama lengkap. */
     public function archiveName(string $source, string $table): string
     {
-        $prefix = self::PREFIX[$source] . '_';
+        $prefix = self::prefix($source) . '_';
 
         return str_starts_with($table, $prefix) ? substr($table, strlen($prefix)) : $table;
     }
 
     public function databaseExists(string $source): bool
     {
-        return (bool) DB::scalar('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [$source]);
+        return (bool) DB::scalar('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?', [self::database($source)]);
     }
 
     /** @return list<string> */
     private function baseTables(string $source): array
     {
         return array_map(fn ($r) => $r->t, DB::select(
-            "SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME", [$source]
+            "SELECT TABLE_NAME AS t FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME", [self::database($source)]
         ));
     }
 
@@ -523,8 +589,8 @@ class LegacyV1MigrationService
     private function columns(string $source, bool $fullNames = false): array
     {
         $out = [];
-        $prefix = self::PREFIX[$source] . '_';
-        foreach (DB::select('SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, ORDINAL_POSITION', [$source]) as $r) {
+        $prefix = self::prefix($source) . '_';
+        foreach (DB::select('SELECT TABLE_NAME AS t, COLUMN_NAME AS c FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME, ORDINAL_POSITION', [self::database($source)]) as $r) {
             $key = $fullNames ? $r->t : (str_starts_with($r->t, $prefix) ? substr($r->t, strlen($prefix)) : null);
             if ($key !== null) {
                 $out[$key][] = $r->c;
@@ -536,10 +602,11 @@ class LegacyV1MigrationService
 
     private function isIntegerColumn(string $source, string $table, string $column): bool
     {
-        $type = (string) DB::scalar('SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$source, $table, $column]);
+        $db = self::database($source);
+        $type = (string) DB::scalar('SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$db, $table, $column]);
 
         return in_array(strtolower($type), ['int', 'bigint', 'mediumint', 'smallint', 'tinyint'], true)
-            && ! (bool) DB::scalar("SELECT COUNT(*) FROM (SELECT `{$column}` FROM `{$source}`.`{$table}` GROUP BY `{$column}` HAVING COUNT(*) > 1) d")
-            && (int) DB::scalar("SELECT COUNT(*) FROM `{$source}`.`{$table}` WHERE `{$column}` IS NULL OR `{$column}` < 0") === 0;
+            && ! (bool) DB::scalar("SELECT COUNT(*) FROM (SELECT `{$column}` FROM `{$db}`.`{$table}` GROUP BY `{$column}` HAVING COUNT(*) > 1) d")
+            && (int) DB::scalar("SELECT COUNT(*) FROM `{$db}`.`{$table}` WHERE `{$column}` IS NULL OR `{$column}` < 0") === 0;
     }
 }

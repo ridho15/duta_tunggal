@@ -316,7 +316,7 @@ class LegacyPurchaseOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $partyCode, $partyCode]
             : [$partyCode];
 
@@ -331,7 +331,7 @@ class LegacyPurchaseOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $productCode, $productCode]
             : [$productCode];
 
@@ -389,14 +389,14 @@ class LegacyPurchaseOrderRehydrationService
 
     private function legacyPoNumber(string $sourceName, int $legacyId): string
     {
-        $prefix = $sourceName === 'inventory_cab' ? 'CAB' : 'INV';
+        $prefix = LegacyV1MigrationService::docTag($sourceName);
 
         return sprintf('LEGACY-PO-%s-%08d', $prefix, $legacyId);
     }
 
     public static function legacyReceiptNumber(string $sourceName, int $legacyId): string
     {
-        return sprintf('LEGACY-GRN-%s-%08d', $sourceName === 'inventory_cab' ? 'CAB' : 'INV', $legacyId);
+        return sprintf('LEGACY-GRN-%s-%08d', LegacyV1MigrationService::docTag($sourceName), $legacyId);
     }
 
     /** Status PO dari qty terima per baris (kebenaran V1); status teks V1 hanya untuk batal. */
@@ -441,25 +441,13 @@ class LegacyPurchaseOrderRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source rehidrasi purchase harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     /** Opsi command --inventory[-cab]-cabang-id + -warehouse-id menimpa target semua dokumen; null = per toko/tempat V1 dokumen (documentTarget). */
     private function sourceTarget(string $sourceName, array $options): ?array
     {
-        $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
+        $prefix = $sourceName === 'inventory' ? 'inventory_' : 'inventory_cab_';
         $cabangId = (int) ($options[$prefix . 'cabang_id'] ?? 0);
         $warehouseId = (int) ($options[$prefix . 'warehouse_id'] ?? 0);
         if ($cabangId <= 0 || $warehouseId <= 0) {

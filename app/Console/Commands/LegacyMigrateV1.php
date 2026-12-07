@@ -16,7 +16,8 @@ class LegacyMigrateV1 extends Command
 {
     protected $signature = 'legacy:migrasi-v1
         {--execute : Jalankan migrasi. Tanpa ini hanya pengecekan & rencana (tidak menulis data)}
-        {--sumber=* : inventory dan/atau inventory_cab (bawaan: keduanya)}';
+        {--sumber=* : Sumber V1 (bawaan: inventory_cab, inventory)}
+        {--keep-existing-master : Jangan timpa data master V2 yang sudah ada (aman untuk migrasi tambahan per cabang)}';
 
     protected $description = 'Migrasi V1 (inventory / inventory_cab) ke V2 dalam satu perintah, dengan pengecekan awal dan laporan pencocokan';
 
@@ -33,9 +34,11 @@ class LegacyMigrateV1 extends Command
         ini_set('memory_limit', '-1');
         set_time_limit(0);
         $execute = (bool) $this->option('execute');
+        $keepExistingMaster = (bool) $this->option('keep-existing-master');
         $sources = $this->option('sumber') ?: ['inventory_cab', 'inventory'];
         // Cabang dulu, pusat terakhir: kode produk/customer/supplier yang sama di keduanya memakai data pusat.
-        $sources = array_values(array_intersect(['inventory_cab', 'inventory'], $sources)) ?: $sources;
+        $ordered = array_intersect(['inventory_cab', 'inventory'], $sources);
+        $sources = array_values(array_unique(array_merge($ordered, $sources)));
 
         $this->line('Migrasi V1 → V2 (' . ($execute ? 'EKSEKUSI' : 'cek saja, tidak menulis data') . '), sumber: ' . implode(', ', $sources));
         $this->section('1. Pengecekan awal');
@@ -61,7 +64,7 @@ class LegacyMigrateV1 extends Command
             $this->section('3. Rencana master data (tanpa menulis)');
             foreach ($sources as $source) {
                 // Cabang/gudang yang belum ada di V2 belum dibuat; rencana stok menampilkan "(dibuat saat --execute)".
-                $this->runStep("Master data {$source} (cek)", 'legacy:import-master-data', ['source' => $source]);
+                $this->runStep("Master data {$source} (cek)", 'legacy:import-master-data', ['source' => $source, '--keep-existing-master' => $keepExistingMaster]);
             }
             $this->out("\nTidak ada data yang ditulis. Bila semua benar, jalankan: php artisan legacy:migrasi-v1 --execute");
 
@@ -93,7 +96,7 @@ class LegacyMigrateV1 extends Command
         $sourceOpt = ['--source' => $sources, '--execute' => true];
         $steps = [];
         foreach ($sources as $source) {
-            $steps[] = ["Master data {$source}", 'legacy:import-master-data', ['source' => $source, '--execute' => true]];
+            $steps[] = ["Master data {$source}", 'legacy:import-master-data', ['source' => $source, '--keep-existing-master' => $keepExistingMaster, '--execute' => true]];
         }
         $steps[] = ['Arsip transaksi', 'legacy:import-transaction-archive', $sourceOpt];
         $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $sourceOpt];

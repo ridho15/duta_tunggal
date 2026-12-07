@@ -18,22 +18,11 @@ class LegacyInventoryMigrationService
 
     private ?LegacyV1TargetResolver $resolver = null;
 
+    private bool $keepExistingMaster = false;
+
     public function supportedSources(): array
     {
-        return [
-            'inventory' => [
-                'name' => 'inventory',
-                'database' => 'inventory',
-                'prefix' => 'knr',
-                'label' => 'Legacy Inventory KNR',
-            ],
-            'inventory_cab' => [
-                'name' => 'inventory_cab',
-                'database' => 'inventory_cab',
-                'prefix' => 'dtm',
-                'label' => 'Legacy Inventory CAB DTM',
-            ],
-        ];
+        return LegacyV1MigrationService::sources();
     }
 
     public function importMasterData(string $sourceName, array $options = []): array
@@ -41,6 +30,7 @@ class LegacyInventoryMigrationService
         $source = $this->resolveSource($sourceName);
         $steps = $this->normalizeSteps($options['only'] ?? null);
         $execute = (bool) ($options['execute'] ?? false);
+        $this->keepExistingMaster = (bool) ($options['keep_existing_master'] ?? false);
         $limit = max(0, (int) ($options['limit'] ?? 0));
         $keyPrefix = $this->filledString($options['key_prefix'] ?? null);
         $cabangId = $options['cabang_id'] !== null ? (int) $options['cabang_id'] : null;
@@ -512,6 +502,11 @@ class LegacyInventoryMigrationService
 
             // Hanya cocok lewat kode: nama kategori V2 tidak unik, mencocokkan nama menggabungkan kategori V1 yang berbeda.
             $existing = ProductCategory::withTrashed()->where('kode', $code)->first();
+            if ($this->keepExistingMaster && $existing && ! $existing->trashed()) {
+                $summary['unchanged']++;
+                $map[(string) $row->id] = (int) $existing->id;
+                continue;
+            }
 
             $payload = [
                 'name' => $name,
@@ -594,6 +589,11 @@ class LegacyInventoryMigrationService
                 ->where('name', $name)
                 ->orWhere('abbreviation', $abbreviation)
                 ->first();
+            if ($this->keepExistingMaster && $existing && ! $existing->trashed()) {
+                $summary['unchanged']++;
+                $map[$this->uomKey($name)] = (int) $existing->id;
+                continue;
+            }
 
             $payload = [
                 'name' => $name,
@@ -664,6 +664,10 @@ class LegacyInventoryMigrationService
             ]);
 
             $existing = $target[mb_strtoupper($code)] ?? null;
+            if ($this->keepExistingMaster && $existing && ($existing->deleted_at ?? null) === null) {
+                $summary['unchanged']++;
+                continue;
+            }
             $status = $this->rowStatus($existing, $payload);
             $summary[$status]++;
 
@@ -726,6 +730,10 @@ class LegacyInventoryMigrationService
             }
 
             $existing = $target[mb_strtoupper($code)] ?? null;
+            if ($this->keepExistingMaster && $existing && ($existing->deleted_at ?? null) === null) {
+                $summary['unchanged']++;
+                continue;
+            }
             $status = $this->rowStatus($existing, $payload);
             $summary[$status]++;
 
@@ -820,6 +828,11 @@ class LegacyInventoryMigrationService
             $sku = $this->resolveEntityKey($originalSku, $keyPrefix, $row->id, $sequenceByCode);
             $legacySkuMap[(string) $row->id] = $sku;
             $existing = $productState[$this->skuKey($sku)] ?? null;
+            if ($this->keepExistingMaster && $existing && ($existing->deleted_at ?? null) === null) {
+                $summary['unchanged']++;
+                $productState[$this->skuKey($sku)] = $existing;
+                continue;
+            }
             $categoryId = $categoryMap[(string) $row->product_category_id] ?? $fallbackCategoryId;
             $uomId = $uomMap[$this->uomKey($row->satuan)] ?? $fallbackUomId;
             $limitPrice = $this->decimal($row->limit_price);
@@ -1263,7 +1276,7 @@ class LegacyInventoryMigrationService
         }
 
         if ($existing) {
-            if ($execute) {
+            if ($execute && (! $this->keepExistingMaster || $existing->trashed())) {
                 $existing->forceFill([
                     'name' => 'Legacy Uncategorized',
                     'kode' => 'LEGACY-UNCAT',
@@ -1296,7 +1309,7 @@ class LegacyInventoryMigrationService
         $existing = UnitOfMeasure::withTrashed()->where('name', 'PCS')->orWhere('abbreviation', 'PCS')->first();
 
         if ($existing) {
-            if ($execute) {
+            if ($execute && (! $this->keepExistingMaster || $existing->trashed())) {
                 $existing->forceFill([
                     'name' => 'PCS',
                     'abbreviation' => 'PCS',
@@ -1343,7 +1356,7 @@ class LegacyInventoryMigrationService
         $sources = $this->supportedSources();
 
         if (! isset($sources[$sourceName])) {
-            throw new InvalidArgumentException('Source legacy tidak dikenal. Gunakan inventory atau inventory_cab.');
+            throw new InvalidArgumentException('Source legacy tidak dikenal. Gunakan: ' . implode(', ', array_keys($sources)) . '.');
         }
 
         return $sources[$sourceName];
