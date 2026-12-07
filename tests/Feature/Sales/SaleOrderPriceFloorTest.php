@@ -70,6 +70,33 @@ it('harga di bawah batas dari Penawaran yang sudah di-approve diterima; dari Pen
     expect(SaleOrder::where('quotation_id', $quotation->id)->count())->toBe(1);
 });
 
+it('Kasir bisa menyetujui SO dari Penawaran yang sudah di-approve walau harganya di bawah batas (juga setelah penawaran kedaluwarsa)', function () {
+    $ctx = floorContext();
+    $quotation = Quotation::factory()->create(['customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id, 'status' => Quotation::STATUS_APPROVE]);
+    QuotationItem::factory()->create(['quotation_id' => $quotation->id, 'product_id' => $ctx['product']->id, 'quantity' => 2, 'unit_price' => 8500, 'discount' => 0]);
+    [$so] = stkSaleOrder($ctx, 2, ['status' => 'request_approve', 'quotation_id' => $quotation->id, 'total_amount' => 17000]);
+    $so->saleOrderItem()->update(['unit_price' => 8500, 'discount' => 0]);
+    $so->unsetRelation('saleOrderItem');
+
+    $kasir = ctlUser($ctx, \App\Services\ApprovalControlService::CASHIER_ROLE);
+    $service = app(\App\Services\ApprovalControlService::class);
+    expect($so->priceLimitViolations())->toBe([])
+        ->and($service->canApproveSaleOrder($kasir, $so)['allowed'])->toBeTrue();
+
+    $quotation->update(['status' => Quotation::STATUS_EXPIRED]);
+    expect($so->fresh()->priceLimitViolations())->toBe([]);
+
+    // Harga SO lebih rendah dari harga penawaran: tetap pelanggaran, naik ke atasan
+    $so->saleOrderItem()->update(['unit_price' => 8000]);
+    expect($so->fresh()->priceLimitViolations())->not->toBe([])
+        ->and($service->canApproveSaleOrder($kasir, $so->fresh())['allowed'])->toBeFalse();
+
+    // SO tanpa penawaran dengan harga di bawah batas tetap naik ke atasan
+    $so->forceFill(['quotation_id' => null])->saveQuietly();
+    $so->saleOrderItem()->update(['unit_price' => 8500]);
+    expect($so->fresh()->priceLimitViolations())->not->toBe([]);
+});
+
 it('SO yang masih punya DO aktif tidak bisa dibatalkan; setelah DO ditutup bisa', function () {
     $ctx = stkContext();
     stkSetStock($ctx['product'], $ctx['warehouse'], 10);

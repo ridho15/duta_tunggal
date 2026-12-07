@@ -16,7 +16,8 @@ class CreditValidationService
         $result = [
             'can_purchase' => true,
             'messages' => [],
-            'warnings' => []
+            'warnings' => [],
+            'blocks' => [],
         ];
 
         if ($customer->tipe_pembayaran === 'Kredit') {
@@ -24,12 +25,14 @@ class CreditValidationService
             if (!$creditLimitCheck['is_valid']) {
                 $result['can_purchase'] = false;
                 $result['messages'][] = $creditLimitCheck['message'];
+                $result['blocks']['limit'] = $creditLimitCheck['message'];
             }
 
             $overdueCheck = $this->checkOverdueCredits($customer);
             if (!$overdueCheck['is_valid']) {
                 $result['can_purchase'] = false;
                 $result['messages'][] = $overdueCheck['message'];
+                $result['blocks']['overdue'] = $overdueCheck['message'];
             }
 
             $creditUsage = $this->getCreditUsagePercentage($customer);
@@ -102,18 +105,20 @@ class CreditValidationService
         $overdueInvoices = $this->getOverdueInvoices($customer);
 
         if ($overdueInvoices->count() > 0) {
-            $totalOverdue = $overdueInvoices->sum('total');
+            $remainingOverdue = (float) $overdueInvoices->sum('ar_remaining');
             $oldestOverdue = $overdueInvoices->first();
-            $daysPastDue = Carbon::parse($oldestOverdue->due_date)->diffInDays(Carbon::now());
+            $daysPastDue = (int) Carbon::parse($oldestOverdue->due_date)->startOfDay()->diffInDays(Carbon::today());
+            $legacyCount = $overdueInvoices->filter(fn ($invoice) => str_starts_with((string) $invoice->invoice_number, 'LEGACY-'))->count();
 
             return [
                 'is_valid' => false,
                 'message' => sprintf(
-                    'Customer memiliki %d tagihan yang sudah jatuh tempo dengan total Rp %s. Tagihan tertua telah jatuh tempo %d hari (Invoice: %s)',
+                    'Customer memiliki %d tagihan lewat jatuh tempo, sisa Rp %s. Tertua lewat %d hari (Invoice: %s)%s',
                     $overdueInvoices->count(),
-                    number_format($totalOverdue, 0, ',', '.'),
+                    number_format($remainingOverdue, 0, ',', '.'),
                     $daysPastDue,
-                    $oldestOverdue->invoice_number
+                    $oldestOverdue->invoice_number,
+                    $legacyCount > 0 ? sprintf('. %d di antaranya hasil migrasi V1, cocokkan dengan V1', $legacyCount) : ''
                 )
             ];
         }
@@ -152,7 +157,7 @@ class CreditValidationService
             ->whereNull('account_receivables.deleted_at')
             ->where('invoices.due_date', '<', Carbon::now())
             ->whereNotIn('invoices.status', [Invoice::STATUS_CANCELLED, 'canceled', 'paid'])
-            ->select('invoices.*')
+            ->select('invoices.*', 'account_receivables.remaining as ar_remaining')
             ->orderBy('invoices.due_date', 'asc')
             ->get();
     }

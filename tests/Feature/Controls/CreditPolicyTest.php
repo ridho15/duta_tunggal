@@ -201,3 +201,30 @@ it('penjaga balapan: baris customer dikunci (SELECT … FOR UPDATE) selama perse
     // dua kunci: penguncian awal persetujuan (menahan sampai SO tersimpan) + pemeriksaan limit; tanpa kunci awal hanya tersisa satu
     expect(count($locks))->toBeGreaterThanOrEqual(2);
 });
+
+it('tagihan lewat tempo memblokir walau limit cukup; pesan menyebut sisa, data V1, dan jalan keluarnya', function () {
+    $ctx = stkContext();
+    $customer = crdCustomer($ctx);
+    $invoice = ctlInvoiceWithAr($ctx, crdSo($ctx, 5000000, 'completed'), 5000000, 3000000, 'partially_paid', now()->subDays(40)->toDateString());
+    $invoice->update(['invoice_number' => 'LEGACY-INV-SO-inventory_cab-1']);
+    $so = crdSo($ctx, 1000000);
+
+    $check = app(\App\Services\CreditValidationService::class)->checkOverdueCredits($customer);
+    expect($check['is_valid'])->toBeFalse()
+        ->and($check['message'])->toContain('sisa Rp 3.000.000')
+        ->and($check['message'])->toContain('1 di antaranya hasil migrasi V1');
+
+    $kasir = ctlUser($ctx, 'Kasir');
+    $this->actingAs($kasir)->post(route('penjualan.so.approve', $so->id))
+        ->assertSessionHas('error', fn ($msg) => str_contains($msg, 'Menaikkan limit tidak membuka blok ini')
+            && ! str_contains($msg, 'Plafon kredit pelanggan terlampaui'));
+    expect($so->fresh()->status)->toBe('request_approve');
+
+    $owner = ctlUser($ctx, 'Owner');
+    $this->actingAs($owner)->get(route('penjualan.so.show', $so->id))
+        ->assertOk()->assertSee('name="credit_override_reason"', false)->assertSee('Menaikkan limit tidak membuka blok ini');
+    $this->actingAs($owner)->post(route('penjualan.so.approve', $so->id), ['credit_override_reason' => 'Saldo V1 sedang dicocokkan finance'])
+        ->assertSessionHas('success');
+    expect($so->fresh()->status)->toBe('approved')
+        ->and(ApprovalOverride::where('document_id', $so->id)->value('reason'))->toBe('Saldo V1 sedang dicocokkan finance');
+});
