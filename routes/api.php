@@ -70,6 +70,7 @@ Route::prefix('diagnostik')
     ->group(function () {
         Route::get('/ringkasan', 'summary')->name('api.diagnostik.ringkasan');
         Route::get('/piutang-v1', 'legacyReceivables')->name('api.diagnostik.piutang-v1');
+        Route::get('/piutang-v1-ringkas', 'legacyReceivablesSummary')->name('api.diagnostik.piutang-v1-ringkas');
         Route::get('/customer', 'customers')->name('api.diagnostik.customer');
         Route::get('/migrasi-v1', 'migrationReports')->name('api.diagnostik.migrasi-v1');
         Route::get('/log', 'errorLog')->name('api.diagnostik.log');

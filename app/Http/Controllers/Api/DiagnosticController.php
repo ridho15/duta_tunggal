@@ -105,6 +105,32 @@ class DiagnosticController extends Controller
         return response()->json(['jumlah' => $data->count(), 'sisa' => round($rows->sum('remaining'), 2), 'data' => $data]);
     }
 
+    /** Rekap piutang terbuka dari invoice V1: per tahun jatuh tempo, per status bayar di V1, dan 25 customer terbesar. */
+    public function legacyReceivablesSummary(): JsonResponse
+    {
+        $base = fn () => DB::table('invoices as i')
+            ->join('account_receivables as ar', 'ar.invoice_id', '=', 'i.id')
+            ->join('customers as c', 'c.id', '=', 'ar.customer_id')
+            ->leftJoin('sale_orders as so', 'so.id', '=', 'i.sale_order_id')
+            ->leftJoin('legacy_transaction_archives as a', function ($join) {
+                $join->on('a.source_name', '=', 'so.legacy_source_name')->on('a.legacy_id', '=', 'so.legacy_legacy_id')
+                    ->where('a.table_name', 'sales')->where('a.row_kind', 'document');
+            })
+            ->where('i.invoice_number', 'like', 'LEGACY-INV-SO-%')
+            ->whereNull('i.deleted_at')->whereNull('ar.deleted_at')->where('ar.remaining', '>', 0);
+
+        return response()->json([
+            'per_tahun_jatuh_tempo' => $base()->selectRaw('YEAR(i.due_date) tahun, COUNT(*) n, SUM(ar.remaining) sisa')
+                ->groupByRaw('YEAR(i.due_date)')->orderBy('tahun')->get(),
+            'per_status_v1' => $base()->selectRaw("COALESCE(a.payment_status, '-') status_v1, COUNT(*) n, SUM(ar.remaining) sisa, SUM(ar.paid > 0) ada_bayar")
+                ->groupBy('a.payment_status')->get(),
+            'sisa_kecil_lunas_di_v1' => $base()->where('a.payment_status', 'Lunas')
+                ->selectRaw('COUNT(*) n, COALESCE(SUM(ar.remaining),0) sisa')->first(),
+            'customer_terbesar' => $base()->selectRaw('c.code, c.name, c.tipe_pembayaran, COUNT(*) n, SUM(ar.remaining) sisa, MIN(i.due_date) tertua, MAX(i.due_date) terbaru')
+                ->groupBy('c.id', 'c.code', 'c.name', 'c.tipe_pembayaran')->orderByDesc('sisa')->limit(25)->get(),
+        ]);
+    }
+
     public function customers(Request $request): JsonResponse
     {
         $q = (string) $request->validate(['q' => ['required', 'string', 'min:2', 'max:100']])['q'];

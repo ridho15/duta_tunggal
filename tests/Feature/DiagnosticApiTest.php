@@ -43,6 +43,10 @@ it('ringkasan, piutang V1, customer, laporan migrasi dan log bisa dibaca dengan 
         ->assertJsonPath('data.0.v1_sekarang', null)
         ->assertJsonPath('data.0.temuan', fn ($t) => str_contains($t, 'Arsip V1 bilang Lunas'));
 
+    $this->getJson('/api/diagnostik/piutang-v1-ringkas', $headers)->assertOk()
+        ->assertJsonPath('per_status_v1.0.status_v1', 'Lunas')
+        ->assertJsonPath('customer_terbesar.0.n', 1);
+
     $customer = $this->getJson('/api/diagnostik/customer?q=' . urlencode($ctx['customer']->name), $headers)->assertOk();
     expect($customer->getContent())->not->toContain('rahasia@contoh.test')->not->toContain('081234567890')
         ->and($customer->json('0.piutang.n'))->toBe(1);
