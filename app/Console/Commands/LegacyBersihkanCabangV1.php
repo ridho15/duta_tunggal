@@ -15,6 +15,7 @@ class LegacyBersihkanCabangV1 extends Command
     protected $signature = 'legacy:bersihkan-cabang-v1
         {cabang : Kode cabang target yang data V1 lamanya akan diganti (mis. DUTA)}
         {--source=inventory_cab : Nama legacy_source_name lama yang dibersihkan (bawaan: inventory_cab)}
+        {--pertahankan-v2 : Jangan gagalkan jika sudah ada transaksi non-legacy V2 hari ini; biarkan data V2, reservasi, dan mutasi stok non-opening tetap utuh}
         {--execute : Eksekusi penghapusan dalam transaksi DB. Tanpa ini hanya dry-run}';
 
     protected $description = 'Hapus data transaksi/stok V1 lama milik satu cabang saja (Pilihan B) dengan guard non-legacy & lintas-cabang';
@@ -23,6 +24,7 @@ class LegacyBersihkanCabangV1 extends Command
     {
         $cabangKode = trim((string) $this->argument('cabang'));
         $source = trim((string) $this->option('source'));
+        $preserveV2 = (bool) $this->option('pertahankan-v2');
         $execute = (bool) $this->option('execute');
 
         $cabang = DB::table('cabangs')->where('kode', $cabangKode)->whereNull('deleted_at')->first();
@@ -35,7 +37,7 @@ class LegacyBersihkanCabangV1 extends Command
         $cabangId = (int) $cabang->id;
         $warehouseIds = DB::table('warehouses')->where('cabang_id', $cabangId)->pluck('id')->map(fn ($id) => (int) $id)->all();
 
-        $guards = $this->safetyChecks($cabangId, $warehouseIds, $source);
+        [$guards, $preserved] = $this->safetyChecks($cabangId, $warehouseIds, $source, $preserveV2);
         if ($guards !== []) {
             $this->error('DIBATALKAN oleh pengaman data V2 — ditemukan data yang bukan legacy atau menyentuh cabang lain:');
             foreach ($guards as $g) {
@@ -45,7 +47,14 @@ class LegacyBersihkanCabangV1 extends Command
             return self::FAILURE;
         }
 
-        $scope = $this->collectScope($cabangId, $warehouseIds, $source);
+        if ($preserved !== []) {
+            $this->warn('Mode --pertahankan-v2 aktif: data V2 berikut TIDAK disentuh dan tetap dipertahankan:');
+            foreach ($preserved as $p) {
+                $this->line(' * ' . $p);
+            }
+        }
+
+        $scope = $this->collectScope($cabangId, $warehouseIds, $source, $preserveV2);
 
         $this->info(($execute ? 'EKSEKUSI' : 'DRY-RUN') . " pembersihan data V1 sumber '{$source}' pada cabang {$cabang->nama} [{$cabang->kode}] (id {$cabangId}), " . count($warehouseIds) . ' gudang.');
         $rows = [];
@@ -60,8 +69,8 @@ class LegacyBersihkanCabangV1 extends Command
             return self::SUCCESS;
         }
 
-        DB::transaction(function () use ($scope, $warehouseIds, $source): void {
-            $this->deleteInOrder($scope, $warehouseIds, $source);
+        DB::transaction(function () use ($scope, $warehouseIds, $source, $preserveV2): void {
+            $this->deleteInOrder($scope, $warehouseIds, $source, $preserveV2);
         });
 
         $this->info('Pembersihan cabang selesai tanpa menyentuh cabang lain, users, maupun arsip inventory_cab.');
@@ -69,16 +78,18 @@ class LegacyBersihkanCabangV1 extends Command
         return self::SUCCESS;
     }
 
-    /** @return list<string> */
-    private function safetyChecks(int $cabangId, array $warehouseIds, string $source): array
+    /** @return array{0: list<string>, 1: list<string>} [errors, preserved] */
+    private function safetyChecks(int $cabangId, array $warehouseIds, string $source, bool $preserveV2): array
     {
         $errors = [];
+        $preserved = [];
 
         $nonLegacy = [
             'sale_orders' => DB::table('sale_orders')->where('cabang_id', $cabangId)->whereNull('legacy_source_name')->count(),
             'purchase_orders' => DB::table('purchase_orders')->where('cabang_id', $cabangId)->whereNull('legacy_source_name')->count(),
             'quotations' => DB::table('quotations')->where('cabang_id', $cabangId)->whereNull('legacy_source_name')->count(),
             'invoices' => DB::table('invoices')->where('cabang_id', $cabangId)->where('invoice_number', 'not like', 'LEGACY-%')->count(),
+            'delivery_orders' => Schema::hasTable('delivery_orders') ? DB::table('delivery_orders')->where('cabang_id', $cabangId)->count() : 0,
         ];
 
         if ($warehouseIds !== []) {
@@ -94,6 +105,9 @@ class LegacyBersihkanCabangV1 extends Command
                 ->whereIn('warehouse_id', $warehouseIds)
                 ->whereNull('meta->legacy_opening')
                 ->count();
+            $nonLegacy['stock_reservations'] = Schema::hasTable('stock_reservations')
+                ? DB::table('stock_reservations')->whereIn('warehouse_id', $warehouseIds)->count()
+                : 0;
 
             $crossTransfers = DB::table('stock_transfers')
                 ->where('transfer_number', 'like', "LEGACY-MT-{$source}-%")
@@ -109,14 +123,18 @@ class LegacyBersihkanCabangV1 extends Command
 
         foreach ($nonLegacy as $tbl => $cnt) {
             if ($cnt > 0) {
-                $errors[] = "{$cnt} baris non-legacy di {$tbl} pada cabang/gudang target.";
+                if ($preserveV2) {
+                    $preserved[] = "{$cnt} baris di {$tbl}";
+                } else {
+                    $errors[] = "{$cnt} baris non-legacy di {$tbl} pada cabang/gudang target.";
+                }
             }
         }
 
-        return $errors;
+        return [$errors, $preserved];
     }
 
-    private function collectScope(int $cabangId, array $warehouseIds, string $source): array
+    private function collectScope(int $cabangId, array $warehouseIds, string $source, bool $preserveV2): array
     {
         $soIds = DB::table('sale_orders')->where('cabang_id', $cabangId)->where('legacy_source_name', $source)->pluck('id')->all();
         $poIds = DB::table('purchase_orders')->where('cabang_id', $cabangId)->where('legacy_source_name', $source)->pluck('id')->all();
@@ -161,13 +179,18 @@ class LegacyBersihkanCabangV1 extends Command
             'stock_transfers' => count($stIds),
             'stock_adjustments' => count($saIds),
             'stock_movements (legacy_opening)' => $warehouseIds === [] ? 0 : DB::table('stock_movements')->whereIn('warehouse_id', $warehouseIds)->where('meta->legacy_opening', $source)->count(),
-            'inventory_stocks (gudang cabang)' => $warehouseIds === [] ? 0 : DB::table('inventory_stocks')->whereIn('warehouse_id', $warehouseIds)->count(),
+            'inventory_stocks (gudang cabang)' => $warehouseIds === [] ? 0 : DB::table('inventory_stocks')
+                ->whereIn('warehouse_id', $warehouseIds)
+                ->when($preserveV2, fn ($q) => $q
+                    ->whereNotExists(fn ($r) => $r->from('stock_reservations')->whereColumn('stock_reservations.warehouse_id', 'inventory_stocks.warehouse_id')->whereColumn('stock_reservations.product_id', 'inventory_stocks.product_id'))
+                    ->whereNotExists(fn ($m) => $m->from('stock_movements')->whereColumn('stock_movements.warehouse_id', 'inventory_stocks.warehouse_id')->whereColumn('stock_movements.product_id', 'inventory_stocks.product_id')->whereNull('stock_movements.deleted_at')->whereNull('stock_movements.meta->legacy_opening')))
+                ->count(),
         ];
 
         return compact('soIds', 'poIds', 'qoIds', 'soInvIds', 'poInvIds', 'invIds', 'prIds', 'cretIds', 'cnIds', 'crIds', 'vpIds', 'stIds', 'saIds', 'counts');
     }
 
-    private function deleteInOrder(array $s, array $warehouseIds, string $source): void
+    private function deleteInOrder(array $s, array $warehouseIds, string $source, bool $preserveV2): void
     {
         $chunkDel = function (string $table, string $col, array $ids): void {
             if ($ids === [] || ! Schema::hasTable($table)) {
@@ -230,7 +253,12 @@ class LegacyBersihkanCabangV1 extends Command
 
         if ($warehouseIds !== []) {
             DB::table('stock_movements')->whereIn('warehouse_id', $warehouseIds)->where('meta->legacy_opening', $source)->delete();
-            DB::table('inventory_stocks')->whereIn('warehouse_id', $warehouseIds)->delete();
+            DB::table('inventory_stocks')
+                ->whereIn('warehouse_id', $warehouseIds)
+                ->when($preserveV2, fn ($q) => $q
+                    ->whereNotExists(fn ($r) => $r->from('stock_reservations')->whereColumn('stock_reservations.warehouse_id', 'inventory_stocks.warehouse_id')->whereColumn('stock_reservations.product_id', 'inventory_stocks.product_id'))
+                    ->whereNotExists(fn ($m) => $m->from('stock_movements')->whereColumn('stock_movements.warehouse_id', 'inventory_stocks.warehouse_id')->whereColumn('stock_movements.product_id', 'inventory_stocks.product_id')->whereNull('stock_movements.deleted_at')->whereNull('stock_movements.meta->legacy_opening')))
+                ->delete();
         }
     }
 }

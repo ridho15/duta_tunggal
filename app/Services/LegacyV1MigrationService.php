@@ -135,7 +135,7 @@ class LegacyV1MigrationService
     /**
      * @return list<array{level: string, text: string, fix: string}>  level: ok | warn | error
      */
-    public function preflight(array $sources): array
+    public function preflight(array $sources, bool $preserveV2 = false): array
     {
         $checks = [];
         $add = function (string $level, string $text, string $fix = '') use (&$checks): void {
@@ -244,9 +244,11 @@ class LegacyV1MigrationService
                     ->whereNotExists(fn ($q) => $q->from('stock_movements as m')->whereColumn('m.warehouse_id', 's.warehouse_id')
                         ->whereColumn('m.product_id', 's.product_id')->whereNull('m.deleted_at')->whereNotNull('m.meta->legacy_opening'))
                     ->count();
-                if ($foreign > 0 && ! config('legacy.v1.allow_filled_warehouse')) {
+                if ($foreign > 0 && ! $preserveV2 && ! config('legacy.v1.allow_filled_warehouse')) {
                     $add('error', "Gudang V2 \"{$place['name']}\" (id {$place['warehouse_id']}) sudah berisi {$foreign} baris stok V2 yang bukan hasil migrasi V1. Migrasi akan MENGGANTI stok barang yang sama dengan saldo V1.",
                         'Pakai gudang kosong: ubah kode/nama gudang V2 itu agar tidak cocok dengan V1 (gudang baru dibuat otomatis) atau isi LEGACY_V1_*_GUDANG_ID. Bila stok V2 di gudang ini memang boleh diganti, isi LEGACY_V1_IZINKAN_GUDANG_BERISI=1 lalu php artisan config:clear.');
+                } elseif ($foreign > 0 && $preserveV2) {
+                    $add('warn', "Gudang {$place['name']} berisi {$foreign} baris stok aktif V2; mode --pertahankan-v2 akan menggabungkan mutasi & reservasi V2 di atas saldo awal V1.");
                 } elseif ($foreign > 0) {
                     $add('warn', "Gudang {$place['name']} berisi {$foreign} baris stok V2 bukan hasil migrasi. Stok barang yang sama diganti dengan saldo V1 (diizinkan .env).");
                 }

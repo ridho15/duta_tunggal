@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Cabang;
 use App\Models\ProductCategory;
+use App\Models\StockMovement;
 use App\Models\UnitOfMeasure;
 use App\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,8 @@ class LegacyInventoryMigrationService
 
     private bool $keepExistingMaster = false;
 
+    private bool $preserveV2 = false;
+
     public function supportedSources(): array
     {
         return LegacyV1MigrationService::sources();
@@ -31,6 +34,7 @@ class LegacyInventoryMigrationService
         $steps = $this->normalizeSteps($options['only'] ?? null);
         $execute = (bool) ($options['execute'] ?? false);
         $this->keepExistingMaster = (bool) ($options['keep_existing_master'] ?? false);
+        $this->preserveV2 = (bool) ($options['preserve_v2'] ?? false);
         $limit = max(0, (int) ($options['limit'] ?? 0));
         $keyPrefix = $this->filledString($options['key_prefix'] ?? null);
         $cabangId = $options['cabang_id'] !== null ? (int) $options['cabang_id'] : null;
@@ -961,6 +965,36 @@ class LegacyInventoryMigrationService
             ->get()
             ->groupBy('product_id');
 
+        $liveReservedByProduct = [];
+        $liveDeltaByProduct = [];
+        if ($this->preserveV2) {
+            if (Schema::hasTable('stock_reservations')) {
+                $liveReservedByProduct = DB::table('stock_reservations')
+                    ->where('warehouse_id', (int) $warehouseId)
+                    ->whereNull('rak_id')
+                    ->groupBy('product_id')
+                    ->selectRaw('product_id, SUM(quantity) AS q')
+                    ->pluck('q', 'product_id')
+                    ->map(fn ($q) => (float) $q)
+                    ->all();
+            }
+            $liveMovements = DB::table('stock_movements')
+                ->where('warehouse_id', (int) $warehouseId)
+                ->whereNull('rak_id')
+                ->whereNull('deleted_at')
+                ->whereNull('meta->legacy_opening')
+                ->get(['product_id', 'type', 'quantity']);
+            foreach ($liveMovements as $m) {
+                $pid = (int) $m->product_id;
+                $qty = (float) $m->quantity;
+                if (in_array($m->type, StockMovement::IN_TYPES, true)) {
+                    $liveDeltaByProduct[$pid] = ($liveDeltaByProduct[$pid] ?? 0.0) + $qty;
+                } elseif (in_array($m->type, StockMovement::OUT_TYPES, true)) {
+                    $liveDeltaByProduct[$pid] = ($liveDeltaByProduct[$pid] ?? 0.0) - $qty;
+                }
+            }
+        }
+
         $duplicateRows = 0;
         $now = now();
         $write = [];
@@ -968,9 +1002,33 @@ class LegacyInventoryMigrationService
             $rows = $existingStocks->get($productId);
             $existing = $rows?->first();
             $duplicateRows += $rows ? $rows->count() - 1 : 0;
-            $payload = ['qty_available' => $entry['qty'], 'qty_reserved' => 0.0, 'qty_min' => $entry['min'], 'deleted_at' => null];
+            $qtyAvailable = $entry['qty'] + ($liveDeltaByProduct[$productId] ?? 0.0);
+            $qtyReserved = max(0.0, (float) ($liveReservedByProduct[$productId] ?? 0.0));
+            $payload = ['qty_available' => $qtyAvailable, 'qty_reserved' => $qtyReserved, 'qty_min' => $entry['min'], 'deleted_at' => null];
             $summary[$this->rowStatus($existing, $payload)]++;
             $write[$productId] = [$existing, $payload];
+        }
+        if ($this->preserveV2) {
+            $liveOnlyIds = array_diff(array_unique(array_merge(array_keys($liveDeltaByProduct), array_keys($liveReservedByProduct))), array_keys($stocks));
+            foreach ($liveOnlyIds as $productId) {
+                $rows = $existingStocks->get($productId);
+                $existing = $rows?->first();
+                $duplicateRows += $rows ? $rows->count() - 1 : 0;
+                $payload = [
+                    'qty_available' => (float) ($liveDeltaByProduct[$productId] ?? 0.0),
+                    'qty_reserved' => max(0.0, (float) ($liveReservedByProduct[$productId] ?? 0.0)),
+                    'qty_min' => (float) ($existing->qty_min ?? 0.0),
+                    'deleted_at' => null,
+                ];
+                $summary[$this->rowStatus($existing, $payload)]++;
+                $write[$productId] = [$existing, $payload];
+            }
+            if ($liveDeltaByProduct !== [] || $liveReservedByProduct !== []) {
+                $summary['catatan'][] = sprintf(
+                    'Mode --pertahankan-v2 (gudang id %d): %d produk memiliki mutasi V2 non-opening (delta dipertahankan) dan %d produk memiliki reservasi stok aktif (qty_reserved dipertahankan).',
+                    $warehouseId, count($liveDeltaByProduct), count($liveReservedByProduct)
+                );
+            }
         }
 
         if ($duplicateRows > 0) {

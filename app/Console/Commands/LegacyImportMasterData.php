@@ -16,6 +16,7 @@ class LegacyImportMasterData extends Command
         {--warehouse_id= : Target warehouse ERP untuk opening stock}
         {--limit=0 : Batasi row per langkah untuk validasi cepat}
         {--keep-existing-master : Jangan timpa kategori/UOM/customer/supplier/produk yang sudah ada di ERP}
+        {--pertahankan-v2 : Pertahankan delta mutasi stok V2 non-opening dan qty_reserved dari stock_reservations}
         {--execute : Jalankan upsert ke database ERP. Tanpa flag ini command hanya dry-run}';
 
     protected $description = 'Import master data legacy inventory ke database ERP dengan mode dry-run sebagai default';
@@ -30,6 +31,7 @@ class LegacyImportMasterData extends Command
                 'warehouse_id' => $this->option('warehouse_id'),
                 'limit' => $this->option('limit'),
                 'keep_existing_master' => (bool) $this->option('keep-existing-master'),
+                'preserve_v2' => (bool) $this->option('pertahankan-v2'),
                 'execute' => (bool) $this->option('execute'),
             ]);
         } catch (InvalidArgumentException $exception) {
