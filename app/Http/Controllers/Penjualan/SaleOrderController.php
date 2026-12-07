@@ -714,6 +714,29 @@ class SaleOrderController extends Controller
     /**
      * Tampilan Detail SO & Stepper Progres (Mockup E2_SO-Detail.html).
      */
+    private const CREDIT_OVERRIDE_ROLES = ['Super Admin', 'Owner', 'Finance Manager'];
+
+    /** Pesan blok kredit: sebab (plafon / tagihan lewat tempo) dan jalan keluarnya. */
+    private static function creditBlockMessage(array $creditCheck, bool $mayOverride): string
+    {
+        $blocks = $creditCheck['blocks'] ?? [];
+        $parts = [];
+        if (isset($blocks['limit'])) {
+            $parts[] = 'Plafon kredit pelanggan terlampaui (' . $blocks['limit'] . ').';
+        }
+        if (isset($blocks['overdue'])) {
+            $parts[] = 'Ada tagihan lewat jatuh tempo (' . $blocks['overdue'] . '). Menaikkan limit tidak membuka blok ini: catat pelunasannya di Penerimaan Customer.';
+        }
+        if ($parts === []) {
+            $parts[] = 'Plafon kredit pelanggan terlampaui (' . implode('; ', $creditCheck['messages'] ?? []) . ').';
+        }
+        $parts[] = $mayOverride
+            ? 'Untuk tetap menyetujui, isi alasan persetujuan minimal 10 karakter.'
+            : 'Persetujuan memerlukan wewenang Super Admin / Owner / Finance Manager dengan alasan resmi (minimal 10 karakter).';
+
+        return implode(' ', $parts);
+    }
+
     public function show(SaleOrder $saleOrder): View
     {
         $saleOrder->loadMissing([
@@ -742,6 +765,16 @@ class SaleOrderController extends Controller
             $check = $this->approvalControlService->canApproveSaleOrder($user, $saleOrder);
             $canApprove = $check['allowed'];
             $approveDenyReason = $check['reason'];
+        }
+
+        // Blok kredit ditampilkan sebelum menyetujui, agar alasan override bisa diisi di modal
+        $creditBlock = null;
+        if ($canApprove && $saleOrder->customer?->tipe_pembayaran === 'Kredit') {
+            $creditCheck = app(\App\Services\CreditValidationService::class)->canCustomerMakePurchase($saleOrder->customer, (float) $saleOrder->grandTotal());
+            if (! $creditCheck['can_purchase']) {
+                $mayOverride = $user->hasRole(self::CREDIT_OVERRIDE_ROLES);
+                $creditBlock = ['message' => self::creditBlockMessage($creditCheck, $mayOverride), 'may_override' => $mayOverride];
+            }
         }
 
         // Stepper state 6 Langkah:
@@ -855,6 +888,7 @@ class SaleOrderController extends Controller
             'totals' => $totals,
             'canApprove' => $canApprove,
             'approveDenyReason' => $approveDenyReason,
+            'creditBlock' => $creditBlock,
         ]);
     }
 
@@ -887,9 +921,9 @@ class SaleOrderController extends Controller
                     $creditCheck = $creditService->canCustomerMakePurchase($saleOrder->customer, (float) $saleOrder->grandTotal());
                     if (! $creditCheck['can_purchase']) {
                         $reason = trim((string) ($request->input('credit_override_reason') ?? $request->input('override_reason') ?? ''));
-                        if (! $user->hasRole(['Super Admin', 'Owner', 'Finance Manager']) || mb_strlen($reason) < 10) {
+                        if (! $user->hasRole(self::CREDIT_OVERRIDE_ROLES) || mb_strlen($reason) < 10) {
                             throw \Illuminate\Validation\ValidationException::withMessages([
-                                'customer_id' => 'Plafon kredit pelanggan terlampaui (' . implode('; ', $creditCheck['messages']) . '). Persetujuan memerlukan wewenang Super Admin / Owner / Finance Manager dengan alasan resmi (minimal 10 karakter).',
+                                'customer_id' => self::creditBlockMessage($creditCheck, $user->hasRole(self::CREDIT_OVERRIDE_ROLES)),
                             ]);
                         }
 
