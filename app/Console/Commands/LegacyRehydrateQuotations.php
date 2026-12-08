@@ -16,6 +16,7 @@ class LegacyRehydrateQuotations extends Command
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
         {--inventory-cabang-id=2 : Target cabang untuk source inventory}
         {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
+        {--duabelas-cabang-id= : Target cabang untuk source duabelas (kosong = per toko V1)}
         {--execute : Tulis hasil rehidrasi ke quotations dan quotation_items}';
 
     protected $description = 'Rehidrasi histori quotation legacy dari arsip ke quotations aktif secara idempotent';
@@ -31,6 +32,7 @@ class LegacyRehydrateQuotations extends Command
                 'created_by' => $this->option('created-by'),
                 'inventory_cabang_id' => $this->option('inventory-cabang-id'),
                 'inventory_cab_cabang_id' => $this->option('inventory-cab-cabang-id'),
+                'duabelas_cabang_id' => $this->option('duabelas-cabang-id'),
                 'execute' => (bool) $this->option('execute'),
             ]);
         } catch (InvalidArgumentException $exception) {

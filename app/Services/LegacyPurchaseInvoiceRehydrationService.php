@@ -68,7 +68,7 @@ class LegacyPurchaseInvoiceRehydrationService
         }
 
         foreach ($sourceNames as $sourceName) {
-            $optionKey = $sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id';
+            $optionKey = $sourceName === 'inventory' ? 'inventory_cabang_id' : 'inventory_cab_cabang_id';
             // Bawaan: cabang PO hasil migrasi (= cabang toko V1 pembelian itu); opsi hanya menimpa semua dokumen bila diisi.
             $cabangId = (int) ($options[$optionKey] ?? 0);
 
@@ -599,19 +599,7 @@ class LegacyPurchaseInvoiceRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     private function resolveCreatedBy(mixed $createdBy): int
