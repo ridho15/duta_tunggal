@@ -22,7 +22,7 @@
 | Stop hook | The session cannot end with uncommitted changes — commit + push, or park unverified changes outside the repo. |
 | People | Requests come from **Ko Handy** (owner) and his accountant. Always write "Ko Handy", never "Bapak". |
 | Message format | User usually wants replies as **short WhatsApp (WA) text**, Indonesian: one for Ko Handy (business language), one for the developer (deploy steps). |
-| WA layout | Every WA draft is SHORT (singkat) plain text ready to paste into WhatsApp: no code block, no markdown, no blank lines, no line starting with "1." "1)" or "-" (the chat renders them as an indented list); write steps inline, e.g. "Gudang > Pindah Stok > buka nomor mutasi > Terima di Gudang Tujuan". No headings, tables or emoji. |
+| WA layout | Every WA draft is SHORT (singkat) plain text ready to paste into WhatsApp, written as ONE paragraph with no line breaks at all: no code block, no markdown, no line starting with "1." "1)" or "-" (the chat renders them as an indented list); write steps inline, e.g. "Gudang > Pindah Stok > buka nomor mutasi > Terima di Gudang Tujuan". No headings, tables or emoji. |
 | Safety | Never type a client password; never permanently delete client data; no personal/client details in external requests or committed docs. |
 | UI work | Use the anti-slop skill (github.com/miqdadbadjuber/anti-slop) "during" building: readable at a glance, semantic Tailwind, mobile width works. |
 | Engineering (CLAUDE.md) | Minimal diff, no placeholders, explicit errors with **cause + solution** text, UI contracts: server pagination, async combobox (`<x-searchable-select :remote-url>`), single alert, confirm modal (`<x-confirmation-modal>`). |
