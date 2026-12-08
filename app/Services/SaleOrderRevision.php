@@ -36,6 +36,10 @@ class SaleOrderRevision
                 return "Perintah Kirim {$do->do_number} sudah ber-Surat Jalan atau sudah dikirim, jadi SO tidak dapat direvisi. "
                     .'Solusi: barang yang sudah dikirim diselesaikan lewat retur; untuk sisanya buat SO baru.';
             }
+            if ($do->isCheckerConfirmed()) {
+                return "Perintah Kirim {$do->do_number} sudah dikonfirmasi checker, jadi SO tidak dapat direvisi. "
+                    .'Solusi: kirim barang sesuai DO, lalu bila perlu proses Retur Penjualan dan buat SO baru.';
+            }
             $others = $do->salesOrders->where('id', '!=', $saleOrder->id)->pluck('so_number');
             if ($others->isNotEmpty()) {
                 return "Perintah Kirim {$do->do_number} juga memuat {$others->implode(', ')}. "

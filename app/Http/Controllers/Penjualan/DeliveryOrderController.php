@@ -213,6 +213,7 @@ class DeliveryOrderController extends Controller
                 ->with('warehouse')
                 ->where('product_id', $item->product_id)
                 ->whereRaw('(qty_available - qty_reserved) > 0')
+                ->whereHas('warehouse', fn ($w) => self::activeWarehouse($w))
                 ->when($saleOrder->cabang_id, function ($q) use ($saleOrder) {
                     $q->whereHas('warehouse', fn ($w) => $w->where('cabang_id', $saleOrder->cabang_id));
                 })
@@ -232,6 +233,7 @@ class DeliveryOrderController extends Controller
                     ->with('warehouse')
                     ->where('product_id', $item->product_id)
                     ->whereRaw('(qty_available - qty_reserved) > 0')
+                    ->whereHas('warehouse', fn ($w) => self::activeWarehouse($w))
                     ->get()
                     ->map(function ($stock) {
                         return [
@@ -327,6 +329,17 @@ class DeliveryOrderController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Kuantitas kirim harus lebih besar dari 0 pada minimal satu gudang.');
+        }
+
+        // Laporan operasional 8 Des 2026: stok gudang yang bukan milik usaha ini (data migrasi) ikut terpakai. Gudang nonaktif / karantina ditolak.
+        $usedWarehouseIds = collect($itemsPayload)->flatMap(fn ($row) => collect($row['warehouses'] ?? [])->filter(fn ($qty) => (float) $qty > 0)->keys())
+            ->map(fn ($id) => (int) $id)->unique()->values();
+        $blockedWarehouses = Warehouse::query()->whereIn('id', $usedWarehouseIds)
+            ->where(fn ($w) => $w->where('status', '!=', 1)->orWhereNull('status')->orWhere('is_quarantine', true))->pluck('name');
+        $missingWarehouses = $usedWarehouseIds->count() - Warehouse::query()->whereIn('id', $usedWarehouseIds)->count();
+        if ($blockedWarehouses->isNotEmpty() || $missingWarehouses > 0) {
+            return redirect()->back()->withInput()->with('error', 'Gudang sumber '.($blockedWarehouses->implode(', ') ?: 'yang dipilih')
+                .' tidak aktif atau tidak ditemukan, jadi tidak boleh dipakai untuk DO. Solusi: pilih gudang aktif milik cabang SO; bila gudang itu memang dipakai, aktifkan dulu di Master Gudang.');
         }
 
         // Tunda efek stok otomatis (kunci stok) di observer selama pembuatan & splitting
@@ -451,7 +464,8 @@ class DeliveryOrderController extends Controller
 
         $isCancellable = empty($deliveryOrder->returned_at)
             && ! in_array($deliveryOrder->status, ['closed', 'returned', 'sent', 'received', 'completed'], true)
-            && ! $deliveryOrder->hasIssuedSuratJalan();
+            && ! $deliveryOrder->hasIssuedSuratJalan()
+            && ! $deliveryOrder->isCheckerConfirmed();
         // Ko Handy #4: Sales/pembuat/atasan/Super Admin MENGAJUKAN; Gudang/Manager/Super Admin MENGHAPUS.
         $canRequestCancel = $isCancellable && $this->canRequestDoCancel($deliveryOrder) && empty($deliveryOrder->cancel_requested_at);
         $canCancel = $isCancellable && $this->canExecuteDoCancel();
@@ -491,6 +505,12 @@ class DeliveryOrderController extends Controller
         return $pdf->stream("Perintah_Kirim_{$deliveryOrder->do_number}.pdf");
     }
 
+    /** Gudang yang boleh menjadi sumber DO: aktif dan bukan karantina. */
+    private static function activeWarehouse($query)
+    {
+        return $query->where('status', 1)->where(fn ($q) => $q->where('is_quarantine', false)->orWhereNull('is_quarantine'));
+    }
+
     /**
      * Batalkan Perintah Kirim yang belum diterbitkan Surat Jalan dan kembalikan stok.
      */
@@ -506,6 +526,11 @@ class DeliveryOrderController extends Controller
 
         if (in_array($deliveryOrder->status, ['closed', 'returned', 'sent', 'received', 'completed'], true)) {
             return redirect()->back()->with('error', "Perintah Kirim dengan status '{$deliveryOrder->status}' tidak dapat dibatalkan.");
+        }
+
+        if ($deliveryOrder->isCheckerConfirmed()) {
+            return redirect()->back()->with('error', "Perintah Kirim {$deliveryOrder->do_number} tidak dapat dibatalkan karena barangnya sudah dikonfirmasi checker. "
+                .'Solusi: terbitkan Surat Jalan dan kirim seperti biasa; bila customer membatalkan setelah barang keluar, proses lewat Retur Penjualan.');
         }
 
         $reason = $request->input('reason', 'Dibatalkan oleh staf.');
@@ -596,6 +621,9 @@ class DeliveryOrderController extends Controller
         }
         if (in_array($deliveryOrder->status, ['closed', 'returned', 'sent', 'received', 'completed'], true)) {
             return redirect()->back()->with('error', "Perintah Kirim berstatus '{$deliveryOrder->status}' tidak dapat diajukan batal.");
+        }
+        if ($deliveryOrder->isCheckerConfirmed()) {
+            return redirect()->back()->with('error', "Perintah Kirim {$deliveryOrder->do_number} sudah dikonfirmasi checker, tidak dapat diajukan batal. Solusi: kirim sesuai DO, lalu proses Retur Penjualan bila customer membatalkan.");
         }
         if ($deliveryOrder->cancel_requested_at) {
             return redirect()->back()->with('error', "Pembatalan Perintah Kirim {$deliveryOrder->do_number} sudah diajukan sebelumnya dan menunggu Gudang.");
