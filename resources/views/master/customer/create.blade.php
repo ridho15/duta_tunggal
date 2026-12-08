@@ -169,11 +169,11 @@
                         Tipe Customer <span class="text-rose-500">*</span>
                     </label>
                     <div class="grid grid-cols-2 gap-3">
-                        <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe', 'PKP') === 'PKP' ? 'bg-purple-50 border-purple-400 text-purple-700 font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                        <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-purple-400 has-[:checked]:bg-purple-50 has-[:checked]:border-purple-400 has-[:checked]:text-purple-700 has-[:checked]:font-bold">
                             <input type="radio" name="tipe" value="PKP" {{ old('tipe', 'PKP') === 'PKP' ? 'checked' : '' }} class="sr-only">
                             <span>PKP (Perusahaan / Kena Pajak)</span>
                         </label>
-                        <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe') === 'PRI' ? 'bg-purple-50 border-purple-400 text-purple-700 font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                        <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-purple-400 has-[:checked]:bg-purple-50 has-[:checked]:border-purple-400 has-[:checked]:text-purple-700 has-[:checked]:font-bold">
                             <input type="radio" name="tipe" value="PRI" {{ old('tipe') === 'PRI' ? 'checked' : '' }} class="sr-only">
                             <span>PRI (Pribadi / Perorangan)</span>
                         </label>
@@ -279,7 +279,7 @@
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         @foreach (['Bebas', 'COD (Bayar Lunas)', 'Kredit'] as $tb)
-                            <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe_pembayaran', 'Kredit') === $tb ? 'bg-emerald-50 border-[#15803d] text-[#15803d] font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                            <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-[#15803d] has-[:checked]:bg-emerald-50 has-[:checked]:border-[#15803d] has-[:checked]:text-[#15803d] has-[:checked]:font-bold">
                                 <input type="radio" name="tipe_pembayaran" value="{{ $tb }}" {{ old('tipe_pembayaran', 'Kredit') === $tb ? 'checked' : '' }} class="sr-only">
                                 <span>{{ $tb }}</span>
                             </label>
