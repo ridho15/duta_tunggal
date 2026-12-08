@@ -1068,6 +1068,38 @@ class SaleOrderController extends Controller
         }
     }
     /**
+     * Revisi SO yang sudah disetujui: batalkan DO yang belum ber-Surat Jalan + SO, lalu buka form SO baru berisi salinannya.
+     * Hak sama dengan Batalkan SO (Manager / Super Admin).
+     */
+    public function revise(Request $request, SaleOrder $saleOrder, \App\Services\SaleOrderRevision $revision): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! self::canCancelSaleOrder($user, $saleOrder)) {
+            return back()->with('error', 'Hanya Manager atau Super Admin yang dapat merevisi Sales Order. Solusi: minta Manager menekan Revisi SO.');
+        }
+
+        $request->validate(
+            ['reason' => 'required|string|min:5|max:500'],
+            ['reason.required' => 'Alasan revisi wajib diisi.', 'reason.min' => 'Alasan revisi minimal 5 karakter.']
+        );
+
+        try {
+            $canceledDos = $revision->revise($saleOrder, $user, trim((string) $request->input('reason')));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return back()->with('error', collect($e->errors())->flatten()->first());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Revisi SO gagal: '.$e->getMessage(), ['sale_order_id' => $saleOrder->id]);
+
+            return back()->with('error', "Revisi {$saleOrder->so_number} gagal dan tidak ada data yang berubah. Coba lagi; bila masih gagal, kirim jam kejadian ini ke admin.");
+        }
+
+        $doText = $canceledDos ? ' Perintah Kirim '.implode(', ', $canceledDos).' ikut dibatalkan.' : '';
+
+        return redirect()->route('penjualan.so.create', ['copy_from' => $saleOrder->id])
+            ->with('success', "{$saleOrder->so_number} dibatalkan untuk revisi.{$doText} Perbaiki barangnya di bawah, lalu simpan sebagai SO baru.");
+    }
+
+    /**
      * Kapan transaksi SELESAI (keputusan Ko Handy 21 Nov 2026): sales pemilik SO menekan tombol "Selesai" di Daftar Penjualan.
      * Syarat: SO aktif, tidak ada DO yang masih menunggu Surat Jalan, dan sudah ada barang yang dikirim (ber-SJ).
      * Mengembalikan alasan penolakan, atau null bila boleh.

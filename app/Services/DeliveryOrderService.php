@@ -772,4 +772,29 @@ class DeliveryOrderService
 
         return null;
     }
+
+    /**
+     * Batalkan DO yang belum ber-Surat Jalan: lepas reservasi, kembalikan stok yang sempat dipotong, status closed,
+     * sinkronkan reservasi SO dan progres kirimnya. Pemeriksaan boleh-tidaknya dilakukan pemanggil.
+     */
+    public function cancelUnshipped(DeliveryOrder $deliveryOrder, string $reason): void
+    {
+        DB::transaction(function () use ($deliveryOrder, $reason) {
+            $this->releaseStockReservations($deliveryOrder);
+
+            if (class_exists(\App\Services\DeliveryShipments::class)) {
+                app(\App\Services\DeliveryShipments::class)->reverse($deliveryOrder, "DO {$deliveryOrder->do_number} dibatalkan: {$reason}");
+            }
+
+            $this->updateStatus(deliveryOrder: $deliveryOrder, status: 'closed', comments: $reason, action: 'cancelled');
+
+            if (class_exists(\App\Services\SaleOrderReservationSynchronizer::class)) {
+                app(\App\Services\SaleOrderReservationSynchronizer::class)->syncForDeliveryOrder($deliveryOrder, "DO {$deliveryOrder->do_number} dibatalkan");
+            }
+
+            foreach ($deliveryOrder->salesOrders as $so) {
+                app(SaleOrderDeliveryProgress::class)->forSaleOrder($so);
+            }
+        });
+    }
 }

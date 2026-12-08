@@ -79,7 +79,7 @@ return [
                         'create' => ['Tambah', ['create', 'store'], ['create sales order']],
                         'update' => ['Ubah Draft', ['edit', 'update'], ['update sales order']],
                         'approve' => ['Approve / Tolak', ['approve', 'reject'], ['response sales order']],
-                        'cancel' => ['Batalkan SO', ['cancel'], ['update sales order']],
+                        'cancel' => ['Batalkan / Revisi SO', ['cancel', 'revise'], ['update sales order']],
                         'complete' => ['Selesai', ['complete'], ['update sales order']],
                     ],
                 ],
