@@ -45,6 +45,14 @@
                 Edit Customer
             </a>
             @endaccessRoute
+            @if (\App\Support\Access::isSuper(auth()->user()))
+            <a
+                href="{{ route('master.customers.merge.create', $customer) }}"
+                class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+            >
+                Gabung Customer Dobel
+            </a>
+            @endif
             <a
                 href="{{ route('master.customers.index') }}"
                 class="inline-flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition"
@@ -212,5 +220,56 @@
             </div>
         </div>
     </div>
+
+    @if ($merges->isNotEmpty())
+    <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden" x-data>
+        <div class="px-4 py-3 border-b border-gray-200">
+            <h2 class="text-sm font-semibold text-gray-900">Riwayat penggabungan</h2>
+            <p class="text-xs text-gray-600 mt-0.5">Customer dobel yang digabung ke customer ini. Pembatalan mengembalikan dokumen dan titipan dana yang dulu dipindah.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 border-b border-gray-200 text-gray-700 text-xs font-semibold">
+                    <tr>
+                        <th class="py-3 px-4">Customer digabung</th>
+                        <th class="py-3 px-4">Waktu &amp; oleh</th>
+                        <th class="py-3 px-4">Alasan</th>
+                        <th class="py-3 px-4 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 text-gray-800">
+                    @foreach ($merges as $merge)
+                        <tr>
+                            <td class="py-3 px-4">
+                                <span class="font-semibold">{{ $merge->merged?->name ?? ('#' . $merge->merged_id) }}</span>
+                                <span class="block text-xs text-gray-600 font-mono">{{ $merge->merged?->getDisplayCode() }}</span>
+                            </td>
+                            <td class="py-3 px-4 text-xs text-gray-700">{{ $merge->created_at?->format('d/m/Y H:i') }} · {{ $merge->mergedBy?->name ?? '-' }}</td>
+                            <td class="py-3 px-4 text-xs text-gray-700">{{ $merge->reason }}</td>
+                            <td class="py-3 px-4 text-right">
+                                @if ($merge->reverted_at)
+                                    <span class="text-xs text-gray-700">Dibatalkan {{ $merge->reverted_at->format('d/m/Y H:i') }} · {{ $merge->revertedBy?->name ?? '-' }}</span>
+                                @else
+                                    <button type="button"
+                                        @click="$dispatch('open-modal-revert-merge', { action: @js(route('master.customers.merge.revert', $merge)) })"
+                                        class="px-3 py-1.5 text-xs font-semibold text-red-800 bg-white border border-red-300 rounded-lg hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600">
+                                        Batalkan penggabungan
+                                    </button>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        <x-confirmation-modal name="revert-merge" variant="danger" title="Batalkan penggabungan?" confirm-text="Ya, batalkan">
+            <p class="text-sm text-gray-600">Customer yang digabung aktif lagi dan dokumen serta titipan dana yang dulu dipindah kembali ke sana. Dokumen yang dibuat setelah penggabungan tetap di customer ini.</p>
+            <label for="revert-reason" class="block text-xs font-semibold text-gray-700 mt-3">Alasan (wajib, minimal 10 karakter)</label>
+            <textarea id="revert-reason" name="reason" rows="2" required minlength="10" maxlength="500"
+                class="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-red-600 focus:border-red-600"
+                placeholder="Contoh: salah pilih customer saat menggabung"></textarea>
+        </x-confirmation-modal>
+    </div>
+    @endif
 </div>
 @endsection

@@ -111,6 +111,26 @@ it('B4: titip dana tanpa invoice tercatat sebagai deposit aktif dan jurnalnya se
     ])->assertSessionHasErrors('selected_invoices');
 });
 
+it('titip dana lewat Transfer untuk customer yang masih punya invoice terbuka: form punya pilihan Titip dana, tersimpan sebagai deposit, invoice tidak tersentuh', function () {
+    $ctx = stkContext();
+    Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+    $ctx['user']->assignRole('Super Admin');
+    $bank = ChartOfAccount::firstOrCreate(['code' => '1112.01'], ['name' => 'Bank BCA', 'type' => 'Asset', 'is_active' => true, 'is_cash_bank' => true]);
+    ChartOfAccount::firstOrCreate(['code' => config('coa.customer_deposit')], ['name' => 'Deposit Pelanggan', 'type' => 'Liability', 'is_active' => true]);
+    [$so] = stkSaleOrder($ctx, 1, ['status' => 'completed', 'total_amount' => 2000000]);
+    $invoice = ctlInvoiceWithAr($ctx, $so, 2000000);
+
+    $this->actingAs($ctx['user'])->get(route('penjualan.receipts.create'))->assertOk()->assertSee('Titip dana (tanpa invoice)');
+
+    $this->post(route('penjualan.receipts.store'), [
+        'customer_id' => $ctx['customer']->id, 'payment_date' => now()->toDateString(), 'payment_method' => 'Transfer',
+        'coa_id' => $bank->id, 'payment_reference' => 'TRF-0812', 'deposit_amount' => 1500000, 'notes' => 'Titipan transfer',
+    ])->assertSessionHasNoErrors()->assertRedirect(route('penjualan.receipts.index', ['tab' => 'titip']));
+
+    expect($ctx['customer']->fresh()->depositBalance())->toBe(1500000.0)
+        ->and((float) \App\Models\AccountReceivable::where('invoice_id', $invoice->id)->value('remaining'))->toBe(2000000.0);
+});
+
 // Audit penjualan #3: verifikasi kasir kini MENCADANGKAN saldo (tanpa memotong remaining_amount / tanpa jurnal); saldo bebas
 // (availableForCustomer) turun, liabilitas deposit tetap sampai invoice SO terbit dan melunasi piutang.
 it('B4: verifikasi kasir mencadangkan saldo dari beberapa baris deposit aktif dan refund melepasnya', function () {

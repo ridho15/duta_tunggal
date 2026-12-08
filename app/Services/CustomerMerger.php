@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AccountReceivable;
 use App\Models\Customer;
+use App\Models\CustomerMerge;
 use App\Models\Deposit;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -66,7 +67,7 @@ class CustomerMerger
             throw ValidationException::withMessages(['merge' => $message]);
         }
 
-        return DB::transaction(function () use ($survivor, $merged) {
+        return DB::transaction(function () use ($survivor, $merged, $reason) {
             $before = ['survivor' => $this->snapshot($survivor), 'merged' => $this->snapshot($merged)];
             $moved = [];
 
@@ -103,7 +104,59 @@ class CustomerMerger
                 throw new \RuntimeException("Verifikasi penggabungan customer #{$merged->id} → #{$survivor->id} gagal (angka sebelum/sesudah tidak sama); dibatalkan.");
             }
 
-            return ['moved' => $moved, 'before' => $before, 'after' => $after];
+            $log = CustomerMerge::create([
+                'survivor_id' => $survivor->id, 'merged_id' => $merged->id, 'moved' => $moved, 'before' => $before,
+                'reason' => (string) ($reason ?: 'Penggabungan customer dobel'), 'merged_by' => auth()->id(),
+            ]);
+
+            return ['moved' => $moved, 'before' => $before, 'after' => $after, 'log' => $log];
+        });
+    }
+
+    /**
+     * Membatalkan penggabungan: dokumen yang DULU dipindah dikembalikan ke customer asal, customer asal dipulihkan.
+     * Dokumen yang dibuat untuk survivor SESUDAH penggabungan tetap di survivor. Diverifikasi: jumlah dokumen gabungan tidak berubah.
+     *
+     * @throws ValidationException
+     */
+    public function revert(CustomerMerge $log, string $reason): void
+    {
+        DB::transaction(function () use ($log, $reason) {
+            $log = CustomerMerge::whereKey($log->id)->lockForUpdate()->firstOrFail();
+            $merged = Customer::withTrashed()->find($log->merged_id);
+            $survivor = Customer::withTrashed()->find($log->survivor_id);
+            if ($log->reverted_at) {
+                throw ValidationException::withMessages(['revert' => 'Penggabungan ini sudah dibatalkan sebelumnya.']);
+            }
+            if (! $merged || ! $survivor || (int) $merged->merged_into !== (int) $survivor->id) {
+                throw ValidationException::withMessages(['revert' => 'Customer asal sudah tidak tergabung ke customer ini (diubah setelah penggabungan). Pembatalan dihentikan; hubungi developer untuk dicek.']);
+            }
+            if ($survivor->merged_into) {
+                throw ValidationException::withMessages(['revert' => "Customer {$survivor->name} sudah digabung lagi ke customer lain. Batalkan penggabungan yang lebih baru dulu."]);
+            }
+
+            $total = fn () => collect(self::TABLES)->sum(fn ($t) => DB::table($t)->whereIn('customer_id', [$survivor->id, $merged->id])->count());
+            $before = $total();
+
+            foreach (self::TABLES as $table) {
+                $ids = $log->moved[$table] ?? [];
+                if ($ids !== []) {
+                    DB::table($table)->whereIn('id', $ids)->where('customer_id', $survivor->id)->update(['customer_id' => $merged->id]);
+                }
+            }
+            if (($log->moved['deposits'] ?? []) !== []) {
+                Deposit::whereIn('id', $log->moved['deposits'])->where('from_model_type', Customer::class)
+                    ->where('from_model_id', $survivor->id)->update(['from_model_id' => $merged->id]);
+            }
+
+            $merged->restore();
+            $merged->forceFill(['merged_into' => null])->save();
+
+            if ($total() !== $before) {
+                throw new \RuntimeException('Verifikasi pembatalan gagal (jumlah dokumen berubah); dibatalkan, tidak ada data yang berubah.');
+            }
+
+            $log->update(['reverted_at' => now(), 'reverted_by' => auth()->id(), 'revert_reason' => $reason]);
         });
     }
 }
