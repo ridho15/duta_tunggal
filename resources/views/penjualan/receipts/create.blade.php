@@ -226,7 +226,7 @@
                     <span>Pilih Invoice Tagihan & Alokasi Nominal</span>
                 </h2>
 
-                <div class="flex items-center gap-2" x-show="invoices.length > 0">
+                <div class="flex items-center gap-2" x-show="invoices.length > 0 && !depositMode">
                     <button
                         type="button"
                         @click="selectAllInvoices(true)"
@@ -243,6 +243,20 @@
                         Batalkan Pilihan
                     </button>
                 </div>
+            </div>
+
+            {{-- Customer punya tagihan terbuka: pilih bayar invoice atau titip dana (uang masuk tanpa dialokasikan ke invoice) --}}
+            <div x-show="customerId && invoices.length > 0 && !isLoading" x-cloak role="radiogroup" aria-label="Jenis penerimaan" class="flex flex-col sm:flex-row gap-2">
+                <button type="button" role="radio" :aria-checked="!depositMode" @click="depositMode = false"
+                        :class="!depositMode ? 'border-[#15803d] bg-emerald-50 text-[#14532d]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    Bayar invoice
+                </button>
+                <button type="button" role="radio" :aria-checked="depositMode" @click="depositMode = true; selectedInvoices = []"
+                        :class="depositMode ? 'border-[#15803d] bg-emerald-50 text-[#14532d]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    Titip dana (tanpa invoice)
+                </button>
             </div>
 
             {{-- Loading State --}}
@@ -270,19 +284,19 @@
             </div>
 
             {{-- Titip Dana / Deposit: uang masuk sebelum ada invoice (mis. customer COD membayar di muka) --}}
-            <div x-show="customerId && invoices.length === 0 && !isLoading" x-cloak class="mx-auto max-w-md p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2 text-left">
+            <div x-show="isDepositOnly" x-cloak class="mx-auto max-w-md p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-2 text-left">
                 <label for="deposit_amount_display" class="block text-xs font-bold text-blue-900">Catat sebagai Titip Dana</label>
-                <p class="text-[11px] text-blue-800">Untuk customer COD yang bayar sebelum barang dikirim.</p>
+                <p class="text-[11px] text-blue-800">Uang masuk yang belum untuk invoice tertentu, mis. customer bayar di muka. Saldonya bisa dipakai bayar invoice nanti.</p>
                 <input type="text" id="deposit_amount_display" inputmode="numeric" placeholder="1.500.000"
                        :value="depositOnlyAmount > 0 ? depositOnlyAmount.toLocaleString('id-ID') : ''"
                        @input="depositOnlyAmount = parseFloat(String($event.target.value).replace(/\D/g, '')) || 0"
                        class="w-full px-3 py-2 border border-blue-300 rounded-xl text-sm font-bold text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]">
-                <input type="hidden" name="deposit_amount" :value="invoices.length === 0 ? depositOnlyAmount : 0">
+                <input type="hidden" name="deposit_amount" :value="isDepositOnly ? depositOnlyAmount : 0">
                 <p x-show="paymentMethod === 'Deposit'" class="text-[11px] font-bold text-red-700">Metode Deposit tidak bisa menambah saldo deposit. Pilih Tunai, Transfer, Giro, atau Cek.</p>
             </div>
 
             {{-- Tabel Invoices --}}
-            <div x-show="invoices.length > 0 && !isLoading" class="border border-gray-200 rounded-xl overflow-hidden">
+            <div x-show="invoices.length > 0 && !isLoading && !depositMode" class="border border-gray-200 rounded-xl overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead class="bg-gray-50 text-gray-500 font-bold text-[11px] border-b border-gray-200">
@@ -467,10 +481,11 @@ function customerReceiptForm(config) {
         overpaymentAsDeposit: false,
         isLoading: false,
         depositOnlyAmount: 0,
+        depositMode: false,
 
         /** Customer tanpa tagihan: penerimaan dicatat sebagai titip dana (deposit). */
         get isDepositOnly() {
-            return !!this.customerId && this.invoices.length === 0 && !this.isLoading;
+            return !!this.customerId && !this.isLoading && (this.invoices.length === 0 || this.depositMode);
         },
 
         init() {
@@ -545,6 +560,7 @@ function customerReceiptForm(config) {
         },
 
         async onCustomerChange() {
+            this.depositMode = false;
             if (!this.customerId) {
                 this.invoices = [];
                 this.selectedInvoices = [];
