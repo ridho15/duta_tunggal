@@ -510,33 +510,7 @@ class DeliveryOrderController extends Controller
 
         $reason = $request->input('reason', 'Dibatalkan oleh staf.');
 
-        DB::transaction(function () use ($deliveryOrder, $reason) {
-            // 1. Lepas reservasi stok fisik jika ada
-            $this->deliveryOrderService->releaseStockReservations($deliveryOrder);
-
-            // 2. Kembalikan pemotongan stok fisik jika ada
-            if (class_exists(\App\Services\DeliveryShipments::class)) {
-                app(\App\Services\DeliveryShipments::class)->reverse($deliveryOrder, "DO {$deliveryOrder->do_number} dibatalkan: {$reason}");
-            }
-
-            // 3. Update status DO ke closed
-            $this->deliveryOrderService->updateStatus(
-                deliveryOrder: $deliveryOrder,
-                status: 'closed',
-                comments: $reason,
-                action: 'cancelled'
-            );
-
-            // 4. Sinkronisasi reservasi level SO jika service tersedia
-            if (class_exists(\App\Services\SaleOrderReservationSynchronizer::class)) {
-                app(\App\Services\SaleOrderReservationSynchronizer::class)->syncForDeliveryOrder($deliveryOrder, "DO {$deliveryOrder->do_number} dibatalkan");
-            }
-
-            // 5. Update progres pengiriman SO
-            foreach ($deliveryOrder->salesOrders as $so) {
-                $this->deliveryProgressService->forSaleOrder($so);
-            }
-        });
+        $this->deliveryOrderService->cancelUnshipped($deliveryOrder, $reason);
 
         return redirect()->route('penjualan.do.index')
             ->with('success', "Perintah Kirim {$deliveryOrder->do_number} berhasil dibatalkan. Alokasi stok persediaan telah dikembalikan.");

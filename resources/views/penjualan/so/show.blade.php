@@ -92,6 +92,16 @@
                 $canCancelSo = ! in_array($saleOrder->status, ['draft', 'request_approve', 'canceled', 'reject', 'closed'], true)
                     && \App\Http\Controllers\Penjualan\SaleOrderController::canCancelSaleOrder(auth()->user(), $saleOrder);
             @endphp
+            @php
+                $reviseBlock = $canCancelSo ? app(\App\Services\SaleOrderRevision::class)->blockReason($saleOrder) : 'n/a';
+            @endphp
+            @if($canCancelSo && $reviseBlock === null)
+                @accessRoute('penjualan.so.revise')
+                <button type="button" onclick="document.getElementById('reviseSoModal').classList.remove('hidden')" class="px-4 py-2 border border-amber-300 hover:bg-amber-50 text-amber-800 text-sm font-semibold rounded-xl transition-colors cursor-pointer">
+                    Revisi SO
+                </button>
+                @endaccessRoute
+            @endif
             @if($canCancelSo)
                 @if($soHasActiveDo)
                     <span class="px-4 py-2 border border-gray-200 text-gray-400 text-sm font-semibold rounded-xl" title="Batalkan Perintah Kirim aktif lebih dulu">Batalkan SO (ada DO aktif)</span>
@@ -353,6 +363,30 @@
                     Ya, Setujui SO
                 </button>
                 @endif
+            </div>
+        </form>
+    </div>
+</div>
+@endaccessRoute
+
+<!-- Modal Revisi SO -->
+@accessRoute('penjualan.so.revise')
+<div id="reviseSoModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
+        <h3 class="text-lg font-bold text-gray-900 m-0">Revisi {{ $saleOrder->so_number }}</h3>
+        <p class="text-sm text-gray-600">
+            SO ini dan Perintah Kirim-nya yang belum ber-Surat Jalan akan dibatalkan, reservasi stok dilepas.
+            Setelah itu form SO baru terbuka dengan isi yang sama untuk diperbaiki dan diajukan approve lagi.
+        </p>
+        <form method="POST" action="{{ route('penjualan.so.revise', $saleOrder->id) }}" class="flex flex-col gap-3">
+            @csrf
+            <div class="flex flex-col gap-1">
+                <label class="text-xs font-semibold text-gray-700">Alasan Revisi <span class="text-red-500">*</span></label>
+                <textarea name="reason" rows="3" required minlength="5" placeholder="Salah tipe barang" class="border border-gray-300 rounded-xl p-3 text-sm focus:outline-none focus:border-amber-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 mt-2">
+                <button type="button" onclick="document.getElementById('reviseSoModal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer">Ya, Revisi SO</button>
             </div>
         </form>
     </div>
