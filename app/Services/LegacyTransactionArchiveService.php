@@ -166,18 +166,12 @@ class LegacyTransactionArchiveService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-        if ($sourceNames === []) {
-            return array_keys(self::SOURCES);
+        $sources = LegacyV1MigrationService::normalizeSourceList($sourceNames);
+        if ($sources === []) {
+            return array_keys(LegacyV1MigrationService::sources());
         }
 
-        foreach ($sourceNames as $sourceName) {
-            if (! isset(self::SOURCES[$sourceName])) {
-                throw new InvalidArgumentException('Source tidak valid. Gunakan inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return $sources;
     }
 
     private function normalizeTables(?string $only): array
@@ -205,7 +199,7 @@ class LegacyTransactionArchiveService
 
     private function resolveSource(string $sourceName): array
     {
-        return self::SOURCES[$sourceName] ?? throw new InvalidArgumentException('Source legacy tidak dikenal.');
+        return LegacyV1MigrationService::sourceMeta($sourceName) ?? (self::SOURCES[$sourceName] ?? throw new InvalidArgumentException('Source legacy tidak dikenal.'));
     }
 
     private function legacyTable(array $source, string $table): string

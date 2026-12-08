@@ -390,7 +390,7 @@ class LegacySalesOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $partyCode, $partyCode]
             : [$partyCode];
 
@@ -410,7 +410,7 @@ class LegacySalesOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $productCode, $productCode]
             : [$productCode];
 
@@ -430,7 +430,7 @@ class LegacySalesOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $partyCode, $partyCode]
             : [$partyCode];
 
@@ -443,7 +443,7 @@ class LegacySalesOrderRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $productCode, $productCode]
             : [$productCode];
 
@@ -487,7 +487,7 @@ class LegacySalesOrderRehydrationService
 
     private function legacySoNumber(string $sourceName, int $legacyId): string
     {
-        $prefix = $sourceName === 'inventory_cab' ? 'CAB' : 'INV';
+        $prefix = LegacyV1MigrationService::docTag($sourceName);
 
         return sprintf('LEGACY-SO-%s-%08d', $prefix, $legacyId);
     }
@@ -588,25 +588,13 @@ class LegacySalesOrderRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source rehydrasi sales harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     /** Opsi command --inventory[-cab]-cabang-id / -warehouse-id menimpa target semua dokumen; kosong = per toko V1 dokumen (documentTarget). */
     private function sourceTarget(string $sourceName, array $options): array
     {
-        $prefix = $sourceName === 'inventory_cab' ? 'inventory_cab_' : 'inventory_';
+        $prefix = $sourceName === 'inventory' ? 'inventory_' : 'inventory_cab_';
 
         return [
             'cabang_id' => (int) ($options[$prefix . 'cabang_id'] ?? 0),

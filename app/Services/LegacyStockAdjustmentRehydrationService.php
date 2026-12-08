@@ -50,7 +50,7 @@ class LegacyStockAdjustmentRehydrationService
         $this->preloadProductMap();
 
         foreach ($sourceNames as $sourceName) {
-            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId);
+            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory' ? $inventoryWarehouseId : $inventoryCabWarehouseId);
             $warehouseId = implode(', ', array_unique($placeWarehouse));
             $skippedPlace = 0;
 
@@ -205,7 +205,7 @@ class LegacyStockAdjustmentRehydrationService
         }
 
         // 'CAB-' hanya untuk data lama yang diimpor dengan --key-prefix=CAB-.
-        $candidates = $sourceName === 'inventory_cab' ? [$code, 'CAB-' . $code] : [$code];
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName) ? [$code, 'CAB-' . $code] : [$code];
         foreach ($candidates as $candidate) {
             if (isset($this->productMap[$candidate])) {
                 return $this->productMap[$candidate];
@@ -274,19 +274,7 @@ class LegacyStockAdjustmentRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

@@ -49,7 +49,7 @@ class LegacyStockTransferRehydrationService
         $this->preloadProductMap();
 
         foreach ($sourceNames as $sourceName) {
-            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory_cab' ? $inventoryCabWarehouseId : $inventoryWarehouseId);
+            $placeWarehouse = $this->placeWarehouses($sourceName, $sourceName === 'inventory' ? $inventoryWarehouseId : $inventoryCabWarehouseId);
             $warehouseId = implode(', ', array_unique($placeWarehouse));
 
             $totalDocuments = $this->documentsQuery($sourceName, $dateFrom, $dateTo, 0)->count();
@@ -306,19 +306,7 @@ class LegacyStockTransferRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     private function resolveCreatedBy(mixed $createdBy): int

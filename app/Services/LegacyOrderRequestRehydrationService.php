@@ -267,7 +267,7 @@ class LegacyOrderRequestRehydrationService
             return null;
         }
 
-        $candidates = $sourceName === 'inventory_cab'
+        $candidates = LegacyV1MigrationService::isCabangSource($sourceName)
             ? ['CAB-' . $productCode, $productCode]
             : [$productCode];
 
@@ -303,26 +303,18 @@ class LegacyOrderRequestRehydrationService
 
     private function requestTable(string $sourceName): string
     {
-        return match ($sourceName) {
-            'inventory' => 'inventory.knr_requests',
-            'inventory_cab' => 'inventory_cab.dtm_requests',
-            default => throw new InvalidArgumentException('Source tidak valid.'),
-        };
+        return LegacyV1MigrationService::database($sourceName) . '.' . LegacyV1MigrationService::prefix($sourceName) . '_requests';
     }
 
     private function detailTable(string $sourceName): string
     {
-        return match ($sourceName) {
-            'inventory' => 'inventory.knr_requests_detail',
-            'inventory_cab' => 'inventory_cab.dtm_requests_detail',
-            default => throw new InvalidArgumentException('Source tidak valid.'),
-        };
+        return LegacyV1MigrationService::database($sourceName) . '.' . LegacyV1MigrationService::prefix($sourceName) . '_requests_detail';
     }
 
     /** Order request V2 tidak punya gudang; cabang disimpan per item. Opsi command menimpa semua; null = per toko V1 dokumen (documentTarget). */
     private function resolveTarget(string $sourceName, array $options): ?array
     {
-        $cabangId = (int) ($options[$sourceName === 'inventory_cab' ? 'inventory_cab_cabang_id' : 'inventory_cabang_id'] ?? 0);
+        $cabangId = (int) ($options[$sourceName === 'inventory' ? 'inventory_cabang_id' : 'inventory_cab_cabang_id'] ?? 0);
 
         return $cabangId > 0 ? ['cabang_id' => $cabangId] : null;
     }
@@ -410,19 +402,7 @@ class LegacyOrderRequestRehydrationService
 
     private function normalizeSources(array $sourceNames): array
     {
-        $sourceNames = array_values(array_filter(array_map('trim', $sourceNames)));
-
-        if ($sourceNames === []) {
-            return ['inventory', 'inventory_cab'];
-        }
-
-        foreach ($sourceNames as $sourceName) {
-            if (! in_array($sourceName, ['inventory', 'inventory_cab'], true)) {
-                throw new InvalidArgumentException('Source harus inventory atau inventory_cab.');
-            }
-        }
-
-        return array_values(array_unique($sourceNames));
+        return LegacyV1MigrationService::normalizeSourceList($sourceNames);
     }
 
     private function resolveCreatedBy(mixed $createdBy): int
