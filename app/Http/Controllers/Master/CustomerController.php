@@ -198,7 +198,12 @@ class CustomerController extends Controller
 
         $remainingLimit = max(0, (float) $customer->kredit_limit - $totalAR);
 
-        return view('master.customer.show', compact('customer', 'recentSales', 'totalAR', 'remainingLimit'));
+        $merges = \App\Support\Access::isSuper(auth()->user())
+            ? \App\Models\CustomerMerge::with(['survivor:id,name,code', 'merged:id,name,code', 'mergedBy:id,name', 'revertedBy:id,name'])
+                ->where('survivor_id', $customer->id)->latest('id')->limit(20)->get()
+            : collect();
+
+        return view('master.customer.show', compact('customer', 'recentSales', 'totalAR', 'remainingLimit', 'merges'));
     }
 
     /**

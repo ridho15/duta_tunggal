@@ -121,3 +121,47 @@ it('customers:merge: CSV tanpa kolom yang benar ditolak', function () {
     $this->artisan('customers:merge', ['csv' => $csv])->expectsOutputToContain('survivor_id dan merged_id')->assertFailed();
     $this->artisan('customers:merge', ['csv' => '/tmp/tidak-ada-'.uniqid().'.csv'])->expectsOutputToContain('tidak ditemukan')->assertFailed();
 });
+
+it('menu Gabung Customer: Owner melihat pratinjau, menggabung dengan alasan, lalu membatalkan; dokumen & titipan kembali ke asal', function () {
+    [$ctx, $a, $b] = mrgScenario();
+    $owner = ctlUser($ctx, 'Owner');
+    $merger = app(CustomerMerger::class);
+    $beforeB = $merger->snapshot($b);
+
+    $this->actingAs($owner)->get(route('master.customers.show', $a))->assertOk()->assertSee('Gabung Customer Dobel');
+    $this->actingAs($owner)->get(route('master.customers.merge.create', ['customer' => $a->id, 'merged_id' => $b->id]))->assertOk()
+        ->assertSee('Saldo titipan dana')->assertSee('Rp 2.000.000')->assertSee('Tukar: pertahankan', false);
+
+    $this->actingAs($owner)->post(route('master.customers.merge.store', $a), ['merged_id' => $b->id, 'reason' => 'pendek'])
+        ->assertSessionHasErrors('reason');
+    $this->actingAs($owner)->post(route('master.customers.merge.store', $a), ['merged_id' => $b->id, 'reason' => 'Customer dobel, NPWP sama'])
+        ->assertRedirect(route('master.customers.show', $a));
+    expect(Customer::withTrashed()->find($b->id)->merged_into)->toBe($a->id)
+        ->and($merger->snapshot($a->fresh())['deposit'])->toBe(2000000.0);
+
+    $log = \App\Models\CustomerMerge::firstOrFail();
+    $this->actingAs($owner)->get(route('master.customers.show', $a))->assertOk()->assertSee('Batalkan penggabungan');
+
+    // Dokumen baru setelah penggabungan tetap di survivor saat dibatalkan
+    stkSaleOrder($ctx, 1, ['status' => 'approved', 'total_amount' => 750000]);
+    $this->actingAs($owner)->post(route('master.customers.merge.revert', $log), ['reason' => 'Salah pilih customer saat menggabung'])
+        ->assertRedirect(route('master.customers.show', $b->id));
+
+    $b = Customer::find($b->id);
+    expect($b)->not->toBeNull()->and($b->merged_into)->toBeNull()
+        ->and($merger->snapshot($b))->toBe($beforeB)
+        ->and($merger->snapshot($a->fresh())['documents']['sale_orders'])->toBe(2)
+        ->and($log->fresh()->reverted_at)->not->toBeNull();
+
+    $this->actingAs($owner)->post(route('master.customers.merge.revert', $log), ['reason' => 'Coba batalkan dua kali'])
+        ->assertSessionHas('error', 'Penggabungan ini sudah dibatalkan sebelumnya.');
+});
+
+it('menu Gabung Customer hanya untuk Owner / Super Admin', function () {
+    [$ctx, $a, $b] = mrgScenario();
+    $kasir = ctlUser($ctx, 'Kasir');
+
+    $this->actingAs($kasir)->get(route('master.customers.merge.create', $a))->assertForbidden();
+    $this->actingAs($kasir)->post(route('master.customers.merge.store', $a), ['merged_id' => $b->id, 'reason' => 'Customer dobel, NPWP sama'])->assertForbidden();
+    expect(Customer::find($b->id))->not->toBeNull();
+});

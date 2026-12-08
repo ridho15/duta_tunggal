@@ -726,6 +726,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         // Master Customer
         Route::get('/customer/api/generate-code', [\App\Http\Controllers\Master\CustomerController::class, 'generateCode'])->name('customers.generate-code');
         Route::get('/customer/api/check-duplicates', [\App\Http\Controllers\Master\CustomerController::class, 'checkDuplicates'])->name('customers.check-duplicates');
+        Route::get('/customer/{customer}/gabung', [\App\Http\Controllers\Master\CustomerMergeController::class, 'create'])->name('customers.merge.create');
+        Route::post('/customer/{customer}/gabung', [\App\Http\Controllers\Master\CustomerMergeController::class, 'store'])->name('customers.merge.store');
+        Route::post('/customer-gabung/{merge}/batal', [\App\Http\Controllers\Master\CustomerMergeController::class, 'revert'])->name('customers.merge.revert');
         Route::resource('customer', \App\Http\Controllers\Master\CustomerController::class)->names('customers');
 
         // Master Supplier
