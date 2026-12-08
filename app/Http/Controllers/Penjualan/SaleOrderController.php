@@ -258,8 +258,8 @@ class SaleOrderController extends Controller
             $prefillTaxType = $this->formTaxType($copyFrom->saleOrderItem->first()?->tipe_pajak);
         }
 
-        // Master customer TIDAK dikirim di halaman ini: hanya customer terpilih (input lama / penawaran); sisanya dicari lewat AJAX (searchCustomers).
-        $customers = CustomerPicker::prefill([old('customer_id'), $selectedQuotation?->customer_id]);
+        // Master customer TIDAK dikirim di halaman ini: hanya customer terpilih (input lama / penawaran / copy_from); sisanya dicari lewat AJAX (searchCustomers).
+        // ($customers sudah disiapkan di atas lewat $prefillCustomerId.)
 
         $nextSoNumber = $this->salesOrderService->generateSoNumber($canAccessAll ? null : $user?->cabang_id);
 

@@ -32,9 +32,9 @@ class DeliveryOrderTransitions
      * @var array<string, array<int, string>>
      */
     public const MATRIX = [
-        'draft' => ['request_stock', 'request_approve', 'request_close'],
-        'request_stock' => ['approved', 'reject', 'request_approve', 'request_close'],
-        'request_approve' => ['approved', 'reject', 'request_close', 'request_stock'],
+        'draft' => ['request_stock', 'request_approve', 'request_close', 'closed'],
+        'request_stock' => ['approved', 'reject', 'request_approve', 'request_close', 'closed'],
+        'request_approve' => ['approved', 'reject', 'request_close', 'request_stock', 'closed'],
         'reject' => ['request_stock', 'request_approve', 'approved', 'draft'],
         'approved' => ['sent', 'closed', 'delivery_failed', 'completed'],
         'confirmed' => ['sent', 'closed', 'delivery_failed', 'completed'],
@@ -50,6 +50,7 @@ class DeliveryOrderTransitions
 
     /** Transisi (dari→ke) yang wajib menyertakan alasan. */
     private const REASON_REQUIRED = [
+        'draft>closed', 'request_stock>closed', 'request_approve>closed',
         'approved>closed', 'confirmed>closed', 'partial>closed', 'delivery_failed>closed',
         '*>delivery_failed',
     ];

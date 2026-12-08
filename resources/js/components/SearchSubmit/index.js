@@ -18,7 +18,7 @@ document.addEventListener('keydown', (event) => {
 const wireIcon = (input) => {
     if (!isGetForm(input.form) || input.dataset.searchWired) return;
     const holder = input.parentElement;
-    const svg = holder?.querySelector(':scope > svg, :scope > span > svg');
+    const svg = holder?.querySelector(':scope > svg, :scope > span > svg, :scope > div.pointer-events-none > svg');
     if (!svg) return;
     const target = svg.parentElement === holder ? svg : svg.parentElement;
     input.dataset.searchWired = '1';

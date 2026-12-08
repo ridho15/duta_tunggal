@@ -140,7 +140,9 @@ it('menu Gabung Customer: Owner melihat pratinjau, menggabung dengan alasan, lal
         ->and($merger->snapshot($a->fresh())['deposit'])->toBe(2000000.0);
 
     $log = \App\Models\CustomerMerge::firstOrFail();
-    $this->actingAs($owner)->get(route('master.customers.show', $a))->assertOk()->assertSee('Batalkan penggabungan');
+    $this->actingAs($owner)->get(route('master.customers.show', $a))->assertOk()
+        ->assertSee('Batalkan penggabungan')
+        ->assertSee('Rp 2.000.000');
 
     // Dokumen baru setelah penggabungan tetap di survivor saat dibatalkan
     stkSaleOrder($ctx, 1, ['status' => 'approved', 'total_amount' => 750000]);
@@ -153,8 +155,29 @@ it('menu Gabung Customer: Owner melihat pratinjau, menggabung dengan alasan, lal
         ->and($merger->snapshot($a->fresh())['documents']['sale_orders'])->toBe(2)
         ->and($log->fresh()->reverted_at)->not->toBeNull();
 
+    $this->actingAs($owner)->get(route('master.customers.show', $b))->assertOk()->assertSee('Rp 2.000.000');
+    $this->actingAs($owner)->get(route('master.customers.show', $a))->assertOk()->assertDontSee('Rp 2.000.000');
+
     $this->actingAs($owner)->post(route('master.customers.merge.revert', $log), ['reason' => 'Coba batalkan dua kali'])
         ->assertSessionHas('error', 'Penggabungan ini sudah dibatalkan sebelumnya.');
+});
+
+it('profil customer menampilkan jumlah seluruh baris deposit aktif milik customer', function () {
+    $ctx = stkContext();
+    $owner = ctlUser($ctx, 'Owner');
+    $coa = \App\Models\ChartOfAccount::firstOrCreate(['code' => '2160.04'], ['name' => 'Deposit Pelanggan', 'type' => 'Liability', 'is_active' => true, 'opening_balance' => 0]);
+
+    foreach ([1200000, 800000] as $amount) {
+        Deposit::create([
+            'from_model_type' => Customer::class, 'from_model_id' => $ctx['customer']->id, 'amount' => $amount, 'used_amount' => 0,
+            'remaining_amount' => $amount, 'coa_id' => $coa->id, 'status' => 'active', 'created_by' => $ctx['user']->id, 'deposit_number' => 'DEP-'.uniqid(),
+        ]);
+    }
+
+    $this->actingAs($owner)->get(route('master.customers.show', $ctx['customer']))
+        ->assertOk()
+        ->assertSee('Saldo Titip (Deposit)')
+        ->assertSee('Rp 2.000.000');
 });
 
 it('menu Gabung Customer hanya untuk Owner / Super Admin', function () {

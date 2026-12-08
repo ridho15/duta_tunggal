@@ -102,7 +102,7 @@
                                 'subtext' => $cb->kode ?? '',
                                 'badge' => $cb->kode ?? ''
                             ])"
-                            :value="old('cabang_id', $user?->cabang_id)"
+                            :value="old('cabang_id', $selectedQuotation?->cabang_id ?? $copyFrom?->cabang_id ?? $user?->cabang_id)"
                             placeholder="-- Pilih Cabang --"
                             :required="true"
                         />

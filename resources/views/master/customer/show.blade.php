@@ -82,7 +82,7 @@
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <p class="text-xs font-semibold text-gray-500">Saldo Titip (Deposit)</p>
-            <p class="text-2xl font-bold text-blue-600 mt-1">Rp {{ number_format($customer->deposit?->balance ?? 0, 0, ',', '.') }}</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">Rp {{ number_format($customer->depositBalance(), 0, ',', '.') }}</p>
         </div>
     </div>
 
