@@ -48,6 +48,7 @@ class ChartOfAccountSeeder extends Seeder
             '1113' => 'DEPOSITO',
             '1113.01' => 'DEPOSITO BANK PANIN',
             '1120' => 'PIUTANG DAGANG',
+            '1120.01' => 'PIUTANG DAGANG',
             '1121' => 'PIUTANG MARKET PLACE',
             '1121.01' => 'PIUTANG TOKOPEDIA',
             '1121.02' => 'PIUTANG SHOPEE',

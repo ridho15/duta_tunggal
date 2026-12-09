@@ -440,7 +440,8 @@ class InvoiceObserver
 
         // Smart Leaf Resolution: pastikan akun piutang dan pendapatan bukan akun induk (parent header)
         if ($arCoa && $arCoa->isParent()) {
-            $leafAr = $arCoa->firstLeaf();
+            // Piutang: turun ke sub-akun 1120.xx sendiri, jangan ke cabang Market Place (laporan 9 Des 2026).
+            $leafAr = $arCoa->ownLeaf() ?? $arCoa->firstLeaf();
             if ($leafAr) {
                 Log::info("postSalesInvoice: Akun Piutang '{$arCoa->code}' merupakan akun induk; dialihkan ke sub-akun transaksi '{$leafAr->code}'.", [
                     'invoice_id' => $invoice->id,
