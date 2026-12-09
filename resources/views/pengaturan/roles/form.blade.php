@@ -99,6 +99,10 @@
         </div>
     </form>
 
+    @if ($role && ! $isSuperRole && isset($work))
+        @include('pengaturan.roles._work_hours')
+    @endif
+
     @if ($role)
         @include('pengaturan.roles._history', ['history' => $history])
     @endif

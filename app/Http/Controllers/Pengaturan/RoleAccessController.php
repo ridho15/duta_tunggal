@@ -134,6 +134,7 @@ class RoleAccessController extends Controller
             'nameLocked' => $this->isBuiltIn($role),
             'isSuperRole' => $this->isSuperRole($role),
             'usersCount' => $role->users()->count(),
+            'work' => \App\Support\WorkHours::config(),
         ]);
     }
 

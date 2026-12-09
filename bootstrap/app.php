@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(\App\Http\Middleware\IncreaseMemoryLimit::class);
         // Checklist Peran & Hak Akses (27 Nov 2026): tolak route halaman/aksi yang tidak dicentang
+        // Jam kerja sistem & lembur per peran (Pengaturan → Jam Kerja Sistem); nonaktif sampai Owner menyalakannya.
+        $middleware->web(append: [\App\Http\Middleware\EnforceWorkHours::class]);
         $middleware->web(append: [\App\Http\Middleware\EnforceAccess::class]);
         // Audit trail: IP, perangkat, halaman & aksi untuk setiap perubahan; satu simpan = satu kelompok (batch)
         $middleware->web(append: [\App\Http\Middleware\AuditRequestContext::class]);
