@@ -25,7 +25,9 @@ class ProductStockList
             ->where(fn ($q) => $q->whereNull('w.is_transit')->orWhere('w.is_transit', false))
             ->when($restricted, fn ($q) => $q->whereIn('w.cabang_id', $user->cabangIds()))
             ->when($filters['sku_from'] ?? null, fn ($q, $v) => $q->where('p.sku', '>=', $v))
-            ->when($filters['sku_to'] ?? null, fn ($q, $v) => $q->where('p.sku', '<=', $v))
+            // "Sampai" ikut mencakup kode yang diawali nilai itu: ETBG s/d ETBG = semua ETBG… (laporan 9 Des 2026: hasil 0).
+            ->when($filters['sku_to'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('p.sku', '<=', $v)
+                ->orWhere('p.sku', 'like', str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $v).'%')))
             ->when($filters['cabang_id'] ?? null, fn ($q, $v) => $q->where('w.cabang_id', $v))
             ->when($filters['warehouse_id'] ?? null, fn ($q, $v) => $q->where('s.warehouse_id', $v))
             ->when($filters['tipe_pajak'] ?? null, fn ($q, $v) => $q->where('p.tipe_pajak', $v))

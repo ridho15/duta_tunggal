@@ -102,6 +102,9 @@ it('Cetak Banyak Produk: rentang kode, qty kosong, nilai hanya untuk yang berhak
         ->assertSee($this->ctx['product']->sku)->assertDontSee('ZZZ-0001');
     $this->get(route('laporan.cetak-produk.index', ['include_zero' => 1, 'sku_from' => 'ZZZ']))->assertOk()
         ->assertSee('ZZZ-0001')->assertDontSee($this->ctx['product']->sku);
+    // Rentang awalan: zzz s/d zzz (huruf kecil) mencakup ZZZ-0001
+    $this->get(route('laporan.cetak-produk.index', ['include_zero' => 1, 'sku_from' => 'zzz', 'sku_to' => 'zzz']))->assertOk()
+        ->assertSee('ZZZ-0001')->assertDontSee($this->ctx['product']->sku);
     $this->get(route('laporan.cetak-produk.index', ['with_value' => 1]))->assertOk()->assertSee('Nilai persediaan')->assertSee('Rp 30.000');
     $this->get(route('laporan.cetak-produk.pdf', ['with_value' => 1]))->assertOk();
 
