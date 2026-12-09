@@ -159,6 +159,16 @@ class DeliveryOrder extends Model
     /**
      * Memeriksa apakah Delivery Order ini sudah memiliki Surat Jalan (SJ) yang diterbitkan (status Terbit / STATUS_ISSUED).
      */
+    /**
+     * Barang DO sudah dicek checker ("Semua sesuai – KIRIM"): fisik barang dianggap sudah disiapkan untuk keluar,
+     * jadi DO tidak boleh lagi dibatalkan (laporan operasional 8 Des 2026: stok seolah kembali padahal barang tetap keluar).
+     */
+    public function isCheckerConfirmed(): bool
+    {
+        return $this->status === 'confirmed'
+            || \App\Models\DeliveryOrderItemCheck::whereIn('delivery_order_item_id', $this->deliveryOrderItem()->select('id'))->exists();
+    }
+
     public function hasIssuedSuratJalan(): bool
     {
         return $this->suratJalan()

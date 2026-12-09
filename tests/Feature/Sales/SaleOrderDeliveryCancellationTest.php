@@ -140,3 +140,23 @@ it('Revisi SO ditolak bila DO sudah ber-Surat Jalan, tidak ada yang berubah', fu
 
     expect($do->fresh()->status)->toBe('approved')->and($so->fresh()->status)->toBe('approved');
 });
+
+it('DO yang sudah dikonfirmasi checker tidak bisa dibatalkan atau ikut Revisi SO, stok tidak kembali', function () {
+    $ctx = stkContext();
+    stkSetStock($ctx['product'], $ctx['warehouse'], 20);
+    [$so, $item] = stkSaleOrder($ctx, 5);
+    $do = stkDeliveryOrder($ctx, $so, $item, 5, 'approved');
+    \App\Models\DeliveryOrderItemCheck::create(['delivery_order_item_id' => $do->deliveryOrderItem()->value('id'), 'checked_by' => $ctx['user']->id, 'checked_at' => now()]);
+    $do->update(['status' => 'confirmed']);
+    $stockBefore = (float) \App\Models\InventoryStock::where('product_id', $ctx['product']->id)->where('warehouse_id', $ctx['warehouse']->id)->value('qty_available');
+
+    $manager = cancelUser($ctx, 'Sales Manager');
+    $this->actingAs($manager)->post(route('penjualan.do.cancel', $do), ['reason' => 'Coba batal'])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'dikonfirmasi checker'));
+    $this->actingAs($manager)->post(route('penjualan.so.revise', $so), ['reason' => 'Salah tipe barang'])
+        ->assertSessionHas('error', fn ($m) => str_contains($m, 'dikonfirmasi checker'));
+
+    expect($do->fresh()->status)->toBe('confirmed')
+        ->and($so->fresh()->status)->toBe('approved')
+        ->and((float) \App\Models\InventoryStock::where('product_id', $ctx['product']->id)->where('warehouse_id', $ctx['warehouse']->id)->value('qty_available'))->toBe($stockBefore);
+});

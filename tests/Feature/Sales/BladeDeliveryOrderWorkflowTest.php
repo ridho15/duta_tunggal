@@ -364,6 +364,29 @@ class BladeDeliveryOrderWorkflowTest extends TestCase
         $this->assertSame($before, \App\Models\DeliveryOrder::count());
     }
 
+    public function test_do_dari_gudang_nonaktif_ditolak_dan_tidak_ditawarkan(): void
+    {
+        // Laporan 8 Des: stok gudang yang bukan milik usaha ini (data migrasi) ikut terpakai lewat DO.
+        InventoryStock::updateOrCreate(
+            ['warehouse_id' => $this->warehouseB->id, 'product_id' => $this->product->id],
+            ['qty_available' => 50, 'qty_reserved' => 0]
+        );
+        $this->warehouseB->update(['status' => 0]);
+        $so = $this->createSampleSaleOrder(5);
+        $soItem = $so->saleOrderItem->first();
+        $before = \App\Models\DeliveryOrder::count();
+
+        $this->actingAs($this->user)->get(route('penjualan.do.create', ['so_id' => $so->id]))
+            ->assertOk()->assertDontSee($this->warehouseB->name);
+
+        $this->actingAs($this->user)->post(route('penjualan.do.store'), [
+            'sale_order_id' => $so->id,
+            'items' => [['item_id' => $soItem->id, 'product_id' => $this->product->id, 'warehouses' => [$this->warehouseB->id => 5]]],
+        ])->assertSessionHas('error', fn ($m) => str_contains($m, 'tidak aktif'));
+
+        $this->assertSame($before, \App\Models\DeliveryOrder::count());
+    }
+
     public function test_delivery_order_creation_validates_positive_quantity(): void
     {
         $so = $this->createSampleSaleOrder(10);
