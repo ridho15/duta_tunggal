@@ -500,10 +500,13 @@ class SaleOrderController extends Controller
         });
         });
         $soNumber = $saleOrder->so_number;
+        $autoReason = $status === 'request_approve' ? app(\App\Services\SaleOrderAutoApproval::class)->attempt($saleOrder->fresh()) : null;
 
-        $msg = $status === 'request_approve'
-            ? "Pesanan Penjualan {$soNumber} berhasil disimpan dan diajukan untuk persetujuan."
-            : "Pesanan Penjualan {$soNumber} berhasil disimpan sebagai draft.";
+        $msg = $autoReason !== null
+            ? "Pesanan Penjualan {$soNumber} disimpan dan langsung Disetujui otomatis. {$autoReason}"
+            : ($status === 'request_approve'
+                ? "Pesanan Penjualan {$soNumber} berhasil disimpan dan diajukan untuk persetujuan."
+                : "Pesanan Penjualan {$soNumber} berhasil disimpan sebagai draft.");
 
         return redirect()->route('penjualan.so.show', $saleOrder->id)->with('success', $msg);
     }
@@ -698,10 +701,13 @@ class SaleOrderController extends Controller
             }
             $saleOrder->update(['total_amount' => $total]);
         });
+        $autoReason = $status === 'request_approve' ? app(\App\Services\SaleOrderAutoApproval::class)->attempt($saleOrder->fresh()) : null;
 
-        $msg = $status === 'request_approve'
-            ? "Perubahan Pesanan Penjualan {$saleOrder->so_number} disimpan dan diajukan untuk persetujuan."
-            : "Perubahan Pesanan Penjualan {$saleOrder->so_number} disimpan sebagai draft.";
+        $msg = $autoReason !== null
+            ? "Perubahan Pesanan Penjualan {$saleOrder->so_number} disimpan dan langsung Disetujui otomatis. {$autoReason}"
+            : ($status === 'request_approve'
+                ? "Perubahan Pesanan Penjualan {$saleOrder->so_number} disimpan dan diajukan untuk persetujuan."
+                : "Perubahan Pesanan Penjualan {$saleOrder->so_number} disimpan sebagai draft.");
 
         return redirect()->route('penjualan.so.show', $saleOrder->id)->with('success', $msg);
     }
@@ -800,9 +806,9 @@ class SaleOrderController extends Controller
             'approved' => [
                 'done' => $isSoApproved,
                 'active' => $saleOrder->status === 'request_approve',
-                'title' => 'Diapprove '.($saleOrder->cashier_approved_at ? 'kasir' : 'atasan'),
+                'title' => $saleOrder->auto_approved_reason ? 'Disetujui otomatis' : 'Diapprove '.($saleOrder->cashier_approved_at ? 'kasir' : 'atasan'),
                 'info' => $isSoApproved
-                    ? ($saleOrder->approve_at ? $saleOrder->approve_at->format('d M').' · '.($saleOrder->approveBy->name ?? 'Approver') : 'Disetujui')
+                    ? ($saleOrder->approve_at ? $saleOrder->approve_at->format('d M').' · '.($saleOrder->auto_approved_reason ? 'Sistem' : ($saleOrder->approveBy->name ?? 'Approver')) : 'Disetujui')
                     : ($saleOrder->status === 'request_approve' ? 'Menunggu persetujuan' : 'Belum diapprove'),
             ],
             'do' => [

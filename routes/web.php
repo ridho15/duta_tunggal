@@ -811,6 +811,10 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::put('/pengguna/{user}/akses', [\App\Http\Controllers\Pengaturan\UserAccessController::class, 'update'])->name('users.access.update');
         Route::post('/pengguna/{user}/akses/salin', [\App\Http\Controllers\Pengaturan\UserAccessController::class, 'copyFrom'])->name('users.access.copy');
         Route::post('/pengguna/{user}/akses/reset', [\App\Http\Controllers\Pengaturan\UserAccessController::class, 'reset'])->name('users.access.reset');
+        // Jam kerja sistem & lembur per peran, khusus Owner / Super Admin
+        Route::get('/jam-kerja', [\App\Http\Controllers\Pengaturan\WorkHoursController::class, 'edit'])->name('work-hours.edit');
+        Route::put('/jam-kerja', [\App\Http\Controllers\Pengaturan\WorkHoursController::class, 'update'])->name('work-hours.update');
+        Route::put('/peran/{role}/jam-kerja', [\App\Http\Controllers\Pengaturan\WorkHoursController::class, 'updateRole'])->name('roles.work-hours.update');
         Route::post('/peran/{role}/duplikat', [\App\Http\Controllers\Pengaturan\RoleAccessController::class, 'duplicate'])->name('roles.duplicate');
         Route::resource('peran', \App\Http\Controllers\Pengaturan\RoleAccessController::class)
             ->except(['show'])
@@ -821,6 +825,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
             ->parameters(['pengguna' => 'user']);
         Route::get('/audit-trail', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'index'])->name('audit-trail.index');
         Route::get('/audit-trail/{activity}', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'show'])->name('audit-trail.show')->whereNumber('activity');
+        Route::put('/aturan-persetujuan/approve-otomatis-so', [\App\Http\Controllers\Pengaturan\ApprovalRuleController::class, 'updateAutoSaleOrder'])->name('approval-rules.auto-so');
         Route::resource('aturan-persetujuan', \App\Http\Controllers\Pengaturan\ApprovalRuleController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->names('approval-rules')

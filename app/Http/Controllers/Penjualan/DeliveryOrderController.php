@@ -546,6 +546,9 @@ class DeliveryOrderController extends Controller
     public function confirmStock(DeliveryOrder $deliveryOrder): RedirectResponse
     {
         abort_unless($this->canRespond('gudang.kiriman.confirm'), 403);
+        if ($denial = \App\Support\HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return back()->with('error', $denial);
+        }
 
         try {
             $this->deliveryOrderService->confirmStock($deliveryOrder);
@@ -562,6 +565,9 @@ class DeliveryOrderController extends Controller
     public function send(DeliveryOrder $deliveryOrder): RedirectResponse
     {
         abort_unless($this->canRespond('penjualan.do.send'), 403);
+        if ($denial = \App\Support\HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return back()->with('error', $denial);
+        }
 
         try {
             app(DeliveryOrderTransitions::class)->to($deliveryOrder, 'sent', ['source' => 'blade']);

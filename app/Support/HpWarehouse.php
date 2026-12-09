@@ -81,6 +81,39 @@ class HpWarehouse
         return static::options($user)->contains('id', (int) $warehouseId);
     }
 
+    /**
+     * Gudang yang dipakai DO: gudang DO + gudang sumber per barang. User yang dibatasi gudang hanya boleh mengerjakan DO
+     * yang SEMUA gudangnya termasuk penugasannya (laporan 9 Des 2026: user bisa mengirim dari gudang yang tidak ditugaskan).
+     *
+     * @return int[] gudang DO yang tidak boleh dikerjakan user (kosong = boleh)
+     */
+    public static function deniedForDeliveryOrder(User $user, \App\Models\DeliveryOrder $deliveryOrder): array
+    {
+        if (\App\Support\MenuAccess::isSuper($user)) {
+            return [];
+        }
+        $ids = \Illuminate\Support\Facades\DB::table('delivery_order_item_warehouse_sources as s')
+            ->join('delivery_order_items as i', 'i.id', '=', 's.delivery_order_item_id')
+            ->where('i.delivery_order_id', $deliveryOrder->id)->whereNull('s.deleted_at')->whereNull('i.deleted_at')
+            ->pluck('s.warehouse_id')->push($deliveryOrder->warehouse_id)
+            ->filter()->map(fn ($id) => (int) $id)->unique()->values();
+
+        return $ids->reject(fn (int $id) => static::allows($user, $id))->values()->all();
+    }
+
+    /** Pesan tolak (sebab + solusi) bila DO memakai gudang di luar penugasan user; null bila boleh. */
+    public static function deliveryOrderDenial(User $user, \App\Models\DeliveryOrder $deliveryOrder): ?string
+    {
+        $denied = static::deniedForDeliveryOrder($user, $deliveryOrder);
+        if ($denied === []) {
+            return null;
+        }
+        $codes = Warehouse::withoutGlobalScopes()->whereIn('id', $denied)->get(['kode', 'name'])->map(fn ($w) => $w->kode ?: $w->name)->implode(', ');
+
+        return "{$deliveryOrder->do_number} memakai gudang {$codes} yang bukan gudang tugas Anda. "
+            .'Solusi: minta petugas gudang tersebut mengerjakannya, atau minta admin menambah gudang itu di Gudang Tambahan akun Anda.';
+    }
+
     public static function label(?int $warehouseId): ?string
     {
         if (! $warehouseId) {

@@ -18,6 +18,34 @@
         @endaccessRoute
     </div>
 
+    <form method="POST" action="{{ route('settings.approval-rules.auto-so') }}" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4" aria-labelledby="auto-so-title">
+        @csrf
+        @method('PUT')
+        <div>
+            <h2 id="auto-so-title" class="text-base font-semibold text-gray-900">Approve otomatis Sales Order</h2>
+            <p class="mt-1 text-sm text-gray-700">SO yang diajukan langsung Disetujui tanpa menunggu approval bila semua harga item sesuai batas harga master dan customer Kredit tidak melewati plafon atau punya tagihan lewat jatuh tempo. Selain itu SO tetap menunggu approval seperti biasa.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label for="auto_max" class="block text-xs font-bold text-gray-700 mb-2">Batas grand total SO (Rp)</label>
+                <input id="auto_max" type="text" inputmode="numeric" data-currency name="auto_max" value="{{ old('auto_max', $autoMax > 0 ? (int) round($autoMax) : '') }}"
+                       placeholder="0 = nonaktif"
+                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 @error('auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                @error('auto_max') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                <p class="text-xs text-gray-600 mt-1">SO sampai nilai ini langsung Disetujui. Kosong atau 0 = semua SO tetap lewat approval.</p>
+            </div>
+            <label class="flex items-start gap-2 cursor-pointer min-h-11 md:pt-6">
+                <input type="checkbox" name="auto_from_quotation" value="1" @checked(old('auto_from_quotation', $autoFromQuotation))
+                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]/40">
+                <span class="text-sm text-gray-900"><b>SO dari Penawaran yang sudah di-approve langsung Disetujui</b><br>
+                    <span class="text-gray-600">Berapa pun nilainya. Plafon kredit customer tetap dicek.</span></span>
+            </label>
+        </div>
+        <div class="flex justify-end">
+            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Simpan approve otomatis</button>
+        </div>
+    </form>
+
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         @if ($rules->isEmpty())
             <div class="p-10 text-center">
