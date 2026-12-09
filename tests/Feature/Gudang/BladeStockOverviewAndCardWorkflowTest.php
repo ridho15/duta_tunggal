@@ -125,6 +125,23 @@ class BladeStockOverviewAndCardWorkflowTest extends TestCase
         $response->assertSee('Estimasi Nilai Aset');
     }
 
+    /** Barang mutasi di gudang transit tidak masuk Stok Fisik / Siap Kirim, tampil di kolom Dalam Perjalanan (9 Des 2026). */
+    public function test_transit_stock_is_shown_separately_not_as_physical_stock(): void
+    {
+        $transit = Warehouse::factory()->create(['kode' => 'TRANSIT-T1', 'name' => 'Transit Uji', 'cabang_id' => $this->cabang->id, 'status' => true, 'is_transit' => true]);
+        $product = $this->createTestProduct(['name' => 'Produk Mutasi Uji']);
+        foreach ([[$this->warehouse->id, 10], [$transit->id, 4]] as [$wh, $qty]) {
+            InventoryStock::withoutGlobalScopes()->updateOrCreate(['product_id' => $product->id, 'warehouse_id' => $wh], ['qty_available' => $qty, 'qty_reserved' => 0, 'qty_min' => 0]);
+        }
+
+        $response = $this->actingAs($this->authorizedUser)->get(route('gudang.stok.index', ['search' => 'Produk Mutasi Uji']));
+        $response->assertOk()->assertSee('Dalam Perjalanan')->assertSee('dalam perjalanan (mutasi)');
+        $products = $response->viewData('products');
+        $this->assertEquals(10, (float) $products->first()->inventoryStock->sum('qty_available'));
+        $this->assertEquals(4, (float) $response->viewData('transitByProduct')[$product->id]);
+        $this->assertFalse($response->viewData('warehouses')->contains('id', $transit->id));
+    }
+
     /**
      * 2. Test filter pencarian berdasarkan nama dan SKU produk.
      */

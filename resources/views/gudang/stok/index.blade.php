@@ -68,6 +68,9 @@
             <div class="text-2xl font-bold text-blue-700 tracking-tight">
                 {{ number_format($kpi['total_physical_qty'], 0, ',', '.') }}
             </div>
+            @if ($kpi['total_transit_qty'] > 0)
+                <p class="mt-1 text-xs text-amber-700">+{{ number_format($kpi['total_transit_qty'], 0, ',', '.') }} dalam perjalanan (mutasi)</p>
+            @endif
         </div>
 
         {{-- Total Stok Siap Kirim (Free Qty) --}}
@@ -182,6 +185,7 @@
                         <th class="py-3 px-3 text-right">Stok Fisik</th>
                         <th class="py-3 px-3 text-right">Terpesan</th>
                         <th class="py-3 px-3 text-right">Siap Kirim (Free)</th>
+                        <th class="py-3 px-3 text-right" title="Barang mutasi antar gudang yang sudah dikirim tapi belum diterima">Dalam Perjalanan</th>
                         <th class="py-3 px-3 text-right">Min. Stok</th>
                         <th class="py-3 px-4 text-right">Nilai Aset</th>
                         <th class="py-3 px-3 text-center">Status</th>
@@ -243,6 +247,9 @@
                             <td class="py-3.5 px-3 text-right font-mono font-bold text-[#15803d]">
                                 {{ number_format($totalFree, 0, ',', '.') }}
                             </td>
+                            <td class="py-3.5 px-3 text-right font-mono {{ ($transitByProduct[$product->id] ?? 0) > 0 ? 'font-semibold text-amber-700' : 'text-gray-400' }}">
+                                {{ ($transitByProduct[$product->id] ?? 0) > 0 ? number_format($transitByProduct[$product->id], 0, ',', '.') : '-' }}
+                            </td>
                             <td class="py-3.5 px-3 text-right font-mono text-gray-400">
                                 {{ number_format($minStock, 0, ',', '.') }}
                             </td>
@@ -291,7 +298,7 @@
                         {{-- Accordion Breakdown per Gudang --}}
                         @if ($stocks->count() > 1)
                             <tr x-show="openId === {{ $product->id }}" x-cloak class="bg-gray-50/80">
-                                <td colspan="10" class="py-2.5 px-6 border-y border-gray-200/60">
+                                <td colspan="11" class="py-2.5 px-6 border-y border-gray-200/60">
                                     <div class="text-[11px] font-semibold text-gray-700 mb-1.5">
                                         Stok per gudang
                                     </div>
@@ -316,7 +323,7 @@
                         @endif
                     @empty
                         <tr>
-                            <td colspan="10" class="py-12 text-center text-gray-400">
+                            <td colspan="11" class="py-12 text-center text-gray-400">
                                 <svg class="w-10 h-10 mx-auto text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </svg>
