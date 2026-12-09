@@ -29,7 +29,29 @@ class ApprovalRuleController extends Controller
 
         $rules = ApprovalRule::query()->orderBy('document_type')->orderBy('above_amount')->get();
 
-        return view('pengaturan.approval-rules.index', compact('rules'));
+        return view('pengaturan.approval-rules.index', [
+            'rules' => $rules,
+            'autoMax' => \App\Services\SaleOrderAutoApproval::maxAmount(),
+            'autoFromQuotation' => \App\Services\SaleOrderAutoApproval::fromQuotationEnabled(),
+        ]);
+    }
+
+    /** Approve otomatis SO: batas grand total & SO dari Penawaran yang sudah di-approve. */
+    public function updateAutoSaleOrder(Request $request): RedirectResponse
+    {
+        $this->authorizeAccess();
+        $request->merge(['auto_max' => filled($request->input('auto_max')) ? MoneyHelper::safeParse($request->input('auto_max')) : 0]);
+        $data = $request->validate([
+            'auto_max' => ['required', 'numeric', 'min:0', 'max:999999999999'],
+        ], [
+            'auto_max.numeric' => 'Batas approve otomatis harus angka rupiah, misalnya 50.000.000.',
+            'auto_max.min' => 'Batas approve otomatis tidak boleh minus. Isi 0 untuk mematikan.',
+        ]);
+
+        \App\Models\AppSetting::set(\App\Services\SaleOrderAutoApproval::KEY_MAX, (string) (float) $data['auto_max'], 'Batas grand total SO yang disetujui otomatis (0 = nonaktif)');
+        \App\Models\AppSetting::set(\App\Services\SaleOrderAutoApproval::KEY_FROM_QUOTATION, $request->boolean('auto_from_quotation') ? '1' : '0', 'SO dari Penawaran yang sudah di-approve langsung disetujui');
+
+        return redirect()->route('settings.approval-rules.index')->with('success', 'Pengaturan approve otomatis SO tersimpan. Berlaku untuk SO yang diajukan setelah ini.');
     }
 
     public function create(): View

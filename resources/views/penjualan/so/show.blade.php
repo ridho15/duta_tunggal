@@ -163,6 +163,9 @@
                 @endif
             </div>
         @endif
+        @if($saleOrder->auto_approved_reason)
+            <p class="mt-3 text-xs sm:text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5"><b>Disetujui otomatis oleh sistem.</b> {{ $saleOrder->auto_approved_reason }}</p>
+        @endif
     </section>
 
     <!-- Grid Detail: Barang & Dokumen Terkait -->

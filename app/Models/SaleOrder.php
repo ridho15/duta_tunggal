@@ -143,6 +143,7 @@ class SaleOrder extends Model
         'request_close_at',
         'approve_by',
         'approve_at',
+        'auto_approved_reason',
         'close_by',
         'close_at',
         'completed_at',
