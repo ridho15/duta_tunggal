@@ -77,6 +77,7 @@
                             <th scope="col" class="px-4 py-3">Gudang</th>
                             <th scope="col" class="px-4 py-3 text-right">Jumlah Jual</th>
                             <th scope="col" class="px-4 py-3 text-right">Stok Terakhir</th>
+                            <th scope="col" class="px-4 py-3">Stok Gudang Lain</th>
                             <th scope="col" class="px-4 py-3 text-right">Stok Min.</th>
                             <th scope="col" class="px-4 py-3">Keterangan</th>
                         </tr>
@@ -97,6 +98,13 @@
                                     <td class="px-4 py-2.5 text-gray-800 whitespace-nowrap" title="{{ $l['warehouse_name'] }}">{{ $l['warehouse'] }}</td>
                                     <td class="px-4 py-2.5 text-right tabular-nums font-semibold text-gray-900">{{ $num($l['sold']) }}</td>
                                     <td class="px-4 py-2.5 text-right tabular-nums {{ $l['flag'] === 'empty' ? 'text-red-700 font-semibold' : 'text-gray-900' }}">{{ $num($l['stock']) }}</td>
+                                    <td class="px-4 py-2.5 text-xs text-gray-800 min-w-32">
+                                        @forelse ($l['others'] as $o)
+                                            <span class="block whitespace-nowrap">{{ $o['warehouse'] }} <b class="tabular-nums">{{ $num($o['qty']) }}</b></span>
+                                        @empty
+                                            <span class="text-gray-500">-</span>
+                                        @endforelse
+                                    </td>
                                     <td class="px-4 py-2.5 text-right tabular-nums text-gray-600">{{ $l['min'] > 0 ? $num($l['min']) : '-' }}</td>
                                     <td class="px-4 py-2.5">
                                         @if ($flag[$l['flag']][0])
