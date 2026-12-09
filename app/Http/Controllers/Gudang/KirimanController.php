@@ -133,6 +133,9 @@ class KirimanController extends Controller
     public function check(DeliveryOrder $deliveryOrder): View|RedirectResponse
     {
         $this->authorizeWarehouseAccess('process');
+        if ($denial = HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return redirect()->route('gudang.kiriman.index')->with('error', $denial);
+        }
         if (in_array($deliveryOrder->status, ['request_stock', 'request_approve'], true)) {
             return redirect()->route('gudang.kiriman.index', ['tab' => 'menunggu_stok', 'warehouse_id' => $deliveryOrder->warehouse_id])
                 ->with('error', "Konfirmasi stok {$deliveryOrder->do_number} dulu sebelum barangnya dicek.");
@@ -154,6 +157,9 @@ class KirimanController extends Controller
     public function submitCheck(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
         $this->authorizeWarehouseAccess('process');
+        if ($denial = HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return redirect()->route('gudang.kiriman.index')->with('error', $denial);
+        }
         if (! in_array($deliveryOrder->status, ['approved', 'confirmed'], true)) {
             return back()->with('error', "{$deliveryOrder->do_number} berstatus \"".DeliveryOrder::statusLabel($deliveryOrder->status).'", belum bisa dicek.');
         }
@@ -189,6 +195,9 @@ class KirimanController extends Controller
     public function editQty(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
         $this->authorizeWarehouseAccess('process');
+        if ($denial = HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return redirect()->route('gudang.kiriman.index')->with('error', $denial);
+        }
         $data = $request->validate([
             'quantities' => ['required', 'array'],
             'quantities.*' => ['required', 'numeric', 'min:0'],
@@ -215,6 +224,9 @@ class KirimanController extends Controller
     public function retur(DeliveryOrder $deliveryOrder): View|RedirectResponse
     {
         $this->authorizeWarehouseAccess('retur');
+        if ($denial = HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return redirect()->route('gudang.kiriman.index')->with('error', $denial);
+        }
         if ($deliveryOrder->hasIssuedSuratJalan()) {
             return redirect()->route('gudang.kiriman.check', $deliveryOrder->id)
                 ->with('error', "{$deliveryOrder->do_number} sudah punya Surat Jalan aktif, jadi tidak bisa diretur dari sini.");
@@ -235,6 +247,9 @@ class KirimanController extends Controller
     public function submitRetur(DeliveryOrder $deliveryOrder, Request $request): RedirectResponse
     {
         $this->authorizeWarehouseAccess('retur');
+        if ($denial = HpWarehouse::deliveryOrderDenial(Auth::user(), $deliveryOrder)) {
+            return redirect()->route('gudang.kiriman.index')->with('error', $denial);
+        }
         if ($deliveryOrder->hasIssuedSuratJalan()) {
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'lines' => "{$deliveryOrder->do_number} sudah punya Surat Jalan aktif, jadi tidak bisa diretur dari sini.",
