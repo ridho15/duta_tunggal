@@ -285,6 +285,36 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $this->actingAs($this->user)->get(route('penjualan.sj.show', $sj))->assertOk()->assertSee('4 Koli (2 Bundel, 2 Dus)');
     }
 
+    public function test_user_tanpa_cabang_bisa_terbitkan_sj_cabang_ikut_do(): void
+    {
+        // Laporan 9 Des: Super Admin tanpa cabang → form mengirim cabang_id=1 yang tidak ada → "Pilihan cabang tidak valid".
+        $admin = User::factory()->create(['cabang_id' => null, 'manage_type' => ['all']]);
+        $admin->assignRole('Super Admin');
+        $so = SaleOrder::create([
+            'so_number' => 'SO-TEST-SJC-'.uniqid(), 'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id,
+            'order_date' => now(), 'status' => 'approved', 'approve_at' => now(), 'approve_by' => $this->user->id,
+            'created_by' => $this->user->id, 'total_amount' => 100000,
+        ]);
+        $soItem = SaleOrderItem::create(['sale_order_id' => $so->id, 'product_id' => $this->product->id, 'quantity' => 2, 'delivered_quantity' => 0, 'unit_price' => 50000]);
+        $do = DeliveryOrder::create([
+            'do_number' => 'DO-TEST-SJC-'.uniqid(), 'delivery_date' => now(), 'warehouse_id' => $this->warehouse->id,
+            'cabang_id' => $this->cabang->id, 'status' => 'approved', 'created_by' => $this->user->id,
+        ]);
+        $do->salesOrders()->sync([$so->id]);
+        DeliveryOrderItem::create(['delivery_order_id' => $do->id, 'product_id' => $this->product->id, 'quantity' => 2, 'sale_order_item_id' => $soItem->id]);
+
+        $this->actingAs($admin)->get(route('penjualan.sj.create'))->assertOk()->assertDontSee('name="cabang_id"', false);
+
+        $this->actingAs($admin)->post(route('penjualan.sj.store'), [
+            'delivery_order_ids' => [$do->id], 'issued_at' => now()->format('Y-m-d H:i:s'), 'delivery_method' => 'internal',
+            'driver_id' => $this->driver->id, 'vehicle_id' => $this->vehicle->id,
+        ])->assertSessionHasNoErrors()->assertSessionMissing('error');
+
+        $sj = SuratJalan::whereHas('deliveryOrder', fn ($q) => $q->whereKey($do->id))->first();
+        $this->assertNotNull($sj);
+        $this->assertSame((int) $this->cabang->id, (int) $sj->cabang_id);
+    }
+
     public function test_stok_gudang_kurang_saat_terbit_surat_jalan_tampil_sebagai_pesan_bukan_error_500(): void
     {
         $so = SaleOrder::create([

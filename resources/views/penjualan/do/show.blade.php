@@ -389,13 +389,7 @@
                     </div>
                 @endif
 
-                {{-- Nilai Estimasi --}}
-                <div class="pt-2">
-                    <span class="text-gray-500 block mb-0.5">Total (DPP + Pajak)</span>
-                    <span class="text-base font-extrabold text-gray-900">
-                        Rp {{ number_format($breakdown['total'] ?? 0, 0, ',', '.') }}
-                    </span>
-                </div>
+                {{-- Nilai uang tidak ditampilkan di DO (Ko Handy 9 Des 2026): hanya di SO & faktur. --}}
             </div>
         </div>
 

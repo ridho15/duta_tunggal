@@ -457,7 +457,6 @@ class DeliveryOrderController extends Controller
             'createdBy',
         ]);
 
-        $breakdown = $deliveryOrder->valueBreakdown();
         $canCreateSj = $deliveryOrder->status === 'confirmed'
             && empty($deliveryOrder->returned_at)
             && ! $deliveryOrder->hasIssuedSuratJalan();
@@ -478,7 +477,7 @@ class DeliveryOrderController extends Controller
             && empty($deliveryOrder->returned_at)
             && (! DeliveryOrderTransitions::requiresSuratJalan() || $deliveryOrder->hasIssuedSuratJalan());
 
-        return view('penjualan.do.show', compact('deliveryOrder', 'breakdown', 'canCreateSj', 'canCancel', 'canRequestCancel', 'canConfirmStock', 'canSend'));
+        return view('penjualan.do.show', compact('deliveryOrder', 'canCreateSj', 'canCancel', 'canRequestCancel', 'canConfirmStock', 'canSend'));
     }
 
     /**
