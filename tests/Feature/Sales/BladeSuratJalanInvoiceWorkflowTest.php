@@ -672,4 +672,121 @@ class BladeSuratJalanInvoiceWorkflowTest extends TestCase
         $filtered = $this->actingAs($this->user)->get(route('penjualan.invoices.create', ['customer_id' => $customerB->id]))->assertStatus(200);
         $filtered->assertSee($sjB->sj_number)->assertDontSee($sjA->sj_number);
     }
+
+    public function test_user_tanpa_cabang_bisa_terbitkan_invoice_cabang_ikut_sj(): void
+    {
+        ChartOfAccount::firstOrCreate(['code' => '2120.06'], ['name' => 'PPN Keluaran', 'type' => 'Liability', 'is_active' => true]);
+
+        $cabangLain = Cabang::create([
+            'kode' => 'CBG-INV-LAIN',
+            'nama' => 'Cabang Invoice Lain',
+            'alamat' => 'Jl. Cabang Lain No. 2',
+            'status' => true,
+        ]);
+        $gudangLain = Warehouse::create([
+            'name' => 'Gudang Invoice Lain',
+            'kode' => 'GDG-INV-LAIN',
+            'location' => 'Surabaya',
+            'cabang_id' => $cabangLain->id,
+            'status' => true,
+        ]);
+        InventoryStock::updateOrCreate(
+            ['product_id' => $this->product->id, 'warehouse_id' => $gudangLain->id, 'rak_id' => null],
+            ['qty_available' => 100, 'qty_reserved' => 0]
+        );
+
+        $so = SaleOrder::create([
+            'so_number' => 'SO-NOCAB-INV-' . uniqid(),
+            'customer_id' => $this->customer->id,
+            'cabang_id' => $cabangLain->id,
+            'order_date' => now(),
+            'status' => 'approved',
+            'approve_at' => now(),
+            'approve_by' => $this->user->id,
+            'created_by' => $this->user->id,
+            'total_amount' => 100000,
+        ]);
+        $soItem = SaleOrderItem::create([
+            'sale_order_id' => $so->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+            'delivered_quantity' => 0,
+            'unit_price' => 50000,
+        ]);
+        $do = DeliveryOrder::create([
+            'do_number' => 'DO-NOCAB-INV-' . uniqid(),
+            'delivery_date' => now(),
+            'warehouse_id' => $gudangLain->id,
+            'cabang_id' => $cabangLain->id,
+            'status' => 'received',
+            'created_by' => $this->user->id,
+        ]);
+        $do->salesOrders()->sync([$so->id]);
+        DeliveryOrderItem::create([
+            'delivery_order_id' => $do->id,
+            'product_id' => $this->product->id,
+            'quantity' => 2,
+            'sale_order_item_id' => $soItem->id,
+        ]);
+        $sj = SuratJalan::create([
+            'sj_number' => 'SJ-NOCAB-INV-' . uniqid(),
+            'issued_at' => now(),
+            'status' => SuratJalan::STATUS_ISSUED,
+            'signed_by' => $this->user->id,
+            'created_by' => $this->user->id,
+            'cabang_id' => $cabangLain->id,
+        ]);
+        $sj->deliveryOrder()->sync([$do->id]);
+
+        $userTanpaCabang = User::factory()->create([
+            'cabang_id' => null,
+            'manage_type' => ['all'],
+        ]);
+        $userTanpaCabang->assignRole('Super Admin');
+
+        // Form create tidak mengirim <input type="hidden" name="cabang_id">
+        $this->actingAs($userTanpaCabang)
+            ->get(route('penjualan.invoices.create', ['so_id' => $so->id]))
+            ->assertOk()
+            ->assertDontSee('name="cabang_id"');
+
+        // Store tanpa cabang_id di payload mewarisi cabang_id milik Surat Jalan (bukan ?? 1)
+        $res = $this->actingAs($userTanpaCabang)->post(route('penjualan.invoices.store'), [
+            'surat_jalan_ids' => [$sj->id],
+            'invoice_date' => now()->format('Y-m-d'),
+            'due_date' => now()->addDays(30)->format('Y-m-d'),
+        ]);
+        $res->assertSessionHasNoErrors();
+
+        $inv = Invoice::latest('id')->first();
+        $this->assertNotNull($inv);
+        $this->assertSame((int) $cabangLain->id, (int) $inv->cabang_id);
+        $this->assertSame((int) $cabangLain->id, (int) $inv->accountReceivable?->cabang_id);
+
+        // Kontrol negatif: bila SJ dan user sama-sama tidak punya cabang_id, tolak bersih dengan pesan validasi (bukan 500)
+        $sjTanpaCabang = SuratJalan::create([
+            'sj_number' => 'SJ-ORPHAN-CAB-' . uniqid(),
+            'issued_at' => now(),
+            'status' => SuratJalan::STATUS_ISSUED,
+            'signed_by' => $this->user->id,
+            'created_by' => $this->user->id,
+            'cabang_id' => null,
+        ]);
+        $sjTanpaCabang->deliveryOrder()->sync([$do->id]);
+        $countBefore = Invoice::count();
+
+        $this->actingAs($userTanpaCabang)
+            ->from(route('penjualan.invoices.create'))
+            ->post(route('penjualan.invoices.store'), [
+                'surat_jalan_ids' => [$sjTanpaCabang->id],
+                'invoice_date' => now()->format('Y-m-d'),
+                'due_date' => now()->addDays(30)->format('Y-m-d'),
+            ])
+            ->assertRedirect(route('penjualan.invoices.create'))
+            ->assertSessionHasErrors('surat_jalan_ids');
+
+        $this->assertStringContainsString('Cabang faktur tidak bisa ditentukan', session('errors')->first('surat_jalan_ids'));
+
+        $this->assertSame($countBefore, Invoice::count());
+    }
 }

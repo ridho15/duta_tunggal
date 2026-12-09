@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Cabang;
 use App\Models\OrderRequestItem;
 use App\Models\PurchaseOrderItem;
 use App\Models\PurchaseReceipt;
@@ -135,6 +136,15 @@ class PurchaseReceiptItemObserver
             } else {
                 Log::info("PurchaseReceiptItemObserver: Creating new PurchaseReturn for receipt {$receiptItem->purchase_receipt_id}");
 
+                $cabangId = Cabang::resolveId(
+                    $receiptItem->purchaseReceipt?->cabang_id,
+                    $receiptItem->purchaseReceipt?->purchaseOrder?->cabang_id,
+                    Auth::user()?->cabang_id,
+                );
+                if (! $cabangId) {
+                    throw new \RuntimeException("Cabang penerimaan untuk item #{$receiptItem->id} tidak ditemukan saat membuat retur otomatis.");
+                }
+
                 // Create PurchaseReturn header
                 $purchaseReturn = PurchaseReturn::create([
                     'purchase_receipt_id' => $receiptItem->purchase_receipt_id,
@@ -145,7 +155,7 @@ class PurchaseReceiptItemObserver
                     'created_by' => Auth::id() ?? 1, // System user if no auth
                     'notes' => 'Auto-generated return for items rejected during receiving',
                     'status' => 'draft',
-                    'cabang_id' => $receiptItem->purchaseReceipt->cabang_id ?? Auth::user()->cabang_id ?? 1
+                    'cabang_id' => $cabangId,
                 ]);
 
                 Log::info("PurchaseReceiptItemObserver: PurchaseReturn created with ID {$purchaseReturn->id}, nota_retur {$purchaseReturn->nota_retur}");
@@ -299,6 +309,15 @@ class PurchaseReceiptItemObserver
                             ]);
                         }
                     } else {
+                        $cabangId = Cabang::resolveId(
+                            $receiptItem->purchaseReceipt?->cabang_id,
+                            $receiptItem->purchaseReceipt?->purchaseOrder?->cabang_id,
+                            Auth::user()?->cabang_id,
+                        );
+                        if (! $cabangId) {
+                            throw new \RuntimeException("Cabang penerimaan untuk item #{$receiptItem->id} tidak ditemukan saat membuat retur otomatis.");
+                        }
+
                         // Create new PurchaseReturn
                         $purchaseReturn = \App\Models\PurchaseReturn::create([
                             'purchase_receipt_id' => $receiptItem->purchase_receipt_id,
@@ -309,7 +328,7 @@ class PurchaseReceiptItemObserver
                             'created_by' => \Illuminate\Support\Facades\Auth::id() ?? 1,
                             'notes' => 'Auto-generated return for updated rejected items',
                             'status' => 'draft',
-                            'cabang_id' => $receiptItem->purchaseReceipt->cabang_id ?? \Illuminate\Support\Facades\Auth::user()->cabang_id ?? 1
+                            'cabang_id' => $cabangId,
                         ]);
 
                         \App\Models\PurchaseReturnItem::create([

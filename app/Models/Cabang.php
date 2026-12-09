@@ -99,4 +99,19 @@ class Cabang extends Model
 
         return $blockers;
     }
+
+    /**
+     * Ambil ID cabang pertama dari kandidat yang valid di database (hindari fallback `?? 1`).
+     */
+    public static function resolveId(int|string|null ...$candidates): ?int
+    {
+        foreach ($candidates as $candidate) {
+            $id = is_numeric($candidate) ? (int) $candidate : 0;
+            if ($id > 0 && static::whereKey($id)->exists()) {
+                return $id;
+            }
+        }
+
+        return null;
+    }
 }

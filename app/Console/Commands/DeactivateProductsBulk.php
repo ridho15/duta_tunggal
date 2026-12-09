@@ -39,7 +39,10 @@ class DeactivateProductsBulk extends Command
 
         $cabangId = null;
         if ($cabangKode !== '') {
-            $cabangId = DB::table('cabangs')->where('kode', $cabangKode)->value('id');
+            $cabangId = DB::table('cabangs')
+                ->where('kode', $cabangKode)
+                ->whereNull('deleted_at')
+                ->value('id');
             if (! $cabangId) {
                 $this->error("Cabang berkode {$cabangKode} tidak ditemukan. Solusi: cek kode di Master Cabang.");
 
@@ -48,6 +51,7 @@ class DeactivateProductsBulk extends Command
         }
 
         $query = Product::withoutGlobalScopes()
+            ->whereNull('deleted_at')
             ->where(fn ($q) => $q->whereNull('is_active')->orWhere('is_active', true))
             ->when($prefixes !== [], fn ($q) => $q->where(function ($w) use ($prefixes) {
                 foreach ($prefixes as $p) {
@@ -66,7 +70,11 @@ class DeactivateProductsBulk extends Command
 
         $ids = $products->pluck('id');
         $stock = DB::table('inventory_stocks')->join('warehouses', 'warehouses.id', '=', 'inventory_stocks.warehouse_id')
-            ->whereIn('product_id', $ids)->where('warehouses.status', 1)->where('qty_available', '>', 0)
+            ->whereIn('product_id', $ids)
+            ->whereNull('inventory_stocks.deleted_at')
+            ->whereNull('warehouses.deleted_at')
+            ->where('warehouses.status', 1)
+            ->where('qty_available', '>', 0)
             ->groupBy('product_id')->selectRaw('product_id, SUM(qty_available) AS total')->pluck('total', 'product_id');
         $openSo = DB::table('sale_order_items')->join('sale_orders', 'sale_orders.id', '=', 'sale_order_items.sale_order_id')
             ->whereIn('product_id', $ids)->whereNull('sale_orders.deleted_at')
@@ -116,7 +124,7 @@ class DeactivateProductsBulk extends Command
 
         $changed = 0;
         foreach ($todo->pluck('id')->chunk(500) as $chunk) {
-            $changed += Product::withoutGlobalScopes()->whereIn('id', $chunk)->update(['is_active' => false, 'updated_at' => now()]);
+            $changed += Product::withoutGlobalScopes()->whereNull('deleted_at')->whereIn('id', $chunk)->update(['is_active' => false, 'updated_at' => now()]);
         }
         $this->info("{$changed} produk dinonaktifkan. Bisa diaktifkan lagi per produk di Master Produk (centang Aktif).");
 

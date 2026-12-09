@@ -22,6 +22,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
@@ -274,7 +275,17 @@ class PurchaseReturnController extends Controller
                 $receipt = PurchaseReceipt::findOrFail($validated['purchase_receipt_id']);
                 $notaRetur = $validated['nota_retur'] ?? $this->returnService->generateNotaRetur();
                 $status = ($action === 'save_and_submit') ? 'pending_approval' : 'draft';
-                $cabangId = $validated['cabang_id'] ?? $receipt->cabang_id ?? Auth::user()?->cabang_id ?? Cabang::first()?->id ?? 1;
+                $cabangId = Cabang::resolveId(
+                    $validated['cabang_id'] ?? null,
+                    $receipt->cabang_id,
+                    $receipt->purchaseOrder?->cabang_id,
+                    Auth::user()?->cabang_id,
+                );
+                if (! $cabangId) {
+                    throw ValidationException::withMessages([
+                        'cabang_id' => 'Cabang retur pembelian tidak ditemukan. Pastikan Penerimaan Barang atau akun Anda memiliki cabang yang aktif.',
+                    ]);
+                }
 
                 $return = PurchaseReturn::create([
                     'nota_retur' => $notaRetur,
@@ -316,6 +327,8 @@ class PurchaseReturnController extends Controller
                 : "Draft Retur Pembelian {$purchaseReturn->nota_retur} berhasil disimpan.";
 
             return redirect()->route('pembelian.returns.show', $purchaseReturn->id)->with('success', $msg);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             return back()->withInput()->with('error', 'Gagal membuat retur pembelian: ' . $e->getMessage());
         }

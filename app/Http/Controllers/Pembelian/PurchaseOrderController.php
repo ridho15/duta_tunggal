@@ -30,6 +30,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
@@ -270,7 +271,22 @@ class PurchaseOrderController extends Controller
         $validated = $request->validated();
         $user = Auth::user();
 
-        $cabangId = !empty($validated['cabang_id']) ? (int) $validated['cabang_id'] : ($user?->cabang_id ?? Cabang::first()?->id ?? 1);
+        $orderRequestId = !empty($validated['order_request_id']) ? (int) $validated['order_request_id'] : null;
+        $orderRequestCabangId = $orderRequestId ? OrderRequest::whereKey($orderRequestId)->value('cabang_id') : null;
+        $warehouseCabangId = !empty($validated['warehouse_id']) ? Warehouse::whereKey((int) $validated['warehouse_id'])->value('cabang_id') : null;
+        $cabangId = Cabang::resolveId(
+            $validated['cabang_id'] ?? null,
+            $orderRequestCabangId,
+            $warehouseCabangId,
+            $user?->cabang_id,
+            Cabang::where('status', true)->value('id'),
+            Cabang::value('id'),
+        );
+        if (! $cabangId) {
+            throw ValidationException::withMessages([
+                'cabang_id' => 'Cabang operasional tidak ditemukan. Pilih cabang atau buat cabang aktif di Master Cabang terlebih dahulu.',
+            ]);
+        }
         $poNumber = !empty($validated['po_number']) ? trim($validated['po_number']) : HelperController::generatePoNumber();
 
         // Pastikan nomor PO unik; jika duplikat atau bentrok, generate baru
@@ -291,8 +307,7 @@ class PurchaseOrderController extends Controller
         };
 
         try {
-            $po = DB::transaction(function () use ($validated, $cabangId, $poNumber, $status, $user) {
-                $orderRequestId = !empty($validated['order_request_id']) ? (int) $validated['order_request_id'] : null;
+            $po = DB::transaction(function () use ($validated, $cabangId, $poNumber, $status, $user, $orderRequestId) {
 
                 $poRecord = PurchaseOrder::create([
                     'supplier_id' => $validated['supplier_id'],
@@ -401,6 +416,8 @@ class PurchaseOrderController extends Controller
 
             return redirect()->route('pembelian.po.show', $po)
                 ->with('success', "Pesanan Pembelian {$po->po_number} berhasil disimpan {$statusText}.");
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             Log::error('Gagal menyimpan Purchase Order', [
                 'error' => $e->getMessage(),

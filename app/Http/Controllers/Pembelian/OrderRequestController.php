@@ -165,7 +165,11 @@ class OrderRequestController extends Controller
             'create order request'
         );
         $user = Auth::user();
-        $defaultCabangId = $user?->cabang_id ?? Cabang::first()?->id ?? 1;
+        $defaultCabangId = Cabang::resolveId(
+            $user?->cabang_id,
+            Cabang::where('status', true)->value('id'),
+            Cabang::value('id'),
+        );
 
         $cabangs = Cabang::orderBy('nama')->get(['id', 'nama', 'kode']);
         $currencies = Currency::orderBy('code')->get();

@@ -148,7 +148,7 @@
             {{-- Filter Cabang --}}
             @if (count($cabangs) > 1)
                 <div>
-                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cabang) => ['id' => $cabang->id, 'label' => $cabang->name])->values()" :value="$cabangFilter" placeholder="Semua Cabang" size="sm" :auto-submit="true" />
+                    <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cabang) => ['id' => $cabang->id, 'label' => $cabang->nama])->values()" :value="$cabangFilter" placeholder="Semua Cabang" size="sm" :auto-submit="true" />
                 </div>
             @else
                 <div>

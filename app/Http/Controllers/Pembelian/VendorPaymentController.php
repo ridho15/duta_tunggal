@@ -24,6 +24,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
@@ -307,11 +308,22 @@ class VendorPaymentController extends Controller
                     ];
                 }
 
-                $payment = VendorPayment::withoutEvents(function () use ($validated, $proofFilePath, $selectedInvoicesDetails, $invoiceReceipts, $totalPayment, $exchangeRate, $currencyId, $status, $pph23) {
+                $cabangId = Cabang::resolveId(
+                    $validated['cabang_id'] ?? null,
+                    $invoices->pluck('cabang_id')->filter()->first(),
+                    Auth::user()?->cabang_id,
+                );
+                if (! $cabangId) {
+                    throw ValidationException::withMessages([
+                        'cabang_id' => 'Cabang pembayaran vendor tidak ditemukan. Pastikan faktur atau akun Anda memiliki cabang yang aktif.',
+                    ]);
+                }
+
+                $payment = VendorPayment::withoutEvents(function () use ($validated, $proofFilePath, $selectedInvoicesDetails, $invoiceReceipts, $totalPayment, $exchangeRate, $currencyId, $status, $pph23, $cabangId) {
                     return VendorPayment::create([
                         'payment_number' => VendorPayment::generatePaymentNumber(),
                         'supplier_id' => $validated['supplier_id'],
-                        'cabang_id' => $validated['cabang_id'] ?? Auth::user()?->cabang_id ?? Cabang::first()?->id ?? 1,
+                        'cabang_id' => $cabangId,
                         'payment_date' => $validated['payment_date'],
                         'payment_method' => $validated['payment_method'],
                         'coa_id' => $validated['coa_id'],
@@ -364,6 +376,8 @@ class VendorPaymentController extends Controller
                 : "Pembayaran {$payment->payment_number} senilai ".MoneyHelper::rupiah($payment->total_payment).' berhasil diposting dan dialokasikan ke hutang dagang.';
 
             return redirect()->route('pembelian.payments.show', $payment->id)->with('success', $msg);
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (Throwable $e) {
             return back()->withInput()->with('error', 'Gagal memproses pembayaran vendor: '.$e->getMessage());
         }

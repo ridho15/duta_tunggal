@@ -233,6 +233,17 @@ class PenerimaanBarangController extends Controller
                     ?? Currency::where('code', 'IDR')->value('id')
                     ?? 1;
 
+                $cabangId = Cabang::resolveId(
+                    $validated['cabang_id'] ?? null,
+                    $purchaseOrder->cabang_id,
+                    Auth::user()?->cabang_id,
+                );
+                if (! $cabangId) {
+                    throw ValidationException::withMessages([
+                        'cabang_id' => 'Cabang penerimaan tidak ditemukan. Pastikan Purchase Order memiliki cabang atau akun Anda terhubung ke cabang yang aktif.',
+                    ]);
+                }
+
                 $purchaseReceipt = PurchaseReceipt::create([
                     'receipt_number' => $receiptNumber,
                     'purchase_order_id' => $purchaseOrder->id,
@@ -243,7 +254,7 @@ class PenerimaanBarangController extends Controller
                     'currency_id' => $currencyId,
                     'other_cost' => 0,
                     'status' => $receiptStatus,
-                    'cabang_id' => $validated['cabang_id'] ?? $purchaseOrder->cabang_id ?? Auth::user()->cabang_id ?? 1,
+                    'cabang_id' => $cabangId,
                 ]);
 
                 // Simpan item-item penerimaan
@@ -308,6 +319,8 @@ class PenerimaanBarangController extends Controller
                 return redirect()->route('gudang.penerimaan.show', $purchaseReceipt)
                     ->with('success', $message);
             });
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('PenerimaanBarangController@store failed: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
@@ -491,6 +504,8 @@ class PenerimaanBarangController extends Controller
                 return redirect()->route('gudang.penerimaan.show', $penerimaan)
                     ->with('success', $message);
             });
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('PenerimaanBarangController@update failed: ' . $e->getMessage());
 
@@ -531,6 +546,8 @@ class PenerimaanBarangController extends Controller
 
             return redirect()->route('gudang.penerimaan.show', $penerimaan)
                 ->with('success', "Penerimaan barang {$penerimaan->receipt_number} berhasil dikonfirmasi. Stok masuk gudang dan jurnal persediaan telah dibukukan.");
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('PenerimaanBarangController@confirm failed: ' . $e->getMessage());
 
@@ -586,6 +603,8 @@ class PenerimaanBarangController extends Controller
 
             return redirect()->route('gudang.penerimaan.show', $penerimaan)
                 ->with('success', "Penerimaan barang {$penerimaan->receipt_number} berhasil dibatalkan. Stok gudang dan jurnal telah dipulihkan.");
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('PenerimaanBarangController@void failed: ' . $e->getMessage());
             return back()->with('error', 'Gagal membatalkan penerimaan barang: ' . $e->getMessage());
@@ -613,6 +632,8 @@ class PenerimaanBarangController extends Controller
 
             return redirect()->route('gudang.penerimaan.index')
                 ->with('success', "Draf penerimaan barang {$penerimaan->receipt_number} berhasil dihapus.");
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Throwable $e) {
             Log::error('PenerimaanBarangController@destroy failed: ' . $e->getMessage());
 
@@ -737,6 +758,15 @@ class PenerimaanBarangController extends Controller
         $firstItem = $purchaseReceipt->purchaseReceiptItem->first();
         $reasons = $rejectedItems->pluck('reason_rejected')->filter()->unique()->implode('; ');
 
+        $cabangId = Cabang::resolveId(
+            $purchaseReceipt->cabang_id,
+            $purchaseOrder?->cabang_id,
+            Auth::user()?->cabang_id,
+        );
+        if (! $cabangId) {
+            throw new \DomainException('Cabang penerimaan tidak ditemukan sehingga dokumen QC dan retur otomatis tidak dapat dibuat. Periksa cabang pada PO atau Penerimaan Barang.');
+        }
+
         if (! $qualityControl) {
             $qualityControl = QualityControl::create([
                 'qc_number'         => $qcService->generateQcNumber(),
@@ -753,7 +783,7 @@ class PenerimaanBarangController extends Controller
                 'from_model_type'   => PurchaseReceipt::class,
                 'from_model_id'     => $purchaseReceipt->id,
                 'purchase_return_processed' => now(),
-                'cabang_id'         => $purchaseReceipt->cabang_id ?? $purchaseOrder?->cabang_id ?? 1,
+                'cabang_id'         => $cabangId,
             ]);
         } else {
             $qualityControl->update([
@@ -780,7 +810,7 @@ class PenerimaanBarangController extends Controller
                 'return_date'         => now(),
                 'created_by'          => Auth::id() ?? $purchaseReceipt->received_by ?? 1,
                 'status'              => 'draft',
-                'cabang_id'           => $purchaseReceipt->cabang_id ?? $purchaseOrder?->cabang_id ?? 1,
+                'cabang_id'           => $cabangId,
                 'notes'               => "Retur otomatis dari QC penerimaan #{$purchaseReceipt->receipt_number} untuk PO #{$purchaseOrder?->po_number}.",
             ]);
         } else {

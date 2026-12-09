@@ -165,17 +165,25 @@ class PurchaseInvoiceController extends Controller
     {
         $supplierId = $request->query('supplier_id');
         $receiptId = $request->query('receipt_id');
+        $receipt = null;
 
-        if ($receiptId && !$supplierId) {
-            $receipt = PurchaseReceipt::with('purchaseOrder')->find($receiptId);
-            if ($receipt && $receipt->purchaseOrder) {
+        if ($receiptId) {
+            $receipt = PurchaseReceipt::with(['purchaseOrder.cabang', 'cabang'])->find($receiptId);
+            if (! $supplierId && $receipt && $receipt->purchaseOrder) {
                 $supplierId = $receipt->purchaseOrder->supplier_id;
             }
         }
 
         $suppliers = Supplier::orderBy('perusahaan')->get();
         $cabangs = Cabang::where('status', true)->get();
-        $activeCabang = Auth::user()->cabang ?? Cabang::first();
+        $user = Auth::user();
+        $activeCabang = ($receipt?->cabang_id ? $receipt->cabang : null)
+            ?? ($receipt?->purchaseOrder?->cabang_id ? $receipt->purchaseOrder->cabang : null);
+        if (! $activeCabang || ! $activeCabang->exists) {
+            $activeCabang = $user?->cabang_id
+                ? Cabang::find($user->cabang_id)
+                : (Cabang::where('status', true)->first() ?? Cabang::first());
+        }
 
         return view('pembelian.invoice.create', compact(
             'suppliers',

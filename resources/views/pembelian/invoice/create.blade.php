@@ -329,7 +329,7 @@
                     <input
                         type="text"
                         readonly
-                        value="{{ $activeCabang->name ?? 'Pusat' }}"
+                        value="{{ $activeCabang?->nama ?? 'Pusat' }}"
                         class="w-full px-3 py-2 border border-gray-200 bg-gray-50 rounded-lg text-xs text-gray-500 focus:outline-none"
                     />
                 </div>
