@@ -31,15 +31,23 @@ class StockController extends Controller
         $warehouseId = $request->integer('warehouse_id') ?: null;
         $status = $request->input('status', 'all');
 
+        // Barang mutasi dalam perjalanan ada di gudang transit (Ko Handy 9 Des 2026): tidak dihitung sebagai stok fisik /
+        // siap kirim, tampil di kolom sendiri. Dengan filter gudang: transit menuju cabang gudang itu.
+        $transitIds = Warehouse::query()->where('is_transit', true)->pluck('id')->all();
+        $transitScope = $transitIds;
+        if ($warehouseId) {
+            $cabangId = Warehouse::query()->whereKey($warehouseId)->value('cabang_id');
+            $transitScope = Warehouse::query()->where('is_transit', true)->where('cabang_id', $cabangId)->pluck('id')->all();
+        }
+        $excludeTransit = fn ($q) => $warehouseId ? $q->where('warehouse_id', $warehouseId) : $q->whereNotIn('warehouse_id', $transitIds ?: [0]);
+
         // Query dasar produk dengan stok
         $query = Product::query()
             ->with([
                 'productCategory',
                 'uom',
-                'inventoryStock' => function ($q) use ($warehouseId) {
-                    if ($warehouseId) {
-                        $q->where('warehouse_id', $warehouseId);
-                    }
+                'inventoryStock' => function ($q) use ($excludeTransit) {
+                    $excludeTransit($q);
                     $q->with(['warehouse', 'rak']);
                 },
             ]);
@@ -67,9 +75,8 @@ class StockController extends Controller
         // Ambil koleksi untuk menghitung KPI & filter status sebelum paginasi
         // Hitung total KPI seluruh produk
         $allStocksQuery = InventoryStock::query();
-        if ($warehouseId) {
-            $allStocksQuery->where('warehouse_id', $warehouseId);
-        }
+        $excludeTransit($allStocksQuery);
+        $totalTransitQty = (float) InventoryStock::query()->whereIn('warehouse_id', $transitScope ?: [0])->sum('qty_available');
 
         $totalActiveProducts = Product::where('is_active', true)->count();
         $totalPhysicalQty = (float) $allStocksQuery->sum('qty_available');
@@ -80,6 +87,7 @@ class StockController extends Controller
         $totalAssetValue = (float) DB::table('inventory_stocks')
             ->join('products', 'inventory_stocks.product_id', '=', 'products.id')
             ->when($warehouseId, fn($q) => $q->where('inventory_stocks.warehouse_id', $warehouseId))
+            ->when(! $warehouseId, fn($q) => $q->whereNotIn('inventory_stocks.warehouse_id', $transitIds ?: [0]))
             ->whereNull('inventory_stocks.deleted_at')
             ->whereNull('products.deleted_at')
             ->sum(DB::raw('inventory_stocks.qty_available * products.cost_price'));
@@ -91,42 +99,41 @@ class StockController extends Controller
 
         // Filter Status Stok (Aman, Menipis, Habis)
         if ($status === 'out_of_stock') {
-            $query->whereDoesntHave('inventoryStock', function ($q) use ($warehouseId) {
-                if ($warehouseId) {
-                    $q->where('warehouse_id', $warehouseId);
-                }
+            $query->whereDoesntHave('inventoryStock', function ($q) use ($excludeTransit) {
+                $excludeTransit($q);
                 $q->where('qty_available', '>', 0);
             });
         } elseif ($status === 'low_stock') {
-            $query->whereHas('inventoryStock', function ($q) use ($warehouseId) {
-                if ($warehouseId) {
-                    $q->where('warehouse_id', $warehouseId);
-                }
+            $query->whereHas('inventoryStock', function ($q) use ($excludeTransit) {
+                $excludeTransit($q);
                 $q->whereRaw('qty_available <= qty_min')->where('qty_available', '>', 0);
             });
         } elseif ($status === 'in_stock') {
-            $query->whereHas('inventoryStock', function ($q) use ($warehouseId) {
-                if ($warehouseId) {
-                    $q->where('warehouse_id', $warehouseId);
-                }
+            $query->whereHas('inventoryStock', function ($q) use ($excludeTransit) {
+                $excludeTransit($q);
                 $q->where('qty_available', '>', 0);
             });
         }
 
         $products = $query->orderBy('name', 'asc')->paginate(20)->withQueryString();
+        $transitByProduct = InventoryStock::query()->whereIn('warehouse_id', $transitScope ?: [0])
+            ->whereIn('product_id', $products->getCollection()->pluck('id'))->where('qty_available', '>', 0)
+            ->groupBy('product_id')->selectRaw('product_id, SUM(qty_available) AS qty')->pluck('qty', 'product_id');
 
         // Data master untuk opsi filter
         $categories = ProductCategory::orderBy('name')->get();
-        $warehouses = Warehouse::orderBy('name')->get();
+        $warehouses = Warehouse::orderBy('name')->where(fn ($w) => $w->whereNull('is_transit')->orWhere('is_transit', false))->get();
 
         return view('gudang.stok.index', [
             'products' => $products,
+            'transitByProduct' => $transitByProduct,
             'categories' => $categories,
             'warehouses' => $warehouses,
             'kpi' => [
                 'total_products' => $totalActiveProducts,
                 'total_physical_qty' => $totalPhysicalQty,
                 'total_free_qty' => $totalFreeQty,
+                'total_transit_qty' => $totalTransitQty,
                 'total_asset_value' => $totalAssetValue,
                 'critical_count' => $criticalCount,
             ],
