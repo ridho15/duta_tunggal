@@ -276,7 +276,7 @@ test('RES-03: Migrasi perbaikan memindahkan akun 1121/1122 yang keliru menginduk
         ->and($piutangGiro->fresh()->parent_id)->toBe($this->aktivaLancar->id);
 });
 
-test('RES-03: 1120 dengan anak Market Place saja: migration menambah 1120.01 dan penerimaan tidak jatuh ke Piutang Tokopedia', function () {
+test('RES-03: 1121 Market Place menginduk ke 1120: migration memindahkannya dan penerimaan masuk ke 1120, bukan Piutang Tokopedia', function () {
     // Kondisi server 9 Des 2026: 1120 PIUTANG DAGANG → 1121 PIUTANG MARKET PLACE → 1121.01 PIUTANG TOKOPEDIA, tanpa 1120.xx.
     ChartOfAccount::whereIn('id', [$this->piutangAnakBandung->id, $this->piutangAnakJakarta->id])->forceDelete();
     $marketplace = ChartOfAccount::create(['code' => '1121', 'name' => 'PIUTANG MARKET PLACE', 'type' => 'Asset', 'parent_id' => $this->piutangInduk->id, 'is_active' => true]);
@@ -284,10 +284,10 @@ test('RES-03: 1120 dengan anak Market Place saja: migration menambah 1120.01 dan
     expect($this->piutangInduk->fresh()->firstLeaf()?->id)->toBe($tokopedia->id)
         ->and($this->piutangInduk->fresh()->ownLeaf())->toBeNull();
 
-    (require base_path('database/migrations/2026_12_09_100001_add_piutang_dagang_leaf_account.php'))->up();
-    $dagang = ChartOfAccount::where('code', '1120.01')->first();
-    expect($dagang)->not->toBeNull()->and($dagang->parent_id)->toBe($this->piutangInduk->id)
-        ->and($this->piutangInduk->fresh()->ownLeaf()?->id)->toBe($dagang->id);
+    (require base_path('database/migrations/2026_12_09_100001_reparent_marketplace_receivable_off_piutang_dagang.php'))->up();
+    expect($marketplace->fresh()->parent_id)->toBe($this->aktivaLancar->id)
+        ->and($this->piutangInduk->fresh()->isLeaf())->toBeTrue();
+    $dagang = $this->piutangInduk;
 
     $this->actingAs($this->user);
     $so = \App\Models\SaleOrder::create([
