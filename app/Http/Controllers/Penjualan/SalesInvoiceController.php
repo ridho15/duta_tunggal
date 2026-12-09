@@ -267,7 +267,13 @@ class SalesInvoiceController extends Controller
 
             $primarySo = $allSos->first();
             $customer = $primarySo?->customer;
-            $cabangId = $validated['cabang_id'] ?? $sjs->first()->cabang_id ?? 1;
+            // Cabang faktur = cabang Surat Jalan; cadangan cabang user. Tanpa angka tetap 1 (laporan 9 Des 2026).
+            $cabangId = $sjs->pluck('cabang_id')->filter()->first() ?? $validated['cabang_id'] ?? Auth::user()->cabang_id;
+            if (! $cabangId || ! \App\Models\Cabang::whereKey($cabangId)->exists()) {
+                throw ValidationException::withMessages([
+                    'surat_jalan_ids' => 'Cabang faktur tidak bisa ditentukan: Surat Jalan tidak punya cabang dan akun Anda tidak terhubung ke cabang. Solusi: hubungkan akun Anda ke cabang di Pengaturan User, lalu coba lagi.',
+                ]);
+            }
 
             $taxData = app(SalesInvoiceTaxResolver::class)->resolveFromSaleOrder($primarySo);
             $taxable = ($taxData['ppn_rate'] ?? 0) > 0;

@@ -223,14 +223,13 @@ it('label pilihan SO, DO, dan Quotation memuat customer, tanggal, dan nilai', fu
         ->and(DocumentLabels::deliveryOrder($do))->toBe($do->do_number.' · 14 Sep 2026');
 });
 
-it('PDF DO menampilkan total yang sama dengan valuation (2 desimal)', function () {
+it('PDF DO tidak memuat harga, diskon, pajak atau total (Ko Handy 9 Des 2026)', function () {
     $ctx = dovContext();
     [$so, $soItem] = dovSaleOrder($ctx);
     $do = dovDeliveryOrder($ctx, $so, $soItem, 12, ['additional_cost' => 50000]);
-    $total = app(DeliveryOrderValuation::class)->forDeliveryOrder($do)['total'];
 
     $html = view('pdf.delivery-order', ['deliveryOrder' => $do->load('cabang', 'deliveryOrderItem.product.uom', 'salesOrders.customer')])->render();
 
-    expect($html)->toContain(number_format($total, 2, ',', '.'))
-        ->and($html)->toContain('Rp '.number_format(50000, 2, ',', '.'));
+    expect($html)->toContain($do->do_number)->toContain($soItem->product->name)
+        ->not->toContain('Rp ')->not->toContain('Harga Satuan')->not->toContain('Tax')->not->toContain('Subtotal')->not->toContain('Total:');
 });

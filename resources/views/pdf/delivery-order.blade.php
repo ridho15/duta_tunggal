@@ -56,66 +56,28 @@
     <br>
 
     <h4>Detail Barang:</h4>
+    {{-- Dokumen gudang/pengiriman: tanpa harga, diskon, pajak atau total (Ko Handy 9 Des 2026). Nilai uang hanya di SO & invoice. --}}
     <table>
         <thead>
             <tr>
                 <th>No</th>
                 <th>Nama Barang</th>
                 <th>Qty</th>
-                <th>Harga Satuan</th>
-                <th>Discount (%)</th>
-                <th>Tax (%)</th>
-                <th>Tax Amount</th>
-                <th>Subtotal</th>
+                <th>Satuan</th>
                 <th>Keterangan</th>
             </tr>
         </thead>
         <tbody>
-            @php
-                // Nilai DO dari satu sumber (DeliveryOrderValuation/LineAmounts) — sama dengan invoice yang terbit dari DO ini.
-                $valuation = app(\App\Services\DeliveryOrderValuation::class)->forDeliveryOrder($deliveryOrder);
-                $subtotal = $valuation['goods_total'];
-                $total = $valuation['total'];
-            @endphp
             @foreach ($deliveryOrder->deliveryOrderItem as $index => $item)
-            @php
-                $line = $valuation['by_item'][$item->id] ?? [];
-                $price = (float) ($line['price'] ?? 0);
-                $discountPct = (float) ($line['discount'] ?? 0);
-                $taxRate = (float) ($line['tax_rate'] ?? 0);
-                $taxAmount = (float) ($line['tax_amount'] ?? 0);
-                $lineSubtotal = (float) ($line['total'] ?? 0);
-            @endphp
             <tr>
                 <td>{{ $index + 1 }}</td>
                 <td>({{ $item->product->sku }}) {{ $item->product->name }}</td>
-                <td>{{ $item->quantity }}</td>
-                <td>Rp {{ number_format($price,2,',','.') }}</td>
-                <td>{{ number_format($discountPct,2) }}%</td>
-                <td>{{ number_format($taxRate,2) }}%</td>
-                <td>Rp {{ number_format($taxAmount,2,',','.') }}</td>
-                <td>Rp {{ number_format($lineSubtotal,2,',','.') }}</td>
+                <td>{{ rtrim(rtrim(number_format((float) $item->quantity, 4, ',', '.'), '0'), ',') }}</td>
+                <td>{{ $item->product->uom->abbreviation ?? $item->product->uom->name ?? '-' }}</td>
                 <td>{{ $item->reason }}</td>
             </tr>
             @endforeach
         </tbody>
-    </table>
-
-    <table style="border: none; margin-top: 20px; width: 50%; margin-left: auto;">
-        <tr>
-            <td style="border: none; text-align: right; font-weight: bold;">Subtotal:</td>
-            <td style="border: none; text-align: right;">Rp {{ number_format($subtotal, 2, ',', '.') }}</td>
-        </tr>
-        @if($deliveryOrder->additional_cost > 0)
-        <tr>
-            <td style="border: none; text-align: right; font-weight: bold;">Biaya Tambahan:</td>
-            <td style="border: none; text-align: right;">Rp {{ number_format($deliveryOrder->additional_cost, 2, ',', '.') }}</td>
-        </tr>
-        @endif
-        <tr>
-            <td style="border: none; text-align: right; font-weight: bold; border-top: 1px solid #333;">Total:</td>
-            <td style="border: none; text-align: right; border-top: 1px solid #333; font-weight: bold;">Rp {{ number_format($total, 2, ',', '.') }}</td>
-        </tr>
     </table>
 
     @include('pdf.partials.signature-block')

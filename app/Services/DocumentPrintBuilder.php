@@ -157,8 +157,7 @@ class DocumentPrintBuilder
                 'Driver' => $deliveryOrder->driver?->name,
                 'Kendaraan' => $deliveryOrder->vehicle ? trim(($deliveryOrder->vehicle->plate ?? '').' '.($deliveryOrder->vehicle->type ?? '')) : null,
                 'Gudang' => $deliveryOrder->warehouse?->name,
-                'Biaya Tambahan' => (float) $deliveryOrder->additional_cost > 0 ? \App\Support\LineAmounts::money((float) $deliveryOrder->additional_cost) : null,
-                'Deskripsi Biaya Tambahan' => (float) $deliveryOrder->additional_cost > 0 ? $deliveryOrder->additional_cost_description : null,
+                // Tanpa nilai uang (biaya tambahan dll.) di DO: Ko Handy 9 Des 2026. Nilai hanya di SO & faktur.
                 'Catatan' => $deliveryOrder->notes,
             ]),
             'signatures' => [

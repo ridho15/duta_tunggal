@@ -178,7 +178,11 @@ class SuratJalanController extends Controller
         // Validasi konsolidasi aturan bisnis Duta Tunggal
         $this->suratJalanService->assertDeliveryOrdersUsable($deliveryOrders);
 
-        $cabangId = $validated['cabang_id'] ?? $deliveryOrders->first()->cabang_id ?? Auth::user()->cabang_id ?? 1;
+        // Cabang SJ = cabang DO-nya; cadangan cabang user. Tanpa angka tetap: cabang id 1 belum tentu ada (laporan 9 Des 2026).
+        $cabangId = $deliveryOrders->pluck('cabang_id')->filter()->first() ?? $validated['cabang_id'] ?? Auth::user()->cabang_id;
+        if (! $cabangId || ! \App\Models\Cabang::whereKey($cabangId)->exists()) {
+            return back()->withInput()->with('error', 'Cabang Surat Jalan tidak bisa ditentukan: DO yang dipilih tidak punya cabang dan akun Anda juga tidak terhubung ke cabang. Solusi: isi cabang pada SO/DO tersebut, atau hubungkan akun Anda ke cabang di Pengaturan User.');
+        }
 
         $suratJalan = DB::transaction(function () use ($validated, $deliveryOrders, $cabangId) {
             $sjNumber = $this->suratJalanService->generateCode($cabangId);

@@ -50,7 +50,7 @@
         <form method="POST" action="{{ route('penjualan.invoices.store') }}" id="invoiceForm" class="space-y-6">
             @csrf
 
-            <input type="hidden" name="cabang_id" value="{{ $activeCabang->id ?? 1 }}">
+            {{-- Cabang dokumen mengikuti DO/SJ yang dipilih (server). Dulu cadangan "1" ditolak bila cabang id 1 tidak ada (9 Des 2026). --}}
 
             {{-- SECTION 1: Pilih SO & Customer --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
