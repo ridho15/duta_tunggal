@@ -239,7 +239,7 @@ class SaleOrderController extends Controller
 
         // Baris awal form: dari penawaran (beserta diskon & tipe pajak) atau dari SO yang disalin.
         $prefillItems = [];
-        $prefillTaxType = 'None';
+        $prefillTaxType = 'Inklusif';   // SO baru: default PPN Inklusif (Ko Handy 9 Des 2026); salinan / dari penawaran ikut asalnya
         if ($selectedQuotation) {
             $prefillItems = $selectedQuotation->quotationItem->map(fn ($item) => [
                 'product_id' => $item->product_id,

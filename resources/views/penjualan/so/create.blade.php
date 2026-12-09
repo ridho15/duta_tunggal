@@ -293,7 +293,7 @@
                     <div class="flex flex-col gap-1.5 sm:col-span-2">
                         <label for="taxTypeSelect" class="text-xs font-semibold text-gray-700">Tipe Pajak <span class="text-red-500">*</span></label>
                         <select name="tax_type" id="taxTypeSelect" onchange="calculateTotals()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white">
-                            @php $taxSel = old('tax_type', $prefillTaxType ?? 'None'); @endphp
+                            @php $taxSel = old('tax_type', $prefillTaxType ?? 'Inklusif'); @endphp
                             <option value="None" {{ $taxSel === 'None' ? 'selected' : '' }}>Non Pajak</option>
                             <option value="Eksklusif" {{ $taxSel === 'Eksklusif' ? 'selected' : '' }}>PPN Eksklusif (harga belum termasuk PPN)</option>
                             <option value="Inklusif" {{ $taxSel === 'Inklusif' ? 'selected' : '' }}>PPN Inklusif (harga sudah termasuk PPN)</option>

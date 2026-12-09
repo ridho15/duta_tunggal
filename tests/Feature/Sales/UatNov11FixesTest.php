@@ -65,6 +65,10 @@ it('B1/B2: form SO dapat menyalin SO yang ditolak dan membawa item penawaran', f
         ->assertViewHas('copyFrom', fn ($c) => $c?->id === $rejected->id)
         ->assertViewHas('prefillItems', fn ($items) => count($items) === 1 && (float) $items[0]['quantity'] === 7.0);
 
+    // SO baru: default PPN Inklusif (Ko Handy 9 Des 2026)
+    $this->get(route('penjualan.so.create'))->assertOk()->assertViewHas('prefillTaxType', 'Inklusif')
+        ->assertSee('<option value="Inklusif" selected>', false);
+
     $this->get(route('penjualan.so.create', ['quotation_id' => $quotation->id]))
         ->assertOk()
         ->assertSee($quotation->quotation_number)

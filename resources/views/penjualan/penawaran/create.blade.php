@@ -592,9 +592,9 @@
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Pajak (PPN)</label>
                         <select name="items[${idx}][tax_type]" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] item-tax-type" onchange="calculateRow(${idx})">
-                            <option value="None" ${(!data.tax_type || data.tax_type === 'None') ? 'selected' : ''}>0% (None)</option>
+                            <option value="None" ${data.tax_type === 'None' ? 'selected' : ''}>0% (None)</option>
                             <option value="PPN Excluded" ${(data.tax_type === 'PPN Excluded' || data.tax_type === 'Eksklusif') ? 'selected' : ''}>11% Eksklusif</option>
-                            <option value="PPN Included" ${(data.tax_type === 'PPN Included' || data.tax_type === 'Inklusif') ? 'selected' : ''}>11% Inklusif</option>
+                            <option value="PPN Included" ${(!data.tax_type || data.tax_type === 'PPN Included' || data.tax_type === 'Inklusif') ? 'selected' : ''}>11% Inklusif</option>
                         </select>
                         <input type="hidden" name="items[${idx}][tax]" value="11" class="item-tax-rate">
                     </div>
