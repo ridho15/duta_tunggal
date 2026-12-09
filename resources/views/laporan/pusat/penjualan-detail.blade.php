@@ -22,7 +22,7 @@
         'excelRoute' => 'laporan.penjualan-detail.excel',
     ])
 
-    <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end" role="search">
+    <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 items-end" role="search">
         <label class="text-xs font-semibold text-gray-700">Dari tanggal
             <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
         </label>
@@ -50,7 +50,7 @@
             <a href="{{ route('laporan.penjualan-detail.index') }}" class="min-h-10 inline-flex items-center whitespace-nowrap px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100">Reset</a>
         </div>
         @if ($errors->any())
-            <p class="sm:col-span-2 lg:col-span-6 text-xs font-semibold text-red-700" role="alert">{{ $errors->first() }}</p>
+            <p class="sm:col-span-2 lg:col-span-3 xl:col-span-6 text-xs font-semibold text-red-700" role="alert">{{ $errors->first() }}</p>
         @endif
     </form>
 

@@ -10,7 +10,7 @@
     <td><div class="l">Perlu restok (di bawah minimum)</div><div class="v">{{ formatNumber($summary['below_min']) }}</div></td>
 </tr></table>
 <table class="t">
-    <thead><tr><th>Produk</th><th>Gudang</th><th class="r">Jumlah Jual</th><th class="r">Stok Terakhir</th><th class="r">Stok Min.</th><th>Keterangan</th></tr></thead>
+    <thead><tr><th>Produk</th><th>Gudang</th><th class="r">Jumlah Jual</th><th class="r">Stok Terakhir</th><th>Stok Gudang Lain</th><th class="r">Stok Min.</th><th>Keterangan</th></tr></thead>
     <tbody>
     @forelse ($rows as $p)
         @foreach ($p['lines'] as $i => $l)
@@ -19,12 +19,13 @@
                 <td>{{ $l['warehouse'] }}</td>
                 <td class="r b">{{ $num($l['sold']) }}</td>
                 <td class="r {{ $l['flag'] === 'empty' ? 'bad' : '' }}">{{ $num($l['stock']) }}</td>
+                <td>{{ collect($l['others'])->map(fn ($o) => $o['warehouse'] . ' ' . $num($o['qty']))->implode(', ') ?: '-' }}</td>
                 <td class="r muted">{{ $l['min'] > 0 ? $num($l['min']) : '-' }}</td>
                 <td class="{{ $l['flag'] === 'ok' ? '' : 'warn' }}">{{ ['empty' => 'Habis', 'low' => 'Di bawah minimum', 'ok' => ''][$l['flag']] }}</td>
             </tr>
         @endforeach
     @empty
-        <tr><td colspan="6" class="muted">Tidak ada barang terjual pada periode ini.</td></tr>
+        <tr><td colspan="7" class="muted">Tidak ada barang terjual pada periode ini.</td></tr>
     @endforelse
     </tbody>
 </table>

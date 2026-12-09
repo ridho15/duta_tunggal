@@ -7,7 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Cabang;
 use App\Models\Customer;
 use App\Models\Warehouse;
+use App\Models\Supplier;
 use App\Services\Reports\Center\ProductStockList;
+use App\Services\Reports\Center\PurchaseDetailReport;
 use App\Services\Reports\Center\SalesDetailReport;
 use App\Services\Reports\Center\SoldStockReport;
 use App\Support\Access;
@@ -43,6 +45,7 @@ class ReportCenterController extends Controller
         ['laporan.stok-terjual.index', 'Stok Barang Terjual', 'Barang terjual per gudang vs stok dan stok minimum.', 'Gudang & Stok'],
         ['laporan.cetak-produk.index', 'Cetak Banyak Produk', 'Stok per produk per gudang, untuk dicetak.', 'Gudang & Stok'],
         ['gudang.laporan.index', 'Laporan Stok & Mutasi', 'Saldo awal, masuk, keluar, saldo akhir per produk.', 'Gudang & Stok'],
+        ['laporan.pembelian-detail.index', 'Detail Pembelian', 'Per barang dan supplier: qty, nilai, terima, retur.', 'Pembelian'],
         ['pembelian.laporan.index', 'Laporan Pembelian', 'Rekap pembelian per PO / supplier.', 'Pembelian'],
         ['laporan.financial.index', 'Laporan Keuangan', 'Neraca, laba rugi, neraca saldo.', 'Keuangan'],
     ];
@@ -51,6 +54,7 @@ class ReportCenterController extends Controller
         private SalesDetailReport $salesDetail,
         private SoldStockReport $soldStock,
         private ProductStockList $productList,
+        private PurchaseDetailReport $purchaseDetail,
     ) {}
 
     public function index(): View
@@ -136,6 +140,92 @@ class ReportCenterController extends Controller
             'Diskon %', 'Total', 'Status Kirim', 'Qty Retur', 'Total Retur'], $rows, 'Detail Penjualan', 'detail-penjualan');
     }
 
+    // ------------------------------------------------------------------ Detail Pembelian
+
+    private function purchaseFilters(Request $request): array
+    {
+        $data = $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'cabang_id' => ['nullable', 'integer'],
+            'supplier_id' => ['nullable', 'integer'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ], ['date_to.after_or_equal' => 'Tanggal "sampai" harus sama atau setelah tanggal "dari".']);
+
+        return [
+            'date_from' => $data['date_from'] ?? now()->startOfMonth()->toDateString(),
+            'date_to' => $data['date_to'] ?? now()->toDateString(),
+            'cabang_id' => $data['cabang_id'] ?? null,
+            'supplier_id' => $data['supplier_id'] ?? null,
+            'q' => trim((string) ($data['q'] ?? '')),
+        ];
+    }
+
+    public function purchaseDetail(Request $request): View
+    {
+        $filters = $this->purchaseFilters($request);
+        $query = $this->purchaseDetail->query($filters, Auth::user());
+        $page = (clone $query)->paginate(25)->withQueryString();
+
+        return view('laporan.pusat.pembelian-detail', [
+            'filters' => $filters,
+            'summary' => $this->purchaseDetail->summary($query),
+            'rows' => $this->purchaseDetail->rows($page->getCollection()),
+            'page' => $page,
+            'branches' => $this->branches(),
+            'supplier' => $filters['supplier_id'] ? Supplier::withoutGlobalScopes()->find($filters['supplier_id'], ['id', 'perusahaan', 'code']) : null,
+        ]);
+    }
+
+    /** Async combobox supplier untuk filter laporan. */
+    public function purchaseDetailSuppliers(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        $results = Supplier::query()
+            ->when($q !== '', fn ($w) => $w->where(fn ($s) => $s->where('perusahaan', 'like', "%{$q}%")->orWhere('code', 'like', "%{$q}%")))
+            ->orderBy('perusahaan')->limit(25)->get(['id', 'code', 'perusahaan'])
+            ->map(fn (Supplier $s) => ['id' => (string) $s->id, 'label' => (string) $s->perusahaan, 'subtext' => (string) $s->code])->values();
+
+        return response()->json(['success' => true, 'results' => $results]);
+    }
+
+    public function purchaseDetailPdf(Request $request): Response|RedirectResponse
+    {
+        $filters = $this->purchaseFilters($request);
+        $query = $this->purchaseDetail->query($filters, Auth::user());
+        $count = (clone $query)->count();
+        if ($count > self::PDF_MAX_ROWS) {
+            return back()->with('error', "Terlalu banyak baris untuk PDF ({$count}). Solusi: persempit tanggal / cabang / supplier (maks. " . self::PDF_MAX_ROWS . ' baris).');
+        }
+
+        return $this->pdf('laporan.pusat.pdf.pembelian-detail', [
+            'filters' => $filters,
+            'summary' => $this->purchaseDetail->summary($query),
+            'rows' => $this->purchaseDetail->rows($query->get()),
+        ], 'detail-pembelian', 'landscape');
+    }
+
+    public function purchaseDetailExcel(Request $request): Response|RedirectResponse
+    {
+        $filters = $this->purchaseFilters($request);
+        $query = $this->purchaseDetail->query($filters, Auth::user());
+        $rows = [];
+        $query->chunk(500, function ($items) use (&$rows) {
+            foreach ($this->purchaseDetail->rows($items) as $r) {
+                $rows[] = [
+                    $r['date'] ? \Carbon\Carbon::parse($r['date'])->format('d/m/Y') : '', $r['po_number'], $r['branch'], $r['supplier_code'], $r['supplier'],
+                    $r['sku'], $r['product'], $r['qty'], $r['currency'] ?: 'IDR', $r['price'], $r['discount_pct'], $r['total'],
+                    $r['receipt']['label'], $r['return_qty'], $r['return_total'],
+                ];
+            }
+
+            return count($rows) < self::EXCEL_MAX_ROWS;
+        });
+
+        return $this->excel(['Tanggal', 'No. PO', 'Cabang', 'Kode Supplier', 'Supplier', 'Kode Produk', 'Produk', 'Qty', 'Mata Uang', 'Harga',
+            'Diskon %', 'Total (Rp)', 'Status Terima', 'Qty Retur', 'Total Retur (Rp)'], $rows, 'Detail Pembelian', 'detail-pembelian');
+    }
+
     // ------------------------------------------------------------------ Stok Barang Terjual
 
     private function soldFilters(Request $request): array
@@ -196,12 +286,13 @@ class ReportCenterController extends Controller
         $rows = [];
         foreach ($this->soldStock->rows($this->soldStock->productQuery($filters, $user)->limit(self::EXCEL_MAX_ROWS)->get(), $filters, $user) as $p) {
             foreach ($p['lines'] as $l) {
-                $rows[] = [$p['sku'], $p['name'], $l['warehouse'], $l['warehouse_name'], $l['sold'], $l['stock'], $l['min'] ?: null,
+                $rows[] = [$p['sku'], $p['name'], $l['warehouse'], $l['warehouse_name'], $l['sold'], $l['stock'],
+                    collect($l['others'])->map(fn ($o) => $o['warehouse'] . ' ' . $o['qty'])->implode(', '), $l['others_qty'], $l['min'] ?: null,
                     ['empty' => 'Habis', 'low' => 'Di bawah minimum', 'ok' => 'Aman'][$l['flag']]];
             }
         }
 
-        return $this->excel(['Kode Produk', 'Produk', 'Kode Gudang', 'Gudang', 'Jumlah Jual', 'Stok Terakhir', 'Stok Minimum', 'Keterangan'],
+        return $this->excel(['Kode Produk', 'Produk', 'Kode Gudang', 'Gudang', 'Jumlah Jual', 'Stok Terakhir', 'Stok Gudang Lain', 'Total Stok Gudang Lain', 'Stok Minimum', 'Keterangan'],
             $rows, 'Stok Barang Terjual', 'stok-terjual');
     }
 

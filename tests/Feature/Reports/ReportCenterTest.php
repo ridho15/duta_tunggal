@@ -87,8 +87,16 @@ it('Stok Barang Terjual: qty jual per gudang dibanding stok & minimum', function
         'date' => '2026-11-27', 'created_at' => now(), 'updated_at' => now(),
     ]);
 
+    // Stok di gudang lain: gudang aktif tampil dengan qty-nya, gudang nonaktif tidak
+    $other = \App\Models\Warehouse::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'kode' => 'GL-AKTIF', 'status' => 1]);
+    $off = \App\Models\Warehouse::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'kode' => 'GL-MATI', 'status' => 0]);
+    stkSetStock($this->ctx['product'], $other, 37);
+    stkSetStock($this->ctx['product'], $off, 12);
+
     $this->actingAs($this->owner)->get(route('laporan.stok-terjual.index', ['date_from' => '2026-11-27']))->assertOk()
-        ->assertSee($this->ctx['product']->sku)->assertSee('Di bawah minimum')->assertSee('Perlu restok');
+        ->assertSee($this->ctx['product']->sku)->assertSee('Di bawah minimum')->assertSee('Perlu restok')
+        ->assertSee('Stok Gudang Lain')->assertSee('GL-AKTIF <b class="tabular-nums">37</b>', false)->assertDontSee('GL-MATI <b', false);
+    $this->get(route('laporan.stok-terjual.excel', ['date_from' => '2026-11-27']))->assertOk();
     $this->get(route('laporan.stok-terjual.index', ['date_from' => '2026-11-26']))->assertOk()->assertSee('Tidak ada barang terjual');
     $this->get(route('laporan.stok-terjual.pdf', ['date_from' => '2026-11-27']))->assertOk();
 });
@@ -142,4 +150,34 @@ it('faktur dari Surat Jalan (layar Blade) ikut di Detail Penjualan & Laporan Pen
     expect($rows->pluck('invoice_number')->all())->toContain('INV-SJ-777');
     $row = app(\App\Services\Reports\SalesReportService::class)->invoiceRow($rows->firstWhere('invoice_number', 'INV-SJ-777'));
     expect($row['so_number'])->toBe($this->so->so_number)->and($row['customer_name'])->toBe($this->ctx['customer']->name);
+});
+
+it('Detail Pembelian: baris per barang PO dengan supplier, status terima, filter supplier; PO draft tidak dihitung', function () {
+    $sup = \App\Models\Supplier::factory()->create(['perusahaan' => 'PT Pemasok Satu', 'code' => 'SUP-RC1']);
+    $other = \App\Models\Supplier::factory()->create(['perusahaan' => 'PT Pemasok Dua', 'code' => 'SUP-RC2']);
+    $po = fn ($s, $no, $status) => DB::table('purchase_orders')->insertGetId([
+        'supplier_id' => $s->id, 'cabang_id' => $this->ctx['cabang']->id, 'po_number' => $no, 'order_date' => now()->toDateString(),
+        'status' => $status, 'total_amount' => 0, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $item = fn ($poId, $qty, $price) => DB::table('purchase_order_items')->insertGetId([
+        'purchase_order_id' => $poId, 'product_id' => $this->ctx['product']->id, 'quantity' => $qty, 'unit_price' => $price, 'discount' => 0, 'tax' => 0,
+        'tipe_pajak' => 'Non Pajak', 'currency_id' => $this->ctx['idr']->id, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $itemA = $item($po($sup, 'PO-RC-A', 'approved'), 10, 5000);
+    $item($po($other, 'PO-RC-B', 'completed'), 3, 2000);
+    $item($po($sup, 'PO-RC-DRAFT', 'draft'), 99, 1000);
+    $receiptId = DB::table('purchase_receipts')->insertGetId(['receipt_number' => 'RN-RC-1', 'purchase_order_id' => DB::table('purchase_order_items')->where('id', $itemA)->value('purchase_order_id'),
+        'receipt_date' => now(), 'received_by' => $this->owner->id, 'currency_id' => $this->ctx['idr']->id, 'status' => 'completed', 'cabang_id' => $this->ctx['cabang']->id, 'created_at' => now(), 'updated_at' => now()]);
+    DB::table('purchase_receipt_items')->insert(['purchase_receipt_id' => $receiptId, 'purchase_order_item_id' => $itemA, 'product_id' => $this->ctx['product']->id,
+        'qty_received' => 4, 'qty_accepted' => 4, 'qty_rejected' => 0, 'warehouse_id' => $this->ctx['warehouse']->id, 'status' => 'completed', 'created_at' => now(), 'updated_at' => now()]);
+
+    $this->actingAs($this->owner)->get(route('laporan.pusat.index'))->assertSee('Detail Pembelian');
+    $this->get(route('laporan.pembelian-detail.index'))->assertOk()
+        ->assertSee('PO-RC-A')->assertSee('PO-RC-B')->assertDontSee('PO-RC-DRAFT')
+        ->assertSee('Diterima 4 dari 10')->assertSee('Rp 56.000');
+    $this->get(route('laporan.pembelian-detail.index', ['supplier_id' => $sup->id]))->assertOk()
+        ->assertSee('PO-RC-A')->assertDontSee('PO-RC-B')->assertSee('PT Pemasok Satu');
+    $this->getJson(route('laporan.pembelian-detail.suppliers', ['q' => 'Dua']))->assertOk()->assertJsonPath('results.0.label', 'PT Pemasok Dua');
+    $this->get(route('laporan.pembelian-detail.pdf'))->assertOk();
+    $this->get(route('laporan.pembelian-detail.excel'))->assertOk();
 });

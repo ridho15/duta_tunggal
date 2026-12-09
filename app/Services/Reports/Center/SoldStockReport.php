@@ -93,9 +93,21 @@ class SoldStockReport
             ->keyBy(fn ($r) => $r->product_id . ':' . $r->warehouse_id);
         $names = DB::table('warehouses')->pluck('name', 'id');
         $codes = DB::table('warehouses')->pluck('kode', 'id');
+        // Stok di gudang lain (Ko Handy 9 Des 2026): hanya gudang aktif yang bisa jadi sumber kirim, bukan transit/karantina.
+        $restricted = $user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id;
+        $usable = DB::table('warehouses')->whereNull('deleted_at')->where('status', 1)
+            ->where(fn ($w) => $w->whereNull('is_transit')->orWhere('is_transit', false))
+            ->where(fn ($w) => $w->whereNull('is_quarantine')->orWhere('is_quarantine', false))
+            ->when($restricted, fn ($q) => $q->whereIn('cabang_id', $user->cabangIds()))
+            ->pluck('id')->flip();
+        $elsewhere = $stock->filter(fn ($r) => (float) $r->qty_available > 0 && $usable->has($r->warehouse_id))->groupBy('product_id');
 
-        return $products->map(function ($p) use ($sold, $stock, $names, $codes) {
-            $lines = collect($sold->get($p->product_id, []))->map(function ($s) use ($p, $stock, $names, $codes) {
+        return $products->map(function ($p) use ($sold, $stock, $names, $codes, $elsewhere) {
+            $lines = collect($sold->get($p->product_id, []))->map(function ($s) use ($p, $stock, $names, $codes, $elsewhere) {
+                $others = collect($elsewhere->get($p->product_id, []))->where('warehouse_id', '!=', $s->warehouse_id)
+                    ->sortByDesc('qty_available')
+                    ->map(fn ($r) => ['warehouse' => $codes[$r->warehouse_id] ?? ($names[$r->warehouse_id] ?? '-'), 'qty' => (float) $r->qty_available])
+                    ->values()->all();
                 $st = $stock->get($p->product_id . ':' . $s->warehouse_id);
                 $onHand = (float) ($st->qty_available ?? 0);
                 $min = (float) ($st->qty_min ?? 0);
@@ -107,6 +119,8 @@ class SoldStockReport
                     'stock' => $onHand,
                     'min' => $min,
                     'flag' => $onHand <= 0 ? 'empty' : ($min > 0 && $onHand <= $min ? 'low' : 'ok'),
+                    'others' => $others,
+                    'others_qty' => array_sum(array_column($others, 'qty')),
                 ];
             })->sortByDesc('sold')->values()->all();
 

@@ -496,6 +496,15 @@ return [
                         'print' => ['Cetak PDF', ['pdf']],
                     ],
                 ],
+                'laporan.pembelian-detail' => [
+                    'label' => 'Detail Pembelian', 'prefix' => 'laporan.pembelian-detail',
+                    'default_from' => ['pembelian.laporan', 'pembelian.po'],
+                    'export_suffixes' => ['excel'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'suppliers']],
+                        'print' => ['Cetak PDF', ['pdf']],
+                    ],
+                ],
                 'laporan.stok-terjual' => [
                     'label' => 'Stok Barang Terjual', 'prefix' => 'laporan.stok-terjual',
                     'default_from' => ['gudang.laporan', 'gudang.stok'],

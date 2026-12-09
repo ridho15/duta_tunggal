@@ -689,6 +689,10 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/detail-penjualan', 'salesDetail')->name('penjualan-detail.index');
         Route::get('/detail-penjualan/pdf', 'salesDetailPdf')->name('penjualan-detail.pdf');
         Route::get('/detail-penjualan/excel', 'salesDetailExcel')->name('penjualan-detail.excel');
+        Route::get('/detail-pembelian', 'purchaseDetail')->name('pembelian-detail.index');
+        Route::get('/detail-pembelian/supplier', 'purchaseDetailSuppliers')->name('pembelian-detail.suppliers');
+        Route::get('/detail-pembelian/pdf', 'purchaseDetailPdf')->name('pembelian-detail.pdf');
+        Route::get('/detail-pembelian/excel', 'purchaseDetailExcel')->name('pembelian-detail.excel');
         Route::get('/stok-terjual', 'soldStock')->name('stok-terjual.index');
         Route::get('/stok-terjual/pdf', 'soldStockPdf')->name('stok-terjual.pdf');
         Route::get('/stok-terjual/excel', 'soldStockExcel')->name('stok-terjual.excel');
