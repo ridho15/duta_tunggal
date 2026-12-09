@@ -275,3 +275,41 @@ test('RES-03: Migrasi perbaikan memindahkan akun 1121/1122 yang keliru menginduk
     expect($piutangMarketplace->fresh()->parent_id)->toBe($this->aktivaLancar->id)
         ->and($piutangGiro->fresh()->parent_id)->toBe($this->aktivaLancar->id);
 });
+
+test('RES-03: 1121 Market Place menginduk ke 1120: migration memindahkannya dan penerimaan masuk ke 1120, bukan Piutang Tokopedia', function () {
+    // Kondisi server 9 Des 2026: 1120 PIUTANG DAGANG → 1121 PIUTANG MARKET PLACE → 1121.01 PIUTANG TOKOPEDIA, tanpa 1120.xx.
+    ChartOfAccount::whereIn('id', [$this->piutangAnakBandung->id, $this->piutangAnakJakarta->id])->forceDelete();
+    $marketplace = ChartOfAccount::create(['code' => '1121', 'name' => 'PIUTANG MARKET PLACE', 'type' => 'Asset', 'parent_id' => $this->piutangInduk->id, 'is_active' => true]);
+    $tokopedia = ChartOfAccount::create(['code' => '1121.01', 'name' => 'PIUTANG TOKOPEDIA', 'type' => 'Asset', 'parent_id' => $marketplace->id, 'is_active' => true]);
+    expect($this->piutangInduk->fresh()->firstLeaf()?->id)->toBe($tokopedia->id)
+        ->and($this->piutangInduk->fresh()->ownLeaf())->toBeNull();
+
+    (require base_path('database/migrations/2026_12_09_100001_reparent_marketplace_receivable_off_piutang_dagang.php'))->up();
+    expect($marketplace->fresh()->parent_id)->toBe($this->aktivaLancar->id)
+        ->and($this->piutangInduk->fresh()->isLeaf())->toBeTrue();
+    $dagang = $this->piutangInduk;
+
+    $this->actingAs($this->user);
+    $so = \App\Models\SaleOrder::create([
+        'so_number' => 'SO-TEST-003', 'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id, 'currency_id' => $this->currency->id,
+        'order_date' => now()->format('Y-m-d'), 'tipe_pengiriman' => 'Kirim Langsung', 'status' => 'confirmed', 'created_by' => $this->user->id,
+    ]);
+    // Invoice tanpa ar_coa_id dan tanpa jurnal (mis. invoice LEGACY): akun piutang jatuh ke default 1120.
+    $invoice = Invoice::create([
+        'invoice_number' => 'LEGACY-INV-SO-TEST-3', 'from_model_type' => \App\Models\SaleOrder::class, 'from_model_id' => $so->id,
+        'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id, 'currency_id' => $this->currency->id, 'exchange_rate' => 1.0,
+        'invoice_date' => now()->format('Y-m-d'), 'due_date' => now()->addDays(30)->format('Y-m-d'), 'subtotal' => 3320000, 'total' => 3320000,
+        'status' => Invoice::STATUS_SENT, 'created_by' => $this->user->id,
+    ]);
+
+    $this->post(route('penjualan.receipts.store'), [
+        'customer_id' => $this->customer->id, 'payment_date' => now()->format('Y-m-d'), 'payment_method' => 'Cash', 'coa_id' => $this->kasBesar->id,
+        'selected_invoices' => [$invoice->id], 'invoice_receipts' => [$invoice->id => 3320000],
+    ])->assertSessionHasNoErrors();
+
+    $receipt = CustomerReceipt::latest('id')->first();
+    $credit = JournalEntry::where('source_type', CustomerReceipt::class)->where('source_id', $receipt->id)->where('credit', '>', 0)->first();
+    expect($credit)->not->toBeNull()
+        ->and($credit->coa_id)->toBe($dagang->id)
+        ->and($credit->coa_id)->not->toBe($tokopedia->id);
+});

@@ -1546,7 +1546,7 @@ class LedgerPostingService
         // 1. Akun eksplisit dari Pengaturan Akuntansi
         $explicit = $settings->explicit('accounts_receivable');
         if ($explicit) {
-            return $explicit->isLeaf() ? $explicit : ($explicit->firstLeaf() ?? $explicit);
+            return $explicit->isLeaf() ? $explicit : ($explicit->ownLeaf() ?? $explicit->firstLeaf() ?? $explicit);
         }
 
         // 2. Prioritaskan akun piutang dari invoice yang dibayar
@@ -1576,7 +1576,7 @@ class LedgerPostingService
 
             if ($invoiceWithArCoa && $invoiceWithArCoa->arCoa) {
                 $invCoa = $invoiceWithArCoa->arCoa;
-                $leaf = $invCoa->isLeaf() ? $invCoa : $invCoa->firstLeaf();
+                $leaf = $invCoa->isLeaf() ? $invCoa : ($invCoa->ownLeaf() ?? $invCoa->firstLeaf());
                 if ($leaf) {
                     return $leaf;
                 }
@@ -1592,7 +1592,7 @@ class LedgerPostingService
 
             if ($postedArEntry && $postedArEntry->coa) {
                 $entryCoa = $postedArEntry->coa;
-                $leaf = $entryCoa->isLeaf() ? $entryCoa : $entryCoa->firstLeaf();
+                $leaf = $entryCoa->isLeaf() ? $entryCoa : ($entryCoa->ownLeaf() ?? $entryCoa->firstLeaf());
                 if ($leaf) {
                     return $leaf;
                 }
@@ -1606,7 +1606,8 @@ class LedgerPostingService
                 return $defaultCoa;
             }
 
-            $leaf = $defaultCoa->firstLeaf();
+            // Sub-akun 1120.xx sendiri dulu; firstLeaf() saja jatuh ke 1121.01 PIUTANG TOKOPEDIA (laporan 9 Des 2026).
+            $leaf = $defaultCoa->ownLeaf() ?? $defaultCoa->firstLeaf();
             if ($leaf) {
                 Log::info("Akun Piutang '{$defaultCoa->code}' merupakan akun induk; otomatis dialihkan ke sub-akun transaksi '{$leaf->code} - {$leaf->name}'.", [
                     'receipt_id' => $receipt->id,

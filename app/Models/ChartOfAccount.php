@@ -155,6 +155,26 @@ class ChartOfAccount extends Model
         return null;
     }
 
+    /**
+     * Sub-akun transaksi milik akun ini sendiri (kode "<kode>.xx"), bukan cabang lain di bawahnya. Contoh: 1120 PIUTANG DAGANG
+     * punya anak 1121 PIUTANG MARKET PLACE; firstLeaf() jatuh ke 1121.01 PIUTANG TOKOPEDIA (laporan 9 Des 2026), ownLeaf() ke 1120.01.
+     * Null bila akun ini induk tanpa sub-akun "<kode>.xx".
+     */
+    public function ownLeaf(): ?ChartOfAccount
+    {
+        if ($this->isLeaf()) {
+            return $this;
+        }
+
+        $candidates = self::query()
+            ->where('code', 'like', str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $this->code).'.%')
+            ->where('is_active', true)
+            ->orderBy('code')
+            ->get();
+
+        return $candidates->first(fn (ChartOfAccount $coa) => $coa->isLeaf());
+    }
+
     public function journalEntries()
     {
         return $this->hasMany(JournalEntry::class, 'coa_id');
