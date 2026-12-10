@@ -177,6 +177,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/so/{saleOrder}/edit', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'edit'])->name('so.edit');
         Route::put('/so/{saleOrder}', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'update'])->name('so.update');
         Route::post('/so/{saleOrder}/approve', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'approve'])->name('so.approve');
+        Route::post('/so/{saleOrder}/verifikasi-kasir', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'cashierVerify'])->name('so.cashier-verify');
         Route::post('/so/{saleOrder}/reject', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'reject'])->name('so.reject');
         Route::post('/so/{saleOrder}/cancel', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'cancel'])->name('so.cancel');
         Route::post('/so/{saleOrder}/revise', [\App\Http\Controllers\Penjualan\SaleOrderController::class, 'revise'])->name('so.revise');

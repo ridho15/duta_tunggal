@@ -837,6 +837,9 @@ class SaleOrderController extends Controller
             ],
         ];
 
+        $canCashierVerify = $saleOrder->isCod() && ! $saleOrder->isCashierApproved()
+            && Auth::user()?->hasRole(array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES));
+
         // Tentukan kartu "Langkah Berikutnya" (Dynamic Action Banner)
         $nextStep = null;
         if ($saleOrder->status === 'request_approve') {
@@ -856,6 +859,14 @@ class SaleOrderController extends Controller
                 'action_url' => null,
                 'can_action' => true,
                 'is_submit' => true,
+            ];
+        } elseif ($isSoApproved && $saleOrder->isCod() && ! $saleOrder->isCashierApproved()) {
+            // SO COD yang disetujui tanpa verifikasi kasir (approve otomatis sebelum 10 Des 2026): DO terkunci sampai kasir verifikasi.
+            $nextStep = [
+                'title' => 'Verifikasi kasir (COD)',
+                'description' => 'DO bisa dibuat setelah kasir memastikan saldo titip customer cukup untuk SO ini.',
+                'can_action' => $canCashierVerify,
+                'is_cashier_verify' => true,
             ];
         } elseif ($isSoApproved && $totals['available'] > 0) {
             $nextStep = [
@@ -890,7 +901,43 @@ class SaleOrderController extends Controller
             'canApprove' => $canApprove,
             'approveDenyReason' => $approveDenyReason,
             'creditBlock' => $creditBlock,
+            'canCashierVerify' => $canCashierVerify,
+            'cashierOverride' => Auth::user()?->hasRole(SaleOrderCashierVerification::OVERRIDE_ROLES) ?? false,
+            'titipBalance' => $saleOrder->isCod() && $saleOrder->customer_id ? \App\Models\Deposit::availableForCustomer((int) $saleOrder->customer_id) : null,
         ]);
+    }
+
+    /**
+     * Kasir membuka kunci SO COD: saldo titip customer dicadangkan untuk SO ini (SaleOrderCashierVerification).
+     * SO yang masih menunggu approval lalu dicoba approve otomatis; di luar batas tetap menunggu atasan.
+     */
+    public function cashierVerify(Request $request, SaleOrder $saleOrder): RedirectResponse
+    {
+        $user = Auth::user();
+        if (! $user?->hasRole(array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES))) {
+            return redirect()->back()->with('error', 'Verifikasi kasir hanya oleh Kasir, Finance Manager, Owner, atau Super Admin.');
+        }
+        if (! in_array($saleOrder->status, array_merge(['request_approve'], SaleOrder::DELIVERABLE_STATUSES), true)) {
+            return redirect()->back()->with('error', "Sales Order {$saleOrder->so_number} berstatus \"".SaleOrder::statusLabel($saleOrder->status).'" sehingga tidak bisa diverifikasi kasir.');
+        }
+
+        $data = $request->validate(['notes' => 'nullable|string|max:255', 'override_reason' => 'nullable|string|max:500']);
+        try {
+            $this->cashierVerificationService->verify($saleOrder, $data['notes'] ?? null, $data['override_reason'] ?? null, $user);
+        } catch (ValidationException $e) {
+            return redirect()->back()->with('error', collect($e->errors())->flatten()->first() ?? $e->getMessage());
+        }
+
+        $fresh = $saleOrder->fresh();
+        if ($fresh->status === 'request_approve') {
+            $auto = app(\App\Services\SaleOrderAutoApproval::class)->attempt($fresh);
+
+            return redirect()->back()->with('success', $auto
+                ? "Verifikasi kasir {$fresh->so_number} selesai dan SO disetujui otomatis. DO sudah bisa dibuat."
+                : "Verifikasi kasir {$fresh->so_number} selesai. SO menunggu persetujuan atasan.");
+        }
+
+        return redirect()->back()->with('success', "Verifikasi kasir {$fresh->so_number} selesai. DO sudah bisa dibuat.");
     }
 
     /**

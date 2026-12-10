@@ -78,7 +78,7 @@ return [
                         'view' => ['Lihat', ['index', 'show', 'products.search'], ['view any sales order', 'view sales order']],
                         'create' => ['Tambah', ['create', 'store'], ['create sales order']],
                         'update' => ['Ubah Draft', ['edit', 'update'], ['update sales order']],
-                        'approve' => ['Approve / Tolak', ['approve', 'reject'], ['response sales order']],
+                        'approve' => ['Approve / Tolak', ['approve', 'reject', 'cashier-verify'], ['response sales order']],
                         'cancel' => ['Batalkan / Revisi SO', ['cancel', 'revise'], ['update sales order']],
                         'complete' => ['Selesai', ['complete'], ['update sales order']],
                     ],
