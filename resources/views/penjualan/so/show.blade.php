@@ -211,7 +211,7 @@
                                 $available = $prog ? (float) $prog['available'] : max(0, $item->quantity - $committed);
                             @endphp
                             <tr>
-                                <td class="py-3 px-2">
+                                <td class="py-3 px-2 min-w-[11rem]">
                                     <div class="font-bold text-gray-900">{{ $item->product?->name }}</div>
                                     <div class="text-xs text-gray-500 mt-0.5">
                                         {{ $item->product?->sku }} · Rp {{ number_format($item->unit_price, 0, ',', '.') }} / {{ $item->product?->uom?->abbreviation ?? 'PCS' }}
@@ -248,34 +248,34 @@
                 }
             @endphp
             <div class="flex flex-col items-end gap-1.5 pt-4 border-t border-gray-100 text-sm mt-3">
-                <div class="flex justify-between w-64 text-gray-600">
+                <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-gray-600">
                     <span>Tipe pajak</span>
-                    <span class="font-semibold text-gray-900">{{ $taxLabel[$soTaxType] ?? ucfirst($soTaxType) }}</span>
+                    <span class="shrink-0 whitespace-nowrap tabular-nums font-semibold text-gray-900">{{ $taxLabel[$soTaxType] ?? ucfirst($soTaxType) }}</span>
                 </div>
                 @if($soPpn > 0)
-                    <div class="flex justify-between w-64 text-gray-600">
+                    <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-gray-600">
                         <span>DPP Nilai Lain (11/12)</span>
-                        <span class="font-semibold text-gray-900">Rp {{ number_format($soHargaJual * 11 / 12, 0, ',', '.') }}</span>
+                        <span class="shrink-0 whitespace-nowrap tabular-nums font-semibold text-gray-900">Rp {{ number_format($soHargaJual * 11 / 12, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex justify-between w-64 text-gray-600">
+                    <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-gray-600">
                         <span>PPN (12% × DPP)</span>
-                        <span class="font-semibold text-gray-900">Rp {{ number_format($soPpn, 0, ',', '.') }}</span>
+                        <span class="shrink-0 whitespace-nowrap tabular-nums font-semibold text-gray-900">Rp {{ number_format($soPpn, 0, ',', '.') }}</span>
                     </div>
                 @endif
-                <div class="flex justify-between w-64 text-gray-600">
+                <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-gray-600">
                     <span>Subtotal barang{{ $soPpn > 0 ? ' (termasuk PPN)' : '' }}</span>
-                    <span class="font-semibold text-gray-900">Rp {{ number_format($saleOrder->total_amount, 0, ',', '.') }}</span>
+                    <span class="shrink-0 whitespace-nowrap tabular-nums font-semibold text-gray-900">Rp {{ number_format($saleOrder->total_amount, 0, ',', '.') }}</span>
                 </div>
                 @if ((float) $saleOrder->shipping_cost > 0)
                     {{-- SO lama: ongkir dulu diisi di SO; kini ongkir diinput di Sales Invoice --}}
-                    <div class="flex justify-between w-64 text-gray-600">
+                    <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-gray-600">
                         <span>Ongkos kirim (SO lama)</span>
-                        <span class="font-semibold text-gray-900">Rp {{ number_format($saleOrder->shipping_cost, 0, ',', '.') }}</span>
+                        <span class="shrink-0 whitespace-nowrap tabular-nums font-semibold text-gray-900">Rp {{ number_format($saleOrder->shipping_cost, 0, ',', '.') }}</span>
                     </div>
                 @endif
-                <div class="flex justify-between w-64 text-base font-extrabold text-gray-900 pt-2 border-t border-gray-200">
+                <div class="flex justify-between items-baseline gap-4 w-full sm:w-96 text-base font-extrabold text-gray-900 pt-2 border-t border-gray-200">
                     <span>Total</span>
-                    <span class="text-emerald-700">Rp {{ number_format($saleOrder->grandTotal(), 0, ',', '.') }}</span>
+                    <span class="shrink-0 whitespace-nowrap tabular-nums text-emerald-700">Rp {{ number_format($saleOrder->grandTotal(), 0, ',', '.') }}</span>
                 </div>
             </div>
         </section>
@@ -289,11 +289,11 @@
                 <div class="flex flex-col gap-2.5">
                     @forelse($saleOrder->deliveryOrder as $do)
                         <div class="border border-gray-200 hover:border-emerald-600 rounded-xl p-3 bg-gray-50/50 transition-colors">
-                            <div class="flex justify-between items-center">
-                                <a href="{{ route('penjualan.do.show', $do->id) }}" class="font-bold text-sm text-gray-900 hover:text-emerald-700 transition">
+                            <div class="flex flex-wrap justify-between items-center gap-x-2 gap-y-1">
+                                <a href="{{ route('penjualan.do.show', $do->id) }}" class="whitespace-nowrap font-bold text-sm text-gray-900 hover:text-emerald-700 transition">
                                     {{ $do->do_number }}
                                 </a>
-                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                                <span class="shrink-0 whitespace-nowrap text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
                                     {{ \App\Models\DeliveryOrder::statusLabel($do->status) }}
                                 </span>
                             </div>
