@@ -272,7 +272,8 @@ class PurchaseOrderController extends Controller
         $user = Auth::user();
 
         $orderRequestId = !empty($validated['order_request_id']) ? (int) $validated['order_request_id'] : null;
-        $orderRequestCabangId = $orderRequestId ? OrderRequest::whereKey($orderRequestId)->value('cabang_id') : null;
+        // order_requests tidak punya kolom cabang_id (dihapus 11 Mei 2026); cabang OR ada di item-nya.
+        $orderRequestCabangId = $orderRequestId ? OrderRequestItem::where('order_request_id', $orderRequestId)->whereNotNull('cabang_id')->value('cabang_id') : null;
         $warehouseCabangId = !empty($validated['warehouse_id']) ? Warehouse::whereKey((int) $validated['warehouse_id'])->value('cabang_id') : null;
         $cabangId = Cabang::resolveId(
             $validated['cabang_id'] ?? null,
