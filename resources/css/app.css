@@ -38,6 +38,16 @@
         overscroll-behavior-x: contain;
     }
 
+    /* Angka sejajar per digit di kolom & kartu (pengganti monospace, lihat tailwind.config.js) */
+    .font-mono {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Sel angka rata kanan (nominal, qty) dan sel nomor/tanggal (font-mono) tidak dipatah per baris; tabel lebar menggulir di wadahnya */
+    main table :where(td, th):where(.text-right, .font-mono) {
+        white-space: nowrap;
+    }
+
     /* Teks khusus pembaca layar di ujung tabel lebar tidak boleh ikut melebarkan halaman */
     .sr-only {
         left: 0;

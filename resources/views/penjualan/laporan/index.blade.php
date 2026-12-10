@@ -72,7 +72,7 @@
         @endphp
 
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-1.5">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
                 @foreach ($modes as $key => $m)
                     @php
                         $isActive = $mode === $key;
@@ -90,7 +90,7 @@
                             </svg>
                         </span>
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                                 <span class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
                                     {{ $m['label'] }}
                                 </span>
@@ -212,30 +212,30 @@
                     </div>
 
                     {{-- Row 2: 3 Konteks Operasional & Pajak --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
                         <div
-                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between">
+                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
                                 <span class="text-xs text-gray-500 font-medium">Jumlah Faktur Terbit</span>
                             </div>
-                            <span class="text-sm font-bold text-gray-900 font-mono">{{ formatNumber($jumlahInvoice) }} Faktur</span>
+                            <span class="text-sm font-bold text-gray-900 font-mono whitespace-nowrap">{{ formatNumber($jumlahInvoice) }} Faktur</span>
                         </div>
                         <div
-                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between">
+                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                                 <span class="text-xs text-gray-500 font-medium">Dasar Pengenaan Pajak (DPP)</span>
                             </div>
-                            <span class="text-sm font-bold text-gray-900 font-mono">{{ $totalDpp }}</span>
+                            <span class="text-sm font-bold text-gray-900 font-mono whitespace-nowrap">{{ $totalDpp }}</span>
                         </div>
                         <div
-                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between">
+                            class="bg-white rounded-xl border border-gray-100 shadow-xs px-4 py-3 flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-purple-500"></span>
                                 <span class="text-xs text-gray-500 font-medium">PPN Keluaran</span>
                             </div>
-                            <span class="text-sm font-bold text-gray-900 font-mono">{{ $totalPpn }}</span>
+                            <span class="text-sm font-bold text-gray-900 font-mono whitespace-nowrap">{{ $totalPpn }}</span>
                         </div>
                     </div>
 

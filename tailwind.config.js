@@ -40,6 +40,9 @@ export default {
             },
             fontFamily: {
                 sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+                // Angka & kode memakai huruf aplikasi (angka berlebar sama lewat tabular-nums di app.css), bukan monospace:
+                // monospace ~25% lebih lebar sehingga nominal & nomor dokumen patah baris / keluar kartu di iPad.
+                mono: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
             },
             colors: {
                 surface: '#f6f7f8',

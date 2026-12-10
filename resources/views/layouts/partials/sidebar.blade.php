@@ -24,15 +24,15 @@
 
     $itemClass = function (bool $isActive) {
         if ($isActive) {
-            return 'nav-active flex items-center gap-3 px-2.5 py-2 min-h-11 lg:min-h-0 rounded-xl bg-[#ecfdf3] border border-[#bbf7d0] text-[#14532d] font-bold text-sm tracking-tight transition';
+            return 'nav-active flex items-center gap-3 px-2.5 py-2 min-h-11 xl:min-h-0 rounded-xl bg-[#ecfdf3] border border-[#bbf7d0] text-[#14532d] font-bold text-sm tracking-tight transition';
         }
-        return 'flex items-center gap-3 px-2.5 py-2 min-h-11 lg:min-h-0 rounded-xl border border-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-sm tracking-tight transition';
+        return 'flex items-center gap-3 px-2.5 py-2 min-h-11 xl:min-h-0 rounded-xl border border-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-sm tracking-tight transition';
     };
 @endphp
 
 <aside
     id="sidebar"
-    class="fixed inset-y-0 left-0 z-40 w-60 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-40 w-60 bg-white border-r border-gray-200 flex flex-col transition-transform duration-200 -translate-x-full xl:translate-x-0"
     aria-label="Menu navigasi utama"
 >
     {{-- Header Logo --}}
@@ -46,7 +46,7 @@
         <button
             type="button"
             onclick="toggleSidebar()"
-            class="lg:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
+            class="xl:hidden p-1.5 rounded-lg text-gray-500 hover:bg-gray-100"
             aria-label="Tutup menu"
         >
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,7 +134,7 @@
         @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.piutang.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="penjualan" aria-expanded="true" aria-controls="nav-group-penjualan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Penjualan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -270,7 +270,7 @@
         @if ($canAny(['gudang.kiriman.index', 'gudang.retur-do.index', 'gudang.penerimaan.index', 'gudang.stok.index', 'gudang.transfer.index', 'gudang.opname.index', 'gudang.adjustment.index', 'gudang.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="gudang-stok" aria-expanded="true" aria-controls="nav-group-gudang-stok"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Gudang & Stok</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -369,7 +369,7 @@
         @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="produksi-manufaktur" aria-expanded="true" aria-controls="nav-group-produksi-manufaktur"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Produksi & Manufaktur</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -427,7 +427,7 @@
         @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index','pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="pembelian" aria-expanded="true" aria-controls="nav-group-pembelian"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Pembelian</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -509,7 +509,7 @@
         @if ($canAny(['keuangan.payment-requests.index', 'keuangan.cashbank.index', 'keuangan.journal.index', 'keuangan.period.index', 'master.coa.index', 'keuangan.asset.index', 'laporan.financial.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="keuangan" aria-expanded="true" aria-controls="nav-group-keuangan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Keuangan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -610,7 +610,7 @@
         @if ($canAny(['master.products.index', 'master.customers.index', 'master.suppliers.index', 'master.cabang.index', 'master.gudang.index', 'master.kategori.index', 'master.satuan.index', 'master.kendaraan.index', 'master.mata-uang.index', 'master.pajak.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="master-data" aria-expanded="true" aria-controls="nav-group-master-data"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Master Data</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -717,7 +717,7 @@
         @if ($canAny(['settings.users.index', 'settings.approval-rules.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="pengaturan" aria-expanded="true" aria-controls="nav-group-pengaturan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 lg:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
                     <span>Pengaturan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -774,7 +774,7 @@
 <div
     id="sidebarBackdrop"
     onclick="toggleSidebar()"
-    class="fixed inset-0 z-30 bg-gray-900/40 backdrop-blur-xs hidden lg:hidden transition-opacity"
+    class="fixed inset-0 z-30 bg-gray-900/40 backdrop-blur-xs hidden xl:hidden transition-opacity"
 ></div>
 
 <script>
