@@ -17,6 +17,7 @@ use App\Observers\CustomerReceiptObserver;
 use App\Services\CustomerReceiptAllocator;
 use App\Services\CustomerReceiptCancellation;
 use App\Services\CustomerReceiptReference;
+use App\Services\DepositCancellation;
 use App\Services\DepositNumberGenerator;
 use App\Services\DocumentPrintBuilder;
 use App\Services\LedgerPostingService;
@@ -132,7 +133,7 @@ class CustomerReceiptController extends Controller
         $receipts = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         // Tab Titip Dana: deposit customer (uang titipan sebelum ada invoice / kelebihan bayar), bisa dicetak vouchernya
-        $depositQuery = Deposit::query()->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt'])
+        $depositQuery = Deposit::query()->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
             ->where('from_model_type', Customer::class);
         $counts['titip'] = (clone $depositQuery)->count();
         $deposits = null;
@@ -681,6 +682,41 @@ class CustomerReceiptController extends Controller
         ])->setPaper('a4', 'portrait');
 
         return $pdf->stream('Voucher_Penerimaan_BKM-' . $number . '.pdf');
+    }
+
+    /** Kasir mengajukan batal titip dana (mis. salah metode Tunai/Transfer); penyetuju membatalkan langsung. */
+    public function depositCancelRequest(Request $request, Deposit $deposit, DepositCancellation $cancellation): RedirectResponse
+    {
+        $reason = trim((string) $request->validate(['reason' => 'required|string|min:10|max:500'])['reason']);
+        $user = Auth::user();
+
+        if (DepositCancellation::isApprover($user)) {
+            $cancellation->approve($deposit, $user, $reason);
+
+            return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+                "{$deposit->deposit_number} dibatalkan dan jurnalnya dibalik. Catat ulang titip dana dengan metode yang benar bila perlu.");
+        }
+
+        $cancellation->request($deposit, $reason, $user);
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "Pengajuan batal {$deposit->deposit_number} terkirim. Menunggu persetujuan Owner atau Finance Manager.");
+    }
+
+    public function depositCancelApprove(Deposit $deposit, DepositCancellation $cancellation): RedirectResponse
+    {
+        $cancellation->approve($deposit, Auth::user());
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "{$deposit->deposit_number} dibatalkan dan jurnalnya dibalik. Catat ulang titip dana dengan metode yang benar bila perlu.");
+    }
+
+    public function depositCancelReject(Deposit $deposit, DepositCancellation $cancellation): RedirectResponse
+    {
+        $cancellation->reject($deposit, Auth::user());
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "Pengajuan batal {$deposit->deposit_number} ditolak. Titip dana tetap berlaku.");
     }
 
     /** Voucher Penerimaan Kas/Bank untuk titip dana customer (deposit), format sama dengan voucher penerimaan biasa. */
