@@ -103,3 +103,70 @@ it('pengaturan hanya bisa diubah Owner / Super Admin dan menerima format rupiah'
     expect(SaleOrderAutoApproval::maxAmount())->toBe(25000000.0)->and(SaleOrderAutoApproval::fromQuotationEnabled())->toBeTrue();
     $this->get(route('settings.approval-rules.index'))->assertOk()->assertSee('Approve otomatis Sales Order');
 });
+
+/**
+ * COD (Ko Handy 10 Des 2026, SO-00252/00254): approve otomatis menunggu kasir membuka kunci (saldo titip cukup) lebih dulu.
+ * SO COD yang terlanjur disetujui otomatis tanpa verifikasi bisa dibuka kasir lewat Verifikasi Kasir.
+ */
+it('SO COD tidak disetujui otomatis sebelum verifikasi kasir; setelah kasir verifikasi, sistem approve otomatis', function () {
+    $ctx = autoContext();
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    AppSetting::set(SaleOrderAutoApproval::KEY_MAX, '1000000');
+    $depAcc = \App\Models\ChartOfAccount::firstOrCreate(['code' => config('coa.customer_deposit')], ['name' => 'Deposit Pelanggan', 'type' => 'Liability', 'is_active' => true]);
+    \App\Models\Deposit::create([
+        'deposit_number' => 'DEP-COD-1', 'from_model_type' => \App\Models\Customer::class, 'from_model_id' => $ctx['customer']->id,
+        'amount' => 50000, 'used_amount' => 0, 'remaining_amount' => 50000, 'coa_id' => $depAcc->id, 'status' => 'active', 'created_by' => $ctx['user']->id,
+    ]);
+
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
+    $so = SaleOrder::latest('id')->first();
+    expect($so->status)->toBe('request_approve');
+
+    $kasir = \App\Models\User::factory()->create(['cabang_id' => $ctx['user']->cabang_id, 'manage_type' => ['all']]);
+    $kasir->assignRole(Role::findByName('Kasir'));
+    \App\Support\Access::flush();
+
+    $this->actingAs($kasir)->post(route('penjualan.so.cashier-verify', $so))->assertSessionHas('success');
+    $so->refresh();
+    expect($so->isCashierApproved())->toBeTrue()
+        ->and($so->status)->toBe('approved')
+        ->and($so->auto_approved_reason)->not->toBeNull()
+        ->and($so->canCreateDeliveryOrder())->toBeTrue();
+});
+
+it('SO COD yang terlanjur disetujui otomatis tanpa kasir menampilkan Verifikasi Kasir dan terbuka setelah diverifikasi', function () {
+    $ctx = autoContext();
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    AppSetting::set(SaleOrderAutoApproval::KEY_MAX, '1000000');
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
+    $so = SaleOrder::latest('id')->first();
+    $so->update(['status' => 'approved', 'auto_approved_reason' => 'data lama']);   // kondisi SO-00252 di server
+
+    $kasir = \App\Models\User::factory()->create(['cabang_id' => $ctx['user']->cabang_id, 'manage_type' => ['all']]);
+    $kasir->assignRole(Role::findByName('Kasir'));
+    \App\Support\Access::flush();
+
+    $this->actingAs($kasir)->get(route('penjualan.so.show', $so))->assertOk()
+        ->assertSee('Verifikasi kasir (COD)')->assertSee('Verifikasi Kasir')->assertDontSee('+ Buat DO dari SO ini');
+
+    // Saldo titip kosong: kasir ditolak dengan pesan jelas, SO tetap terkunci.
+    $this->actingAs($kasir)->post(route('penjualan.so.cashier-verify', $so))->assertSessionHas('error');
+    expect($so->fresh()->isCashierApproved())->toBeFalse();
+
+    $depAcc = \App\Models\ChartOfAccount::firstOrCreate(['code' => config('coa.customer_deposit')], ['name' => 'Deposit Pelanggan', 'type' => 'Liability', 'is_active' => true]);
+    \App\Models\Deposit::create([
+        'deposit_number' => 'DEP-COD-2', 'from_model_type' => \App\Models\Customer::class, 'from_model_id' => $ctx['customer']->id,
+        'amount' => 50000, 'used_amount' => 0, 'remaining_amount' => 50000, 'coa_id' => $depAcc->id, 'status' => 'active', 'created_by' => $ctx['user']->id,
+    ]);
+    $this->actingAs($kasir)->post(route('penjualan.so.cashier-verify', $so))->assertSessionHas('success');
+    expect($so->fresh()->canCreateDeliveryOrder())->toBeTrue();
+});
+
+it('daftar SO menandai SO COD yang menunggu kasir, bukan tombol Buat DO', function () {
+    $ctx = autoContext();
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
+    SaleOrder::latest('id')->first()->update(['status' => 'approved']);
+
+    $this->get(route('penjualan.so.index'))->assertOk()->assertSee('Tunggu kasir (COD)')->assertSee('Verifikasi Kasir');
+});

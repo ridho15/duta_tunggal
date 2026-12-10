@@ -40,6 +40,10 @@ class SaleOrderAutoApproval
         if ($so->status !== 'request_approve') {
             return null;
         }
+        // COD: kasir membuka kunci dulu (saldo titip cukup), baru sistem approve otomatis (Ko Handy 10 Des 2026).
+        if ($so->isCod() && ! $so->isCashierApproved()) {
+            return null;
+        }
         $max = self::maxAmount();
         $fromQuotation = self::fromQuotationEnabled() && $so->quotation_id
             && Quotation::withoutGlobalScopes()->whereKey($so->quotation_id)->value('status') === Quotation::STATUS_APPROVE;

@@ -151,10 +151,26 @@
                             Setujui SO
                         </button>
                         @endaccessRoute
+                    @elseif($canCashierVerify)
+                        @accessRoute('penjualan.so.cashier-verify')
+                        <button type="button" onclick="document.getElementById('cashierVerifyModal').classList.remove('hidden')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl min-h-[44px] shadow-sm transition-colors cursor-pointer">
+                            Verifikasi Kasir
+                        </button>
+                        @endaccessRoute
                     @else
                         <div class="text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-3 py-2">
                             {{ $approveDenyReason ?? 'Menunggu persetujuan atasan' }}
                         </div>
+                    @endif
+                @elseif(!empty($nextStep['is_cashier_verify']))
+                    @if($canCashierVerify)
+                        @accessRoute('penjualan.so.cashier-verify')
+                        <button type="button" onclick="document.getElementById('cashierVerifyModal').classList.remove('hidden')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl min-h-[44px] shadow-sm transition-colors cursor-pointer">
+                            Verifikasi Kasir
+                        </button>
+                        @endaccessRoute
+                    @else
+                        <div class="text-xs font-semibold text-amber-800 bg-amber-100 border border-amber-300 rounded-lg px-3 py-2">Menunggu verifikasi kasir</div>
                     @endif
                 @elseif(!empty($nextStep['action_url']))
                     <a href="{{ $nextStep['action_url'] }}" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm px-5 py-2.5 rounded-xl min-h-[44px] inline-flex items-center shadow-sm transition-colors">
@@ -325,6 +341,41 @@
 
 <!-- Modal Approve SO -->
 @accessRoute('penjualan.so.approve')
+@if($canCashierVerify)
+<div id="cashierVerifyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="cashierVerifyTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
+        <h3 id="cashierVerifyTitle" class="text-lg font-bold text-gray-900 m-0">Verifikasi Kasir {{ $saleOrder->so_number }}</h3>
+        <div class="text-sm text-gray-600 space-y-1">
+            <p>Total SO <span class="font-bold text-gray-900">Rp {{ number_format($saleOrder->grandTotal(), 0, ',', '.') }}</span>, saldo titip customer <span class="font-bold text-gray-900">Rp {{ number_format((float) $titipBalance, 0, ',', '.') }}</span>.</p>
+            <p>Saldo titip dicadangkan untuk SO ini.{{ $saleOrder->status === 'request_approve' ? ' Setelah itu sistem mencoba approve otomatis.' : ' Setelah itu DO bisa dibuat.' }}</p>
+            @if((float) $titipBalance + 0.005 < $saleOrder->grandTotal())
+                <p role="alert" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-amber-900 text-xs">
+                    Saldo titip kurang Rp {{ number_format($saleOrder->grandTotal() - (float) $titipBalance, 0, ',', '.') }}.
+                    {{ $cashierOverride ? 'Isi alasan pengecualian, atau catat titip dana dulu di Terima Pembayaran.' : 'Catat titip dana customer dulu di Terima Pembayaran.' }}
+                </p>
+            @endif
+        </div>
+        <form method="POST" action="{{ route('penjualan.so.cashier-verify', $saleOrder->id) }}" class="flex flex-col gap-3">
+            @csrf
+            <div class="flex flex-col gap-1">
+                <label for="cv_notes" class="text-xs font-semibold text-gray-700">Catatan kasir</label>
+                <input id="cv_notes" type="text" name="notes" maxlength="255" class="border border-gray-300 rounded-xl px-3 py-2 text-sm">
+            </div>
+            @if($cashierOverride && (float) $titipBalance + 0.005 < $saleOrder->grandTotal())
+                <div class="flex flex-col gap-1">
+                    <label for="cv_override" class="text-xs font-semibold text-gray-700">Alasan pengecualian (min. 10 karakter)</label>
+                    <textarea id="cv_override" name="override_reason" rows="2" maxlength="500" class="border border-gray-300 rounded-xl px-3 py-2 text-sm"></textarea>
+                </div>
+            @endif
+            <div class="flex justify-end gap-2 mt-2">
+                <button type="button" onclick="document.getElementById('cashierVerifyModal').classList.add('hidden')" class="px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">Batal</button>
+                <button type="submit" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer">Verifikasi</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
 <div id="approveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl flex flex-col gap-4">
         <h3 class="text-lg font-bold text-gray-900 m-0">Setujui Sales Order {{ $saleOrder->so_number }}</h3>
