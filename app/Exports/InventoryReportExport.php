@@ -14,7 +14,7 @@ class InventoryReportExport implements FromCollection, WithHeadings
     protected $start_date;
     protected $end_date;
 
-    public function __construct($warehouse_id, $product_id, $type, $start_date = null, $end_date = null)
+    public function __construct($warehouse_id, $product_id, $type, $start_date = null, $end_date = null, protected bool $includeAdjustment = false)
     {
         $this->warehouse_id = $warehouse_id;
         $this->product_id = $product_id;
@@ -32,10 +32,12 @@ class InventoryReportExport implements FromCollection, WithHeadings
             'start_date' => $this->start_date,
             'end_date' => $this->end_date,
             'type' => $this->type,
+            'include_adjustment' => $this->includeAdjustment,
         ];
 
         return match ($this->type) {
             'movement' => $service->movementRows($filters),
+            'adjustment' => $service->adjustmentRows($filters),
             'aging' => $service->agingRows($filters),
             default => $service->stockRows($filters),
         };
@@ -45,6 +47,8 @@ class InventoryReportExport implements FromCollection, WithHeadings
     {
         if ($this->type === 'movement') {
             return ['Tanggal', 'Kode Produk', 'Nama Produk', 'Gudang', 'Rak', 'Tipe Movement', 'Quantity', 'Nilai', 'Referensi', 'Catatan'];
+        } elseif ($this->type === 'adjustment') {
+            return ['Tanggal', 'No. Penyesuaian', 'Gudang', 'Kode Produk', 'Nama Produk', 'Rak', 'Qty Sebelum', 'Qty Sesudah', 'Selisih', 'Nilai Selisih', 'Alasan', 'Keterangan', 'Dibuat Oleh'];
         } elseif ($this->type === 'aging') {
             return ['Gudang', 'Kode Produk', 'Nama Produk', 'Rak', 'Qty Tersedia', 'Qty Dipesan', 'Qty On Hand', 'Terakhir Movement', 'Hari Aging', 'Kategori Aging'];
         } else {

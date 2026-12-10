@@ -52,8 +52,8 @@
             <input id="reason" type="text" name="reason" required maxlength="255" value="{{ old('reason', $adjustment->reason) }}" placeholder="Barang rusak saat bongkar" class="{{ $inputClass }}">
         </div>
         <div class="sm:col-span-2">
-            <label for="notes" class="block text-xs font-bold text-gray-700 mb-2">Catatan</label>
-            <textarea id="notes" name="notes" rows="2" class="{{ $inputClass }}">{{ old('notes', $adjustment->notes) }}</textarea>
+            <label for="notes" class="block text-xs font-bold text-gray-700 mb-2">Keterangan</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="Detail kejadian, nomor BA, atau pihak yang memeriksa" class="{{ $inputClass }}">{{ old('notes', $adjustment->notes) }}</textarea>
         </div>
     </div>
 

@@ -60,6 +60,11 @@
                 'desc' => '',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>',
             ],
+            'adjustment' => [
+                'label' => 'Penyesuaian Stok',
+                'desc' => 'Hanya penyesuaian yang sudah disetujui, dengan alasan dan keterangan.',
+                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>',
+            ],
             'aging' => [
                 'label' => 'Analisis Umur Stok',
                 'desc' => 'Aktif ≤30 hari, Slow Moving ≤90 hari, lalu Stagnan dan Dead Stock.',
@@ -69,7 +74,7 @@
     @endphp
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-1.5">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
             @foreach ($tabs as $key => $t)
                 @php
                     $isActive = ($type === $key);
@@ -205,7 +210,7 @@
                 {{-- Tanggal Mulai (untuk mutasi) --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Tanggal Mulai {{ $type !== 'movement' ? '(As of Date)' : '' }}
+                        Tanggal Mulai {{ ! in_array($type, ['movement', 'adjustment'], true) ? '(As of Date)' : '' }}
                     </label>
                     <input
                         type="date"
@@ -230,7 +235,13 @@
             </div>
 
             {{-- Filter Footer --}}
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-100">
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
+                @if ($type === 'movement')
+                    <label class="mr-auto inline-flex items-center gap-2 text-xs text-gray-700">
+                        <input type="checkbox" name="include_adjustment" value="1" @checked($filters['include_adjustment']) class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                        Sertakan penyesuaian stok
+                    </label>
+                @endif
                 <a
                     href="{{ route('gudang.laporan.index', ['type' => $type]) }}"
                     class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-semibold rounded-xl transition"
@@ -383,6 +394,52 @@
                             <tr>
                                 <td colspan="9" class="text-center py-12 text-gray-400">
                                     Tidak ada mutasi pada periode ini. Coba ubah tanggal.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+
+            @elseif ($type === 'adjustment')
+                {{-- TABEL MODE PENYESUAIAN STOK --}}
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-gray-50/75 border-b border-gray-200 text-gray-600 font-bold text-[11px]">
+                        <tr>
+                            <th class="px-3.5 py-3">Tanggal</th>
+                            <th class="px-3.5 py-3">No. Penyesuaian</th>
+                            <th class="px-3.5 py-3">Gudang</th>
+                            <th class="px-3.5 py-3">Produk</th>
+                            <th class="px-3.5 py-3 text-right">Sebelum</th>
+                            <th class="px-3.5 py-3 text-right">Sesudah</th>
+                            <th class="px-3.5 py-3 text-right font-black">Selisih</th>
+                            <th class="px-3.5 py-3 text-right">Nilai Selisih</th>
+                            <th class="px-3.5 py-3">Alasan</th>
+                            <th class="px-3.5 py-3">Keterangan</th>
+                            <th class="px-3.5 py-3">Dibuat Oleh</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($records as $a)
+                            @php $adj = $a->stockAdjustment; $diff = (float) $a->difference_qty; @endphp
+                            <tr class="hover:bg-gray-50/50">
+                                <td class="px-3.5 py-2.5 text-gray-600 font-mono">{{ $adj->adjustment_date?->format('d/m/Y') }}</td>
+                                <td class="px-3.5 py-2.5 font-mono font-bold">
+                                    <a href="{{ route('gudang.adjustment.show', $adj->id) }}" class="text-[#15803d] hover:underline">{{ $adj->adjustment_number }}</a>
+                                </td>
+                                <td class="px-3.5 py-2.5 text-gray-700">{{ $adj->warehouse->name ?? '-' }}</td>
+                                <td class="px-3.5 py-2.5 text-gray-900">{{ $a->product->name ?? '-' }}<span class="block text-[11px] text-gray-500">{{ $a->product->sku }}{{ $a->rak->name ? ' · ' . $a->rak->name : '' }}</span></td>
+                                <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">{{ formatNumber($a->current_qty) }}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">{{ formatNumber($a->adjusted_qty) }}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono font-bold {{ $diff < 0 ? 'text-rose-700' : 'text-[#15803d]' }}">{{ $diff > 0 ? '+' : '' }}{{ formatNumber($diff) }}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono text-gray-700">{{ \App\Helpers\MoneyHelper::rupiah($a->difference_value) }}</td>
+                                <td class="px-3.5 py-2.5 text-gray-700 min-w-40">{{ $adj->reason ?: '-' }}</td>
+                                <td class="px-3.5 py-2.5 text-gray-600 min-w-48 whitespace-pre-line">{{ trim(($adj->notes ?? '') . ($a->notes ? ' / ' . $a->notes : ''), ' /') ?: '-' }}</td>
+                                <td class="px-3.5 py-2.5 text-gray-600">{{ $adj->creator->name ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="11" class="text-center py-12 text-gray-500">
+                                    Tidak ada penyesuaian stok yang disetujui pada periode ini. Coba ubah tanggal atau gudang.
                                 </td>
                             </tr>
                         @endforelse

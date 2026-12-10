@@ -67,7 +67,7 @@
         <div><dt class="text-[11px] font-bold text-gray-500">Dibuat oleh</dt><dd class="font-semibold text-gray-800">{{ $adjustment->creator->name ?? '-' }}</dd></div>
         <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Alasan</dt><dd class="text-gray-800">{{ $adjustment->reason }}</dd></div>
         @if ($adjustment->notes)
-            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Catatan</dt><dd class="text-gray-800 whitespace-pre-line">{{ $adjustment->notes }}</dd></div>
+            <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Keterangan</dt><dd class="text-gray-800 whitespace-pre-line">{{ $adjustment->notes }}</dd></div>
         @endif
         @if ($adjustment->approved_at)
             <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">{{ $adjustment->status === 'approved' ? 'Disetujui' : 'Ditolak' }} oleh</dt><dd class="text-gray-800">{{ $adjustment->approver->name ?? '-' }}, {{ $adjustment->approved_at->format('d/m/Y H:i') }}</dd></div>

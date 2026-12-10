@@ -27,7 +27,7 @@ class InventoryReportController extends Controller
      */
     public function index(Request $request)
     {
-        $type = in_array($request->input('type'), ['movement', 'aging', 'stock'], true)
+        $type = in_array($request->input('type'), ['movement', 'adjustment', 'aging', 'stock'], true)
             ? $request->input('type')
             : 'stock';
 
@@ -42,11 +42,13 @@ class InventoryReportController extends Controller
             'product_id' => $productId,
             'start_date' => $startDate,
             'end_date' => $endDate,
+            'include_adjustment' => $request->boolean('include_adjustment'),
         ];
 
         // Query terpaginasi sesuai mode tab
         $query = match ($type) {
             'movement' => $this->inventoryReportService->movementQuery($filters),
+            'adjustment' => $this->inventoryReportService->adjustmentQuery($filters),
             'aging' => $this->inventoryReportService->agingQuery($filters),
             default => $this->inventoryReportService->stockQuery($filters),
         };
@@ -75,6 +77,7 @@ class InventoryReportController extends Controller
             'startDate',
             'endDate',
             'warehouses',
+            'filters',
             'selectedProduct',
             'kpi'
         ));
@@ -88,7 +91,7 @@ class InventoryReportController extends Controller
         ini_set('memory_limit', '1024M');
         set_time_limit(300);
 
-        $type = in_array($request->input('type'), ['movement', 'aging', 'stock'], true)
+        $type = in_array($request->input('type'), ['movement', 'adjustment', 'aging', 'stock'], true)
             ? $request->input('type')
             : 'stock';
 
@@ -103,6 +106,7 @@ class InventoryReportController extends Controller
             'product_id' => $productId,
             'start_date' => $startDate,
             'end_date' => $endDate,
+            'include_adjustment' => $request->boolean('include_adjustment'),
         ];
 
         $payload = $this->inventoryReportService->pdfPayload($filters);
@@ -131,7 +135,7 @@ class InventoryReportController extends Controller
         ini_set('memory_limit', '512M');
         set_time_limit(180);
 
-        $type = in_array($request->input('type'), ['movement', 'aging', 'stock'], true)
+        $type = in_array($request->input('type'), ['movement', 'adjustment', 'aging', 'stock'], true)
             ? $request->input('type')
             : 'stock';
 
@@ -143,7 +147,7 @@ class InventoryReportController extends Controller
         $filename = 'Laporan_Inventori_' . ucfirst($type) . '_' . now()->format('Ymd_His') . '.xlsx';
 
         return Excel::download(
-            new InventoryReportExport($warehouseId, $productId, $type, $startDate, $endDate),
+            new InventoryReportExport($warehouseId, $productId, $type, $startDate, $endDate, $request->boolean('include_adjustment')),
             $filename
         );
     }
