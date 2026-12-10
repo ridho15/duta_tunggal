@@ -839,6 +839,16 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     // Modul Manufaktur & Produksi
     Route::prefix('manufaktur')->name('manufaktur.')->group(function () {
         // Resep Produksi (Bill of Material / BOM)
+        Route::prefix('pecah-satuan')->name('pecah-satuan.')->group(function () {
+            Route::get('/', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'index'])->name('index');
+            Route::get('/create', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'create'])->name('create');
+            Route::post('/', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'store'])->name('store');
+            Route::get('/api/products', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'products'])->name('products');
+            Route::get('/api/raks', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'raks'])->name('raks');
+            Route::get('/api/stock', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'stock'])->name('stock');
+            Route::get('/{unitBreakdown}', [\App\Http\Controllers\Manufaktur\UnitBreakdownController::class, 'show'])->name('show')->whereNumber('unitBreakdown');
+        });
+
         Route::prefix('bom')->name('bom.')->group(function () {
             Route::get('/', [\App\Http\Controllers\Manufaktur\BillOfMaterialController::class, 'index'])->name('index');
             Route::get('/create', [\App\Http\Controllers\Manufaktur\BillOfMaterialController::class, 'create'])->name('create');

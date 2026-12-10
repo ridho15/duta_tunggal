@@ -310,6 +310,14 @@ return [
                         'print' => ['Cetak', ['pdf']],
                     ]),
                 ],
+                'manufaktur.pecah-satuan' => [
+                    'label' => 'Pecah Satuan (Ecer)', 'prefix' => 'manufaktur.pecah-satuan', 'bypass' => true,
+                    'default_from' => ['gudang.adjustment', 'manufaktur.production'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'show', 'products', 'raks', 'stock']],
+                        'create' => ['Tambah', ['create', 'store']],
+                    ],
+                ],
                 'manufaktur.qc' => [
                     'label' => 'QC Pabrik', 'prefix' => 'manufaktur.qc', 'subject' => 'quality control', 'bypass' => true,
                     'actions' => [
