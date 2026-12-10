@@ -24,6 +24,9 @@
         @if($type === 'movement')
             <h2>History Movement Stok</h2>
             <p>Periode: {{ $start_date }} - {{ $end_date }}</p>
+        @elseif($type === 'adjustment')
+            <h2>Penyesuaian Stok</h2>
+            <p>Periode: {{ $start_date }} - {{ $end_date }}</p>
         @elseif($type === 'aging')
             <h2>Aging Stock Analysis</h2>
         @else
@@ -106,6 +109,43 @@
                     <td>Rp {{ number_format($movement['Nilai'] ?? 0, 0, ',', '.') }}</td>
                     <td>{{ $movement['Referensi'] ?? '-' }}</td>
                     <td>{{ $movement['Catatan'] ?? '-' }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @elseif($type === 'adjustment')
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>No. Penyesuaian</th>
+                    <th>Gudang</th>
+                    <th>Kode Produk</th>
+                    <th>Nama Produk</th>
+                    <th>Qty Sebelum</th>
+                    <th>Qty Sesudah</th>
+                    <th>Selisih</th>
+                    <th>Nilai Selisih</th>
+                    <th>Alasan</th>
+                    <th>Keterangan</th>
+                    <th>Dibuat Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($data as $row)
+                <tr>
+                    <td>{{ $row['Tanggal'] ?? '-' }}</td>
+                    <td>{{ $row['No. Penyesuaian'] ?? '-' }}</td>
+                    <td>{{ $row['Gudang'] ?? '-' }}</td>
+                    <td>{{ $row['Kode Produk'] ?? '-' }}</td>
+                    <td>{{ $row['Nama Produk'] ?? '-' }}</td>
+                    <td>{{ $row['Qty Sebelum'] ?? '-' }}</td>
+                    <td>{{ $row['Qty Sesudah'] ?? '-' }}</td>
+                    <td>{{ $row['Selisih'] ?? '-' }}</td>
+                    <td>Rp {{ number_format($row['Nilai Selisih'] ?? 0, 0, ',', '.') }}</td>
+                    <td>{{ $row['Alasan'] ?? '-' }}</td>
+                    <td>{{ $row['Keterangan'] ?? '-' }}</td>
+                    <td>{{ $row['Dibuat Oleh'] ?? '-' }}</td>
                 </tr>
                 @endforeach
             </tbody>

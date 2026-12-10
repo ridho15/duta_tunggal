@@ -154,3 +154,29 @@ it('halaman daftar, detail, dan form tampil; endpoint pencarian, rak, dan stok m
     $this->actingAs($user)->getJson(route('gudang.adjustment.raks', ['warehouse_id' => $warehouse->id]))->assertOk()->assertJsonFragment(['id' => $rak->id]);
     $this->actingAs($user)->getJson(route('gudang.adjustment.stock', ['warehouse_id' => $warehouse->id, 'product_id' => $product->id]))->assertOk()->assertJson(['qty' => 10]);
 });
+
+/**
+ * Laporan Stok & Mutasi (Ko Handy 10 Des 2026): penyesuaian stok punya tab sendiri dengan alasan + keterangan,
+ * dan tidak tercampur di tab Mutasi kecuali dicentang "Sertakan penyesuaian stok".
+ */
+it('penyesuaian stok tampil di tab Penyesuaian Stok dengan keterangan, tidak di tab Mutasi', function () {
+    [$warehouse, $product] = adjSetup(10);
+    $user = adjUser('Super Admin');
+    $this->actingAs($user)->post(route('gudang.adjustment.store'), adjPayload($warehouse, $product, ['notes' => 'BA-77 dicek Pak Joko']));
+    $adjustment = StockAdjustment::firstOrFail();
+    $this->actingAs($user)->post(route('gudang.adjustment.approve', $adjustment))->assertSessionHas('success');
+    StockMovement::create(['product_id' => $product->id, 'warehouse_id' => $warehouse->id, 'quantity' => 2, 'type' => 'purchase_in', 'date' => '2026-11-05', 'notes' => 'Terima PO uji']);
+
+    $range = ['start_date' => '2026-11-01', 'end_date' => '2026-11-30'];
+    $this->get(route('gudang.laporan.index', ['type' => 'adjustment'] + $range))->assertOk()
+        ->assertSee($adjustment->adjustment_number)->assertSee('Hitung fisik lebih banyak')->assertSee('BA-77 dicek Pak Joko');
+
+    $this->get(route('gudang.laporan.index', ['type' => 'movement'] + $range))->assertOk()
+        ->assertSee('Terima PO uji')->assertDontSee('adjustment_in')->assertSee('Sertakan penyesuaian stok');
+    $this->get(route('gudang.laporan.index', ['type' => 'movement', 'include_adjustment' => 1] + $range))->assertOk()
+        ->assertSee('adjustment_in');
+
+    $rows = app(\App\Services\Reports\InventoryReportService::class)->adjustmentRows(['type' => 'adjustment'] + $range);
+    expect($rows)->toHaveCount(1)->and($rows->first()['Selisih'])->toBe(5.0)->and($rows->first()['Keterangan'])->toBe('BA-77 dicek Pak Joko');
+    $this->get(route('gudang.laporan.pdf', ['type' => 'adjustment'] + $range))->assertOk();
+});

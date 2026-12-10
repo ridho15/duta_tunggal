@@ -4,6 +4,7 @@ namespace App\Services\Reports;
 
 use App\Models\InventoryStock;
 use App\Models\Product;
+use App\Models\StockAdjustmentItem;
 use App\Models\StockMovement;
 use App\Models\Warehouse;
 use Carbon\Carbon;
@@ -12,6 +13,8 @@ use Illuminate\Support\Collection;
 
 class InventoryReportService
 {
+    public const ADJUSTMENT_TYPES = ['adjustment_in', 'adjustment_out'];
+
     /** @var array<string, StockMovement|null> Movement terakhir per produk:gudang:rak (view aging memanggilnya 3x per baris). */
     private array $lastMovements = [];
 
@@ -32,9 +35,47 @@ class InventoryReportService
             ->when($filters['end_date'] ?? null, fn ($query, $endDate) => $query->whereDate('date', '<=', $endDate))
             ->when($filters['warehouse_id'] ?? null, fn ($query, $warehouseId) => $query->where('warehouse_id', $warehouseId))
             ->when($filters['product_id'] ?? null, fn ($query, $productId) => $query->where('product_id', $productId))
+            // Penyesuaian stok punya tab sendiri (Ko Handy 10 Des 2026); ikut di Mutasi hanya bila diminta.
+            ->when(empty($filters['include_adjustment']), fn ($query) => $query->whereNotIn('type', self::ADJUSTMENT_TYPES))
             ->with(['product', 'warehouse', 'rak'])
             ->orderBy('date', 'desc')
             ->orderBy('created_at', 'desc');
+    }
+
+    /** Baris barang penyesuaian stok yang sudah disetujui (yang benar-benar mengubah stok), terbaru dulu. */
+    public function adjustmentQuery(array $filters = []): Builder
+    {
+        return StockAdjustmentItem::query()
+            ->select('stock_adjustment_items.*')
+            ->join('stock_adjustments', 'stock_adjustments.id', '=', 'stock_adjustment_items.stock_adjustment_id')
+            ->whereNull('stock_adjustments.deleted_at')
+            ->where('stock_adjustments.status', 'approved')
+            ->when($filters['start_date'] ?? null, fn ($q, $d) => $q->whereDate('stock_adjustments.adjustment_date', '>=', $d))
+            ->when($filters['end_date'] ?? null, fn ($q, $d) => $q->whereDate('stock_adjustments.adjustment_date', '<=', $d))
+            ->when($filters['warehouse_id'] ?? null, fn ($q, $id) => $q->where('stock_adjustments.warehouse_id', $id))
+            ->when($filters['product_id'] ?? null, fn ($q, $id) => $q->where('stock_adjustment_items.product_id', $id))
+            ->with(['product', 'rak', 'stockAdjustment.warehouse', 'stockAdjustment.creator'])
+            ->orderByDesc('stock_adjustments.adjustment_date')
+            ->orderByDesc('stock_adjustment_items.id');
+    }
+
+    public function adjustmentRows(array $filters = []): Collection
+    {
+        return $this->adjustmentQuery($filters)->get()->map(fn (StockAdjustmentItem $item) => [
+            'Tanggal' => optional($item->stockAdjustment->adjustment_date)->format('Y-m-d') ?? (string) $item->stockAdjustment->adjustment_date,
+            'No. Penyesuaian' => $item->stockAdjustment->adjustment_number,
+            'Gudang' => $item->stockAdjustment->warehouse->name ?? '-',
+            'Kode Produk' => $item->product->sku ?? '-',
+            'Nama Produk' => $item->product->name ?? '-',
+            'Rak' => $item->rak->name ?? '-',
+            'Qty Sebelum' => (float) $item->current_qty,
+            'Qty Sesudah' => (float) $item->adjusted_qty,
+            'Selisih' => (float) $item->difference_qty,
+            'Nilai Selisih' => (float) $item->difference_value,
+            'Alasan' => $item->stockAdjustment->reason ?? '-',
+            'Keterangan' => trim(($item->stockAdjustment->notes ?? '') . ($item->notes ? ' / ' . $item->notes : ''), ' /') ?: '-',
+            'Dibuat Oleh' => $item->stockAdjustment->creator->name ?? '-',
+        ]);
     }
 
     public function agingQuery(array $filters = []): Builder
@@ -140,6 +181,7 @@ class InventoryReportService
 
         $data = match ($type) {
             'movement' => $this->movementRows($filters),
+            'adjustment' => $this->adjustmentRows($filters),
             'aging' => $this->agingRows($filters),
             default => $this->stockRows($filters),
         };
