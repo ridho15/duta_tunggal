@@ -31,7 +31,7 @@
         @include('layouts.partials.sidebar')
 
         {{-- Area Konten Utama --}}
-        <div class="lg:pl-60 flex-1 flex flex-col min-w-0">
+        <div class="xl:pl-60 flex-1 flex flex-col min-w-0">
             {{-- Topbar Header --}}
             @include('layouts.partials.topbar')
 

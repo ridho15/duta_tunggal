@@ -123,13 +123,13 @@
             {{-- Filter Gudang Asal --}}
             <div class="md:col-span-2">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Asal</label>
-                <x-searchable-select name="from_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$fromWarehouseId" placeholder="Semua Gudang Asal" size="sm" :auto-submit="true" />
+                <x-searchable-select name="from_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$fromWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Gudang Tujuan --}}
             <div class="md:col-span-2">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Tujuan</label>
-                <x-searchable-select name="to_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$toWarehouseId" placeholder="Semua Gudang Tujuan" size="sm" :auto-submit="true" />
+                <x-searchable-select name="to_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$toWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Status --}}
