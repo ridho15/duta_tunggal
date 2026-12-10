@@ -366,7 +366,7 @@
         @endif
 
         {{-- MODUL PRODUKSI & MANUFAKTUR --}}
-        @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index']))
+        @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index', 'manufaktur.pecah-satuan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="produksi-manufaktur" aria-expanded="true" aria-controls="nav-group-produksi-manufaktur"
                     class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
@@ -408,6 +408,15 @@
                         <path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>Hasil Produksi</span>
+                </a>
+                @endif
+
+                @if ($can('manufaktur.pecah-satuan.index'))
+                <a href="{{ route('manufaktur.pecah-satuan.index') }}" class="{{ $itemClass(request()->is('manufaktur/pecah-satuan*')) }}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h16M4 6v4h16V6M6 14h4v4H6zM14 14h4v4h-4zM12 10v2m-4 0h8m-8 0v2m8-2v2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                    <span>Pecah Satuan (Ecer)</span>
                 </a>
                 @endif
 

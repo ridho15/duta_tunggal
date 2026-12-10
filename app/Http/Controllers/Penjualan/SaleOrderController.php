@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Services\ApprovalControlService;
 use App\Services\CreditValidationService;
 use App\Services\SaleOrderCashierVerification;
+use App\Support\MenuAccess;
 use App\Services\SaleOrderDeliveryProgress;
 use App\Services\SalesOrderService;
 use App\Support\CurrencyConversionResolver;
@@ -838,7 +839,7 @@ class SaleOrderController extends Controller
         ];
 
         $canCashierVerify = $saleOrder->isCod() && ! $saleOrder->isCashierApproved()
-            && Auth::user()?->hasRole(array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES));
+            && array_intersect(MenuAccess::roleNamesFor(Auth::user()), array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES)) !== [];
 
         // Tentukan kartu "Langkah Berikutnya" (Dynamic Action Banner)
         $nextStep = null;
@@ -914,7 +915,8 @@ class SaleOrderController extends Controller
     public function cashierVerify(Request $request, SaleOrder $saleOrder): RedirectResponse
     {
         $user = Auth::user();
-        if (! $user?->hasRole(array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES))) {
+        // Nama peran asal ikut dihitung: peran duplikat (mis. "Kasir K11" dari Kasir) juga boleh verifikasi.
+        if (! $user || array_intersect(MenuAccess::roleNamesFor($user), array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES)) === []) {
             return redirect()->back()->with('error', 'Verifikasi kasir hanya oleh Kasir, Finance Manager, Owner, atau Super Admin.');
         }
         if (! in_array($saleOrder->status, array_merge(['request_approve'], SaleOrder::DELIVERABLE_STATUSES), true)) {
