@@ -124,6 +124,11 @@
                                 'reject' => ['badge' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-500', 'label' => 'Ditolak · Revisi'],
                                 default => ['badge' => 'bg-gray-50 text-gray-700 border-gray-200', 'dot' => 'bg-gray-400', 'label' => ucfirst($so->status)],
                             };
+                            // SO COD yang sudah disetujui tapi belum diverifikasi kasir: DO terkunci sampai kasir verifikasi.
+                            $waitsCashier = in_array($so->status, \App\Models\SaleOrder::DELIVERABLE_STATUSES, true) && $so->isCod() && ! $so->isCashierApproved();
+                            if ($waitsCashier) {
+                                $statusConfig = ['badge' => 'bg-amber-50 text-amber-700 border-amber-200', 'dot' => 'bg-amber-500', 'label' => 'Tunggu kasir (COD)'];
+                            }
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3 px-4">
@@ -173,6 +178,10 @@
                                     @elseif($so->status === 'draft')
                                         <a href="{{ \App\Http\Controllers\Penjualan\SaleOrderController::canEditDraftSaleOrder(auth()->user(), $so) ? route('penjualan.so.edit', $so->id) : route('penjualan.so.show', $so->id) }}" class="text-xs font-semibold px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl shadow-sm transition-colors">
                                             Lanjutkan
+                                        </a>
+                                    @elseif($waitsCashier)
+                                        <a href="{{ route('penjualan.so.show', $so->id) }}" class="text-xs font-bold px-3 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white rounded-xl shadow-sm transition-colors">
+                                            Verifikasi Kasir
                                         </a>
                                     @elseif(in_array($so->status, ['approved', 'confirmed', 'partially_delivered']) && $available > 0)
                                         @accessRoute('penjualan.do.create')

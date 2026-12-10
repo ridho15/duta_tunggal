@@ -161,3 +161,12 @@ it('SO COD yang terlanjur disetujui otomatis tanpa kasir menampilkan Verifikasi 
     $this->actingAs($kasir)->post(route('penjualan.so.cashier-verify', $so))->assertSessionHas('success');
     expect($so->fresh()->canCreateDeliveryOrder())->toBeTrue();
 });
+
+it('daftar SO menandai SO COD yang menunggu kasir, bukan tombol Buat DO', function () {
+    $ctx = autoContext();
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
+    SaleOrder::latest('id')->first()->update(['status' => 'approved']);
+
+    $this->get(route('penjualan.so.index'))->assertOk()->assertSee('Tunggu kasir (COD)')->assertSee('Verifikasi Kasir');
+});
