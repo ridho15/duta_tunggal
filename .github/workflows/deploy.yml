@@ -1,0 +1,91 @@
+name: deploy
+
+# Deploy ke server produksi lewat SSH: otomatis setiap push ke main (PR digabung), atau manual (Run workflow).
+# Langkah di server: ops/deploy.sh (backup DB → git fast-forward → composer → migrate → optimize:clear).
+# Belum jalan sampai secret DEPLOY_* diisi (lihat docs/production-deployment.md bagian "Deploy otomatis").
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch yang di-deploy
+        required: true
+        default: main
+        type: choice
+        options:
+          - main
+          - claude/sweet-maxwell-th20g8
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    env:
+      BRANCH: ${{ inputs.branch || 'main' }}
+    steps:
+      - name: Cek secret deploy
+        id: cfg
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          PATH_: ${{ secrets.DEPLOY_PATH }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          for n in HOST KEY PATH_ USER_ KNOWN; do [ -n "${!n}" ] || missing="$missing ${n%_}"; done
+          if [ -n "$missing" ]; then
+            echo "::warning::Deploy dilewati: secret belum diisi:$missing. Solusi: isi DEPLOY_HOST, DEPLOY_USER, DEPLOY_PATH, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS di Settings → Secrets and variables → Actions."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          ref: ${{ env.BRANCH }}
+
+      - name: Siapkan SSH
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy (ops/deploy.sh di server)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          APP_DIR: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ vars.DEPLOY_PHP || 'php' }}
+          DEPLOY_COMPOSER: ${{ vars.DEPLOY_COMPOSER || 'composer' }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER_@$HOST" \
+            "APP_DIR=$(printf %q "$APP_DIR") BRANCH=$(printf %q "$BRANCH") DEPLOY_PHP=$(printf %q "$DEPLOY_PHP") DEPLOY_COMPOSER=$(printf %q "$DEPLOY_COMPOSER") bash -s" \
+            < ops/deploy.sh
+
+      - name: Cek situs
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ vars.DEPLOY_URL }}
+        run: |
+          [ -n "$APP_URL" ] || { echo "Variable DEPLOY_URL kosong, cek situs dilewati."; exit 0; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$APP_URL/up" || true)
+          echo "GET $APP_URL/up → $code"
+          [ "$code" = "200" ] || echo "::warning::/up tidak 200 ($code). Bisa karena anti-bot hosting; cek manual situsnya."

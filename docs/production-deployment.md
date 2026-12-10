@@ -66,3 +66,38 @@ php artisan perf:report --since=2h --action=delivery-schedule
 
 Log ada di `storage/logs/perf-YYYY-MM-DD.log` (satu baris JSON per request; **SQL dicatat tanpa nilai binding**).
 Matikan kembali (`PERF_PROFILE=false`) setelah selesai. Hasil `perf:report` menjadi dasar keputusan optimasi (T7).
+
+## Deploy otomatis (GitHub Actions → SSH)
+
+`.github/workflows/deploy.yml` menjalankan `ops/deploy.sh` di server lewat SSH:
+
+- otomatis setiap ada push ke `main` (PR digabung), atau
+- manual: GitHub → Actions → **deploy** → Run workflow → pilih branch (`main` atau `claude/sweet-maxwell-th20g8`).
+
+Urutan di server (`ops/deploy.sh`):
+
+1. Tolak bila ada file yang diubah langsung di server (tidak ditimpa diam-diam).
+2. Tolak bila branch bukan lanjutan versi server (hanya fast-forward, tidak pernah paksa timpa).
+3. Backup database (`mysqldump` dari `DB_*` di `.env`) ke `storage/backups/predeploy/`, 10 terakhir disimpan.
+4. `artisan down` → `git merge --ff-only` → `composer install --no-dev` → `artisan migrate --force` → `artisan optimize:clear` → `artisan up`.
+5. Gagal sebelum migrate: kode dikembalikan ke versi lama. Gagal saat migrate: aplikasi tetap dinyalakan, workflow merah, backup tersedia.
+
+### Pemasangan sekali (developer)
+
+1. Buat kunci SSH khusus deploy (tanpa passphrase) di komputer sendiri:
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "github-deploy" -f deploy_key
+   ```
+2. Tambahkan isi `deploy_key.pub` ke `~/.ssh/authorized_keys` user server yang menjalankan aplikasi.
+3. Pastikan dari server `git fetch origin main` di folder aplikasi berjalan tanpa password (deploy key read-only GitHub atau token).
+4. Ambil fingerprint server untuk `DEPLOY_KNOWN_HOSTS`:
+   ```bash
+   ssh-keyscan -p 22 alamat-server
+   ```
+5. GitHub repo → Settings → Secrets and variables → Actions → **Secrets**:
+   `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH` (folder aplikasi), `DEPLOY_SSH_KEY` (isi file `deploy_key`), `DEPLOY_KNOWN_HOSTS` (hasil langkah 4), opsional `DEPLOY_PORT`.
+6. Tab **Variables** (opsional): `DEPLOY_PHP` (mis. `/usr/local/bin/php84` bila `php` di server bukan versi aplikasi), `DEPLOY_COMPOSER`, `DEPLOY_URL` (mis. `https://v2.2belas.com`, untuk cek `/up`).
+7. Opsional: Settings → Environments → `production` → Required reviewers, bila setiap deploy harus disetujui dulu.
+
+Sebelum secret diisi, workflow hanya memberi peringatan dan tidak melakukan apa pun. Server berbasis Docker: isi `DEPLOY_PHP` dengan
+`docker exec -i duta-tunggal-app-php83 php` dan `DEPLOY_COMPOSER` dengan `docker exec -i duta-tunggal-app-php83 composer`.
