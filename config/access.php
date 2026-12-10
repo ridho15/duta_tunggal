@@ -136,7 +136,7 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index', 'show', 'customerInvoices'], ['view any customer receipt', 'view customer receipt']],
                         'create' => ['Catat Penerimaan', ['create', 'store'], ['create customer receipt']],
-                        'cancel' => ['Batalkan', ['cancel'], ['update customer receipt']],
+                        'cancel' => ['Batalkan', ['cancel', 'deposit-cancel-request', 'deposit-cancel-approve', 'deposit-cancel-reject'], ['update customer receipt']],
                         'print' => ['Cetak Kwitansi', ['pdf'], ['view customer receipt']],
                         'voucher' => ['Cetak Voucher Penerimaan', ['voucher', 'deposit-voucher'], ['view customer receipt']],
                     ],

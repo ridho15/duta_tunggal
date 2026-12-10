@@ -28,6 +28,16 @@ class Deposit extends Model
         'payment_method',
         'payment_reference',
         'cabang_id',
+        'cancel_reason',
+        'cancel_requested_by',
+        'cancel_requested_at',
+        'cancelled_by',
+        'cancelled_at',
+    ];
+
+    protected $casts = [
+        'cancel_requested_at' => 'datetime',
+        'cancelled_at' => 'datetime',
     ];
 
     public function coa()
@@ -51,6 +61,16 @@ class Deposit extends Model
     }
 
     /** Penerimaan asal bila deposit ini kelebihan bayar (uangnya sudah tercantum di voucher penerimaan tsb). */
+    public function cancelRequestedBy()
+    {
+        return $this->belongsTo(User::class, 'cancel_requested_by');
+    }
+
+    public function cancelledBy()
+    {
+        return $this->belongsTo(User::class, 'cancelled_by');
+    }
+
     public function sourceReceipt()
     {
         return $this->hasOne(CustomerReceipt::class, 'deposit_id');

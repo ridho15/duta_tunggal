@@ -163,7 +163,11 @@
 
     @if ($tab === 'titip')
     {{-- Titip Dana customer (deposit): uang titipan sebelum ada invoice / kelebihan bayar --}}
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    @php
+        $depositCancellation = app(\App\Services\DepositCancellation::class);
+        $isDepositApprover = \App\Services\DepositCancellation::isApprover(auth()->user());
+    @endphp
+    <div x-data="{ cancelDep: null }" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
@@ -206,6 +210,32 @@
                                 @else
                                     <span class="text-[11px] text-gray-500" title="Voucher dicetak oleh pencatatnya atau Finance Manager / Owner">Voucher oleh pencatat</span>
                                 @endif
+                                @if ($dep->cancelled_at)
+                                    <div class="mt-1.5 text-[11px] text-rose-700 font-semibold">Dibatalkan {{ $dep->cancelled_at->format('d/m/Y') }}{{ $dep->cancelledBy ? ' oleh ' . $dep->cancelledBy->name : '' }}</div>
+                                    <div class="text-[11px] text-gray-500 whitespace-normal max-w-56 ml-auto">{{ $dep->cancel_reason }}</div>
+                                @elseif ($dep->cancel_requested_at)
+                                    <div class="mt-1.5 text-[11px] text-amber-700 font-semibold">Diajukan batal{{ $dep->cancelRequestedBy ? ' oleh ' . $dep->cancelRequestedBy->name : '' }}</div>
+                                    <div class="text-[11px] text-gray-500 whitespace-normal max-w-56 ml-auto">{{ $dep->cancel_reason }}</div>
+                                    @if ($isDepositApprover)
+                                        @accessRoute('penjualan.receipts.deposit-cancel-approve')
+                                            <div class="mt-1.5 inline-flex gap-1.5">
+                                                <form method="POST" action="{{ route('penjualan.receipts.deposit-cancel-reject', $dep) }}">
+                                                    @csrf
+                                                    <button type="submit" class="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-[11px]">Tolak</button>
+                                                </form>
+                                                <button type="button"
+                                                        @click="cancelDep = { number: @js($dep->deposit_number), amount: @js(\App\Helpers\MoneyHelper::rupiah($dep->amount)), customer: @js($dep->fromModel?->name), url: @js(route('penjualan.receipts.deposit-cancel-approve', $dep)), approve: true }"
+                                                        class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px]">Setujui batal</button>
+                                            </div>
+                                        @endaccessRoute
+                                    @endif
+                                @elseif ($dep->status === 'active' && ! $depositCancellation->blocker($dep))
+                                    @accessRoute('penjualan.receipts.deposit-cancel-request')
+                                        <button type="button"
+                                                @click="cancelDep = { number: @js($dep->deposit_number), amount: @js(\App\Helpers\MoneyHelper::rupiah($dep->amount)), customer: @js($dep->fromModel?->name), url: @js(route('penjualan.receipts.deposit-cancel-request', $dep)), approve: false }"
+                                                class="mt-1.5 block ml-auto text-[11px] font-semibold text-rose-700 underline underline-offset-2">{{ $isDepositApprover ? 'Batalkan' : 'Ajukan batal' }}</button>
+                                    @endaccessRoute
+                                @endif
                             </td>
                         </tr>
                     @empty
@@ -224,6 +254,39 @@
         @if ($deposits->hasPages())
             <div class="p-4 border-t border-gray-100 bg-gray-50/50">{{ $deposits->links() }}</div>
         @endif
+
+        {{-- Konfirmasi batal titip dana: jurnal dibalik (Dr Deposit Pelanggan / Cr Kas-Bank) setelah disetujui --}}
+        <div x-show="cancelDep" x-cloak @keydown.escape.window="cancelDep = null"
+             class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dep-cancel-title">
+            <div @click.outside="cancelDep = null" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-gray-100">
+                <h3 id="dep-cancel-title" class="font-extrabold text-base text-gray-900"
+                    x-text="cancelDep?.approve ? 'Setujui batal ' + cancelDep?.number : ({{ $isDepositApprover ? 'true' : 'false' }} ? 'Batalkan ' : 'Ajukan batal ') + cancelDep?.number"></h3>
+                <p class="text-xs text-gray-600">
+                    Titip dana <span class="font-bold text-gray-900" x-text="cancelDep?.customer"></span> sebesar
+                    <span class="font-bold text-gray-900" x-text="cancelDep?.amount"></span> dibatalkan dan jurnalnya dibalik otomatis.
+                    Saldo titip customer berkurang sebesar nominal itu. Untuk salah metode, catat ulang titip dananya setelah batal.
+                    @unless ($isDepositApprover)
+                        <span class="block mt-1">Pembatalan berlaku setelah disetujui Owner atau Finance Manager.</span>
+                    @endunless
+                </p>
+                <form method="POST" :action="cancelDep?.url" class="space-y-3">
+                    @csrf
+                    <template x-if="!cancelDep?.approve">
+                        <div class="space-y-1.5">
+                            <label for="dep-cancel-reason" class="block text-xs font-bold text-gray-700">Alasan <span class="font-normal text-gray-500">(min. 10 karakter)</span></label>
+                            <textarea id="dep-cancel-reason" name="reason" rows="3" required minlength="10" maxlength="500"
+                                      placeholder="Salah metode, seharusnya Transfer"
+                                      class="w-full text-xs p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500"></textarea>
+                        </div>
+                    </template>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                        <button type="button" @click="cancelDep = null" class="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl">Tutup</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-extrabold text-white bg-rose-600 hover:bg-rose-700 rounded-xl"
+                                x-text="cancelDep?.approve ? 'Setujui batal' : '{{ $isDepositApprover ? 'Batalkan' : 'Kirim pengajuan' }}'"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
     @else
     {{-- Receipts Table --}}
