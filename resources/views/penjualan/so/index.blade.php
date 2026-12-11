@@ -189,6 +189,10 @@
                                             Buat DO
                                         </a>
                                         @endaccessRoute
+                                    @elseif(isset($invoiceBySo[$so->id]))
+                                        <a href="{{ route('penjualan.invoices.show', $invoiceBySo[$so->id]) }}" class="text-xs font-semibold px-3 py-1.5 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl shadow-sm transition-colors">
+                                            Lihat Invoice
+                                        </a>
                                     @elseif($so->status === 'received')
                                         <a href="{{ route('penjualan.invoices.index') }}" class="text-xs font-bold px-3 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white rounded-xl shadow-sm transition-colors">
                                             Buat Invoice

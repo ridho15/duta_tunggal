@@ -162,6 +162,15 @@ class SaleOrderController extends Controller
         // Hitung progres pengiriman secara efisien untuk seluruh SO di halaman ini
         $progressSummary = $this->deliveryProgressService->forSaleOrders($saleOrders->pluck('id'));
 
+        // Invoice aktif per SO di halaman ini: SO ber-invoice menampilkan "Lihat Invoice", bukan "Buat Invoice".
+        $soIdSql = \App\Models\Invoice::saleOrderIdSql();
+        $invoiceBySo = \App\Models\Invoice::query()
+            ->whereIn(DB::raw($soIdSql), $saleOrders->pluck('id'))
+            ->where('status', '!=', 'cancelled')
+            ->selectRaw("{$soIdSql} as so_id, MAX(id) as invoice_id")
+            ->groupBy(DB::raw($soIdSql))
+            ->pluck('invoice_id', 'so_id');
+
         // Ambil daftar sales yang aktif untuk filter dropdown
         $creatorIds = SaleOrder::query()->distinct()->whereNotNull('created_by')->pluck('created_by');
         $salesUsers = User::query()
@@ -180,6 +189,7 @@ class SaleOrderController extends Controller
             'salesFilter' => $salesFilter,
             'salesUsers' => $salesUsers,
             'progressSummary' => $progressSummary,
+            'invoiceBySo' => $invoiceBySo,
             'cabangNama' => $user?->cabang?->nama ?? 'Semua Cabang',
         ]);
     }
