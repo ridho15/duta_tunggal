@@ -364,6 +364,7 @@ class SaleOrderController extends Controller
             'quotation_id' => 'nullable|exists:quotations,id',
             'notes' => 'nullable|string|max:1000',
             'action' => 'required|in:draft,request_approve',
+            'submit_token' => 'nullable|string|max:64',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
             'items.*.quantity' => 'required|numeric|min:0.01',
@@ -439,7 +440,15 @@ class SaleOrderController extends Controller
         $status = $validated['action'] === 'request_approve' ? 'request_approve' : 'draft';
 
         // Nomor + simpan dalam satu kunci: dua user bersamaan tidak mendapat nomor sama, klik ganda tidak membuat SO kedua dari penawaran yang sama
-        $saleOrder = \App\Support\DocumentNumberLock::run('sale_order', function () use ($validated, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
+        // Token per form: ketukan ganda di HP (sinyal lambat) mengirim form 2x. Kiriman kedua diarahkan ke SO pertama, bukan membuat SO baru.
+        $tokenKey = filled($validated['submit_token'] ?? null) ? 'so-submit:'.Auth::id().':'.$validated['submit_token'] : null;
+        $duplicateOf = null;
+        $saleOrder = \App\Support\DocumentNumberLock::run('sale_order', function () use ($validated, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax, $tokenKey, &$duplicateOf) {
+        if ($tokenKey && ($existingId = \Illuminate\Support\Facades\Cache::get($tokenKey)) && ($existing = SaleOrder::withoutGlobalScopes()->find($existingId))) {
+            $duplicateOf = $existing;
+
+            return $existing;
+        }
         if (! empty($validated['quotation_id'])) {
             $reason = Quotation::withoutGlobalScopes()->find($validated['quotation_id'])?->unusableReasonForSaleOrder();
             if ($reason) {
@@ -448,7 +457,7 @@ class SaleOrderController extends Controller
         }
         $soNumber = $this->salesOrderService->generateSoNumber((int) $validated['cabang_id']);
 
-        return DB::transaction(function () use ($validated, $soNumber, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
+        $created = DB::transaction(function () use ($validated, $soNumber, $customer, $currencyId, $exchangeRate, $shippingCost, $status, $lineTax) {
             $so = SaleOrder::create([
                 'so_number' => $soNumber,
                 'customer_id' => $validated['customer_id'],
@@ -499,7 +508,17 @@ class SaleOrderController extends Controller
 
             return $so;
         });
+        // Dicatat sebelum kunci dilepas, agar kiriman kedua yang menunggu kunci melihat SO ini.
+        if ($tokenKey) {
+            \Illuminate\Support\Facades\Cache::put($tokenKey, $created->id, now()->addHours(6));
+        }
+
+        return $created;
         });
+        if ($duplicateOf) {
+            return redirect()->route('penjualan.so.show', $duplicateOf->id)
+                ->with('success', "Pesanan Penjualan {$duplicateOf->so_number} sudah tersimpan. Tombol simpan terkirim dua kali, SO kedua tidak dibuat.");
+        }
         $soNumber = $saleOrder->so_number;
         $autoReason = $status === 'request_approve' ? app(\App\Services\SaleOrderAutoApproval::class)->attempt($saleOrder->fresh()) : null;
 

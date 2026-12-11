@@ -131,7 +131,7 @@
             @endif
         </div>
     @else
-        <form method="POST" action="{{ route('penjualan.coretax.download') }}"
+        <form method="POST" action="{{ route('penjualan.coretax.download') }}" data-allow-resubmit
               x-data="{ selected: [], pageReady: @js($readyOnPage), mode: @js($mode),
                         togglePage(on) { this.selected = on ? this.pageReady.map(String) : [] } }"
               class="space-y-3">

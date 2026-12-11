@@ -193,3 +193,23 @@ it('peran duplikat Kasir bisa verifikasi; so:diagnosa menjelaskan SO COD yang te
     $this->actingAs($kasir)->post(route('penjualan.so.cashier-verify', $so))
         ->assertSessionHas('error', fn ($m) => str_contains($m, 'Saldo Titip Customer tidak mencukupi'));
 });
+
+it('form SO yang terkirim dua kali dengan token sama hanya membuat satu SO (SO-00305/00306)', function () {
+    $ctx = autoContext();
+    $payload = autoPayload($ctx, 10000, 2, ['submit_token' => 'tok-double-tap']);
+
+    $first = $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), $payload)->assertSessionHasNoErrors();
+    $so = SaleOrder::latest('id')->first();
+    $first->assertRedirect(route('penjualan.so.show', $so->id));
+
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), $payload)
+        ->assertRedirect(route('penjualan.so.show', $so->id))
+        ->assertSessionHas('success', fn ($m) => str_contains($m, 'SO kedua tidak dibuat'));
+    expect(SaleOrder::count())->toBe(1);
+
+    // Token baru (form baru) tetap membuat SO baru.
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2, ['submit_token' => 'tok-form-baru']))->assertSessionHasNoErrors();
+    expect(SaleOrder::count())->toBe(2);
+
+    $this->get(route('penjualan.so.create'))->assertOk()->assertSee('name="submit_token"', false)->assertSee('data-so-submit', false);
+});
