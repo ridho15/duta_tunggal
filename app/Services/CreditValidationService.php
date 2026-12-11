@@ -33,6 +33,7 @@ class CreditValidationService
                 $result['can_purchase'] = false;
                 $result['messages'][] = $overdueCheck['message'];
                 $result['blocks']['overdue'] = $overdueCheck['message'];
+                $result['overdue_detail'] = $overdueCheck['detail'];
             }
 
             $creditUsage = $this->getCreditUsagePercentage($customer);
@@ -112,6 +113,13 @@ class CreditValidationService
 
             return [
                 'is_valid' => false,
+                'detail' => [
+                    'count' => $overdueInvoices->count(),
+                    'remaining' => $remainingOverdue,
+                    'oldest_days' => $daysPastDue,
+                    'oldest_number' => (string) $oldestOverdue->invoice_number,
+                    'legacy_count' => $legacyCount,
+                ],
                 'message' => sprintf(
                     'Customer memiliki %d tagihan lewat jatuh tempo, sisa Rp %s. Tertua lewat %d hari (Invoice: %s)%s',
                     $overdueInvoices->count(),

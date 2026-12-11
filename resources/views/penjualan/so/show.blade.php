@@ -396,14 +396,45 @@
             @endif
 
             @if(!empty($creditBlock))
-                <div role="alert" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-sm text-amber-900">
-                    {{ $creditBlock['message'] }}
+                <div role="alert" class="bg-amber-50 border border-amber-300 rounded-xl text-amber-950 divide-y divide-amber-200">
+                    @if($od = $creditBlock['overdue'])
+                        <div class="p-3 flex flex-col gap-2">
+                            <p class="m-0 text-sm font-bold">Ada tagihan lewat jatuh tempo</p>
+                            <dl class="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                                <dt class="text-amber-800">Tagihan</dt>
+                                <dd class="m-0 font-semibold tabular-nums">{{ $od['count'] }}
+                                    @if($od['legacy_count'] > 0)
+                                        <span class="font-normal text-amber-800">({{ $od['legacy_count'] === $od['count'] ? 'semua' : $od['legacy_count'] }} dari sistem lama V1)</span>
+                                    @endif
+                                </dd>
+                                <dt class="text-amber-800">Sisa</dt>
+                                <dd class="m-0 font-semibold tabular-nums whitespace-nowrap">Rp {{ number_format($od['remaining'], 0, ',', '.') }}</dd>
+                                <dt class="text-amber-800">Tertua</dt>
+                                <dd class="m-0 min-w-0"><span class="font-semibold">lewat {{ $od['oldest_days'] }} hari</span><span class="block text-xs text-amber-800 break-all">{{ $od['oldest_number'] }}</span></dd>
+                            </dl>
+                            <p class="m-0 text-xs text-amber-800">Menaikkan limit tidak membuka blok ini. Catat pelunasannya di Penerimaan Customer{{ $od['legacy_count'] > 0 ? ', atau cocokkan dulu dengan V1' : '' }}.</p>
+                        </div>
+                    @endif
+                    @if($creditBlock['limit'])
+                        <div class="p-3 flex flex-col gap-1">
+                            <p class="m-0 text-sm font-bold">Plafon kredit terlampaui</p>
+                            <p class="m-0 text-sm">{{ $creditBlock['limit'] }}</p>
+                        </div>
+                    @endif
+                    @if(! $creditBlock['overdue'] && ! $creditBlock['limit'])
+                        <p class="m-0 p-3 text-sm">{{ $creditBlock['message'] }}</p>
+                    @endif
+                    @unless($creditBlock['may_override'])
+                        <p class="m-0 p-3 text-sm">Hanya Super Admin, Owner, atau Finance Manager yang bisa menyetujui SO ini, dengan alasan.</p>
+                    @endunless
                 </div>
                 @if($creditBlock['may_override'])
                     <div class="flex flex-col gap-1">
-                        <label for="credit_override_reason" class="text-xs font-semibold text-gray-800">Alasan menyetujui (min. 10 karakter)</label>
+                        <label for="credit_override_reason" class="text-sm font-semibold text-gray-800">Alasan tetap menyetujui</label>
                         <textarea id="credit_override_reason" name="credit_override_reason" rows="2" required minlength="10" maxlength="500"
+                            placeholder="Mis. pelunasan V1 sedang dicocokkan akuntan"
                             class="border border-gray-300 rounded-xl px-3 py-2 text-sm focus:border-emerald-700 focus:ring-emerald-700"></textarea>
+                        <p class="m-0 text-xs text-gray-500">Minimal 10 karakter. Alasan dan nama Anda tercatat di SO.</p>
                     </div>
                 @endif
             @endif
