@@ -32,6 +32,9 @@
         @csrf
         @if($editSaleOrder) @method('PUT') @endif
         <input type="hidden" name="action" id="formAction" value="request_approve">
+        @unless($editSaleOrder)
+            <input type="hidden" name="submit_token" value="{{ old('submit_token', (string) \Illuminate\Support\Str::uuid()) }}">
+        @endunless
 
         <!-- Kolom Kiri: Form Input -->
         <div class="w-full lg:flex-1 flex flex-col gap-4 min-w-0">
@@ -349,10 +352,10 @@
                 Pilih customer untuk cek limit kredit.
             </div>
 
-            <button type="button" onclick="submitSo('request_approve')" class="w-full py-3 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
+            <button type="button" data-so-submit onclick="submitSo('request_approve')" class="disabled:opacity-60 disabled:cursor-wait w-full py-3 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
                 Simpan & Ajukan Approve
             </button>
-            <button type="button" onclick="submitSo('draft')" class="w-full py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl min-h-[42px] shadow-sm transition-colors cursor-pointer">
+            <button type="button" data-so-submit onclick="submitSo('draft')" class="disabled:opacity-60 disabled:cursor-wait w-full py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl min-h-[42px] shadow-sm transition-colors cursor-pointer">
                 Simpan sebagai draft
             </button>
         </aside>
@@ -1171,9 +1174,22 @@
             showQuickFeedback('Pilih produk dari hasil pencarian di semua baris.', false);
             return;
         }
+        // Ketukan kedua saat halaman belum pindah (sinyal lambat) tidak mengirim form lagi.
+        if (window.__soSubmitting) return;
+        window.__soSubmitting = true;
+        document.querySelectorAll('[data-so-submit]').forEach(b => { b.disabled = true; });
+        const clicked = document.querySelector(`[data-so-submit][onclick*="'${actionType}'"]`);
+        if (clicked) clicked.textContent = 'Menyimpan…';
         document.getElementById('formAction').value = actionType;
         document.getElementById('soForm').submit();
     }
+
+    // Kembali ke halaman ini lewat tombol Back (cache browser): tombol simpan aktif lagi.
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        window.__soSubmitting = false;
+        document.querySelectorAll('[data-so-submit]').forEach(b => { b.disabled = false; });
+    });
 
     // Baris awal: dari penawaran (beserta diskon) atau dari SO yang disalin
     const quotationItems = @json($prefillItems ?? []);
