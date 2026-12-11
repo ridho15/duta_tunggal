@@ -38,3 +38,4 @@ tmp/
 tmp/*.html
 tmp/*.htm
 dump_sql/
+storage/framework/lsp-*.php

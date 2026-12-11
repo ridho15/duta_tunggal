@@ -77,6 +77,13 @@ class DepositCancellation
 
         return DB::transaction(function () use ($deposit, $actor, $reason) {
             $locked = Deposit::lockForUpdate()->findOrFail($deposit->getKey());
+            if ($locked->from_model_type === Customer::class && $locked->from_model_id) {
+                Deposit::where('from_model_type', Customer::class)
+                    ->where('from_model_id', $locked->from_model_id)
+                    ->where('status', 'active')
+                    ->lockForUpdate()
+                    ->pluck('id');
+            }
             $this->guard($locked);
             $finalReason = $locked->cancel_reason ?: $reason;
             if (mb_strlen(trim((string) $finalReason)) < 10) {
@@ -112,9 +119,19 @@ class DepositCancellation
         if (! self::isApprover($actor)) {
             throw ValidationException::withMessages(['reason' => 'Penolakan batal titip dana hanya oleh Owner, Super Admin, atau Finance Manager.']);
         }
-        $deposit->forceFill(['cancel_reason' => null, 'cancel_requested_by' => null, 'cancel_requested_at' => null])->save();
 
-        return $deposit;
+        return DB::transaction(function () use ($deposit) {
+            $locked = Deposit::lockForUpdate()->findOrFail($deposit->getKey());
+            if ($locked->cancelled_at) {
+                throw ValidationException::withMessages(['reason' => "{$locked->deposit_number} sudah dibatalkan, tidak bisa ditolak lagi."]);
+            }
+            if (! $locked->cancel_requested_at) {
+                throw ValidationException::withMessages(['reason' => "{$locked->deposit_number} tidak sedang menunggu persetujuan batal."]);
+            }
+            $locked->forceFill(['cancel_reason' => null, 'cancel_requested_by' => null, 'cancel_requested_at' => null])->save();
+
+            return $locked;
+        });
     }
 
     private function guard(Deposit $deposit): void

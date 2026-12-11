@@ -68,7 +68,7 @@ class InventoryStock extends Model
         return (float) $this->qty_available - (float) $this->qty_reserved;
     }
 
-    public static function freeQtyFor(?int $productId, ?int $warehouseId = null, ?int $rakId = null): float
+    public static function freeQtyFor(?int $productId, ?int $warehouseId = null, ?int $rakId = null, bool $lock = false): float
     {
         if (! $productId) {
             return 0.0;
@@ -82,6 +82,10 @@ class InventoryStock extends Model
 
         if ($rakId) {
             $query->where('rak_id', $rakId);
+        }
+
+        if ($lock) {
+            $query->lockForUpdate();
         }
 
         return (float) $query->get()->sum('free_qty');

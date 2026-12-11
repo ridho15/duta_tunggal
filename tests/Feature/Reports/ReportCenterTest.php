@@ -180,4 +180,23 @@ it('Detail Pembelian: baris per barang PO dengan supplier, status terima, filter
     $this->getJson(route('laporan.pembelian-detail.suppliers', ['q' => 'Dua']))->assertOk()->assertJsonPath('results.0.label', 'PT Pemasok Dua');
     $this->get(route('laporan.pembelian-detail.pdf'))->assertOk();
     $this->get(route('laporan.pembelian-detail.excel'))->assertOk();
+
+    // GRN berstatus draft atau sudah dihapus (soft delete) tidak boleh dihitung diterima.
+    $itemDraftGrn = $item($po($sup, 'PO-RC-DRAFT-GRN', 'approved'), 5, 1000);
+    $draftReceiptId = DB::table('purchase_receipts')->insertGetId([
+        'receipt_number' => 'RN-RC-DRAFT', 'purchase_order_id' => DB::table('purchase_order_items')->where('id', $itemDraftGrn)->value('purchase_order_id'),
+        'receipt_date' => now(), 'received_by' => $this->owner->id, 'currency_id' => $this->ctx['idr']->id, 'status' => 'draft', 'cabang_id' => $this->ctx['cabang']->id, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('purchase_receipt_items')->insert(['purchase_receipt_id' => $draftReceiptId, 'purchase_order_item_id' => $itemDraftGrn, 'product_id' => $this->ctx['product']->id,
+        'qty_received' => 5, 'qty_accepted' => 5, 'qty_rejected' => 0, 'warehouse_id' => $this->ctx['warehouse']->id, 'status' => 'pending', 'created_at' => now(), 'updated_at' => now()]);
+    $deletedReceiptId = DB::table('purchase_receipts')->insertGetId([
+        'receipt_number' => 'RN-RC-DEL', 'purchase_order_id' => DB::table('purchase_order_items')->where('id', $itemDraftGrn)->value('purchase_order_id'),
+        'receipt_date' => now(), 'received_by' => $this->owner->id, 'currency_id' => $this->ctx['idr']->id, 'status' => 'completed', 'cabang_id' => $this->ctx['cabang']->id, 'created_at' => now(), 'updated_at' => now(), 'deleted_at' => now(),
+    ]);
+    DB::table('purchase_receipt_items')->insert(['purchase_receipt_id' => $deletedReceiptId, 'purchase_order_item_id' => $itemDraftGrn, 'product_id' => $this->ctx['product']->id,
+        'qty_received' => 5, 'qty_accepted' => 5, 'qty_rejected' => 0, 'warehouse_id' => $this->ctx['warehouse']->id, 'status' => 'completed', 'created_at' => now(), 'updated_at' => now()]);
+
+    $report = app(\App\Services\Reports\Center\PurchaseDetailReport::class);
+    $rows = $report->rows($report->query(['date_from' => now()->toDateString(), 'date_to' => now()->toDateString(), 'q' => 'PO-RC-DRAFT-GRN'], $this->owner)->get());
+    expect($rows[0]['receipt']['key'])->toBe('none');
 });

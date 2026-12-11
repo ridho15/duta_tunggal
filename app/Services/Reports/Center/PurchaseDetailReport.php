@@ -21,6 +21,9 @@ class PurchaseDetailReport
     /** Retur yang belum diajukan atau ditolak tidak dihitung. */
     private const EXCLUDED_RETURN_STATUSES = ['draft', 'rejected'];
 
+    /** Penerimaan barang yang masih draft/batal tidak dihitung diterima. */
+    private const EXCLUDED_RECEIPT_STATUSES = ['draft', 'cancelled', 'void', 'rejected'];
+
     public function query(array $filters, ?User $user): Builder
     {
         $query = PurchaseOrderItem::query()
@@ -88,8 +91,15 @@ class PurchaseDetailReport
         $rates = DB::table('purchase_order_currencies')->whereIn('purchase_order_id', $poIds)->whereNull('deleted_at')->where('nominal', '>', 0)
             ->get(['purchase_order_id', 'currency_id', 'nominal'])->keyBy(fn ($r) => $r->purchase_order_id . ':' . $r->currency_id);
 
-        $received = DB::table('purchase_receipt_items')->whereIn('purchase_order_item_id', $ids)->whereNull('deleted_at')
-            ->groupBy('purchase_order_item_id')->selectRaw('purchase_order_item_id, SUM(qty_accepted) AS qty')->pluck('qty', 'purchase_order_item_id');
+        $received = DB::table('purchase_receipt_items as pri')
+            ->join('purchase_receipts as pr', 'pr.id', '=', 'pri.purchase_receipt_id')
+            ->whereIn('pri.purchase_order_item_id', $ids)
+            ->whereNull('pri.deleted_at')
+            ->whereNull('pr.deleted_at')
+            ->whereNotIn('pr.status', self::EXCLUDED_RECEIPT_STATUSES)
+            ->groupBy('pri.purchase_order_item_id')
+            ->selectRaw('pri.purchase_order_item_id, SUM(pri.qty_accepted) AS qty')
+            ->pluck('qty', 'pri.purchase_order_item_id');
 
         $returned = DB::table('purchase_return_items as ri')
             ->join('purchase_returns as r', 'r.id', '=', 'ri.purchase_return_id')

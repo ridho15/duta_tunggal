@@ -14,21 +14,26 @@
             </div>
 
             @php
-                $statusBadgeStyle = match($saleOrder->status) {
-                    'request_approve' => 'text-amber-800 bg-amber-50 border-amber-300',
-                    'approved', 'confirmed' => 'text-emerald-800 bg-emerald-50 border-emerald-300',
-                    'partially_delivered' => 'text-blue-800 bg-blue-50 border-blue-300',
-                    'received' => 'text-indigo-800 bg-indigo-50 border-indigo-300',
-                    'completed' => 'text-emerald-900 bg-emerald-100 border-emerald-400',
-                    'reject' => 'text-red-800 bg-red-50 border-red-300',
-                    default => 'text-gray-700 bg-gray-100 border-gray-200',
-                };
+                $waitsCashier = in_array($saleOrder->status, \App\Models\SaleOrder::DELIVERABLE_STATUSES, true)
+                    && $saleOrder->isCod()
+                    && ! $saleOrder->isCashierApproved();
+                $statusBadgeStyle = $waitsCashier
+                    ? 'text-amber-800 bg-amber-50 border-amber-300'
+                    : match($saleOrder->status) {
+                        'request_approve' => 'text-amber-800 bg-amber-50 border-amber-300',
+                        'approved', 'confirmed' => 'text-emerald-800 bg-emerald-50 border-emerald-300',
+                        'partially_delivered' => 'text-blue-800 bg-blue-50 border-blue-300',
+                        'received' => 'text-indigo-800 bg-indigo-50 border-indigo-300',
+                        'completed' => 'text-emerald-900 bg-emerald-100 border-emerald-400',
+                        'reject' => 'text-red-800 bg-red-50 border-red-300',
+                        default => 'text-gray-700 bg-gray-100 border-gray-200',
+                    };
             @endphp
 
             <div class="flex items-center gap-2.5 mt-1">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $saleOrder->so_number }}</h1>
                 <span class="text-[11px] font-bold border rounded-md px-2.5 py-0.5 {{ $statusBadgeStyle }}">
-                    {{ \App\Models\SaleOrder::statusLabel($saleOrder->status) }}
+                    {{ $waitsCashier ? 'Tunggu kasir (COD)' : \App\Models\SaleOrder::statusLabel($saleOrder->status) }}
                 </span>
             </div>
 

@@ -104,9 +104,9 @@
 
     {{-- Filter & Pencarian Bar --}}
     <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-        <form action="{{ route('gudang.transfer.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <form action="{{ route('gudang.transfer.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             {{-- Search Box --}}
-            <div class="md:col-span-3">
+            <div class="sm:col-span-2 lg:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Cari</label>
                 <div class="relative">
                     <input type="text"
@@ -121,19 +121,19 @@
             </div>
 
             {{-- Filter Gudang Asal --}}
-            <div class="md:col-span-2">
+            <div class="lg:col-span-2">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Asal</label>
                 <x-searchable-select name="from_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$fromWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Gudang Tujuan --}}
-            <div class="md:col-span-2">
+            <div class="lg:col-span-2">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Tujuan</label>
                 <x-searchable-select name="to_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$toWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Status --}}
-            <div class="md:col-span-2">
+            <div class="lg:col-span-2">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
                         class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
@@ -148,7 +148,7 @@
             </div>
 
             {{-- Action Buttons --}}
-            <div class="md:col-span-3 flex items-end gap-2">
+            <div class="sm:col-span-2 lg:col-span-3 flex items-end gap-2">
                 <button type="submit"
                         class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-gray-900 rounded-xl hover:bg-black transition shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

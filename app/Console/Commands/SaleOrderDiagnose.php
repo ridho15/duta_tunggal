@@ -21,7 +21,8 @@ class SaleOrderDiagnose extends Command
     public function handle(CreditValidationService $credit, SaleOrderAutoApproval $auto): int
     {
         foreach ($this->argument('numbers') as $raw) {
-            $number = str_starts_with(strtoupper($raw), 'SO-') ? strtoupper($raw) : 'SO-'.$raw;
+            $upper = strtoupper(trim((string) $raw));
+            $number = preg_match('/^(SO-|LEGACY-)/', $upper) ? $upper : 'SO-'.$upper;
             $so = SaleOrder::withoutGlobalScopes()->with('customer')->where('so_number', $number)->first();
             if (! $so) {
                 $this->line("{$number}: tidak ditemukan.");

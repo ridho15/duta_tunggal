@@ -39,6 +39,7 @@ if [ "${DEPLOY_SKIP_BACKUP:-0}" != "1" ]; then
     OUT="storage/backups/predeploy/$(date +%F-%H%M%S)-$(git rev-parse --short "$PREV").sql.gz"
     DB_HOST_V="$(envval DB_HOST)"; DB_PORT_V="$(envval DB_PORT)"
     MYSQL_PWD="$(envval DB_PASSWORD)" mysqldump --single-transaction --quick --no-tablespaces \
+        --max-allowed-packet="${DEPLOY_DUMP_MAX_PACKET:-512M}" \
         -h "${DB_HOST_V:-127.0.0.1}" -P "${DB_PORT_V:-3306}" -u "$(envval DB_USERNAME)" "$(envval DB_DATABASE)" | gzip -6 > "$OUT" \
         || die "backup database gagal. Solusi: cek DB_* di .env server dan hak akses user DB untuk mysqldump."
     gunzip -c "$OUT" | tail -1 | grep -q 'Dump completed' || die "file backup $OUT tidak lengkap. Deploy dibatalkan sebelum ada perubahan."

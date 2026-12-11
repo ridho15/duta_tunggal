@@ -166,20 +166,27 @@ it('daftar SO menandai SO COD yang menunggu kasir, bukan tombol Buat DO', functi
     $ctx = autoContext();
     $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
     $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
-    SaleOrder::latest('id')->first()->update(['status' => 'approved']);
+    $so = SaleOrder::latest('id')->first();
+    $so->update(['status' => 'approved']);
 
     $this->get(route('penjualan.so.index'))->assertOk()->assertSee('Tunggu kasir (COD)')->assertSee('Verifikasi Kasir');
+    $this->get(route('penjualan.so.show', $so))->assertOk()->assertSee('Tunggu kasir (COD)')->assertDontSee('Siap dibuatkan DO');
 });
 
-it('peran duplikat Kasir bisa verifikasi; so:diagnosa menjelaskan SO COD yang tertahan tanpa mengubah data', function () {
+it('peran duplikat Kasir bisa verifikasi; so:diagnosa menjelaskan SO COD dan nomor LEGACY tanpa mengubah data', function () {
     $ctx = autoContext();
     $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
     $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), autoPayload($ctx, 10000, 2))->assertSessionHasNoErrors();
     $so = SaleOrder::latest('id')->first();
     $so->update(['status' => 'approved']);
+    $legacySo = SaleOrder::create([
+        'so_number' => 'LEGACY-SO-DUA-00056245', 'customer_id' => $ctx['customer']->id, 'order_date' => now()->toDateString(),
+        'status' => 'approved', 'tempo_pembayaran' => 0, 'tipe_pengiriman' => 'Kirim Langsung', 'cabang_id' => $ctx['user']->cabang_id,
+    ]);
 
-    $this->artisan('so:diagnosa', ['numbers' => [$so->so_number, 'SO-99999']])
+    $this->artisan('so:diagnosa', ['numbers' => [$so->so_number, $legacySo->so_number, 'SO-99999']])
         ->expectsOutputToContain('Menunggu Verifikasi Kasir (tombol di halaman SO). Saldo titip KURANG Rp 20.000')
+        ->expectsOutputToContain('LEGACY-SO-DUA-00056245')
         ->expectsOutputToContain('SO-99999: tidak ditemukan.')
         ->assertSuccessful();
     expect($so->fresh()->status)->toBe('approved')->and($so->fresh()->isCashierApproved())->toBeFalse();

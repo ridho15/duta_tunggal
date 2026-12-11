@@ -91,3 +91,14 @@ it('titip dana yang sudah dipakai tidak bisa dibatalkan', function () {
         ->assertSessionHasErrors('reason');
     expect($this->deposit->fresh()->cancel_requested_at)->toBeNull();
 });
+
+it('penolakan setelah pembatalan disetujui ditolak dan tidak menghapus alasan batal', function () {
+    $this->actingAs($this->kasir)->post(route('penjualan.receipts.deposit-cancel-request', $this->deposit), ['reason' => 'Salah metode, seharusnya Transfer']);
+    $this->actingAs($this->finance)->post(route('penjualan.receipts.deposit-cancel-approve', $this->deposit))->assertSessionHasNoErrors();
+
+    $this->actingAs($this->finance)->post(route('penjualan.receipts.deposit-cancel-reject', $this->deposit))
+        ->assertSessionHasErrors('reason');
+    $dep = $this->deposit->fresh();
+    expect($dep->cancelled_at)->not->toBeNull()
+        ->and($dep->cancel_reason)->toBe('Salah metode, seharusnya Transfer');
+});
