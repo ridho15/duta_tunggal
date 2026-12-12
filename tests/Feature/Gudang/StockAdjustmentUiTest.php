@@ -9,6 +9,7 @@ use App\Models\StockMovement;
 use App\Models\User;
 use App\Models\Warehouse;
 use App\Support\MenuAccess;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
 
 function adjUser(string $role = 'Admin Inventory'): User
@@ -172,11 +173,47 @@ it('penyesuaian stok tampil di tab Penyesuaian Stok dengan keterangan, tidak di 
         ->assertSee($adjustment->adjustment_number)->assertSee('Hitung fisik lebih banyak')->assertSee('BA-77 dicek Pak Joko');
 
     $this->get(route('gudang.laporan.index', ['type' => 'movement'] + $range))->assertOk()
-        ->assertSee('Terima PO uji')->assertDontSee('adjustment_in')->assertSee('Sertakan penyesuaian stok');
+        ->assertSee('Terima PO uji')->assertDontSee('Penyesuaian +')->assertSee('Sertakan penyesuaian stok');
     $this->get(route('gudang.laporan.index', ['type' => 'movement', 'include_adjustment' => 1] + $range))->assertOk()
-        ->assertSee('adjustment_in');
+        ->assertSee('Penyesuaian +');
 
     $rows = app(\App\Services\Reports\InventoryReportService::class)->adjustmentRows(['type' => 'adjustment'] + $range);
     expect($rows)->toHaveCount(1)->and($rows->first()['Selisih'])->toBe(5.0)->and($rows->first()['Keterangan'])->toBe('BA-77 dicek Pak Joko');
     $this->get(route('gudang.laporan.pdf', ['type' => 'adjustment'] + $range))->assertOk();
 });
+
+/**
+ * Laporan Stok & Mutasi (Ko Handy 12 Des 2026): mutasi antar gudang dengan asal & tujuan berdampingan + status kirim/terima;
+ * di tab riwayat, qty keluar bertanda minus dan jenis transaksi bisa difilter (penjualan tidak bercampur dengan mutasi).
+ */
+it('tab Mutasi Antar Gudang: status dikirim/diterima sebagian; riwayat: keluar bertanda minus & filter jenis', function () {
+    [$from, $product] = adjSetup(20);
+    $to = Warehouse::factory()->create(['cabang_id' => $from->cabang_id, 'kode' => 'GD-TUJUAN', 'status' => 1]);
+    $transit = Warehouse::factory()->create(['cabang_id' => $from->cabang_id, 'kode' => 'GD-TRANSIT', 'status' => 1]);
+    $user = adjUser('Super Admin');
+    $tid = DB::table('stock_transfers')->insertGetId(['transfer_number' => 'ST-UJI-0001', 'from_warehouse_id' => $from->id, 'to_warehouse_id' => $to->id,
+        'transfer_date' => '2026-11-10 09:00:00', 'status' => 'Shipped', 'created_at' => now(), 'updated_at' => now()]);
+    $iid = DB::table('stock_transfer_items')->insertGetId(['stock_transfer_id' => $tid, 'product_id' => $product->id, 'quantity' => 10,
+        'from_warehouse_id' => $from->id, 'to_warehouse_id' => $to->id, 'created_at' => now(), 'updated_at' => now()]);
+    foreach ([[6, now()], [2, null]] as $n => [$qty, $received]) {
+        $sid = DB::table('stock_transfer_shipments')->insertGetId(['stock_transfer_id' => $tid, 'shipment_number' => 'SH-' . $n, 'transit_warehouse_id' => $transit->id,
+            'shipped_at' => '2026-11-10 10:00:00', 'received_at' => $received, 'created_at' => now(), 'updated_at' => now()]);
+        DB::table('stock_transfer_shipment_items')->insert(['stock_transfer_shipment_id' => $sid, 'stock_transfer_item_id' => $iid, 'quantity' => $qty, 'created_at' => now(), 'updated_at' => now()]);
+    }
+    StockMovement::create(['product_id' => $product->id, 'warehouse_id' => $from->id, 'quantity' => 8, 'type' => 'transfer_out', 'date' => '2026-11-10', 'notes' => 'Kirim mutasi uji']);
+    StockMovement::create(['product_id' => $product->id, 'warehouse_id' => $from->id, 'quantity' => 3, 'type' => 'sales', 'date' => '2026-11-11', 'notes' => 'DO uji keluar']);
+
+    $range = ['start_date' => '2026-11-01', 'end_date' => '2026-11-30'];
+    $this->actingAs($user)->get(route('gudang.laporan.index', ['type' => 'transfer'] + $range))->assertOk()
+        ->assertSee('ST-UJI-0001')->assertSee('GD-TUJUAN')->assertSee('Dikirim sebagian')->assertSee('Diterima sebagian');
+    $row = app(\App\Services\Reports\InventoryReportService::class)->transferRows($range)->first();
+    expect($row['Qty Diminta'])->toBe(10.0)->and($row['Qty Dikirim'])->toBe(8.0)->and($row['Qty Diterima'])->toBe(6.0);
+
+    $this->get(route('gudang.laporan.index', ['type' => 'movement'] + $range))->assertOk()
+        ->assertSee('Mutasi keluar')->assertSee('−8')->assertSee('−3')->assertSee('Penjualan (DO)');
+    $this->get(route('gudang.laporan.index', ['type' => 'movement', 'jenis' => 'mutasi'] + $range))->assertOk()
+        ->assertSee('Kirim mutasi uji')->assertDontSee('DO uji keluar');
+    $this->get(route('gudang.laporan.pdf', ['type' => 'transfer'] + $range))->assertOk();
+    $this->get(route('gudang.laporan.excel', ['type' => 'transfer'] + $range))->assertOk();
+});
+
