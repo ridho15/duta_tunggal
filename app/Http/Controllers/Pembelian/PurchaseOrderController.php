@@ -264,6 +264,20 @@ class PurchaseOrderController extends Controller
         ));
     }
 
+    /** Pesan error untuk user: sebab + solusi, tanpa SQL/nama database. Detail lengkap tetap di log. */
+    private static function friendlyError(Throwable $e): string
+    {
+        $msg = $e->getMessage();
+        if (str_contains($msg, 'Out of range value')) {
+            return 'Nilai terlalu besar untuk disimpan. Periksa qty, harga satuan, dan kurs (mis. kurs USD sekitar 16.000, bukan 160.000). Kalau angkanya memang benar, hubungi developer.';
+        }
+        if ($e instanceof \Illuminate\Database\QueryException) {
+            return 'Terjadi masalah database saat menyimpan. Coba lagi; kalau tetap gagal, kirim screenshot ini ke developer (waktu ' . now()->format('d/m/Y H:i') . ').';
+        }
+
+        return $msg;
+    }
+
     /**
      * Simpan transaksi Pesanan Pembelian baru ke basis data
      */
@@ -428,7 +442,7 @@ class PurchaseOrderController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat menyimpan pesanan pembelian: ' . $e->getMessage());
+                ->with('error', 'Gagal menyimpan pesanan pembelian. ' . self::friendlyError($e));
         }
     }
 
@@ -691,7 +705,7 @@ class PurchaseOrderController extends Controller
 
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Terjadi kesalahan saat memperbarui pesanan pembelian: ' . $e->getMessage());
+                ->with('error', 'Gagal memperbarui pesanan pembelian. ' . self::friendlyError($e));
         }
     }
 

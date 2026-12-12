@@ -56,8 +56,13 @@
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>',
             ],
             'movement' => [
-                'label' => 'Riwayat Mutasi Stok',
-                'desc' => '',
+                'label' => 'Riwayat Keluar-Masuk',
+                'desc' => 'Semua transaksi stok: penjualan, pembelian, mutasi, produksi.',
+                'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/>',
+            ],
+            'transfer' => [
+                'label' => 'Mutasi Antar Gudang',
+                'desc' => 'Gudang asal dan tujuan berdampingan, dengan status kirim dan terima.',
                 'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>',
             ],
             'adjustment' => [
@@ -74,7 +79,7 @@
     @endphp
 
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-1.5">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-1.5">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-1.5">
             @foreach ($tabs as $key => $t)
                 @php
                     $isActive = ($type === $key);
@@ -210,7 +215,7 @@
                 {{-- Tanggal Mulai (untuk mutasi) --}}
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">
-                        Tanggal Mulai {{ ! in_array($type, ['movement', 'adjustment'], true) ? '(As of Date)' : '' }}
+                        Tanggal Mulai {{ ! in_array($type, ['movement', 'adjustment', 'transfer'], true) ? '(As of Date)' : '' }}
                     </label>
                     <input
                         type="date"
@@ -237,6 +242,14 @@
             {{-- Filter Footer --}}
             <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
                 @if ($type === 'movement')
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700">Jenis
+                        <select name="jenis" class="cursor-pointer text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] font-normal">
+                            <option value="">Semua jenis</option>
+                            @foreach (\App\Models\StockMovement::TYPE_GROUPS as $key => $g)
+                                <option value="{{ $key }}" @selected(($filters['jenis'] ?? null) === $key)>{{ $g['label'] }}</option>
+                            @endforeach
+                        </select>
+                    </label>
                     <label class="mr-auto inline-flex items-center gap-2 text-xs text-gray-700">
                         <input type="checkbox" name="include_adjustment" value="1" @checked($filters['include_adjustment']) class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
                         Sertakan penyesuaian stok
@@ -357,7 +370,8 @@
                         @forelse ($records as $m)
                             @php
                                 $ref = $invService->movementReference($m);
-                                $isPositive = ((float)$m->quantity > 0);
+                                $signed = $m->signedQuantity();
+                                $isPositive = $signed > 0;
                             @endphp
                             <tr class="hover:bg-gray-50/80 transition">
                                 <td class="px-3.5 py-2.5 font-mono text-gray-600">
@@ -377,11 +391,11 @@
                                 </td>
                                 <td class="px-3.5 py-2.5 text-center">
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border bg-gray-50 text-gray-700 border-gray-200">
-                                        {{ $m->type ?? 'Movement' }}
+                                        {{ $m->typeLabel() }}
                                     </span>
                                 </td>
                                 <td class="px-3.5 py-2.5 text-right font-mono font-extrabold {{ $isPositive ? 'text-[#15803d]' : 'text-red-600' }}">
-                                    {{ $isPositive ? '+' : '' }}{{ number_format((float) $m->quantity, 0, ',', '.') }}
+                                    {{ $isPositive ? '+' : '−' }}{{ number_format(abs($signed), 0, ',', '.') }}
                                 </td>
                                 <td class="px-3.5 py-2.5 font-mono text-[11px] text-gray-600">
                                     {{ $ref }}
@@ -400,6 +414,53 @@
                     </tbody>
                 </table>
 
+            @elseif ($type === 'transfer')
+                @php
+                    $tone = fn (string $st) => match (true) {
+                        str_starts_with($st, 'Diterima semua'), str_starts_with($st, 'Dikirim semua') => 'bg-[#f0fdf4] text-[#166534] border-[#86efac]',
+                        str_contains($st, 'sebagian'), $st === 'Dalam perjalanan' => 'bg-amber-50 text-amber-800 border-amber-200',
+                        default => 'bg-gray-50 text-gray-700 border-gray-200',
+                    };
+                    $qn = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
+                @endphp
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-gray-50 text-gray-600 border-b border-gray-200">
+                        <tr>
+                            <th class="px-3.5 py-3">Tanggal · No. Mutasi</th>
+                            <th class="px-3.5 py-3">Produk</th>
+                            <th class="px-3.5 py-3 border-l border-gray-200">Gudang Asal</th>
+                            <th class="px-3.5 py-3 text-right whitespace-nowrap">Diminta</th>
+                            <th class="px-3.5 py-3 text-right whitespace-nowrap">Dikirim</th>
+                            <th class="px-3.5 py-3 border-l border-gray-200">Gudang Tujuan</th>
+                            <th class="px-3.5 py-3 text-right whitespace-nowrap">Diterima</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        @forelse ($records as $r)
+                            @php $st = \App\Services\Reports\InventoryReportService::transferStatus($r); @endphp
+                            <tr class="hover:bg-gray-50/80 align-top">
+                                <td class="px-3.5 py-2.5 whitespace-nowrap">
+                                    <span class="font-mono text-gray-600">{{ \Carbon\Carbon::parse($r->transfer_date)->format('d/m/Y') }}</span>
+                                    <span class="block font-mono font-semibold text-gray-900">{{ $r->transfer_number }}</span>
+                                </td>
+                                <td class="px-3.5 py-2.5"><span class="font-mono font-bold text-gray-900">{{ $r->sku }}</span><span class="block text-gray-800">{{ $r->product }}</span></td>
+                                <td class="px-3.5 py-2.5 border-l border-gray-100">
+                                    <span class="block text-gray-900">{{ $r->from_code ?: $r->from_name }}</span>
+                                    <span class="mt-1 inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $tone($st['from']) }}">{{ $st['from'] }}</span>
+                                </td>
+                                <td class="px-3.5 py-2.5 text-right font-mono text-gray-700">{{ $qn($r->requested) }}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono font-bold text-gray-900">{{ $qn($r->shipped) }}</td>
+                                <td class="px-3.5 py-2.5 border-l border-gray-100">
+                                    <span class="block text-gray-900">{{ $r->to_code ?: $r->to_name }}</span>
+                                    <span class="mt-1 inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $tone($st['to']) }}">{{ $st['to'] }}</span>
+                                </td>
+                                <td class="px-3.5 py-2.5 text-right font-mono font-bold text-gray-900">{{ $qn($r->received) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center py-12 text-gray-600">Tidak ada mutasi antar gudang di periode ini. Ubah tanggal atau gudang.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             @elseif ($type === 'adjustment')
                 {{-- TABEL MODE PENYESUAIAN STOK --}}
                 <table class="w-full text-left text-xs">

@@ -2,10 +2,17 @@
 
 @section('content')
 @php
-    $isOverdue = $invoice->status !== \App\Models\Invoice::STATUS_PAID && $invoice->due_date && $invoice->due_date < today();
+    $isCancelled = in_array(strtolower((string) $invoice->status), ['cancelled', 'canceled'], true);
+    $isOverdue = ! $isCancelled && $invoice->status !== \App\Models\Invoice::STATUS_PAID && $invoice->due_date && $invoice->due_date < today();
 @endphp
 
 <div class="space-y-6">
+    @if($isCancelled)
+        <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="status">
+            <p class="font-bold">Faktur ini dibatalkan{{ $invoice->cancelled_at ? ' pada ' . $invoice->cancelled_at->format('d/m/Y H:i') : '' }}{{ $invoice->cancelledBy?->name ? ' oleh ' . $invoice->cancelledBy->name : '' }}.</p>
+            <p class="mt-0.5">Alasan: {{ $invoice->cancel_reason ?: '-' }}. Jurnal dan piutangnya sudah dibalik; Surat Jalan bisa difakturkan ulang.</p>
+        </div>
+    @endif
 
     {{-- Breadcrumbs & Header --}}
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -15,9 +22,13 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-semibold">{{ $invoice->invoice_number }}</span>
             </nav>
-            <div class="flex items-center gap-3">
-                <h1 class="text-xl font-semibold text-gray-900">{{ $invoice->invoice_number }}</h1>
-                @if($invoice->status === \App\Models\Invoice::STATUS_PAID)
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 class="text-xl font-semibold text-gray-900 whitespace-nowrap">{{ $invoice->invoice_number }}</h1>
+                @if($isCancelled)
+                    <span class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
+                        Dibatalkan
+                    </span>
+                @elseif($invoice->status === \App\Models\Invoice::STATUS_PAID)
                     <span class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1">
                         Lunas
                     </span>
@@ -38,7 +49,7 @@
         </div>
 
         {{-- Top Action Buttons --}}
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 sm:justify-end sm:max-w-[60%]">
             @accessRoute('penjualan.invoices.pdf')
             <a
                 href="{{ route('penjualan.invoices.pdf', $invoice->id) }}"
@@ -53,7 +64,7 @@
             </a>
             @endaccessRoute
 
-            @if($remainingAmount > 0)
+            @if($remainingAmount > 0 && ! $isCancelled)
                 @accessRoute('penjualan.receipts.create')
                 <a
                     href="{{ route('penjualan.receipts.create', ['invoice_id' => $invoice->id]) }}"
@@ -65,6 +76,16 @@
                     <span>Terima Pembayaran</span>
                 </a>
                 @endaccessRoute
+            @endif
+
+            @if(($canCancel ?? false) && ! $isCancelled)
+                <button
+                    type="button"
+                    onclick="document.getElementById('cancelInvoiceModal').classList.remove('hidden')"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 border border-red-200 text-red-700 font-bold text-xs shadow-xs transition"
+                >
+                    Batalkan Faktur
+                </button>
             @endif
 
             @if(!in_array(strtolower((string) $invoice->status), ['draft', 'cancelled', 'canceled']))
@@ -391,6 +412,56 @@
         </div>
     </div>
     @endaccessRoute
+
+
+    @if(($canCancel ?? false) && ! $isCancelled)
+    <div id="cancelInvoiceModal" class="{{ $errors->cancelInvoice->any() ? '' : 'hidden' }} fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="cancelInvoiceTitle">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+                <h3 id="cancelInvoiceTitle" class="text-base font-bold text-gray-900">Batalkan faktur {{ $invoice->invoice_number }}?</h3>
+                <button type="button" onclick="document.getElementById('cancelInvoiceModal').classList.add('hidden')" class="p-1 text-gray-500 hover:text-gray-700" aria-label="Tutup">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-width="2" stroke-linecap="round"></path></svg>
+                </button>
+            </div>
+
+            @if($cancelBlocker)
+                <p class="text-sm text-gray-800">{{ $cancelBlocker }}</p>
+                <div class="flex justify-end">
+                    <button type="button" onclick="document.getElementById('cancelInvoiceModal').classList.add('hidden')" class="px-4 py-2 border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50">Tutup</button>
+                </div>
+            @else
+                <ul class="text-xs text-gray-700 space-y-1 list-disc pl-4">
+                    <li>Jurnal penjualan, PPN, dan piutang dibalik dengan tanggal faktur ini.</li>
+                    <li>Faktur tetap tersimpan dengan status Dibatalkan.</li>
+                    <li>Surat Jalan tidak diubah dan bisa difakturkan ulang.</li>
+                </ul>
+                @if(filled($invoice->tax_invoice_number))
+                    <p class="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                        Faktur pajak {{ $invoice->tax_invoice_number }} sudah diisi. Batalkan juga faktur pajaknya di e-Faktur/Coretax.
+                    </p>
+                @endif
+                <form method="POST" action="{{ route('penjualan.invoices.cancel', $invoice) }}" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label for="cancel_reason" class="block text-xs font-semibold text-gray-700 mb-1">Alasan pembatalan</label>
+                        <textarea id="cancel_reason" name="reason" rows="3" required minlength="10" maxlength="500"
+                            placeholder="Mis. salah tanggal, seharusnya 12 Des"
+                            class="w-full px-3 py-2 border rounded-xl text-sm {{ $errors->cancelInvoice->has('reason') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }} focus:outline-none focus:border-[#15803d]">{{ old('reason') }}</textarea>
+                        @if($errors->cancelInvoice->has('reason'))
+                            <p class="text-xs text-red-700 font-semibold mt-1" role="alert">{{ $errors->cancelInvoice->first('reason') }}</p>
+                        @else
+                            <p class="text-[11px] text-gray-600 mt-1">Minimal 10 karakter. Alasan dan nama Anda tercatat di faktur.</p>
+                        @endif
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="document.getElementById('cancelInvoiceModal').classList.add('hidden')" class="min-h-10 px-4 py-2 border border-gray-200 text-gray-700 rounded-xl text-xs font-bold hover:bg-gray-50">Kembali</button>
+                        <button type="submit" class="min-h-10 px-5 py-2 bg-red-700 hover:bg-red-800 text-white rounded-xl text-xs font-bold">Batalkan Faktur</button>
+                    </div>
+                </form>
+            @endif
+        </div>
+    </div>
+    @endif
 
 </div>
 @endsection

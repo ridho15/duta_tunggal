@@ -77,7 +77,7 @@
                             <th scope="col" class="px-3 py-3">Supplier</th>
                             <th scope="col" class="px-3 py-3">Produk</th>
                             <th scope="col" class="px-3 py-3 text-right">Qty</th>
-                            <th scope="col" class="px-3 py-3 text-right">Harga · Disc</th>
+                            <th scope="col" class="px-3 py-3 text-right">Harga satuan</th>
                             <th scope="col" class="px-3 py-3 text-right">Total (retur)</th>
                             <th scope="col" class="px-3 py-3">Status Terima</th>
                         </tr>
@@ -99,7 +99,7 @@
                                 </td>
                                 <td class="px-3 py-3 text-right tabular-nums font-semibold text-gray-900">{{ $num($r['qty']) }}</td>
                                 <td class="px-3 py-3 text-right tabular-nums text-gray-800 whitespace-nowrap">{{ $r['currency'] ? $r['currency'] . ' ' . $num($r['price']) : $rp($r['price']) }}
-                                    @if ($r['discount_pct'] > 0)<span class="block text-xs text-gray-600">disc {{ $num($r['discount_pct']) }}%</span>@endif
+                                    @if ($r['discount_pct'] > 0)<span class="block text-xs text-gray-600">diskon {{ $num($r['discount_pct']) }}%</span>@endif
                                 </td>
                                 <td class="px-3 py-3 text-right tabular-nums font-semibold text-gray-900 whitespace-nowrap">{{ $rp($r['total']) }}
                                     @if ($r['return_qty'] > 0)

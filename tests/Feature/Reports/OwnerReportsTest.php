@@ -111,3 +111,26 @@ it('Modal Tertahan di Stok: nilai stok menurut kapan terakhir terjual, barang ti
         ->assertDontSee('Alat Uji Stok</span>', false);
     $this->get(route('laporan.stok-lambat.index', ['kelompok' => 'le30']))->assertOk()->assertSee('Alat Uji Stok')->assertDontSee('Barang Tidak Laku');
 });
+
+it('Modal Tertahan di Stok: filter kelompok & penjualan terbesar per periode', function () {
+    $other = stkProduct($this->ctx, ['name' => 'Barang Laku Kecil', 'cost_price' => 1000]);
+    stkSetStock($this->ctx['product'], $this->ctx['warehouse'], 10);
+    $inv = Invoice::withoutEvents(fn () => Invoice::create([
+        'invoice_number' => 'INV-OR-TOP', 'from_model_type' => \App\Models\SaleOrder::class, 'from_model_id' => 1,
+        'invoice_date' => now()->subDays(10)->toDateString(), 'due_date' => now()->addDays(30)->toDateString(), 'status' => 'sent',
+        'cabang_id' => $this->ctx['cabang']->id, 'subtotal' => 100000, 'total' => 100000, 'tipe_pajak' => 'None',
+    ]));
+    foreach ([[$this->ctx['product']->id, 3, 75000], [$other->id, 5, 25000]] as [$pid, $qty, $total]) {
+        DB::table('invoice_items')->insert(['invoice_id' => $inv->id, 'product_id' => $pid, 'quantity' => $qty, 'price' => $total / $qty,
+            'discount' => 0, 'subtotal' => $total, 'total' => $total, 'tax_rate' => 0, 'tax_amount' => 0, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    $html = $this->actingAs($this->owner)->get(route('laporan.stok-lambat.index', ['kelompok' => 'top', 'periode' => 30]))->assertOk()
+        ->assertSee('Kelompok produk')->assertSee('Penjualan terbesar, 30 hari terakhir')->assertSee('Rp 100.000')
+        ->assertSee('Rp 75.000')->assertSee('75,0%')->assertSee('25,0%')->getContent();
+    expect(strpos($html, 'Alat Uji Stok'))->toBeLessThan(strpos($html, 'Barang Laku Kecil'));
+
+    $this->get(route('laporan.stok-lambat.index', ['kelompok' => 'never']))->assertOk()->assertSee('Belum pernah terjual, nilai terbesar dulu');
+    $this->get(route('laporan.stok-lambat.index', ['kelompok' => 'top', 'periode' => 7]))->assertSessionHasErrors('periode');
+});
+

@@ -24,6 +24,9 @@
         @if($type === 'movement')
             <h2>History Movement Stok</h2>
             <p>Periode: {{ $start_date }} - {{ $end_date }}</p>
+        @elseif($type === 'transfer')
+            <h2>Mutasi Antar Gudang</h2>
+            <p>Periode: {{ $start_date }} - {{ $end_date }}</p>
         @elseif($type === 'adjustment')
             <h2>Penyesuaian Stok</h2>
             <p>Periode: {{ $start_date }} - {{ $end_date }}</p>
@@ -110,6 +113,19 @@
                     <td>{{ $movement['Referensi'] ?? '-' }}</td>
                     <td>{{ $movement['Catatan'] ?? '-' }}</td>
                 </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @elseif($type === 'transfer')
+        <table>
+            <thead>
+                <tr>
+                    @foreach (['Tanggal', 'No. Mutasi', 'Kode Produk', 'Nama Produk', 'Gudang Asal', 'Status Asal', 'Gudang Tujuan', 'Status Tujuan', 'Qty Diminta', 'Qty Dikirim', 'Qty Diterima'] as $h)<th>{{ $h }}</th>@endforeach
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($data as $row)
+                <tr>@foreach ($row as $v)<td>{{ $v }}</td>@endforeach</tr>
                 @endforeach
             </tbody>
         </table>

@@ -25,6 +25,37 @@ class StockMovement extends Model
      */
     public const OUT_TYPES = ['sales', 'pos_sale', 'transfer_out', 'manufacture_out', 'adjustment_out', 'purchase_return', 'return_out', 'purchase_return_out'];
 
+    /** Nama jenis untuk layar laporan (kode tipe tetap disimpan apa adanya). */
+    public const TYPE_LABELS = [
+        'sales' => 'Penjualan (DO)', 'pos_sale' => 'Penjualan kasir', 'customer_return' => 'Retur customer', 'do_return' => 'Retur DO',
+        'sales_return_in' => 'Retur penjualan', 'purchase_in' => 'Penerimaan pembelian', 'purchase_return' => 'Retur pembelian',
+        'purchase_return_out' => 'Retur pembelian', 'transfer_in' => 'Mutasi masuk', 'transfer_out' => 'Mutasi keluar',
+        'manufacture_in' => 'Hasil produksi', 'manufacture_out' => 'Bahan produksi', 'adjustment_in' => 'Penyesuaian +',
+        'adjustment_out' => 'Penyesuaian −', 'return_in' => 'Retur masuk', 'return_out' => 'Retur keluar',
+    ];
+
+    /** Kelompok jenis untuk filter laporan riwayat keluar-masuk stok. */
+    public const TYPE_GROUPS = [
+        'penjualan' => ['label' => 'Penjualan & retur penjualan', 'types' => ['sales', 'pos_sale', 'customer_return', 'do_return', 'sales_return_in']],
+        'pembelian' => ['label' => 'Pembelian & retur pembelian', 'types' => ['purchase_in', 'purchase_return', 'purchase_return_out']],
+        'mutasi' => ['label' => 'Mutasi antar gudang', 'types' => ['transfer_in', 'transfer_out']],
+        'produksi' => ['label' => 'Produksi & pecah satuan', 'types' => ['manufacture_in', 'manufacture_out']],
+        'lainnya' => ['label' => 'Retur lain', 'types' => ['return_in', 'return_out']],
+    ];
+
+    /** Qty bertanda: keluar negatif, masuk positif (kolom quantity selalu disimpan positif). */
+    public function signedQuantity(): float
+    {
+        $qty = abs((float) $this->quantity);
+
+        return in_array($this->type, self::OUT_TYPES, true) ? -$qty : $qty;
+    }
+
+    public function typeLabel(): string
+    {
+        return self::TYPE_LABELS[$this->type] ?? (string) $this->type;
+    }
+
     protected $table = 'stock_movements';
     protected $fillable = [
         'product_id',
