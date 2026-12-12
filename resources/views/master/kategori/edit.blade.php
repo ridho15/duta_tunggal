@@ -81,6 +81,30 @@
                     @enderror
                 </div>
 
+                <div>
+                    <label for="diskon_tipe_2" class="block text-xs font-bold text-gray-700 mb-2">
+                        Diskon Tipe 2 (%)
+                    </label>
+                    <div class="relative">
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            max="100"
+                            id="diskon_tipe_2"
+                            name="diskon_tipe_2"
+                            value="{{ old('diskon_tipe_2', $kategori->diskon_tipe_2 ?? '0') }}"
+                            placeholder="0"
+                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('diskon_tipe_2') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        >
+                        <span class="absolute right-3.5 top-3 text-xs text-gray-400 font-bold">%</span>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1">Otomatis jadi diskon di SO dan Penawaran untuk customer Tipe 2.</p>
+                    @error('diskon_tipe_2')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 mb-2">
                         Nama Kategori <span class="text-rose-500">*</span>

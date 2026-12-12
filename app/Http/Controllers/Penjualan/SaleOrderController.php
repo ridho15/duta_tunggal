@@ -329,7 +329,7 @@ class SaleOrderController extends Controller
 
     private function activeProducts()
     {
-        return Product::query()->with('uom')->where(fn ($q) => $q->whereNull('is_active')->orWhere('is_active', true));
+        return Product::query()->with(['uom', 'productCategory'])->where(fn ($q) => $q->whereNull('is_active')->orWhere('is_active', true));
     }
 
     /** Bentuk data produk yang dibaca JS form SO (harga, harga dasar, stok bebas, satuan). */
@@ -349,6 +349,7 @@ class SaleOrderController extends Controller
             'bottom_price' => ProductPriceLimitation::getMinimumAllowedPrice($p),
             'free_stock' => max(0.0, (float) ($freeStock[$p->id] ?? 0)),
             'uom' => $p->uom?->abbreviation ?? 'PCS',
+            'tipe2_discount' => (float) ($p->productCategory?->diskon_tipe_2 ?? 0),
         ])->values();
     }
 

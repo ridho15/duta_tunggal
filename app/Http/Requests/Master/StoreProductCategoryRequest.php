@@ -17,6 +17,7 @@ class StoreProductCategoryRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'unique:product_categories,name'],
             'kode' => ['required', 'string', 'max:50', 'unique:product_categories,kode'],
             'kenaikan_harga' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'diskon_tipe_2' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 

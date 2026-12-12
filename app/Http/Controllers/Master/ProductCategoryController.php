@@ -88,6 +88,9 @@ class ProductCategoryController extends Controller
 
         try {
             $data = $request->validated();
+            if (array_key_exists('diskon_tipe_2', $data)) {
+                $data['diskon_tipe_2'] = (float) ($data['diskon_tipe_2'] ?? 0);
+            }
             $category = ProductCategory::create($data);
 
             return redirect()->route('master.kategori.index')
@@ -118,6 +121,9 @@ class ProductCategoryController extends Controller
 
         try {
             $data = $request->validated();
+            if (array_key_exists('diskon_tipe_2', $data)) {
+                $data['diskon_tipe_2'] = (float) ($data['diskon_tipe_2'] ?? 0);
+            }
             $kategori->update($data);
 
             return redirect()->route('master.kategori.index')
