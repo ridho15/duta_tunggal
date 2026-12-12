@@ -62,10 +62,15 @@ if [ "${DEPLOY_SKIP_BACKUP:-0}" != "1" ]; then
     command -v mysqldump >/dev/null || die "mysqldump tidak ada. Solusi: pasang mysql-client, atau set DEPLOY_SKIP_BACKUP=1 bila backup sudah dijalankan cara lain."
     mkdir -p storage/backups/predeploy
     OUT="storage/backups/predeploy/$(date +%F-%H%M%S)-$(git rev-parse --short "$PREV").sql.gz"
-    DB_HOST_V="$(envval DB_HOST)"; DB_PORT_V="$(envval DB_PORT)"
+    DB_HOST_V="$(envval DB_HOST)"; DB_PORT_V="$(envval DB_PORT)"; DB_NAME_V="$(envval DB_DATABASE)"
+    IGNORE_OPTS=()
+    for tbl in ${DEPLOY_DUMP_IGNORE_TABLES:-legacy_transaction_archives}; do
+        IGNORE_OPTS+=(--ignore-table="${DB_NAME_V}.${tbl}")
+    done
     MYSQL_PWD="$(envval DB_PASSWORD)" mysqldump --single-transaction --quick --no-tablespaces \
         --max-allowed-packet="${DEPLOY_DUMP_MAX_PACKET:-512M}" \
-        -h "${DB_HOST_V:-127.0.0.1}" -P "${DB_PORT_V:-3306}" -u "$(envval DB_USERNAME)" "$(envval DB_DATABASE)" | gzip -6 > "$OUT" \
+        "${IGNORE_OPTS[@]}" \
+        -h "${DB_HOST_V:-127.0.0.1}" -P "${DB_PORT_V:-3306}" -u "$(envval DB_USERNAME)" "$DB_NAME_V" | gzip -1 > "$OUT" \
         || die "backup database gagal. Solusi: cek DB_* di .env server dan hak akses user DB untuk mysqldump."
     gunzip -c "$OUT" | tail -1 | grep -q 'Dump completed' || die "file backup $OUT tidak lengkap. Deploy dibatalkan sebelum ada perubahan."
     say "Backup DB: $OUT ($(du -h "$OUT" | cut -f1))"
