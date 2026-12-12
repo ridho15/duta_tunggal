@@ -9,7 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Pemeriksaan hanya-baca untuk tim pengembang (lihat config/diagnostics.php). Hanya SELECT; tidak ada SQL bebas.
+ * Pemeriksaan hanya-baca untuk tim pengembang (lihat config/diagnostics.php). Endpoint /sql menerima satu query baca
+ * di sesi READ ONLY (mati kecuali DIAGNOSTIC_SQL=true); endpoint lain hanya query tetap.
  * Kontak pribadi (telepon, email, alamat, NIK) tidak pernah dikirim; teks log disamarkan.
  */
 class DiagnosticController extends Controller
@@ -386,6 +387,102 @@ class DiagnosticController extends Controller
     private function v1Exists(string $db, string $prefix): bool
     {
         return (bool) DB::scalar('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?', [$db, $prefix . '_sales']);
+    }
+
+    /** Kolom rahasia yang tidak boleh disebut di query dan selalu disamarkan di hasil. */
+    private const SECRET_COLUMNS = '/(password|passwd|remember_token|two_factor_\w*|api_token|access_token|refresh_token|secret)/i';
+
+    /**
+     * Satu query baca di sesi MySQL READ ONLY (DIAGNOSTIC_SQL=true). Ditolak: lebih dari satu perintah, perintah selain
+     * SELECT/WITH/SHOW/DESCRIBE/EXPLAIN, fungsi berkas/kunci/tunda, dan penyebutan kolom rahasia. Maks 1000 baris.
+     */
+    public function sql(Request $request): JsonResponse
+    {
+        if (! config('diagnostics.sql.enabled')) {
+            return response()->json(['message' => 'Query SQL diagnostik belum diaktifkan. Isi DIAGNOSTIC_SQL=true di .env server lalu php artisan optimize:clear.'], 403);
+        }
+
+        $validated = $request->validate(['q' => ['required', 'string', 'max:20000']]);
+        $sql = rtrim(trim($validated['q']), "; \t\n\r");
+
+        if ($reason = $this->rejectSql($sql)) {
+            return response()->json(['message' => $reason], 422);
+        }
+
+        $name = 'diagnostik_sql';
+        $base = config('database.connections.' . config('database.default'));
+        config(["database.connections.{$name}" => array_merge($base, array_filter([
+            'username' => config('diagnostics.sql.username'),
+            'password' => config('diagnostics.sql.password'),
+        ], fn ($v) => filled($v)))]);
+
+        $maxRows = (int) config('diagnostics.sql.max_rows', 1000);
+        $started = microtime(true);
+        try {
+            $pdo = DB::connection($name)->getPdo();
+            $pdo->exec('SET SESSION TRANSACTION READ ONLY');
+            $timeout = (int) config('diagnostics.sql.timeout_seconds', 20);
+            foreach (['SET SESSION max_execution_time = ' . ($timeout * 1000), 'SET SESSION max_statement_time = ' . $timeout] as $limit) {
+                try {
+                    $pdo->exec($limit);   // MySQL memakai yang pertama, MariaDB yang kedua; yang tidak dikenal diabaikan
+                } catch (\Throwable) {
+                }
+            }
+
+            $stmt = $pdo->query($sql);
+            $rows = [];
+            $truncated = false;
+            while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
+                if (count($rows) >= $maxRows) {
+                    $truncated = true;
+                    break;
+                }
+                foreach ($row as $col => $val) {
+                    if (preg_match(self::SECRET_COLUMNS, (string) $col)) {
+                        $row[$col] = $val === null ? null : '***';
+                    }
+                }
+                $rows[] = $row;
+            }
+            $stmt->closeCursor();
+        } catch (\Throwable $e) {
+            return response()->json(['message' => 'Query gagal dijalankan: ' . $this->mask($e->getMessage())], 422);
+        } finally {
+            DB::purge($name);
+        }
+
+        \Illuminate\Support\Facades\Log::info('diagnostik: sql', ['ip' => $request->ip(), 'sql' => mb_substr($sql, 0, 2000), 'baris' => count($rows)]);
+
+        return response()->json([
+            'baris' => count($rows),
+            'terpotong' => $truncated,
+            'maks_baris' => $maxRows,
+            'detik' => round(microtime(true) - $started, 3),
+            'data' => $rows,
+        ]);
+    }
+
+    /** Alasan menolak query, atau null bila boleh dijalankan. */
+    private function rejectSql(string $sql): ?string
+    {
+        // Abaikan isi string literal saat memeriksa titik koma & kata terlarang, agar teks seperti 'a;b' tidak salah ditolak.
+        $code = preg_replace("/'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"\\\\]|\\\\.)*\"/s", "''", $sql);
+        $code = preg_replace('/--[^\n]*|#[^\n]*|\/\*.*?\*\//s', ' ', (string) $code);
+
+        if (str_contains((string) $code, ';')) {
+            return 'Hanya satu perintah per permintaan (tanpa titik koma di tengah).';
+        }
+        if (! preg_match('/^\s*\(?\s*(select|with|show|describe|desc|explain)\b/i', (string) $code)) {
+            return 'Hanya query baca yang diizinkan: SELECT, WITH, SHOW, DESCRIBE, atau EXPLAIN.';
+        }
+        if (preg_match('/\b(into\s+(outfile|dumpfile|@)|load_file|sleep|benchmark|get_lock|release_lock|is_used_lock|for\s+update|lock\s+in\s+share\s+mode|insert|update|delete|replace\s+into|drop|alter|create|truncate|grant|revoke|rename|call|handler|load\s+data|set\s+@)\b/i', (string) $code, $m)) {
+            return 'Perintah "' . strtoupper(trim($m[1])) . '" tidak diizinkan di query diagnostik (hanya baca).';
+        }
+        if (preg_match(self::SECRET_COLUMNS, $sql, $m)) {
+            return 'Kolom rahasia "' . $m[1] . '" tidak boleh dibaca lewat diagnostik.';
+        }
+
+        return null;
     }
 
     private function pendingMigrations(): array

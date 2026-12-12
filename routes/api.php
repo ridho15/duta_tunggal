@@ -75,4 +75,5 @@ Route::prefix('diagnostik')
         Route::get('/migrasi-v1', 'migrationReports')->name('api.diagnostik.migrasi-v1');
         Route::get('/log', 'errorLog')->name('api.diagnostik.log');
         Route::get('/kartu-stok', 'stockCard')->name('api.diagnostik.kartu-stok');
+        Route::post('/sql', 'sql')->name('api.diagnostik.sql');
     });

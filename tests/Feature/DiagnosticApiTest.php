@@ -78,3 +78,39 @@ it('kartu stok: stok sekarang, kunci aktif, gerakan dengan saldo, dan selisih ka
     $this->getJson('/api/diagnostik/kartu-stok?produk=zzzz-tidak-ada&gudang=' . $ctx['warehouse']->id, $headers)->assertStatus(422)
         ->assertJsonPath('produk_cocok', []);
 });
+
+it('sql: mati tanpa DIAGNOSTIC_SQL, hanya query baca, kolom rahasia ditolak/disamarkan, tulis ditolak', function () {
+    config(['diagnostics.token' => DIAG_TOKEN, 'diagnostics.sql.enabled' => false]);
+    $headers = ['Authorization' => 'Bearer ' . DIAG_TOKEN];
+    $this->postJson('/api/diagnostik/sql', ['q' => 'SELECT 1 AS satu'], $headers)->assertForbidden();
+    $this->postJson('/api/diagnostik/sql', ['q' => 'SELECT 1'])->assertUnauthorized();
+
+    config(['diagnostics.sql.enabled' => true]);
+    $ctx = stkContext();
+    $before = DB::table('customers')->count();
+
+    $this->postJson('/api/diagnostik/sql', ['q' => "SELECT id, name FROM customers WHERE name LIKE '%;%' OR id > 0 ORDER BY id DESC;"], $headers)
+        ->assertOk()->assertJsonPath('terpotong', false);   // koneksi terpisah: tidak melihat data tes yang belum di-commit
+    $this->postJson('/api/diagnostik/sql', ['q' => 'SHOW TABLES'], $headers)->assertOk();
+
+    foreach ([
+        'DELETE FROM customers',
+        'SELECT 1; DELETE FROM customers',
+        'UPDATE customers SET name = "x"',
+        'WITH a AS (SELECT 1) DELETE FROM customers',
+        'SELECT * FROM customers FOR UPDATE',
+        "SELECT * FROM customers INTO OUTFILE '/tmp/x'",
+        'SELECT SLEEP(5)',
+        'SELECT password FROM users',
+        'DROP TABLE customers',
+    ] as $bad) {
+        $this->postJson('/api/diagnostik/sql', ['q' => $bad], $headers)->assertStatus(422);
+    }
+    expect(DB::table('customers')->count())->toBe($before);
+
+    $res = $this->postJson('/api/diagnostik/sql', ['q' => "SELECT 7 AS id, 'x' AS remember_tokenx, 'ok' AS nama"], $headers)->assertStatus(422);
+    $res = $this->postJson('/api/diagnostik/sql', ['q' => "SELECT * FROM (SELECT 7 AS id, 'ok' AS nama) t"], $headers)->assertOk()->json('data.0');
+    expect($res)->toBe(['id' => 7, 'nama' => 'ok']);
+    $cols = $this->postJson('/api/diagnostik/sql', ['q' => 'SHOW COLUMNS FROM users'], $headers)->assertOk()->json('data');
+    expect(collect($cols)->pluck('Field'))->toContain('password');   // nama kolom boleh terlihat, isinya tidak bisa dibaca
+});
