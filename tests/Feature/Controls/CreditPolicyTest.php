@@ -248,3 +248,16 @@ it('masa transisi: invoice migrasi V1 (LEGACY-) tidak menahan SO, invoice V2 yan
     expect($service->checkOverdueCredits($customer)['message'])->toContain('2 tagihan')
         ->and(app(CreditExposure::class)->receivables($customer))->toBe(55000000.0);
 });
+
+it('halaman customer menampilkan piutang berjalan yang sama dengan cek kredit approve SO (PT Arista, 12 Des)', function () {
+    config(['sales.controls.ignore_legacy_ar_until' => now()->subDay()->toDateString()]);
+    $ctx = stkContext();
+    $customer = crdCustomer($ctx, 'Kredit', 200000000);
+    $invoice = ctlInvoiceWithAr($ctx, crdSo($ctx, 10710000, 'completed'), 10710000, 10710000, 'unpaid', now()->subDays(9)->toDateString());
+    $invoice->update(['invoice_number' => 'LEGACY-INV-SO-duabelas-54143']);
+
+    $owner = ctlUser($ctx, 'Owner');
+    $this->actingAs($owner)->get(route('master.customers.show', $customer->id))->assertOk()
+        ->assertSee('Rp 10.710.000')->assertSee('Rp 189.290.000')->assertSee('dari V1')
+        ->assertSee(route('penjualan.piutang.show', $customer->id), false);
+});

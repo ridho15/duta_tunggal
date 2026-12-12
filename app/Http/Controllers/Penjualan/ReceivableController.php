@@ -21,7 +21,7 @@ class ReceivableController extends Controller
         $onlyOverdue = $request->boolean('lewat');
         $today = now()->toDateString();
 
-        $base = $this->openReceivables()
+        $base = self::openReceivables()
             ->when($cabangId, fn (Builder $q) => $q->where('account_receivables.cabang_id', $cabangId))
             ->when($search !== '', fn (Builder $q) => $q->where('customers.name', 'like', '%' . $search . '%'));
 
@@ -63,7 +63,7 @@ class ReceivableController extends Controller
     public function show(Request $request, Customer $customer): View
     {
         $today = now()->toDateString();
-        $base = $this->openReceivables()->where('account_receivables.customer_id', $customer->id);
+        $base = self::openReceivables()->where('account_receivables.customer_id', $customer->id);
 
         $totals = (clone $base)->selectRaw(
             'COALESCE(SUM(account_receivables.remaining), 0) AS sisa,
@@ -94,7 +94,7 @@ class ReceivableController extends Controller
     }
 
     /** Piutang dengan sisa > 0 dari invoice yang tidak dibatalkan; scope cabang user ikut dari model. */
-    private function openReceivables(): Builder
+    public static function openReceivables(): Builder
     {
         return AccountReceivable::query()
             ->join('invoices', 'invoices.id', '=', 'account_receivables.invoice_id')

@@ -73,6 +73,12 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <p class="text-xs font-semibold text-gray-500">Piutang Berjalan</p>
             <p class="text-2xl font-bold text-rose-600 mt-1">Rp {{ number_format($totalAR, 0, ',', '.') }}</p>
+            @if($arCount > 0)
+                <p class="text-[11px] text-gray-500 mt-1">
+                    {{ $arCount }} tagihan{{ $legacyAR > 0 ? ', Rp '.number_format($legacyAR, 0, ',', '.').' dari V1' : '' }} ·
+                    <a href="{{ route('penjualan.piutang.show', $customer->id) }}" class="font-semibold text-[#15803d] hover:underline">Lihat rincian</a>
+                </p>
+            @endif
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
