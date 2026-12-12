@@ -610,7 +610,7 @@
                                     Estimasi Harga Satuan <span class="text-red-500">*</span>
                                 </label>
                                 <div class="relative">
-                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-xs font-bold text-gray-400">Rp</span>
+                                    <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-xs font-bold text-gray-400" x-text="(currencies.find(c => String(c.id) === String(item.currencyId)) || {}).symbol || 'Rp'">Rp</span>
                                     <input
                                         type="text"
                                         :value="item.unitPrice ? formatRupiah(item.unitPrice, false) : (item.unitPrice === 0 ? '0' : '')"
