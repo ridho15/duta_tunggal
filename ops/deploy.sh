@@ -28,6 +28,14 @@ command -v "$PHP" >/dev/null || die "perintah PHP '$PHP' tidak ditemukan. Solusi
 
 # 1. Perubahan lokal di server tidak boleh tertimpa diam-diam (kecuali .htaccess cPanel)
 STASHED_HTACCESS=0
+cleanup_stash() {
+    if [ "$STASHED_HTACCESS" = "1" ]; then
+        git stash pop --quiet >/dev/null 2>&1 || true
+        STASHED_HTACCESS=0
+    fi
+}
+trap cleanup_stash EXIT
+
 NON_HT_CHANGES="$(git status --porcelain --untracked-files=no -- ':!.htaccess' ':!public/.htaccess')"
 if [ -n "$NON_HT_CHANGES" ]; then
     echo "$NON_HT_CHANGES" | head -20
@@ -49,7 +57,7 @@ fi
 git merge-base --is-ancestor "$PREV" "$TARGET" || die "branch $BRANCH tidak lanjutan dari versi server ($(git rev-parse --short "$PREV")). Solusi: gabungkan versi server ke $BRANCH dulu, jangan paksa timpa."
 
 # 2. Backup database sebelum migrate (dibaca dari .env server)
-envval() { { grep -E "^$1=" .env || true; } | tail -1 | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
+envval() { { grep -E "^$1=" .env || true; } | tail -1 | cut -d= -f2- | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"; }
 if [ "${DEPLOY_SKIP_BACKUP:-0}" != "1" ]; then
     command -v mysqldump >/dev/null || die "mysqldump tidak ada. Solusi: pasang mysql-client, atau set DEPLOY_SKIP_BACKUP=1 bila backup sudah dijalankan cara lain."
     mkdir -p storage/backups/predeploy
@@ -85,9 +93,7 @@ say "Kode: $(git rev-parse --short "$PREV") → $(git rev-parse --short HEAD)"
 git log --oneline "$PREV..HEAD" | head -30
 
 run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --quiet
-if [ "$STASHED_HTACCESS" = "1" ]; then
-    git stash pop --quiet || say "Peringatan: gagal pop .htaccess cPanel, cek 'git stash list' di server."
-fi
+cleanup_stash
 if [ "$RUN_MIGRATE" = "1" ]; then
     MIGRATED=1
     "$PHP" artisan migrate
