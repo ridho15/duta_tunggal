@@ -270,6 +270,25 @@ class BladeQuotationWorkflowTest extends TestCase
         $this->assertEquals(Quotation::STATUS_REQUEST_APPROVE, $quotation->fresh()->status);
     }
 
+    public function test_approver_sees_floor_price_and_deviation_per_item(): void
+    {
+        $product = $this->createTestProduct('QO-SKU-FLOOR', 'Produk Batas', 80000); // batas Rp 64.000 (nominal)
+        $quotation = Quotation::create([
+            'quotation_number' => 'QO-FLOOR-' . uniqid(), 'customer_id' => $this->customer->id, 'cabang_id' => $this->cabang->id,
+            'date' => now()->toDateString(), 'valid_until' => now()->addDays(30)->toDateString(), 'currency_id' => $this->currency->id,
+            'status' => Quotation::STATUS_REQUEST_APPROVE, 'created_by' => $this->authorizedUser->id,
+            'request_approve_by' => $this->authorizedUser->id, 'request_approve_at' => now(),
+        ]);
+        QuotationItem::create(['quotation_id' => $quotation->id, 'product_id' => $product->id, 'quantity' => 2, 'unit_price' => 60000]);
+        QuotationItem::create(['quotation_id' => $quotation->id, 'product_id' => $product->id, 'quantity' => 1, 'unit_price' => 70000, 'discount' => 10]);
+
+        $this->actingAs($this->authorizedUser)->get(route('penjualan.quotations.show', $quotation))->assertOk()
+            ->assertSee('Harga Batas')->assertSee('Rp 64.000')
+            ->assertSee('−Rp 4.000 (6,3%) di bawah batas')
+            ->assertSee('−Rp 1.000 (1,6%) di bawah batas setelah diskon')
+            ->assertSee('2 barang di bawah harga batas, selisih total Rp 9.000');
+    }
+
     public function test_authorized_user_can_approve_quotation(): void
     {
         $product = $this->createTestProduct('QO-SKU-APP', 'Produk Approve', 80000);
