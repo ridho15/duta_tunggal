@@ -87,9 +87,9 @@ return [
         'credit_notes' => (bool) env('SALES_CONTROLS_CREDIT_NOTES', false),
         // Dedup saat membuat customer (NIK/NPWP sama, atau nama+telepon sama) — semua form lewat CustomerService::create (T4.2, X10)
         'customer_dedup' => (bool) env('SALES_CONTROLS_CUSTOMER_DEDUP', false),
-        // Masa transisi (keputusan Owner 7 Des 2026): invoice migrasi V1 (LEGACY-) tidak dihitung saat cek kredit SO,
+        // Masa transisi (keputusan Owner 7 Des 2026, diperpanjang Rey 12 Des sampai 31 Des): invoice migrasi V1 (LEGACY-) tidak dihitung saat cek kredit SO,
         // karena pembayarannya tidak tercatat di V1. Berlaku sampai akhir tanggal ini; perpanjang lewat env, kosongkan untuk mematikan.
-        'ignore_legacy_ar_until' => env('SALES_CREDIT_IGNORE_LEGACY_AR_UNTIL', '2026-12-09'),
+        'ignore_legacy_ar_until' => env('SALES_CREDIT_IGNORE_LEGACY_AR_UNTIL', '2026-12-31'),
     ],
 
 ];

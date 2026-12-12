@@ -185,16 +185,17 @@ class CustomerController extends Controller
             ->limit(10)
             ->get();
 
-        // Hitung total piutang berjalan jika relasi invoices / AR tersedia
-        $totalAR = 0;
-        try {
-            $totalAR = (float) $customer->allInvoices()
-                ->whereIn('status', ['unpaid', 'partially_paid'])
-                ->sum('remaining_amount');
-        } catch (Throwable $e) {
-            // fallback bila tabel belum memiliki remaining_amount
-            $totalAR = 0;
-        }
+        // Piutang berjalan: sumber sama dengan menu Piutang Customer dan cek kredit approve SO (sisa account_receivables,
+        // termasuk tagihan hasil migrasi V1). Dulu membaca invoices.remaining_amount yang tidak ada, sehingga selalu Rp 0.
+        $arSummary = \App\Http\Controllers\Penjualan\ReceivableController::openReceivables()
+            ->where('account_receivables.customer_id', $customer->id)
+            ->selectRaw('COALESCE(SUM(account_receivables.remaining), 0) AS sisa,
+                COALESCE(SUM(CASE WHEN invoices.invoice_number LIKE ? THEN account_receivables.remaining ELSE 0 END), 0) AS sisa_v1,
+                COUNT(*) AS jumlah', ['LEGACY-%'])
+            ->first();
+        $totalAR = (float) ($arSummary->sisa ?? 0);
+        $legacyAR = (float) ($arSummary->sisa_v1 ?? 0);
+        $arCount = (int) ($arSummary->jumlah ?? 0);
 
         $remainingLimit = max(0, (float) $customer->kredit_limit - $totalAR);
 
@@ -203,7 +204,7 @@ class CustomerController extends Controller
                 ->where('survivor_id', $customer->id)->latest('id')->limit(20)->get()
             : collect();
 
-        return view('master.customer.show', compact('customer', 'recentSales', 'totalAR', 'remainingLimit', 'merges'));
+        return view('master.customer.show', compact('customer', 'recentSales', 'totalAR', 'legacyAR', 'arCount', 'remainingLimit', 'merges'));
     }
 
     /**

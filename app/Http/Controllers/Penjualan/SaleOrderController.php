@@ -804,7 +804,12 @@ class SaleOrderController extends Controller
             $creditCheck = app(\App\Services\CreditValidationService::class)->canCustomerMakePurchase($saleOrder->customer, (float) $saleOrder->grandTotal());
             if (! $creditCheck['can_purchase']) {
                 $mayOverride = $user->hasRole(self::CREDIT_OVERRIDE_ROLES);
-                $creditBlock = ['message' => self::creditBlockMessage($creditCheck, $mayOverride), 'may_override' => $mayOverride];
+                $creditBlock = [
+                    'message' => self::creditBlockMessage($creditCheck, $mayOverride),
+                    'may_override' => $mayOverride,
+                    'limit' => $creditCheck['blocks']['limit'] ?? null,
+                    'overdue' => $creditCheck['overdue_detail'] ?? null,
+                ];
             }
         }
 
