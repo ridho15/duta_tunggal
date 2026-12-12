@@ -33,8 +33,9 @@ if [ -n "$NON_HT_CHANGES" ]; then
     echo "$NON_HT_CHANGES" | head -20
     die "ada file yang diubah langsung di server. Solusi: commit/pindahkan perubahan itu ke repo dulu, atau 'git stash' bila tidak dipakai."
 fi
-if [ -n "$(git status --porcelain --untracked-files=no -- .htaccess public/.htaccess)" ]; then
-    git stash push --quiet -m "pre-deploy-htaccess" -- .htaccess public/.htaccess
+HT_FILES="$(git diff --name-only -- .htaccess public/.htaccess)"
+if [ -n "$HT_FILES" ]; then
+    git stash push --quiet -m "pre-deploy-htaccess" -- $HT_FILES
     STASHED_HTACCESS=1
     say "Perubahan .htaccess cPanel diamankan sementara (stash)."
 fi
