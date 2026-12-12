@@ -1,0 +1,47 @@
+name: diagnose
+
+# Query baca ke database produksi lewat SSH (tanpa melewati proteksi bot hosting). Manual: Actions → diagnose → Run workflow.
+# Memakai secret yang sama dengan deploy (DEPLOY_HOST/USER/PATH/SSH_KEY/KNOWN_HOSTS, opsional DEPLOY_PORT).
+# Aturan query = /api/diagnostik/sql: satu query baca, sesi READ ONLY, kolom rahasia ditolak. Hasil tampil di log job.
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: Satu query SELECT/WITH/SHOW/DESCRIBE/EXPLAIN
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose
+  cancel-in-progress: false
+
+jobs:
+  query:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - name: Siapkan SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [ -n "$KEY" ] && [ -n "$KNOWN" ] || { echo "::error::Secret DEPLOY_SSH_KEY / DEPLOY_KNOWN_HOSTS belum diisi. Solusi: isi di Settings → Secrets and variables → Actions (lihat docs/production-deployment.md)."; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+
+      - name: Jalankan query
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          USER_: ${{ secrets.DEPLOY_USER }}
+          APP_DIR: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_PHP: ${{ vars.DEPLOY_PHP || 'php' }}
+          QUERY: ${{ inputs.query }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER_@$HOST" \
+            "cd $(printf %q "$APP_DIR") && $(printf %q "$DEPLOY_PHP") artisan diagnostik:sql $(printf %q "$QUERY")"
