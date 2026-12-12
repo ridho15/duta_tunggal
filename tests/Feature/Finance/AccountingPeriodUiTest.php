@@ -101,12 +101,15 @@ it('buka kembali hanya oleh peran yang diizinkan Policy; periode tertutup tidak 
     $closed = AccountingPeriod::create(['period_start' => '2026-09-01', 'period_end' => '2026-09-30', 'status' => 'closed', 'cabang_id' => $cabang->id, 'closed_at' => now()]);
     $open = AccountingPeriod::create(['period_start' => '2026-10-01', 'period_end' => '2026-10-31', 'status' => 'open', 'cabang_id' => $cabang->id]);
 
-    $this->actingAs(periodUser('Admin'))->post(route('keuangan.period.reopen', $closed))->assertForbidden();   // Policy: hanya Super Admin/Director/Finance Manager
+    // Buka kembali khusus Owner (Ko Handy 12 Des 2026): Admin, Finance Manager, dan Super Admin ditolak
+    $this->actingAs(periodUser('Admin'))->post(route('keuangan.period.reopen', $closed))->assertForbidden();
+    $this->actingAs(periodUser('Super Admin'))->post(route('keuangan.period.reopen', $closed))->assertForbidden();
 
     $finance = periodUser('Finance Manager');
     $this->actingAs($finance)->delete(route('keuangan.period.destroy', $closed))->assertForbidden();
     $this->actingAs($finance)->delete(route('keuangan.period.destroy', $open))->assertSessionHas('success');
-    $this->actingAs($finance)->post(route('keuangan.period.reopen', $closed))->assertSessionHas('success');
+    $this->actingAs($finance)->post(route('keuangan.period.reopen', $closed))->assertForbidden();
+    $this->actingAs(periodUser('Owner'))->post(route('keuangan.period.reopen', $closed))->assertSessionHas('success');
 
     expect($closed->fresh()->status)->toBe('open')->and($closed->fresh()->closed_by)->toBeNull()->and(AccountingPeriod::whereKey($open->id)->exists())->toBeFalse();
 });

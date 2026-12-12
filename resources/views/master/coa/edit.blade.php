@@ -132,9 +132,12 @@
                         <input
                             type="text"
                             id="display_opening_balance"
-                            value="{{ old('opening_balance', $coa->opening_balance) > 0 ? number_format(old('opening_balance', $coa->opening_balance), 0, ',', '.') : '' }}"
+                            @php $ob = (float) old('opening_balance', $coa->opening_balance); @endphp
+                            value="{{ $ob > 0 ? number_format($ob, fmod($ob, 1) > 0 ? 2 : 0, ',', '.') : '' }}"
+                            inputmode="decimal"
                             oninput="handleOpeningBalanceInput(this.value)"
-                            placeholder="0"
+                            onblur="formatOpeningBalance()"
+                            placeholder="0,00"
                             class="w-full pl-10 pr-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
                         />
                         <input
@@ -214,11 +217,18 @@
 
 @push('scripts')
 <script>
+// Format Indonesia: titik = ribuan, koma = desimal (maks. 2 angka), mis. 1.250.000,75
 function handleOpeningBalanceInput(val) {
-    const clean = val.replace(/[^0-9]/g, '');
-    const num = clean ? parseInt(clean, 10) : 0;
-    document.getElementById('opening_balance').value = num;
-    document.getElementById('display_opening_balance').value = num > 0 ? num.toLocaleString('id-ID') : '';
+    const [whole, ...rest] = val.replace(/[^0-9,]/g, '').split(',');
+    const frac = rest.join('').slice(0, 2);
+    const num = Number((whole || '0') + (frac ? '.' + frac : ''));
+    document.getElementById('opening_balance').value = Number.isFinite(num) ? num : 0;
+}
+function formatOpeningBalance() {
+    const num = Number(document.getElementById('opening_balance').value || 0);
+    document.getElementById('display_opening_balance').value = num > 0
+        ? num.toLocaleString('id-ID', { minimumFractionDigits: Number.isInteger(num) ? 0 : 2, maximumFractionDigits: 2 })
+        : '';
 }
 </script>
 @endpush

@@ -445,7 +445,11 @@ class OperationalAuditStage4Test extends TestCase
             'closed_at' => now(),
         ]);
 
-        $response = $this->actingAs($this->superAdmin)
+        // Buka kembali khusus Owner (Ko Handy 12 Des 2026)
+        $this->actingAs($this->superAdmin)->post(route('keuangan.period.reopen', $period->id))->assertForbidden();
+        $owner = \App\Models\User::factory()->create(['manage_type' => ['all'], 'cabang_id' => $this->cabang->id]);
+        $owner->assignRole(\Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']));
+        $response = $this->actingAs($owner)
             ->post(route('keuangan.period.reopen', $period->id));
 
         $response->assertSessionHas('success', 'Periode akuntansi berhasil dibuka kembali. Jurnal penutup (closing entries) periode ini telah dibersihkan secara otomatis.');

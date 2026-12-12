@@ -103,6 +103,21 @@ class BladeCoaTest extends TestCase
         ]);
     }
 
+    /** Saldo awal 2 desimal (Ko Handy 12 Des 2026): tersimpan utuh dan tampil kembali dengan koma. */
+    public function test_opening_balance_keeps_two_decimals(): void
+    {
+        $code = '5100.' . rand(100, 999);
+        $account = ChartOfAccount::create(['code' => $code, 'name' => 'Beban Desimal', 'type' => 'Expense', 'is_active' => true]);
+
+        $this->actingAs($this->user)->put(route('master.coa.update', $account), [
+            'code' => $code, 'name' => 'Beban Desimal', 'type' => 'Expense', 'is_active' => 1, 'opening_balance' => '1250000.75',
+        ])->assertRedirect(route('master.coa.index'));
+
+        $this->assertSame('1250000.75', number_format((float) $account->fresh()->opening_balance, 2, '.', ''));
+        $this->actingAs($this->user)->get(route('master.coa.edit', $account))->assertOk()
+            ->assertSee('value="1.250.000,75"', false)->assertSee('inputmode="decimal"', false);
+    }
+
     public function test_coa_with_balance_cannot_be_deactivated(): void
     {
         $code = '5100.' . rand(100, 999);

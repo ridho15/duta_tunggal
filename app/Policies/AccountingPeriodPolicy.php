@@ -89,16 +89,11 @@ class AccountingPeriodPolicy
     }
 
     /**
-     * Determine whether the user can reopen the period.
+     * Membuka kembali periode tertutup: hanya Owner (keputusan Ko Handy 12 Des 2026). Finance/akunting dan Super Admin
+     * tidak bisa, walau punya izin "reopen accounting period"; AuthServiceProvider melewatkan bypass Super Admin untuk ini.
      */
     public function reopen(User $user, AccountingPeriod $period): bool
     {
-        if (! $user->canAccessCabang($period->cabang_id)) {
-            return false;
-        }
-
-        return $period->status === 'closed'
-            && ($user->hasPermissionTo('reopen accounting period')
-                || $user->hasRole(['Super Admin', 'Director', 'Finance Manager']));
+        return $period->status === 'closed' && $user->hasRole('Owner');
     }
 }
