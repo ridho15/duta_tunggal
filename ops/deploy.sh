@@ -9,6 +9,15 @@ BRANCH="${BRANCH:-main}"
 PHP="${DEPLOY_PHP:-php}"
 COMPOSER="${DEPLOY_COMPOSER:-composer}"
 KEEP_BACKUPS="${KEEP_BACKUPS:-10}"
+RUN_MIGRATE="${DEPLOY_RUN_MIGRATE:-1}"
+
+run_composer() {
+    if [ "$COMPOSER" = "composer" ] && [ "$PHP" != "php" ] && command -v composer >/dev/null 2>&1; then
+        "$PHP" "$(command -v composer)" "$@"
+    else
+        "$COMPOSER" "$@"
+    fi
+}
 
 say() { printf '[deploy %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 die() { say "GAGAL: $*"; exit 1; }
@@ -17,10 +26,17 @@ cd "$APP_DIR" || die "folder $APP_DIR tidak ada. Solusi: isi secret DEPLOY_PATH 
 [ -f artisan ] || die "$APP_DIR bukan folder Laravel (artisan tidak ada). Solusi: periksa DEPLOY_PATH."
 command -v "$PHP" >/dev/null || die "perintah PHP '$PHP' tidak ditemukan. Solusi: isi variable DEPLOY_PHP, mis. /usr/local/bin/php84."
 
-# 1. Perubahan lokal di server tidak boleh tertimpa diam-diam
-if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
-    git status --short --untracked-files=no | head -20
+# 1. Perubahan lokal di server tidak boleh tertimpa diam-diam (kecuali .htaccess cPanel)
+STASHED_HTACCESS=0
+NON_HT_CHANGES="$(git status --porcelain --untracked-files=no -- ':!.htaccess' ':!public/.htaccess')"
+if [ -n "$NON_HT_CHANGES" ]; then
+    echo "$NON_HT_CHANGES" | head -20
     die "ada file yang diubah langsung di server. Solusi: commit/pindahkan perubahan itu ke repo dulu, atau 'git stash' bila tidak dipakai."
+fi
+if [ -n "$(git status --porcelain --untracked-files=no -- .htaccess public/.htaccess)" ]; then
+    git stash push --quiet -m "pre-deploy-htaccess" -- .htaccess public/.htaccess
+    STASHED_HTACCESS=1
+    say "Perubahan .htaccess cPanel diamankan sementara (stash)."
 fi
 
 PREV="$(git rev-parse HEAD)"
@@ -53,8 +69,11 @@ MIGRATED=0
 on_error() {
     "$PHP" artisan up >/dev/null 2>&1 || true
     if [ "$MIGRATED" = "0" ] && [ "$(git rev-parse HEAD)" != "$PREV" ]; then
-        git reset --quiet --hard "$PREV" && "$COMPOSER" install --no-dev --no-interaction --quiet >/dev/null 2>&1 || true
+        git reset --quiet --hard "$PREV" && run_composer install --no-dev --no-interaction --quiet >/dev/null 2>&1 || true
         say "Kode dikembalikan ke $(git rev-parse --short "$PREV") karena gagal sebelum migrate."
+    fi
+    if [ "$STASHED_HTACCESS" = "1" ]; then
+        git stash pop --quiet >/dev/null 2>&1 || true
     fi
     say "GAGAL di baris $1: $2"
 }
@@ -64,9 +83,16 @@ git merge --quiet --ff-only "$TARGET"
 say "Kode: $(git rev-parse --short "$PREV") → $(git rev-parse --short HEAD)"
 git log --oneline "$PREV..HEAD" | head -30
 
-"$COMPOSER" install --no-dev --no-interaction --prefer-dist --optimize-autoloader --quiet
-MIGRATED=1
-"$PHP" artisan migrate --force
+run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --quiet
+if [ "$STASHED_HTACCESS" = "1" ]; then
+    git stash pop --quiet || say "Peringatan: gagal pop .htaccess cPanel, cek 'git stash list' di server."
+fi
+if [ "$RUN_MIGRATE" = "1" ]; then
+    MIGRATED=1
+    "$PHP" artisan migrate --force
+else
+    say "Migration dilewati (DEPLOY_RUN_MIGRATE=0)."
+fi
 "$PHP" artisan optimize:clear
 
 trap - ERR

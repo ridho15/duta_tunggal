@@ -13,7 +13,8 @@ param(
     [string]$KeyPath = '.\id_rsa',
     [string]$DeployPhp = '/opt/alt/php84/usr/bin/php',
     [string]$DeployComposer = 'composer',
-    [switch]$SkipBackup
+    [switch]$SkipBackup,
+    [switch]$ConfirmMigrate
 )
 
 $ErrorActionPreference = 'Stop'
@@ -93,11 +94,60 @@ try {
         $env:DISPLAY = '1'
     }
 
+    $sshArgs = @(
+        '-i', $KeyPath,
+        '-p', "$Port",
+        '-o', 'IdentitiesOnly=yes',
+        '-o', 'StrictHostKeyChecking=accept-new',
+        '-o', 'Ciphers=aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr',
+        '-o', 'MACs=hmac-sha2-256,hmac-sha2-512'
+    )
+
+    # 5. Pre-flight check di server: deteksi migration baru / pending sebelum deploy
+    Write-Host "[local] Memeriksa status migration di server ${User}@${HostName}:${Port}..." -ForegroundColor Cyan
+    $checkCmd = "cd '$RemotePath' && git fetch --quiet origin '$Branch' && git diff --name-only HEAD..origin/'$Branch' -- database/migrations/ && echo '---PENDING---' && '$DeployPhp' artisan migrate:status --pending 2>&1 || true"
+    $checkOut = & ssh @sshArgs "${User}@${HostName}" $checkCmd
+    if ($LASTEXITCODE -ne 0) {
+        throw "Gagal memeriksa status migration di server (exit code $LASTEXITCODE)."
+    }
+
+    $outText = ($checkOut | Out-String)
+    $parts = $outText -split '---PENDING---', 2
+    $newMigrations = @($parts[0] -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+    $pendingRaw = if ($parts.Count -gt 1) { $parts[1].Trim() } else { '' }
+    $hasPending = ($newMigrations.Count -gt 0) -or ($pendingRaw -and $pendingRaw -notmatch 'No pending migrations')
+
+    $runMigrate = '0'
+    if ($hasPending) {
+        Write-Host "`n[PERHATIAN] Terdeteksi migration yang akan dijalankan di production:" -ForegroundColor Yellow
+        if ($newMigrations.Count -gt 0) {
+            Write-Host "  File migration baru (HEAD..origin/$Branch):" -ForegroundColor Yellow
+            $newMigrations | ForEach-Object { Write-Host "    - $_" -ForegroundColor Yellow }
+        }
+        if ($pendingRaw -and $pendingRaw -notmatch 'No pending migrations') {
+            Write-Host "  Status pending saat ini:" -ForegroundColor Yellow
+            Write-Host $pendingRaw -ForegroundColor Yellow
+        }
+
+        if ($ConfirmMigrate) {
+            $runMigrate = '1'
+        } else {
+            $ans = (Read-Host "Konfirmasi jalankan php artisan migrate --force di production? (y/N)").Trim().ToLowerInvariant()
+            if ($ans -in @('y', 'ya', 'yes')) {
+                $runMigrate = '1'
+            } else {
+                throw "Deploy dibatalkan oleh user karena terdapat migration yang belum dikonfirmasi."
+            }
+        }
+    } else {
+        Write-Host "[local] Tidak ada migration baru/pending." -ForegroundColor Green
+    }
+
     $skipVal = if ($SkipBackup) { '1' } else { '0' }
-    $remoteCmd = "tr -d '\r' | APP_DIR='$RemotePath' BRANCH='$Branch' DEPLOY_PHP='$DeployPhp' DEPLOY_COMPOSER='$DeployComposer' DEPLOY_SKIP_BACKUP='$skipVal' bash -s"
+    $remoteCmd = "tr -d '\r' | APP_DIR='$RemotePath' BRANCH='$Branch' DEPLOY_PHP='$DeployPhp' DEPLOY_COMPOSER='$DeployComposer' DEPLOY_SKIP_BACKUP='$skipVal' DEPLOY_RUN_MIGRATE='$runMigrate' bash -s"
 
     Write-Host "[local] Menjalankan deploy ke ${User}@${HostName}:${Port} ($RemotePath)..." -ForegroundColor Cyan
-    Get-Content -Raw (Join-Path $RepoRoot 'ops\deploy.sh') | & ssh -i $KeyPath -p $Port -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new "${User}@${HostName}" $remoteCmd
+    Get-Content -Raw (Join-Path $RepoRoot 'ops\deploy.sh') | & ssh @sshArgs "${User}@${HostName}" $remoteCmd
     if ($LASTEXITCODE -ne 0) {
         throw "Deploy di server gagal (exit code $LASTEXITCODE)."
     }
