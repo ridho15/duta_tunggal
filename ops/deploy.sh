@@ -89,7 +89,7 @@ if [ "$STASHED_HTACCESS" = "1" ]; then
 fi
 if [ "$RUN_MIGRATE" = "1" ]; then
     MIGRATED=1
-    "$PHP" artisan migrate --force
+    "$PHP" artisan migrate
 else
     say "Migration dilewati (DEPLOY_RUN_MIGRATE=0)."
 fi

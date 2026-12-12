@@ -132,7 +132,7 @@ try {
         if ($ConfirmMigrate) {
             $runMigrate = '1'
         } else {
-            $ans = (Read-Host "Konfirmasi jalankan php artisan migrate --force di production? (y/N)").Trim().ToLowerInvariant()
+            $ans = (Read-Host "Konfirmasi jalankan php artisan migrate di production? (y/N)").Trim().ToLowerInvariant()
             if ($ans -in @('y', 'ya', 'yes')) {
                 $runMigrate = '1'
             } else {
