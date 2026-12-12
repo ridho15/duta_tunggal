@@ -278,7 +278,10 @@ class SalesInvoiceController extends Controller
             $taxData = app(SalesInvoiceTaxResolver::class)->resolveFromSaleOrder($primarySo);
             $taxable = ($taxData['ppn_rate'] ?? 0) > 0;
 
-            $invoiceNumber = $this->invoiceService->generateSalesInvoiceNumber($cabangId, $taxable);
+            // Faktur ulang setelah pembatalan memakai nomor faktur yang dibatalkan (Rey 12 Des 2026);
+            // faktur batal diberi akhiran -BATAL supaya nomor tetap unik di daftar & pencarian.
+            $invoiceNumber = $this->reuseCancelledNumber($sjs->pluck('id')->all())
+                ?? $this->invoiceService->generateSalesInvoiceNumber($cabangId, $taxable);
 
             // Kumpulkan DO dari seluruh SJ
             $allDoIds = $sjs->flatMap(fn ($sj) => $sj->deliveryOrder->pluck('id'))->unique()->values()->all();
@@ -401,7 +404,81 @@ class SalesInvoiceController extends Controller
         $paidAmount = (float) ($invoice->accountReceivable?->paid ?? 0);
         $remainingAmount = max(0, (float)$invoice->total - $paidAmount);
 
-        return view('penjualan.invoices.show', compact('invoice', 'suratJalans', 'primarySO', 'paidAmount', 'remainingAmount'));
+        $cancellation = app(\App\Services\SalesInvoiceCancellation::class);
+        $canCancel = \App\Services\SalesInvoiceCancellation::mayCancel(Auth::user());
+        $cancelBlocker = $canCancel ? $cancellation->blocker($invoice) : null;
+
+        return view('penjualan.invoices.show', compact('invoice', 'suratJalans', 'primarySO', 'paidAmount', 'remainingAmount', 'canCancel', 'cancelBlocker'));
+    }
+
+    /**
+     * Nomor faktur batal untuk Surat Jalan yang sama. Mengembalikan null kalau tidak ada,
+     * atau kalau nomornya sudah dipakai faktur aktif lain.
+     *
+     * @param  array<int, int>  $sjIds
+     */
+    private function reuseCancelledNumber(array $sjIds): ?string
+    {
+        $cancelled = Invoice::query()
+            ->where('from_model_type', SuratJalan::class)
+            ->whereIn('status', [Invoice::STATUS_CANCELLED, 'canceled'])
+            ->whereIn('from_model_id', $sjIds)
+            ->where('invoice_number', 'not like', '%-BATAL%')
+            ->latest('cancelled_at')
+            ->lockForUpdate()
+            ->first();
+
+        if (! $cancelled) {
+            return null;
+        }
+
+        $number = $cancelled->invoice_number;
+        $taken = Invoice::query()
+            ->where('invoice_number', $number)
+            ->whereKeyNot($cancelled->getKey())
+            ->exists();
+        if ($taken) {
+            return null;
+        }
+
+        $suffix = '-BATAL';
+        $n = 1;
+        while (Invoice::query()->where('invoice_number', $number . $suffix)->exists()) {
+            $suffix = '-BATAL' . (++$n);
+        }
+        $cancelled->forceFill(['invoice_number' => $number . $suffix])->saveQuietly();
+
+        return $number;
+    }
+
+    /**
+     * Batalkan Faktur Penjualan (mis. salah tanggal): jurnal dibalik, piutang ditutup, Surat Jalan tetap Terbit
+     * sehingga bisa difakturkan ulang. Hanya Finance Manager / Owner / Super Admin, dengan alasan.
+     */
+    public function cancel(Request $request, Invoice $invoice, \App\Services\SalesInvoiceCancellation $cancellation): RedirectResponse
+    {
+        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user())) {
+            abort(403, 'Pembatalan faktur hanya untuk Finance Manager, Owner, atau Super Admin.');
+        }
+        $data = $request->validateWithBag('cancelInvoice', ['reason' => ['required', 'string', 'min:10', 'max:500']], [
+            'reason.required' => 'Alasan pembatalan wajib diisi.',
+            'reason.min' => 'Alasan minimal 10 karakter, mis. "Salah tanggal, seharusnya 12 Des".',
+        ]);
+
+        try {
+            $cancelled = $cancellation->cancel($invoice, $data['reason'], $request->user());
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors(), 'cancelInvoice')->withInput();
+        } catch (\App\Exceptions\ClosedPeriodException $e) {
+            return back()->withErrors(['reason' => $e->getMessage()], 'cancelInvoice')->withInput();
+        }
+
+        $note = filled($cancelled->tax_invoice_number)
+            ? ' Faktur pajak ' . $cancelled->tax_invoice_number . ' juga perlu dibatalkan di e-Faktur/Coretax.'
+            : '';
+
+        return redirect()->route('penjualan.invoices.show', $cancelled)
+            ->with('success', "Faktur {$cancelled->invoice_number} dibatalkan. Jurnal dan piutang sudah dibalik; Surat Jalan bisa difakturkan ulang dengan tanggal yang benar.{$note}");
     }
 
     /**

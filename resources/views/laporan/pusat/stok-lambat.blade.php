@@ -11,7 +11,12 @@
     $slowValue = $summary['never']['value'] + $summary['gt180']['value'] + $summary['91_180']['value'];
     $slowProducts = $summary['never']['products'] + $summary['gt180']['products'] + $summary['91_180']['products'];
     $q = fn (array $extra) => route('laporan.stok-lambat.index', array_merge(request()->except('page'), $extra));
-    $bucketTitle = $bucket === 'slow' ? 'Belum pernah terjual atau tidak terjual lebih dari 90 hari' : SSR::BUCKETS[$bucket];
+    $bucketTitle = match ($bucket) {
+        'slow' => 'Belum pernah terjual atau tidak terjual lebih dari 90 hari, nilai terbesar dulu',
+        'top' => 'Penjualan terbesar, ' . SSR::SALES_PERIODS[$days],
+        default => SSR::BUCKETS[$bucket] . ', nilai terbesar dulu',
+    };
+    $seesBranches = in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user());
     // Batang kelompok lambat = amber, laku = hijau (warna berarti, bukan hiasan)
     $tone = ['never' => 'bg-amber-600', 'gt180' => 'bg-amber-500', '91_180' => 'bg-amber-400', '31_90' => 'bg-[#86efac]', 'le30' => 'bg-[#15803d]'];
 @endphp
@@ -23,10 +28,9 @@
         'question' => 'Nilai = stok sekarang × HPP rata-rata.',
     ])
 
-    @if (in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user()))
-        <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row gap-3 sm:items-end" aria-label="Filter cabang">
-            <input type="hidden" name="kelompok" value="{{ $bucket }}">
-            <label class="text-xs font-semibold text-gray-700 sm:w-72">Cabang (lokasi gudang)
+    <form method="GET" x-data="{ k: '{{ $bucket }}' }" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end" aria-label="Filter laporan">
+        @if ($seesBranches)
+            <label class="text-xs font-semibold text-gray-700">Cabang (lokasi gudang)
                 <select name="cabang_id" class="cursor-pointer {{ $field }}">
                     @if ($allBranches ?? true)<option value="">Semua cabang</option>@endif
                     @foreach ($branches as $b)
@@ -34,9 +38,29 @@
                     @endforeach
                 </select>
             </label>
-            <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
-        </form>
-    @endif
+        @endif
+        <label class="text-xs font-semibold text-gray-700">Kelompok produk
+            <select name="kelompok" x-model="k" class="cursor-pointer {{ $field }}">
+                <optgroup label="Stok yang tertahan">
+                    <option value="slow" @selected($bucket === 'slow')>Tidak terjual lebih dari 90 hari (semua)</option>
+                    @foreach (SSR::BUCKETS as $key => $label)
+                        <option value="{{ $key }}" @selected($bucket === $key)>{{ $label }}</option>
+                    @endforeach
+                </optgroup>
+                <optgroup label="Penjualan">
+                    <option value="top" @selected($bucket === 'top')>Penjualan terbesar</option>
+                </optgroup>
+            </select>
+        </label>
+        <label class="text-xs font-semibold text-gray-700" x-show="k === 'top'" @if ($bucket !== 'top') x-cloak @endif>Periode penjualan
+            <select name="periode" class="cursor-pointer {{ $field }}">
+                @foreach (SSR::SALES_PERIODS as $d => $label)
+                    <option value="{{ $d }}" @selected($days === $d)>{{ $label }}</option>
+                @endforeach
+            </select>
+        </label>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
+    </form>
 
     @if ($total < 1)
         <p class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
@@ -66,15 +90,50 @@
                     </li>
                 @endforeach
             </ul>
-            @if ($bucket !== 'slow')
-                <a href="{{ $q(['kelompok' => 'slow']) }}" class="inline-block text-xs font-bold text-[#15803d] hover:underline underline-offset-2">Tampilkan semua yang lebih dari 90 hari</a>
-            @endif
+            <p class="text-xs text-gray-600">Ketuk salah satu kelompok untuk melihat daftar produknya.
+                @if ($bucket !== 'slow')
+                    <a href="{{ $q(['kelompok' => 'slow']) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Semua yang lebih dari 90 hari</a>
+                @endif
+            </p>
         </section>
 
         <section class="bg-white rounded-2xl border border-gray-200 overflow-hidden" aria-labelledby="daftar">
-            <h2 id="daftar" class="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-900">{{ $bucketTitle }}, nilai terbesar dulu</h2>
+            <h2 id="daftar" class="px-4 py-3 border-b border-gray-100 text-sm font-bold text-gray-900">{{ $bucketTitle }}
+                @if ($bucket === 'top' && $salesTotal > 0)
+                    <span class="block text-xs font-normal text-gray-600 mt-0.5">Total penjualan periode ini {{ $rp($salesTotal) }} (nilai faktur{{ $cabangId ? ', cabang terpilih' : '' }})</span>
+                @endif
+            </h2>
             @if ($rows->isEmpty())
-                <p class="p-6 text-sm text-gray-700">Tidak ada produk di kelompok ini. Pilih kelompok lain.</p>
+                <p class="p-6 text-sm text-gray-700">{{ $bucket === 'top' ? 'Belum ada faktur penjualan ' . SSR::SALES_PERIODS[$days] . ($days < 365 ? '. Pilih periode yang lebih panjang.' : '.') : 'Tidak ada produk di kelompok ini. Pilih kelompok lain.' }}</p>
+            @elseif ($bucket === 'top')
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50 text-xs font-semibold text-gray-700">
+                            <tr>
+                                <th scope="col" class="px-4 py-2 text-right w-10">#</th>
+                                <th scope="col" class="px-4 py-2 text-left">Produk</th>
+                                <th scope="col" class="px-4 py-2 text-right whitespace-nowrap">Penjualan</th>
+                                <th scope="col" class="px-4 py-2 text-right whitespace-nowrap">Porsi</th>
+                                <th scope="col" class="px-4 py-2 text-right whitespace-nowrap">Qty terjual</th>
+                                <th scope="col" class="px-4 py-2 text-right whitespace-nowrap">Stok sekarang</th>
+                                <th scope="col" class="px-4 py-2 text-left whitespace-nowrap">Terakhir terjual</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach ($rows as $r)
+                                <tr>
+                                    <td class="px-4 py-2.5 text-right tabular-nums text-gray-600">{{ $rows->firstItem() + $loop->index }}</td>
+                                    <td class="px-4 py-2.5"><span class="font-semibold text-gray-900">{{ $r->name }}</span><span class="block text-xs text-gray-600">{{ $r->sku }}</span></td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap font-bold text-gray-900">{{ $rp($r->sales) }}</td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums whitespace-nowrap text-gray-800">{{ $salesTotal > 0 ? number_format($r->sales / $salesTotal * 100, 1, ',', '.') . '%' : '-' }}</td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums text-gray-800">{{ $num($r->qty_sold) }}</td>
+                                    <td class="px-4 py-2.5 text-right tabular-nums {{ (float) $r->stock_qty <= 0 ? 'text-red-700 font-semibold' : 'text-gray-800' }}">{{ $num($r->stock_qty) }}</td>
+                                    <td class="px-4 py-2.5 whitespace-nowrap text-gray-800">{{ \Illuminate\Support\Carbon::parse($r->last_sold)->translatedFormat('j M Y') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             @else
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">

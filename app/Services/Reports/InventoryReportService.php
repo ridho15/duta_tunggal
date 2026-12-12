@@ -37,6 +37,7 @@ class InventoryReportService
             ->when($filters['product_id'] ?? null, fn ($query, $productId) => $query->where('product_id', $productId))
             // Penyesuaian stok punya tab sendiri (Ko Handy 10 Des 2026); ikut di Mutasi hanya bila diminta.
             ->when(empty($filters['include_adjustment']), fn ($query) => $query->whereNotIn('type', self::ADJUSTMENT_TYPES))
+            ->when(StockMovement::TYPE_GROUPS[$filters['jenis'] ?? ''] ?? null, fn ($query, $group) => $query->whereIn('type', $group['types']))
             ->with(['product', 'warehouse', 'rak'])
             ->orderBy('date', 'desc')
             ->orderBy('created_at', 'desc');
@@ -138,8 +139,8 @@ class InventoryReportService
                     'Nama Produk' => $movement->product->name ?? '-',
                     'Gudang' => $movement->warehouse->name ?? '-',
                     'Rak' => $movement->rak->name ?? '-',
-                    'Tipe Movement' => $movement->type,
-                    'Quantity' => $movement->quantity,
+                    'Tipe Movement' => $movement->typeLabel(),
+                    'Quantity' => $movement->signedQuantity(),
                     'Nilai' => $movement->value,
                     'Referensi' => $this->movementReference($movement),
                     'Catatan' => $movement->notes ?? '-',
@@ -175,6 +176,78 @@ class InventoryReportService
             });
     }
 
+    /**
+     * Mutasi antar gudang per barang: gudang asal & tujuan berdampingan, qty diminta, dikirim, diterima.
+     * Dikirim = jumlah di semua pengiriman; diterima = jumlah di pengiriman yang sudah dikonfirmasi gudang tujuan.
+     */
+    public function transferQuery(array $filters = []): \Illuminate\Database\Query\Builder
+    {
+        $ship = \Illuminate\Support\Facades\DB::table('stock_transfer_shipment_items as si')
+            ->join('stock_transfer_shipments as sh', 'sh.id', '=', 'si.stock_transfer_shipment_id')
+            ->groupBy('si.stock_transfer_item_id')
+            ->selectRaw('si.stock_transfer_item_id, SUM(si.quantity) AS shipped, SUM(CASE WHEN sh.received_at IS NOT NULL THEN COALESCE(si.received_quantity, si.quantity) ELSE 0 END) AS received, MAX(sh.shipped_at) AS last_shipped, MAX(sh.received_at) AS last_received');
+
+        return \Illuminate\Support\Facades\DB::table('stock_transfer_items as ti')
+            ->join('stock_transfers as t', 't.id', '=', 'ti.stock_transfer_id')
+            ->join('products as p', 'p.id', '=', 'ti.product_id')
+            ->leftJoin('warehouses as wf', 'wf.id', '=', 'ti.from_warehouse_id')
+            ->leftJoin('warehouses as wt', 'wt.id', '=', 'ti.to_warehouse_id')
+            ->leftJoinSub($ship, 'x', 'x.stock_transfer_item_id', '=', 'ti.id')
+            ->whereNull('ti.deleted_at')->whereNull('t.deleted_at')
+            ->whereNotIn('t.status', ['Draft', 'Reject', 'Cancelled'])
+            ->when($filters['start_date'] ?? null, fn ($q, $d) => $q->whereDate('t.transfer_date', '>=', $d))
+            ->when($filters['end_date'] ?? null, fn ($q, $d) => $q->whereDate('t.transfer_date', '<=', $d))
+            ->when($filters['warehouse_id'] ?? null, fn ($q, $id) => $q->where(fn ($w) => $w->where('ti.from_warehouse_id', $id)->orWhere('ti.to_warehouse_id', $id)))
+            ->when($filters['product_id'] ?? null, fn ($q, $id) => $q->where('ti.product_id', $id))
+            ->selectRaw('t.id AS transfer_id, t.transfer_number, t.transfer_date, t.status, t.remaining_closed_at, p.sku, p.name AS product, '
+                . 'wf.kode AS from_code, wf.name AS from_name, wt.kode AS to_code, wt.name AS to_name, ti.quantity AS requested, '
+                . 'COALESCE(x.shipped, 0) AS shipped, COALESCE(x.received, 0) AS received, x.last_shipped, x.last_received')
+            ->orderByDesc('t.transfer_date')->orderByDesc('t.id')->orderBy('p.sku');
+    }
+
+    /** Status sisi asal & tujuan untuk satu baris mutasi. @return array{from: string, to: string} */
+    public static function transferStatus(object $row): array
+    {
+        $req = (float) $row->requested;
+        $shipped = (float) $row->shipped;
+        $received = (float) $row->received;
+        $closed = $row->remaining_closed_at !== null;
+        $from = match (true) {
+            $shipped <= 0 => $closed ? 'Ditutup tanpa kirim' : 'Belum dikirim',
+            $shipped + 0.0001 < $req => $closed ? 'Dikirim sebagian (sisa ditutup)' : 'Dikirim sebagian',
+            default => 'Dikirim semua',
+        };
+        $target = $closed ? $shipped : $req;
+        $to = match (true) {
+            $received <= 0 => $shipped > 0 ? 'Dalam perjalanan' : 'Belum diterima',
+            $received + 0.0001 < $target || $received + 0.0001 < $shipped => 'Diterima sebagian',
+            default => 'Diterima semua',
+        };
+
+        return ['from' => $from, 'to' => $to];
+    }
+
+    public function transferRows(array $filters = []): Collection
+    {
+        return $this->transferQuery($filters)->get()->map(function ($r) {
+            $st = self::transferStatus($r);
+
+            return [
+                'Tanggal' => Carbon::parse($r->transfer_date)->format('Y-m-d'),
+                'No. Mutasi' => $r->transfer_number,
+                'Kode Produk' => $r->sku,
+                'Nama Produk' => $r->product,
+                'Gudang Asal' => trim(($r->from_code ? $r->from_code . ' · ' : '') . ($r->from_name ?? '-')),
+                'Status Asal' => $st['from'],
+                'Gudang Tujuan' => trim(($r->to_code ? $r->to_code . ' · ' : '') . ($r->to_name ?? '-')),
+                'Status Tujuan' => $st['to'],
+                'Qty Diminta' => (float) $r->requested,
+                'Qty Dikirim' => (float) $r->shipped,
+                'Qty Diterima' => (float) $r->received,
+            ];
+        });
+    }
+
     public function pdfPayload(array $filters = []): array
     {
         $type = $filters['type'] ?? 'stock';
@@ -182,6 +255,7 @@ class InventoryReportService
         $data = match ($type) {
             'movement' => $this->movementRows($filters),
             'adjustment' => $this->adjustmentRows($filters),
+            'transfer' => $this->transferRows($filters),
             'aging' => $this->agingRows($filters),
             default => $this->stockRows($filters),
         };

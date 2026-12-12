@@ -272,11 +272,29 @@
     </div>
 
     {{-- Tabel Rincian Item Penawaran --}}
+    @php
+        // Harga batas hanya untuk penyetuju: batas bisa sama dengan HPP, jadi tidak ditampilkan ke sales.
+        $showFloor = \App\Support\Access::allowsRoute('penjualan.quotations.approve');
+        $floorRows = [];
+        if ($showFloor) {
+            foreach ($quotation->quotationItem as $it) {
+                if (! $it->product) { continue; }
+                $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($it->product);
+                $eff = (float) $it->unit_price * (1 - max(0.0, min(100.0, (float) ($it->discount ?? 0))) / 100);
+                $floorRows[$it->id] = ['floor' => $floor, 'eff' => $eff, 'gap' => $eff - $floor];
+            }
+        }
+        $below = collect($floorRows)->filter(fn ($r) => $r['floor'] > 0 && $r['gap'] < -0.005);
+        $belowTotal = $below->map(fn ($r, $id) => $r['gap'] * (float) $quotation->quotationItem->firstWhere('id', $id)->quantity)->sum();
+    @endphp
     <div class="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm">
-        <div class="p-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
+        <div class="p-4 border-b border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
             <h3 class="text-xs font-bold text-gray-900 flex items-center gap-2">
                 <span>Barang ({{ formatNumber($quotation->quotationItem->count()) }})</span>
             </h3>
+            @if ($showFloor && $below->isNotEmpty())
+                <p class="text-xs font-semibold text-red-700">{{ $below->count() }} barang di bawah harga batas, selisih total Rp {{ number_format(abs($belowTotal), 0, ',', '.') }}</p>
+            @endif
         </div>
 
         <div class="overflow-x-auto">
@@ -287,6 +305,9 @@
                         <th class="py-2.5 px-3">Produk / SKU</th>
                         <th class="py-2.5 px-3 text-right">Kuantitas</th>
                         <th class="py-2.5 px-2 text-center">Satuan</th>
+                        @if ($showFloor)
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Batas</th>
+                        @endif
                         <th class="py-2.5 px-3 text-right">Harga Satuan</th>
                         <th class="py-2.5 px-3 text-right">Diskon (%)</th>
                         <th class="py-2.5 px-3 text-center">Pajak</th>
@@ -345,8 +366,17 @@
                             <td class="py-3 px-2 text-center text-gray-500 font-medium">
                                 {{ $item->product->uom->abbreviation ?? 'PCS' }}
                             </td>
-                            <td class="py-3 px-3 text-right text-gray-800 font-medium font-mono">
+                            @php $fr = $floorRows[$item->id] ?? null; $isBelow = $fr && $fr['floor'] > 0 && $fr['gap'] < -0.005; @endphp
+                            @if ($showFloor)
+                                <td class="py-3 px-3 text-right text-gray-600 font-mono whitespace-nowrap">
+                                    {{ $fr && $fr['floor'] > 0 ? 'Rp ' . number_format($fr['floor'], 0, ',', '.') : '-' }}
+                                </td>
+                            @endif
+                            <td class="py-3 px-3 text-right font-mono whitespace-nowrap {{ $isBelow ? 'text-red-700 font-bold' : 'text-gray-800 font-medium' }}">
                                 Rp {{ number_format($item->unit_price, 0, ',', '.') }}
+                                @if ($isBelow)
+                                    <div class="text-[11px] font-semibold">−Rp {{ number_format(abs($fr['gap']), 0, ',', '.') }} ({{ number_format(abs($fr['gap']) / $fr['floor'] * 100, 1, ',', '.') }}%) di bawah batas{{ (float) $item->discount > 0 ? ' setelah diskon' : '' }}</div>
+                                @endif
                             </td>
                             <td class="py-3 px-3 text-right text-gray-600 font-mono">
                                 @if($item->discount > 0)

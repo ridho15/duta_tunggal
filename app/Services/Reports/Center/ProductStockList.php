@@ -9,9 +9,16 @@ use Illuminate\Support\Facades\DB;
 /**
  * Cetak Banyak Produk: daftar stok per produk per gudang untuk rentang kode produk, cabang, gudang, dan tipe pajak.
  * "Dengan nilai" menambah harga pokok & nilai persediaan (qty x harga pokok).
+ * Tampilan: baris per gudang, total semua gudang per produk, atau gudang berdampingan (kolom per gudang + total, seperti V1).
  */
 class ProductStockList
 {
+    public const LAYOUTS = [
+        'gudang' => 'Per gudang (satu baris per gudang)',
+        'total' => 'Total semua gudang',
+        'matriks' => 'Per gudang berdampingan',
+    ];
+
     public function query(array $filters, ?User $user): Builder
     {
         $restricted = $user && ! in_array('all', (array) ($user->manage_type ?? []), true) && $user->cabang_id;
@@ -52,5 +59,47 @@ class ProductStockList
             'qty' => (float) ($agg->qty ?? 0),
             'value' => round((float) ($agg->value ?? 0), 2),
         ];
+    }
+
+    /** Satu baris per produk: qty dijumlah dari semua gudang dalam filter. */
+    public function productTotals(Builder $query): Builder
+    {
+        return DB::query()->fromSub((clone $query)->reorder(), 't')
+            ->selectRaw('sku, MAX(name) AS name, MAX(tipe_pajak) AS tipe_pajak, MAX(uom) AS uom, MAX(cost_price) AS cost_price, SUM(qty) AS qty, COUNT(DISTINCT warehouse_code) AS warehouse_count')
+            ->groupBy('sku')
+            ->orderBy('sku');
+    }
+
+    /**
+     * Kolom gudang untuk tampilan berdampingan: semua gudang yang muncul di hasil filter (bukan hanya halaman ini),
+     * agar kolom tetap sama di setiap halaman.
+     *
+     * @return array<string, string> kode gudang => nama gudang
+     */
+    public function warehouseColumns(Builder $query): array
+    {
+        return DB::query()->fromSub((clone $query)->reorder(), 't')
+            ->selectRaw('warehouse_code, MAX(warehouse) AS warehouse')
+            ->groupBy('warehouse_code')->orderBy('warehouse_code')
+            ->pluck('warehouse', 'warehouse_code')->all();
+    }
+
+    /**
+     * Qty per produk per gudang untuk kode produk tertentu (stok beberapa rak di gudang yang sama dijumlah).
+     *
+     * @return array<string, array<string, float>> sku => [kode gudang => qty]
+     */
+    public function matrixCells(Builder $query, array $skus): array
+    {
+        if ($skus === []) {
+            return [];
+        }
+
+        $cells = [];
+        foreach ((clone $query)->reorder()->whereIn('p.sku', $skus)->get() as $r) {
+            $cells[$r->sku][$r->warehouse_code] = ($cells[$r->sku][$r->warehouse_code] ?? 0) + (float) $r->qty;
+        }
+
+        return $cells;
     }
 }

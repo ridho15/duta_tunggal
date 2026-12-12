@@ -238,6 +238,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
                 ->with('error', 'Invoice dengan status "' . ($invoice->status_label ?? $invoice->status) . '" telah diposting dan terkunci demi integritas jurnal. Koreksi finansial harus dilakukan melalui Credit Note.');
         })->name('invoices.edit');
         Route::post('/invoice/{invoice}/tax-number', [\App\Http\Controllers\Penjualan\SalesInvoiceController::class, 'updateTaxNumber'])->name('invoices.updateTaxNumber');
+        Route::post('/invoice/{invoice}/cancel', [\App\Http\Controllers\Penjualan\SalesInvoiceController::class, 'cancel'])->name('invoices.cancel');
         Route::get('/invoice/{invoice}/pdf', [\App\Http\Controllers\Penjualan\SalesInvoiceController::class, 'pdf'])->name('invoices.pdf');
 
         // Aliases for plural URL compatibility

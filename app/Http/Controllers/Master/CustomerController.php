@@ -155,6 +155,8 @@ class CustomerController extends Controller
             }
 
             $validated['isSpecial'] = $request->boolean('isSpecial', false);
+        $validated['is_tipe_2'] = $request->boolean('is_tipe_2');
+            $validated['is_tipe_2'] = $request->boolean('is_tipe_2');
 
             $customer = $this->customerService->create($validated, $options);
 

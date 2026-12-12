@@ -67,10 +67,14 @@
                 <div>
                     <h2 class="text-base font-bold text-gray-900">1. Identitas</h2>
                 </div>
-                <div>
+                <div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
                         <input type="checkbox" name="isSpecial" value="1" {{ old('isSpecial') ? 'checked' : '' }} class="w-4 h-4 text-amber-600 rounded border-gray-300 focus:ring-amber-500">
                         <span class="font-bold text-amber-800">Customer Spesial</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer" title="Mendapat Diskon Tipe 2 sesuai kategori produk">
+                        <input type="checkbox" name="is_tipe_2" value="1" {{ old('is_tipe_2') ? 'checked' : '' }} class="w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-600">
+                        <span class="font-bold text-emerald-800">Tipe 2 (harga khusus)</span>
                     </label>
                 </div>
             </div>

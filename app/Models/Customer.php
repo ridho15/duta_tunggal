@@ -24,6 +24,7 @@ class Customer extends Model
         'tipe', // PKP, PRI,
         'fax',
         'isSpecial', // ya / tidak
+        'is_tipe_2', // harga khusus Tipe 2: diskon kategori produk
         'tempo_kredit', // harian
         'kredit_limit', // Rp
         'tipe_pembayaran', //'Bebas','COD (Bayar Lunas)','Kredit'

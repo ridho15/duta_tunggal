@@ -51,8 +51,13 @@
         // Buang Rp dan spasi
         let clean = stringVal.replace(/[^0-9,\.]/g, '');
 
-        // Standardisasi format Indonesia (titik = ribuan, koma = desimal)
-        // Hapus semua titik ribuan
+        // Standardisasi format Indonesia (titik = ribuan, koma = desimal).
+        // Tanpa koma dan 1-2 digit setelah titik terakhir ("2.7", "2.75" untuk harga USD) = titik desimal,
+        // karena kelompok ribuan selalu 3 digit. Laporan 12 Des 2026: "2.7" USD terbaca 27.
+        if (!clean.includes(',') && /\.\d{1,2}$/.test(clean)) {
+            const dot = clean.lastIndexOf('.');
+            clean = clean.slice(0, dot).replace(/\./g, '') + ',' + clean.slice(dot + 1);
+        }
         clean = clean.replace(/\./g, '');
         // Ganti koma pecahan menjadi titik
         clean = clean.replace(/,/g, '.');

@@ -480,8 +480,11 @@ class FinanceAndAccountingIntegrityP0Test extends TestCase
         // User A cannot close open period in Cabang B (cross-branch denied)
         $this->assertFalse($policy->close($this->userA, $openPeriodB));
 
-        // User A can reopen closed period in Cabang A, but cannot reopen an already open period
-        $this->assertTrue($policy->reopen($this->userA, $closedPeriodA));
-        $this->assertFalse($policy->reopen($this->userA, $openPeriodA));
+        // Reopen khusus Owner: izin "reopen accounting period" saja tidak cukup
+        $this->assertFalse($policy->reopen($this->userA, $closedPeriodA));
+        $owner = User::factory()->create(['cabang_id' => $this->cabangA->id]);
+        $owner->assignRole(\Spatie\Permission\Models\Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']));
+        $this->assertTrue($policy->reopen($owner, $closedPeriodA));
+        $this->assertFalse($policy->reopen($owner, $openPeriodA));
     }
 }

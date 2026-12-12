@@ -39,6 +39,7 @@ class UpdateCustomerRequest extends FormRequest
             'tempo_kredit' => 'required|integer|min:1|max:3650',
             'kredit_limit' => 'required|numeric|min:1',
             'isSpecial' => 'nullable|boolean',
+            'is_tipe_2' => 'nullable|boolean',
             'keterangan' => 'nullable|string|max:1000',
         ];
     }

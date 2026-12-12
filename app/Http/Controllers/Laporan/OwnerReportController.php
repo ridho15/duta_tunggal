@@ -9,6 +9,7 @@ use App\Services\Reports\Center\ProfitabilityReport;
 use App\Services\Reports\Center\SlowStockReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -93,14 +94,21 @@ class OwnerReportController extends Controller
 
     public function slowStock(Request $request, SlowStockReport $report): View
     {
-        $data = $request->validate(['cabang_id' => ['nullable', 'integer'], 'kelompok' => ['nullable', 'in:slow,' . implode(',', array_keys(SlowStockReport::BUCKETS))]]);
+        $data = $request->validate([
+            'cabang_id' => ['nullable', 'integer'],
+            'kelompok' => ['nullable', 'in:slow,top,' . implode(',', array_keys(SlowStockReport::BUCKETS))],
+            'periode' => ['nullable', 'in:' . implode(',', array_keys(SlowStockReport::SALES_PERIODS))],
+        ]);
         $cabangId = $this->cabangFilter($request);
         $bucket = $data['kelompok'] ?? 'slow';
+        $days = (int) ($data['periode'] ?? 90);
+        $top = $bucket === 'top' ? $report->topSales($cabangId, $days) : null;
 
         return view('laporan.pusat.stok-lambat', [
-            'cabangId' => $cabangId, 'bucket' => $bucket, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
+            'cabangId' => $cabangId, 'bucket' => $bucket, 'days' => $days, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
             'summary' => $report->summary($cabangId),
-            'rows' => $report->rows($cabangId, $bucket)->paginate(25)->withQueryString(),
+            'rows' => ($top ?? $report->rows($cabangId, $bucket))->paginate(25)->withQueryString(),
+            'salesTotal' => $top ? (float) DB::query()->fromSub(clone $top, 't')->sum('sales') : 0.0,
         ]);
     }
 }

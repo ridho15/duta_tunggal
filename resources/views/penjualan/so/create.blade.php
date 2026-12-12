@@ -367,6 +367,12 @@
     // Cache produk yang pernah dimuat (prefill dari server + hasil pencarian). Master produk TIDAK dikirim di halaman ini.
     const productsData = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
+    // Harga khusus Tipe 2: diskon % kategori produk otomatis untuk customer yang dicentang Tipe 2 (sales masih bisa ubah).
+    const tipe2CustomerIds = new Set(@json(\App\Models\Customer::query()->where('is_tipe_2', true)->pluck('id')));
+    function tipe2Discount(prod) {
+        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
+        return cid && tipe2CustomerIds.has(cid) ? (parseFloat(prod?.tipe2_discount) || 0) : 0;
+    }
     let itemIndex = 0;
 
     function esc(v) {
@@ -696,6 +702,10 @@
         if (resetPrice && (!priceHidden.value || parseFloat(priceHidden.value) === 0)) {
             priceHidden.value = price;
             priceDisplay.value = price > 0 ? Number(price).toLocaleString('id-ID') : '';
+        }
+        const discInput = document.getElementById(`discount-${idx}`);
+        if (resetPrice && discInput && !(parseFloat(discInput.value) > 0) && tipe2Discount(prod) > 0) {
+            discInput.value = tipe2Discount(prod);
         }
 
         document.getElementById(`item-floor-info-${idx}`).innerText = bottom > 0 ? `Min. ${formatRupiah(bottom)}` : 'Tanpa batas minimum';

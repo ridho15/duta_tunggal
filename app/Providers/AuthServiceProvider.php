@@ -55,7 +55,11 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        Gate::before(function ($user, string $ability) {
+        Gate::before(function ($user, string $ability, array $arguments = []) {
+            // Buka kembali periode akuntansi khusus Owner: Super Admin tidak otomatis lolos.
+            if ($ability === 'reopen' && ($arguments[0] ?? null) instanceof \App\Models\AccountingPeriod) {
+                return null;
+            }
             if ($user->hasRole('Super Admin')) {
                 return true;
             }

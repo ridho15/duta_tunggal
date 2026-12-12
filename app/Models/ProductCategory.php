@@ -15,6 +15,7 @@ class ProductCategory extends Model
         'name',
         'kode',
         'kenaikan_harga',
+        'diskon_tipe_2',
     ];
 
     public function product()
