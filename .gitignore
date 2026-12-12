@@ -39,3 +39,9 @@ tmp/*.html
 tmp/*.htm
 dump_sql/
 storage/framework/lsp-*.php
+
+# SSH keys & local deploy secrets (NEVER commit)
+/id_rsa
+/id_rsa.pub
+*.ppk
+.deploy.env
