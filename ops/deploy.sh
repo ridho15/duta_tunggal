@@ -83,7 +83,7 @@ MIGRATED=0
 on_error() {
     "$PHP" artisan up >/dev/null 2>&1 || true
     if [ "$MIGRATED" = "0" ] && [ "$(git rev-parse HEAD)" != "$PREV" ]; then
-        git reset --quiet --hard "$PREV" && run_composer install --no-dev --no-interaction --quiet >/dev/null 2>&1 || true
+        git reset --quiet --hard "$PREV" && run_composer install --no-dev --no-interaction --no-scripts --quiet >/dev/null 2>&1 || true
         say "Kode dikembalikan ke $(git rev-parse --short "$PREV") karena gagal sebelum migrate."
     fi
     if [ "$STASHED_HTACCESS" = "1" ]; then
@@ -97,7 +97,8 @@ git merge --quiet --ff-only "$TARGET"
 say "Kode: $(git rev-parse --short "$PREV") → $(git rev-parse --short HEAD)"
 git log --oneline "$PREV..HEAD" | head -30
 
-run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --quiet
+run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --quiet
+"$PHP" artisan package:discover --ansi >/dev/null
 cleanup_stash
 if [ "$RUN_MIGRATE" = "1" ]; then
     MIGRATED=1
