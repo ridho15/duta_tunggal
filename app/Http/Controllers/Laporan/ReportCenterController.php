@@ -308,6 +308,7 @@ class ReportCenterController extends Controller
             'tipe_pajak' => ['nullable', 'in:Non Pajak,Inklusif,Eksklusif'],
             'with_value' => ['nullable', 'boolean'],
             'include_zero' => ['nullable', 'boolean'],
+            'layout' => ['nullable', 'in:' . implode(',', array_keys(ProductStockList::LAYOUTS))],
         ]);
         $from = trim((string) ($data['sku_from'] ?? ''));
         $to = trim((string) ($data['sku_to'] ?? ''));
@@ -324,6 +325,7 @@ class ReportCenterController extends Controller
             // Nilai (harga pokok) hanya untuk yang dicentang "Lihat Nilai"
             'with_value' => (bool) ($data['with_value'] ?? false) && Access::allows('laporan.cetak-produk.value'),
             'include_zero' => (bool) ($data['include_zero'] ?? false),
+            'layout' => $data['layout'] ?? 'gudang',
         ];
     }
 
@@ -331,42 +333,82 @@ class ReportCenterController extends Controller
     {
         $filters = $this->listFilters($request);
         $query = $this->productList->query($filters, Auth::user());
+        $page = $filters['layout'] === 'gudang'
+            ? (clone $query)->paginate(50)->withQueryString()
+            : $this->productList->productTotals($query)->paginate(50)->withQueryString();
+        $matrix = $filters['layout'] === 'matriks';
 
         return view('laporan.pusat.cetak-produk', [
             'filters' => $filters,
             'summary' => $this->productList->summary($query),
-            'page' => (clone $query)->paginate(50)->withQueryString(),
+            'page' => $page,
+            'columns' => $matrix ? $this->productList->warehouseColumns($query) : [],
+            'cells' => $matrix ? $this->productList->matrixCells($query, $page->pluck('sku')->all()) : [],
+            'layouts' => ProductStockList::LAYOUTS,
             'branches' => $this->branches(),
             'warehouses' => $this->warehouses(),
             'canValue' => Access::allows('laporan.cetak-produk.value'),
         ]);
     }
 
+    /** Kolom gudang maksimal di PDF tampilan berdampingan (A4 mendatar); lebih dari itu diarahkan ke Excel. */
+    private const PDF_MAX_WAREHOUSE_COLUMNS = 14;
+
     public function productListPdf(Request $request): Response|RedirectResponse
     {
         $filters = $this->listFilters($request);
         $query = $this->productList->query($filters, Auth::user());
-        $rows = (clone $query)->limit(self::PDF_MAX_ROWS + 1)->get();
+        $source = $filters['layout'] === 'gudang' ? (clone $query) : $this->productList->productTotals($query);
+        $rows = $source->limit(self::PDF_MAX_ROWS + 1)->get();
         if ($rows->count() > self::PDF_MAX_ROWS) {
             return back()->with('error', 'Terlalu banyak baris untuk PDF. Solusi: persempit rentang kode produk atau pilih gudang (maks. ' . self::PDF_MAX_ROWS . ' baris).');
         }
 
+        $columns = [];
+        $cells = [];
+        if ($filters['layout'] === 'matriks') {
+            $columns = $this->productList->warehouseColumns($query);
+            if (count($columns) > self::PDF_MAX_WAREHOUSE_COLUMNS) {
+                return back()->with('error', 'Ada ' . count($columns) . ' gudang, terlalu lebar untuk PDF (maks. ' . self::PDF_MAX_WAREHOUSE_COLUMNS . '). Solusi: pilih satu cabang, atau pakai Unduh Excel.');
+            }
+            $cells = $this->productList->matrixCells($query, $rows->pluck('sku')->all());
+        }
+
         return $this->pdf('laporan.pusat.pdf.cetak-produk', [
             'filters' => $filters, 'summary' => $this->productList->summary($query), 'rows' => $rows,
-        ], 'daftar-stok-produk', 'portrait');
+            'columns' => $columns, 'cells' => $cells,
+        ], 'daftar-stok-produk', $filters['layout'] === 'matriks' ? 'landscape' : 'portrait');
     }
 
     public function productListExcel(Request $request): Response
     {
         $filters = $this->listFilters($request);
-        $rows = $this->productList->query($filters, Auth::user())->limit(self::EXCEL_MAX_ROWS)->get()
-            ->map(fn ($r) => array_merge(
-                [$r->sku, $r->name, $r->uom, $r->tipe_pajak, $r->branch, $r->warehouse_code, $r->warehouse, (float) $r->qty],
-                $filters['with_value'] ? [(float) $r->cost_price, round((float) $r->qty * (float) $r->cost_price, 2)] : []
-            ))->all();
-        $head = ['Kode Produk', 'Produk', 'Satuan', 'Tipe Pajak', 'Cabang', 'Kode Gudang', 'Gudang', 'Qty'];
+        $query = $this->productList->query($filters, Auth::user());
+        $value = $filters['with_value'];
 
-        return $this->excel($filters['with_value'] ? [...$head, 'Harga Pokok', 'Nilai'] : $head, $rows, 'Daftar Stok Produk', 'daftar-stok-produk');
+        if ($filters['layout'] === 'gudang') {
+            $rows = (clone $query)->limit(self::EXCEL_MAX_ROWS)->get()
+                ->map(fn ($r) => array_merge(
+                    [$r->sku, $r->name, $r->uom, $r->tipe_pajak, $r->branch, $r->warehouse_code, $r->warehouse, (float) $r->qty],
+                    $value ? [(float) $r->cost_price, round((float) $r->qty * (float) $r->cost_price, 2)] : []
+                ))->all();
+            $head = ['Kode Produk', 'Produk', 'Satuan', 'Tipe Pajak', 'Cabang', 'Kode Gudang', 'Gudang', 'Qty'];
+
+            return $this->excel($value ? [...$head, 'Harga Pokok', 'Nilai'] : $head, $rows, 'Daftar Stok Produk', 'daftar-stok-produk');
+        }
+
+        $products = $this->productList->productTotals($query)->limit(self::EXCEL_MAX_ROWS)->get();
+        $columns = $filters['layout'] === 'matriks' ? $this->productList->warehouseColumns($query) : [];
+        $cells = $columns ? $this->productList->matrixCells($query, $products->pluck('sku')->all()) : [];
+        $rows = $products->map(fn ($r) => array_merge(
+            [$r->sku, $r->name, $r->uom, $r->tipe_pajak],
+            array_map(fn ($code) => (float) ($cells[$r->sku][$code] ?? 0), array_keys($columns)),
+            [(float) $r->qty],
+            $value ? [(float) $r->cost_price, round((float) $r->qty * (float) $r->cost_price, 2)] : []
+        ))->all();
+        $head = [...['Kode Produk', 'Produk', 'Satuan', 'Tipe Pajak'], ...array_keys($columns), $columns ? 'Total' : 'Qty Semua Gudang'];
+
+        return $this->excel($value ? [...$head, 'Harga Pokok', 'Nilai'] : $head, $rows, 'Daftar Stok Produk', 'daftar-stok-produk');
     }
 
     // ------------------------------------------------------------------ bantu

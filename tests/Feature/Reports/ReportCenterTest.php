@@ -122,6 +122,33 @@ it('Cetak Banyak Produk: rentang kode, qty kosong, nilai hanya untuk yang berhak
     $this->get(route('laporan.cetak-produk.excel'))->assertForbidden();
 });
 
+it('Cetak Banyak Produk: tampilan total semua gudang & per gudang berdampingan (matriks seperti V1)', function () {
+    $second = \App\Models\Warehouse::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'kode' => 'MX-B', 'name' => 'Gudang Matriks B', 'status' => 1]);
+    $only = stkProduct($this->ctx, ['sku' => 'MXONLY-01', 'name' => 'Produk Satu Gudang', 'cost_price' => 1000]);
+    stkSetStock($this->ctx['product'], $this->ctx['warehouse'], 6);
+    stkSetStock($this->ctx['product'], $second, 4);
+    stkSetStock($only, $second, 3);
+    $code = $this->ctx['warehouse']->kode;
+    $sku = $this->ctx['product']->sku;
+
+    // Total: satu baris per produk, qty dijumlah semua gudang
+    $total = $this->actingAs($this->owner)->get(route('laporan.cetak-produk.index', ['layout' => 'total']))->assertOk()
+        ->assertSee('Qty semua gudang')->assertSee('2 gudang')->getContent();
+    expect(substr_count($total, '>' . $sku . '<'))->toBe(1);
+    expect(preg_match('/>\s*10\s*</', $total))->toBe(1);
+
+    // Matriks: kolom per gudang + Total; sel gudang tanpa stok tampil 0
+    $matrix = $this->get(route('laporan.cetak-produk.index', ['layout' => 'matriks']))->assertOk()
+        ->assertSee('MX-B')->assertSee($code)->assertSee('Gudang Matriks B')->getContent();
+    expect(substr_count($matrix, '>' . $sku . '<'))->toBe(1);
+    expect(preg_match('/MXONLY-01.*?>\s*0\s*<\/td>.*?>\s*3\s*<\/td>.*?>\s*3\s*<\/td>/s', $matrix))->toBe(1);
+
+    $this->get(route('laporan.cetak-produk.pdf', ['layout' => 'matriks']))->assertOk();
+    $this->get(route('laporan.cetak-produk.pdf', ['layout' => 'total']))->assertOk();
+    $this->get(route('laporan.cetak-produk.excel', ['layout' => 'matriks']))->assertOk();
+    $this->get(route('laporan.cetak-produk.index', ['layout' => 'acak']))->assertSessionHasErrors('layout');
+});
+
 it('faktur dari Surat Jalan (layar Blade) ikut di Detail Penjualan & Laporan Penjualan, lengkap dengan SO & customer', function () {
     $do = \App\Models\DeliveryOrder::query()->whereHas('salesOrders', fn ($q) => $q->whereKey($this->so->id))->firstOrFail();
     $sj = \App\Models\SuratJalan::create([
