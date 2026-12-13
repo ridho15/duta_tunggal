@@ -53,6 +53,8 @@ class ExpenseRequestService
             $request->fill([
                 'request_date' => $data['request_date'],
                 'payee' => trim($data['payee']),
+                'payee_account' => filled($data['payee_account'] ?? null) ? trim($data['payee_account']) : null,
+                'reference_number' => filled($data['reference_number'] ?? null) ? trim($data['reference_number']) : null,
                 'description' => trim($data['description']),
                 'cabang_id' => $data['cabang_id'] ?? $user->cabang_id,
                 'amount' => round($lines->sum(fn ($l) => (float) $l['amount']), 2),
@@ -183,7 +185,7 @@ class ExpenseRequestService
     }
 
     /** Bayar: transaksi Kas & Bank keluar (rincian = baris biaya) + jurnal otomatis. */
-    public function pay(ExpenseRequest $request, User $user, int $cashCoaId, string $date): ExpenseRequest
+    public function pay(ExpenseRequest $request, User $user, int $cashCoaId, string $date, string $method = 'Transfer'): ExpenseRequest
     {
         if (! $this->canPay($request, $user)) {
             throw ValidationException::withMessages(['status' => 'Permintaan belum disetujui atau Anda bukan kasir / finance. Solusi: minta kasir atau finance yang membayar.']);
@@ -195,7 +197,7 @@ class ExpenseRequestService
         }
         $request->loadMissing('lines');
 
-        DB::transaction(function () use ($request, $user, $cashCoa, $date) {
+        DB::transaction(function () use ($request, $user, $cashCoa, $date, $method) {
             $isBank = str_starts_with((string) $cashCoa->code, '1112');
             $trx = CashBankTransaction::create([
                 'number' => $this->cashBank->generateNumber($isBank ? 'BK' : 'KK'),
@@ -219,7 +221,7 @@ class ExpenseRequestService
 
             $request->update([
                 'status' => ExpenseRequest::STATUS_PAID, 'paid_by' => $user->getKey(), 'paid_at' => now(),
-                'payment_coa_id' => $cashCoa->id, 'cash_bank_transaction_id' => $trx->id,
+                'payment_coa_id' => $cashCoa->id, 'payment_method' => $method, 'cash_bank_transaction_id' => $trx->id,
             ]);
             $this->signatures->sign($request, 'paid', $user);
         });
