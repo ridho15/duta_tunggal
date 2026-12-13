@@ -311,7 +311,7 @@
                     <div class="info-card-title">Rincian Pengeluaran Dana</div>
                     <table class="info-grid">
                         <tr>
-                            <td class="label">Tanggal Bayar</td>
+                            <td class="label">Tanggal Dana Dikirim</td>
                             <td class="colon">:</td>
                             <td class="value">{{ $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->translatedFormat('d F Y') : '-' }}</td>
                         </tr>
@@ -324,6 +324,12 @@
                             <td class="label">Akun Kas / Bank</td>
                             <td class="colon">:</td>
                             <td class="value">{{ $payment->coa ? "({$payment->coa->code}) {$payment->coa->name}" : '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Rekening Kita</td>
+                            <td class="colon">:</td>
+                            @php $ourAccount = $payment->coa_id ? \App\Models\CashBankAccount::query()->where('coa_id', $payment->coa_id)->first() : null; @endphp
+                            <td class="value">{{ $ourAccount && $ourAccount->account_number ? trim(($ourAccount->bank_name ?: '').' '.$ourAccount->account_number) : '-' }}</td>
                         </tr>
                         <tr>
                             <td class="label">Cabang</td>
