@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Penjualan;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccountReceivable;
 use App\Models\Cabang;
+use App\Models\CreditNote;
 use App\Models\Customer;
 use App\Models\DeliveryOrder;
 use App\Models\Invoice;
@@ -49,7 +51,11 @@ class SalesInvoiceController extends Controller
         $cabangId = $request->query('cabang_id');
 
         // Query dasar invoice penjualan
-        $baseQuery = Invoice::with(['cabang', 'invoiceItem.product'])
+        $baseQuery = Invoice::with(['cabang', 'invoiceItem.product', 'accountReceivable'])
+            ->withSum(
+                ['creditNotes as issued_credit_notes_total' => fn ($q) => $q->where('status', CreditNote::STATUS_ISSUED)],
+                'total'
+            )
             ->where(function ($q) {
                 $q->where('from_model_type', SuratJalan::class)
                   ->orWhere('from_model_type', SaleOrder::class)
@@ -64,10 +70,11 @@ class SalesInvoiceController extends Controller
             'paid' => (clone $baseQuery)->where('status', Invoice::STATUS_PAID)->count(),
         ];
 
-        // Total nominal piutang belum tertagih
-        $totalUnpaidAmount = (clone $baseQuery)
+        // Total nominal piutang belum tertagih (berdasarkan sisa bersih AR, bukan bruto faktur)
+        $unpaidInvoiceIds = (clone $baseQuery)
             ->whereIn('status', [Invoice::STATUS_SENT, Invoice::STATUS_PARTIALLY_PAID, 'sent'])
-            ->sum('total');
+            ->pluck('id');
+        $totalUnpaidAmount = (float) AccountReceivable::whereIn('invoice_id', $unpaidInvoiceIds)->sum('remaining');
 
         $query = clone $baseQuery;
 
@@ -397,18 +404,44 @@ class SalesInvoiceController extends Controller
             'accountReceivable',
         ]);
 
+        $issuedCreditNotes = $invoice->creditNotes()
+            ->where('status', CreditNote::STATUS_ISSUED)
+            ->orderBy('id')
+            ->get();
+
         $suratJalans = SuratJalan::whereIn('id', $invoice->surat_jalan_ids ?? [])->get();
         $primarySO = ($invoice->from_model_type === SaleOrder::class ? SaleOrder::find($invoice->from_model_id) : null) ?? $suratJalans->flatMap->deliveryOrder->flatMap->salesOrders->first();
 
-        // Hitung nominal yang sudah dibayar
+        // Hitung nominal bruto, nota kredit terbit, netto, sudah dibayar, dan sisa bersih dari AR
+        $creditNoteTotal = (float) $issuedCreditNotes->sum('total');
+        $netTotal = max(0.0, (float) $invoice->total - $creditNoteTotal);
         $paidAmount = (float) ($invoice->accountReceivable?->paid ?? 0);
-        $remainingAmount = max(0, (float)$invoice->total - $paidAmount);
+        $isCancelled = in_array(strtolower((string) $invoice->status), ['cancelled', 'canceled'], true);
+
+        if ($isCancelled) {
+            $remainingAmount = 0.0;
+        } elseif ($invoice->accountReceivable && $invoice->accountReceivable->exists) {
+            $remainingAmount = max(0.0, (float) $invoice->accountReceivable->remaining);
+        } else {
+            $remainingAmount = max(0.0, $netTotal - $paidAmount);
+        }
 
         $cancellation = app(\App\Services\SalesInvoiceCancellation::class);
         $canCancel = \App\Services\SalesInvoiceCancellation::mayCancel(Auth::user());
         $cancelBlocker = $canCancel ? $cancellation->blocker($invoice) : null;
 
-        return view('penjualan.invoices.show', compact('invoice', 'suratJalans', 'primarySO', 'paidAmount', 'remainingAmount', 'canCancel', 'cancelBlocker'));
+        return view('penjualan.invoices.show', compact(
+            'invoice',
+            'suratJalans',
+            'primarySO',
+            'issuedCreditNotes',
+            'creditNoteTotal',
+            'netTotal',
+            'paidAmount',
+            'remainingAmount',
+            'canCancel',
+            'cancelBlocker'
+        ));
     }
 
     /**

@@ -137,7 +137,15 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($invoices as $inv)
                         @php
-                            $isOverdue = $inv->status !== \App\Models\Invoice::STATUS_PAID && $inv->due_date && $inv->due_date < today();
+                            $isCancelled = in_array(strtolower((string) $inv->status), ['cancelled', 'canceled'], true);
+                            $isOverdue = ! $isCancelled && $inv->status !== \App\Models\Invoice::STATUS_PAID && $inv->due_date && $inv->due_date < today();
+                            $cnTotal = (float) ($inv->issued_credit_notes_total ?? 0);
+                            $netTotal = max(0.0, (float) $inv->total - $cnTotal);
+                            $arRemaining = $isCancelled
+                                ? 0.0
+                                : (($inv->accountReceivable && $inv->accountReceivable->exists)
+                                    ? max(0.0, (float) $inv->accountReceivable->remaining)
+                                    : $netTotal);
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition group">
                             {{-- No Faktur --}}
@@ -173,11 +181,19 @@
 
                             {{-- Total Tagihan --}}
                             <td class="px-4 py-4 text-right">
-                                <span class="font-black text-gray-900 text-base">
-                                    Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
-                                </span>
+                                <div class="text-[11px] text-gray-500">
+                                    Bruto: <span class="font-bold text-gray-900">Rp {{ number_format((float)$inv->total, 0, ',', '.') }}</span>
+                                </div>
+                                @if($cnTotal > 0)
+                                    <div class="text-[11px] text-amber-700 font-semibold mt-0.5">
+                                        Nota Kredit: - Rp {{ number_format($cnTotal, 0, ',', '.') }}
+                                    </div>
+                                @endif
+                                <div class="text-xs font-black mt-0.5 {{ $arRemaining > 0 ? 'text-rose-600' : 'text-emerald-700' }}">
+                                    Sisa Bersih: Rp {{ number_format($arRemaining, 0, ',', '.') }}
+                                </div>
                                 @if((float)$inv->tax > 0)
-                                    <span class="block text-[11px] text-gray-400">
+                                    <span class="block text-[11px] text-gray-400 mt-0.5">
                                         Termasuk PPN: Rp {{ number_format((float)$inv->tax, 0, ',', '.') }}
                                     </span>
                                 @endif
@@ -187,7 +203,12 @@
 
                             {{-- Status --}}
                             <td class="px-4 py-4 whitespace-nowrap">
-                                @if($inv->status === \App\Models\Invoice::STATUS_PAID)
+                                @if($isCancelled)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-gray-700 bg-gray-100 border border-gray-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                                        Dibatalkan
+                                    </span>
+                                @elseif($inv->status === \App\Models\Invoice::STATUS_PAID)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Lunas
@@ -252,6 +273,17 @@
     {{-- Mobile Cards --}}
     <div class="md:hidden space-y-3">
         @forelse($invoices as $inv)
+            @php
+                $isCancelled = in_array(strtolower((string) $inv->status), ['cancelled', 'canceled'], true);
+                $isOverdue = ! $isCancelled && $inv->status !== \App\Models\Invoice::STATUS_PAID && $inv->due_date && $inv->due_date < today();
+                $cnTotal = (float) ($inv->issued_credit_notes_total ?? 0);
+                $netTotal = max(0.0, (float) $inv->total - $cnTotal);
+                $arRemaining = $isCancelled
+                    ? 0.0
+                    : (($inv->accountReceivable && $inv->accountReceivable->exists)
+                        ? max(0.0, (float) $inv->accountReceivable->remaining)
+                        : $netTotal);
+            @endphp
             <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -263,12 +295,17 @@
                         </div>
                         <x-ui.created-at variant="line" class="mt-0.5" :model="$inv" />
                     </div>
-                    @if($inv->status === \App\Models\Invoice::STATUS_PAID)
+                    @if($isCancelled)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-gray-700 bg-gray-100 border border-gray-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-gray-500"></span>
+                            Dibatalkan
+                        </span>
+                    @elseif($inv->status === \App\Models\Invoice::STATUS_PAID)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             Lunas
                         </span>
-                    @elseif($inv->due_date && $inv->due_date < today())
+                    @elseif($isOverdue)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                             Terlambat
@@ -281,11 +318,27 @@
                     @endif
                 </div>
 
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-gray-400">Total Tagihan:</span>
-                    <span class="font-black text-gray-900 text-base">
-                        Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
-                    </span>
+                <div class="space-y-1 pt-1 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-400">Tagihan (Bruto):</span>
+                        <span class="font-bold text-gray-900">
+                            Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
+                        </span>
+                    </div>
+                    @if($cnTotal > 0)
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-400">Nota Kredit:</span>
+                            <span class="font-semibold text-amber-700">
+                                - Rp {{ number_format($cnTotal, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    @endif
+                    <div class="flex items-center justify-between pt-0.5">
+                        <span class="font-semibold text-gray-600">Sisa Bersih:</span>
+                        <span class="font-black text-sm {{ $arRemaining > 0 ? 'text-rose-600' : 'text-emerald-700' }}">
+                            Rp {{ number_format($arRemaining, 0, ',', '.') }}
+                        </span>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between pt-2 border-t border-gray-100">
