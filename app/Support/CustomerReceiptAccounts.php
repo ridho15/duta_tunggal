@@ -26,6 +26,7 @@ class CustomerReceiptAccounts
             'transfer', 'bank transfer', 'cheque', 'giro' => ChartOfAccount::query()->cashBank('bank'),
             'deposit' => ChartOfAccount::query()
                 ->where('is_active', true)
+                ->where('code', '!=', config('coa.unidentified_deposit')) // penampung dana tanpa nama: bukan titipan customer
                 ->where(function ($builder) {
                     $builder->where('code', config('coa.customer_deposit'))
                         ->orWhere(function ($nested) {
