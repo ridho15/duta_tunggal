@@ -6,6 +6,13 @@
         $formatMoney = function (float $amount) {
             return \App\Support\LineAmounts::money($amount);
         };
+        // Versi "tanpa PPN": DPP/PPN/Tipe Pajak/Tax% disembunyikan; harga satuan ditampilkan inklusif
+        // (harga inklusif × qty × (1 − disc) = subtotal inklusif, cocok untuk semua tipe pajak & diskon).
+        $inklusif = $inklusif ?? false;
+        $inclusiveUnit = function ($qty, $disc, $total) {
+            $den = (float) $qty * (1 - (float) $disc / 100.0);
+            return $den > 0 ? (float) $total / $den : 0.0;
+        };
     @endphp
     <style>
         @page {
@@ -258,10 +265,12 @@
                 <th class="center" style="width: 6%;">Qty</th>
                 <th class="right" style="width: 11%;">Harga Satuan</th>
                 <th class="right" style="width: 7%;">Disc (%)</th>
+                @unless ($inklusif)
                 <th class="center" style="width: 9%;">Tipe Pajak</th>
                 <th class="right" style="width: 7%;">Tax (%)</th>
                 <th class="right" style="width: 10%;">DPP</th>
                 <th class="right" style="width: 8%;">PPN</th>
+                @endunless
                 <th class="right" style="width: 12%;">Subtotal</th>
             </tr>
         </thead>
@@ -294,17 +303,21 @@
                     <td>({{ $item->product->sku }}) {{ $item->product->name }}</td>
                     <td class="center">{{ $item->product->uom->name ?? '-' }}</td>
                     <td class="center">{{ number_format($item->quantity, 0, ',', '.') }}</td>
-                    <td class="right">{{ $formatMoney($item->unit_price) }}</td>
+                    <td class="right">{{ $formatMoney($inklusif ? $inclusiveUnit($item->quantity, $item->discount, $lineSubtotal) : $item->unit_price) }}</td>
                     <td class="right">{{ number_format($item->discount, 2, ',', '.') }}%</td>
+                    @unless ($inklusif)
                     <td class="center">{{ $displayTaxType }}</td>
                     <td class="right">{{ number_format($item->tax, 2, ',', '.') }}%</td>
                     <td class="right">{{ $formatMoney($itemDpp) }}</td>
                     <td class="right">{{ $formatMoney($taxAmount) }}</td>
+                    @endunless
                     <td class="right">{{ $formatMoney($lineSubtotal) }}</td>
                 </tr>
             @endforeach
 
             {{-- Summary Rows --}}
+            @php $sumSpan = $inklusif ? 6 : 10; @endphp
+            @unless ($inklusif)
             <tr class="summary-row">
                 <td colspan="10" class="right"><strong>DPP (Dasar Pengenaan Pajak)</strong></td>
                 <td class="right"><strong>{{ $formatMoney($totalDpp) }}</strong></td>
@@ -313,8 +326,9 @@
                 <td colspan="10" class="right"><strong>PPN (Pajak Pertambahan Nilai)</strong></td>
                 <td class="right"><strong>{{ $formatMoney($totalPpn) }}</strong></td>
             </tr>
+            @endunless
             <tr class="summary-row total">
-                <td colspan="10" class="right">GRAND TOTAL</td>
+                <td colspan="{{ $sumSpan }}" class="right">GRAND TOTAL</td>
                 <td class="right">{{ $formatMoney($grandTotal) }}</td>
             </tr>
         </tbody>

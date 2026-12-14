@@ -49,6 +49,10 @@
                 <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                 Cetak SO
             </a>
+            <a href="{{ route('pdf-stream', ['type' => 'sale-order', 'id' => $saleOrder->id, 'inklusif' => 1]) }}" target="_blank" title="Harga sudah termasuk pajak, tanpa kolom DPP & PPN" class="px-4 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-xl inline-flex items-center gap-1.5 transition-colors">
+                <svg class="w-4 h-4 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Cetak Tanpa PPN
+            </a>
 
             @if(in_array($saleOrder->status, ['reject', 'canceled'], true))
                 @accessRoute('penjualan.so.create')
