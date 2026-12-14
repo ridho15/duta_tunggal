@@ -147,11 +147,22 @@ class CoretaxFakturExport
         // Pembeli: customer dari SO faktur
         $customer = self::customerOf($invoice);
         $buyer = null;
+        $buyerIsNik = false;
         if (! $customer) {
             $reason('Faktur tidak terhubung ke Sales Order / customer.', 'Periksa sumber faktur (Surat Jalan / SO) atau hubungi admin sistem.');
         } else {
-            $buyer = self::normalizeNpwp($customer->nik_npwp);
-            if ($buyer === null) {
+            // PRI (perorangan) dilaporkan dengan NIK (Jenis ID "National ID", kolom NPWP diisi 0000...); PKP dengan NPWP (TIN).
+            $buyerIsNik = strtoupper(trim((string) $customer->tipe)) === 'PRI';
+            $buyer = $buyerIsNik
+                ? (strlen($nik = preg_replace('/\D/', '', (string) $customer->nik_npwp)) === 16 && trim($nik, '0') !== '' ? $nik : null)
+                : self::normalizeNpwp($customer->nik_npwp);
+            if ($buyer === null && $buyerIsNik) {
+                $reason(
+                    'NIK customer perorangan (PRI) ' . $customer->name . ' ' . (trim((string) $customer->nik_npwp) === '' ? 'kosong' : 'tidak 16 digit (' . $customer->nik_npwp . ')') . '.',
+                    'Isi NIK 16 digit di Master Customer, atau ubah Tipe Customer ke PKP bila yang diisi NPWP.',
+                    'master.customers.edit', $customer->id
+                );
+            } elseif ($buyer === null) {
                 $reason(
                     'NIK/NPWP customer ' . $customer->name . ' ' . (trim((string) $customer->nik_npwp) === '' ? 'kosong' : 'tidak 15/16 digit (' . $customer->nik_npwp . ')') . '.',
                     'Isi NIK/NPWP 16 digit di Master Customer.',
@@ -275,6 +286,7 @@ class CoretaxFakturExport
             'cap' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['cap'] : null,
             'referensi' => (string) $invoice->invoice_number,
             'buyer_npwp' => $buyer,
+            'buyer_is_nik' => $buyerIsNik,
             'buyer_name' => $name,
             'buyer_address' => trim((string) $customer->address),
             'buyer_email' => trim((string) $customer->email),
@@ -336,8 +348,9 @@ class CoretaxFakturExport
             $text($faktur, "G{$row}", $f['referensi']);
             $text($faktur, "H{$row}", $f['cap'] ?? null);
             $text($faktur, "I{$row}", $f['seller_npwp'] . '000000');
-            $text($faktur, "J{$row}", $f['buyer_npwp']);
-            $text($faktur, "K{$row}", 'TIN');
+            $isNik = $f['buyer_is_nik'] ?? false;
+            $text($faktur, "J{$row}", $isNik ? '0000000000000000' : $f['buyer_npwp']);
+            $text($faktur, "K{$row}", $isNik ? 'National ID' : 'TIN');
             $text($faktur, "L{$row}", 'IDN');
             $text($faktur, "M{$row}", $f['buyer_npwp']);
             $text($faktur, "N{$row}", $f['buyer_name']);
