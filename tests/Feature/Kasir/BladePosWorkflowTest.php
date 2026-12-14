@@ -163,6 +163,27 @@ class BladePosWorkflowTest extends TestCase
         $this->assertEquals($this->warehouse->id, $shift->warehouse_id);
     }
 
+    public function test_non_cashier_role_cannot_open_shift(): void
+    {
+        // Audit L1 (14 Des 2026): route kasir.shift.open tidak ada di katalog hak akses (EnforceAccess lolos),
+        // jadi otorisasi harus dijaga controller sendiri — sebelumnya open() luput, sibling-nya terjaga.
+        $gudang = Role::firstOrCreate(['name' => 'Gudang']);
+        $outsider = User::factory()->create([
+            'email' => 'gudang_' . uniqid() . '@example.com',
+            'username' => 'gudang_' . uniqid(),
+            'cabang_id' => $this->cabang->id,
+            'manage_type' => [],
+        ]);
+        $outsider->assignRole($gudang);
+
+        $this->actingAs($outsider)->post(route('kasir.shift.open'), [
+            'starting_cash' => 500000,
+            'warehouse_id' => $this->warehouse->id,
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('pos_shifts', ['user_id' => $outsider->id]);
+    }
+
     public function test_cashier_cannot_open_duplicate_active_shift(): void
     {
         // Open first shift
