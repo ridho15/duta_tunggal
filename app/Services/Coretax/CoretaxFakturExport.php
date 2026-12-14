@@ -269,7 +269,7 @@ class CoretaxFakturExport
             'invoice_id' => $invoice->id,
             'seller_npwp' => $seller,
             'date' => $invoice->invoice_date?->format('d/m/Y'),
-            'kode_transaksi' => $facility['kode_transaksi'] ?? (abs($rate - 12.0) < 0.0001 ? '04' : '01'),
+            'kode_transaksi' => $facility['kode_transaksi'] ?? (self::isNilaiLain($rate) ? '04' : '01'),
             'keterangan' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['keterangan'] : null,
             'dokumen' => $facility['dokumen'] ?? null,
             'cap' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['cap'] : null,
@@ -283,15 +283,24 @@ class CoretaxFakturExport
     }
 
     /** Baris DetailFaktur dari nilai faktur: DPP Nilai Lain = 11/12 DPP (tarif 12%), PPN = PPN faktur dibulatkan ke rupiah. */
+    /**
+     * PPN efektif 11% (faktur V2 bertarif 11%) dan 12% atas DPP Nilai Lain sama-sama dilaporkan di Coretax sebagai
+     * kode 04: tarif 12% x DPP Nilai Lain 11/12 (PMK 131/2024), nilai PPN tetap sama. Sama dengan yang dipakai di V1.
+     */
+    private static function isNilaiLain(float $rate): bool
+    {
+        return abs($rate - 12.0) < 0.0001 || abs($rate - 11.0) < 0.0001;
+    }
+
     private function line(string $kind, string $code, string $name, string $unit, float $qty, float $dpp, float $ppn, float $rate): array
     {
-        $nilaiLain = abs($rate - 12.0) < 0.0001;
+        $nilaiLain = self::isNilaiLain($rate);
 
         return [
             'kind' => $kind, 'code' => $code, 'name' => $name, 'unit' => $unit,
             'price' => $dpp / $qty, 'qty' => $qty, 'dpp' => round($dpp, 2),
             'dpp_nilai_lain' => $nilaiLain ? round($dpp * 11 / 12) : round($dpp, 2),
-            'rate' => $rate, 'ppn' => round($ppn),
+            'rate' => $nilaiLain ? 12.0 : $rate, 'ppn' => round($ppn),
         ];
     }
 

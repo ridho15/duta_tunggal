@@ -309,3 +309,19 @@ it('invoice PPN 0% (fasilitas) ikut diekspor: kode transaksi per alasan, 07/08 w
     ], ['ppn_rate' => 0, 'ppn_exempt_reason' => 'Lainnya: SKB 123']);
     expect(collect($export->build($lain->fresh())['reasons'])->pluck('text')->implode(' '))->toContain('Kode transaksi Coretax untuk PPN 0% "Lainnya" belum diatur');
 });
+
+it('faktur bertarif 11% diekspor dengan kode transaksi 04 (tarif 12% x DPP Nilai Lain 11/12), sama seperti V1', function () {
+    $d = ctaxInvoice($this->ctx, 'INV/UJI/0011', $this->so, 'Eksklusif', [
+        ['quantity' => 1, 'price' => 100000, 'subtotal' => 100000, 'tax_amount' => 11000, 'total' => 111000, 'tax_rate' => 11],
+    ], ['ppn_rate' => 11]);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id]]);
+    $res->assertOk();
+    [$f, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    expect($f->getCell('D4')->getValue())->toBe('04')
+        ->and($det->getCell('I2')->getValue())->toBe(100000)   // DPP
+        ->and($det->getCell('J2')->getValue())->toBe(91667)    // DPP Nilai Lain 11/12
+        ->and($det->getCell('K2')->getValue())->toBe(12)       // tarif
+        ->and($det->getCell('L2')->getValue())->toBe(11000);   // PPN sama dengan faktur
+});
