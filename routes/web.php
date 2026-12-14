@@ -308,6 +308,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/nota-kredit/{creditNote}/void', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'void'])->name('credit-notes.void');
         Route::delete('/nota-kredit/{creditNote}', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'destroy'])->name('credit-notes.destroy');
         Route::get('/nota-kredit/{creditNote}/pdf', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf');
+        Route::get('/nota-kredit/{creditNote}/invoice-pengganti', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'replacementPdf'])->name('credit-notes.replacementPdf');
 
         // Aliases for English / plural URL compatibility
         Route::get('/credit-notes', function () { return redirect()->route('penjualan.credit-notes.index'); });

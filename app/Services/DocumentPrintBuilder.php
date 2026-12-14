@@ -137,6 +137,35 @@ class DocumentPrintBuilder
         ];
     }
 
+    /**
+     * Invoice Pengganti netto (retur net sales periode sama, Ko Handy 14 Des 2026): nomor <invoice>-01 dst., tanpa baris
+     * Nota Kredit/retur. No. Faktur Pajak = FP pengganti yang diisi di Nota Kredit (bila faktur pajak asal sudah terbit).
+     */
+    public function replacementInvoice(Invoice $invoice, CreditNote $creditNote): array
+    {
+        $doc = $this->invoice($invoice);
+        $number = (string) $creditNote->replacement_number;
+
+        $doc['number'] = $number;
+        $doc['credit_notes'] = [];
+        $doc['credit_total'] = 0.0;
+        // Tanpa sebutan Nota Kredit/retur (customer minta tagihan bersih)
+        $doc['terms'] = array_values(array_map(
+            fn ($term) => str_contains($term, 'Nota Kredit') ? 'Keluhan atas invoice ini hubungi kontak pada kop dokumen.' : $term,
+            $doc['terms']
+        ));
+        $doc['meta'] = $this->meta([
+            'No. Invoice' => $number,
+            'No. Surat Jalan' => $doc['surat_jalan'],
+            'No. Faktur Pajak' => $creditNote->tax_document_number,
+            'Tanggal' => $this->date($creditNote->credit_date),
+            'Jatuh Tempo' => $this->date($invoice->due_date),
+            'Status' => $doc['status_label'],
+        ]);
+
+        return $doc;
+    }
+
     public function deliveryOrder(DeliveryOrder $deliveryOrder): array
     {
         $deliveryOrder->loadMissing(['cabang', 'salesOrders.customer', 'warehouse']);

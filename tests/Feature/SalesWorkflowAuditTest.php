@@ -503,8 +503,10 @@ describe('PDF generators include required item columns and totals', function () 
 
         $html = view('pdf.delivery-order', ['deliveryOrder' => $do])->render();
         assertPdfHasColumns($html, [
-            'Nama Barang', 'Qty', 'Harga Satuan', 'Discount', 'Tax (%)', 'Tax Amount', 'Subtotal'
+            'Nama Barang', 'Qty',
         ]);
+        // DO tidak boleh menampilkan nilai uang (keputusan Owner).
+        expect($html)->not->toContain('Harga Satuan')->not->toContain('Subtotal')->not->toContain('Rp ');
         // ensure customer name, shipping address and branch show up
         expect($html)->toContain($this->customer->name);
         expect($html)->toContain($so->shipped_to);

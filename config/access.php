@@ -167,7 +167,7 @@ return [
                         'delete' => ['Hapus Draft', ['destroy'], ['delete credit note']],
                         'issue' => ['Terbitkan / Faktur Pajak', ['issue', 'updateTaxDocument'], ['update credit note']],
                         'void' => ['Void', ['void'], ['update credit note']],
-                        'print' => ['Cetak', ['pdf'], ['view credit note']],
+                        'print' => ['Cetak', ['pdf', 'replacementPdf'], ['view credit note']],
                     ],
                 ],
                 'penjualan.laporan' => [

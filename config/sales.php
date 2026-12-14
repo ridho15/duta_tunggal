@@ -78,6 +78,10 @@ return [
     |   customer_dedup        : pembuatan customer menolak duplikat (NIK/NPWP sama, atau nama+telepon sama) kecuali override beralasan.
     */
     'controls' => [
+        // Retur net sales (Ko Handy, 14 Des 2026): Nota Kredit retur yang tanggalnya satu periode (bulan) dengan invoice
+        // mengurangi akun Penjualan invoice (bukan Retur Penjualan) dan memberi Invoice Pengganti netto <invoice>-01, -02.
+        // Retur beda periode tetap versi lengkap: Invoice + Nota Retur (akun Retur Penjualan).
+        'net_sales_same_period_return' => (bool) env('SALES_NET_SALES_SAME_PERIOD_RETURN', true),
         'approval_rules' => (bool) env('SALES_CONTROLS_APPROVAL_RULES', false),
         'credit_policy' => (bool) env('SALES_CONTROLS_CREDIT_POLICY', false),
         'doc_lock' => (bool) env('SALES_CONTROLS_DOC_LOCK', false),
