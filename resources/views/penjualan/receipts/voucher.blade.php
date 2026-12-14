@@ -288,6 +288,10 @@
                         <tr><td class="label">Kode Customer</td><td class="colon">:</td><td class="value">{{ $receipt->customer?->code ?? '-' }}</td></tr>
                         <tr><td class="label">Bank Pengirim</td><td class="colon">:</td><td class="value">{{ $receipt->bank_name ?: '-' }}</td></tr>
                         <tr><td class="label">Ref. Transfer / Giro</td><td class="colon">:</td><td class="value">{{ $receipt->payment_reference ?: '-' }}</td></tr>
+                        @if (! empty($receipt->giro_status))
+                            <tr><td class="label">Jatuh Tempo Giro</td><td class="colon">:</td><td class="value">{{ $receipt->giro_due_date?->translatedFormat('d F Y') ?? '-' }}</td></tr>
+                            <tr><td class="label">Status Giro</td><td class="colon">:</td><td class="value"><strong>{{ ['pending' => 'Belum cair (Piutang Giro Mundur)', 'cleared' => 'Cair', 'bounced' => 'Ditolak'][$receipt->giro_status] ?? $receipt->giro_status }}</strong>{{ $receipt->giro_settled_date ? ' · ' . $receipt->giro_settled_date->format('d/m/Y') : '' }}</td></tr>
+                        @endif
                     </table>
                 </div>
             </td>

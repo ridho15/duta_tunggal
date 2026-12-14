@@ -16,18 +16,29 @@ class CabangScope implements Scope
     {
         $user = Auth::user();
 
-        // Jika user tidak login atau tidak memiliki cabang_id, skip scope
-        if (!$user || !$user->cabang_id) {
+        if (! $user) {
             return;
         }
 
-        // Jika user memiliki 'all' dalam manage_type, boleh akses semua cabang
         $manageType = $user->manage_type ?? [];
-        if (is_array($manageType) && in_array('all', $manageType)) {
+        $hasAll = is_array($manageType) && in_array('all', $manageType);
+
+        // User dengan cabang penugasan: perilaku lama persis — centang "Semua" lihat semua, selain itu dibatasi cabang.
+        if ($user->cabang_id) {
+            if ($hasAll) {
+                return;
+            }
+            $builder->whereIn($model->getTable() . '.cabang_id', $user->cabangIds());
+
             return;
         }
 
-        // Filter berdasarkan cabang penugasan user (utama + tambahan)
+        // Tanpa cabang penugasan: dulu MELEWATI scope dan melihat SEMUA cabang (celah, audit L2 14 Des 2026).
+        // Kini hanya user lintas cabang yang boleh: centang "Semua cabang / gudang" atau peran super (Owner/Super Admin/Admin).
+        if ($hasAll || \App\Support\MenuAccess::isSuper($user)) {
+            return;
+        }
+
         $builder->whereIn($model->getTable() . '.cabang_id', $user->cabangIds());
     }
 }

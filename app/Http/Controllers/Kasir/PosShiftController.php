@@ -174,6 +174,8 @@ class PosShiftController extends Controller
      */
     public function open(Request $request): RedirectResponse
     {
+        $this->authorizeKasirAccess();
+
         $validated = $request->validate([
             'starting_cash' => 'required|numeric|min:0',
             'warehouse_id' => 'nullable|integer|exists:warehouses,id',

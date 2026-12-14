@@ -189,6 +189,24 @@
                     >
                 </div>
 
+                {{-- Jatuh tempo giro / cek mundur: piutang pindah ke 1122 Piutang Giro Mundur sampai giro cair --}}
+                <div class="space-y-1.5" x-show="paymentMethod === 'Giro' || paymentMethod === 'Cheque'" x-cloak>
+                    <label for="giro_due_date" class="block text-xs font-bold text-gray-700">
+                        Jatuh tempo <span x-text="paymentMethod === 'Cheque' ? 'cek' : 'giro'"></span> <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                        type="date"
+                        id="giro_due_date"
+                        name="giro_due_date"
+                        value="{{ old('giro_due_date') }}"
+                        :required="paymentMethod === 'Giro' || paymentMethod === 'Cheque'"
+                        :disabled="!(paymentMethod === 'Giro' || paymentMethod === 'Cheque')"
+                        class="w-full text-xs py-2 px-3 border rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] {{ $errors->has('giro_due_date') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }}"
+                    >
+                    @error('giro_due_date')<p class="text-[11px] font-semibold text-red-700">{{ $message }}</p>@enderror
+                    <p class="text-[11px] text-gray-600">Tagihan langsung lunas, dana dicatat sebagai Piutang Giro sampai dicairkan di menu Giro Masuk. Akun bank di atas dipakai sebagai rencana bank setoran.</p>
+                </div>
+
                 {{-- Upload Bukti Transfer --}}
                 <div class="space-y-1.5 md:col-span-2">
                     <label class="block text-xs font-bold text-gray-700">

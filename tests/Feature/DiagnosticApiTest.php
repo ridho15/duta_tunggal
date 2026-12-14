@@ -85,7 +85,11 @@ it('sql: mati tanpa DIAGNOSTIC_SQL, hanya query baca, kolom rahasia ditolak/disa
     $this->postJson('/api/diagnostik/sql', ['q' => 'SELECT 1 AS satu'], $headers)->assertForbidden();
     $this->postJson('/api/diagnostik/sql', ['q' => 'SELECT 1'])->assertUnauthorized();
 
-    config(['diagnostics.sql.enabled' => true]);
+    // Aktif tapi tanpa user DB khusus & tanpa opt-in: default-tolak, jangan diam-diam jalan sebagai user aplikasi.
+    config(['diagnostics.sql.enabled' => true, 'diagnostics.sql.username' => null, 'diagnostics.sql.allow_app_user' => false]);
+    $this->postJson('/api/diagnostik/sql', ['q' => 'SELECT 1'], $headers)->assertForbidden();
+
+    config(['diagnostics.sql.allow_app_user' => true]);
     $ctx = stkContext();
     $before = DB::table('customers')->count();
 
@@ -109,6 +113,13 @@ it('sql: mati tanpa DIAGNOSTIC_SQL, hanya query baca, kolom rahasia ditolak/disa
     expect(DB::table('customers')->count())->toBe($before);
 
     $res = $this->postJson('/api/diagnostik/sql', ['q' => "SELECT 7 AS id, 'x' AS remember_tokenx, 'ok' AS nama"], $headers)->assertStatus(422);
+    // Kolom rahasia tambahan ditolak (token berdiri sendiri, private_key, pin).
+    foreach (['SELECT 1 AS token', 'SELECT 1 AS private_key', 'SELECT 1 AS pin', 'SELECT 1 AS otp'] as $bad) {
+        $this->postJson('/api/diagnostik/sql', ['q' => $bad], $headers)->assertStatus(422);
+    }
+    // Kolom umum tidak ikut tersaring: key/value tetap bisa dibaca (hindari over-match).
+    expect($this->postJson('/api/diagnostik/sql', ['q' => "SELECT 'a' AS `key`, 'b' AS value, 'c' AS shipping"], $headers)->assertOk()->json('data.0'))
+        ->toBe(['key' => 'a', 'value' => 'b', 'shipping' => 'c']);
     $res = $this->postJson('/api/diagnostik/sql', ['q' => "SELECT * FROM (SELECT 7 AS id, 'ok' AS nama) t"], $headers)->assertOk()->json('data.0');
     expect($res)->toBe(['id' => 7, 'nama' => 'ok']);
     $cols = $this->postJson('/api/diagnostik/sql', ['q' => 'SHOW COLUMNS FROM users'], $headers)->assertOk()->json('data');

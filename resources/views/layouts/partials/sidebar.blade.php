@@ -232,6 +232,13 @@
                         </svg>
                         <span>Terima Pembayaran</span>
                     </a>
+                    <a href="{{ route('penjualan.receipts.giro') }}" class="{{ $itemClass(request()->is('penjualan/giro-masuk*')) }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="7" width="18" height="11" rx="1.5" stroke-width="1.8"></rect>
+                            <path d="M7 11h6M7 14h3M16 13h1" stroke-width="1.8" stroke-linecap="round"></path>
+                        </svg>
+                        <span>Giro Masuk</span>
+                    </a>
                     @endif
 
                     @if ($can('penjualan.returns.index'))

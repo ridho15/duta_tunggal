@@ -45,6 +45,14 @@
                 <input type="text" name="payee" required maxlength="255" value="{{ old('payee', $req?->payee) }}" placeholder="Bengkel Jaya Motor" class="mt-1 {{ $field }}">
                 @error('payee')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
             </label>
+            <label class="text-xs font-semibold text-gray-700">Rekening penerima
+                <input type="text" name="payee_account" maxlength="255" value="{{ old('payee_account', $req?->payee_account) }}" placeholder="BCA 1234567890 a.n. Jaya Motor" class="mt-1 {{ $field }}">
+                @error('payee_account')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
+            </label>
+            <label class="text-xs font-semibold text-gray-700">Nomor referensi
+                <input type="text" name="reference_number" maxlength="255" value="{{ old('reference_number', $req?->reference_number) }}" placeholder="No. invoice / penawaran / kwitansi" class="mt-1 {{ $field }}">
+                @error('reference_number')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
+            </label>
             <label class="text-xs font-semibold text-gray-700 sm:col-span-2">Keperluan
                 <textarea name="description" required maxlength="1000" rows="2" placeholder="Ganti ban truk B 9123 XY" class="mt-1 {{ $field }}">{{ old('description', $req?->description) }}</textarea>
                 @error('description')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
