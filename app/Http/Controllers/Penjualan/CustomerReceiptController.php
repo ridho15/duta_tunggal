@@ -289,6 +289,7 @@ class CustomerReceiptController extends Controller
             'coa_id' => ['required', 'integer', 'exists:chart_of_accounts,id'],
             'payment_reference' => ['nullable', 'string', 'max:100'],
             'bank_name' => ['nullable', 'string', 'max:100'],
+            'giro_due_date' => ['nullable', 'date'],
             'proof' => ['nullable', 'file', 'mimes:jpeg,png,jpg,pdf', 'max:5120'],
             'notes' => ['nullable', 'string', 'max:500'],
             // Kosong + deposit_amount > 0 = Titip Dana (deposit customer sebelum ada invoice, mis. COD bayar di muka)
@@ -329,6 +330,19 @@ class CustomerReceiptController extends Controller
             return $this->storeDepositOnly($request, $validated);
         }
 
+        // Giro / cek mundur: piutang pindah ke 1122 Piutang Giro Mundur sampai giro cair (Ko Handy 14 Des 2026).
+        $giroCoaId = null;
+        $isGiro = in_array($paymentMethod, \App\Services\GiroReceiptService::GIRO_METHODS, true);
+        if ($isGiro) {
+            if (empty($validated['giro_due_date'])) {
+                throw ValidationException::withMessages(['giro_due_date' => 'Isi tanggal jatuh tempo giro / cek.']);
+            }
+            if ($validated['giro_due_date'] < $validated['payment_date']) {
+                throw ValidationException::withMessages(['giro_due_date' => 'Tanggal jatuh tempo giro tidak boleh sebelum tanggal terima.']);
+            }
+            $giroCoaId = \App\Services\GiroReceiptService::giroCoa()->id;
+        }
+
         $allowDepositOverpayment = (bool) ($request->boolean('overpayment_as_deposit'));
 
         // Jalankan alokasi pembayaran resmi menggunakan CustomerReceiptAllocator
@@ -340,6 +354,12 @@ class CustomerReceiptController extends Controller
             null,
             Auth::user()
         );
+
+        if ($isGiro && $plan['overpayment'] > 0) {
+            throw ValidationException::withMessages([
+                'overpayment_as_deposit' => 'Nominal giro / cek harus sama dengan total yang dialokasikan ke invoice (kelebihan giro belum bisa jadi titip dana). Solusi: sesuaikan alokasi, atau catat kelebihannya setelah giro cair.',
+            ]);
+        }
 
         $depositAccount = Deposit::customerDepositAccount();
         if ($plan['overpayment'] > 0 && ! $depositAccount) {
@@ -367,7 +387,7 @@ class CustomerReceiptController extends Controller
         }
 
         try {
-            $receipt = DB::transaction(function () use ($validated, $plan, $proofPath, $paymentMethod, $allowDepositOverpayment, $depositAccount) {
+            $receipt = DB::transaction(function () use ($validated, $plan, $proofPath, $paymentMethod, $allowDepositOverpayment, $depositAccount, $isGiro, $giroCoaId) {
             $totalApplied = round(array_sum($plan['applied']), 2);
             $overpayment = round((float) ($plan['overpayment'] ?? 0), 2);
             $firstInvoiceId = array_key_first($plan['applied']);
@@ -415,7 +435,10 @@ class CustomerReceiptController extends Controller
                 'payment_reference' => $validated['payment_reference'] ?? null,
                 'bank_name' => $validated['bank_name'] ?? null,
                 'proof_path' => $proofPath,
-                'coa_id' => (int) $validated['coa_id'],
+                'coa_id' => $isGiro ? $giroCoaId : (int) $validated['coa_id'],
+                'giro_status' => $isGiro ? CustomerReceipt::GIRO_PENDING : null,
+                'giro_due_date' => $isGiro ? $validated['giro_due_date'] : null,
+                'giro_bank_coa_id' => $isGiro ? (int) $validated['coa_id'] : null,
                 'total_payment' => $totalApplied,
                 'total_payment_idr' => $totalApplied,
                 'overpayment_amount' => $overpayment,

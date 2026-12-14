@@ -16,7 +16,19 @@ class CustomerReceipt extends Model
         deleteCascadedJournalEntries as private cascadeDeleteJournalEntries;
     }
     protected $table = 'customer_receipts';
+    public const GIRO_PENDING = 'pending';
+
+    public const GIRO_CLEARED = 'cleared';
+
+    public const GIRO_BOUNCED = 'bounced';
+
     protected $fillable = [
+        'giro_status',
+        'giro_due_date',
+        'giro_bank_coa_id',
+        'giro_settled_date',
+        'giro_settled_by',
+        'giro_bounce_fee',
         'invoice_id',
         'customer_id',
         'selected_invoices',
@@ -49,7 +61,14 @@ class CustomerReceipt extends Model
         'total_payment_idr' => 'float',
         'overpayment_amount' => 'float',
         'exchange_rate' => 'float',
+        'giro_due_date' => 'date',
+        'giro_settled_date' => 'date',
     ];
+
+    public function giroBankCoa()
+    {
+        return $this->belongsTo(ChartOfAccount::class, 'giro_bank_coa_id');
+    }
 
     public function invoice()
     {

@@ -1357,6 +1357,28 @@ class LedgerPostingService
     /**
      * Helper to create a JournalEntry, automatically handling foreign currency conversion to IDR.
      */
+    /**
+     * Jurnal dua baris (Dr/Cr, Rupiah) yang menempel pada penerimaan customer: pencairan giro / biaya tolak giro.
+     */
+    public function postReceiptAdjustment(\App\Models\CustomerReceipt $receipt, int $debitCoaId, int $creditCoaId, float $amount, string $date, string $description, string $type): void
+    {
+        foreach ([[$debitCoaId, $amount, 0], [$creditCoaId, 0, $amount]] as [$coaId, $debit, $credit]) {
+            $this->createJournalEntry([
+                'coa_id' => $coaId,
+                'date' => $date,
+                'reference' => 'REC-' . $receipt->id,
+                'description' => $description,
+                'debit' => $debit,
+                'credit' => $credit,
+                'amounts_are_idr' => true,
+                'journal_type' => $type,
+                'cabang_id' => $receipt->cabang_id,
+                'source_type' => \App\Models\CustomerReceipt::class,
+                'source_id' => $receipt->id,
+            ], null, 1.0);
+        }
+    }
+
     private function createJournalEntry(array $data, ?int $currencyId, float $exchangeRate): JournalEntry
     {
         $coaId = $data['coa_id'] ?? null;
