@@ -97,7 +97,7 @@ class SaleOrderCashierVerification
 
             // Cadangan dicatat pada deposit terlama yang masih bersaldo (log wajib menunjuk satu baris deposit); jumlahnya yang mengikat.
             $use = round(min($required, $balance), 2);
-            if ($use > 0.005) {
+            if ($use > 0.005 && config('sales.controls.cod_deposit_lock')) {
                 $deposits->first()->depositLog()->create([
                     'type' => 'reserve',
                     'reference_type' => SaleOrder::class,

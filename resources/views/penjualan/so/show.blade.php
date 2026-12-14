@@ -351,7 +351,7 @@
         <h3 id="cashierVerifyTitle" class="text-lg font-bold text-gray-900 m-0">Verifikasi Kasir {{ $saleOrder->so_number }}</h3>
         <div class="text-sm text-gray-600 space-y-1">
             <p>Total SO <span class="font-bold text-gray-900">Rp {{ number_format($saleOrder->grandTotal(), 0, ',', '.') }}</span>, saldo titip customer <span class="font-bold text-gray-900">Rp {{ number_format((float) $titipBalance, 0, ',', '.') }}</span>.</p>
-            <p>Saldo titip dicadangkan untuk SO ini.{{ $saleOrder->status === 'request_approve' ? ' Setelah itu sistem mencoba approve otomatis.' : ' Setelah itu DO bisa dibuat.' }}</p>
+            <p>{{ config('sales.controls.cod_deposit_lock') ? 'Saldo titip dicadangkan untuk SO ini.' : 'Saldo titip tidak dikunci: pelunasan invoice tetap lewat Terima Pembayaran, metode Titipan.' }}{{ $saleOrder->status === 'request_approve' ? ' Setelah itu sistem mencoba approve otomatis.' : ' Setelah itu DO bisa dibuat.' }}</p>
             @if((float) $titipBalance + 0.005 < $saleOrder->grandTotal())
                 <p role="alert" class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-amber-900 text-xs">
                     Saldo titip kurang Rp {{ number_format($saleOrder->grandTotal() - (float) $titipBalance, 0, ',', '.') }}.
