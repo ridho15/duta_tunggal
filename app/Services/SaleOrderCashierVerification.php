@@ -181,6 +181,37 @@ class SaleOrderCashierVerification
     }
 
     /**
+     * Lepas sisa cadangan saldo titip SO (mis. saat SO partial ditandai Selesai / Ditutup karena sisa item tidak dilanjutkan).
+     */
+    public function releaseRemainingReserve(SaleOrder $saleOrder, ?string $note = null, ?User $actor = null): float
+    {
+        if (! $saleOrder->customer_id) {
+            return 0.0;
+        }
+
+        $actor ??= Auth::user();
+
+        return DB::transaction(function () use ($saleOrder, $note, $actor) {
+            Deposit::query()->where('from_model_type', Customer::class)
+                ->where('from_model_id', $saleOrder->customer_id)
+                ->lockForUpdate()
+                ->get();
+
+            $reserved = Deposit::reservedForCustomer((int) $saleOrder->customer_id, (int) $saleOrder->id);
+            if ($reserved <= 0.005) {
+                return 0.0;
+            }
+
+            return $this->release(
+                $saleOrder,
+                $reserved,
+                $note ?? "Dilepas: SO {$saleOrder->so_number} selesai (sisa tidak dilanjutkan)",
+                $actor
+            );
+        });
+    }
+
+    /**
      * Invoice SO COD terbit: realisasikan cadangan saldo titip SO menjadi Penerimaan Customer metode Deposit
      * (Dr Deposit Pelanggan / Cr Piutang) sebesar min(cadangan, sisa piutang). Idempoten — cadangan yang sudah dilepas tidak dipakai lagi.
      *

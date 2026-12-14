@@ -822,6 +822,8 @@ class SaleOrderController extends Controller
         // 5. Surat Jalan
         // 6. Invoice
         $isSoApproved = in_array($saleOrder->status, ['approved', 'confirmed', 'partial_confirmed', 'partially_delivered', 'completed', 'received']);
+        $isDeliverable = in_array($saleOrder->status, SaleOrder::DELIVERABLE_STATUSES, true);
+        $isTerminalDone = in_array($saleOrder->status, ['completed', 'closed', 'received'], true);
         $hasDoCreated = $totals['ordered'] > 0 && ($totals['delivered'] > 0 || $totals['in_process'] > 0);
         $isDoAllDone = $totals['ordered'] > 0 && $totals['available'] <= 0;
 
@@ -848,10 +850,10 @@ class SaleOrderController extends Controller
                     : ($saleOrder->status === 'request_approve' ? 'Menunggu persetujuan' : 'Belum diapprove'),
             ],
             'do' => [
-                'done' => $isDoAllDone,
-                'active' => $isSoApproved && ! $isDoAllDone,
+                'done' => $isDoAllDone || $isTerminalDone,
+                'active' => $isDeliverable && ! $isDoAllDone,
                 'title' => 'DO',
-                'info' => round($totals['ordered'] - $totals['available']).' dari '.round($totals['ordered']).' pcs',
+                'info' => round($totals['ordered'] - $totals['available']).' dari '.round($totals['ordered']).' pcs'.($isTerminalDone && $totals['available'] > 0 ? ' (selesai)' : ''),
             ],
             'sent' => [
                 'done' => $isDoAllSent,
@@ -873,7 +875,9 @@ class SaleOrderController extends Controller
             ],
         ];
 
-        $canCashierVerify = $saleOrder->isCod() && ! $saleOrder->isCashierApproved()
+        $canCashierVerify = in_array($saleOrder->status, array_merge(['request_approve'], SaleOrder::DELIVERABLE_STATUSES), true)
+            && $saleOrder->isCod()
+            && ! $saleOrder->isCashierApproved()
             && array_intersect(MenuAccess::roleNamesFor(Auth::user()), array_merge(['Kasir'], SaleOrderCashierVerification::OVERRIDE_ROLES)) !== [];
 
         // Tentukan kartu "Langkah Berikutnya" (Dynamic Action Banner)
@@ -896,7 +900,7 @@ class SaleOrderController extends Controller
                 'can_action' => true,
                 'is_submit' => true,
             ];
-        } elseif ($isSoApproved && $saleOrder->isCod() && ! $saleOrder->isCashierApproved()) {
+        } elseif ($isDeliverable && $saleOrder->isCod() && ! $saleOrder->isCashierApproved()) {
             // SO COD yang disetujui tanpa verifikasi kasir (approve otomatis sebelum 10 Des 2026): DO terkunci sampai kasir verifikasi.
             $nextStep = [
                 'title' => 'Verifikasi kasir (COD)',
@@ -904,7 +908,7 @@ class SaleOrderController extends Controller
                 'can_action' => $canCashierVerify,
                 'is_cashier_verify' => true,
             ];
-        } elseif ($isSoApproved && $totals['available'] > 0) {
+        } elseif ($isDeliverable && $totals['available'] > 0) {
             $nextStep = [
                 'title' => "Buat DO untuk sisa {$totals['available']} pcs barang",
                 'description' => 'Barang otomatis diambil dari SO ini, tinggal pilih gudang dan kuantitas.',
@@ -912,7 +916,7 @@ class SaleOrderController extends Controller
                 'action_url' => route('penjualan.do.create', ['so_id' => $saleOrder->id]),
                 'can_action' => true,
             ];
-        } elseif ($dos->isNotEmpty() && ! $hasSj) {
+        } elseif ($isDeliverable && $dos->isNotEmpty() && ! $hasSj) {
             // Sama dengan tombol Buat SJ di halaman DO: DO siap setelah dicek Checker. Tombol ke form Buat SJ (bukan daftar SJ,
             // yang butuh centang Lihat), hanya bila user boleh Buat SJ (feedback tester 4 Des 2026, peran Sales).
             $readyDo = $dos->first(fn ($do) => $do->status === 'confirmed' && empty($do->returned_at));

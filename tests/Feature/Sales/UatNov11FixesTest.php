@@ -231,3 +231,94 @@ it('UAT 12 Nov: tombol Setujui penawaran berada dalam scope Alpine (layout <main
         ->assertSee("open-modal-approve-quotation", false)
         ->assertSee('name="override_reason"', false);
 });
+
+it('Kasus Dwi Sukses: SO partial selesai tidak tampil Buat DO dan sisa titipan terbuka untuk SO lain', function () {
+    config(['sales.controls.cod_deposit_lock' => true]); // pastikan mode lock maupun cadangan historis tetap melepas sisa
+    $ctx = stkContext();
+    Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+    $ctx['user']->assignRole('Super Admin');
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    $coa = ChartOfAccount::factory()->create();
+    Deposit::create([
+        'deposit_number' => 'DEP-'.uniqid(),
+        'from_model_type' => Customer::class,
+        'from_model_id' => $ctx['customer']->id,
+        'amount' => 250000,
+        'used_amount' => 0,
+        'remaining_amount' => 250000,
+        'coa_id' => $coa->id,
+        'payment_coa_id' => $coa->id,
+        'status' => 'active',
+        'created_by' => $ctx['user']->id,
+    ]);
+
+    // SO-1 COD Rp 250.000 (91 pcs -> baru 84 terkirim, sisa 7 pcs stok kosong)
+    $so1 = SaleOrder::factory()->create([
+        'customer_id' => $ctx['customer']->id,
+        'cabang_id' => $ctx['cabang']->id,
+        'status' => 'request_approve',
+        'tipe_pengiriman' => 'Kirim Langsung',
+        'shipping_cost' => 0,
+        'total_amount' => 250000,
+        'created_by' => $ctx['user']->id,
+    ]);
+    SaleOrderItem::factory()->create([
+        'sale_order_id' => $so1->id,
+        'product_id' => $ctx['product']->id,
+        'quantity' => 91,
+        'delivered_quantity' => 84,
+        'unit_price' => 250000 / 91,
+        'discount' => 0,
+        'tax' => 0,
+        'tipe_pajak' => null,
+    ]);
+
+    $verifier = app(SaleOrderCashierVerification::class);
+    $verifier->verify($so1->fresh(), null, null, $ctx['user']);
+    $so1->forceFill(['status' => 'partially_delivered'])->save();
+
+    expect(Deposit::reservedForCustomer($ctx['customer']->id, $so1->id))->toBe(250000.0)
+        ->and(Deposit::availableForCustomer($ctx['customer']->id))->toBe(0.0);
+
+    // SO-1 ditandai Selesai karena sisa 7 pcs stok kosong -> sisa cadangan dilepas otomatis
+    app(\App\Services\SalesOrderService::class)->completed($so1->fresh());
+
+    expect($so1->fresh()->status)->toBe('completed')
+        ->and(Deposit::reservedForCustomer($ctx['customer']->id, $so1->id))->toBe(0.0)
+        ->and(Deposit::availableForCustomer($ctx['customer']->id))->toBe(250000.0);
+
+    // Detail SO-1 yang sudah Selesai tidak boleh menampilkan tombol Buat DO untuk sisa 7 pcs
+    $this->actingAs($ctx['user'])->get(route('penjualan.so.show', $so1))
+        ->assertOk()
+        ->assertSee('84 dari 91 pcs (selesai)')
+        ->assertDontSee('+ Buat DO dari SO ini')
+        ->assertDontSee('Buat DO untuk sisa');
+
+    // Akses langsung URL Buat DO untuk SO yang sudah Selesai tetap ditolak guard
+    $this->actingAs($ctx['user'])->get(route('penjualan.do.create', ['so_id' => $so1->id]))
+        ->assertRedirect(route('penjualan.so.show', $so1->id))
+        ->assertSessionHas('error');
+
+    // Sisa titipan tetap OPEN untuk SO baru selama amount cukup (baik mode lock aktif maupun nonaktif)
+    $so2 = SaleOrder::factory()->create([
+        'customer_id' => $ctx['customer']->id,
+        'cabang_id' => $ctx['cabang']->id,
+        'status' => 'request_approve',
+        'tipe_pengiriman' => 'Kirim Langsung',
+        'shipping_cost' => 0,
+        'total_amount' => 200000,
+        'created_by' => $ctx['user']->id,
+    ]);
+    SaleOrderItem::factory()->create([
+        'sale_order_id' => $so2->id,
+        'product_id' => $ctx['product']->id,
+        'quantity' => 2,
+        'unit_price' => 100000,
+        'discount' => 0,
+        'tax' => 0,
+        'tipe_pajak' => null,
+    ]);
+
+    $verifier->verify($so2->fresh(), null, null, $ctx['user']);
+    expect($so2->fresh()->isCashierApproved())->toBeTrue();
+});

@@ -296,7 +296,7 @@ class CreditNoteController extends Controller
                 'product_id' => $item->product_id,
                 'product_code' => $item->product?->sku ?? $item->product?->code ?? '-',
                 'product_name' => $item->product?->name ?? ($item->description ?: 'Barang #' . $item->id),
-                'unit' => $item->product?->uom?->name ?? $item->product?->unit ?? 'Pcs',
+                'unit' => ($item->product?->uom?->abbreviation ?: $item->product?->uom?->name) ?? 'Pcs',
                 'original_qty' => (float) $item->quantity,
                 'creditable_qty' => $remQty,
                 'unit_price' => (float) ($item->price ?? $item->unit_price ?? 0),
