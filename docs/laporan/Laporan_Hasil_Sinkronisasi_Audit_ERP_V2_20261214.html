@@ -58,7 +58,7 @@
   <h1>Laporan Lengkap Audit &amp; Sinkronisasi Migrasi V1 &rarr; V2</h1>
   <div class="meta">
     Cabang: <strong>[2] DUTA - PT DUTA TUNGGAL</strong> &nbsp;|&nbsp;
-    Tanggal Eksekusi &amp; Verifikasi: <strong>14 Desember 2026</strong> &nbsp;|&nbsp;
+    Snapshot Produksi: <strong>2026-12-14 13:01:37 WIB</strong> (<span class="code">commit cac44a90</span>) &nbsp;|&nbsp;
     Sumber: DB V1 (<span class="code">u421339084_duabelas</span>) &amp; DB V2 (<span class="code">n1605981_duta_tunggal</span>)
   </div>
 </div>
@@ -67,22 +67,22 @@
   <div class="kpi-card">
     <div class="kpi-label">Keseimbangan Buku Besar (GL)</div>
     <div class="kpi-val">Selisih Rp 0,00</div>
-    <div class="kpi-sub">Debit = Kredit = Rp 30.345.913.490,43 (5.413 baris jurnal)</div>
+    <div class="kpi-sub">Debit = Kredit = Rp 31.119.199.127,14 (5.645 baris jurnal)</div>
   </div>
   <div class="kpi-card info">
     <div class="kpi-label">Piutang Terbuka (AR Cabang 2)</div>
-    <div class="kpi-val">Rp 8.725.676.246</div>
-    <div class="kpi-sub">1.344 dokumen (bruto Rp 8,816 M, terbayar Rp 91,09 jt)</div>
+    <div class="kpi-val">Rp 8.751.583.867</div>
+    <div class="kpi-sub">1.356 dokumen (bruto Rp 8.842.676.667, terbayar Rp 91.092.800)</div>
   </div>
   <div class="kpi-card warn">
     <div class="kpi-label">Hutang Terbuka (AP Cabang 2)</div>
-    <div class="kpi-val">Rp 14.723.601.393</div>
-    <div class="kpi-sub">961 dokumen (bruto Rp 26,636 M, terbayar Rp 11,912 M)</div>
+    <div class="kpi-val">Rp 15.353.220.245</div>
+    <div class="kpi-sub">965 dokumen (bruto Rp 27.266.057.586, terbayar Rp 11.912.837.341)</div>
   </div>
   <div class="kpi-card">
     <div class="kpi-label">Anomali UI Faktur Retur (IT-01)</div>
     <div class="kpi-val">0 Dokumen</div>
-    <div class="kpi-sub">0 faktur LEGACY berstatus Lunas dengan sisa tagihan &gt; 0</div>
+    <div class="kpi-sub">0 faktur LEGACY berstatus Lunas dengan sisa tagihan &gt; 0 · VP &gt;14 Des aktif = 0</div>
   </div>
 </div>
 
@@ -93,12 +93,13 @@
   </thead>
   <tbody>
     <tr><td class="ctr">1</td><td>Pembersihan Awal, Koreksi +428, SO-00180 &amp; Re-Issue 56670</td><td>Label kartu stok <span class="code">KOREKSI-MIG-*</span> menjadi <em>Koreksi potong ganda migrasi</em>; <span class="code">SO-00166</span> (<span class="code">SL20261207-V02K</span>) &amp; <span class="code">SO-00165 / INV-20261211-0005</span> (<span class="code">ZLKL</span> Rp 37.850.388) aktif; duplikat <span class="code">SO-00180</span> batal; <span class="code">INV-20261212-0105-BATAL</span> ditutup via <span class="code">CN-20261214-0001</span> (Rp 50.350).</td><td><span class="badge b-ok">Selesai</span></td></tr>
-    <tr><td class="ctr">2</td><td>Pembayaran Supplier &amp; Faktur Migrasi B.1 (Lampiran B)</td><td><strong>46 VendorPayment</strong> (<span class="code">VP-202612-0001..0046</span>) total <strong>Rp 836.461.342</strong> berstatus <span class="code">Paid</span>; <strong>pp#10060 TIVAL</strong> sudah <span class="code">Paid</span> (<span class="code">VP id=24973</span>, <span class="code">LEGACY-PO-DUA-00011774</span>, Rp 353.927.596, AP sisa Rp 0); 4 faktur B.1 (<span class="code">INV-20261213-0019</span>, <span class="code">PINV-20261213-0001..0003</span>) terbit.</td><td><span class="badge b-ok">Selesai</span></td></tr>
+    <tr><td class="ctr">2</td><td>Pembayaran Supplier, Pembatalan 4 VP &gt;14 Des (Opsi A) &amp; B.1</td><td><strong>43 VP aktif</strong> (<span class="code">VP-202612-0001..0043</span>, Rp 560.770.086) + <span class="code">VP-202612-0047</span> (<span class="code">pp#10233</span> Rp 37.800) berstatus <span class="code">Paid</span>; <strong>4 VP bertanggal &gt;14 Des</strong> (<span class="code">VP#25040/25041/25042</span> &amp; <span class="code">VP#24973</span> TIVAL, total Rp 629.618.852) dibatalkan sementara (Opsi A, jurnal pembalik 14 Des) &amp; AP dibuka lagi; 4 faktur B.1 terbit.</td><td><span class="badge b-ok">Selesai</span></td></tr>
     <tr><td class="ctr">3</td><td>Input PO V1 <span class="code">#11927</span> &amp; <span class="code">#11929</span></td><td>Terbit <span class="code">PO-20261214-0001</span> (<span class="code">PO20261212-QBJA</span>, Rp 36.807.168) &amp; <span class="code">PO-20261214-0002</span> (<span class="code">PO20261212-MBUY</span>, Rp 8.314.000, rincian 3 SKU di Bagian 2.2) berstatus <span class="code">approved</span>.</td><td><span class="badge b-ok">Selesai</span></td></tr>
-    <tr><td class="ctr">4</td><td>Pembatalan 2 SO Duplikat Nyata V2 (Bagian 2.1)</td><td><span class="code">SO-00304</span> (<span class="code">INV-20261213-0021</span> Rp 14.233) dibatalkan &amp; stok <span class="code">DNKI010006</span> dipulihkan (+1 &rarr; 118 == V1); <span class="code">SO-00300</span> (<span class="code">INV-20261211-0001</span> Rp 13.034.000) dibatalkan beserta balik ganda <span class="code">Receipt #266944</span> &amp; <span class="code">DEP-20261210-0039</span>. Saldo GL bersih = Rp 0,00.</td><td><span class="badge b-ok">Selesai</span></td></tr>
+    <tr><td class="ctr">4</td><td>Pembatalan 2 SO Duplikat Nyata V2 (Bagian 2.1)</td><td><span class="code">SO-00304</span> (<span class="code">INV-20261213-0021</span> Rp 14.233) dibatalkan &amp; stok <span class="code">DNKI010006</span> dipulihkan (+1 &rarr; 118 == V1); <span class="code">SO-00300</span> (<span class="code">INV-20261211-0001</span> Rp 13.034.000) dibatalkan beserta balik ganda <span class="code">Receipt #266944</span> &amp; <span class="code">DEP-20261210-0039</span>. Saldo GL bersih ke-8 akun = Rp 0,00.</td><td><span class="badge b-ok">Selesai</span></td></tr>
     <tr><td class="ctr">5</td><td>Sinkron Mutasi V1 &amp; Verifikasi 3 SO (Bagian 2.2)</td><td>Mutasi <span class="code">#10629</span> (<span class="code">MT20261208-O6SE</span>) terbit sebagai <span class="code">ST-20261214-0009 Completed</span> (<span class="code">ascr014003 &times; 42</span>, <span class="code">DUTA: 59 == V1</span>, <span class="code">K01.4: 72 == V1</span>); 6 mutasi lainnya &amp; <span class="code">56366/56400/56473</span> terverifikasi.</td><td><span class="badge b-ok">Selesai</span></td></tr>
-    <tr><td class="ctr">6</td><td>Tindak Lanjut 18 Invoice &amp; Retur Tanpa CN (Bagian 2.3&ndash;2.4)</td><td><strong>1</strong> re-invoice retur penuh (<span class="code">INV-20261212-0105</span> id=298075 Rp 50.350) dibatalkan; <strong>9</strong> dilunasi via Deposit aktif (<span class="code">#267426..267434</span>, Rp 8.524.000); <strong>8</strong> via Transfer BCA (<span class="code">#267435..267442</span>, Rp 52.662.500); terbit <span class="code">CN-20261214-0002</span> untuk <span class="code">CR-2026-0008</span> (Rp 100.000).</td><td><span class="badge b-ok">Selesai</span></td></tr>
-    <tr><td class="ctr">7</td><td>Update Kurs USD &amp; PO Hailiang (Bagian 2.5)</td><td>Master <span class="code">USD</span> diupdate 15.000 &rarr; <strong>18.407,00</strong>; <span class="code">PO-20261212-0004</span> diset <span class="code">is_import=1</span>, kurs <strong>18.407,00</strong>, dan <span class="code">total_amount</span> menjadi <strong>Rp 5.754.560.162,30</strong>.</td><td><span class="badge b-ok">Selesai</span></td></tr>
+    <tr><td class="ctr">6</td><td>Tindak Lanjut 18 Invoice &amp; Retur Tanpa CN (Bagian 2.3&ndash;2.4)</td><td><strong>1</strong> re-invoice retur penuh (<span class="code">INV-20261212-0105</span> Rp 50.350) batal; <strong>9</strong> lunas Deposit (<span class="code">#267426..267434</span>, Rp 8.524.000); <strong>8</strong> pelunasan Transfer BCA (<span class="code">#267435..267442</span>, Rp 52.662.500) <strong>dibatalkan sementara per 11:40</strong> tunggu konfirmasi mutasi BCA Finance; <span class="code">CN-20261214-0002</span> terbit (Rp 100.000).</td><td><span class="badge b-ok">Selesai</span></td></tr>
+    <tr><td class="ctr">7</td><td>Update Kurs USD &amp; PO Hailiang (Bagian 2.5)</td><td>Master <span class="code">USD</span> diupdate 15.000 &rarr; <strong>18.407,00</strong>; <span class="code">PO-20261212-0004</span> diset <span class="code">is_import=1</span>, kurs <strong>18.407,00</strong> (<span class="code">Rp 5.754.560.162,30</span>). Koreksi teknis: PPN/PPh ke akun <span class="code">1170.06 / 1170.02</span> &amp; Winson ke <span class="code">2100.20</span> (bukan <span class="code">5160</span>); audit HPP 18 baris 12&ndash;14 Des tercatat.</td><td><span class="badge b-ok">Selesai</span></td></tr>
+    <tr><td class="ctr">8</td><td>Verifikasi Deploy PR #53 &amp; #54, Migrasi, &amp; QA (Bagian 2.6)</td><td>Kode produksi di <span class="code">commit cac44a90</span> (PHP 8.4.28 / Laravel 12.74.0); migrasi PR #53 (<span class="code">Batch 40</span>) &amp; PR #54 (<span class="code">Batch 41</span>) berstatus <span class="code">Ran</span> (<span class="code">No pending</span>); 8 Feature Test lokal (81 asersi) <span class="code">PASS</span>; HTTPS <span class="code">/login</span> 200 OK.</td><td><span class="badge b-ok">Selesai</span></td></tr>
   </tbody>
 </table>
 
@@ -245,9 +246,9 @@
       <td>PT.DWIKA SARANA TEKNIK</td>
       <td><span class="code">SL20261208-TSWV</span></td>
       <td>2026-12-08</td>
-      <td>Transfer BCA (#267435)</td>
+      <td>Transfer BCA (#267435) -&gt; Dibatalkan 11:40</td>
       <td class="num">570.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">11</td>
@@ -256,9 +257,9 @@
       <td>PT WIRATAMA INDOTECH</td>
       <td><span class="code">SL20261208-QLBG</span></td>
       <td>2026-12-08</td>
-      <td>Transfer BCA (#267436)</td>
+      <td>Transfer BCA (#267436) -&gt; Dibatalkan 11:40</td>
       <td class="num">900.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">12</td>
@@ -267,9 +268,9 @@
       <td>SYARIFUDIN</td>
       <td><span class="code">SL20261210-Z97Z</span></td>
       <td>2026-12-10</td>
-      <td>Transfer BCA (#267437)</td>
+      <td>Transfer BCA (#267437) -&gt; Dibatalkan 11:40</td>
       <td class="num">43.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">13</td>
@@ -278,9 +279,9 @@
       <td>PT. BERKAT CITRANI MITRA SEJATI</td>
       <td><span class="code">SL20261208-ZOGC</span></td>
       <td>2026-12-10</td>
-      <td>Transfer BCA (#267438)</td>
+      <td>Transfer BCA (#267438) -&gt; Dibatalkan 11:40</td>
       <td class="num">2.869.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">14</td>
@@ -289,9 +290,9 @@
       <td>PT.HEISZCO ATARA SINDO</td>
       <td><span class="code">SL20261210-KYKJ</span></td>
       <td>2026-12-10</td>
-      <td>Transfer BCA (#267439)</td>
+      <td>Transfer BCA (#267439) -&gt; Dibatalkan 11:40</td>
       <td class="num">395.500</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">15</td>
@@ -300,9 +301,9 @@
       <td>PT DWIWAHANA HANDAYAPRIMA</td>
       <td><span class="code">SL20261209-FEI6</span></td>
       <td>2026-12-10</td>
-      <td>Transfer BCA (#267440)</td>
+      <td>Transfer BCA (#267440) -&gt; Dibatalkan 11:40</td>
       <td class="num">840.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">16</td>
@@ -311,9 +312,9 @@
       <td>PT UNITED TRANSWORLD TRADING</td>
       <td><span class="code">SL20261210-HRWU</span></td>
       <td>2026-12-11</td>
-      <td>Transfer BCA (#267441)</td>
+      <td>Transfer BCA (#267441) -&gt; Dibatalkan 11:40</td>
       <td class="num">45.915.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">17</td>
@@ -322,9 +323,9 @@
       <td>PT WIRATAMA INDOTECH</td>
       <td><span class="code">SL20261212-AXHI</span></td>
       <td>2026-12-12</td>
-      <td>Transfer BCA (#267442)</td>
+      <td>Transfer BCA (#267442) -&gt; Dibatalkan 11:40</td>
       <td class="num">1.130.000</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td><span class="badge b-ok">Cancelled (Tunggu Mutasi BCA)</span></td>
     </tr>
         <tr>
       <td class="ctr">18</td>
@@ -339,6 +340,7 @@
     </tr>
       </tbody>
 </table>
+<p><small><em>Pembaruan 11:40 WIB:</em> Kedelapan pelunasan Transfer BCA (<span class="code">#267435..267442</span>, Rp 52.662.500) dibatalkan sementara melalui <span class="code">CustomerReceiptCancellation</span> beserta jurnal pembalik tgl <span class="code">2026-12-14</span> menunggu konfirmasi mutasi rekening BCA dari Finance; seluruh ke-8 invoice kini kembali berstatus <span class="code">sent / Belum Lunas</span>.</small></p>
 
 <h3>2.4 Daftar Lengkap Customer Return (Non-Legacy) &amp; Status Nota Kredit</h3>
 <p>Berikut seluruh <strong>12 Customer Return non-legacy</strong> di V2 (baris bernomor tebal = <strong>5 CR pasca cut-off</strong> yang dirujuk pada daftar admin, termasuk penerbitan resmi <span class="code">CN-20261214-0002</span> untuk <span class="code">CR-2026-0008</span>; 4 kasus lain berkeputusan <span class="code">replace</span> sehingga secara aturan <span class="code">CreditNoteService</span> tidak menerbitkan CN):</p>
@@ -469,12 +471,25 @@
     </tr>
       </tbody>
 </table>
+<p><small><em>Verifikasi Barang Pengganti (<span class="code">CR-2026-0004</span> &amp; <span class="code">CR-2026-0005</span>):</em> Di DB V2 &amp; V1 <strong>tidak ada pengeluaran barang pengganti</strong> untuk <span class="code">svtw000040</span> maupun <span class="code">uben001035</span> (<span class="code">stok V2 == V1</span> identik: <span class="code">17 / 85</span> &amp; <span class="code">43 / 510</span>). Kompensasi masuk sebagai Deposit customer (<span class="code">+Rp 1.743.000</span> PT Amsar sisa aktif Rp 1.279.000; <span class="code">+Rp 6.318.000</span> Agung Frozindo habis terpakai di <span class="code">SO-00452</span>). Verifikasi <span class="code">INV-20261208-0002</span> Eko Joko: hanya 1 faktur aktif (<span class="code">#298053</span> paid), <span class="code">DEP-20261208-0037</span> terpakai 1&times; (<span class="code">Log#800</span>).</small></p>
 
-<h3>2.5 Update Kurs USD &amp; Penyesuaian PO Hailiang (<span class="code">PO-20261212-0004</span>)</h3>
+<h3>2.5 Update Kurs USD &amp; Penyesuaian PO Hailiang (<span class="code">PO-20261212-0004</span>) &mdash; Koreksi Teknis</h3>
 <div class="callout amber">
   <strong>Tindakan:</strong> Master <span class="code">USD</span> diubah 15.000 &rarr; <strong>Rp 18.407,00</strong>; pada <span class="code">PO-20261212-0004</span> (<span class="code">id=29277</span>) diaktifkan <span class="code">is_import = 1</span>, kurs PO <strong>18.407,00</strong>, dan <span class="code">total_amount</span> menjadi <strong>Rp 5.754.560.162,30</strong>.<br>
-  <strong>Catatan GRN:</strong> <span class="code">GRN-20261212-0004</span> (Rp 4.689.433.485) tidak di-void mundur karena sebagian SKU (<span class="code">ptbb022114, ptbb019107, ptbb013089, ptbb009076, ptbb054120, ptbb035120, ptbb022120</span>) sudah memiliki penjualan pada 12&ndash;14 Des; selisih kurs &amp; biaya impor V1 <span class="code">#11931</span> (PPN Rp 633.001.608, PPh 22 Rp 143.863.725, Winson Rp 16.000.000) akan diselesaikan otomatis lewat <span class="code">price_variance_amount</span> saat Finance menerbitkan <span class="code">PINV</span>.
+  <strong>Koreksi Perlakuan Akun Pajak &amp; Biaya Impor (<span class="code">LedgerPostingService</span>):</strong> PPN Impor V1 <span class="code">#11931</span> (<strong>Rp 633.001.608</strong>) dijurnal ke <strong><span class="code">1170.06</span> (PPN MASUKAN)</strong> dan PPh 22 (<strong>Rp 143.863.725</strong>) dijurnal ke <strong><span class="code">1170.02</span> (PPH 22 &mdash; Pajak Dibayar Dimuka)</strong> saat pembayaran impor (<span class="code">VendorPayment is_import_payment=true</span>), sedangkan biaya <strong>WINSON Rp 16.000.000</strong> diproses lewat <strong><span class="code">2100.20</span> (<span class="code">PurchaseCostService</span> masuk HPP)</strong> &mdash; <em>bukan</em> melalui <span class="code">price_variance_amount</span>. Akun <span class="code">5160</span> hanya menampung selisih kurs barang PO/GRN (<span class="code">15.000</span> &rarr; <span class="code">18.407</span>, i.e. <strong>+Rp 1.065.126.677</strong>).<br>
+  <strong>Audit HPP Penjualan SKU Hailiang (12&ndash;14 Des):</strong> <span class="code">GRN-20261212-0004</span> masuk stok di kurs 15.000 (Rp 4.689.433.485); pada <strong>18 baris penjualan (231 qty)</strong> SKU terkait, COGS V2 tercatat <strong>Rp 113.527.712,90</strong> dibanding valuasi murni PO <span class="code">@18.407</span> sebesar <strong>Rp 137.291.480,99</strong>. Diperlukan persetujuan Accounting/IT untuk revaluasi <span class="code">cost_price</span> 23 SKU &amp; penyesuaian HPP bersamaan saat <span class="code">PINV</span> + biaya PIB Winson diposting.
 </div>
+
+<h3>2.6 Rekonsiliasi Mutasi AR Live, PR #53, Bukti QA &amp; Status <span class="code">ACC-01 / ACC-02</span></h3>
+<ul>
+  <li><strong>Rekonsiliasi Piutang Terbuka (10:40 &rarr; 13:01 WIB):</strong> Snapshot awal PDF (<span class="code">10:40</span>) <strong>1.344 dok / Rp 8.725.676.246</strong> + pembatalan 8 BCA (<span class="code">11:40</span>) <strong>+8 dok / +Rp 52.662.500</strong> &rarr; baseline <strong>1.352 dok / Rp 8.778.338.746</strong>. Perubahan operasional live di V2 hingga <span class="code">13:01 WIB</span>: <strong>(a) Pembatalan</strong> <span class="code">INV-20261212-0125</span> (<span class="code">SO-00413</span> PT Daya Teknik Medika via <span class="code">CR-2026-0013</span> pukul 11:39:51) <strong>-1 dok / -Rp 30.374.686</strong>; <strong>(b) 5 Invoice Kredit Baru Live</strong>: <span class="code">INV-20261214-0014</span> (Jaya Cool Rp 375.000), <span class="code">0017</span> (PT Framed Recindomas Rp 2.414.000), <span class="code">0021</span> (Teguh Wiyono Rp 152.807), <span class="code">0023</span> (ABA Rp 86.000), &amp; <span class="code">0024</span> (ABA Rp 592.000) = <strong>+5 dok / +Rp 3.619.807</strong>. Total akhir per <span class="code">13:01:37 WIB</span>: <strong>1.356 dok / Rp 8.751.583.867</strong> (klop hingga Rp 0).</li>
+  <li><strong>Status Deploy PR #53 (<span class="code">8b73868b</span>) &amp; PR #54 (<span class="code">39a5831d</span>):</strong> Sudah aktif di produksi pada <span class="code">commit cac44a90</span> (PHP 8.4.28, Laravel 12.74.0). Kedua migrasi PR #53 (<span class="code">2026_12_13_090000_add_voucher_fields_to_expense_requests</span> &amp; <span class="code">2026_12_14_090000_add_giro_tracking_to_customer_receipts</span>) sudah berstatus <strong><span class="code">Ran</span> di <span class="code">Batch 40</span></strong> (plus <span class="code">Batch 41</span> PR #54; <span class="code">No pending migrations</span>) dan seluruh kolom baru terverifikasi <span class="code">YES</span> di skema DB.</li>
+  <li><strong>Bukti Verifikasi QA (<span class="code">evidence-based-qa-engineer</span>):</strong>
+    (1) <strong>Feature Tests PR #53 (DB uji lokal):</strong> <span class="code">GiroReceiptFlowTest</span> (3 pass), <span class="code">ExpenseRequestFlowTest</span> (4 pass), <span class="code">CabangScopeTest</span> (1 pass) &rarr; <strong>8/8 PASS (81 assertions, 99,03s)</strong>;
+    (2) <strong>Produksi HTTP &amp; Route:</strong> <span class="code">/penjualan/giro-masuk</span> terdaftar (3 route) &amp; redirect 302 auth, <span class="code">/login</span> HTTP 200 (0 error Composer/PHP), Blade view cache sukses, screenshot publik <span class="code">v2_login_20261214.png</span> terinspeksi;
+    (3) <strong>Pembatasan Uji UI Terautentikasi Langsung:</strong> <span class="badge b-warn">BLOCKED</span> karena Chrome remote debugging (<span class="code">DevToolsActivePort</span>) belum aktif pada browser lokal saat verifikasi akhir (screenshot faktur retur IT-01 <span class="code">54919</span>, <span class="code">53295</span>, <span class="code">55751</span> tetap berasal dari sesi verifikasi terautentikasi sebelumnya).</li>
+  <li><strong>Status &amp; Jadwal <span class="code">ACC-01</span> &amp; <span class="code">ACC-02</span>:</strong> Berstatus <span class="badge b-warn">Prioritas P0 &mdash; MENUNGGU KEPUTUSAN</span> Accounting (<span class="code">Dewi</span>) &amp; IT untuk penyerahan Neraca Lajur dan penetapan *cut-off* Opening Balance (`30 Nov` vs `7 Des`); <strong>belum ada tanggal target terjadwal</strong> pada matriks audit.</li>
+</ul>
 
 <div class="page-break"></div>
 
@@ -1411,36 +1426,26 @@
     </tr>
         <tr>
       <td><strong>pp#10060 TIVAL</strong> (PO20261024-P757)</td>
-      <td><span class="code">LEGACY-INV-PO-duabelas-11774</span><br><small>VP <span class="code">id=24973</span> (Debit Panin, 2026-12-23)</small></td>
+      <td><span class="code">LEGACY-INV-PO-duabelas-11774</span><br><small>VP <span class="code">id=24973</span> (Debit Panin, tgl 2026-12-23)</small></td>
       <td>2026-10-24</td>
       <td>TIVAL (<span class="code">LEGACY-PO-DUA-00011774</span>)</td>
-      <td class="num">Rp 353.927.596<br><small>(USD 17.618,79)</small></td>
-      <td class="num">Rp 0</td>
-      <td><span class="badge b-ok">Paid / Lunas</span></td>
+      <td class="num">Rp 353.927.596<br><small>(&euro; 17.618,79)</small></td>
+      <td class="num">Rp 353.927.596</td>
+      <td><span class="badge b-err">Cancelled (11:40)</span><br><small>Hutang dibuka lagi (Belum Lunas)</small></td>
     </tr>
   </tbody>
 </table>
 
-<h3>Lampiran B2 &mdash; Daftar Lengkap 46 Pembayaran Supplier (<span class="code">V1 pp#10187..10232</span> &rarr; Total Rp 836.461.342)</h3>
-<p><strong>Rekap per tanggal bayar:</strong> 2026-12-08 (1 dok: Rp 21.600) &middot; 2026-12-10 (8 dok: Rp 426.817.400) &middot; 2026-12-14 (34 dok: Rp 133.931.086) &middot; 2026-12-16 (1 dok: Rp 145.860.000) &middot; 2026-12-18 (2 dok: Rp 129.831.256).</p>
+<h3>Lampiran B2 &mdash; Daftar Lengkap Pembayaran Supplier (<span class="code">V1 pp#10187..10232</span> &rarr; 43 Aktif Rp 560.770.086 + 3 Batal Rp 275.691.256)</h3>
+<p><strong>Rekap per status &amp; tanggal bayar:</strong> <strong>43 aktif <span class="code">Paid</span></strong>: 2026-12-08 (1 dok: Rp 21.600) &middot; 2026-12-10 (8 dok: Rp 426.817.400) &middot; 2026-12-14 (34 dok: Rp 133.931.086) = <strong>Rp 560.770.086</strong>; <strong>3 dibatalkan sementara (Opsi A, &gt;14 Des)</strong>: 2026-12-16 (1 dok: Rp 145.860.000) &amp; 2026-12-18 (2 dok: Rp 129.831.256) = <strong>Rp 275.691.256</strong>.</p>
 <table class="compact">
   <thead>
-    <tr><th>No</th><th>VP ID / Ref</th><th>Tgl Bayar</th><th>Supplier</th><th>Faktur Pembelian</th><th>Catatan V1</th><th class="num">Nilai (IDR)</th><th>Status</th></tr>
+    <tr><th>No</th><th>VP Ref / ID</th><th>Tgl Bayar</th><th>Supplier</th><th>Faktur Pembelian</th><th>Catatan V1</th><th class="num">Nilai (IDR)</th><th>Status</th></tr>
   </thead>
   <tbody>
         <tr>
       <td class="ctr">1</td>
-      <td><span class="code">VP#25005</span><br><small>id=25005</small></td>
-      <td>2026-12-08</td>
-      <td>PT KALIMASSARANA SUPLINDO</td>
-      <td><small><span class="code">PINV-20261213-0004</span></small></td>
-      <td><small>Sinkron C.1 V1 pp#10195 (PO 11909, Cash Cabang)</small></td>
-      <td class="num">21.600</td>
-      <td><span class="badge b-ok">Paid</span></td>
-    </tr>
-        <tr>
-      <td class="ctr">2</td>
-      <td><span class="code">VP#24996</span><br><small>id=24996</small></td>
+      <td><span class="code">VP-202612-0001</span><br><small>id=24996</small></td>
       <td>2026-12-10</td>
       <td>PRIBADI SEJATI TETAP</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11623</span></small></td>
@@ -1449,8 +1454,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">3</td>
-      <td><span class="code">VP#24997</span><br><small>id=24997</small></td>
+      <td class="ctr">2</td>
+      <td><span class="code">VP-202612-0002</span><br><small>id=24997</small></td>
       <td>2026-12-10</td>
       <td>PRIBADI SEJATI TETAP</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11627</span></small></td>
@@ -1459,8 +1464,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">4</td>
-      <td><span class="code">VP#24998</span><br><small>id=24998</small></td>
+      <td class="ctr">3</td>
+      <td><span class="code">VP-202612-0003</span><br><small>id=24998</small></td>
       <td>2026-12-10</td>
       <td>PRIBADI SEJATI TETAP</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11626</span></small></td>
@@ -1469,8 +1474,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">5</td>
-      <td><span class="code">VP#24999</span><br><small>id=24999</small></td>
+      <td class="ctr">4</td>
+      <td><span class="code">VP-202612-0004</span><br><small>id=24999</small></td>
       <td>2026-12-10</td>
       <td>BERKAT BROMO INDAH</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11618</span></small></td>
@@ -1479,8 +1484,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">6</td>
-      <td><span class="code">VP#25000</span><br><small>id=25000</small></td>
+      <td class="ctr">5</td>
+      <td><span class="code">VP-202612-0005</span><br><small>id=25000</small></td>
       <td>2026-12-10</td>
       <td>BERKAT BROMO INDAH</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11648</span></small></td>
@@ -1489,8 +1494,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">7</td>
-      <td><span class="code">VP#25001</span><br><small>id=25001</small></td>
+      <td class="ctr">6</td>
+      <td><span class="code">VP-202612-0006</span><br><small>id=25001</small></td>
       <td>2026-12-10</td>
       <td>BERKAT BROMO INDAH</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11654</span></small></td>
@@ -1499,8 +1504,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">8</td>
-      <td><span class="code">VP#25002</span><br><small>id=25002</small></td>
+      <td class="ctr">7</td>
+      <td><span class="code">VP-202612-0007</span><br><small>id=25002</small></td>
       <td>2026-12-10</td>
       <td>SEMERU JALAN CEMERLANG</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11617</span></small></td>
@@ -1509,8 +1514,8 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
-      <td class="ctr">9</td>
-      <td><span class="code">VP#25003</span><br><small>id=25003</small></td>
+      <td class="ctr">8</td>
+      <td><span class="code">VP-202612-0008</span><br><small>id=25003</small></td>
       <td>2026-12-10</td>
       <td>SEMERU JALAN CEMERLANG</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11682</span></small></td>
@@ -1519,8 +1524,18 @@
       <td><span class="badge b-ok">Paid</span></td>
     </tr>
         <tr>
+      <td class="ctr">9</td>
+      <td><span class="code">VP-202612-0009</span><br><small>id=25005</small></td>
+      <td>2026-12-08</td>
+      <td>PT KALIMASSARANA SUPLINDO</td>
+      <td><small><span class="code">PINV-20261213-0004</span></small></td>
+      <td><small>Sinkron C.1 V1 pp#10195 (PO 11909, Cash Cabang)</small></td>
+      <td class="num">21.600</td>
+      <td><span class="badge b-ok">Paid</span></td>
+    </tr>
+        <tr>
       <td class="ctr">10</td>
-      <td><span class="code">VP#25006</span><br><small>id=25006</small></td>
+      <td><span class="code">VP-202612-0010</span><br><small>id=25006</small></td>
       <td>2026-12-14</td>
       <td>PT SINAR MAS ANDHIKA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11782</span></small></td>
@@ -1530,7 +1545,7 @@
     </tr>
         <tr>
       <td class="ctr">11</td>
-      <td><span class="code">VP#25007</span><br><small>id=25007</small></td>
+      <td><span class="code">VP-202612-0011</span><br><small>id=25007</small></td>
       <td>2026-12-14</td>
       <td>CV SINAR HARAPAN</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11777</span></small></td>
@@ -1540,7 +1555,7 @@
     </tr>
         <tr>
       <td class="ctr">12</td>
-      <td><span class="code">VP#25008</span><br><small>id=25008</small></td>
+      <td><span class="code">VP-202612-0012</span><br><small>id=25008</small></td>
       <td>2026-12-14</td>
       <td>PT SAEKINDO SAKTI</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11757</span></small></td>
@@ -1550,7 +1565,7 @@
     </tr>
         <tr>
       <td class="ctr">13</td>
-      <td><span class="code">VP#25009</span><br><small>id=25009</small></td>
+      <td><span class="code">VP-202612-0013</span><br><small>id=25009</small></td>
       <td>2026-12-14</td>
       <td>PT PUANITECH</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11717</span></small></td>
@@ -1560,7 +1575,7 @@
     </tr>
         <tr>
       <td class="ctr">14</td>
-      <td><span class="code">VP#25010</span><br><small>id=25010</small></td>
+      <td><span class="code">VP-202612-0014</span><br><small>id=25010</small></td>
       <td>2026-12-14</td>
       <td>PT NUSASEJAHTERA LOGAMPRATAMA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11701</span></small></td>
@@ -1570,7 +1585,7 @@
     </tr>
         <tr>
       <td class="ctr">15</td>
-      <td><span class="code">VP#25011</span><br><small>id=25011</small></td>
+      <td><span class="code">VP-202612-0015</span><br><small>id=25011</small></td>
       <td>2026-12-14</td>
       <td>LIMA JAYA SUKSES</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11800</span></small></td>
@@ -1580,7 +1595,7 @@
     </tr>
         <tr>
       <td class="ctr">16</td>
-      <td><span class="code">VP#25012</span><br><small>id=25012</small></td>
+      <td><span class="code">VP-202612-0016</span><br><small>id=25012</small></td>
       <td>2026-12-14</td>
       <td>kencana lintas mentari</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11864</span></small></td>
@@ -1590,7 +1605,7 @@
     </tr>
         <tr>
       <td class="ctr">17</td>
-      <td><span class="code">VP#25013</span><br><small>id=25013</small></td>
+      <td><span class="code">VP-202612-0017</span><br><small>id=25013</small></td>
       <td>2026-12-14</td>
       <td>PT Karya Tunas Mustika</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11700</span></small></td>
@@ -1600,7 +1615,7 @@
     </tr>
         <tr>
       <td class="ctr">18</td>
-      <td><span class="code">VP#25014</span><br><small>id=25014</small></td>
+      <td><span class="code">VP-202612-0018</span><br><small>id=25014</small></td>
       <td>2026-12-14</td>
       <td>PT Karya Tunas Mustika</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11735</span></small></td>
@@ -1610,7 +1625,7 @@
     </tr>
         <tr>
       <td class="ctr">19</td>
-      <td><span class="code">VP#25015</span><br><small>id=25015</small></td>
+      <td><span class="code">VP-202612-0019</span><br><small>id=25015</small></td>
       <td>2026-12-14</td>
       <td>PT KALIMASSARANA SUPLINDO</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11807</span></small></td>
@@ -1620,7 +1635,7 @@
     </tr>
         <tr>
       <td class="ctr">20</td>
-      <td><span class="code">VP#25016</span><br><small>id=25016</small></td>
+      <td><span class="code">VP-202612-0020</span><br><small>id=25016</small></td>
       <td>2026-12-14</td>
       <td>PT INDO RHOTA KARYA WIJAYA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11793</span></small></td>
@@ -1630,7 +1645,7 @@
     </tr>
         <tr>
       <td class="ctr">21</td>
-      <td><span class="code">VP#25017</span><br><small>id=25017</small></td>
+      <td><span class="code">VP-202612-0021</span><br><small>id=25017</small></td>
       <td>2026-12-14</td>
       <td>PT INDO RHOTA KARYA WIJAYA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11791</span></small></td>
@@ -1640,7 +1655,7 @@
     </tr>
         <tr>
       <td class="ctr">22</td>
-      <td><span class="code">VP#25018</span><br><small>id=25018</small></td>
+      <td><span class="code">VP-202612-0022</span><br><small>id=25018</small></td>
       <td>2026-12-14</td>
       <td>PT INDO RHOTA KARYA WIJAYA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11778</span></small></td>
@@ -1650,7 +1665,7 @@
     </tr>
         <tr>
       <td class="ctr">23</td>
-      <td><span class="code">VP#25019</span><br><small>id=25019</small></td>
+      <td><span class="code">VP-202612-0023</span><br><small>id=25019</small></td>
       <td>2026-12-14</td>
       <td>PT Herman Interco</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11814</span></small></td>
@@ -1660,7 +1675,7 @@
     </tr>
         <tr>
       <td class="ctr">24</td>
-      <td><span class="code">VP#25020</span><br><small>id=25020</small></td>
+      <td><span class="code">VP-202612-0024</span><br><small>id=25020</small></td>
       <td>2026-12-14</td>
       <td>PT DIAN RAYA NIAGA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11734</span></small></td>
@@ -1670,7 +1685,7 @@
     </tr>
         <tr>
       <td class="ctr">25</td>
-      <td><span class="code">VP#25021</span><br><small>id=25021</small></td>
+      <td><span class="code">VP-202612-0025</span><br><small>id=25021</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11792</span></small></td>
@@ -1680,7 +1695,7 @@
     </tr>
         <tr>
       <td class="ctr">26</td>
-      <td><span class="code">VP#25022</span><br><small>id=25022</small></td>
+      <td><span class="code">VP-202612-0026</span><br><small>id=25022</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11797</span></small></td>
@@ -1690,7 +1705,7 @@
     </tr>
         <tr>
       <td class="ctr">27</td>
-      <td><span class="code">VP#25023</span><br><small>id=25023</small></td>
+      <td><span class="code">VP-202612-0027</span><br><small>id=25023</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11786</span></small></td>
@@ -1700,7 +1715,7 @@
     </tr>
         <tr>
       <td class="ctr">28</td>
-      <td><span class="code">VP#25024</span><br><small>id=25024</small></td>
+      <td><span class="code">VP-202612-0028</span><br><small>id=25024</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11789</span></small></td>
@@ -1710,7 +1725,7 @@
     </tr>
         <tr>
       <td class="ctr">29</td>
-      <td><span class="code">VP#25025</span><br><small>id=25025</small></td>
+      <td><span class="code">VP-202612-0029</span><br><small>id=25025</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11790</span></small></td>
@@ -1720,7 +1735,7 @@
     </tr>
         <tr>
       <td class="ctr">30</td>
-      <td><span class="code">VP#25026</span><br><small>id=25026</small></td>
+      <td><span class="code">VP-202612-0030</span><br><small>id=25026</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11783</span></small></td>
@@ -1730,7 +1745,7 @@
     </tr>
         <tr>
       <td class="ctr">31</td>
-      <td><span class="code">VP#25027</span><br><small>id=25027</small></td>
+      <td><span class="code">VP-202612-0031</span><br><small>id=25027</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11784</span></small></td>
@@ -1740,7 +1755,7 @@
     </tr>
         <tr>
       <td class="ctr">32</td>
-      <td><span class="code">VP#25028</span><br><small>id=25028</small></td>
+      <td><span class="code">VP-202612-0032</span><br><small>id=25028</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11766</span></small></td>
@@ -1750,7 +1765,7 @@
     </tr>
         <tr>
       <td class="ctr">33</td>
-      <td><span class="code">VP#25029</span><br><small>id=25029</small></td>
+      <td><span class="code">VP-202612-0033</span><br><small>id=25029</small></td>
       <td>2026-12-14</td>
       <td>PT DAYA TEKNIK UNGGUL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11772</span></small></td>
@@ -1760,7 +1775,7 @@
     </tr>
         <tr>
       <td class="ctr">34</td>
-      <td><span class="code">VP#25030</span><br><small>id=25030</small></td>
+      <td><span class="code">VP-202612-0034</span><br><small>id=25030</small></td>
       <td>2026-12-14</td>
       <td>PT BORDES NUSANTARA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11749</span></small></td>
@@ -1770,7 +1785,7 @@
     </tr>
         <tr>
       <td class="ctr">35</td>
-      <td><span class="code">VP#25031</span><br><small>id=25031</small></td>
+      <td><span class="code">VP-202612-0035</span><br><small>id=25031</small></td>
       <td>2026-12-14</td>
       <td>PT AGSON INTERNATIONAL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11818</span></small></td>
@@ -1780,7 +1795,7 @@
     </tr>
         <tr>
       <td class="ctr">36</td>
-      <td><span class="code">VP#25032</span><br><small>id=25032</small></td>
+      <td><span class="code">VP-202612-0036</span><br><small>id=25032</small></td>
       <td>2026-12-14</td>
       <td>PT STARMED TUNGGAL INDONESIA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11776</span></small></td>
@@ -1790,7 +1805,7 @@
     </tr>
         <tr>
       <td class="ctr">37</td>
-      <td><span class="code">VP#25033</span><br><small>id=25033</small></td>
+      <td><span class="code">VP-202612-0037</span><br><small>id=25033</small></td>
       <td>2026-12-14</td>
       <td>PT STARMED TUNGGAL INDONESIA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11775</span></small></td>
@@ -1800,7 +1815,7 @@
     </tr>
         <tr>
       <td class="ctr">38</td>
-      <td><span class="code">VP#25034</span><br><small>id=25034</small></td>
+      <td><span class="code">VP-202612-0038</span><br><small>id=25034</small></td>
       <td>2026-12-14</td>
       <td>PT STARMED TUNGGAL INDONESIA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11773</span></small></td>
@@ -1810,7 +1825,7 @@
     </tr>
         <tr>
       <td class="ctr">39</td>
-      <td><span class="code">VP#25035</span><br><small>id=25035</small></td>
+      <td><span class="code">VP-202612-0039</span><br><small>id=25035</small></td>
       <td>2026-12-14</td>
       <td>PT STARMED TUNGGAL INDONESIA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11788</span></small></td>
@@ -1820,7 +1835,7 @@
     </tr>
         <tr>
       <td class="ctr">40</td>
-      <td><span class="code">VP#25036</span><br><small>id=25036</small></td>
+      <td><span class="code">VP-202612-0040</span><br><small>id=25036</small></td>
       <td>2026-12-14</td>
       <td>PT USAHA JAYA PRIMATEK</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11708</span></small></td>
@@ -1830,7 +1845,7 @@
     </tr>
         <tr>
       <td class="ctr">41</td>
-      <td><span class="code">VP#25037</span><br><small>id=25037</small></td>
+      <td><span class="code">VP-202612-0041</span><br><small>id=25037</small></td>
       <td>2026-12-14</td>
       <td>PT VALCONINDO INTI PERKASA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11806</span></small></td>
@@ -1840,7 +1855,7 @@
     </tr>
         <tr>
       <td class="ctr">42</td>
-      <td><span class="code">VP#25038</span><br><small>id=25038</small></td>
+      <td><span class="code">VP-202612-0042</span><br><small>id=25038</small></td>
       <td>2026-12-14</td>
       <td>PT VALCONINDO INTI PERKASA</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11809</span></small></td>
@@ -1850,7 +1865,7 @@
     </tr>
         <tr>
       <td class="ctr">43</td>
-      <td><span class="code">VP#25039</span><br><small>id=25039</small></td>
+      <td><span class="code">VP-202612-0043</span><br><small>id=25039</small></td>
       <td>2026-12-14</td>
       <td>Varia Nepel</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11801</span></small></td>
@@ -1860,49 +1875,53 @@
     </tr>
         <tr>
       <td class="ctr">44</td>
-      <td><span class="code">VP#25040</span><br><small>id=25040</small></td>
+      <td><span class="code">VP-202612-0044</span><br><small>id=25040</small></td>
       <td>2026-12-16</td>
       <td>PT SUMBERMETAL INTERNASIONAL</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11804</span></small></td>
-      <td><small>Sinkron C.1 V1 pp#10230 (PO 11804, Debit BCA)</small></td>
+      <td><small>Sinkron C.1 V1 pp#10230 (PO 11804, Debit BCA)
+[DIBATALKAN] Alasan: Pembayaran bertanggal &gt; 14 Des 2026 dibatalkan sementara (Opsi A) menunggu konfirmasi tanggal bayar sebenarnya dari Finance.</small></td>
       <td class="num">145.860.000</td>
-      <td><span class="badge b-ok">Paid</span></td>
+      <td><span class="badge b-err">Cancelled</span></td>
     </tr>
         <tr>
       <td class="ctr">45</td>
-      <td><span class="code">VP#25041</span><br><small>id=25041</small></td>
+      <td><span class="code">VP-202612-0045</span><br><small>id=25041</small></td>
       <td>2026-12-18</td>
       <td>PT.INDOMAKMUR INTI LESTARI</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11796</span></small></td>
-      <td><small>Sinkron C.1 V1 pp#10231 (PO 11796, Debit BCA)</small></td>
+      <td><small>Sinkron C.1 V1 pp#10231 (PO 11796, Debit BCA)
+[DIBATALKAN] Alasan: Pembayaran bertanggal &gt; 14 Des 2026 dibatalkan sementara (Opsi A) menunggu konfirmasi tanggal bayar sebenarnya dari Finance.</small></td>
       <td class="num">118.748.100</td>
-      <td><span class="badge b-ok">Paid</span></td>
+      <td><span class="badge b-err">Cancelled</span></td>
     </tr>
         <tr>
       <td class="ctr">46</td>
-      <td><span class="code">VP#25042</span><br><small>id=25042</small></td>
+      <td><span class="code">VP-202612-0046</span><br><small>id=25042</small></td>
       <td>2026-12-18</td>
       <td>PT.INDOMAKMUR INTI LESTARI</td>
       <td><small><span class="code">LEGACY-INV-PO-duabelas-11794</span></small></td>
-      <td><small>Sinkron C.1 V1 pp#10232 (PO 11794, Debit BCA)</small></td>
+      <td><small>Sinkron C.1 V1 pp#10232 (PO 11794, Debit BCA)
+[DIBATALKAN] Alasan: Pembayaran bertanggal &gt; 14 Des 2026 dibatalkan sementara (Opsi A) menunggu konfirmasi tanggal bayar sebenarnya dari Finance.</small></td>
       <td class="num">11.083.156</td>
-      <td><span class="badge b-ok">Paid</span></td>
+      <td><span class="badge b-err">Cancelled</span></td>
     </tr>
       </tbody>
 </table>
 
 <h2>5. Verifikasi Akhir, Backup &amp; Tindak Lanjut Tim Operasional</h2>
 <ul>
-  <li><strong>Backup Produksi Terverifikasi (<span class="code">-- Dump completed</span>):</strong> <span class="code">/home/n1605981/backup-dt/backup_v2_operasional_20261214_102457.sql.gz</span> (28M) &amp; <span class="code">backup_v2_operasional_20261214_103825.sql.gz</span> (28M).</li>
-  <li><strong>Uji Idempotency Ulang (<span class="code">--dry-run</span>):</strong> <span class="code">import_po_11927_11929_20261214.php</span> menghasilkan 2/2 <span class="code">[SKIP]</span> dan <span class="code">sync_batch_final_20261214.php</span> menghasilkan 22/22 <span class="code">[SKIP]</span>.</li>
-  <li><strong>Tindak Lanjut Operasional / Finance Tersisa:</strong>
-    (1) Gudang: proses DO/SJ untuk <span class="code">SO-00455</span> &amp; <span class="code">SO-00460</span> serta GRN <span class="code">PO-20261214-0001/0002</span>;
-    (2) Finance: terbitkan <span class="code">PINV</span> untuk <span class="code">PO-20261212-0004</span> (Hailiang, kurs 18.407 + PPN/PPh/Winson) serta <span class="code">PO-20261214-0001/0002</span> pasca-GRN;
-    (3) Deploy Aplikasi PR #53 menunggu persetujuan jalannya 2 file migrasi baru di <span class="code">origin/main</span>.</li>
+  <li><strong>Backup Produksi Terverifikasi (<span class="code">-- Dump completed</span>):</strong> <span class="code">/home/n1605981/backup-dt/backup_v2_operasional_20261214_103825.sql.gz</span> (28M) &amp; <span class="code">backup_v2_operasional_20261214_114011.sql.gz</span> (28M, pasca-pembatalan 4 VP &amp; 8 BCA).</li>
+  <li><strong>Uji Idempotency Ulang (<span class="code">--dry-run</span>):</strong> <span class="code">import_po_11927_11929_20261214.php</span> (2/2 <span class="code">[SKIP]</span>), <span class="code">sync_batch_final_20261214.php</span> (22/22 <span class="code">[SKIP]</span>), dan <span class="code">cancel_vp_future_and_8_bca_20261214.php</span> (12/12 <span class="code">[SKIP]</span>).</li>
+  <li><strong>Tindak Lanjut Operasional / Finance / Accounting Tersisa:</strong>
+    (1) Gudang: proses DO/SJ untuk <span class="code">SO-00455</span> &amp; <span class="code">SO-00460</span>, GRN <span class="code">PO-20261214-0001/0002</span>, dan konfirmasi 3 selisih stok (<span class="code">CR-2026-0002</span> K11.02, <span class="code">DTNL001002</span> K01.4, <span class="code">PTBB013081</span> K12);
+    (2) Finance: konfirmasi tanggal bayar nyata 4 VP dibatalkan (<span class="code">PO 11774, 11794, 11796, 11804</span>), mutasi rekening BCA 8 piutang (<span class="code">Rp 52.662.500</span>), sisa deposit PT Amsar (<span class="code">Rp 1.279.000</span>) &amp; ANAS (<span class="code">Rp 100.000</span>), serta terbitkan <span class="code">PINV</span> Hailiang + <span class="code">PO-20261214-0001/0002</span> pasca-GRN;
+    (3) Accounting: tetapkan jadwal penyelesaian <span class="code">ACC-01</span> &amp; <span class="code">ACC-02</span> dan mekanisme penyesuaian HPP Hailiang 18 baris penjualan 12&ndash;14 Des;
+    (4) QA UI: aktifkan Chrome remote debugging (<span class="code">chrome://inspect/#remote-debugging</span>) + login jika ingin menyertakan screenshot layar terautentikasi pasca-PR #53.</li>
 </ul>
 
 <div class="footer-note">
-  Dokumen dihasilkan otomatis dari bukti query database produksi V1 &amp; V2 pada 14 Desember 2026 &middot; Workspace <span class="code">d:/Website/duta_tunggal</span>
+  Dokumen dihasilkan dari bukti query database produksi V1 &amp; V2 per <strong>2026-12-14 13:01:37 WIB</strong> (<span class="code">commit cac44a90</span>) &middot; Workspace <span class="code">d:/Website/duta_tunggal</span>
 </div>
 
 </body>
