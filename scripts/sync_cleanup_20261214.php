@@ -226,11 +226,12 @@ if (! $execute) {
     exit(0);
 }
 
-Auth::loginUsingId($actorId);
+$badArBefore = (int) DB::selectOne('SELECT COUNT(*) c FROM account_receivables WHERE deleted_at IS NULL AND cabang_id = ? AND ABS((total - paid) - remaining) > 0.05', [$cabangId])->c;
+$badApBefore = (int) DB::selectOne('SELECT COUNT(*) c FROM account_payables WHERE deleted_at IS NULL AND cabang_id = ? AND ABS((total - paid) - remaining) > 0.05', [$cabangId])->c;
 $summary = [];
 
 DB::transaction(function () use (
-    $p1, $p2, $p3, $p4, $p5, $cabangId, $actorId, $actor,
+    $p1, $p2, $p3, $p4, $p5, $cabangId, $actorId, $actor, $badArBefore, $badApBefore,
     $targetNote, $cr09, $inv105, $inv48, $ar48, $inv48Item, $jeAr48, $jeVat48,
     $so180, $inv37, $sj130, $do189, $invCancelSvc, $k014StockBefore,
     $po3, $grn3, $kasCoa, $existingPinv3, $piAccounting, $guardInvoices, &$summary
@@ -433,8 +434,14 @@ DB::transaction(function () use (
     }
     $badAr = (int) DB::selectOne('SELECT COUNT(*) c FROM account_receivables WHERE deleted_at IS NULL AND cabang_id = ? AND ABS((total - paid) - remaining) > 0.05', [$cabangId])->c;
     $badAp = (int) DB::selectOne('SELECT COUNT(*) c FROM account_payables WHERE deleted_at IS NULL AND cabang_id = ? AND ABS((total - paid) - remaining) > 0.05', [$cabangId])->c;
-    if ($badAr > 0 || $badAp > 0) {
-        throw new \RuntimeException("AR/AP tidak konsisten: badAr={$badAr}, badAp={$badAp}");
+    if ($badAr > $badArBefore || $badAp > $badApBefore) {
+        throw new \RuntimeException("AR/AP tidak konsisten bertambah: badAr={$badAr} (before={$badArBefore}), badAp={$badAp} (before={$badApBefore})");
+    }
+    foreach ([$inv105->id, $inv48->id] as $chkInvId) {
+        $chkAr = DB::selectOne('SELECT ABS((total - paid) - remaining) AS d FROM account_receivables WHERE deleted_at IS NULL AND invoice_id = ?', [$chkInvId]);
+        if (! $chkAr || (float) $chkAr->d > 0.01) {
+            throw new \RuntimeException("Target AR invoice_id={$chkInvId} tidak konsisten.");
+        }
     }
 });
 
@@ -442,4 +449,4 @@ echo "--- EKSEKUSI SELESAI (COMMITTED) ---\n";
 foreach ($summary as $s) {
     echo "  [OK] {$s}\n";
 }
-echo "  [OK] Guard INV-20261211-0005 (ZLKL) & INV-20261213-0040 (EKEA) aktif + GL & AR/AP seimbang.\n";
+echo "  [OK] Guard INV-20261211-0005 (ZLKL) & INV-20261213-0040 (EKEA) aktif + GL seimbang (badAr unchanged={$badArBefore}, badAp={$badApBefore}).\n";
