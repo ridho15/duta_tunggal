@@ -390,7 +390,9 @@ class DiagnosticController extends Controller
     }
 
     /** Kolom rahasia yang tidak boleh disebut di query dan selalu disamarkan di hasil. */
-    private const SECRET_COLUMNS = '/(password|passwd|remember_token|two_factor_\w*|api_token|access_token|refresh_token|secret)/i';
+    // Kolom rahasia: disamarkan di output & query yang menyebutnya ditolak. \b pada nama pendek (token/salt/otp/cvv/pin)
+    // agar tidak over-match kolom umum (mis. "shipping" tak mengandung kata "pin", "key"/"value" sengaja tak disaring).
+    private const SECRET_COLUMNS = '/(password|passwd|passphrase|pass_hash|remember_token|two_factor_\w*|api_token|access_token|refresh_token|reset_token|verification_token|\btoken\b|private_key|signing_key|secret|credential|\bsalt\b|\botp\b|\bcvv\b|\bpin\b)/i';
 
     /**
      * Satu query baca di sesi MySQL READ ONLY (DIAGNOSTIC_SQL=true). Ditolak: lebih dari satu perintah, perintah selain
@@ -400,6 +402,13 @@ class DiagnosticController extends Controller
     {
         if (! config('diagnostics.sql.enabled')) {
             return response()->json(['message' => 'Query SQL diagnostik belum diaktifkan. Isi DIAGNOSTIC_SQL=true di .env server lalu php artisan optimize:clear.'], 403);
+        }
+
+        // Default-tolak bila tak ada user DB khusus hak SELECT: jangan diam-diam jalan sebagai user aplikasi berhak penuh.
+        if (blank(config('diagnostics.sql.username')) && ! config('diagnostics.sql.allow_app_user')) {
+            return response()->json(['message' => 'Query SQL diagnostik butuh user database khusus hak SELECT. '
+                . 'Solusi: isi DIAGNOSTIC_DB_USERNAME & DIAGNOSTIC_DB_PASSWORD di .env (user MySQL yang hanya punya hak SELECT). '
+                . 'Bila memang sengaja memakai user aplikasi, set DIAGNOSTIC_SQL_ALLOW_APP_USER=true.'], 403);
         }
 
         $validated = $request->validate(['q' => ['required', 'string', 'max:20000']]);
