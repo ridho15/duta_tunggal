@@ -114,12 +114,37 @@ class QuotationPolicy
             return false;
         }
 
+        // Leveling harga (Ko Handy, 14 Des): penawaran dengan harga di bawah harga batas hanya boleh di-approve
+        // Owner/Super Admin atau penyetuju yang ditunjuk (permission "approve below-floor quotation"). Sales Manager
+        // biasa (hanya punya "approve quotation") boleh menyetujui penawaran harga normal, tapi tidak yang di bawah batas.
+        if ($quotation->hasBelowFloorPrice() && ! $this->mayApproveBelowFloor($user)) {
+            return false;
+        }
+
         // T3.1 (flag sales.controls.approval_rules): pemisahan tugas + ambang nominal juga berlaku untuk Quotation (D6/D26).
         if (config('sales.controls.approval_rules', false)) {
             return app(\App\Services\ApprovalControlService::class)->canApprove($user, $quotation)['allowed'];
         }
 
         return $user->hasPermissionTo('approve quotation');
+    }
+
+    /**
+     * Siapa yang boleh menyetujui penawaran di bawah harga batas: Owner/Super Admin/Admin (super),
+     * atau user yang diberi izin khusus "approve below-floor quotation" lewat Peran & Hak Akses.
+     */
+    public function mayApproveBelowFloor(User $user): bool
+    {
+        if (\App\Support\MenuAccess::isSuper($user)) {
+            return true;
+        }
+
+        // Permission belum tentu ada di DB (mis. sebelum migrasi jalan); jangan sampai melempar — anggap tak berizin.
+        try {
+            return $user->hasPermissionTo('approve below-floor quotation');
+        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
+            return false;
+        }
     }
 
     public function reject(User $user, Quotation $quotation): bool
