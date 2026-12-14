@@ -74,6 +74,7 @@ if (! $actor || ! SalesInvoiceCancellation::mayCancel($actor)) {
     exit(1);
 }
 echo "Actor : [{$actor->id}] {$actor->name}\n\n";
+Auth::loginUsingId($actorId);
 
 $blocked = [];
 $statuses = [];
@@ -191,6 +192,13 @@ if (! $po3 || ! $grn3 || ! $kasCoa) {
 } else {
     $pinvPreview = $piAccounting->expectedReceiptBackedInvoiceDataFromReceiptIds([$grn3->id]);
     $prevTotal = array_sum(array_map(fn ($x) => (float) $x['total'] + (float) ($x['tax_amount'] ?? 0), $pinvPreview['invoice_items'] ?? []));
+    $dryNorm = $piAccounting->normalizeFormData([
+        'purchase_receipts' => [$grn3->id],
+        'purchase_order_ids' => [$po3->id],
+        'supplier_id' => $po3->supplier_id,
+        'cabang_id' => $cabangId,
+    ]);
+    $piAccounting->validateReceiptBackedCreateData($dryNorm, lockForUpdate: false);
     if (! $pinvPreview || abs($prevTotal - 37800.00) > 1.0) {
         $p5 = 'BLOCKED';
         $blocked[] = "Bagian 5: Preview PINV GRN-20261212-0003 total={$prevTotal} (expected 37800).";
@@ -312,6 +320,8 @@ DB::transaction(function () use (
             $normalized = $piAccounting->normalizeFormData([
                 'purchase_receipts' => [$grn3->id],
                 'purchase_order_ids' => [$po3->id],
+                'supplier_id' => $po3->supplier_id,
+                'cabang_id' => $cabangId,
             ]);
             $resolved = $piAccounting->validateReceiptBackedCreateData($normalized, lockForUpdate: true);
             $merged = array_merge($normalized, $resolved);
