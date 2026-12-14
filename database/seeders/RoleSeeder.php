@@ -308,9 +308,12 @@ class RoleSeeder extends Seeder
                         $privilegedActionExclusions = [
                             // Sales staff may view/create/edit quotations but CANNOT approve or reject them.
                             // Approval is a Sales Manager responsibility (SALES_TIER_1_ROLES).
-                            'Sales' => ['quotation' => ['approve', 'reject']],
+                            'Sales' => ['quotation' => ['approve', 'reject', 'approve below-floor']],
                             // Customer Service assists with quotation workflow but cannot approve/reject.
-                            'Customer Service' => ['quotation' => ['approve', 'reject']],
+                            'Customer Service' => ['quotation' => ['approve', 'reject', 'approve below-floor']],
+                            // Leveling harga (Ko Handy, 14 Des): Sales Manager boleh menyetujui penawaran harga NORMAL,
+                            // tetapi penawaran di bawah harga batas hanya Owner/Super Admin atau penyetuju yang ditunjuk.
+                            'Sales Manager' => ['quotation' => ['approve below-floor']],
                         ];
 
                         foreach ($allDefined[$res] as $action) {

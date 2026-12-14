@@ -213,6 +213,35 @@ class Quotation extends Model
         return $this->hasMany(QuotationItem::class, 'quotation_id');
     }
 
+    /**
+     * Apakah ada baris penawaran dengan harga efektif (setelah diskon) di bawah harga batas produk.
+     * Dipakai leveling approval: penawaran di bawah batas hanya boleh di-approve Owner/Super Admin
+     * atau penyetuju yang ditunjuk (permission "approve quotation floor"), bukan Sales Manager biasa.
+     * Perhitungan sama dengan tampilan "harga batas" di halaman detail penawaran.
+     */
+    public function hasBelowFloorPrice(): bool
+    {
+        foreach ($this->quotationItem()->with('product')->get() as $item) {
+            if (! $item->product) {
+                continue;
+            }
+
+            $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($item->product);
+            if ($floor <= 0) {
+                continue;
+            }
+
+            $discount = max(0.0, min(100.0, (float) ($item->discount ?? 0)));
+            $effective = (float) $item->unit_price * (1 - $discount / 100);
+
+            if ($effective - $floor < -0.005) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by')->withDefault();

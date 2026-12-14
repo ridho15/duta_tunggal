@@ -299,7 +299,10 @@
                 <span>Barang ({{ formatNumber($quotation->quotationItem->count()) }})</span>
             </h3>
             @if ($showFloor && $below->isNotEmpty())
-                <p class="text-xs font-semibold text-red-700">{{ $below->count() }} barang di bawah harga batas, selisih total Rp {{ number_format(abs($belowTotal), 0, ',', '.') }}</p>
+                <div class="text-right">
+                    <p class="text-xs font-semibold text-red-700">{{ $below->count() }} barang di bawah harga batas, selisih total Rp {{ number_format(abs($belowTotal), 0, ',', '.') }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Hanya Owner/Super Admin atau penyetuju yang ditunjuk yang dapat menyetujui penawaran di bawah batas.</p>
+                </div>
             @endif
         </div>
 
