@@ -729,6 +729,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/keuangan/laba-rugi/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'incomeStatementPdf'])->name('financial.income-statement.pdf');
         Route::get('/keuangan/neraca', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheet'])->name('financial.balance-sheet');
         Route::get('/keuangan/neraca/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheetPdf'])->name('financial.balance-sheet.pdf');
+        Route::get('/keuangan/arus-kas', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'cashFlow'])->name('financial.cash-flow');
     });
 
     // Master Data
