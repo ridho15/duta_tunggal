@@ -22,7 +22,7 @@ use Livewire\Livewire;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['sales.controls.credit_notes' => true, 'sales.controls.doc_lock' => true]);
+    config(['sales.controls.credit_notes' => true, 'sales.controls.doc_lock' => true, 'sales.controls.net_sales_same_period_return' => false]);
 });
 
 function ipUser(array $ctx, array $extra = []): \App\Models\User

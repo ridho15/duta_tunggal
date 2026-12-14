@@ -259,6 +259,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/giro-masuk', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'index'])->name('receipts.giro');
         Route::post('/giro-masuk/{customerReceipt}/cair', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'clear'])->name('receipts.giro-clear');
         Route::post('/giro-masuk/{customerReceipt}/tolak', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'bounce'])->name('receipts.giro-bounce');
+        Route::get('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'index'])->name('receipts.unidentified');
+        Route::post('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'store'])->name('receipts.unidentified-store');
+        Route::post('/dana-tanpa-nama/{unidentifiedReceipt}/alihkan', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'assign'])->name('receipts.unidentified-assign');
         Route::get('/terima-pembayaran/create', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'create'])->name('receipts.create');
         Route::get('/terima-pembayaran/customer-invoices/{customer}', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'customerInvoices'])->name('receipts.customerInvoices');
         Route::post('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'store'])->name('receipts.store');
@@ -308,6 +311,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/nota-kredit/{creditNote}/void', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'void'])->name('credit-notes.void');
         Route::delete('/nota-kredit/{creditNote}', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'destroy'])->name('credit-notes.destroy');
         Route::get('/nota-kredit/{creditNote}/pdf', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'pdf'])->name('credit-notes.pdf');
+        Route::get('/nota-kredit/{creditNote}/invoice-pengganti', [\App\Http\Controllers\Penjualan\CreditNoteController::class, 'replacementPdf'])->name('credit-notes.replacementPdf');
 
         // Aliases for English / plural URL compatibility
         Route::get('/credit-notes', function () { return redirect()->route('penjualan.credit-notes.index'); });
@@ -725,6 +729,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/keuangan/laba-rugi/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'incomeStatementPdf'])->name('financial.income-statement.pdf');
         Route::get('/keuangan/neraca', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheet'])->name('financial.balance-sheet');
         Route::get('/keuangan/neraca/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheetPdf'])->name('financial.balance-sheet.pdf');
+        Route::get('/keuangan/arus-kas', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'cashFlow'])->name('financial.cash-flow');
     });
 
     // Master Data

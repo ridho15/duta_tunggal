@@ -18,7 +18,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['sales.controls.credit_notes' => true]);
+    // Uji mekanisme versi penuh (akun Retur Penjualan); mode net sales punya tes sendiri.
+    config(['sales.controls.credit_notes' => true, 'sales.controls.net_sales_same_period_return' => false]);
 });
 
 /** Invoice LUNAS 12 × 100.000 + PPN 11% dan draf retur 3 pcs (333.000, seluruhnya kelebihan). */

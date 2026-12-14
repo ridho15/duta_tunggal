@@ -618,6 +618,38 @@ class CreditNoteController extends Controller
     /**
      * Streaming PDF Nota Kredit untuk pratinjau / pencetakan.
      */
+    /**
+     * Cetak Invoice Pengganti netto (retur net sales periode sama): nomor <invoice>-01 dst., baris setelah retur,
+     * tanpa baris Nota Kredit — untuk customer yang mau tagihan bersih.
+     */
+    public function replacementPdf(CreditNote $creditNote): Response
+    {
+        $this->authorizeAccess(
+            ['Sales Manager', 'Kasir', 'Finance Manager', 'Accounting', 'Admin Keuangan', 'Auditor'],
+            ['view any credit note', 'view credit note']
+        );
+
+        if (! $creditNote->net_sales || ! $creditNote->isIssued() || blank($creditNote->replacement_number)) {
+            abort(404, 'Invoice Pengganti hanya ada untuk Nota Kredit retur terbit di periode yang sama dengan invoice.');
+        }
+
+        $data = $this->creditNoteService->replacementInvoiceData($creditNote);
+        if ($data['items']->isEmpty()) {
+            abort(422, 'Semua barang invoice ini sudah diretur; tidak ada tagihan pengganti untuk dicetak.');
+        }
+
+        $invoice = $creditNote->invoice()->with(['invoiceItem.product.uom', 'cabang'])->firstOrFail();
+        $doc = $this->docBuilder->replacementInvoice($invoice, $creditNote);
+
+        $pdf = Pdf::loadView('pdf.sale-order-invoice', [
+            'invoice' => $invoice,
+            'doc' => $doc,
+            'replacement' => $data + ['number' => $creditNote->replacement_number],
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->stream('Invoice_Penjualan_'.str_replace('/', '-', $creditNote->replacement_number).'.pdf');
+    }
+
     public function pdf(CreditNote $creditNote): Response
     {
         $this->authorizeAccess(

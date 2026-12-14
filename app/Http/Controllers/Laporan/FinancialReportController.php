@@ -80,6 +80,8 @@ class FinancialReportController extends Controller
             return $this->incomeStatement($request);
         } elseif ($tab === 'neraca') {
             return $this->balanceSheet($request);
+        } elseif ($tab === 'arus-kas') {
+            return $this->cashFlow($request);
         }
 
         return $this->trialBalance($request);
@@ -263,5 +265,40 @@ class FinancialReportController extends Controller
 
         $filename = "Neraca_{$asOfDate}.pdf";
         return $pdf->stream($filename);
+    }
+
+    /**
+     * Laporan Arus Kas (metode langsung / tidak langsung) dari buku besar kas & bank.
+     */
+    public function cashFlow(Request $request): View
+    {
+        $this->authorizeReportAccess();
+        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
+        if ($endDate < $startDate) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
+        $method = $request->query('method') === 'indirect' ? 'indirect' : 'direct';
+        $cabangId = $this->resolveCabangId($request->query('cabang_id'));
+
+        $data = new \App\Services\Reports\CashFlowReportData();
+        $data->startDate = $startDate;
+        $data->endDate = $endDate;
+        $data->method = $method;
+        $data->branchIds = $cabangId ? [$cabangId] : [];
+        $reportData = $data->getReportData();
+
+        $cabangs = $this->visibleCabangs();
+        $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
+
+        return view('laporan.financial.cash-flow', compact(
+            'reportData',
+            'startDate',
+            'endDate',
+            'method',
+            'cabangId',
+            'cabangs',
+            'selectedCabang'
+        ));
     }
 }

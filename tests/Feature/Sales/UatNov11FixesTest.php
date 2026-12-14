@@ -131,6 +131,14 @@ it('titip dana lewat Transfer untuk customer yang masih punya invoice terbuka: f
         'coa_id' => $bank->id, 'payment_reference' => 'TRF-0812', 'deposit_amount' => 1500000, 'notes' => 'Titipan transfer',
     ])->assertSessionHasNoErrors()->assertRedirect(route('penjualan.receipts.index', ['tab' => 'titip']));
 
+    // Giro / cek belum cair tidak boleh jadi saldo titip (Ko Handy 14 Des 2026).
+    $before = Deposit::count();
+    $this->post(route('penjualan.receipts.store'), [
+        'customer_id' => $ctx['customer']->id, 'payment_date' => now()->toDateString(), 'payment_method' => 'Giro',
+        'coa_id' => $bank->id, 'payment_reference' => 'GR-001', 'deposit_amount' => 500000, 'giro_due_date' => now()->addDays(30)->toDateString(),
+    ])->assertSessionHasErrors('payment_method');
+    expect(Deposit::count())->toBe($before);
+
     expect($ctx['customer']->fresh()->depositBalance())->toBe(1500000.0)
         ->and((float) \App\Models\AccountReceivable::where('invoice_id', $invoice->id)->value('remaining'))->toBe(2000000.0);
 });
@@ -138,6 +146,7 @@ it('titip dana lewat Transfer untuk customer yang masih punya invoice terbuka: f
 // Audit penjualan #3: verifikasi kasir kini MENCADANGKAN saldo (tanpa memotong remaining_amount / tanpa jurnal); saldo bebas
 // (availableForCustomer) turun, liabilitas deposit tetap sampai invoice SO terbit dan melunasi piutang.
 it('B4: verifikasi kasir mencadangkan saldo dari beberapa baris deposit aktif dan refund melepasnya', function () {
+    config(['sales.controls.cod_deposit_lock' => true]); // mode lama: titipan dikunci + lunas otomatis
     $ctx = stkContext();
     Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
     $ctx['user']->assignRole('Super Admin');
@@ -163,6 +172,37 @@ it('B4: verifikasi kasir mencadangkan saldo dari beberapa baris deposit aktif da
     expect(Deposit::availableForCustomer($ctx['customer']->id))->toBe(250000.0)
         ->and((float) $d1->fresh()->remaining_amount)->toBe(150000.0)
         ->and((float) $d2->fresh()->remaining_amount)->toBe(100000.0);
+});
+
+it('Titipan COD tidak dikunci (default 14 Des): verifikasi kasir hanya cek saldo, saldo yang sama bisa dipakai SO lain', function () {
+    $ctx = stkContext();
+    Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+    $ctx['user']->assignRole('Super Admin');
+    $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
+    $coa = ChartOfAccount::factory()->create();
+    Deposit::create(['deposit_number' => 'DEP-'.uniqid(), 'from_model_type' => Customer::class, 'from_model_id' => $ctx['customer']->id,
+        'amount' => 250000, 'used_amount' => 0, 'remaining_amount' => 250000, 'coa_id' => $coa->id, 'payment_coa_id' => $coa->id, 'status' => 'active', 'created_by' => $ctx['user']->id]);
+    $mkSo = function ($total) use ($ctx) {
+        $so = SaleOrder::factory()->create(['customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id, 'status' => 'request_approve', 'tipe_pengiriman' => 'Ambil Sendiri', 'shipping_cost' => 0, 'total_amount' => $total]);
+        SaleOrderItem::factory()->create(['sale_order_id' => $so->id, 'product_id' => $ctx['product']->id, 'quantity' => 1, 'unit_price' => $total, 'discount' => 0, 'tax' => 0, 'tipe_pajak' => null]);
+
+        return $so;
+    };
+    $service = app(SaleOrderCashierVerification::class);
+
+    $so1 = $mkSo(200000);
+    $service->verify($so1->fresh(), null, null, $ctx['user']);
+    expect(Deposit::reservedForCustomer($ctx['customer']->id, $so1->id))->toBe(0.0)
+        ->and(Deposit::availableForCustomer($ctx['customer']->id))->toBe(250000.0);
+
+    // SO kedua tetap bisa diverifikasi dari saldo yang sama (tidak dikunci SO pertama).
+    $so2 = $mkSo(200000);
+    $service->verify($so2->fresh(), null, null, $ctx['user']);
+    expect($so2->fresh()->isCashierApproved())->toBeTrue();
+
+    // Saldo kurang tetap ditolak.
+    $so3 = $mkSo(300000);
+    expect(fn () => $service->verify($so3->fresh(), null, null, $ctx['user']))->toThrow(\Illuminate\Validation\ValidationException::class);
 });
 
 it('A2: form penawaran tidak memuat seluruh master customer/produk', function () {

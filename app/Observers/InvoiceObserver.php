@@ -410,8 +410,8 @@ class InvoiceObserver
         DB::transaction(function () use ($invoice) {
             $this->executeSalesInvoicePosting($invoice);
 
-            // SO COD terverifikasi kasir: cadangan saldo titip melunasi piutang invoice ini (Dr Deposit Pelanggan / Cr Piutang)
-            app(\App\Services\SaleOrderCashierVerification::class)->settleInvoice($invoice->fresh());
+            // Hanya bila penguncian titipan COD aktif: cadangan saldo titip melunasi piutang invoice ini (Dr Deposit Pelanggan / Cr Piutang)
+            if (config('sales.controls.cod_deposit_lock')) app(\App\Services\SaleOrderCashierVerification::class)->settleInvoice($invoice->fresh());
         });
 
         Log::info('postSalesInvoice: ledger posting completed', [

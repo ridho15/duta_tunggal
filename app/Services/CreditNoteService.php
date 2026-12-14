@@ -360,6 +360,12 @@ class CreditNoteService
             $toDeposit = $impact['to_deposit'];
             $toRefund = $impact['to_refund'];
 
+            // Retur net sales (periode sama dengan invoice): tandai sebelum jurnal agar journalPlan mendebit akun Penjualan,
+            // dan beri nomor Invoice Pengganti <invoice>-01, -02 ... (disimpan bersama status terbit di bawah).
+            if ($this->qualifiesForNetSales($locked, $invoice)) {
+                $locked->forceFill(['net_sales' => true, 'replacement_number' => $this->nextReplacementNumber($invoice)]);
+            }
+
             $this->postJournal($locked, $invoice, $applyToAr, $toDeposit, $actor, $toRefund, $refundCoa);
             $this->applyToReceivable($ar, $invoice, $total, $applyToAr, $impact['excess']);
             if ($toDeposit > self::EPS) {
@@ -443,6 +449,88 @@ class CreditNoteService
     }
 
     /** @return array{invoice_item_id: int, product_id: int|null, description: string, quantity: float, unit_price: float, subtotal: float, tax_amount: float, total: float} */
+    /**
+     * Retur yang memenuhi syarat net sales: jenis retur, fitur aktif, dan tanggal Nota Kredit sebulan (periode) dengan
+     * tanggal invoice. Retur beda periode tetap versi lengkap (Invoice + Nota Retur, akun Retur Penjualan).
+     */
+    public function qualifiesForNetSales(CreditNote $creditNote, Invoice $invoice): bool
+    {
+        if (! config('sales.controls.net_sales_same_period_return', true) || $creditNote->type !== CreditNote::TYPE_RETURN) {
+            return false;
+        }
+        if (! $creditNote->credit_date || ! $invoice->invoice_date) {
+            return false;
+        }
+
+        return \Illuminate\Support\Carbon::parse($creditNote->credit_date)->format('Y-m') === \Illuminate\Support\Carbon::parse($invoice->invoice_date)->format('Y-m');
+    }
+
+    /** Nomor Invoice Pengganti berikutnya: <invoice>-01, -02 ... (nomor yang pernah dipakai, termasuk void, tidak dipakai ulang). */
+    private function nextReplacementNumber(Invoice $invoice): string
+    {
+        $used = CreditNote::withTrashed()->where('invoice_id', $invoice->id)->whereNotNull('replacement_number')->count();
+
+        return $invoice->invoice_number.'-'.str_pad((string) ($used + 1), 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Baris Invoice Pengganti (netto): setiap baris invoice dikurangi kuantitas & nilai yang dikreditkan oleh Nota Kredit
+     * net sales yang terbit s.d. Nota Kredit ini. Nilai diambil dari selisih nilai tersimpan, jadi total = piutang setelah retur.
+     *
+     * @return array{items: \Illuminate\Support\Collection<int, InvoiceItem>, shipping_credited: bool, total: float}
+     */
+    public function replacementInvoiceData(CreditNote $creditNote): array
+    {
+        $invoice = $creditNote->invoice()->with(['invoiceItem.product.uom'])->firstOrFail();
+        $netNotes = CreditNote::query()
+            ->where('invoice_id', $invoice->id)
+            ->where('status', CreditNote::STATUS_ISSUED)
+            ->where('net_sales', true)
+            ->where('id', '<=', $creditNote->id)
+            ->get(['id', 'total', 'other_fee_amount']);
+        $noteIds = $netNotes->pluck('id');
+
+        $credited = CreditNoteItem::query()
+            ->whereIn('credit_note_id', $noteIds)
+            ->whereNotNull('invoice_item_id')
+            ->selectRaw('invoice_item_id, SUM(quantity) qty, SUM(subtotal) subtotal, SUM(tax_amount) tax, SUM(total) total')
+            ->groupBy('invoice_item_id')
+            ->get()
+            ->keyBy('invoice_item_id');
+
+        $items = collect();
+        foreach ($invoice->invoiceItem as $item) {
+            $c = $credited->get($item->id);
+            $qty = (float) $item->quantity;
+            $netQty = round($qty - (float) ($c->qty ?? 0), 4);
+            if ($netQty <= 0.0001) {
+                continue;
+            }
+            $ratio = $qty > 0 ? $netQty / $qty : 1.0;
+            $line = $item->replicate();
+            $line->id = $item->id;
+            $line->quantity = $netQty;
+            $line->subtotal = round((float) $item->subtotal - (float) ($c->subtotal ?? 0), 2);
+            $line->tax_amount = round((float) $item->tax_amount - (float) ($c->tax ?? 0), 2);
+            $line->total = round((float) $item->total - (float) ($c->total ?? 0), 2);
+            if ($item->gross_amount !== null) {
+                $line->gross_amount = round((float) $item->gross_amount * $ratio, 2);
+            }
+            if ($item->discount_amount !== null) {
+                $line->discount_amount = round((float) $item->discount_amount * $ratio, 2);
+            }
+            $line->setRelation('product', $item->product);
+            $line->setRelation('invoice', $invoice);
+            $items->push($line);
+        }
+
+        return [
+            'items' => $items,
+            'shipping_credited' => (float) $netNotes->sum('other_fee_amount') > self::EPS,
+            'total' => round((float) $invoice->total - (float) $netNotes->sum('total'), 2),
+        ];
+    }
+
     private function lineFor(InvoiceItem $item, float $qty, float $remainingQty, bool $includeDrafts): array
     {
         $invoiceQty = (float) $item->quantity;
@@ -515,18 +603,25 @@ class CreditNoteService
             $entries[] = ['coa_id' => $coa->id, 'description' => $description, 'debit' => round($debit, 2), 'credit' => round($credit, 2)];
         };
 
-        // Dr Retur Penjualan per baris (akun retur produk; bila kosong akun default), digabung per akun
+        // Retur net sales: membalik akun Penjualan yang dikredit saat invoice (akun penjualan produk → akun pendapatan
+        // invoice → default), bukan akun Retur Penjualan. Draf/pratinjau dinilai ulang; yang sudah terbit pakai tandanya.
+        $netSales = $creditNote->isIssued() ? (bool) $creditNote->net_sales : ($creditNote->net_sales || $this->qualifiesForNetSales($creditNote, $invoice));
+        $revenueDefault = ($invoice->revenueCoa?->exists ? $invoice->revenueCoa : null) ?? $settings->first('sales_revenue');
+
+        // Dr Retur Penjualan / Penjualan per baris (akun produk; bila kosong akun default), digabung per akun
         $returnByAccount = [];
         foreach ($creditNote->items()->whereNotNull('invoice_item_id')->with('product')->get() as $line) {
-            $coa = ($line->product?->salesReturnCoa?->exists ? $line->product->salesReturnCoa : null) ?? $returnDefault;
+            $coa = $netSales
+                ? (($line->product?->salesCoa?->exists ? $line->product->salesCoa : null) ?? $revenueDefault)
+                : (($line->product?->salesReturnCoa?->exists ? $line->product->salesReturnCoa : null) ?? $returnDefault);
             if (! $coa) {
-                throw new \RuntimeException('Akun Retur Penjualan tidak ditemukan; atur di Pengaturan Akuntansi.');
+                throw new \RuntimeException($netSales ? 'Akun Penjualan tidak ditemukan; atur di Pengaturan Akuntansi.' : 'Akun Retur Penjualan tidak ditemukan; atur di Pengaturan Akuntansi.');
             }
             $returnByAccount[$coa->id]['coa'] = $coa;
             $returnByAccount[$coa->id]['amount'] = ($returnByAccount[$coa->id]['amount'] ?? 0) + (float) $line->subtotal;
         }
         foreach ($returnByAccount as $row) {
-            $push($row['coa'], 'Nota Kredit - Retur/Koreksi Penjualan', $row['amount'], 0, 'Akun Retur Penjualan');
+            $push($row['coa'], $netSales ? 'Nota Kredit - Retur mengurangi Penjualan (net sales)' : 'Nota Kredit - Retur/Koreksi Penjualan', $row['amount'], 0, $netSales ? 'Akun Penjualan' : 'Akun Retur Penjualan');
         }
         $push($vatCoa, 'Nota Kredit - Pembalikan PPn Keluaran', (float) $creditNote->tax_amount, 0, 'Akun PPN Keluaran');
         $push($shipCoa, 'Nota Kredit - Pembalikan Biaya Pengiriman', (float) $creditNote->other_fee_amount, 0, 'Akun Biaya Pengiriman');

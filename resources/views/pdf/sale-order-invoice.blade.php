@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice {{ $invoice->invoice_number }}</title>
+    <title>Invoice {{ isset($replacement) ? $replacement['number'] : $invoice->invoice_number }}</title>
     <style>
         @page {
             size: A4 landscape;
@@ -153,7 +153,9 @@
         $effectivePpnRate = (float) ($invoice->effective_ppn_rate ?? 0);
         $ppnAmount = (float) ($invoice->ppn_amount ?? 0);
         $displayRate = $effectivePpnRate > 0 ? $effectivePpnRate : (float) ($invoice->tax ?? 0);
-        $invoiceItems = $invoice->invoiceItem ?? collect();
+        // Invoice Pengganti (retur net sales): baris netto setelah retur, tanpa baris Nota Kredit
+        $invoiceItems = isset($replacement) ? $replacement['items'] : ($invoice->invoiceItem ?? collect());
+        $grandTotal = isset($replacement) ? (float) $replacement['total'] : (float) $invoice->total;
         $ppnMonetary = $invoiceItems->sum('tax_amount');
 
         if ($ppnMonetary <= 0 && $displayRate > 0) {
@@ -208,13 +210,14 @@
         $sumPpn = (float) $rows->sum(fn ($r) => $r[1]['ppn']);
         $sumLines = (float) $rows->sum(fn ($r) => $r[1]['total']);
         // Ongkir faktur baru: baris tersendiri, masuk DPP & PPN
-        $shipDpp = (float) ($invoice->shipping_dpp ?? 0);
-        $shipPpn = (float) ($invoice->shipping_tax ?? 0);
+        $shipCredited = isset($replacement) && $replacement['shipping_credited'];
+        $shipDpp = $shipCredited ? 0.0 : (float) ($invoice->shipping_dpp ?? 0);
+        $shipPpn = $shipCredited ? 0.0 : (float) ($invoice->shipping_tax ?? 0);
         $sumGross += $shipDpp;
         $sumDpp += $shipDpp;
         $sumPpn += $shipPpn;
         $sumLines += $shipDpp + $shipPpn;
-        $otherFees = round((float) $invoice->total - $sumLines, 2);
+        $otherFees = round($grandTotal - $sumLines, 2);
         $money = fn ($amount) => \App\Support\LineAmounts::money($amount);
     @endphp
 
@@ -308,7 +311,7 @@
             @endif
             <tr class="total-row">
                 <td><strong>TOTAL:</strong></td>
-                <td class="text-right rupiah"><strong>{{ $money($invoice->total) }}</strong></td>
+                <td class="text-right rupiah"><strong>{{ $money($grandTotal) }}</strong></td>
             </tr>
             @foreach ($doc['credit_notes'] as $creditNote)
             <tr>

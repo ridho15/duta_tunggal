@@ -147,6 +147,10 @@ class Deposit extends Model
         $remaining = (float) self::query()->where('from_model_type', Customer::class)->where('from_model_id', $customerId)
             ->where('status', 'active')->sum('remaining_amount');
 
+        if (! config('sales.controls.cod_deposit_lock')) {
+            return max(0.0, round($remaining, 2)); // titipan tidak dikunci untuk SO COD
+        }
+
         return max(0.0, round($remaining - self::reservedForCustomer($customerId), 2));
     }
 

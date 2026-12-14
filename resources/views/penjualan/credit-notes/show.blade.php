@@ -3,6 +3,14 @@
 @section('title', "Detail Nota Kredit {$creditNote->credit_note_number} – Duta Tunggal ERP")
 
 @section('content')
+@php
+    // Retur net sales (periode sama): nomor pajak yang diisi adalah FP Pengganti untuk Invoice Pengganti, bukan Nota Retur.
+    // Draf: dinilai dari tanggal (retur sebulan dengan invoice); sudah terbit: dari tandanya.
+    $isNetSales = $creditNote->isIssued() || $creditNote->isVoid()
+        ? (bool) $creditNote->net_sales
+        : ($creditNote->invoice && app(\App\Services\CreditNoteService::class)->qualifiesForNetSales($creditNote, $creditNote->invoice));
+    $taxDocLabel = $isNetSales ? 'No. FP Pengganti' : 'No. Nota Retur Pajak';
+@endphp
 <div class="space-y-6" x-data="{ showIssueModal: {{ $errors->hasAny(['excess_settlement', 'refund_coa_id', 'refund_note']) ? 'true' : 'false' }}, showTaxDocModal: false, showVoidModal: false }">
     {{-- Header & Aksi --}}
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -69,6 +77,23 @@
                 Cetak PDF
             </a>
             @endaccessRoute
+
+            {{-- Invoice Pengganti netto (retur net sales periode sama): <invoice>-01, tanpa baris retur --}}
+            @if ($creditNote->net_sales && $creditNote->isIssued() && $creditNote->replacement_number)
+            @accessRoute('penjualan.credit-notes.replacementPdf')
+            <a
+                href="{{ route('penjualan.credit-notes.replacementPdf', $creditNote->id) }}"
+                target="_blank"
+                title="Invoice netto tanpa baris retur, untuk dikirim ke customer"
+                class="inline-flex items-center gap-1.5 px-3 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-lg shadow-sm transition"
+            >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Cetak Invoice Pengganti
+            </a>
+            @endaccessRoute
+            @endif
 
             {{-- Aksi Draf --}}
             @if ($creditNote->isDraft())
@@ -299,11 +324,21 @@
                         </a>
                     </div>
                 @endif
+                @if ($isNetSales)
+                    <div>
+                        <span class="text-gray-400 block font-semibold mb-0.5">Invoice Pengganti:</span>
+                        <span class="font-mono text-gray-800 font-semibold">{{ $creditNote->replacement_number ?: 'Terbit setelah Nota Kredit diterbitkan' }}</span>
+                        <span class="block text-xs text-gray-500 mt-0.5">Retur periode yang sama: mengurangi akun Penjualan (net sales).</span>
+                    </div>
+                @endif
                 <div>
-                    <span class="text-gray-400 block font-semibold mb-0.5">Nomor Nota Retur Pajak:</span>
+                    <span class="text-gray-400 block font-semibold mb-0.5">{{ $taxDocLabel }}:</span>
                     <span class="font-mono text-gray-800 font-semibold">
                         {{ $creditNote->tax_document_number ?: 'Belum diisi (Metadata Pajak)' }}
                     </span>
+                    @if ($isNetSales && filled($creditNote->invoice?->tax_invoice_number))
+                        <span class="block text-xs text-amber-700 mt-0.5">Faktur pajak invoice asal sudah terbit ({{ $creditNote->invoice->tax_invoice_number }}). Terbitkan FP pengganti di e-Faktur, lalu isi nomornya di sini.</span>
+                    @endif
                 </div>
             </div>
 
@@ -608,7 +643,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        No. Nota Retur Pajak (opsional)
+                        {{ $taxDocLabel }} (opsional)
                     </label>
                     <input
                         type="text"
@@ -667,7 +702,7 @@
     >
         <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl" @click.outside="showTaxDocModal = false">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                <h3 class="text-base font-bold text-gray-900">No. Nota Retur Pajak</h3>
+                <h3 class="text-base font-bold text-gray-900">{{ $taxDocLabel }}</h3>
                 <button type="button" @click="showTaxDocModal = false" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -679,7 +714,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
-                        Nomor Nota Retur Pajak
+                        {{ $taxDocLabel }}
                     </label>
                     <input
                         type="text"

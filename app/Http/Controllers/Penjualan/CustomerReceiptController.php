@@ -584,7 +584,13 @@ class CustomerReceiptController extends Controller
     {
         if ($validated['payment_method'] === 'Deposit') {
             throw ValidationException::withMessages([
-                'payment_method' => 'Metode "Deposit Pelanggan" tidak dapat dipakai untuk menambah saldo deposit. Pilih Tunai, Transfer, Giro, atau Cek.',
+                'payment_method' => 'Metode "Deposit Pelanggan" tidak dapat dipakai untuk menambah saldo deposit. Pilih Tunai atau Transfer.',
+            ]);
+        }
+        // Giro/cek belum cair bukan uang di bank: titipan baru dicatat setelah giro cair (Ko Handy 14 Des 2026).
+        if (in_array($validated['payment_method'], \App\Services\GiroReceiptService::GIRO_METHODS, true)) {
+            throw ValidationException::withMessages([
+                'payment_method' => 'Titip dana dengan giro / cek belum bisa dicatat karena dananya belum cair. Solusi: catat titip dana dengan metode Transfer setelah giro cair di rekening.',
             ]);
         }
 

@@ -20,7 +20,8 @@ use Illuminate\Validation\ValidationException;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
-    config(['sales.controls.credit_notes' => true]);
+    // Uji mekanisme versi penuh (akun Retur Penjualan); mode net sales punya tes sendiri.
+    config(['sales.controls.credit_notes' => true, 'sales.controls.net_sales_same_period_return' => false]);
 });
 
 /** Konteks + pengguna Finance Manager yang berhak menerbitkan (bukan pembuat draf kecuali diminta). */

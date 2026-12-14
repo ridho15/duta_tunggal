@@ -296,6 +296,7 @@ it('C3 Pelunasan memakai Deposit: Dr Deposit Pelanggan 2160.04 / Cr Piutang; kas
 });
 
 it('C4 Titip dana COD dipakai verifikasi kasir: deposit subledger = GL 2160.04, dan piutang invoice SO itu terlunasi', function () {
+    config(['sales.controls.cod_deposit_lock' => true]); // mode lama: titipan dikunci + lunas otomatis
     $ctx = audSetup([], ['total_amount' => 100000, 'shipping_cost' => 0]);
     $ctx['customer']->forceFill(['tipe_pembayaran' => 'COD (Bayar Lunas)'])->save();
     audTitip($this, $ctx, 100000)->assertSessionHasNoErrors();

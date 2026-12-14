@@ -1360,6 +1360,28 @@ class LedgerPostingService
     /**
      * Jurnal dua baris (Dr/Cr, Rupiah) yang menempel pada penerimaan customer: pencairan giro / biaya tolak giro.
      */
+    /** Dana masuk tanpa nama customer: Dr Kas/Bank penerima / Cr 2160.05 Titipan Belum Teridentifikasi. */
+    public function postUnidentifiedReceipt(\App\Models\UnidentifiedReceipt $receipt, int $holdingCoaId): void
+    {
+        $date = $receipt->receipt_date->toDateString();
+        $description = "Dana masuk belum teridentifikasi {$receipt->number}" . ($receipt->reference ? " ({$receipt->reference})" : '');
+        foreach ([[(int) $receipt->coa_id, (float) $receipt->amount, 0], [$holdingCoaId, 0, (float) $receipt->amount]] as [$coaId, $debit, $credit]) {
+            $this->createJournalEntry([
+                'coa_id' => $coaId,
+                'date' => $date,
+                'reference' => $receipt->number,
+                'description' => $description,
+                'debit' => $debit,
+                'credit' => $credit,
+                'amounts_are_idr' => true,
+                'journal_type' => 'unidentified_receipt',
+                'cabang_id' => $receipt->cabang_id,
+                'source_type' => \App\Models\UnidentifiedReceipt::class,
+                'source_id' => $receipt->id,
+            ], null, 1.0);
+        }
+    }
+
     public function postReceiptAdjustment(\App\Models\CustomerReceipt $receipt, int $debitCoaId, int $creditCoaId, float $amount, string $date, string $description, string $type): void
     {
         foreach ([[$debitCoaId, $amount, 0], [$creditCoaId, 0, $amount]] as [$coaId, $debit, $credit]) {

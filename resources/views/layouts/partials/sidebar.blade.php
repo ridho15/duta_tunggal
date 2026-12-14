@@ -239,6 +239,13 @@
                         </svg>
                         <span>Giro Masuk</span>
                     </a>
+                    <a href="{{ route('penjualan.receipts.unidentified') }}" class="{{ $itemClass(request()->is('penjualan/dana-tanpa-nama*')) }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <rect x="3" y="6" width="18" height="13" rx="2" stroke-width="1.8"></rect>
+                            <path d="M10 11a2 2 0 1 1 2.5 1.9c-.4.1-.5.4-.5.8V14M12 16.5v.01" stroke-width="1.8" stroke-linecap="round"></path>
+                        </svg>
+                        <span>Dana Belum Teridentifikasi</span>
+                    </a>
                     @endif
 
                     @if ($can('penjualan.returns.index'))

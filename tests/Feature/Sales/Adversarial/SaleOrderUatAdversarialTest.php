@@ -229,6 +229,7 @@ test('ADV-SO-05: Cross-cabang user is blocked from viewing or approving SO of an
 });
 
 test('UAT-SO-01: Cashier approves COD Sales Order with 4-Layer Data Validation and Customer Deposit Deduction', function () {
+    config(['sales.controls.cod_deposit_lock' => true]); // mode lama: titipan dikunci + lunas otomatis
     $codCustomer = Customer::factory()->create([
         'cabang_id' => $this->cabang1->id,
         'tipe_pembayaran' => 'COD (Bayar Lunas)',

@@ -493,4 +493,65 @@ class BladeCreditNoteWorkflowTest extends TestCase
         $response->assertStatus(200);
         $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
     }
+
+    /** Retur net sales (Ko Handy 14 Des): retur sebulan dengan invoice mendebit akun Penjualan & dapat nomor Invoice Pengganti. */
+    public function test_same_period_return_reverses_sales_account_and_gets_replacement_number(): void
+    {
+        $service = app(CreditNoteService::class);
+        $cn = $service->issue(
+            $service->draft($this->invoice, CreditNote::TYPE_RETURN, [$this->invoiceItem->id => 2], 'Retur barang rusak hari yang sama', ['credit_date' => now()->toDateString()], $this->user),
+            $this->user
+        );
+
+        $this->assertTrue($cn->net_sales);
+        $this->assertSame($this->invoice->invoice_number.'-01', $cn->replacement_number);
+
+        $journals = JournalEntry::where('source_type', CreditNote::class)->where('source_id', $cn->id)->get();
+        $salesId = $this->product->fresh()->sales_coa_id ?: ChartOfAccount::where('code', '4000')->value('id');
+        $returId = ChartOfAccount::where('code', '4120.10')->value('id');
+        $this->assertEqualsWithDelta(140000, (float) $journals->where('coa_id', $salesId)->sum('debit'), 0.01, 'Retur periode sama mengurangi akun Penjualan');
+        $this->assertSame(0.0, (float) $journals->where('coa_id', $returId)->sum('debit'), 'Akun Retur Penjualan tidak dipakai');
+        $this->assertEqualsWithDelta((float) $journals->sum('debit'), (float) $journals->sum('credit'), 0.01);
+    }
+
+    public function test_replacement_invoice_is_netto_without_credit_note_lines_and_numbers_increment(): void
+    {
+        $service = app(CreditNoteService::class);
+        $first = $service->issue($service->draft($this->invoice, CreditNote::TYPE_RETURN, [$this->invoiceItem->id => 2], 'Retur pertama hari yang sama', ['credit_date' => now()->toDateString()], $this->user), $this->user);
+        $second = $service->issue($service->draft($this->invoice, CreditNote::TYPE_RETURN, [$this->invoiceItem->id => 3], 'Retur kedua hari yang sama', ['credit_date' => now()->toDateString()], $this->user), $this->user);
+
+        $this->assertSame($this->invoice->invoice_number.'-02', $second->replacement_number);
+
+        $data = $service->replacementInvoiceData($second);
+        $this->assertCount(1, $data['items']);
+        $this->assertEqualsWithDelta(5, (float) $data['items']->first()->quantity, 0.0001, '10 − 2 − 3 = 5');
+        $this->assertEqualsWithDelta(802000 - (float) $first->total - (float) $second->total, $data['total'], 0.01);
+
+        $invoice = $this->invoice->fresh(['invoiceItem.product.uom', 'cabang']);
+        $html = view('pdf.sale-order-invoice', [
+            'invoice' => $invoice,
+            'doc' => app(\App\Services\DocumentPrintBuilder::class)->replacementInvoice($invoice, $second),
+            'replacement' => $data + ['number' => $second->replacement_number],
+        ])->render();
+        $this->assertStringContainsString($second->replacement_number, $html);
+        $this->assertStringNotContainsString('Nota Kredit', $html);
+        $this->assertStringContainsString(\App\Support\LineAmounts::money($data['total']), $html);
+
+        $this->actingAs($this->user)->get(route('penjualan.credit-notes.replacementPdf', $second->id))->assertOk();
+    }
+
+    public function test_return_in_later_period_keeps_full_version_with_sales_return_account(): void
+    {
+        $this->invoice->forceFill(['invoice_date' => now()->subMonthNoOverflow()->startOfMonth()->toDateString()])->save();
+        $service = app(CreditNoteService::class);
+        $cn = $service->issue($service->draft($this->invoice->fresh(), CreditNote::TYPE_RETURN, [$this->invoiceItem->id => 2], 'Retur dari bulan lalu, versi lengkap', ['credit_date' => now()->toDateString()], $this->user), $this->user);
+
+        $this->assertFalse($cn->net_sales);
+        $this->assertNull($cn->replacement_number);
+        $salesId = $this->product->fresh()->sales_coa_id ?: ChartOfAccount::where('code', '4000')->value('id');
+        $journals = JournalEntry::where('source_type', CreditNote::class)->where('source_id', $cn->id)->get();
+        $this->assertSame(0.0, (float) $journals->where('coa_id', $salesId)->sum('debit'), 'Retur beda periode tidak menyentuh akun Penjualan');
+
+        $this->actingAs($this->user)->get(route('penjualan.credit-notes.replacementPdf', $cn->id))->assertNotFound();
+    }
 }

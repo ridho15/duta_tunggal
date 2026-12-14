@@ -49,13 +49,14 @@ class CreditNote extends Model
     ];
 
     protected $fillable = [
-        'credit_note_number', 'type', 'status', 'invoice_id', 'customer_id', 'cabang_id', 'customer_return_id', 'replacement_invoice_id',
+        'credit_note_number', 'type', 'net_sales', 'replacement_number', 'status', 'invoice_id', 'customer_id', 'cabang_id', 'customer_return_id', 'replacement_invoice_id',
         'credit_date', 'reason', 'void_reason', 'voided_by', 'voided_at', 'subtotal', 'other_fee_amount', 'tax_amount', 'total', 'applied_to_ar', 'applied_to_deposit',
         'excess_settlement', 'applied_to_refund', 'refund_coa_id', 'refund_note',
         'tax_document_number', 'currency_id', 'exchange_rate', 'created_by', 'issued_by', 'issued_at',
     ];
 
     protected $casts = [
+        'net_sales' => 'boolean',
         'credit_date' => 'date',
         'issued_at' => 'datetime',
         'voided_at' => 'datetime',
