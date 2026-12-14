@@ -586,5 +586,11 @@ class BladeVendorPaymentWorkflowTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
+
+        \App\Models\CashBankAccount::create(['name' => 'Rek Operasional', 'bank_name' => 'BCA', 'account_number' => '7770001112', 'coa_id' => $this->cashBankCoa->id]);
+        $html = view('pembelian.payment.pdf', ['payment' => $payment->fresh(), 'company' => app(\App\Services\DocumentPrintBuilder::class)->company(null, false)])->render();
+        $this->assertStringContainsString('Rekening Kita', $html);
+        $this->assertStringContainsString('BCA 7770001112', $html);
+        $this->assertStringContainsString('Tanggal Dana Dikirim', $html);
     }
 }

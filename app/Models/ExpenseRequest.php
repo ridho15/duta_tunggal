@@ -31,9 +31,11 @@ class ExpenseRequest extends Model
         self::STATUS_CANCELLED => 'Dibatalkan',
     ];
 
+    public const PAYMENT_METHODS = ['Transfer', 'Tunai', 'Giro', 'Cek'];
+
     protected $fillable = [
-        'number', 'request_date', 'cabang_id', 'requested_by', 'payee', 'description', 'amount', 'status',
-        'approved_by', 'approved_at', 'approval_notes', 'paid_by', 'paid_at', 'payment_coa_id',
+        'number', 'request_date', 'cabang_id', 'requested_by', 'payee', 'payee_account', 'reference_number', 'description', 'amount', 'status',
+        'approved_by', 'approved_at', 'approval_notes', 'paid_by', 'paid_at', 'payment_coa_id', 'payment_method',
         'cash_bank_transaction_id', 'attachment_path', 'cancel_reason',
     ];
 

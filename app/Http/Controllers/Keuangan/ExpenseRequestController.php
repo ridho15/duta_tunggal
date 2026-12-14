@@ -154,9 +154,10 @@ class ExpenseRequestController extends Controller
         $data = $request->validate([
             'payment_coa_id' => ['required', 'integer'],
             'paid_date' => ['required', 'date', 'before_or_equal:today'],
+            'payment_method' => ['nullable', 'in:'.implode(',', \App\Models\ExpenseRequest::PAYMENT_METHODS)],
         ], ['payment_coa_id.required' => 'Pilih akun Kas / Bank yang dipakai membayar.', 'paid_date.before_or_equal' => 'Tanggal bayar tidak boleh di masa depan.']);
 
-        return $this->act(fn () => $this->service->pay($paymentRequest, Auth::user(), (int) $data['payment_coa_id'], $data['paid_date']), $paymentRequest, 'Pembayaran tercatat di Kas & Bank dan jurnal sudah dibuat. Voucher siap dicetak.');
+        return $this->act(fn () => $this->service->pay($paymentRequest, Auth::user(), (int) $data['payment_coa_id'], $data['paid_date'], $data['payment_method'] ?? 'Transfer'), $paymentRequest, 'Pembayaran tercatat di Kas & Bank dan jurnal sudah dibuat. Voucher siap dicetak.');
     }
 
     public function cancel(Request $request, ExpenseRequest $paymentRequest): RedirectResponse
@@ -207,6 +208,8 @@ class ExpenseRequestController extends Controller
         return $request->validate([
             'request_date' => ['required', 'date'],
             'payee' => ['required', 'string', 'max:255'],
+            'payee_account' => ['nullable', 'string', 'max:255'],
+            'reference_number' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:1000'],
             'cabang_id' => ['nullable', 'integer', 'exists:cabangs,id'],
             'lines' => ['required', 'array', 'min:1'],

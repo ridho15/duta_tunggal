@@ -601,7 +601,10 @@ $this->assertNotBelowCostPrice($validated['items']);
             'quotationItem.product.uom',
         ]);
 
-        $pdf = Pdf::loadView('pdf.quotation', compact('quotation'))
+        // Versi "tanpa PPN" (customer old-fashion): kolom DPP/PPN disembunyikan, harga & total ditampilkan inklusif.
+        $inklusif = request()->boolean('inklusif');
+
+        $pdf = Pdf::loadView('pdf.quotation', compact('quotation', 'inklusif'))
             ->setPaper('a4', 'landscape');
 
         $filename = 'Quotation-' . str_replace('/', '-', $quotation->quotation_number) . '.pdf';

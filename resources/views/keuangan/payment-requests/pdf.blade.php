@@ -37,6 +37,8 @@
         $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
         $sig = fn ($role) => $req->signatures->firstWhere('role', $role);
         $words = \App\Services\DocumentPrintBuilder::terbilang((float) $req->amount);
+        $ourAccount = \App\Models\CashBankAccount::query()->where('coa_id', $req->payment_coa_id)->first();
+        $sentDate = $req->cashBankTransaction?->date ?? $req->paid_at;
     @endphp
 
     <table class="head"><tr>
@@ -53,8 +55,10 @@
     </tr></table>
 
     <table class="info">
-        <tr><td class="l">Dibayar kepada</td><td class="b">{{ $req->payee }}</td><td class="l">Tanggal bayar</td><td>{{ $req->paid_at?->translatedFormat('d F Y') }}</td></tr>
+        <tr><td class="l">Dibayar kepada</td><td class="b">{{ $req->payee }}</td><td class="l">Tanggal dana dikirim</td><td>{{ $sentDate ? \Illuminate\Support\Carbon::parse($sentDate)->translatedFormat('d F Y') : '-' }}</td></tr>
+        <tr><td class="l">Rekening penerima</td><td>{{ $req->payee_account ?: '-' }}</td><td class="l">Metode bayar</td><td>{{ $req->payment_method ?: '-' }}</td></tr>
         <tr><td class="l">Keperluan</td><td>{{ $req->description }}</td><td class="l">Dibayar dari</td><td>{{ $req->paymentCoa?->code }} {{ $req->paymentCoa?->name }}</td></tr>
+        <tr><td class="l">No. referensi</td><td>{{ $req->reference_number ?: '-' }}</td><td class="l">Rekening kita</td><td>{{ $ourAccount && $ourAccount->account_number ? trim(($ourAccount->bank_name ?: '').' '.$ourAccount->account_number) : '-' }}</td></tr>
         <tr><td class="l">Diminta oleh</td><td>{{ $req->requester?->name }} ({{ $req->request_date?->format('d/m/Y') }})</td><td class="l">Cabang</td><td>{{ $req->cabang?->nama ?? '-' }}</td></tr>
     </table>
 

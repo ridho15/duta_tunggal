@@ -390,7 +390,10 @@ class HelperController extends Controller
                 'force-delete',
                 'request-approve',
                 'reject',
-                'approve'
+                'approve',
+                // Menyetujui penawaran di bawah harga batas; dikecualikan dari Sales Manager/Sales/CS di RoleSeeder,
+                // sehingga hanya Owner/Super Admin (semua izin) atau penyetuju yang ditunjuk yang memilikinya.
+                'approve below-floor'
             ],
             'quotation item' => [
                 'view any',
@@ -806,6 +809,7 @@ class HelperController extends Controller
         $descs['response sales order'] = 'Memberi jawaban (terima/tolak) atas permintaan sales order';
         $descs['request-approve quotation'] = 'Meminta persetujuan pada quotation';
         $descs['approve quotation'] = 'Menyetujui quotation';
+        $descs['approve below-floor quotation'] = 'Menyetujui quotation dengan harga di bawah harga batas (penyetuju khusus)';
         $descs['reject quotation'] = 'Menolak quotation';
         $descs['submit voucher request'] = 'Mengirimkan permintaan voucher';
         $descs['approve voucher request'] = 'Menyetujui permintaan voucher';

@@ -157,6 +157,10 @@ class PdfPreviewController extends Controller
             $viewData['doc'] = app(\App\Services\SuratJalanDocumentBuilder::class)->build($record);
         }
 
+        // Versi "tanpa PPN" (customer old-fashion) untuk Sales Order / Quotation: DPP & PPN disembunyikan,
+        // harga satuan & subtotal ditampilkan inklusif. Blade lain mengabaikan flag ini.
+        $viewData['inklusif'] = request()->boolean('inklusif');
+
         $pdf = Pdf::loadView($config['blade'], $viewData)
             ->setPaper($config['paper'], $config['orientation']);
 

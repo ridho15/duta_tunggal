@@ -23,9 +23,12 @@ class CreditExposure
     /** @return float piutang berjalan (Σ sisa AR aktif belum lunas/partial) */
     public function receivables(Customer $customer): float
     {
-        return (float) (self::withoutLegacyInvoices(AccountReceivable::where('customer_id', $customer->id), 'invoice_id')
+        $ar = (float) (self::withoutLegacyInvoices(AccountReceivable::where('customer_id', $customer->id), 'invoice_id')
             ->where('remaining', '>', 0)
             ->sum('remaining') ?? 0);
+
+        // Giro / cek yang belum cair tetap menyedot plafon kredit (Ko Handy 14 Des 2026).
+        return $ar + GiroReceiptService::pendingAmount((int) $customer->id);
     }
 
     /** Masa transisi: invoice migrasi V1 (LEGACY-) tidak dihitung sampai akhir sales.controls.ignore_legacy_ar_until. */

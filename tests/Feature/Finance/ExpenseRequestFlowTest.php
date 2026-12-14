@@ -56,7 +56,7 @@ it('alur lengkap: staf ajukan, manager setujui, kasir bayar, jurnal & voucher be
     $this->actingAs($this->staff)->post(route('signature.update'), ['signature_data' => $png])->assertRedirect(route('signature.edit'));
     expect($this->staff->fresh()->signature)->not->toBeNull();
 
-    $this->post(route('keuangan.payment-requests.store'), prPayload(['submit_now' => 1]))->assertRedirect();
+    $this->post(route('keuangan.payment-requests.store'), prPayload(['submit_now' => 1, 'payee_account' => 'BCA 1234567890 a.n. Jaya Motor', 'reference_number' => 'KW-0099']))->assertRedirect();
     $req = ExpenseRequest::sole();
     expect((float) $req->amount)->toBe(500000.0)->and($req->status)->toBe('submitted')
         ->and($req->signatureFor('requested')?->signature_path)->not->toBeNull();
@@ -72,7 +72,7 @@ it('alur lengkap: staf ajukan, manager setujui, kasir bayar, jurnal & voucher be
 
     // manager bukan pembayar; kasir membayar
     $this->post(route('keuangan.payment-requests.pay', $req), ['payment_coa_id' => $this->kas->id, 'paid_date' => now()->toDateString()])->assertSessionHas('error');
-    $this->actingAs($this->kasir)->post(route('keuangan.payment-requests.pay', $req), ['payment_coa_id' => $this->kas->id, 'paid_date' => now()->toDateString()])
+    $this->actingAs($this->kasir)->post(route('keuangan.payment-requests.pay', $req), ['payment_coa_id' => $this->kas->id, 'paid_date' => now()->subDay()->toDateString(), 'payment_method' => 'Tunai'])
         ->assertRedirect();
     $req->refresh();
     expect($req->status)->toBe('paid')->and($req->cash_bank_transaction_id)->not->toBeNull();
@@ -85,7 +85,8 @@ it('alur lengkap: staf ajukan, manager setujui, kasir bayar, jurnal & voucher be
     $this->get(route('keuangan.payment-requests.pdf', $req))->assertOk()->assertHeader('content-type', 'application/pdf');
     $html = view('keuangan.payment-requests.pdf', ['req' => $req->load(['lines.coa', 'requester', 'approver', 'payer', 'cabang', 'paymentCoa', 'cashBankTransaction', 'signatures']),
         'company' => app(\App\Services\DocumentPrintBuilder::class)->company(null, false)])->render();
-    expect($html)->toContain('BUKTI PENGELUARAN KAS / BANK')->toContain($this->manager->name)->toContain($this->kasir->name)->toContain('Lima ratus ribu');
+    expect($html)->toContain('BUKTI PENGELUARAN KAS / BANK')->toContain($this->manager->name)->toContain($this->kasir->name)->toContain('Lima ratus ribu')
+        ->toContain('BCA 1234567890 a.n. Jaya Motor')->toContain('KW-0099')->toContain('Tunai')->toContain(now()->subDay()->translatedFormat('d F Y'));
 });
 
 it('nominal di atas 5 juta: Sales Manager tidak boleh, Finance Manager boleh; ditolak bisa diperbaiki & diajukan ulang', function () {

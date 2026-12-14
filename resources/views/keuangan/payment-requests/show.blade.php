@@ -27,6 +27,9 @@
             <x-ui.created-at variant="line" class="mt-0.5" :model="$req" />
             <p class="mt-1 text-sm text-gray-700">{{ $req->description }}</p>
             <p class="mt-1 text-sm text-gray-700">Dibayar kepada <b>{{ $req->payee }}</b> · {{ $req->cabang?->nama }} · {{ $req->request_date?->translatedFormat('d M Y') }}</p>
+            @if ($req->payee_account || $req->reference_number || $req->payment_method)
+                <p class="mt-1 text-sm text-gray-700">{{ collect([$req->payee_account ? 'Rek. penerima: '.$req->payee_account : null, $req->reference_number ? 'Ref: '.$req->reference_number : null, $req->payment_method ? 'Metode: '.$req->payment_method : null])->filter()->implode(' · ') }}</p>
+            @endif
         </div>
         <div class="text-left lg:text-right">
             <p class="text-xs font-semibold text-gray-600">Total</p>
@@ -139,7 +142,7 @@
         <section class="bg-white rounded-2xl border border-[#86efac] p-4" aria-labelledby="bayar">
             <h2 id="bayar" class="text-sm font-bold text-gray-900">Bayar</h2>
             <p class="mt-1 text-xs text-gray-700">Kas / Bank keluar {{ $rp($req->amount) }}.</p>
-            <form method="POST" action="{{ route('keuangan.payment-requests.pay', $req) }}" class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <form method="POST" action="{{ route('keuangan.payment-requests.pay', $req) }}" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                 @csrf
                 <label class="text-xs font-semibold text-gray-700 sm:col-span-1">Dibayar dari
                     <select name="payment_coa_id" required class="cursor-pointer mt-1 {{ $field }}">
@@ -149,11 +152,19 @@
                         @endforeach
                     </select>
                 </label>
-                <label class="text-xs font-semibold text-gray-700">Tanggal bayar
+                <label class="text-xs font-semibold text-gray-700">Metode bayar
+                    <select name="payment_method" required class="cursor-pointer mt-1 {{ $field }}">
+                        @foreach (\App\Models\ExpenseRequest::PAYMENT_METHODS as $m)
+                            <option value="{{ $m }}" @selected(old('payment_method', 'Transfer') === $m)>{{ $m }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs font-semibold text-gray-700">Tanggal dana dikirim
                     <input type="date" name="paid_date" required value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" class="mt-1 {{ $field }}">
                 </label>
                 <button class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Bayar &amp; tanda tangani</button>
-                @error('payment_coa_id')<p class="sm:col-span-3 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                @error('payment_method')<p class="sm:col-span-2 lg:col-span-4 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                @error('payment_coa_id')<p class="sm:col-span-2 lg:col-span-4 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
             </form>
         </section>
     @endif

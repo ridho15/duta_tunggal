@@ -15,6 +15,9 @@ return [
         'enabled' => (bool) env('DIAGNOSTIC_SQL', false),
         'username' => env('DIAGNOSTIC_DB_USERNAME'),
         'password' => env('DIAGNOSTIC_DB_PASSWORD'),
+        // Tanpa user DB khusus di atas, query jalan sebagai user aplikasi (hak penuh, hanya ditahan READ ONLY + penyaring).
+        // Default-tolak: endpoint menolak dijalankan tanpa user khusus, kecuali sengaja di-set true.
+        'allow_app_user' => (bool) env('DIAGNOSTIC_SQL_ALLOW_APP_USER', false),
         'max_rows' => 1000,
         'timeout_seconds' => 20,
     ],

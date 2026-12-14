@@ -40,6 +40,10 @@ class UserFactory extends Factory
             'email_verified_at' => date('Y-m-d H:i:s'),
             'password' => static::$password ??= bcrypt('password'),
             'remember_token' => bin2hex(random_bytes(5)),
+            // User uji default lintas cabang (seperti dulu saat CabangScope melewati user tanpa cabang_id).
+            // Tes yang menguji pembatasan cabang menimpa ini secara eksplisit. Tidak memengaruhi user produksi
+            // (dibuat lewat UI dengan manage_type dipilih manual).
+            'manage_type' => ['all'],
         ];
     }
 
