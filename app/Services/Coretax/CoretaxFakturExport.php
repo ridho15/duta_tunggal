@@ -307,10 +307,19 @@ class CoretaxFakturExport
     private function line(string $kind, string $code, string $name, string $unit, float $qty, float $dpp, float $ppn, float $rate): array
     {
         $nilaiLain = self::isNilaiLain($rate);
+        $dpp = round($dpp, 2);
+        // Coretax menghitung DPP = Harga Satuan (2 desimal) x Jumlah - Total Diskon. Harga satuan DPP/qty yang tidak habis dibagi
+        // (mis. 92.666,666..) dibulatkan Coretax ke 2 desimal sehingga DPP selisih Rp 1. Harga dibulatkan ke atas 2 desimal dan
+        // kelebihannya ditulis sebagai Total Diskon, agar DPP Coretax sama persis dengan DPP faktur.
+        $price = round($dpp / $qty, 2);
+        if (abs(round($price * $qty, 2) - $dpp) > 0.001) {
+            $price = ceil(round($dpp / $qty * 100, 6)) / 100;
+        }
+        $discount = max(0.0, round($price * $qty - $dpp, 2));
 
         return [
             'kind' => $kind, 'code' => $code, 'name' => $name, 'unit' => $unit,
-            'price' => $dpp / $qty, 'qty' => $qty, 'dpp' => round($dpp, 2),
+            'price' => $price, 'discount' => $discount, 'qty' => $qty, 'dpp' => $dpp,
             'dpp_nilai_lain' => $nilaiLain ? round($dpp * 11 / 12) : round($dpp, 2),
             'rate' => $nilaiLain ? 12.0 : $rate, 'ppn' => round($ppn),
         ];
@@ -369,7 +378,7 @@ class CoretaxFakturExport
                 $text($detail, "E{$drow}", $l['unit']);
                 $detail->setCellValue("F{$drow}", $num($l['price']));
                 $detail->setCellValue("G{$drow}", $num($l['qty']));
-                $detail->setCellValue("H{$drow}", 0);
+                $detail->setCellValue("H{$drow}", $num($l['discount'] ?? 0));
                 $detail->setCellValue("I{$drow}", $num($l['dpp']));
                 $detail->setCellValue("J{$drow}", $num($l['dpp_nilai_lain']));
                 $detail->setCellValue("K{$drow}", $num($l['rate']));
