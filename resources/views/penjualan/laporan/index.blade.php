@@ -52,7 +52,7 @@
             $modes = [
                 'invoice' => [
                     'label' => 'Penjualan (Invoice)',
-                    'badge' => 'Akrual & Margin',
+                    'badge' => $showCost ? 'Akrual & Margin' : 'Akrual',
                     'icon' =>
                         '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>',
                 ],
@@ -121,7 +121,7 @@
 
                 <div class="space-y-3">
                     {{-- Row 1: 4 Kartu Kinerja Finansial Utama --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $showCost ? 'lg:grid-cols-4' : '' }} gap-3.5">
                         {{-- Total Penjualan --}}
                         <div
                             class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4.5 flex flex-col justify-between">
@@ -144,6 +144,7 @@
                             </div>
                         </div>
 
+                        @if ($showCost)
                         {{-- Total HPP --}}
                         <div
                             class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4.5 flex flex-col justify-between">
@@ -187,6 +188,8 @@
                                 <span class="text-[11px] text-emerald-800/80 font-medium mt-0.5 block">Laba kotor penjualan</span>
                             </div>
                         </div>
+
+                        @endif
 
                         {{-- Piutang Belum Tertagih --}}
                         <div
@@ -306,7 +309,6 @@
                     @foreach ($summaryLines as $label => $val)
                         @php
                             $isHighlight =
-                                str_contains(strtolower($label), 'margin') ||
                                 str_contains(strtolower($label), 'nilai') ||
                                 str_contains(strtolower($label), 'dpp');
                         @endphp
@@ -444,9 +446,11 @@
                                 <th class="px-3.5 py-3 text-right">DPP</th>
                                 <th class="px-3.5 py-3 text-right">PPN</th>
                                 <th class="px-3.5 py-3 text-right font-black">Grand Total</th>
+                                @if ($showCost)
                                 <th class="px-3.5 py-3 text-right">HPP</th>
                                 <th class="px-3.5 py-3 text-right">Margin (Rp)</th>
                                 <th class="px-3.5 py-3 text-right">Margin %</th>
+                                @endif
                                 <th class="px-3.5 py-3 text-center">Status Bayar</th>
                             </tr>
                         </thead>
@@ -479,6 +483,7 @@
                                     <td class="px-3.5 py-2.5 text-right font-mono font-extrabold text-gray-900">
                                         Rp {{ number_format($r['total'], 0, ',', '.') }}
                                     </td>
+                                    @if ($showCost)
                                     <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">
                                         Rp {{ number_format($r['hpp'], 0, ',', '.') }}
                                         @if ($r['hpp_estimated'])
@@ -493,6 +498,7 @@
                                         class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
                                         {{ number_format($r['margin_pct'], 1, ',', '.') }}%
                                     </td>
+                                    @endif
                                     <td class="px-3.5 py-2.5 text-center">
                                         @php
                                             $pStatus = $r['payment_status'];
@@ -515,7 +521,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="text-center py-12 text-gray-400">
+                                    <td colspan="{{ $showCost ? 11 : 8 }}" class="text-center py-12 text-gray-400">
                                         <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
@@ -541,9 +547,11 @@
                                 <th class="px-3.5 py-3 text-center">Status</th>
                                 <th class="px-3.5 py-3 text-right">Kuantitas</th>
                                 <th class="px-3.5 py-3 text-right">DPP Nilai Jual</th>
+                                @if ($showCost)
                                 <th class="px-3.5 py-3 text-right">HPP Stok</th>
                                 <th class="px-3.5 py-3 text-right">Margin</th>
                                 <th class="px-3.5 py-3 text-right">Margin %</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -580,6 +588,7 @@
                                     <td class="px-3.5 py-2.5 text-right font-mono text-gray-700">
                                         Rp {{ number_format($r['dpp'], 0, ',', '.') }}
                                     </td>
+                                    @if ($showCost)
                                     <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">
                                         Rp {{ number_format($r['hpp'], 0, ',', '.') }}
                                     </td>
@@ -591,10 +600,11 @@
                                         class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
                                         {{ number_format($r['margin_pct'], 1, ',', '.') }}%
                                     </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="11" class="text-center py-12 text-gray-400">
+                                    <td colspan="{{ $showCost ? 11 : 8 }}" class="text-center py-12 text-gray-400">
                                         <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"

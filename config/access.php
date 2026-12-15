@@ -44,6 +44,13 @@ return [
         'penjualan.invoices.ppn' => ['Accounting', 'Finance Manager', 'Admin Keuangan'],
     ],
 
+    // Aksi yang bawaannya hanya tercentang untuk peran ini (+ super_roles; peran duplikat dinilai dari peran asalnya).
+    // Beda dengan limited_actions: peran lain tetap boleh dicentang manual di Peran & Hak Akses.
+    // HPP & margin Laporan Penjualan: bawaan hanya Owner (keputusan Ko Handy 15 Des 2026); peran lain dicentang manual.
+    'action_default_roles' => [
+        'penjualan.laporan.margin' => [],
+    ],
+
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
     // boleh mencetak semua (keputusan Ko Handy 27 Nov 2026).
     'receipt_voucher_all_roles' => ['Finance Manager'],
@@ -175,6 +182,8 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index']],
                         'print' => ['Cetak PDF', ['pdf']],
+                        // HPP, margin & laba kotor di halaman, PDF dan Excel (keputusan Ko Handy 15 Des 2026)
+                        'margin' => ['Lihat HPP & Margin', []],
                     ],
                     'export_suffixes' => ['excel'],
                 ],

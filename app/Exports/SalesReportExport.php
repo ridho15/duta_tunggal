@@ -18,13 +18,17 @@ class SalesReportExport implements FromCollection, WithHeadings, WithStyles, Wit
 
     protected string $mode;
 
+    /** false = kolom HPP/margin dibuang (peran tanpa akses penjualan.laporan.margin) */
+    protected bool $showCost;
+
     /**
      * @param  \Illuminate\Database\Eloquent\Builder  $query  query dari SalesReportService::query()
      * @param  string|null  $mode  invoice | delivery | order; bila kosong disimpulkan dari model query
      */
-    public function __construct($query, ?string $mode = null)
+    public function __construct($query, ?string $mode = null, bool $showCost = true)
     {
         $this->query = $query;
+        $this->showCost = $showCost;
         $this->mode = $mode ?? match (true) {
             $query->getModel() instanceof \App\Models\Invoice => SalesReportService::MODE_INVOICE,
             $query->getModel() instanceof \App\Models\DeliveryOrder => SalesReportService::MODE_DELIVERY,
@@ -34,12 +38,28 @@ class SalesReportExport implements FromCollection, WithHeadings, WithStyles, Wit
 
     public function collection()
     {
-        return app(SalesReportService::class)->exportCollectionFromQuery($this->query);
+        $rows = app(SalesReportService::class)->exportCollectionFromQuery($this->query);
+        if ($this->showCost) {
+            return $rows;
+        }
+        $drop = $this->costIndexes();
+
+        return $rows->map(fn ($row) => is_array($row) ? SalesReportService::dropColumns($row, $drop) : $row);
     }
 
     public function headings(): array
     {
+        return $this->showCost ? $this->allHeadings() : SalesReportService::dropColumns($this->allHeadings(), $this->costIndexes());
+    }
+
+    private function allHeadings(): array
+    {
         return app(SalesReportService::class)->exportHeadings($this->mode);
+    }
+
+    private function costIndexes(): array
+    {
+        return SalesReportService::costColumnIndexes($this->allHeadings());
     }
 
     public function styles(Worksheet $sheet)
