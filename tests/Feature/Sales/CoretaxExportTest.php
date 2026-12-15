@@ -150,16 +150,22 @@ it('Multi: satu workbook berisi 3 faktur, sel & tipe data sesuai template, nilai
         ->and($d->getCell('C5')->getValue())->toBe('000000')->and($d->getCell('C5')->getDataType())->toBe('s')
         ->and($d->getCell('D5')->getValue())->toBe('Ongkos Kirim')
         ->and($col('E'))->toBe(['UM.0021', 'UM.0021', 'UM.0021', 'UM.0030', 'UM.0021'])
-        ->and((float) $d->getCell('F2')->getValue())->toEqualWithDelta(1286486 / 3, 0.000001)
+        ->and((float) $d->getCell('F2')->getValue())->toBe(428828.67)   // 1.286.486 / 3, dibulatkan ke atas 2 desimal
         ->and($d->getCell('F2')->getStyle()->getNumberFormat()->getFormatCode())->toBe('###0.00')
         ->and($col('G'))->toEqual([3, 3, 6, 1, 1])
-        ->and($col('H'))->toEqual([0, 0, 0, 0, 0])
+        ->and($col('H'))->toEqual([0.01, 0.02, 0, 0, 0])   // 428.828,67 x 3 = 1.286.486,01; 33.333,34 x 3 = 100.000,02
         ->and($col('I'))->toEqual([1286486, 100000, 930000, 50000, 100000])
         ->and($col('J'))->toEqual([1179279, 91667, 852500, 45833, 91667])
         ->and($col('K'))->toEqual([12, 12, 12, 12, 12])
         ->and($col('L'))->toEqual([141514, 11000, 102300, 5500, 11000])
         ->and($col('M'))->toEqual([0, 0, 0, 0, 0])
         ->and($d->getCell('A7')->getValue())->toBe('END');
+    // Cara Coretax menghitung DPP: Harga Satuan x Jumlah - Total Diskon harus sama persis dengan kolom DPP
+    foreach (range(2, 6) as $r) {
+        $price = round((float) $d->getCell("F{$r}")->getValue(), 2);
+        expect(round($price * (float) $d->getCell("G{$r}")->getValue() - (float) $d->getCell("H{$r}")->getValue(), 2))
+            ->toEqual((float) $d->getCell("I{$r}")->getValue());
+    }
     // PPN file = PPN invoice (yang dijurnal)
     expect(array_sum($col('L')))->toEqual((float) $this->a->tax + (float) $this->b->tax + (float) $this->c->tax);
 
@@ -345,6 +351,7 @@ it('customer PRI (perorangan) diekspor dengan NIK: kolom NPWP 0000, Jenis ID Nat
         ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'NIK customer perorangan'));
 });
 
+<<<<<<< HEAD
 it('ekspor faktur mewarisi kode Coretax kategori bila produk masih 000000 atau kosong', function () {
     $cat = ProductCategory::findOrFail($this->ctx['product']->product_category_id);
     $cat->update(['coretax_code' => '741100']);
@@ -359,4 +366,24 @@ it('ekspor faktur mewarisi kode Coretax kategori bila produk masih 000000 atau k
 
     expect($d->getCell('C2')->getValue())->toBe('741100')
         ->and($d->getCell('C2')->getDataType())->toBe('s');
+=======
+it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-20261214-0056 & 0007, selisih Rp 1)', function () {
+    $d = ctaxInvoice($this->ctx, 'INV/UJI/0056', $this->so, 'Eksklusif', [
+        ['quantity' => 100, 'price' => 92666.66, 'subtotal' => 9266666, 'tax_amount' => 1019334, 'total' => 10286000, 'tax_rate' => 11],
+        ['quantity' => 7, 'price' => 2858676.57, 'subtotal' => 20010736, 'tax_amount' => 2201182, 'total' => 22211918, 'tax_rate' => 11],
+    ], ['ppn_rate' => 11]);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id]]);
+    $res->assertOk();
+    [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    foreach ([2 => 9266666.0, 3 => 20010736.0] as $r => $dpp) {
+        $price = (float) $det->getCell("F{$r}")->getValue();
+        expect(round($price, 2))->toBe($price)
+            ->and(round($price * (float) $det->getCell("G{$r}")->getValue() - (float) $det->getCell("H{$r}")->getValue(), 2))->toBe($dpp)
+            ->and((float) $det->getCell("I{$r}")->getValue())->toBe($dpp);
+    }
+    expect((float) $det->getCell('L2')->getValue())->toBe(1019334.0)
+        ->and((float) $det->getCell('L3')->getValue())->toBe(2201182.0);
+>>>>>>> 5cab2b8949618779fd8912e153f6b474f1cf3179
 });
