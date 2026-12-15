@@ -71,14 +71,14 @@ it('PDF dan Excel tanpa centang tidak memuat kolom maupun ringkasan HPP/margin',
     }
 });
 
-it('bawaan: akunting tercentang, sales manager & admin gudang tidak', function () {
+it('bawaan: hanya Owner; peran lain termasuk akunting tidak tercentang', function () {
     $keys = fn (string $name) => AccessDefaults::keysFor(Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']));
 
-    expect($keys('Accounting'))->toContain('penjualan.laporan.margin')
-        ->and($keys('Finance Manager'))->toContain('penjualan.laporan.margin')
-        ->and($keys('Sales Manager'))->not->toContain('penjualan.laporan.margin')
-        ->and($keys('Admin Inventory'))->not->toContain('penjualan.laporan.margin');
+    foreach (['Accounting', 'Finance Manager', 'Sales Manager', 'Admin Inventory'] as $name) {
+        expect($keys($name))->not->toContain('penjualan.laporan.margin');
+    }
+    expect(AccessDefaults::defaultFor(Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']), 'penjualan.laporan.margin'))->toBeTrue();
 
-    $copy = Role::create(['name' => 'Akunting Cabang 2', 'guard_name' => 'web', 'base_role' => 'Accounting']);
-    expect(AccessDefaults::defaultFor($copy, 'penjualan.laporan.margin'))->toBeTrue();
+    $owner = marginUser(Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']));
+    $this->actingAs($owner)->get(route('penjualan.laporan.index', ['mode' => 'invoice']))->assertOk()->assertSee('Laba Kotor');
 });

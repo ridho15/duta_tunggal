@@ -46,9 +46,9 @@ return [
 
     // Aksi yang bawaannya hanya tercentang untuk peran ini (+ super_roles; peran duplikat dinilai dari peran asalnya).
     // Beda dengan limited_actions: peran lain tetap boleh dicentang manual di Peran & Hak Akses.
-    // HPP & margin Laporan Penjualan hanya untuk akunting: keputusan Ko Handy 15 Des 2026.
+    // HPP & margin Laporan Penjualan: bawaan hanya Owner (keputusan Ko Handy 15 Des 2026); peran lain dicentang manual.
     'action_default_roles' => [
-        'penjualan.laporan.margin' => ['Accounting', 'Finance Manager', 'Admin Keuangan', 'Auditor'],
+        'penjualan.laporan.margin' => [],
     ],
 
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
