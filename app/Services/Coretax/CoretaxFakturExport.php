@@ -147,11 +147,22 @@ class CoretaxFakturExport
         // Pembeli: customer dari SO faktur
         $customer = self::customerOf($invoice);
         $buyer = null;
+        $buyerIsNik = false;
         if (! $customer) {
             $reason('Faktur tidak terhubung ke Sales Order / customer.', 'Periksa sumber faktur (Surat Jalan / SO) atau hubungi admin sistem.');
         } else {
-            $buyer = self::normalizeNpwp($customer->nik_npwp);
-            if ($buyer === null) {
+            // PRI (perorangan) dilaporkan dengan NIK (Jenis ID "National ID", kolom NPWP diisi 0000...); PKP dengan NPWP (TIN).
+            $buyerIsNik = strtoupper(trim((string) $customer->tipe)) === 'PRI';
+            $buyer = $buyerIsNik
+                ? (strlen($nik = preg_replace('/\D/', '', (string) $customer->nik_npwp)) === 16 && trim($nik, '0') !== '' ? $nik : null)
+                : self::normalizeNpwp($customer->nik_npwp);
+            if ($buyer === null && $buyerIsNik) {
+                $reason(
+                    'NIK customer perorangan (PRI) ' . $customer->name . ' ' . (trim((string) $customer->nik_npwp) === '' ? 'kosong' : 'tidak 16 digit (' . $customer->nik_npwp . ')') . '.',
+                    'Isi NIK 16 digit di Master Customer, atau ubah Tipe Customer ke PKP bila yang diisi NPWP.',
+                    'master.customers.edit', $customer->id
+                );
+            } elseif ($buyer === null) {
                 $reason(
                     'NIK/NPWP customer ' . $customer->name . ' ' . (trim((string) $customer->nik_npwp) === '' ? 'kosong' : 'tidak 15/16 digit (' . $customer->nik_npwp . ')') . '.',
                     'Isi NIK/NPWP 16 digit di Master Customer.',
@@ -269,12 +280,13 @@ class CoretaxFakturExport
             'invoice_id' => $invoice->id,
             'seller_npwp' => $seller,
             'date' => $invoice->invoice_date?->format('d/m/Y'),
-            'kode_transaksi' => $facility['kode_transaksi'] ?? (abs($rate - 12.0) < 0.0001 ? '04' : '01'),
+            'kode_transaksi' => $facility['kode_transaksi'] ?? (self::isNilaiLain($rate) ? '04' : '01'),
             'keterangan' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['keterangan'] : null,
             'dokumen' => $facility['dokumen'] ?? null,
             'cap' => $facility && self::needsFacilityDetail($facility['kode_transaksi']) ? $facility['cap'] : null,
             'referensi' => (string) $invoice->invoice_number,
             'buyer_npwp' => $buyer,
+            'buyer_is_nik' => $buyerIsNik,
             'buyer_name' => $name,
             'buyer_address' => trim((string) $customer->address),
             'buyer_email' => trim((string) $customer->email),
@@ -283,15 +295,24 @@ class CoretaxFakturExport
     }
 
     /** Baris DetailFaktur dari nilai faktur: DPP Nilai Lain = 11/12 DPP (tarif 12%), PPN = PPN faktur dibulatkan ke rupiah. */
+    /**
+     * PPN efektif 11% (faktur V2 bertarif 11%) dan 12% atas DPP Nilai Lain sama-sama dilaporkan di Coretax sebagai
+     * kode 04: tarif 12% x DPP Nilai Lain 11/12 (PMK 131/2024), nilai PPN tetap sama. Sama dengan yang dipakai di V1.
+     */
+    private static function isNilaiLain(float $rate): bool
+    {
+        return abs($rate - 12.0) < 0.0001 || abs($rate - 11.0) < 0.0001;
+    }
+
     private function line(string $kind, string $code, string $name, string $unit, float $qty, float $dpp, float $ppn, float $rate): array
     {
-        $nilaiLain = abs($rate - 12.0) < 0.0001;
+        $nilaiLain = self::isNilaiLain($rate);
 
         return [
             'kind' => $kind, 'code' => $code, 'name' => $name, 'unit' => $unit,
             'price' => $dpp / $qty, 'qty' => $qty, 'dpp' => round($dpp, 2),
             'dpp_nilai_lain' => $nilaiLain ? round($dpp * 11 / 12) : round($dpp, 2),
-            'rate' => $rate, 'ppn' => round($ppn),
+            'rate' => $nilaiLain ? 12.0 : $rate, 'ppn' => round($ppn),
         ];
     }
 
@@ -327,8 +348,9 @@ class CoretaxFakturExport
             $text($faktur, "G{$row}", $f['referensi']);
             $text($faktur, "H{$row}", $f['cap'] ?? null);
             $text($faktur, "I{$row}", $f['seller_npwp'] . '000000');
-            $text($faktur, "J{$row}", $f['buyer_npwp']);
-            $text($faktur, "K{$row}", 'TIN');
+            $isNik = $f['buyer_is_nik'] ?? false;
+            $text($faktur, "J{$row}", $isNik ? '0000000000000000' : $f['buyer_npwp']);
+            $text($faktur, "K{$row}", $isNik ? 'National ID' : 'TIN');
             $text($faktur, "L{$row}", 'IDN');
             $text($faktur, "M{$row}", $f['buyer_npwp']);
             $text($faktur, "N{$row}", $f['buyer_name']);

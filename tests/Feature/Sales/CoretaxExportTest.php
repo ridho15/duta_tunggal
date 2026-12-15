@@ -62,7 +62,7 @@ beforeEach(function () {
     Cache::flush();
     $this->ctx = stkContext();
     $this->ctx['cabang']->update(['npwp' => '98.765.432.1-098.765']);                 // 15 digit lama -> 0987654321098765
-    $this->ctx['customer']->update(['nik_npwp' => '01.234.567.8-901.234', 'perusahaan' => 'PT Pembeli Uji', 'address' => 'Jl. Uji No. 1', 'email' => '']);
+    $this->ctx['customer']->update(['tipe' => 'PKP', 'nik_npwp' => '01.234.567.8-901.234', 'perusahaan' => 'PT Pembeli Uji', 'address' => 'Jl. Uji No. 1', 'email' => '']);
     UnitOfMeasure::whereKey($this->ctx['product']->uom_id)->update(['coretax_code' => 'UM.0021']);
     $this->ctx['product']->update(['coretax_code' => '741200']);
     $this->owner = ctaxUser($this->ctx, 'Owner');
@@ -78,7 +78,7 @@ beforeEach(function () {
         ['quantity' => 6, 'price' => 155000, 'subtotal' => 930000, 'tax_amount' => 102300, 'total' => 1032300],
     ], ['shipping_dpp' => 50000, 'shipping_tax' => 5500]);
     // C: customer lain, NPWP 16 digit
-    $other = Customer::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'name' => 'Toko Dua', 'perusahaan' => '', 'nik_npwp' => '1234567890123456',
+    $other = Customer::factory()->create(['cabang_id' => $this->ctx['cabang']->id, 'name' => 'Toko Dua', 'tipe' => 'PKP', 'perusahaan' => '', 'nik_npwp' => '1234567890123456',
         'address' => 'Jl. Dua', 'email' => 'dua@contoh.test']);
     [$so2] = stkSaleOrder($this->ctx, 5, ['customer_id' => $other->id]);
     $this->c = ctaxInvoice($this->ctx, 'INV/UJI/0003', $so2, 'Eksklusif', [
@@ -308,4 +308,39 @@ it('invoice PPN 0% (fasilitas) ikut diekspor: kode transaksi per alasan, 07/08 w
         ['quantity' => 1, 'price' => 1000, 'subtotal' => 1000, 'tax_amount' => 0, 'tax_rate' => 0, 'total' => 1000],
     ], ['ppn_rate' => 0, 'ppn_exempt_reason' => 'Lainnya: SKB 123']);
     expect(collect($export->build($lain->fresh())['reasons'])->pluck('text')->implode(' '))->toContain('Kode transaksi Coretax untuk PPN 0% "Lainnya" belum diatur');
+});
+
+it('faktur bertarif 11% diekspor dengan kode transaksi 04 (tarif 12% x DPP Nilai Lain 11/12), sama seperti V1', function () {
+    $d = ctaxInvoice($this->ctx, 'INV/UJI/0011', $this->so, 'Eksklusif', [
+        ['quantity' => 1, 'price' => 100000, 'subtotal' => 100000, 'tax_amount' => 11000, 'total' => 111000, 'tax_rate' => 11],
+    ], ['ppn_rate' => 11]);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id]]);
+    $res->assertOk();
+    [$f, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    expect($f->getCell('D4')->getValue())->toBe('04')
+        ->and($det->getCell('I2')->getValue())->toBe(100000)   // DPP
+        ->and($det->getCell('J2')->getValue())->toBe(91667)    // DPP Nilai Lain 11/12
+        ->and($det->getCell('K2')->getValue())->toBe(12)       // tarif
+        ->and($det->getCell('L2')->getValue())->toBe(11000);   // PPN sama dengan faktur
+});
+
+it('customer PRI (perorangan) diekspor dengan NIK: kolom NPWP 0000, Jenis ID National ID; PKP tetap TIN', function () {
+    $this->ctx['customer']->update(['tipe' => 'PRI', 'nik_npwp' => '5206024107661249']);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$this->a->id]]);
+    $res->assertOk();
+    [$f] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    expect($f->getCell('J4')->getValue())->toBe('0000000000000000')
+        ->and($f->getCell('K4')->getValue())->toBe('National ID')
+        ->and($f->getCell('L4')->getValue())->toBe('IDN')
+        ->and($f->getCell('M4')->getValue())->toBe('5206024107661249')
+        ->and($f->getCell('Q4')->getValue())->toBe('5206024107661249000000');
+
+    // NIK perorangan harus 16 digit (tidak ditambah 0 seperti NPWP 15 digit).
+    $this->ctx['customer']->update(['nik_npwp' => '520602410766124']);
+    $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$this->a->id]])
+        ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'NIK customer perorangan'));
 });
