@@ -284,11 +284,25 @@ class Access
         foreach (self::keysForLegacyPermissions($user->getDirectPermissions()->pluck('name')->all()) as $key) {
             $keys[$key] = true;
         }
-        foreach (self::overrides($user) as $key => $allowed) {
+        $overrides = self::overrides($user);
+        foreach ($overrides as $key => $allowed) {
             if ($allowed) {
                 $keys[$key] = true;
             } else {
                 unset($keys[$key]);
+            }
+        }
+
+        // Pusat Laporan hanya daftar laporan: siapa pun yang boleh membuka salah satu laporannya boleh membuka daftarnya
+        // (isinya tetap disaring per laporan). Dulu laporan yang dicentang tidak bisa dijangkau bila "Pusat Laporan > Lihat"
+        // tidak ikut dicentang (Admin Inventory V2 2, 15 Des 2026). Pencabutan khusus user tetap dihormati.
+        if (! isset($keys['laporan.pusat.view']) && ($overrides['laporan.pusat.view'] ?? null) !== false) {
+            foreach (\App\Http\Controllers\Laporan\ReportCenterController::REPORTS as [$route]) {
+                $key = self::keyForRoute($route);
+                if ($key !== null && $key !== 'laporan.pusat.view' && isset($keys[$key])) {
+                    $keys['laporan.pusat.view'] = true;
+                    break;
+                }
             }
         }
 

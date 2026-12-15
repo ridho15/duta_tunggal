@@ -36,7 +36,7 @@ class ReportCenterController extends Controller
     private const EXCEL_MAX_ROWS = 50000;
 
     /** Daftar laporan di Pusat Laporan: [route, judul, keterangan singkat, kelompok]. Laporan baru cukup ditambah di sini. */
-    private const REPORTS = [
+    public const REPORTS = [
         ['laporan.ringkasan-bisnis.index', 'Ringkasan Bisnis', 'Laba bulan ini vs bulan lalu, kas, piutang, hutang, stok, tren 12 bulan.', 'Gambaran Usaha'],
         ['laporan.laba-produk-customer.index', 'Laba per Produk & Customer', 'Laba dan rugi per produk dan per customer.', 'Gambaran Usaha'],
         ['laporan.stok-lambat.index', 'Modal Tertahan di Stok', 'Nilai stok yang lama tidak terjual.', 'Gambaran Usaha'],
