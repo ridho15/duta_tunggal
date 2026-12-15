@@ -54,6 +54,14 @@ class SuratJalanDocumentBuilder
         $recipientNames = $groups->flatMap(fn ($g) => $g['recipient_names'])->unique()->values()->all();
         $recipientPhones = $groups->flatMap(fn ($g) => $g['recipient_phones'])->unique()->values()->all();
         $addresses = $groups->flatMap(fn ($g) => $g['addresses'])->unique()->values()->all();
+        // Alamat kirim yang diisi saat membuat SJ menggantikan alamat dari SO (Ko Handy 15 Des 2026)
+        if (filled($suratJalan->ship_to_address)) {
+            $addresses = [trim($suratJalan->ship_to_address)];
+        }
+        if (filled($suratJalan->ship_to_recipient) || filled($suratJalan->ship_to_phone)) {
+            $recipientNames = filled($suratJalan->ship_to_recipient) ? [trim($suratJalan->ship_to_recipient)] : [];
+            $recipientPhones = filled($suratJalan->ship_to_phone) ? [trim($suratJalan->ship_to_phone)] : [];
+        }
         $customers = $groups->flatMap(fn ($g) => $g['customers'])->unique()->values()->all();
 
         $destName = ! empty($recipientNames) ? implode(', ', $recipientNames) : (implode(', ', $customers) ?: '-');

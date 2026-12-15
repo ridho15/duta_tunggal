@@ -136,6 +136,9 @@ class SuratJalanController extends Controller
                         'recipient_name' => $so->recipientName(),
                         'recipient_phone' => $so->recipientPhone(),
                         'shipped_to' => $so->shippingAddress(),
+                        // Isian awal "Dikirim ke" di form: hanya yang memang diisi di SO (bukan cadangan nama customer)
+                        'ship_recipient' => filled($so->shipping_recipient_name) ? trim($so->shipping_recipient_name) : '',
+                        'ship_phone' => filled($so->shipping_recipient_phone) ? trim($so->shipping_recipient_phone) : '',
                         'delivery_orders' => [],
                     ];
                 }
@@ -169,6 +172,9 @@ class SuratJalanController extends Controller
             'notes' => 'nullable|string|max:500',
             'package_count' => 'nullable|integer|min:1|max:9999',
             'package_note' => 'nullable|string|max:150',
+            'ship_to_address' => 'nullable|string|max:500',
+            'ship_to_recipient' => 'nullable|string|max:150',
+            'ship_to_phone' => 'nullable|string|max:50',
         ], [
             'delivery_date.after_or_equal' => 'Tanggal kirim tidak boleh sebelum tanggal Surat Jalan.',
         ]);
@@ -195,6 +201,9 @@ class SuratJalanController extends Controller
                 'delivery_date' => $deliveryDate->toDateString(),
                 'package_count' => $validated['package_count'] ?? null,
                 'package_note' => filled($validated['package_note'] ?? null) ? trim($validated['package_note']) : null,
+                'ship_to_address' => filled($validated['ship_to_address'] ?? null) ? trim($validated['ship_to_address']) : null,
+                'ship_to_recipient' => filled($validated['ship_to_recipient'] ?? null) ? trim($validated['ship_to_recipient']) : null,
+                'ship_to_phone' => filled($validated['ship_to_phone'] ?? null) ? trim($validated['ship_to_phone']) : null,
                 'status' => SuratJalan::STATUS_ISSUED,
                 'signed_by' => Auth::id(),
                 'created_by' => Auth::id(),
