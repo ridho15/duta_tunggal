@@ -45,7 +45,8 @@ class AccessDefaults
                 // mis. Checker mengirim DO / membuat SJ, dulu diizinkan aturan lama berdasarkan nama peran).
                 $granted = ($action !== 'view' || $canView)
                     && (! in_array($action, $page['manager_actions'] ?? [], true) || $masterAllowed)
-                    && self::roleMayHold($role, "{$pageKey}.{$action}");
+                    && self::roleMayHold($role, "{$pageKey}.{$action}")
+                    && self::defaultFor($role, "{$pageKey}.{$action}");
                 if ($granted) {
                     $keys[] = "{$pageKey}.{$action}";
                 }
@@ -71,6 +72,18 @@ class AccessDefaults
             return true;
         }
         $allowed = [...config('access.super_roles', []), ...$only];
+
+        return in_array($role->name, $allowed, true) || in_array($role->base_role, $allowed, true);
+    }
+
+    /** Aksi dengan daftar peran bawaan (config access.action_default_roles) hanya tercentang otomatis untuk peran itu. */
+    public static function defaultFor(Role $role, string $key): bool
+    {
+        $roles = config('access.action_default_roles', [])[$key] ?? null;   // kunci mengandung titik
+        if ($roles === null) {
+            return true;
+        }
+        $allowed = [...config('access.super_roles', []), ...$roles];
 
         return in_array($role->name, $allowed, true) || in_array($role->base_role, $allowed, true);
     }

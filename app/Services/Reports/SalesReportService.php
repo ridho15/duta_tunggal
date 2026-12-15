@@ -826,6 +826,39 @@ class SalesReportService
     /**
      * Payload PDF. Mode invoice/delivery: kolom + baris + ringkasan siap cetak; mode order: bentuk lama (so_number, dst.).
      */
+    /** Kolom/ringkasan yang membuka harga pokok: HPP, margin, laba kotor, rekonsiliasi HPP. */
+    public static function isCostLabel(string $label): bool
+    {
+        return (bool) preg_match('/hpp|margin|laba/i', $label);
+    }
+
+    /** Posisi kolom harga pokok pada daftar judul kolom. @return array<int, int> */
+    public static function costColumnIndexes(array $headings): array
+    {
+        return array_keys(array_filter(array_values($headings), fn ($h) => self::isCostLabel((string) $h)));
+    }
+
+    /** Buang kolom pada posisi tertentu dari satu baris (baris posisi, bukan asosiatif). */
+    public static function dropColumns(array $row, array $indexes): array
+    {
+        return array_values(array_diff_key(array_values($row), array_flip($indexes)));
+    }
+
+    /** Payload PDF tanpa HPP/margin: untuk peran tanpa akses penjualan.laporan.margin. */
+    public static function withoutCost(array $payload): array
+    {
+        if (isset($payload['columns'])) {
+            $drop = self::costColumnIndexes($payload['columns']);
+            $payload['columns'] = self::dropColumns($payload['columns'], $drop);
+            $payload['rows'] = array_map(fn ($r) => self::dropColumns($r, $drop), $payload['rows'] ?? []);
+        }
+        $payload['summary_lines'] = array_filter($payload['summary_lines'] ?? [], fn ($v, $k) => ! self::isCostLabel((string) $k),
+            ARRAY_FILTER_USE_BOTH);
+        $payload['footnote'] = null;
+
+        return $payload;
+    }
+
     public function pdfPayload(array $filters = [], ?User $user = null): array
     {
         $mode = self::resolveMode($filters);

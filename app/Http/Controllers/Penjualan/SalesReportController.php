@@ -49,8 +49,12 @@ class SalesReportController extends Controller
 
         // Summary KPI & metadata dari service
         $payload = $this->salesReportService->pdfPayload($filters, Auth::user());
+        $showCost = \App\Support\Access::allows('penjualan.laporan.margin');
+        if (! $showCost) {
+            $payload = SalesReportService::withoutCost($payload);
+        }
         $summaryLines = $payload['summary_lines'] ?? [];
-        $footnote = ($mode === SalesReportService::MODE_INVOICE)
+        $footnote = ($showCost && $mode === SalesReportService::MODE_INVOICE)
             ? '* HPP ditandai estimasi (cost_price master saat ini) bila invoice belum memiliki snapshot HPP dari jurnal.'
             : null;
 
@@ -77,7 +81,8 @@ class SalesReportController extends Controller
             'customers',
             'modeOptions',
             'statusOptions',
-            'statusLabel'
+            'statusLabel',
+            'showCost'
         ));
     }
 
@@ -105,6 +110,9 @@ class SalesReportController extends Controller
         ];
 
         $payload = $this->salesReportService->pdfPayload($filters, Auth::user());
+        if (! \App\Support\Access::allows('penjualan.laporan.margin')) {
+            $payload = SalesReportService::withoutCost($payload);
+        }
 
         $view = $payload['mode'] === SalesReportService::MODE_ORDER ? 'reports.sales_report' : 'reports.sales_report_modes';
 
@@ -146,6 +154,6 @@ class SalesReportController extends Controller
         $query = $this->salesReportService->query($filters, Auth::user());
         $filename = 'Laporan_Penjualan_' . ucfirst($mode) . '_' . $startDate . '_' . $endDate . '.xlsx';
 
-        return Excel::download(new SalesReportExport($query, $mode), $filename);
+        return Excel::download(new SalesReportExport($query, $mode, \App\Support\Access::allows('penjualan.laporan.margin')), $filename);
     }
 }
