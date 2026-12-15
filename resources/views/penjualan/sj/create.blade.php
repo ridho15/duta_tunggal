@@ -63,10 +63,34 @@
 
                     <div id="customerInfoBox" class="p-3 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between text-xs">
                         <div>
-                            <span class="text-gray-400 block text-[11px]">Customer & Alamat Kirim:</span>
+                            <span class="text-gray-400 block text-[11px]">Customer</span>
                             <span id="custName" class="font-bold text-gray-800 text-sm block">-</span>
                             <span id="custAddress" class="text-gray-500 text-[11px] block mt-0.5">Pilih SO dulu</span>
                         </div>
+                    </div>
+                </div>
+
+                {{-- Dikirim ke: diisi saat membuat SJ (Ko Handy 15 Des 2026), terisi dari SO dan bisa diubah --}}
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                    <div class="sm:col-span-2">
+                        <label for="shipToAddress" class="block text-xs font-semibold text-gray-700 mb-1.5">Dikirim ke (alamat)</label>
+                        <textarea name="ship_to_address" id="shipToAddress" rows="2" maxlength="500" data-old="{{ old('ship_to_address') !== null ? '1' : '' }}"
+                            placeholder="Kosongkan bila sama dengan alamat customer"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]">{{ old('ship_to_address') }}</textarea>
+                        <p class="mt-1 text-[11px] text-gray-500">Terisi dari SO. Ubah bila customer memberi alamat kirim lain.</p>
+                        @error('ship_to_address')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="shipToRecipient" class="block text-xs font-semibold text-gray-700 mb-1.5">Nama penerima</label>
+                        <input type="text" name="ship_to_recipient" id="shipToRecipient" maxlength="150" value="{{ old('ship_to_recipient') }}" data-old="{{ old('ship_to_recipient') !== null ? '1' : '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        @error('ship_to_recipient')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label for="shipToPhone" class="block text-xs font-semibold text-gray-700 mb-1.5">Telepon penerima</label>
+                        <input type="text" name="ship_to_phone" id="shipToPhone" maxlength="50" inputmode="tel" value="{{ old('ship_to_phone') }}" data-old="{{ old('ship_to_phone') !== null ? '1' : '' }}"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        @error('ship_to_phone')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                 </div>
             </div>
@@ -301,10 +325,16 @@
         if (hint) hint.style.display = 'none';
 
         const data = soDataMap[soId];
-        const destName = data.recipient_name || (data.customer ? data.customer.name : 'Customer');
-        const destPhone = data.recipient_phone ? ` (PIC: ${data.recipient_phone})` : '';
-        custName.innerText = `${destName}${destPhone}`;
-        custAddress.innerText = data.shipped_to || (data.customer ? (data.customer.address || '-') : '-');
+        custName.innerText = data.customer ? data.customer.name : 'Customer';
+        custAddress.innerText = data.customer ? (data.customer.address || '-') : '-';
+
+        // Isi "Dikirim ke" dari SO; isian yang dikembalikan setelah gagal simpan (old input) tidak ditimpa saat halaman dibuka
+        [['shipToAddress', data.shipped_to], ['shipToRecipient', data.ship_recipient], ['shipToPhone', data.ship_phone]].forEach(([id, value]) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            if (el.dataset.old === '1') { el.dataset.old = ''; return; }
+            el.value = value || '';
+        });
 
         // Tampilkan grup DO untuk SO ini
         const targetGroup = document.getElementById(`so-group-${soId}`);
