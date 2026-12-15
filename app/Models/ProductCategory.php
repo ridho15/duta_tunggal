@@ -14,6 +14,7 @@ class ProductCategory extends Model
     protected $fillable = [
         'name',
         'kode',
+        'coretax_code',
         'kenaikan_harga',
         'diskon_tipe_2',
     ];

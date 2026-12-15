@@ -426,6 +426,18 @@ class Product extends Model
             $builder->forCabang($user->cabangIds());
         });
 
+        static::saving(function (self $product) {
+            $current = trim((string) $product->coretax_code);
+            if (($current === '' || $current === '000000') && $product->product_category_id) {
+                $catCode = ProductCategory::withoutGlobalScopes()
+                    ->whereKey($product->product_category_id)
+                    ->value('coretax_code');
+                if (preg_match('/^\d{6}$/', (string) $catCode) && $catCode !== '000000') {
+                    $product->coretax_code = $catCode;
+                }
+            }
+        });
+
         static::deleting(function ($product) {
             if ($product->isForceDeleting()) {
                 $product->purchaseOrderItem()->forceDelete();

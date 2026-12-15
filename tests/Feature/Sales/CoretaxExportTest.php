@@ -344,3 +344,19 @@ it('customer PRI (perorangan) diekspor dengan NIK: kolom NPWP 0000, Jenis ID Nat
     $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$this->a->id]])
         ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'NIK customer perorangan'));
 });
+
+it('ekspor faktur mewarisi kode Coretax kategori bila produk masih 000000 atau kosong', function () {
+    $cat = ProductCategory::findOrFail($this->ctx['product']->product_category_id);
+    $cat->update(['coretax_code' => '741100']);
+    DB::table('products')->where('id', $this->ctx['product']->id)->update(['coretax_code' => '000000']);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + [
+        'mode' => 'multi',
+        'ids' => [$this->a->id],
+    ]);
+    $res->assertOk();
+    [, $d] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    expect($d->getCell('C2')->getValue())->toBe('741100')
+        ->and($d->getCell('C2')->getDataType())->toBe('s');
+});

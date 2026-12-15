@@ -233,7 +233,14 @@ class CoretaxFakturExport
             } elseif (! self::isUnitCode($unitCode)) {
                 $missingUnits[$uom->id] = $uom;
             }
-            $code = preg_match('/^\d{6}$/', (string) $product?->coretax_code) ? (string) $product->coretax_code : '000000';
+            $rawCode = $product?->coretax_code;
+            if (! preg_match('/^\d{6}$/', (string) $rawCode) || $rawCode === '000000') {
+                $catCode = $product?->productCategory?->coretax_code;
+                if (preg_match('/^\d{6}$/', (string) $catCode) && $catCode !== '000000') {
+                    $rawCode = $catCode;
+                }
+            }
+            $code = preg_match('/^\d{6}$/', (string) $rawCode) ? (string) $rawCode : '000000';
             $lines[] = $this->line('A', $code, (string) $product?->name, $unitCode, $qty, $dpp, $ppn, $itemRate);
             $sumDpp += $dpp;
             $sumPpn += $ppn;

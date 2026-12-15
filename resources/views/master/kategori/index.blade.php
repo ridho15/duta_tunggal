@@ -120,6 +120,7 @@
                     <tr class="bg-gray-50/75 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                         <th class="py-3 px-4">Kode Kategori</th>
                         <th class="py-3 px-4">Nama Kategori</th>
+                        <th class="py-3 px-4 text-center">Kode Coretax</th>
                         <th class="py-3 px-4 text-center">Kenaikan Harga (%)</th>
                         <th class="py-3 px-4 text-center">Produk Terkait</th>
                         <th class="py-3 px-4">Dibuat / Diedit</th>
@@ -136,6 +137,15 @@
                             </td>
                             <td class="py-3.5 px-4 font-bold text-gray-900">
                                 {{ $cat->name }}
+                            </td>
+                            <td class="py-3.5 px-4 text-center font-mono text-xs">
+                                @if($cat->coretax_code && $cat->coretax_code !== '000000')
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">{{ $cat->coretax_code }}</span>
+                                @elseif($cat->coretax_code === '000000')
+                                    <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">000000</span>
+                                @else
+                                    <span class="text-gray-400">-</span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4 text-center font-semibold text-gray-700">
                                 @if($cat->kenaikan_harga)
@@ -180,7 +190,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
+                            <td colspan="7" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
                                     <svg class="w-10 h-10 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>

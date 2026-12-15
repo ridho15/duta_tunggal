@@ -672,10 +672,10 @@
     "semantic_hash": "f1702565f166d60f2961680431396880"
   },
   "app/Exports/SalesReportExport.php": {
-    "mtime": 1794280427.8502069,
-    "seen": 1797216378.0166624,
-    "ast_hash": "82964ac4a46cb55e5f0a0d5e9bc67e8b",
-    "semantic_hash": "82964ac4a46cb55e5f0a0d5e9bc67e8b"
+    "mtime": 1797306829.673156,
+    "seen": 1797323042.3563344,
+    "ast_hash": "01e75806676fe9f55df28015a5b7ee08",
+    "semantic_hash": ""
   },
   "app/Exports/UsersExport.php": {
     "mtime": 1782238735.1352222,
@@ -930,10 +930,10 @@
     "semantic_hash": "375d9b6d98833119dd8dea19613ab9aa"
   },
   "app/Http/Controllers/Master/ProductCategoryController.php": {
-    "mtime": 1797093120.1843112,
-    "seen": 1797216378.0166624,
-    "ast_hash": "26cbbbc4c873934dbcb0488755045fcc",
-    "semantic_hash": "26cbbbc4c873934dbcb0488755045fcc"
+    "mtime": 1797322022.3652437,
+    "seen": 1797323042.3636837,
+    "ast_hash": "4c3ec9098b4d6db4c84b23a8701b4b33",
+    "semantic_hash": ""
   },
   "app/Http/Controllers/Master/ProductController.php": {
     "mtime": 1796261754.4303167,
@@ -1074,10 +1074,10 @@
     "semantic_hash": "9757781062c3f1e0e251b432dc2d727d"
   },
   "app/Http/Controllers/Penjualan/SalesReportController.php": {
-    "mtime": 1796577578.251184,
-    "seen": 1797216378.0166624,
-    "ast_hash": "1a91610933de7227e67c3c6ab39768e0",
-    "semantic_hash": "1a91610933de7227e67c3c6ab39768e0"
+    "mtime": 1797306829.674489,
+    "seen": 1797323042.3687515,
+    "ast_hash": "8448f02e6121a171e2fa5caace95c465",
+    "semantic_hash": ""
   },
   "app/Http/Controllers/Penjualan/SuratJalanController.php": {
     "mtime": 1796793682.2931447,
@@ -1260,10 +1260,10 @@
     "semantic_hash": "6c39c1e1ed19034912c12e7426870ce5"
   },
   "app/Http/Requests/Master/StoreProductCategoryRequest.php": {
-    "mtime": 1797093120.1843112,
-    "seen": 1797216378.017187,
-    "ast_hash": "9d58fa0bad9ae39384e984884766162f",
-    "semantic_hash": "9d58fa0bad9ae39384e984884766162f"
+    "mtime": 1797322021.0055952,
+    "seen": 1797323042.374372,
+    "ast_hash": "e2b86c9cfa88ab1ea29139ea87d28da2",
+    "semantic_hash": ""
   },
   "app/Http/Requests/Master/StoreProductRequest.php": {
     "mtime": 1796097265.9048345,
@@ -1338,10 +1338,10 @@
     "semantic_hash": "a2f7ebf5f96c2cbd3d7a330f8a3423a0"
   },
   "app/Http/Requests/Master/UpdateProductCategoryRequest.php": {
-    "mtime": 1797093120.1843112,
-    "seen": 1797216378.017187,
-    "ast_hash": "9b0d213292314c8c7c959df2b94d9304",
-    "semantic_hash": "9b0d213292314c8c7c959df2b94d9304"
+    "mtime": 1797322021.469946,
+    "seen": 1797323042.3759756,
+    "ast_hash": "ffb60e53079f367c40bf84bfa81dd785",
+    "semantic_hash": ""
   },
   "app/Http/Requests/Master/UpdateProductRequest.php": {
     "mtime": 1796097265.90582,
@@ -1914,16 +1914,16 @@
     "semantic_hash": "0c5961f3f6c3ac2797ea38f5d98fa024"
   },
   "app/Models/Product.php": {
-    "mtime": 1796483022.8622305,
-    "seen": 1797216378.017187,
-    "ast_hash": "5c4cba4a8055588907bb189a9cbac678",
-    "semantic_hash": "5c4cba4a8055588907bb189a9cbac678"
+    "mtime": 1797322020.5599523,
+    "seen": 1797323042.389733,
+    "ast_hash": "a7e78e3ca673765678c32104901dbd0c",
+    "semantic_hash": ""
   },
   "app/Models/ProductCategory.php": {
-    "mtime": 1797093120.1843112,
-    "seen": 1797216378.017187,
-    "ast_hash": "365f7ec7f69f71203d9f326958249027",
-    "semantic_hash": "365f7ec7f69f71203d9f326958249027"
+    "mtime": 1797322020.1033516,
+    "seen": 1797323042.389733,
+    "ast_hash": "a59026103b82164cd8777cf15e20bc82",
+    "semantic_hash": ""
   },
   "app/Models/ProductStandardCost.php": {
     "mtime": 1796542437.3489964,
@@ -3558,10 +3558,10 @@
     "semantic_hash": "255a364ecd68351c010bd868fd2cda49"
   },
   "app/Services/Reports/SalesReportService.php": {
-    "mtime": 1796577578.2593808,
-    "seen": 1797216378.017187,
-    "ast_hash": "04674bd6cc337fba0721d27143eefd0c",
-    "semantic_hash": "04674bd6cc337fba0721d27143eefd0c"
+    "mtime": 1797306829.674489,
+    "seen": 1797323042.4280424,
+    "ast_hash": "3353d40c470e39ff39eacf74c1f0e3c6",
+    "semantic_hash": ""
   },
   "app/Services/Reports/StockReportService.php": {
     "mtime": 1796577578.2593808,
@@ -7206,22 +7206,22 @@
     "semantic_hash": "59b546951ad33ae065c127e1c58dee7f"
   },
   "resources/views/master/kategori/create.blade.php": {
-    "mtime": 1797093120.2001176,
-    "seen": 1797216378.0209823,
-    "ast_hash": "08b6414d4ccd659609dc6d3e0f0055ec",
-    "semantic_hash": "08b6414d4ccd659609dc6d3e0f0055ec"
+    "mtime": 1797322038.8717048,
+    "seen": 1797323042.5234299,
+    "ast_hash": "d72c76ccad83fb907a5ce87c7146b4c6",
+    "semantic_hash": ""
   },
   "resources/views/master/kategori/edit.blade.php": {
-    "mtime": 1797093120.2001176,
-    "seen": 1797216378.0209823,
-    "ast_hash": "711aabde7bdf39b6d56e807e9d84d725",
-    "semantic_hash": "711aabde7bdf39b6d56e807e9d84d725"
+    "mtime": 1797322040.6733525,
+    "seen": 1797323042.5234299,
+    "ast_hash": "8e592c211e52085a56db9963d466db93",
+    "semantic_hash": ""
   },
   "resources/views/master/kategori/index.blade.php": {
-    "mtime": 1796574525.1260207,
-    "seen": 1797216378.0209823,
-    "ast_hash": "622bf7f90bb5fabd2d8e4621f485b1de",
-    "semantic_hash": "622bf7f90bb5fabd2d8e4621f485b1de"
+    "mtime": 1797322044.581819,
+    "seen": 1797323042.5234299,
+    "ast_hash": "15b2af974d7aef73a1b3dcdfd4b2cd45",
+    "semantic_hash": ""
   },
   "resources/views/master/kendaraan/create.blade.php": {
     "mtime": 1796109976.6594162,
@@ -7278,10 +7278,10 @@
     "semantic_hash": "d10ed8497d33e837b17fdfd117a859f4"
   },
   "resources/views/master/produk/create.blade.php": {
-    "mtime": 1796483022.87174,
-    "seen": 1797216378.0209823,
-    "ast_hash": "f4b7d2b8bfb4d3d60b61ad36fff9f552",
-    "semantic_hash": "f4b7d2b8bfb4d3d60b61ad36fff9f552"
+    "mtime": 1797322045.0212383,
+    "seen": 1797323042.5234299,
+    "ast_hash": "dce3e8cc3afa9aa3d336c64802a77988",
+    "semantic_hash": ""
   },
   "resources/views/master/produk/edit.blade.php": {
     "mtime": 1796542437.3922598,
@@ -7830,10 +7830,10 @@
     "semantic_hash": "118028f09a6b70e41b92baa1c092cc07"
   },
   "resources/views/penjualan/laporan/index.blade.php": {
-    "mtime": 1796886232.9485219,
-    "seen": 1797216378.0245152,
-    "ast_hash": "e8ef742dd2bce79d17ff308681e25e76",
-    "semantic_hash": "e8ef742dd2bce79d17ff308681e25e76"
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.5388854,
+    "ast_hash": "3ee11ec226d1434c87ddd0e438509d7f",
+    "semantic_hash": ""
   },
   "resources/views/penjualan/penawaran/create.blade.php": {
     "mtime": 1797093120.2001176,
@@ -9330,10 +9330,10 @@
     "semantic_hash": "71c264ddf58d86344c827b6a504c4364"
   },
   "tests/Feature/Master/BladeUomCategoryTest.php": {
-    "mtime": 1794476267.0219975,
-    "seen": 1797216378.0255365,
-    "ast_hash": "2d96a050d2965b1aace6b62afa12cd18",
-    "semantic_hash": "2d96a050d2965b1aace6b62afa12cd18"
+    "mtime": 1797322620.6905954,
+    "seen": 1797323042.5844398,
+    "ast_hash": "9677ec3af149caf23c6f4e1866a19a95",
+    "semantic_hash": ""
   },
   "tests/Feature/Master/BladeWarehouseTest.php": {
     "mtime": 1794280428.9824038,
@@ -11166,10 +11166,10 @@
     "semantic_hash": "c55b355e1bdc7772da4991d10e21bbc9"
   },
   "app/Http/Controllers/Laporan/ReportCenterController.php": {
-    "mtime": 1797093120.1843112,
-    "seen": 1797216378.0166624,
-    "ast_hash": "4d37311bbf8ba7764d8f9ee8009f764f",
-    "semantic_hash": "4d37311bbf8ba7764d8f9ee8009f764f"
+    "mtime": 1797306829.674489,
+    "seen": 1797323042.3616836,
+    "ast_hash": "4650d2029cb670e4d048cfc956b71d86",
+    "semantic_hash": ""
   },
   "app/Http/Controllers/Manufaktur/UnitBreakdownController.php": {
     "mtime": 1796894833.5233426,
@@ -11376,10 +11376,10 @@
     "semantic_hash": "bfd460f09eb48afa3f09d8f96950c7b9"
   },
   "app/Services/Coretax/CoretaxFakturExport.php": {
-    "mtime": 1796449985.7476203,
-    "seen": 1797216378.017187,
-    "ast_hash": "793e15fe12cf4323526fe752f2669afc",
-    "semantic_hash": "793e15fe12cf4323526fe752f2669afc"
+    "mtime": 1797322022.8505793,
+    "seen": 1797323042.4152386,
+    "ast_hash": "e5a4738e59875c1042d7e441b6bed766",
+    "semantic_hash": ""
   },
   "app/Services/Dashboard/PendingApprovalService.php": {
     "mtime": 1796109976.5820634,
@@ -11538,16 +11538,16 @@
     "semantic_hash": "cd473d4b144c65f11c259fb8709b214e"
   },
   "app/Support/Access.php": {
-    "mtime": 1796397012.3456633,
-    "seen": 1797216378.017187,
-    "ast_hash": "16cd19662ea9b25a45e9fda3cde1fb3f",
-    "semantic_hash": "16cd19662ea9b25a45e9fda3cde1fb3f"
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.4313993,
+    "ast_hash": "c439f3ba85305814d0f3ddee4e8a1a49",
+    "semantic_hash": ""
   },
   "app/Support/AccessDefaults.php": {
-    "mtime": 1796397012.3466332,
-    "seen": 1797216378.017187,
-    "ast_hash": "4c37e3c1ba83fa2af60e4ce976337e46",
-    "semantic_hash": "4c37e3c1ba83fa2af60e4ce976337e46"
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.4313993,
+    "ast_hash": "0d2607c713ed81b3807a165682d92acf",
+    "semantic_hash": ""
   },
   "app/Support/AccessManager.php": {
     "mtime": 1796397012.3466332,
@@ -11610,9 +11610,9 @@
     "semantic_hash": "eb887f4d5b7e8b1df04b0fdff08880fc"
   },
   "config/access.php": {
-    "mtime": 1797237604.67906,
-    "seen": 1797240569.4598262,
-    "ast_hash": "1a69cbece57247e09d142dd3185f720b",
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.4381816,
+    "ast_hash": "f4c931100372e6688dcb2899cea8288c",
     "semantic_hash": ""
   },
   "config/audit.php": {
@@ -13230,10 +13230,10 @@
     "semantic_hash": "c61408b089a0dc5a81b706dbc8d183c1"
   },
   "tests/Feature/Sales/CoretaxExportTest.php": {
-    "mtime": 1796449985.7615643,
-    "seen": 1797216378.0255365,
-    "ast_hash": "a60bf2d78b691cf02e0d5a30c894295b",
-    "semantic_hash": "a60bf2d78b691cf02e0d5a30c894295b"
+    "mtime": 1797322714.113162,
+    "seen": 1797323042.6063833,
+    "ast_hash": "46cb4a10ac69e5e8c80d7b7529a53eb7",
+    "semantic_hash": ""
   },
   "tests/Feature/Sales/CustomerReturnHppGuardTest.php": {
     "mtime": 1795398778.3354883,
@@ -13806,9 +13806,9 @@
     "semantic_hash": "2df1702f6d251afd6ffab4354d776dfb"
   },
   "docs/HANDOFF.md": {
-    "mtime": 1797237604.6822894,
-    "seen": 1797240569.605804,
-    "ast_hash": "61063691ef6381f950b39d64fde7b310",
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.6393926,
+    "ast_hash": "34e428f32269183ad8ba754cc275a829",
     "semantic_hash": ""
   },
   "docs/PEMAHAMAN-SISTEM.md": {
@@ -15513,6 +15513,30 @@
     "mtime": 1797237604.691279,
     "seen": 1797240569.5870214,
     "ast_hash": "15b85f18efd5ecebcb1fb6a5b45db642",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_15_100000_add_sales_report_margin_access.php": {
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.4815612,
+    "ast_hash": "6f58e9127584c1c268a6df2061a05c30",
+    "semantic_hash": ""
+  },
+  "database/migrations/2026_12_15_100001_add_coretax_code_to_product_categories.php": {
+    "mtime": 1797322019.6863322,
+    "seen": 1797323042.4815612,
+    "ast_hash": "d55ee87cde83aeb8eead1fa87b73ed80",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Access/ReportCenterImpliedAccessTest.php": {
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.5546489,
+    "ast_hash": "08da1c74ff0d41ba75a145b72fcf1811",
+    "semantic_hash": ""
+  },
+  "tests/Feature/Access/SalesReportMarginAccessTest.php": {
+    "mtime": 1797306829.678626,
+    "seen": 1797323042.5551808,
+    "ast_hash": "132d7fd65c9a6e1822a1a033b038f83e",
     "semantic_hash": ""
   },
   "package-lock.json": {
