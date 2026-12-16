@@ -9,7 +9,8 @@
         initialDepositBalance: {{ $customerDepositBalance ?? 0 }},
         coasByMethod: {{ json_encode($coasByMethod) }},
         defaultCoaByMethod: {{ json_encode($defaultCoaByMethod) }},
-        invoicesUrl: '{{ url('penjualan/terima-pembayaran/customer-invoices') }}'
+        invoicesUrl: '{{ url('penjualan/terima-pembayaran/customer-invoices') }}',
+        roundingLimit: {{ (float) \App\Services\CustomerReceiptAllocator::roundingLimit() }}
     })"
     class="space-y-6 max-w-6xl mx-auto"
 >
@@ -431,6 +432,23 @@
                 </div>
             </div>
 
+            {{-- Selisih pembayaran ke akun Pembulatan (Ko Handy 16 Des 2026) --}}
+            <div x-show="!isDepositOnly && hasDifference && !['Deposit', 'Giro', 'Cheque'].includes(paymentMethod)" x-cloak class="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
+                <label class="flex items-start gap-3 cursor-pointer min-h-11">
+                    <input type="checkbox" name="settle_difference" value="1" x-model="settleDifference"
+                           class="w-5 h-5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d] mt-0.5">
+                    <span class="text-xs">
+                        <span class="font-bold text-gray-900 block">Selesaikan selisih ke Pembulatan</span>
+                        <span class="text-gray-600 text-[11px]">Untuk transfer dibulatkan atau selisih ongkir. Maksimal <span x-text="formatRupiah(roundingLimit)"></span> per invoice; di atasnya kurang bayar tetap jadi sisa tagihan, lebih bayar jadi titip dana.</span>
+                    </span>
+                </label>
+                <div x-show="settleDifference && (roundingShort > 0 || roundingOver > 0)" class="pl-8 text-xs space-y-0.5">
+                    <p x-show="roundingShort > 0">Kurang bayar <b x-text="formatRupiah(roundingShort)"></b> dicatat sebagai biaya Pembulatan, invoice jadi lunas.</p>
+                    <p x-show="roundingOver > 0">Lebih bayar <b x-text="formatRupiah(roundingOver)"></b> dicatat sebagai pendapatan Pembulatan.</p>
+                </div>
+                @error('settle_difference') <p class="pl-8 text-[11px] text-red-600 font-bold">{{ $message }}</p> @enderror
+            </div>
+
             {{-- Opsi Kelebihan Bayar Sebagai Deposit --}}
             <div x-show="totalOverpayment > 0" x-cloak class="p-4 bg-amber-50 border border-amber-300 rounded-xl space-y-2">
                 <label class="flex items-start gap-3 cursor-pointer">
@@ -472,7 +490,7 @@
                     </svg>
                     <span x-text="isDepositOnly ? 'Simpan Titip Dana' : 'Simpan Penerimaan'"></span>
                     <span x-show="isDepositOnly && depositOnlyAmount > 0" x-text="'(' + formatRupiah(depositOnlyAmount) + ')'"></span>
-                    <span x-show="!isDepositOnly && totalAllocated > 0" x-text="'(' + formatRupiah(totalAllocated + (overpaymentAsDeposit ? totalOverpayment : 0)) + ')'"></span>
+                    <span x-show="!isDepositOnly && totalAllocated > 0" x-text="'(' + formatRupiah(totalAllocated + roundingOver + (overpaymentAsDeposit ? totalOverpayment : 0)) + ')'"></span>
                 </button>
             </div>
         </div>
@@ -490,6 +508,8 @@ function customerReceiptForm(config) {
         coasByMethod: config.coasByMethod || {},
         defaultCoaByMethod: config.defaultCoaByMethod || {},
         invoicesUrl: config.invoicesUrl,
+        roundingLimit: config.roundingLimit || 0,
+        settleDifference: false,
 
         paymentMethod: 'Cash',
         selectedCoaId: '',
@@ -687,13 +707,36 @@ function customerReceiptForm(config) {
             }, 0);
         },
 
-        get totalOverpayment() {
-            return this.selectedInvoices.reduce((sum, id) => {
+        /** Selisih boleh ke Pembulatan: hanya tunai/transfer, dicentang, dan per invoice <= batas Owner. */
+        get canSettle() {
+            return this.settleDifference && !['Deposit', 'Giro', 'Cheque'].includes(this.paymentMethod);
+        },
+
+        /** Selisih per invoice terpilih: plus = lebih bayar, minus = kurang bayar. */
+        get differences() {
+            return this.selectedInvoices.map(id => {
                 const amt = parseFloat(this.invoiceAmounts[id]) || 0;
                 const inv = this.invoices.find(i => i.id === id);
                 const rem = inv ? parseFloat(inv.remaining) : amt;
-                return sum + Math.max(0, amt - rem);
-            }, 0);
+                return Math.round((amt - rem) * 100) / 100;
+            });
+        },
+
+        get roundingOver() {
+            return this.differences.reduce((s, d) => s + (this.canSettle && d > 0 && d <= this.roundingLimit ? d : 0), 0);
+        },
+
+        get roundingShort() {
+            return this.differences.reduce((s, d) => s + (this.canSettle && d < 0 && -d <= this.roundingLimit ? -d : 0), 0);
+        },
+
+        get hasDifference() {
+            return this.selectedInvoices.length > 0 && this.differences.some(d => d !== 0);
+        },
+
+        /** Kelebihan yang harus jadi titip dana (di atas batas, atau selisih tidak diselesaikan ke Pembulatan). */
+        get totalOverpayment() {
+            return this.differences.reduce((s, d) => s + (d > 0 && !(this.canSettle && d <= this.roundingLimit) ? d : 0), 0);
         },
 
         formatRupiah(num) {

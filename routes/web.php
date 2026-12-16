@@ -856,6 +856,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/audit-trail', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'index'])->name('audit-trail.index');
         Route::get('/audit-trail/{activity}', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'show'])->name('audit-trail.show')->whereNumber('activity');
         Route::put('/aturan-persetujuan/approve-otomatis-so', [\App\Http\Controllers\Pengaturan\ApprovalRuleController::class, 'updateAutoSaleOrder'])->name('approval-rules.auto-so');
+        Route::put('/aturan-persetujuan/selisih-pembayaran', [\App\Http\Controllers\Pengaturan\ApprovalRuleController::class, 'updateReceiptRounding'])->name('approval-rules.receipt-rounding');
         Route::resource('aturan-persetujuan', \App\Http\Controllers\Pengaturan\ApprovalRuleController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->names('approval-rules')

@@ -33,6 +33,7 @@ class ApprovalRuleController extends Controller
             'rules' => $rules,
             'autoMax' => \App\Services\SaleOrderAutoApproval::maxAmount(),
             'autoFromQuotation' => \App\Services\SaleOrderAutoApproval::fromQuotationEnabled(),
+            'roundingLimit' => \App\Services\CustomerReceiptAllocator::roundingLimit(),
         ]);
     }
 
@@ -52,6 +53,23 @@ class ApprovalRuleController extends Controller
         \App\Models\AppSetting::set(\App\Services\SaleOrderAutoApproval::KEY_FROM_QUOTATION, $request->boolean('auto_from_quotation') ? '1' : '0', 'SO dari Penawaran yang sudah di-approve langsung disetujui');
 
         return redirect()->route('settings.approval-rules.index')->with('success', 'Pengaturan approve otomatis SO tersimpan. Berlaku untuk SO yang diajukan setelah ini.');
+    }
+
+    /** Batas selisih pembayaran per invoice yang boleh diselesaikan ke akun Pembulatan di Terima Pembayaran. */
+    public function updateReceiptRounding(Request $request): RedirectResponse
+    {
+        $this->authorizeAccess();
+        $request->merge(['rounding_limit' => filled($request->input('rounding_limit')) ? MoneyHelper::safeParse($request->input('rounding_limit')) : 0]);
+        $data = $request->validate([
+            'rounding_limit' => ['required', 'numeric', 'min:0', 'max:999999999'],
+        ], [
+            'rounding_limit.numeric' => 'Batas selisih harus angka rupiah, misalnya 100.000.',
+            'rounding_limit.min' => 'Batas selisih tidak boleh minus. Isi 0 untuk mematikan.',
+        ]);
+
+        \App\Models\AppSetting::set(\App\Services\CustomerReceiptAllocator::LIMIT_SETTING, (string) (float) $data['rounding_limit'], 'Batas selisih pembayaran per invoice ke akun Pembulatan (0 = hanya selisih Rp 1)');
+
+        return redirect()->route('settings.approval-rules.index')->with('success', 'Batas selisih pembayaran tersimpan: ' . MoneyHelper::rupiah($data['rounding_limit']) . ' per invoice.');
     }
 
     public function create(): View

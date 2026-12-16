@@ -33,11 +33,24 @@ class CustomerReceiptAllocator
     /** Metode rincian penerimaan untuk selisih kecil yang dihapuskan ke akun Pembulatan (bukan uang yang diterima). */
     public const WRITE_OFF_METHOD = 'Pembulatan';
 
+    /** Batas selisih per invoice yang boleh diselesaikan ke Pembulatan (Ko Handy 16 Des 2026; diatur Owner di Aturan Persetujuan). */
+    public const LIMIT_SETTING = 'receipt_rounding_limit';
+
+    public const DEFAULT_LIMIT = 100000.0;
+
+    public static function roundingLimit(): float
+    {
+        $value = \App\Models\AppSetting::get(self::LIMIT_SETTING);
+
+        return is_numeric($value) ? max(0.0, (float) $value) : self::DEFAULT_LIMIT;
+    }
+
     /**
      * @param  array<int|string, mixed>  $invoiceReceipts  invoice_id => nominal yang diterima
      * @param  bool  $allowDepositOverpayment  true = kelebihan dicatat sebagai Deposit Customer
      * @param  CustomerReceipt|null  $existing  penerimaan yang sedang diubah (nominalnya sendiri tidak dihitung sebagai "sudah dibayar")
-     * @return array{applied: array<int, float>, write_off: array<int, float>, write_off_coa_id: int|null, overpayment: float, excess: array<int, float>, cabang_id: int|null, invoices: Collection, invoice_numbers: array<int, string>}
+     * @param  bool  $settleDifference  true = selisih kurang/lebih per invoice sampai roundingLimit() diselesaikan ke akun Pembulatan
+     * @return array{applied: array<int, float>, write_off: array<int, float>, round_excess: array<int, float>, write_off_coa_id: int|null, overpayment: float, excess: array<int, float>, cabang_id: int|null, invoices: Collection, invoice_numbers: array<int, string>}
      *
      * @throws ValidationException
      */
@@ -48,6 +61,7 @@ class CustomerReceiptAllocator
         bool $allowDepositOverpayment = false,
         ?CustomerReceipt $existing = null,
         ?User $user = null,
+        bool $settleDifference = false,
     ): array {
         $user ??= Auth::user();
 
@@ -71,11 +85,21 @@ class CustomerReceiptAllocator
         $errors = [];
         $applied = [];
         $writeOff = [];
+        $roundExcess = [];
         $excess = [];
         $numbers = [];
         // Selisih kurang bayar <= toleransi dihapuskan ke akun Pembulatan agar kas = uang yang benar-benar diterima.
         // Tanpa akun Pembulatan di COA: tidak ada penghapusan; piutang dilunasi sebesar uang yang diterima saja.
         $roundingCoa = \App\Models\ChartOfAccount::where('code', config('coa.rounding', '9000.02'))->where('is_active', true)->first();
+        $isDeposit = strtolower((string) $paymentMethod) === 'deposit';
+        $limit = self::roundingLimit();
+        if ($settleDifference && ! $roundingCoa) {
+            $errors['settle_difference'][] = 'Akun Pembulatan (' . config('coa.rounding', '9000.02') . ') tidak ada atau nonaktif di Chart of Account. Solusi: aktifkan akun itu, atau hilangkan centang "Selesaikan selisih ke Pembulatan".';
+        }
+        if ($settleDifference && ($isDeposit || in_array($paymentMethod, \App\Services\GiroReceiptService::GIRO_METHODS, true))) {
+            $errors['settle_difference'][] = 'Selisih ke Pembulatan hanya untuk pembayaran tunai / transfer. Untuk ' . $paymentMethod . ', sesuaikan nominal ke sisa tagihan.';
+        }
+        $canSettle = $settleDifference && $roundingCoa && ! $isDeposit && ! in_array($paymentMethod, \App\Services\GiroReceiptService::GIRO_METHODS, true);
 
         foreach ($amounts as $invoiceId => $amount) {
             /** @var Invoice|null $invoice */
@@ -104,13 +128,18 @@ class CustomerReceiptAllocator
 
             if ($amount > $remaining + 0.009) {
                 $over = round($amount - $remaining, 2);
-                $excess[$invoiceId] = $over;
                 $applied[$invoiceId] = round($remaining, 2);
+                if ($canSettle && $over <= $limit + 0.004) {
+                    $roundExcess[$invoiceId] = $over;   // kelebihan kecil: pendapatan Pembulatan
+                } else {
+                    $excess[$invoiceId] = $over;        // kelebihan besar: titip dana
+                }
             } else {
                 $applied[$invoiceId] = min($amount, round($remaining, 2));
                 $shortfall = round($remaining - $amount, 2);
-                if ($shortfall > 0 && $shortfall <= self::TOLERANCE && $roundingCoa && strtolower((string) $paymentMethod) !== 'deposit') {
-                    $writeOff[$invoiceId] = $shortfall;
+                $autoRounding = $shortfall <= self::TOLERANCE && $roundingCoa && ! $isDeposit;
+                if ($shortfall > 0 && ($autoRounding || ($canSettle && $shortfall <= $limit + 0.004))) {
+                    $writeOff[$invoiceId] = $shortfall; // kurang bayar kecil: biaya Pembulatan, invoice lunas
                 }
             }
         }
@@ -159,7 +188,8 @@ class CustomerReceiptAllocator
         return [
             'applied' => $applied,
             'write_off' => $writeOff,
-            'write_off_coa_id' => $writeOff !== [] ? (int) $roundingCoa->id : null,
+            'round_excess' => $roundExcess,
+            'write_off_coa_id' => ($writeOff !== [] || $roundExcess !== []) ? (int) $roundingCoa->id : null,
             'overpayment' => $overpayment,
             'excess' => $excess,
             'cabang_id' => $cabangId,

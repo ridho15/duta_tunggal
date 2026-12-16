@@ -1078,8 +1078,8 @@ class LedgerPostingService
                 });
 
                 foreach ($grouped as $coaKey => $group) {
-                    $amount = (float) $group->sum('amount_idr');
-                    if ($amount <= 0) {
+                    $amount = round((float) $group->sum('amount_idr'), 2);
+                    if (abs($amount) < 0.005) {
                         continue;
                     }
 
@@ -1103,9 +1103,12 @@ class LedgerPostingService
                         'coa_id' => $coa->id,
                         'date' => $date,
                         'reference' => 'REC-' . ($receipt->id ?? 'N/A'),
-                        'description' => 'Bank/Cash for receipt id ' . $receipt->id . ' via ' . ($group->first()->method ?? 'Cash/Bank'),
-                        'debit' => $amount,
-                        'credit' => 0,
+                        'description' => ($group->first()->method === \App\Services\CustomerReceiptAllocator::WRITE_OFF_METHOD
+                            ? 'Selisih pembayaran ke Pembulatan untuk receipt id ' . $receipt->id
+                            : 'Bank/Cash for receipt id ' . $receipt->id . ' via ' . ($group->first()->method ?? 'Cash/Bank')),
+                        // Minus = kelebihan bayar kecil yang diakui sebagai pendapatan Pembulatan (kredit).
+                        'debit' => max(0, $amount),
+                        'credit' => max(0, -$amount),
                         'amounts_are_idr' => true,
                         'journal_type' => 'receipt',
                         'source_type' => \App\Models\CustomerReceipt::class,

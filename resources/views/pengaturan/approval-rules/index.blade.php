@@ -46,6 +46,25 @@
         </div>
     </form>
 
+    <form method="POST" action="{{ route('settings.approval-rules.receipt-rounding') }}" class="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 space-y-4" aria-labelledby="rounding-title">
+        @csrf
+        @method('PUT')
+        <div>
+            <h2 id="rounding-title" class="text-base font-semibold text-gray-900">Selisih pembayaran ke Pembulatan</h2>
+            <p class="mt-1 text-sm text-gray-700">Di Terima Pembayaran, kasir bisa mencentang "Selesaikan selisih ke Pembulatan". Selisih per invoice sampai batas ini masuk akun 9000.02 Pembulatan: kurang bayar jadi biaya, lebih bayar jadi pendapatan. Di atas batas, kurang bayar tetap jadi sisa tagihan dan lebih bayar jadi titip dana.</p>
+        </div>
+        <div class="max-w-sm">
+            <label for="rounding_limit" class="block text-xs font-bold text-gray-700 mb-2">Batas selisih per invoice (Rp)</label>
+            <input id="rounding_limit" type="text" inputmode="numeric" data-currency name="rounding_limit" value="{{ old('rounding_limit', (int) round($roundingLimit)) }}"
+                   class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 @error('rounding_limit') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+            @error('rounding_limit') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+            <p class="text-xs text-gray-600 mt-1">Isi 0 untuk mematikan (hanya selisih Rp 1 yang otomatis dibulatkan).</p>
+        </div>
+        <div class="flex justify-end">
+            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Simpan batas selisih</button>
+        </div>
+    </form>
+
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         @if ($rules->isEmpty())
             <div class="p-10 text-center">

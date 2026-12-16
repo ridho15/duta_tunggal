@@ -229,11 +229,14 @@ class CustomerReceiptCancellation
                 : array_filter([(int) ($item->invoice_id ?? $receipt->invoice_id)]);
 
             foreach ($invoiceIds as $invoiceId) {
-                $targets[] = ['invoice_id' => (int) $invoiceId, 'amount' => (float) ($item->amount_idr ?: $item->amount), 'exchange_rate' => (float) ($item->exchange_rate ?? 1)];
+                $key = (int) $invoiceId;
+                $targets[$key] ??= ['invoice_id' => $key, 'amount' => 0.0, 'exchange_rate' => (float) ($item->exchange_rate ?? 1)];
+                $targets[$key]['amount'] = round($targets[$key]['amount'] + (float) ($item->amount_idr ?: $item->amount), 2);
             }
         }
 
-        return $targets;
+        // Digabung per invoice: rincian Pembulatan lebih bayar bernilai minus dan harus mengurangi rincian kas invoice yang sama.
+        return array_values(array_filter($targets, fn ($t) => abs($t['amount']) > 0.004));
     }
 
     /** Entri cermin (debit↔kredit) untuk semua jurnal penerimaan yang belum dibalik; yang asli ditandai sudah dibalik. */
