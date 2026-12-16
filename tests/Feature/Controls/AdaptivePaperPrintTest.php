@@ -1,0 +1,97 @@
+<?php
+
+/**
+ * Ko Handy 16 Des 2026: cetak Invoice & Surat Jalan untuk printer dot matrix. Muat di A5 -> A5 landscape;
+ * tidak muat -> A4 portrait; lebih panjang lagi -> beberapa halaman A4 yang seragam.
+ */
+
+use App\Models\ChartOfAccount;
+use App\Models\DeliveryOrderItem;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use App\Models\SuratJalan;
+use Spatie\Permission\Models\Role;
+
+beforeEach(function () {
+    $this->travelTo(now()->startOfMonth()->addDays(9)->setTime(10, 0));
+    $ctx = stkContext();
+    Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+    $ctx['user']->assignRole('Super Admin');
+    $ctx['kas'] = ChartOfAccount::firstOrCreate(['code' => '1111.01'], ['name' => 'Kas Kecil', 'type' => 'Asset', 'is_active' => true, 'is_cash_bank' => true]);
+    ChartOfAccount::firstOrCreate(['code' => '2160.04'], ['name' => 'Deposit Pelanggan', 'type' => 'Liability', 'is_active' => true]);
+    ChartOfAccount::firstOrCreate(['code' => '9000.02'], ['name' => 'PEMBULATAN', 'type' => 'Expense', 'is_active' => true]);
+    stkSetStock($ctx['product'], $ctx['warehouse'], 30);
+    [$saleOrder, $soItem] = stkSaleOrder($ctx, 10);
+    $do = stkDeliveryOrder($ctx, $saleOrder, $soItem, 10, 'approved');
+
+    $this->actingAs($ctx['user'])->post(route('penjualan.sj.store'), [
+        'delivery_order_ids' => [$do->id], 'issued_at' => now()->toDateString(),
+        'delivery_method' => 'ekspedisi', 'expedition_name' => 'JNE Uji', 'cabang_id' => $ctx['cabang']->id,
+    ])->assertSessionHasNoErrors();
+    $this->post(route('penjualan.invoices.store'), [
+        'surat_jalan_ids' => [SuratJalan::latest('id')->value('id')], 'invoice_date' => now()->toDateString(),
+        'due_date' => now()->addDays(30)->toDateString(), 'cabang_id' => $ctx['cabang']->id,
+    ])->assertSessionHasNoErrors();
+
+    $this->ctx = $ctx;
+    $this->inv = Invoice::latest('id')->firstOrFail();
+});
+
+/** @return array{pages: int, sizes: array<int, string>} ukuran halaman dari MediaBox (pt, dibulatkan) */
+function apPages(string $pdf): array
+{
+    preg_match_all('/\/MediaBox\s*\[\s*0\.?0*\s+0\.?0*\s+([\d.]+)\s+([\d.]+)\s*\]/', $pdf, $m, PREG_SET_ORDER);
+    $sizes = array_values(array_unique(array_map(fn ($x) => round((float) $x[1]) . 'x' . round((float) $x[2]), $m)));
+    preg_match_all('/\/Type\s*\/Page[^s]/', $pdf, $p);
+
+    return ['pages' => count($p[0]), 'sizes' => $sizes];
+}
+
+function apAddRows(Invoice $invoice, int $count): void
+{
+    $base = $invoice->invoiceItem()->first();
+    for ($i = 1; $i < $count; $i++) {
+        $copy = $base->replicate();
+        $copy->save();
+    }
+}
+
+const AP_A5 = '595x420';
+const AP_A4 = '595x842';
+
+it('invoice dengan sedikit baris dicetak di 1 halaman A5 landscape', function () {
+    $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
+    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-1.pdf', $pdf);
+    expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
+});
+
+it('invoice yang tidak muat di A5 dicetak di A4 portrait', function () {
+    apAddRows($this->inv, 14);
+    $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
+    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-14.pdf', $pdf);
+    expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A4]]);
+});
+
+it('invoice yang melebihi 1 halaman A4 dicetak beberapa halaman A4 seragam', function () {
+    apAddRows($this->inv, 70);
+    $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
+    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-70.pdf', $pdf);
+    $info = apPages($pdf);
+    expect($info['pages'])->toBeGreaterThan(1)->and($info['sizes'])->toBe([AP_A4]);
+});
+
+it('surat jalan dengan sedikit baris dicetak di A5, yang panjang di A4 seragam', function () {
+    $sj = SuratJalan::latest('id')->firstOrFail();
+    $pdf = $this->get(route('penjualan.sj.pdf', $sj->id))->assertOk()->getContent();
+    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/sj-1.pdf', $pdf);
+    expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
+
+    $base = DeliveryOrderItem::where('delivery_order_id', $sj->deliveryOrder()->first()->id)->firstOrFail();
+    $row = collect($base->getAttributes())->except('id')->all();
+    \Illuminate\Support\Facades\DB::table($base->getTable())->insert(array_fill(0, 59, $row));
+    $pdf = $this->get(route('penjualan.sj.pdf', $sj->id))->assertOk()->getContent();
+    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/sj-60.pdf', $pdf);
+    $info = apPages($pdf);
+    expect($info['pages'])->toBeGreaterThan(1)->and($info['sizes'])->toBe([AP_A4]);
+});
+

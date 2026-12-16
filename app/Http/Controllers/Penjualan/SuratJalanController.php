@@ -14,7 +14,6 @@ use App\Services\DocumentNumberService;
 use App\Services\SequentialNumberGenerator;
 use App\Services\SuratJalanDocumentBuilder;
 use App\Services\SuratJalanService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -272,8 +271,7 @@ class SuratJalanController extends Controller
         $suratJalan->loadMissing(SuratJalanDocumentBuilder::RELATIONS);
         $doc = $this->documentBuilder->build($suratJalan);
 
-        $pdf = Pdf::loadView('pdf.surat-jalan', compact('doc'))
-            ->setPaper('a4', 'portrait');
+        $pdf = \App\Support\AdaptivePaper::render('pdf.surat-jalan', compact('doc'));
 
         return $pdf->stream("Surat-Jalan-{$suratJalan->sj_number}.pdf");
     }

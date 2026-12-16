@@ -5,145 +5,42 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Invoice {{ isset($replacement) ? $replacement['number'] : $invoice->invoice_number }}</title>
+    @php
+        // Kertas mengikuti isi (App\Support\AdaptivePaper): A5 landscape bila muat, selain itu A4 portrait (berlanjut).
+        // Ramah dot matrix / kertas karbon: huruf hitam pekat DejaVu Sans, tanpa latar abu-abu, garis 1px hitam.
+        $paper = $paper ?? 'a4';
+        $isA5 = $paper === 'a5';
+        $fs = $isA5 ? 8.5 : 9.5;
+    @endphp
     <style>
-        @page {
-            size: A4 landscape;
-            margin: 15mm 20mm;
-            @bottom-right {
-                content: "Hal. " counter(page) " dari " counter(pages);
-                font-size: 9pt;
-                color: #666;
-            }
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-            font-size: 12px;
-            line-height: 1.4;
-        }
-
-        .header {
-            border-bottom: 2px solid #333;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-
-        .company-info {
-            float: left;
-            width: 50%;
-        }
-
-        .invoice-title {
-            float: right;
-            width: 50%;
-            text-align: right;
-        }
-
-        .invoice-title h1 {
-            color: #333;
-            font-size: 32px;
-            margin: 0 0 10px 0;
-        }
-
-        .invoice-details {
-            clear: both;
-            margin: 30px 0;
-        }
-
-        .customer-info {
-            float: left;
-            width: 50%;
-        }
-
-        .invoice-info {
-            float: right;
-            width: 50%;
-            text-align: right;
-        }
-
-        .invoice-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 30px 0;
-            clear: both;
-        }
-
-        .invoice-table th,
-        .invoice-table td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            text-align: left;
-        }
-
-        .invoice-table th {
-            background-color: #f5f5f5;
-            font-weight: bold;
-        }
-
-        .text-right {
-            text-align: right;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-        .text-left {
-            text-align: left;
-        }
-
-        .totals-section {
-            float: right;
-            width: 40%;
-            margin-top: 20px;
-        }
-
-        .totals-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .totals-table td {
-            padding: 8px;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .totals-table .total-row {
-            font-weight: bold;
-            border-top: 2px solid #333;
-            background-color: #f5f5f5;
-        }
-
-        .footer {
-            clear: both;
-            margin-top: 50px;
-            padding-top: 20px;
-            border-top: 1px solid #ddd;
-            font-size: 10px;
-            text-align: center;
-        }
-
-        .clearfix::after {
-            content: "";
-            display: table;
-            clear: both;
-        }
-
-        .rupiah {
-            font-family: monospace;
-        }
-
-        .invoice-info table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .invoice-info td {
-            padding: 4px 0;
-            vertical-align: top;
-        }
+        @page { margin: {{ $isA5 ? '7mm 8mm' : '10mm 11mm 14mm' }}; }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; margin: 0; padding: 0; font-size: {{ $fs }}pt; line-height: 1.25; color: #000; }
+        table { border-collapse: collapse; }
+        .kop td { vertical-align: top; padding: 0; border: none; }
+        .kop .company { font-size: {{ $isA5 ? 11 : 13 }}pt; font-weight: bold; }
+        .kop .title { font-size: {{ $isA5 ? 13 : 16 }}pt; font-weight: bold; letter-spacing: 1px; }
+        .kop .number { font-size: {{ $fs + 1 }}pt; font-weight: bold; }
+        .rule { border-bottom: 1.5px solid #000; margin: {{ $isA5 ? '3px 0 4px' : '5px 0 7px' }}; }
+        .party td { vertical-align: top; padding: 0; border: none; }
+        .meta td { padding: 0 4px 0 0; border: none; vertical-align: top; }
+        .invoice-table { width: 100%; margin: {{ $isA5 ? '4px 0' : '7px 0' }}; }
+        .invoice-table thead { display: table-header-group; }
+        .invoice-table th { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: {{ $isA5 ? '2px 3px' : '3px 4px' }}; font-weight: bold; text-align: left; }
+        .invoice-table td { border-bottom: 0.5px solid #000; padding: {{ $isA5 ? '2px 3px' : '3px 4px' }}; vertical-align: top; }
+        .invoice-table tr { page-break-inside: avoid; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .nowrap { white-space: nowrap; }
+        .bottom td { vertical-align: top; padding: 0; border: none; }
+        .totals-table { width: 100%; }
+        .totals-table td { padding: 1px 0 1px 4px; border: none; }
+        .totals-table .total-row td { border-top: 1.5px solid #000; font-weight: bold; font-size: {{ $fs + 1 }}pt; padding-top: 2px; }
+        .small { font-size: {{ $fs - 1 }}pt; }
+        .sign td { text-align: center; vertical-align: top; border: none; padding: 0 6px; }
+        .sign .space { height: {{ $isA5 ? 30 : 48 }}px; }
+        .sign .line { border-top: 1px solid #000; padding-top: 2px; }
+        .bottom-block { page-break-inside: avoid; }
     </style>
 </head>
 
@@ -165,33 +62,46 @@
 
     @php $doc = $doc ?? app(\App\Services\DocumentPrintBuilder::class)->invoice($invoice); @endphp
     @include('pdf.partials.watermark')
-    @include('pdf.partials.company-header')
-
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+    @php $c = $doc['company']; @endphp
+    <table class="kop" style="width: 100%;">
         <tr>
-            <td style="width: 52%; vertical-align: top; border: none; padding: 0;">
-                <h3 style="margin: 0 0 4px 0;">{{ $doc['party_title'] }}:</h3>
-                <strong>{{ $doc['party']['name'] }}</strong><br>
-                @if ($doc['party']['company']){{ $doc['party']['company'] }}<br>@endif
-                @if ($doc['party']['address']){{ $doc['party']['address'] }}<br>@endif
-                @if ($doc['party']['phone'])Telp: {{ $doc['party']['phone'] }}<br>@endif
-                @if ($doc['party']['email'])Email: {{ $doc['party']['email'] }}<br>@endif
-                @if ($doc['party']['npwp'])NPWP/NIK: {{ $doc['party']['npwp'] }}@endif
+            <td style="width: 62%;">
+                @if (!empty($c['logo']))
+                    <img src="{{ $c['logo'] }}" alt="Logo" style="height: {{ $isA5 ? 26 : 34 }}px; float: left; margin-right: 8px;">
+                @endif
+                <div class="company">{{ $c['name'] }}</div>
+                @if (!empty($c['branch']))<div>Cabang {{ $c['branch'] }}</div>@endif
+                <div class="small">{{ implode(' · ', $c['lines']) }}</div>
             </td>
-            <td style="vertical-align: top; border: none; padding: 0;">
-                @include('pdf.partials.doc-meta')
-                @if (!empty($doc['surat_jalan']))
-                    <table style="width: 100%; border-collapse: collapse;"><tr>
-                        <td style="width: 32%; padding: 2px 6px 2px 0; border: none;"><strong>No. Surat Jalan</strong></td>
-                        <td style="padding: 2px 0; border: none;">: {{ $doc['surat_jalan'] }}</td>
-                    </tr></table>
-                @endif
-                @if ($doc['source'])
-                    <table style="width: 100%; border-collapse: collapse;"><tr>
-                        <td style="width: 32%; padding: 2px 6px 2px 0; border: none;"><strong>No. Sales Order</strong></td>
-                        <td style="padding: 2px 0; border: none;">: {{ $doc['source'] }}</td>
-                    </tr></table>
-                @endif
+            <td class="text-right">
+                <div class="title">{{ $doc['title'] }}</div>
+                <div class="number">{{ $doc['number'] }}</div>
+            </td>
+        </tr>
+    </table>
+    <div class="rule"></div>
+
+    <table class="party" style="width: 100%;">
+        <tr>
+            <td style="width: 55%; padding-right: 8px;">
+                <strong>{{ $doc['party_title'] }}:</strong> <strong>{{ $doc['party']['name'] }}</strong>
+                @if ($doc['party']['company'] && $doc['party']['company'] !== $doc['party']['name'])<br>{{ $doc['party']['company'] }}@endif
+                @if ($doc['party']['address'])<br>{{ $doc['party']['address'] }}@endif
+                @if ($doc['party']['phone'] || $doc['party']['npwp'])<br>@if ($doc['party']['phone'])Telp: {{ $doc['party']['phone'] }}@endif @if ($doc['party']['npwp'])&nbsp; NPWP/NIK: {{ $doc['party']['npwp'] }}@endif @endif
+            </td>
+            <td>
+                <table class="meta" style="width: 100%;">
+                    @foreach ($doc['meta'] as $row)
+                        @continue($row['label'] === 'No. Invoice' || ($row['label'] === 'No. Surat Jalan' && !empty($doc['surat_jalan'])))
+                        <tr><td style="width: 36%;"><strong>{{ $row['label'] }}</strong></td><td>: {{ $row['value'] }}</td></tr>
+                    @endforeach
+                    @if (!empty($doc['surat_jalan']))
+                        <tr><td><strong>No. Surat Jalan</strong></td><td>: {{ $doc['surat_jalan'] }}</td></tr>
+                    @endif
+                    @if ($doc['source'])
+                        <tr><td><strong>No. Sales Order</strong></td><td>: {{ $doc['source'] }}</td></tr>
+                    @endif
+                </table>
             </td>
         </tr>
     </table>
@@ -221,21 +131,18 @@
         $money = fn ($amount) => \App\Support\LineAmounts::money($amount);
     @endphp
 
+    {{-- Kolom ringkas agar terbaca di dot matrix. Jumlah per baris = Harga × Qty − Diskon; DPP & PPN dirinci di bagian total. --}}
     <table class="invoice-table">
         <thead>
             <tr>
-                <th class="text-center">No</th>
-                <th class="text-left">SKU</th>
-                <th class="text-left">Produk</th>
-                <th class="text-center">Qty</th>
-                <th class="text-right">Harga Satuan</th>
-                <th class="text-right">Jumlah</th>
-                <th class="text-right">Diskon (%)</th>
-                <th class="text-right">Diskon (Rp)</th>
-                <th class="text-right">DPP</th>
-                <th class="text-right">PPN (%)</th>
-                <th class="text-right">PPN (Rp)</th>
-                <th class="text-right">Total</th>
+                <th class="text-center" style="width: 4%;">No</th>
+                <th style="width: 13%;">Kode</th>
+                <th>Nama Barang</th>
+                <th class="text-right" style="width: 7%;">Qty</th>
+                <th style="width: 7%;">Sat.</th>
+                <th class="text-right" style="width: 13%;">Harga Satuan</th>
+                <th class="text-right" style="width: 7%;">Disc</th>
+                <th class="text-right" style="width: 15%;">Jumlah</th>
             </tr>
         </thead>
         <tbody>
@@ -243,108 +150,90 @@
             @php $product = $item->product; @endphp
             <tr>
                 <td class="text-center">{{ $index + 1 }}</td>
-                <td class="text-left">{{ optional($product)->sku ?? 'N/A' }}</td>
-                <td class="text-left">{{ optional($product)->name ?? 'N/A' }}</td>
-                <td class="text-center">{{ rtrim(rtrim(number_format($line['quantity'], 2, ',', '.'), '0'), ',') }}</td>
-                <td class="text-right rupiah">{{ $money($line['unit_price']) }}</td>
-                <td class="text-right rupiah">{{ $money($line['gross']) }}</td>
-                <td class="text-right">{{ number_format($line['discount_pct'], 2, ',', '.') }}%</td>
-                <td class="text-right rupiah">{{ $money($line['discount_amount']) }}</td>
-                <td class="text-right rupiah">{{ $money($line['dpp']) }}</td>
-                <td class="text-right">{{ number_format($line['tax_rate'], 2, ',', '.') }}%</td>
-                <td class="text-right rupiah">{{ $money($line['ppn']) }}</td>
-                <td class="text-right rupiah">{{ $money($line['total']) }}</td>
+                <td>{{ optional($product)->sku ?? '-' }}</td>
+                <td>{{ optional($product)->name ?? '-' }}</td>
+                <td class="text-right nowrap">{{ rtrim(rtrim(number_format($line['quantity'], 2, ',', '.'), '0'), ',') }}</td>
+                <td>{{ optional(optional($product)->uom)->abbreviation ?? optional(optional($product)->uom)->name ?? '' }}</td>
+                <td class="text-right nowrap">{{ $money($line['unit_price']) }}</td>
+                <td class="text-right nowrap">{{ (float) $line['discount_pct'] > 0 ? rtrim(rtrim(number_format($line['discount_pct'], 2, ',', '.'), '0'), ',') . '%' : '-' }}</td>
+                <td class="text-right nowrap">{{ $money($line['gross'] - $line['discount_amount']) }}</td>
             </tr>
             @endforeach
             @if($shipDpp > 0)
             <tr>
                 <td class="text-center">{{ $rows->count() + 1 }}</td>
-                <td class="text-left">-</td>
-                <td class="text-left">Ongkos Kirim</td>
-                <td class="text-center">1</td>
-                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
-                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
-                <td class="text-right">0,00%</td>
-                <td class="text-right rupiah">{{ $money(0) }}</td>
-                <td class="text-right rupiah">{{ $money($shipDpp) }}</td>
-                <td class="text-right">{{ number_format($shipPpn > 0 ? (float) $invoice->ppn_rate : 0, 2, ',', '.') }}%</td>
-                <td class="text-right rupiah">{{ $money($shipPpn) }}</td>
-                <td class="text-right rupiah">{{ $money($shipDpp + $shipPpn) }}</td>
+                <td>-</td>
+                <td>Ongkos Kirim</td>
+                <td class="text-right">1</td>
+                <td></td>
+                <td class="text-right nowrap">{{ $money($shipDpp) }}</td>
+                <td class="text-right">-</td>
+                <td class="text-right nowrap">{{ $money($shipDpp) }}</td>
             </tr>
             @endif
         </tbody>
     </table>
 
-    <div class="totals-section">
-        <table class="totals-table">
-            <tr>
-                <td>Jumlah (Harga × Qty):</td>
-                <td class="text-right rupiah">{{ $money($sumGross) }}</td>
-            </tr>
-            @if($sumDiscount > 0)
-            <tr>
-                <td>Diskon:</td>
-                <td class="text-right rupiah">- {{ $money($sumDiscount) }}</td>
-            </tr>
-            @endif
-            @php $dppNilaiLain = ($sumDpp > 0 ? $sumDpp : (float) $invoice->subtotal) * 11 / 12; @endphp
-            <tr>
-                <td>Subtotal (DPP):</td>
-                <td class="text-right rupiah">{{ $money($sumDpp > 0 ? $sumDpp : $invoice->subtotal) }}</td>
-            </tr>
-            @if($displayRate > 0)
-            {{-- DPP Nilai Lain = 11/12 × DPP; PPN 12% × Nilai Lain (efektif 11%), untuk Faktur Pajak --}}
-            <tr>
-                <td>DPP Nilai Lain (11/12):</td>
-                <td class="text-right rupiah">{{ $money($dppNilaiLain) }}</td>
-            </tr>
-            <tr>
-                <td>PPN (12% × DPP Nilai Lain) :</td>
-                <td class="text-right rupiah">{{ $money($sumPpn > 0 ? $sumPpn : $ppnMonetary) }}</td>
-            </tr>
-            @endif
-            @if($otherFees > 0.005)
-            <tr>
-                <td>Biaya Lain:</td>
-                <td class="text-right rupiah">{{ $money($otherFees) }}</td>
-            </tr>
-            @endif
-            <tr class="total-row">
-                <td><strong>TOTAL:</strong></td>
-                <td class="text-right rupiah"><strong>{{ $money($grandTotal) }}</strong></td>
-            </tr>
-            @foreach ($doc['credit_notes'] as $creditNote)
-            <tr>
-                <td>Nota Kredit {{ $creditNote['number'] }}:</td>
-                <td class="text-right rupiah">- {{ $money($creditNote['total']) }}</td>
-            </tr>
+    <div class="bottom-block">
+    <table class="bottom" style="width: 100%;">
+        <tr>
+            <td style="width: 56%; padding-right: 10px;">
+                @if (!empty($doc['company']['banks']))
+                    <strong>Pembayaran ke rekening:</strong>
+                    @foreach ($doc['company']['banks'] as $bank)
+                        <br>{{ $bank['bank'] }}@if (!empty($bank['branch'])) ({{ $bank['branch'] }})@endif <strong>{{ $bank['number'] }}</strong>@if (!empty($bank['holder'])) a.n. {{ $bank['holder'] }}@endif
+                    @endforeach
+                @endif
+                <div class="small" style="margin-top: 3px;">
+                    <strong>Syarat dan Ketentuan:</strong>
+                    @foreach ($doc['terms'] as $i => $term)
+                        <br>{{ $i + 1 }}. {{ $term }}
+                    @endforeach
+                </div>
+            </td>
+            <td>
+                <table class="totals-table">
+                    <tr><td>Jumlah (Harga × Qty)</td><td class="text-right nowrap">{{ $money($sumGross) }}</td></tr>
+                    @if($sumDiscount > 0)
+                    <tr><td>Diskon</td><td class="text-right nowrap">- {{ $money($sumDiscount) }}</td></tr>
+                    @endif
+                    @php $dppNilaiLain = ($sumDpp > 0 ? $sumDpp : (float) $invoice->subtotal) * 11 / 12; @endphp
+                    <tr><td>Subtotal (DPP)</td><td class="text-right nowrap">{{ $money($sumDpp > 0 ? $sumDpp : $invoice->subtotal) }}</td></tr>
+                    @if($displayRate > 0)
+                    {{-- DPP Nilai Lain = 11/12 × DPP; PPN 12% × Nilai Lain (efektif 11%), untuk Faktur Pajak --}}
+                    <tr><td>DPP Nilai Lain (11/12)</td><td class="text-right nowrap">{{ $money($dppNilaiLain) }}</td></tr>
+                    <tr><td>PPN (12% × DPP Nilai Lain)</td><td class="text-right nowrap">{{ $money($sumPpn > 0 ? $sumPpn : $ppnMonetary) }}</td></tr>
+                    @endif
+                    @if($otherFees > 0.005)
+                    <tr><td>Biaya Lain</td><td class="text-right nowrap">{{ $money($otherFees) }}</td></tr>
+                    @endif
+                    <tr class="total-row"><td>TOTAL</td><td class="text-right nowrap">{{ $money($grandTotal) }}</td></tr>
+                    @foreach ($doc['credit_notes'] as $creditNote)
+                    <tr><td>Nota Kredit {{ $creditNote['number'] }}</td><td class="text-right nowrap">- {{ $money($creditNote['total']) }}</td></tr>
+                    @endforeach
+                    @if (!empty($doc['credit_notes']))
+                    <tr class="total-row"><td>TOTAL SETELAH NOTA KREDIT</td><td class="text-right nowrap">{{ $money((float) $invoice->total - $doc['credit_total']) }}</td></tr>
+                    @endif
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    @php $signatures = $doc['signatures'] ?? []; $signCount = max(1, count($signatures)); @endphp
+    <table class="sign" style="width: 100%; margin-top: {{ $isA5 ? 6 : 14 }}px;">
+        <tr>
+            @foreach ($signatures as $sig)
+                <td style="width: {{ floor(100 / $signCount) }}%;">
+                    <div>{{ $sig['role'] }}</div>
+                    <div class="space"></div>
+                    <div class="line">@if (!empty($sig['name']))<strong>{{ $sig['name'] }}</strong> · @endif<span class="small">{{ $sig['caption'] ?? 'Nama jelas / tanda tangan' }}</span></div>
+                </td>
             @endforeach
-            @if (!empty($doc['credit_notes']))
-            <tr class="total-row">
-                <td><strong>TOTAL SETELAH NOTA KREDIT:</strong></td>
-                <td class="text-right rupiah"><strong>{{ $money((float) $invoice->total - $doc['credit_total']) }}</strong></td>
-            </tr>
-            @endif
-        </table>
-    </div>
-
-    <div style="clear: both;"></div>
-
-    @include('pdf.partials.bank-accounts')
-
-    <div style="margin-top: 14px; font-size: 10px;">
-        <strong>Syarat dan Ketentuan:</strong>
-        <ol style="margin: 4px 0 0 16px; padding: 0;">
-            @foreach ($doc['terms'] as $term)
-                <li>{{ $term }}</li>
-            @endforeach
-        </ol>
-    </div>
-
-    @include('pdf.partials.signature-block')
-
-    <div class="footer" style="margin-top: 18px;">
+        </tr>
+    </table>
+    <div class="small" style="margin-top: 3px; text-align: center;">
         Dicetak {{ $doc['printed_at'] }}@if ($doc['printed_by']) oleh {{ $doc['printed_by'] }}@endif
+    </div>
     </div>
 </body>
 
