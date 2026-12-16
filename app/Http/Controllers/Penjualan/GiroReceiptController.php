@@ -19,6 +19,44 @@ class GiroReceiptController extends Controller
 {
     public function __construct(private readonly GiroReceiptService $service) {}
 
+    /** Excel giro dengan filter status dan pencarian yang sama seperti daftar. */
+    public function excel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $status = $request->query('status', CustomerReceipt::GIRO_PENDING);
+        $search = trim((string) $request->query('q', ''));
+        $labels = [CustomerReceipt::GIRO_PENDING => 'Belum cair', 'cleared' => 'Cair', 'bounced' => 'Ditolak'];
+
+        $giros = CustomerReceipt::query()
+            ->with(['customer:id,name,code', 'giroBankCoa:id,code,name'])
+            ->whereNotNull('giro_status')
+            ->when($status !== 'all', fn ($q) => $q->where('giro_status', $status))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('payment_reference', 'like', "%{$search}%")
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%"))))
+            ->orderBy('giro_due_date')
+            ->get();
+
+        $rows = [];
+        foreach ($giros as $i => $g) {
+            $rows[] = [
+                $i + 1, (string) $g->payment_reference, $g->customer?->name ?? '-', (string) $g->bank_name,
+                $g->payment_date ? \Illuminate\Support\Carbon::parse($g->payment_date)->format('d/m/Y') : '',
+                $g->giro_due_date ? \Illuminate\Support\Carbon::parse($g->giro_due_date)->format('d/m/Y') : '',
+                (float) $g->total_payment_idr,
+                $labels[$g->giro_status] ?? (string) $g->giro_status,
+                $g->giro_settled_date ? \Illuminate\Support\Carbon::parse($g->giro_settled_date)->format('d/m/Y') : '',
+                $g->giroBankCoa ? $g->giroBankCoa->code . ' ' . $g->giroBankCoa->name : '',
+                (float) ($g->giro_bounce_fee ?? 0),
+            ];
+        }
+        $rows[] = ['', 'TOTAL', '', '', '', '', (float) $giros->sum('total_payment_idr'), '', '', '', (float) $giros->sum('giro_bounce_fee')];
+        $headings = ['No', 'No. Giro', 'Customer', 'Bank Penerbit', 'Tgl Terima', 'Jatuh Tempo', 'Nominal', 'Status', 'Tgl Cair/Tolak', 'Bank Setoran', 'Biaya Tolak'];
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayReportExport($headings, $rows, 'Giro Masuk'),
+            'giro-masuk-' . now()->format('Y-m-d-Hi') . '.xlsx'
+        );
+    }
+
     public function index(Request $request): View
     {
         $status = $request->query('status', CustomerReceipt::GIRO_PENDING);

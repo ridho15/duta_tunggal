@@ -16,6 +16,7 @@
 @section('content')
 <div class="space-y-5 max-w-6xl">
     @include('laporan.pusat._owner-head', [
+        'excelRoute' => 'laporan.laba-produk-customer.excel',
         'title' => 'Laba per Produk & Customer',
         'question' => 'Penjualan tanpa PPN dan ongkir, sebelum nota kredit.',
     ])

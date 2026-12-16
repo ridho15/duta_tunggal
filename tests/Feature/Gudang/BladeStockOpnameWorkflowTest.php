@@ -431,4 +431,129 @@ class BladeStockOpnameWorkflowTest extends TestCase
 
         $this->assertContains($response->status(), [403, 302]);
     }
+
+    /** Sesi opname berjalan dengan 2 barang (stok sistem 35 & 12). */
+    private function startedOpnameForSheet(): array
+    {
+        $a = $this->createTestProduct('OPN-XL-01', 'Barang Excel 1');
+        $b = $this->createTestProduct('000777', 'Barang Excel 2');
+        foreach ([[$a, 35], [$b, 12]] as [$p, $qty]) {
+            InventoryStock::updateOrCreate(
+                ['warehouse_id' => $this->warehouse->id, 'product_id' => $p->id, 'rak_id' => null],
+                ['qty_available' => $qty, 'qty_reserved' => 0]
+            );
+        }
+        $opname = StockOpname::create([
+            'opname_number' => 'OPN-XL-' . uniqid(), 'opname_date' => now()->format('Y-m-d'),
+            'warehouse_id' => $this->warehouse->id, 'status' => 'draft', 'created_by' => $this->authorizedUser->id,
+        ]);
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.start', $opname));
+
+        return [$opname->fresh(), $opname->items()->where('product_id', $a->id)->first(), $opname->items()->where('product_id', $b->id)->first()];
+    }
+
+    private function sheetFile(array $rows): \Illuminate\Http\UploadedFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'opn') . '.xlsx';
+        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $book->getActiveSheet()->fromArray(array_merge([\App\Services\StockOpnameSheet::HEADINGS], $rows));
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save($path);
+
+        return new \Illuminate\Http\UploadedFile($path, 'lembar.xlsx', null, null, true);
+    }
+
+    public function test_lembar_hitung_excel_diunduh_tanpa_stok_sistem_lalu_hasil_fisik_diunggah(): void
+    {
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+
+        $download = $this->actingAs($this->authorizedUser)->get(route('gudang.opname.sheet', $opname));
+        $download->assertOk();
+        $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($download->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray();
+        $this->assertSame(\App\Services\StockOpnameSheet::HEADINGS, $sheet[0]);
+        $this->assertNotContains('Stok Sistem', $sheet[0]);   // hitung buta
+        $this->assertCount($opname->items()->count() + 1, $sheet);
+
+        // Kode 000777 terbaca Excel sebagai 777: tetap cocok. Baris kosong tidak mengubah isian.
+        $response = $this->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 33, 'rusak 2'],
+            [$itemB->id, 777, 'Barang Excel 2', 'Pcs', '', '12,5', ''],
+        ])]);
+        $response->assertRedirect(route('gudang.opname.show', $opname))->assertSessionHas('success');
+        $this->assertEquals(33, (float) $itemA->fresh()->physical_qty);
+        $this->assertEquals(-2, (float) $itemA->fresh()->difference_qty);
+        $this->assertSame('rusak 2', $itemA->fresh()->notes);
+        $this->assertEquals(12.5, (float) $itemB->fresh()->physical_qty);
+        $this->assertSame('in_progress', $opname->fresh()->status);
+    }
+
+    public function test_lembar_hitung_dengan_satu_baris_salah_ditolak_seluruhnya(): void
+    {
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 30, ''],
+            [$itemB->id, 'OPN-XL-01', 'Barang Excel 2', 'Pcs', '', 5, ''],      // kode digeser ke baris lain
+            [999999, 'X', 'Asing', 'Pcs', '', 1, ''],                             // ID bukan milik sesi ini
+            [$itemB->id, '000777', 'Barang Excel 2', 'Pcs', '', 'lima', ''],    // bukan angka
+        ])])->assertSessionHas('error');
+
+        $this->assertNull($itemA->fresh()->physical_qty);
+        $this->assertNull($itemB->fresh()->physical_qty);
+        $this->assertStringContainsString('tidak ada angka yang berubah', session('error'));
+    }
+
+    public function test_lembar_hitung_hanya_saat_sesi_sedang_dihitung_dan_butuh_akses(): void
+    {
+        [$opname, $itemA] = $this->startedOpnameForSheet();
+        $opname->update(['status' => 'completed']);
+
+        $this->actingAs($this->authorizedUser)->get(route('gudang.opname.sheet', $opname))->assertSessionHas('error');
+        $this->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([[$itemA->id, 'OPN-XL-01', '', '', '', 1, '']])])
+            ->assertSessionHas('error');
+        $this->assertNull($itemA->fresh()->physical_qty);
+
+        $opname->update(['status' => 'in_progress']);
+        $denied = $this->actingAs($this->unauthorizedUser)->get(route('gudang.opname.sheet', $opname));
+        $this->assertContains($denied->status(), [403, 302]);
+    }
+
+    public function test_lembar_hitung_kosong_jadi_nol_dan_barang_baru_lewat_sku_tanpa_rak_masuk_stok_gantung(): void
+    {
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+        $baru = $this->createTestProduct('OPN-XL-BARU', 'Barang Ditemukan');
+        $baruRak = $this->createTestProduct('OPN-XL-RAK', 'Barang Ditemukan di Rak');
+
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 35, ''],
+            [$itemB->id, '000777', 'Barang Excel 2', 'Pcs', '', '', ''],                 // kosong = 0
+            ['', 'OPN-XL-BARU', '', '', '', 4, ''],                                         // tanpa rak = stok gantung
+            ['', 'opn-xl-rak', '', '', $this->rak->name, 2, 'di rak'],
+        ])])->assertSessionHas('success');
+
+        $this->assertEquals(0, (float) $itemB->fresh()->physical_qty);
+        $this->assertEquals(-12, (float) $itemB->fresh()->difference_qty);
+        $hanging = $opname->items()->where('product_id', $baru->id)->first();
+        $this->assertNotNull($hanging);
+        $this->assertNull($hanging->rak_id);
+        $this->assertEquals(0, (float) $hanging->system_qty);
+        $this->assertEquals(4, (float) $hanging->difference_qty);
+        $this->assertSame($this->rak->id, $opname->items()->where('product_id', $baruRak->id)->value('rak_id'));
+        $this->assertStringContainsString('stok gantung', session('success'));
+
+        // Kode yang tidak ada di Master Produk ditolak, tidak ada yang berubah.
+        $this->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', '', '', '', 1, ''],
+            ['', 'TIDAK-ADA', '', '', '', 3, ''],
+        ])])->assertSessionHas('error');
+        $this->assertEquals(35, (float) $itemA->fresh()->physical_qty);
+
+        // Setelah disetujui, barang tanpa rak tercatat masuk sebagai stok gantung (rak kosong).
+        $this->post(route('gudang.opname.complete', $opname));
+        $this->post(route('gudang.opname.approve', $opname))->assertSessionHas('success');
+        $this->assertSame('approved', $opname->fresh()->status);
+        $move = StockMovement::where('from_model_type', StockOpname::class)->where('from_model_id', $opname->id)
+            ->where('product_id', $baru->id)->first();
+        $this->assertSame('adjustment_in', $move->type);
+        $this->assertNull($move->rak_id);
+    }
 }

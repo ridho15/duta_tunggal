@@ -120,8 +120,9 @@
                 @endphp
 
                 <div class="space-y-3">
-                    {{-- Row 1: 4 Kartu Kinerja Finansial Utama --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 {{ $showCost ? 'lg:grid-cols-4' : '' }} gap-3.5">
+                    {{-- Row 1: 4 Kartu Kinerja Finansial Utama: hanya peran dengan centang Lihat HPP & Margin (Ko Handy 16 Des 2026) --}}
+                    @if ($showCost)
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                         {{-- Total Penjualan --}}
                         <div
                             class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4.5 flex flex-col justify-between">
@@ -144,7 +145,6 @@
                             </div>
                         </div>
 
-                        @if ($showCost)
                         {{-- Total HPP --}}
                         <div
                             class="bg-white rounded-2xl border border-gray-200 shadow-sm p-4.5 flex flex-col justify-between">
@@ -189,8 +189,6 @@
                             </div>
                         </div>
 
-                        @endif
-
                         {{-- Piutang Belum Tertagih --}}
                         <div
                             class="bg-white rounded-2xl border border-amber-200 shadow-sm p-4.5 flex flex-col justify-between">
@@ -213,6 +211,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
 
                     {{-- Row 2: 3 Konteks Operasional & Pajak --}}
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">

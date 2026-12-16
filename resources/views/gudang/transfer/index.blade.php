@@ -121,19 +121,19 @@
             </div>
 
             {{-- Filter Gudang Asal --}}
-            <div class="lg:col-span-2">
+            <div class="md:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Asal</label>
                 <x-searchable-select name="from_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$fromWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Gudang Tujuan --}}
-            <div class="lg:col-span-2">
+            <div class="md:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Gudang Tujuan</label>
                 <x-searchable-select name="to_warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$toWarehouseId" placeholder="Semua gudang" size="sm" :auto-submit="true" />
             </div>
 
             {{-- Filter Status --}}
-            <div class="lg:col-span-2">
+            <div class="md:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
                         class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
@@ -145,6 +145,18 @@
                     <option value="Completed" {{ $status === 'Completed' ? 'selected' : '' }}>Selesai (Diterima)</option>
                     <option value="Reject" {{ $status === 'Reject' ? 'selected' : '' }}>Ditolak (Reject)</option>
                 </select>
+            </div>
+
+            {{-- Rentang tanggal transfer --}}
+            <div class="md:col-span-3">
+                <label for="tf-start" class="block text-[11px] font-semibold text-gray-500 mb-1">Tanggal dari</label>
+                <input id="tf-start" type="date" name="start_date" value="{{ $startDate }}"
+                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+            </div>
+            <div class="md:col-span-3">
+                <label for="tf-end" class="block text-[11px] font-semibold text-gray-500 mb-1">Sampai</label>
+                <input id="tf-end" type="date" name="end_date" value="{{ $endDate }}"
+                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
             </div>
 
             {{-- Action Buttons --}}

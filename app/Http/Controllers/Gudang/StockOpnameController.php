@@ -233,6 +233,49 @@ class StockOpnameController extends Controller
             ->with('success', 'Progres penghitungan fisik berhasil disimpan.');
     }
 
+    /** Unduh lembar hitung Excel (hitung buta: tanpa stok sistem). */
+    public function sheet(StockOpname $opname, \App\Services\StockOpnameSheet $sheet)
+    {
+        $this->authorizeAccess('create inventory stock');
+        if ($opname->status !== 'in_progress') {
+            return redirect()->route('gudang.opname.show', $opname)
+                ->with('error', 'Lembar hitung hanya tersedia saat sesi berstatus Sedang Dihitung. Solusi: klik "Mulai Hitung Fisik", atau "Hitung Ulang" bila sesi sudah selesai.');
+        }
+
+        return $sheet->download($opname);
+    }
+
+    /** Unggah lembar hitung yang sudah diisi: kolom Hasil Fisik masuk ke hitung fisik sesi ini. */
+    public function upload(Request $request, StockOpname $opname, \App\Services\StockOpnameSheet $sheet)
+    {
+        $this->authorizeAccess('create inventory stock');
+        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv|max:10240'], [
+            'file.required' => 'Pilih file lembar hitung dulu.',
+            'file.mimes' => 'File harus Excel (.xlsx/.xls) atau .csv. Solusi: pakai lembar yang diunduh dari halaman ini.',
+            'file.max' => 'File lebih dari 10 MB. Solusi: hapus kolom/sheet tambahan lalu unggah lagi.',
+        ]);
+        if ($opname->status !== 'in_progress') {
+            return redirect()->route('gudang.opname.show', $opname)
+                ->with('error', 'Hasil hitung hanya bisa diunggah saat sesi berstatus Sedang Dihitung. Solusi: klik "Hitung Ulang" bila sesi sudah selesai.');
+        }
+
+        $result = $sheet->import($opname, $request->file('file')->getRealPath());
+        if ($result['errors'] !== []) {
+            $shown = array_slice($result['errors'], 0, 10);
+            $more = count($result['errors']) - count($shown);
+
+            return redirect()->route('gudang.opname.show', $opname)
+                ->with('error', 'File tidak disimpan, tidak ada angka yang berubah. ' . implode(' ', $shown) . ($more > 0 ? " (dan {$more} kesalahan lain)" : ''));
+        }
+
+        return redirect()->route('gudang.opname.show', $opname)->with('success',
+            "{$result['filled']} barang terisi dari file."
+            . ($result['skipped'] > 0 ? " {$result['skipped']} baris dengan Hasil Fisik kosong diisi 0." : '')
+            . ($result['added'] > 0 ? " {$result['added']} barang baru ditambahkan dari kode SKU." : '')
+            . ($result['hanging'] > 0 ? " {$result['hanging']} di antaranya tanpa rak, masuk stok gantung." : '')
+            . ' Periksa lalu klik Selesai Hitung.');
+    }
+
     /**
      * Menandai selesai hitung fisik (In Progress -> Completed).
      */

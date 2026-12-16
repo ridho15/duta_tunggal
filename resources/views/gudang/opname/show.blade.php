@@ -254,6 +254,41 @@
                 <span><strong>Hitung buta:</strong> stok sistem dan selisih muncul setelah sesi selesai.</span>
             </div>
         @endif
+
+        @if (in_array($opname->status, \App\Http\Middleware\LockWarehouseDuringOpname::LOCKING_STATUSES, true))
+            <p class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900" role="status">
+                DO dan Surat Jalan dari gudang <strong>{{ $opname->warehouse?->name }}</strong> dikunci sampai opname ini disetujui atau dibatalkan.
+            </p>
+        @endif
+
+        @if ($opname->status === 'in_progress')
+            @accessRoute('gudang.opname.upload')
+            {{-- Hitung lewat Excel: unduh, isi Hasil Fisik, unggah (Ko Handy 16 Des 2026) --}}
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+                <div class="min-w-0">
+                    <h2 class="text-sm font-bold text-gray-900">Isi hasil hitung lewat Excel</h2>
+                    <p class="text-xs text-gray-600 mt-1">Unduh lembar hitung, isi kolom <strong>Hasil Fisik</strong>, lalu unggah. Hasil Fisik yang kosong dihitung 0. Barang yang ditemukan tapi tidak ada di lembar: tambah baris baru, kosongkan ID, isi Kode / SKU, Rak dan Hasil Fisik; tanpa rak masuk stok gantung. Kalau ada satu baris salah, seluruh file ditolak dan tidak ada angka yang berubah.</p>
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
+                    <a href="{{ route('gudang.opname.sheet', $opname) }}"
+                       class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-xl hover:bg-gray-50">
+                        <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        Unduh Lembar Hitung
+                    </a>
+                    <form action="{{ route('gudang.opname.upload', $opname) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                        @csrf
+                        <label for="opnameSheetFile" class="sr-only">File lembar hitung</label>
+                        <input type="file" name="file" id="opnameSheetFile" accept=".xlsx,.xls,.csv" required
+                               class="block w-full sm:w-56 text-xs text-gray-700 file:mr-2 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-gray-100 file:text-gray-800 file:font-semibold">
+                        <button type="submit" class="inline-flex items-center justify-center min-h-10 px-3.5 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl">
+                            Unggah Hasil
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @error('file')<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+            @endaccessRoute
+        @endif
         {{-- KPI Cards Ringkasan Hitung Fisik --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {{-- Total Item --}}
@@ -372,7 +407,7 @@
 
                                     {{-- Rak --}}
                                     <td class="py-2.5 px-3 text-gray-600">
-                                        {{ $item->rak?->name ?? '-' }}
+                                        {{ $item->rak?->name ?? 'Stok gantung (tanpa rak)' }}
                                     </td>
 
                                     {{-- Stok Sistem (disembunyikan saat blind count) --}}

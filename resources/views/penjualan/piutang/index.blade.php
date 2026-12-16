@@ -11,8 +11,19 @@
             <span class="text-gray-300">/</span>
             <span class="text-gray-700 font-semibold">Piutang Customer</span>
         </nav>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0">
         <h1 class="text-xl font-semibold text-gray-900">Piutang Customer</h1>
         <p class="text-sm text-gray-600 mt-1">Sisa tagihan yang belum dibayar, per customer. Diurutkan dari yang paling banyak lewat jatuh tempo.</p>
+        </div>
+            @accessRoute('penjualan.piutang.excel')
+            <a href="{{ route('penjualan.piutang.excel', request()->query()) }}"
+               class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                <span>Ekspor Excel (saldo per hari ini)</span>
+            </a>
+            @endaccessRoute
+        </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">

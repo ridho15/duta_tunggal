@@ -17,6 +17,7 @@
             <h1 class="text-xl font-semibold text-gray-900">Neraca Saldo</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
+            @include('partials.excel-button', ['route' => 'laporan.financial.trial-balance.excel'])
             @accessRoute('laporan.financial.trial-balance.pdf')
             <a
                 href="{{ route('laporan.financial.trial-balance.pdf', request()->query()) }}"

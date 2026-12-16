@@ -66,25 +66,11 @@ class StockOpnameService
                 ]);
             }
 
-            $warehouseHasRaks = Rak::where('warehouse_id', $lockedOpname->warehouse_id)->exists();
-            $firstRak = $warehouseHasRaks ? Rak::where('warehouse_id', $lockedOpname->warehouse_id)->first() : null;
-
             foreach ($lockedOpname->items as $item) {
                 if (! $item->product_id) {
                     throw ValidationException::withMessages([
                         'items' => 'Setiap item stock opname harus memiliki produk.',
                     ]);
-                }
-
-                if ($warehouseHasRaks && ! $item->rak_id) {
-                    if ($firstRak) {
-                        $item->update(['rak_id' => $firstRak->id]);
-                        $item->refresh();
-                    } else {
-                        throw ValidationException::withMessages([
-                            'items' => 'Setiap item stock opname pada gudang dengan rak harus memiliki rak.',
-                        ]);
-                    }
                 }
 
                 if ($item->rak_id && (! $item->rak || (int) $item->rak->warehouse_id !== (int) $lockedOpname->warehouse_id)) {
@@ -182,7 +168,6 @@ class StockOpnameService
             }
 
             $warehouseHasRaks = Rak::where('warehouse_id', $lockedOpname->warehouse_id)->exists();
-            $firstRak = $warehouseHasRaks ? Rak::where('warehouse_id', $lockedOpname->warehouse_id)->first() : null;
 
             $stocks = InventoryStock::query()
                 ->where('warehouse_id', $lockedOpname->warehouse_id)
@@ -204,10 +189,8 @@ class StockOpnameService
                         continue;
                     }
 
+                    // Stok tanpa rak tetap dihitung sebagai stok gantung (rak kosong), tidak dipindah ke rak pertama (Ko Handy 16 Des).
                     $resolvedRakId = $stock->rak_id;
-                    if ($warehouseHasRaks && ! $resolvedRakId && $firstRak) {
-                        $resolvedRakId = $firstRak->id;
-                    }
 
                     $systemQty = (float) $stock->qty_available;
                     $avgCost = $this->calculateProductCost((int) $stock->product_id);
@@ -318,6 +301,31 @@ class StockOpnameService
 
             return $lockedOpname->fresh();
         });
+    }
+
+    /**
+     * Barang yang ditemukan saat hitung tapi belum ada di daftar sesi (Ko Handy 16 Des): dibuat sebagai baris baru
+     * dengan stok sistem dari gudang/rak itu (biasanya 0), sehingga selisihnya tercatat sebagai barang masuk.
+     * Rak null = stok gantung.
+     */
+    public function newCountItem(StockOpname $opname, int $productId, ?int $rakId): StockOpnameItem
+    {
+        $systemQty = (float) InventoryStock::query()
+            ->where('warehouse_id', $opname->warehouse_id)
+            ->where('product_id', $productId)
+            ->when($rakId, fn ($q) => $q->where('rak_id', $rakId), fn ($q) => $q->whereNull('rak_id'))
+            ->sum('qty_available');
+        $cost = $this->calculateProductCost($productId);
+
+        return new StockOpnameItem([
+            'stock_opname_id' => $opname->id,
+            'product_id' => $productId,
+            'rak_id' => $rakId,
+            'system_qty' => $systemQty,
+            'physical_qty' => null,
+            'unit_cost' => $cost,
+            'average_cost' => $cost,
+        ]);
     }
 
     /**

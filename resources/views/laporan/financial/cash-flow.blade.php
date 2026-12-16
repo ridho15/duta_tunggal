@@ -31,6 +31,7 @@
             <p class="mt-1 text-sm text-gray-600">Kas &amp; bank masuk dan keluar dari buku besar, dikelompokkan per kegiatan operasi, investasi, dan pendanaan.</p>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
+            @include('partials.excel-button', ['route' => 'laporan.financial.cash-flow.excel'])
             <a href="{{ route('reports.cash-flow.preview', $printQuery) }}" target="_blank"
                class="inline-flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg shadow-sm transition">Cetak</a>
             <a href="{{ route('keuangan.journal.ledger') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-lg shadow-sm transition">Buku Besar &rarr;</a>

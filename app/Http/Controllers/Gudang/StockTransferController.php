@@ -41,6 +41,10 @@ class StockTransferController extends Controller
         $fromWarehouseId = $request->integer('from_warehouse_id') ?: null;
         $toWarehouseId = $request->integer('to_warehouse_id') ?: null;
         $status = $request->input('status', 'all');
+        $request->validate(
+            ['start_date' => ['nullable', 'date'], 'end_date' => ['nullable', 'date']],
+            ['start_date.date' => 'Tanggal "dari" tidak valid. Solusi: pilih tanggal dari kalender.', 'end_date.date' => 'Tanggal "sampai" tidak valid. Solusi: pilih tanggal dari kalender.']
+        );
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
 

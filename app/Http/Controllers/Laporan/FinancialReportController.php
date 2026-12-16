@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Laporan;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cabang;
+use App\Exports\PageViewExport;
 use App\Services\BalanceSheetService;
 use App\Services\IncomeStatementService;
 use App\Services\TrialBalanceService;
@@ -11,6 +12,8 @@ use App\Support\MenuAccess;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -119,36 +122,6 @@ class FinancialReportController extends Controller
         ));
     }
 
-    /**
-     * Cetak PDF Neraca Saldo (A4 Landscape).
-     */
-    public function trialBalancePdf(Request $request): Response
-    {
-        $this->authorizeReportAccess();
-        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
-        $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
-        $cabangId = $this->resolveCabangId($request->query('cabang_id'));
-        $showZero = filter_var($request->query('show_zero_balance', false), FILTER_VALIDATE_BOOLEAN);
-
-        $reportData = $this->trialBalanceService->generate([
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'cabang_id' => $cabangId,
-            'show_zero_balance' => $showZero,
-        ]);
-
-        $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
-
-        $pdf = Pdf::loadView('pdf.financial.trial-balance', compact(
-            'reportData',
-            'startDate',
-            'endDate',
-            'selectedCabang'
-        ))->setPaper('a4', 'landscape');
-
-        $filename = "Neraca_Saldo_{$startDate}_{$endDate}.pdf";
-        return $pdf->stream($filename);
-    }
 
     /**
      * Laporan Laba Rugi (Income Statement).
@@ -179,34 +152,6 @@ class FinancialReportController extends Controller
         ));
     }
 
-    /**
-     * Cetak PDF Laporan Laba Rugi (A4 Portrait).
-     */
-    public function incomeStatementPdf(Request $request): Response
-    {
-        $this->authorizeReportAccess();
-        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
-        $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
-        $cabangId = $this->resolveCabangId($request->query('cabang_id'));
-
-        $reportData = $this->incomeStatementService->generate([
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'cabang_id' => $cabangId,
-        ]);
-
-        $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
-
-        $pdf = Pdf::loadView('pdf.financial.income-statement', compact(
-            'reportData',
-            'startDate',
-            'endDate',
-            'selectedCabang'
-        ))->setPaper('a4', 'portrait');
-
-        $filename = "Laba_Rugi_{$startDate}_{$endDate}.pdf";
-        return $pdf->stream($filename);
-    }
 
     /**
      * Laporan Neraca (Balance Sheet).
@@ -238,41 +183,119 @@ class FinancialReportController extends Controller
         ));
     }
 
-    /**
-     * Cetak PDF Laporan Neraca (A4 Portrait).
-     */
-    public function balanceSheetPdf(Request $request): Response
+
+    /** Data Neraca Saldo untuk cetak PDF & Excel. */
+    private function trialBalancePayload(Request $request): array
     {
-        $this->authorizeReportAccess();
+        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
+        $cabangId = $this->resolveCabangId($request->query('cabang_id'));
+        $reportData = $this->trialBalanceService->generate([
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'cabang_id' => $cabangId,
+            'show_zero_balance' => filter_var($request->query('show_zero_balance', false), FILTER_VALIDATE_BOOLEAN),
+        ]);
+        $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
+
+        return compact('reportData', 'startDate', 'endDate', 'selectedCabang');
+    }
+
+    /** Data Laba Rugi untuk cetak PDF & Excel. */
+    private function incomeStatementPayload(Request $request): array
+    {
+        $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
+        $cabangId = $this->resolveCabangId($request->query('cabang_id'));
+        $reportData = $this->incomeStatementService->generate([
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'cabang_id' => $cabangId,
+        ]);
+        $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
+
+        return compact('reportData', 'startDate', 'endDate', 'selectedCabang');
+    }
+
+    /** Data Neraca untuk cetak PDF & Excel. */
+    private function balanceSheetPayload(Request $request): array
+    {
         $asOfDate = $request->query('as_of_date', now()->toDateString());
         $cabangId = $this->resolveCabangId($request->query('cabang_id'));
-        $showZero = filter_var($request->query('show_zero_balance', false), FILTER_VALIDATE_BOOLEAN);
-
         $reportData = $this->balanceSheetService->generate([
             'as_of_date' => $asOfDate,
             'cabang_id' => $cabangId,
             'display_level' => 'all',
-            'show_zero_balance' => $showZero,
+            'show_zero_balance' => filter_var($request->query('show_zero_balance', false), FILTER_VALIDATE_BOOLEAN),
         ]);
-
         $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
 
-        $pdf = Pdf::loadView('pdf.financial.balance-sheet', compact(
-            'reportData',
-            'asOfDate',
-            'selectedCabang'
-        ))->setPaper('a4', 'portrait');
+        return compact('reportData', 'asOfDate', 'selectedCabang');
+    }
 
-        $filename = "Neraca_{$asOfDate}.pdf";
-        return $pdf->stream($filename);
+    /** Cetak PDF Neraca Saldo (A4 Landscape). */
+    public function trialBalancePdf(Request $request): Response
+    {
+        $this->authorizeReportAccess();
+        $data = $this->trialBalancePayload($request);
+
+        return Pdf::loadView('pdf.financial.trial-balance', $data)->setPaper('a4', 'landscape')
+            ->stream("Neraca_Saldo_{$data['startDate']}_{$data['endDate']}.pdf");
+    }
+
+    public function trialBalanceExcel(Request $request): BinaryFileResponse
+    {
+        $this->authorizeReportAccess();
+        $data = $this->trialBalancePayload($request);
+
+        return Excel::download(new PageViewExport('pdf.financial.trial-balance', $data, 'Neraca Saldo'),
+            "Neraca_Saldo_{$data['startDate']}_{$data['endDate']}.xlsx");
+    }
+
+    /** Cetak PDF Laba Rugi (A4 Portrait). */
+    public function incomeStatementPdf(Request $request): Response
+    {
+        $this->authorizeReportAccess();
+        $data = $this->incomeStatementPayload($request);
+
+        return Pdf::loadView('pdf.financial.income-statement', $data)->setPaper('a4', 'portrait')
+            ->stream("Laba_Rugi_{$data['startDate']}_{$data['endDate']}.pdf");
+    }
+
+    public function incomeStatementExcel(Request $request): BinaryFileResponse
+    {
+        $this->authorizeReportAccess();
+        $data = $this->incomeStatementPayload($request);
+
+        return Excel::download(new PageViewExport('pdf.financial.income-statement', $data, 'Laba Rugi'),
+            "Laba_Rugi_{$data['startDate']}_{$data['endDate']}.xlsx");
+    }
+
+    /** Cetak PDF Neraca (A4 Portrait). */
+    public function balanceSheetPdf(Request $request): Response
+    {
+        $this->authorizeReportAccess();
+        $data = $this->balanceSheetPayload($request);
+
+        return Pdf::loadView('pdf.financial.balance-sheet', $data)->setPaper('a4', 'portrait')
+            ->stream("Neraca_{$data['asOfDate']}.pdf");
+    }
+
+    public function balanceSheetExcel(Request $request): BinaryFileResponse
+    {
+        $this->authorizeReportAccess();
+        $data = $this->balanceSheetPayload($request);
+
+        return Excel::download(new PageViewExport('pdf.financial.balance-sheet', $data, 'Neraca'),
+            "Neraca_{$data['asOfDate']}.xlsx");
     }
 
     /**
      * Laporan Arus Kas (metode langsung / tidak langsung) dari buku besar kas & bank.
      */
-    public function cashFlow(Request $request): View
+    /** Data Arus Kas untuk layar & Excel. */
+    private function cashFlowPayload(Request $request): array
     {
-        $this->authorizeReportAccess();
         $startDate = $request->query('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->query('end_date', now()->endOfMonth()->toDateString());
         if ($endDate < $startDate) {
@@ -287,18 +310,50 @@ class FinancialReportController extends Controller
         $data->method = $method;
         $data->branchIds = $cabangId ? [$cabangId] : [];
         $reportData = $data->getReportData();
-
-        $cabangs = $this->visibleCabangs();
         $selectedCabang = $cabangId ? Cabang::find($cabangId) : null;
 
-        return view('laporan.financial.cash-flow', compact(
-            'reportData',
-            'startDate',
-            'endDate',
-            'method',
-            'cabangId',
-            'cabangs',
-            'selectedCabang'
-        ));
+        return compact('reportData', 'startDate', 'endDate', 'method', 'cabangId', 'selectedCabang');
+    }
+
+    public function cashFlow(Request $request): View
+    {
+        $this->authorizeReportAccess();
+        $cabangs = $this->visibleCabangs();
+
+        return view('laporan.financial.cash-flow', $this->cashFlowPayload($request) + compact('cabangs'));
+    }
+
+    public function cashFlowExcel(Request $request): BinaryFileResponse
+    {
+        $this->authorizeReportAccess();
+        $p = $this->cashFlowPayload($request);
+        $r = $p['reportData'];
+        $fmt = fn (string $d) => Carbon::parse($d)->format('d/m/Y');
+        $rows = [
+            ['Arus Kas (' . ($p['method'] === 'indirect' ? 'metode tidak langsung' : 'metode langsung') . ') ' . $fmt($p['startDate']) . ' s/d ' . $fmt($p['endDate'])
+                . ($p['selectedCabang'] ? ' - ' . $p['selectedCabang']->nama : ' - Semua cabang'), ''],
+            [],
+            ['Saldo kas & bank awal', (float) ($r['opening_balance'] ?? 0)],
+            [],
+        ];
+        foreach ($r['sections'] ?? [] as $section) {
+            $rows[] = [$section['label'], ''];
+            foreach ($section['items'] as $item) {
+                $rows[] = ['  ' . $item['label'], (float) $item['amount']];
+                $bd = $item['metadata']['breakdown'] ?? [];
+                foreach (['inflow' => 'Masuk', 'outflow' => 'Keluar'] as $dir => $label) {
+                    foreach ($bd[$dir] ?? [] as $b) {
+                        $rows[] = ['      ' . $label . ' - ' . $b['coa_code'] . ' ' . $b['coa_name'], (float) $b['amount']];
+                    }
+                }
+            }
+            $rows[] = ['Kas bersih ' . mb_strtolower($section['label']), (float) $section['total']];
+            $rows[] = [];
+        }
+        $rows[] = ['Kenaikan (penurunan) bersih kas & bank', (float) ($r['net_change'] ?? 0)];
+        $rows[] = ['Saldo kas & bank akhir', (float) ($r['closing_balance'] ?? 0)];
+
+        return Excel::download(new \App\Exports\ArrayReportExport(['Keterangan', 'Jumlah (Rp)'], $rows, 'Arus Kas'),
+            "Arus_Kas_{$p['startDate']}_{$p['endDate']}.xlsx");
     }
 }

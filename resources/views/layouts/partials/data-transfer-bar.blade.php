@@ -1,17 +1,18 @@
-{{-- Export / Import di setiap halaman daftar data, hanya tampil untuk Owner / Super Admin --}}
+{{-- Export / Import di setiap halaman daftar data: Owner / Super Admin, atau peran dengan centang Export / Import Excel --}}
 @php
     $dtRoute = request()->route()?->getName();
     $dtPage = null;
     if ($dtRoute && str_ends_with($dtRoute, '.index') && \App\Support\Access::canExportImport()) {
         $dtKey = \App\Support\Access::keyForRoute($dtRoute);
-        $dtCandidate = $dtKey && $dtKey !== 'export' ? \App\Support\Access::split($dtKey)[0] : null;
+        $dtCandidate = $dtKey && ! in_array($dtKey, ['export', 'import'], true) ? \App\Support\Access::split($dtKey)[0] : null;
         $dtPage = $dtCandidate && isset(\App\Support\DataTransfer::datasets()[$dtCandidate]) ? $dtCandidate : null;
     }
 @endphp
 @if ($dtPage)
     @php
         $dtHasDate = ! empty(\App\Support\DataTransfer::datasets()[$dtPage]['date']);
-        $dtImportable = \App\Support\DataTransfer::importable($dtPage);
+        $dtImportable = \App\Support\DataTransfer::importable($dtPage) && \App\Support\Access::canImport();
+        $dtCanExport = \App\Support\Access::canExport();
     @endphp
     <details class="group rounded-xl border border-gray-200 bg-white text-sm">
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -21,15 +22,16 @@
             </span>
         </summary>
         <div class="px-4 pb-4 pt-1 flex flex-col lg:flex-row lg:items-end gap-4 border-t border-gray-100">
+            @if ($dtCanExport)
             <form method="GET" action="{{ route('data-transfer.export', $dtPage) }}" class="flex flex-wrap items-end gap-2" data-no-disable>
                 @if ($dtHasDate)
                     <label class="text-xs font-semibold text-gray-700">
                         Dari tanggal
-                        <input type="date" name="from" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        <input type="date" name="from" value="{{ request('from', request('start_date', request('date_from'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
                     </label>
                     <label class="text-xs font-semibold text-gray-700">
                         Sampai
-                        <input type="date" name="to" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        <input type="date" name="to" value="{{ request('to', request('end_date', request('date_to'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
                     </label>
                 @endif
                 <button type="submit" name="format" value="xlsx" class="cursor-pointer min-h-10 px-3 py-2 rounded-lg bg-[#15803d] text-white text-xs font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -39,7 +41,8 @@
                     Export CSV
                 </button>
             </form>
-            @if ($dtHasDate)
+            @endif
+            @if ($dtCanExport && $dtHasDate)
                 <p class="text-xs text-gray-600 lg:flex-1">Kosongkan tanggal untuk semua data.</p>
             @else
                 <span class="lg:flex-1"></span>

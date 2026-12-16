@@ -22,15 +22,31 @@ use Throwable;
  */
 class DataTransferController extends Controller
 {
-    private function authorizeSuper(): void
+    /** Export: centang Export + boleh membuka halaman datanya (tidak bisa mengambil data halaman lain lewat URL). */
+    private function authorizeExport(string $page): void
     {
-        abort_unless(Access::canExportImport(), 403,
-            'Anda tidak memiliki akses: Export / Import Excel-CSV. Solusi: fitur ini khusus Owner / Super Admin.');
+        abort_unless(Access::canExport(), 403,
+            'Anda tidak memiliki akses: Export Excel/CSV. Solusi: minta Owner mencentang "Export / Import Excel > Export" di Peran & Hak Akses.');
+        $this->authorizePage($page);
+    }
+
+    private function authorizeImport(string $page): void
+    {
+        abort_unless(Access::canImport(), 403,
+            'Anda tidak memiliki akses: Import Excel/CSV. Solusi: minta Owner mencentang "Export / Import Excel > Import" di Peran & Hak Akses.');
+        $this->authorizePage($page);
+    }
+
+    private function authorizePage(string $page): void
+    {
+        $user = auth()->user();
+        abort_unless(Access::isSuper($user) || Access::allowsAnyOnPage($page, $user), 403,
+            'Anda tidak memiliki akses ke halaman data ini. Solusi: minta Owner mencentang halaman tersebut di Peran & Hak Akses.');
     }
 
     public function export(Request $request, string $page): BinaryFileResponse|RedirectResponse
     {
-        $this->authorizeSuper();
+        $this->authorizeExport($page);
         DataTransfer::dataset($page);
         $data = $request->validate([
             'format' => ['nullable', 'in:xlsx,csv'],
@@ -42,7 +58,9 @@ class DataTransferController extends Controller
         $name = Str::slug(DataTransfer::label($page)) . '-' . now()->format('Ymd-His') . '.' . $format;
 
         try {
-            return Excel::download(new PageDataExport($page, $data['from'] ?? null, $data['to'] ?? null), $name,
+            $stamp = PageDataExport::stampFor($page, $data['from'] ?? null, $data['to'] ?? null, now());
+
+            return Excel::download(new PageDataExport($page, $data['from'] ?? null, $data['to'] ?? null, $stamp), $name,
                 $format === 'csv' ? ExcelFormat::CSV : ExcelFormat::XLSX);
         } catch (Throwable $e) {
             Log::error('Export gagal', ['page' => $page, 'error' => $e->getMessage()]);
@@ -53,7 +71,7 @@ class DataTransferController extends Controller
 
     public function importForm(string $page): View
     {
-        $this->authorizeSuper();
+        $this->authorizeImport($page);
         abort_unless(DataTransfer::importable($page), 404, 'Data halaman ini tidak bisa diimpor. Solusi: import hanya untuk data master.');
 
         return view('data-transfer.import', [
@@ -71,7 +89,7 @@ class DataTransferController extends Controller
 
     public function importTemplate(string $page): BinaryFileResponse
     {
-        $this->authorizeSuper();
+        $this->authorizeImport($page);
         abort_unless(DataTransfer::importable($page), 404);
 
         // Template = judul kolom + 3 contoh data yang sudah ada (bisa ditimpa / dihapus sebelum diisi)
@@ -98,7 +116,7 @@ class DataTransferController extends Controller
     /** Langkah 1: unggah & periksa (tidak ada data yang tersimpan). */
     public function importCheck(Request $request, string $page): View|RedirectResponse
     {
-        $this->authorizeSuper();
+        $this->authorizeImport($page);
         abort_unless(DataTransfer::importable($page), 404);
         $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:10240']], [
             'file.required' => 'Pilih file Excel / CSV dulu.',
@@ -133,7 +151,7 @@ class DataTransferController extends Controller
     /** Langkah 2: proses file yang sudah lolos pemeriksaan. */
     public function importStore(Request $request, string $page): RedirectResponse
     {
-        $this->authorizeSuper();
+        $this->authorizeImport($page);
         abort_unless(DataTransfer::importable($page), 404);
         $token = (string) $request->input('token');
         if (! preg_match('/^[0-9a-f-]{36}\.(xlsx|xls|csv|txt)$/', $token) || ! Storage::disk('local')->exists("imports/{$token}")) {

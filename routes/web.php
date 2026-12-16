@@ -254,9 +254,11 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 
         // Terima Pembayaran Customer (Pelunasan Piutang)
         Route::get('/piutang', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'index'])->name('piutang.index');
+        Route::get('/piutang/excel', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'excel'])->name('piutang.excel');
         Route::get('/piutang/{customer}', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'show'])->name('piutang.show');
         Route::get('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'index'])->name('receipts.index');
         Route::get('/giro-masuk', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'index'])->name('receipts.giro');
+        Route::get('/giro-masuk/excel', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'excel'])->name('receipts.giro.excel');
         Route::post('/giro-masuk/{customerReceipt}/cair', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'clear'])->name('receipts.giro-clear');
         Route::post('/giro-masuk/{customerReceipt}/tolak', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'bounce'])->name('receipts.giro-bounce');
         Route::get('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'index'])->name('receipts.unidentified');
@@ -376,6 +378,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     Route::prefix('gudang')->name('gudang.')->group(function () {
         Route::get('/kiriman', [\App\Http\Controllers\Gudang\KirimanController::class, 'index'])->name('kiriman.index');
         Route::get('/kiriman/picking-list', [\App\Http\Controllers\Gudang\KirimanController::class, 'pickingList'])->name('kiriman.pickingList');
+        Route::get('/kiriman/excel', [\App\Http\Controllers\Gudang\KirimanController::class, 'excel'])->name('kiriman.excel');
         Route::get('/kiriman/{deliveryOrder}/check', [\App\Http\Controllers\Gudang\KirimanController::class, 'check'])->name('kiriman.check');
         Route::post('/kiriman/{deliveryOrder}/check', [\App\Http\Controllers\Gudang\KirimanController::class, 'submitCheck'])->name('kiriman.submitCheck');
         Route::post('/kiriman/{deliveryOrder}/edit-qty', [\App\Http\Controllers\Gudang\KirimanController::class, 'editQty'])->name('kiriman.editQty');
@@ -454,6 +457,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/opname/{opname}/cancel', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'cancel'])->name('opname.cancel');
         Route::get('/opname/{opname}/pdf', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'pdf'])->name('opname.pdf');
         Route::get('/opname/{opname}/excel', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'excel'])->name('opname.excel');
+        // Lembar hitung Excel: unduh & unggah hasil fisik (bagian dari "Hitung / Simpan / Selesai", bukan Export/Import data)
+        Route::get('/opname/{opname}/lembar-hitung', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'sheet'])->name('opname.sheet');
+        Route::post('/opname/{opname}/lembar-hitung', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'upload'])->name('opname.upload');
 
         // Laporan Persediaan & Mutasi Stok
         Route::prefix('laporan')->name('laporan.')->group(function () {
@@ -716,8 +722,11 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
     // Pusat Laporan > Gambaran Usaha (owner)
     Route::prefix('laporan')->name('laporan.')->controller(\App\Http\Controllers\Laporan\OwnerReportController::class)->group(function () {
         Route::get('/ringkasan-bisnis', 'summary')->name('ringkasan-bisnis.index');
+        Route::get('/ringkasan-bisnis/excel', 'summaryExcel')->name('ringkasan-bisnis.excel');
         Route::get('/laba-produk-customer', 'profitability')->name('laba-produk-customer.index');
+        Route::get('/laba-produk-customer/excel', 'profitabilityExcel')->name('laba-produk-customer.excel');
         Route::get('/modal-tertahan-stok', 'slowStock')->name('stok-lambat.index');
+        Route::get('/modal-tertahan-stok/excel', 'slowStockExcel')->name('stok-lambat.excel');
     });
 
     // Modul Laporan Keuangan
@@ -725,11 +734,15 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/keuangan', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'index'])->name('financial.index');
         Route::get('/keuangan/neraca-saldo', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'trialBalance'])->name('financial.trial-balance');
         Route::get('/keuangan/neraca-saldo/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'trialBalancePdf'])->name('financial.trial-balance.pdf');
+        Route::get('/keuangan/neraca-saldo/excel', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'trialBalanceExcel'])->name('financial.trial-balance.excel');
         Route::get('/keuangan/laba-rugi', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'incomeStatement'])->name('financial.income-statement');
         Route::get('/keuangan/laba-rugi/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'incomeStatementPdf'])->name('financial.income-statement.pdf');
+        Route::get('/keuangan/laba-rugi/excel', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'incomeStatementExcel'])->name('financial.income-statement.excel');
         Route::get('/keuangan/neraca', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheet'])->name('financial.balance-sheet');
         Route::get('/keuangan/neraca/pdf', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheetPdf'])->name('financial.balance-sheet.pdf');
+        Route::get('/keuangan/neraca/excel', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'balanceSheetExcel'])->name('financial.balance-sheet.excel');
         Route::get('/keuangan/arus-kas', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'cashFlow'])->name('financial.cash-flow');
+        Route::get('/keuangan/arus-kas/excel', [\App\Http\Controllers\Laporan\FinancialReportController::class, 'cashFlowExcel'])->name('financial.cash-flow.excel');
     });
 
     // Master Data

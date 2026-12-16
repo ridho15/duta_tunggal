@@ -10,6 +10,9 @@ use App\Models\Invoice;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use App\Exports\ArrayReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Piutang Customer: sisa tagihan terbuka per customer dan per invoice, termasuk invoice hasil migrasi V1. */
 class ReceivableController extends Controller
@@ -58,6 +61,51 @@ class ReceivableController extends Controller
             'onlyOverdue' => $onlyOverdue,
             'cabangs' => Cabang::where('status', true)->orderBy('nama')->get(['id', 'nama']),
         ]);
+    }
+
+    /** Excel per invoice dengan filter yang sama seperti daftar; baris pertama mencantumkan saldo per tanggal unduh. */
+    public function excel(Request $request): BinaryFileResponse
+    {
+        $search = trim((string) $request->query('q', ''));
+        $cabangId = $request->integer('cabang_id') ?: null;
+        $onlyOverdue = $request->boolean('lewat');
+        $now = now();
+        $today = $now->toDateString();
+
+        $rows = self::openReceivables()
+            ->when($cabangId, fn (Builder $q) => $q->where('account_receivables.cabang_id', $cabangId))
+            ->when($search !== '', fn (Builder $q) => $q->where('customers.name', 'like', '%' . $search . '%'))
+            ->when($onlyOverdue, fn (Builder $q) => $q->where('invoices.due_date', '<', $today))
+            ->orderBy('customers.name')->orderBy('invoices.due_date')
+            ->toBase()
+            ->get([
+                'customers.name as customer_name', 'invoices.invoice_number', 'invoices.invoice_date', 'invoices.due_date',
+                'account_receivables.total', 'account_receivables.paid', 'account_receivables.remaining',
+            ]);
+
+        $out = [['No', 'Customer', 'No. Invoice', 'Tgl Invoice', 'Jatuh Tempo', 'Total', 'Dibayar', 'Sisa', 'Lewat (hari)', 'Sumber']];
+        foreach ($rows as $i => $r) {
+            $due = $r->due_date ? \Illuminate\Support\Carbon::parse($r->due_date) : null;
+            $out[] = [
+                $i + 1, $r->customer_name, $r->invoice_number,
+                $r->invoice_date ? \Illuminate\Support\Carbon::parse($r->invoice_date)->format('d/m/Y') : '',
+                $due?->format('d/m/Y') ?? '',
+                (float) $r->total, (float) $r->paid, (float) $r->remaining,
+                $due && $due->lt($now->copy()->startOfDay()) ? (int) $due->diffInDays($now->copy()->startOfDay()) : 0,
+                str_starts_with((string) $r->invoice_number, 'LEGACY-') ? 'V1' : 'V2',
+            ];
+        }
+        $out[] = ['', 'TOTAL', '', '', '', (float) $rows->sum('total'), (float) $rows->sum('paid'), (float) $rows->sum('remaining'), '', ''];
+
+        $asOf = $now->format('d/m/Y H:i');
+        $filter = array_filter([
+            $cabangId ? 'Cabang: ' . (Cabang::find($cabangId)?->nama ?? $cabangId) : null,
+            $search !== '' ? 'Customer: ' . $search : null,
+            $onlyOverdue ? 'Hanya lewat jatuh tempo' : null,
+        ]);
+        $heading = ['Saldo piutang per ' . $asOf . ($filter ? ' (' . implode(', ', $filter) . ')' : '')];
+
+        return Excel::download(new ArrayReportExport($heading, $out, 'Piutang'), 'piutang-customer-per-' . $now->format('Y-m-d-Hi') . '.xlsx');
     }
 
     public function show(Request $request, Customer $customer): View

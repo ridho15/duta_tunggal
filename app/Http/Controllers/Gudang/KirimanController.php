@@ -50,6 +50,40 @@ class KirimanController extends Controller
      */
     public function index(Request $request): View
     {
+        $data = $this->queue($request);
+        $data['deliveryOrders'] = $data['query']->orderBy('id', 'desc')->paginate(15)->withQueryString();
+        unset($data['query']);
+
+        return view('gudang.kiriman.index', $data);
+    }
+
+    /** Excel antrean kiriman (tab & pencarian yang sama), satu baris per barang. Tanpa nilai uang. */
+    public function excel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $data = $this->queue($request);
+        $labels = ['menunggu_stok' => 'Konfirmasi stok', 'siap_dicek' => 'Siap dicek', 'menunggu_sj' => 'Menunggu Surat Jalan', 'terkirim' => 'Terkirim'];
+        $rows = [];
+        foreach ($data['query']->orderBy('id', 'desc')->get() as $do) {
+            $so = $do->salesOrders->first();
+            foreach ($do->deliveryOrderItem as $item) {
+                $rows[] = [
+                    $do->do_number, $do->delivery_date ? \Illuminate\Support\Carbon::parse($do->delivery_date)->format('d/m/Y') : '',
+                    $so?->so_number ?? '', $so?->customer?->name ?? '', (string) $item->product?->sku, (string) $item->product?->name,
+                    (float) $item->quantity, DeliveryOrder::statusLabel($do->status), $do->suratJalan->pluck('sj_number')->implode(', '),
+                ];
+            }
+        }
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayReportExport(['No. DO', 'Tgl Kirim', 'No. SO', 'Customer', 'SKU', 'Barang', 'Qty', 'Status', 'Surat Jalan'], $rows,
+                'Kiriman ' . ($labels[$data['tab']] ?? '')),
+            'kiriman-' . \Illuminate\Support\Str::slug($data['activeWarehouse']?->name ?? 'gudang') . '-' . $data['tab'] . '-' . now()->format('Y-m-d') . '.xlsx'
+        );
+    }
+
+    /** Antrean DO gudang aktif sesuai tab & pencarian (dipakai layar & Excel). */
+    private function queue(Request $request): array
+    {
         $this->authorizeWarehouseAccess();
         $user = Auth::user();
         $warehouses = HpWarehouse::options($user);
@@ -114,17 +148,15 @@ class KirimanController extends Controller
             });
         }
 
-        $deliveryOrders = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
-
-        return view('gudang.kiriman.index', compact(
-            'deliveryOrders',
+        return compact(
+            'query',
             'counts',
             'tab',
             'search',
             'warehouses',
             'currentWarehouseId',
             'activeWarehouse'
-        ));
+        );
     }
 
     /**

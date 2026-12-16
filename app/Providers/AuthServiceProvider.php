@@ -70,6 +70,6 @@ class AuthServiceProvider extends ServiceProvider
         // @access('penjualan.so.approve') … @endaccess — tombol/tautan tampil hanya bila dicentang
         \Illuminate\Support\Facades\Blade::if('access', fn (string $key) => \App\Support\Access::allows($key));
         \Illuminate\Support\Facades\Blade::if('accessRoute', fn (string $routeName) => \App\Support\Access::allowsRoute($routeName));
-        \Illuminate\Support\Facades\Blade::if('canExport', fn () => \App\Support\Access::canExportImport());
+        \Illuminate\Support\Facades\Blade::if('canExport', fn () => \App\Support\Access::canExport());
     }
 }
