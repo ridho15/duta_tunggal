@@ -110,7 +110,9 @@
                                 :value="old('bill_of_material_id', $selectedBomId)"
                                 placeholder="Pilih BOM"
                                 :required="true"
-                                hint="Formula acuan kebutuhan bahan baku dan kalkulasi biaya standar."
+                                :hint="$boms->isEmpty()
+                                    ? 'Belum ada BOM aktif. Buat dulu di Manufaktur > Resep BOM, lalu kembali ke SPK.'
+                                    : 'Formula acuan kebutuhan bahan baku dan kalkulasi biaya standar.'"
                             />
                         </div>
 
@@ -202,7 +204,7 @@
                             </div>
                         </div>
                         <span id="readinessBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600">
-                            Pilih Resep
+                            Belum pilih BOM
                         </span>
                     </div>
 
@@ -290,7 +292,7 @@
                 </tr>
             `;
             document.getElementById('readinessBadge').className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-600';
-            document.getElementById('readinessBadge').innerText = 'Pilih Resep';
+            document.getElementById('readinessBadge').innerText = 'Belum pilih BOM';
             document.getElementById('targetUomLabel').innerText = 'Pcs';
             document.getElementById('summaryProductName').innerText = '-';
             return;
