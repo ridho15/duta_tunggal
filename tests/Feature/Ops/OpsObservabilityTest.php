@@ -57,7 +57,7 @@ it('ops:security-check menandai web shell di folder unggahan', function () {
     $this->artisan('ops:security-check', ['--no-health' => true, '--json' => true])
         ->expectsOutputToContain('Tidak ada skrip / web shell');
 
-    File::put("$dir/foto.jpg", "GIF89a<?php system(\$_GET['c']); ?>");
+    File::put("$dir/foto.jpg", 'GIF89a' . '<' . '?php echo "uji"; ?' . '>');
     File::put("$dir/shell.phtml", 'x');
     $this->artisan('ops:security-check', ['--no-health' => true])
         ->expectsOutputToContain('foto.jpg (berisi kode PHP)')
