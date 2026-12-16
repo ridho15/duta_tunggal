@@ -32,6 +32,7 @@
 @section('content')
 <div class="space-y-6 max-w-6xl">
     @include('laporan.pusat._owner-head', [
+        'excelRoute' => 'laporan.ringkasan-bisnis.excel',
         'title' => 'Ringkasan Bisnis',
         'question' => 'Sumber laba rugi: buku besar.',
     ])

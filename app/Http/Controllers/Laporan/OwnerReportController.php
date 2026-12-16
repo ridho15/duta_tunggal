@@ -12,6 +12,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Exports\ArrayReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** Laporan gambaran usaha untuk owner (Pusat Laporan > Gambaran Usaha). Akses lewat checklist (EnforceAccess). */
 class OwnerReportController extends Controller
@@ -110,5 +113,89 @@ class OwnerReportController extends Controller
             'rows' => ($top ?? $report->rows($cabangId, $bucket))->paginate(25)->withQueryString(),
             'salesTotal' => $top ? (float) DB::query()->fromSub(clone $top, 't')->sum('sales') : 0.0,
         ]);
+    }
+
+    // ---------------------------------------------------------------- Excel (ikut centang Export)
+
+    private static function excel(array $headings, array $rows, string $title, string $file): BinaryFileResponse
+    {
+        return Excel::download(new ArrayReportExport($headings, $rows, $title), $file);
+    }
+
+    public function summaryExcel(Request $request, BusinessSummaryReport $report): BinaryFileResponse
+    {
+        $view = $this->summary($request, $report)->getData();
+        $month = BusinessSummaryReport::monthLabel($view['month']);
+        $lines = [['Penjualan (tanpa PPN)', 'sales'], ['Harga pokok penjualan', 'cogs'], ['Laba kotor', 'gross'],
+            ['Beban operasional', 'opex'], ['Pendapatan / beban lain & pajak', 'other'], ['Laba bersih', 'net']];
+        $rows = [];
+        foreach ($lines as [$label, $key]) {
+            $rows[] = [$label, (float) $view['now'][$key], (float) $view['prev'][$key], (float) $view['lastYear'][$key]];
+        }
+        $rows[] = ['Margin laba kotor (%)', $view['now']['gross_margin'], $view['prev']['gross_margin'], $view['lastYear']['gross_margin']];
+        if ($view['position']) {
+            $pos = $view['position'];
+            $rows[] = [];
+            $rows[] = ['Posisi hari ini'];
+            foreach ([['Saldo kas & bank', 'cash'], ['Piutang', 'ar'], ['Piutang lewat jatuh tempo', 'ar_overdue'], ['Hutang', 'ap'],
+                ['Hutang jatuh tempo 30 hari', 'ap_due30'], ['Nilai stok', 'stock']] as [$label, $key]) {
+                $rows[] = [$label, (float) ($pos[$key] ?? 0)];
+            }
+        }
+        $rows[] = [];
+        $rows[] = ['Bulan', 'Penjualan', 'Laba kotor', 'Margin (%)'];
+        foreach (array_reverse($view['trend']) as $t) {
+            $rows[] = [$t['month']->locale('id')->translatedFormat('M Y'), (float) $t['sales'], (float) $t['gross'], $t['margin']];
+        }
+
+        return self::excel(['Pos', $month, $view['prevLabel'], $view['lastYearLabel']], $rows, 'Ringkasan Bisnis',
+            'ringkasan-bisnis-' . $view['month']->format('Y-m') . '.xlsx');
+    }
+
+    public function profitabilityExcel(Request $request, ProfitabilityReport $report): BinaryFileResponse
+    {
+        $filters = $this->profitability($request, $report)->getData()['filters'];
+        $byCustomer = $filters['by'] === 'customer';
+        $totals = $report->totals($filters);
+        $rows = [];
+        foreach ($report->grouped($filters, $filters['by'], $filters['urut'])->get() as $r) {
+            $rows[] = [
+                (string) $r->code, (string) $r->name, (float) $r->gross,
+                (float) $r->sales != 0 ? round((float) $r->gross / (float) $r->sales * 100, 1) : null,
+                $totals['gross'] > 0 && (float) $r->gross >= 0 ? round((float) $r->gross / $totals['gross'] * 100, 1) : null,
+                (float) $r->sales, (float) $r->hpp, (float) $r->qty, $r->estimated > 0 ? 'HPP perkiraan' : '',
+            ];
+        }
+
+        return self::excel(
+            [$byCustomer ? 'Kode customer' : 'SKU', $byCustomer ? 'Customer' : 'Produk', 'Laba kotor', 'Margin (%)', 'Porsi laba (%)', 'Penjualan', 'HPP', $byCustomer ? 'Faktur' : 'Qty', 'Catatan'],
+            $rows, 'Laba per ' . ($byCustomer ? 'Customer' : 'Produk'),
+            'laba-per-' . $filters['by'] . "-{$filters['date_from']}-{$filters['date_to']}.xlsx"
+        );
+    }
+
+    public function slowStockExcel(Request $request, SlowStockReport $report): BinaryFileResponse
+    {
+        $view = $this->slowStock($request, $report)->getData();
+        $cabangId = $view['cabangId'];
+        $date = fn ($d) => $d ? \Illuminate\Support\Carbon::parse($d)->format('d/m/Y') : 'Belum pernah';
+        if ($view['bucket'] === 'top') {
+            $total = (float) $view['salesTotal'];
+            $rows = [];
+            foreach ($report->topSales($cabangId, $view['days'])->get() as $i => $r) {
+                $rows[] = [$i + 1, (string) $r->sku, (string) $r->name, (float) $r->sales, $total > 0 ? round((float) $r->sales / $total * 100, 1) : null,
+                    (float) $r->qty_sold, (float) $r->stock_qty, $date($r->last_sold)];
+            }
+
+            return self::excel(['#', 'SKU', 'Produk', 'Penjualan', 'Porsi (%)', 'Qty terjual', 'Stok sekarang', 'Terakhir terjual'],
+                $rows, 'Penjualan terbesar', "penjualan-terbesar-{$view['days']}-hari.xlsx");
+        }
+        $rows = [];
+        foreach ($report->rows($cabangId, $view['bucket'])->get() as $r) {
+            $rows[] = [(string) $r->sku, (string) $r->name, (float) $r->value, $date($r->last_sold), $r->days, (float) $r->qty, (float) $r->cost_price];
+        }
+
+        return self::excel(['SKU', 'Produk', 'Nilai tertahan', 'Terakhir terjual', 'Hari tidak terjual', 'Qty', 'HPP rata-rata'],
+            $rows, 'Modal Tertahan', 'modal-tertahan-' . now()->format('Y-m-d') . '.xlsx');
     }
 }

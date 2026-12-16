@@ -24,6 +24,7 @@
 @section('content')
 <div class="space-y-5 max-w-6xl">
     @include('laporan.pusat._owner-head', [
+        'excelRoute' => 'laporan.stok-lambat.excel',
         'title' => 'Modal Tertahan di Stok',
         'question' => 'Nilai = stok sekarang × HPP rata-rata.',
     ])

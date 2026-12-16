@@ -4,13 +4,14 @@
 <div class="max-w-2xl mx-auto space-y-4">
 
     {{-- Header --}}
-    <div class="flex items-center justify-between pb-2 border-b border-gray-200">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-200">
         <div>
             <h1 class="text-xl font-semibold text-gray-900">Siapkan & Kirim</h1>
         </div>
 
         {{-- Warehouse Selector Dropdown --}}
-        <div>
+        <div class="flex flex-wrap items-center gap-2">
+            @include('partials.excel-button', ['route' => 'gudang.kiriman.excel', 'params' => ['tab' => $tab, 'warehouse_id' => $currentWarehouseId]])
             <form method="GET" action="{{ route('gudang.kiriman.index') }}" id="warehouseForm">
                 <input type="hidden" name="tab" value="{{ $tab }}">
                 <select data-searchable

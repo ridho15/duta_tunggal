@@ -55,6 +55,7 @@ return [
         'keuangan.journal' => ['model' => Models\JournalEntry::class, 'date' => 'date'],
         'keuangan.asset' => ['model' => Models\Asset::class, 'date' => 'purchase_date'],
         'keuangan.payment-request' => ['model' => Models\ExpenseRequest::class, 'date' => 'request_date'],
+        'keuangan.period' => ['model' => Models\AccountingPeriod::class, 'date' => 'period_start'],
         'master.coa' => ['model' => Models\ChartOfAccount::class, 'import' => ['key' => 'code']],
 
         'master.products' => ['model' => Models\Product::class, 'import' => ['key' => 'sku']],

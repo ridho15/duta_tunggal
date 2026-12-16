@@ -17,6 +17,7 @@
             <h1 class="text-xl font-semibold text-gray-900">Laba Rugi</h1>
         </div>
         <div class="flex items-center gap-2.5 flex-wrap">
+            @include('partials.excel-button', ['route' => 'laporan.financial.income-statement.excel'])
             @accessRoute('laporan.financial.income-statement.pdf')
             <a
                 href="{{ route('laporan.financial.income-statement.pdf', request()->query()) }}"
