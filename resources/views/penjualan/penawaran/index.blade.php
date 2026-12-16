@@ -192,7 +192,7 @@
 
                             {{-- Pelanggan --}}
                             <td class="py-3 px-3">
-                                <div class="font-bold text-gray-800">{{ $qo->customer->name ?? '-' }}</div>
+                                <div class="font-bold text-gray-800">{{ $qo->customer->name ?? '-' }} <x-tipe2-badge :customer="$qo->customer" /></div>
                                 @if($qo->customer->perusahaan)
                                     <div class="text-[11px] text-gray-500">{{ $qo->customer->perusahaan }}</div>
                                 @endif

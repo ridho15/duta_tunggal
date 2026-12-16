@@ -195,7 +195,7 @@
                 <span>Customer</span>
             </div>
             <div>
-                <div class="text-sm font-bold text-gray-900">{{ $quotation->customer->name ?? '-' }}</div>
+                <div class="text-sm font-bold text-gray-900">{{ $quotation->customer->name ?? '-' }} <x-tipe2-badge :customer="$quotation->customer" /></div>
                 @if($quotation->customer->perusahaan)
                     <div class="text-xs text-gray-600 font-medium">{{ $quotation->customer->perusahaan }}</div>
                 @endif

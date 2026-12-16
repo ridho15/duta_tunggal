@@ -55,7 +55,7 @@ class QuotationController extends Controller
         $dateFilter = $request->query('date');
         $cabangFilter = $request->query('cabang_id');
 
-        $baseQuery = Quotation::query()->with(['customer:id,name,perusahaan', 'cabang:id,nama,kode', 'createdBy:id,name']);
+        $baseQuery = Quotation::query()->with(['customer:id,name,perusahaan,is_tipe_2', 'cabang:id,nama,kode', 'createdBy:id,name']);
 
         if (! $canAccessAll && $cabangId) {
             $baseQuery->whereIn('cabang_id', $user->cabangIds());
