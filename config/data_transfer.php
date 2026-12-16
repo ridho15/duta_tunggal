@@ -33,11 +33,14 @@ return [
         'gudang.transfer' => ['model' => Models\StockTransfer::class, 'date' => 'transfer_date'],
         'gudang.opname' => ['model' => Models\StockOpname::class, 'date' => 'opname_date'],
         'gudang.adjustment' => ['model' => Models\StockAdjustment::class, 'date' => 'adjustment_date'],
+        'gudang.retur-do' => ['model' => Models\ReturnProduct::class, 'date' => 'created_at',
+            'where_in' => ['from_model_type' => [Models\DeliveryOrder::class]]],
 
         'manufaktur.bom' => ['model' => Models\BillOfMaterial::class],
         'manufaktur.spk' => ['model' => Models\ManufacturingOrder::class, 'date' => 'start_date'],
         'manufaktur.material-issue' => ['model' => Models\MaterialIssue::class, 'date' => 'issue_date'],
         'manufaktur.production' => ['model' => Models\Production::class, 'date' => 'production_date'],
+        'manufaktur.pecah-satuan' => ['model' => Models\UnitBreakdown::class, 'date' => 'date'],
         'manufaktur.qc' => ['model' => Models\QualityControl::class],
 
         'pembelian.or' => ['model' => Models\OrderRequest::class, 'date' => 'request_date'],
@@ -46,10 +49,12 @@ return [
             'where_in' => ['from_model_type' => [Models\PurchaseOrder::class]]],
         'pembelian.payments' => ['model' => Models\VendorPayment::class, 'date' => 'payment_date'],
         'pembelian.returns' => ['model' => Models\PurchaseReturn::class, 'date' => 'return_date'],
+        'pembelian.cost-bills' => ['model' => Models\PurchaseCostBill::class, 'date' => 'bill_date'],
 
         'keuangan.cashbank' => ['model' => Models\CashBankTransaction::class, 'date' => 'date'],
         'keuangan.journal' => ['model' => Models\JournalEntry::class, 'date' => 'date'],
         'keuangan.asset' => ['model' => Models\Asset::class, 'date' => 'purchase_date'],
+        'keuangan.payment-request' => ['model' => Models\ExpenseRequest::class, 'date' => 'request_date'],
         'master.coa' => ['model' => Models\ChartOfAccount::class, 'import' => ['key' => 'code']],
 
         'master.products' => ['model' => Models\Product::class, 'import' => ['key' => 'sku']],
@@ -64,5 +69,6 @@ return [
         'master.pajak' => ['model' => Models\TaxSetting::class],
 
         'settings.users' => ['model' => Models\User::class],
+        'settings.audit-trail' => ['model' => \Spatie\Activitylog\Models\Activity::class, 'date' => 'created_at'],
     ],
 ];
