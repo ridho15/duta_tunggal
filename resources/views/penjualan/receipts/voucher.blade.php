@@ -348,7 +348,7 @@
                     <td>
                         <strong>{{ $inv?->invoice_number ?? 'Invoice #' . $line->invoice_id }}</strong>
                         @if ($line->method)
-                            <br><span style="color: #718096; font-size: 8.5px;">Metode: {{ $line->method }}</span>
+                            <br><span style="color: #718096; font-size: 8.5px;">Metode: {{ $line->method }}@if ($line->reference) · Bukti potong: {{ $line->reference }}@endif</span>
                         @endif
                     </td>
                     <td>
