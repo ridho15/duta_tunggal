@@ -72,7 +72,8 @@ class PdfPreviewController extends Controller
                 'blade'       => 'pdf.sale-order-invoice',
                 'bladeVar'    => 'invoice',
                 'paper'       => 'a4',
-                'orientation' => 'landscape',   // 12 kolom rincian baris (Fase 5B)
+                'orientation' => 'portrait',
+                'adaptive'    => true,          // A5 bila muat, selain itu A4 (dot matrix)
                 'filename'    => fn($r) => "Invoice_Penjualan_{$r->invoice_number}.pdf",
                 'relations'   => ['invoiceItem.product.uom', 'cabang'],
             ],
@@ -118,6 +119,7 @@ class PdfPreviewController extends Controller
                 'bladeVar'    => 'suratJalan',
                 'paper'       => 'a4',
                 'orientation' => 'portrait',
+                'adaptive'    => true,
                 'filename'    => fn($r) => "Surat_Jalan_{$r->sj_number}.pdf",
                 'relations'   => \App\Services\SuratJalanDocumentBuilder::RELATIONS,
             ],
@@ -161,8 +163,9 @@ class PdfPreviewController extends Controller
         // harga satuan & subtotal ditampilkan inklusif. Blade lain mengabaikan flag ini.
         $viewData['inklusif'] = request()->boolean('inklusif');
 
-        $pdf = Pdf::loadView($config['blade'], $viewData)
-            ->setPaper($config['paper'], $config['orientation']);
+        $pdf = ! empty($config['adaptive'])
+            ? \App\Support\AdaptivePaper::render($config['blade'], $viewData)
+            : Pdf::loadView($config['blade'], $viewData)->setPaper($config['paper'], $config['orientation']);
 
         return $pdf->stream($config['filename']($record));
     }

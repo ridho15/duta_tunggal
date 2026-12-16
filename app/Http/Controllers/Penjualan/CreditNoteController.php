@@ -641,11 +641,11 @@ class CreditNoteController extends Controller
         $invoice = $creditNote->invoice()->with(['invoiceItem.product.uom', 'cabang'])->firstOrFail();
         $doc = $this->docBuilder->replacementInvoice($invoice, $creditNote);
 
-        $pdf = Pdf::loadView('pdf.sale-order-invoice', [
+        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', [
             'invoice' => $invoice,
             'doc' => $doc,
             'replacement' => $data + ['number' => $creditNote->replacement_number],
-        ])->setPaper('a4', 'landscape');
+        ]);
 
         return $pdf->stream('Invoice_Penjualan_'.str_replace('/', '-', $creditNote->replacement_number).'.pdf');
     }

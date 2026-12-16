@@ -33,6 +33,13 @@ beforeEach(function () {
     Pdf::shouldReceive('loadView')->andReturnSelf();
     Pdf::shouldReceive('setPaper')->andReturnSelf();
     Pdf::shouldReceive('stream')->andReturn(response('', 200)->header('Content-Type', 'application/pdf'));
+    // Invoice & Surat Jalan memilih kertas sendiri (App\Support\AdaptivePaper): render() lalu hitung halaman.
+    $canvas = Mockery::mock();
+    $canvas->shouldReceive('get_page_count')->andReturn(1);
+    $dompdf = Mockery::mock(\Dompdf\Dompdf::class);
+    $dompdf->shouldReceive('getCanvas')->andReturn($canvas);
+    Pdf::shouldReceive('render')->andReturnSelf();
+    Pdf::shouldReceive('getDomPDF')->andReturn($dompdf);
 });
 
 /** @return array<string, array{0: string, 1: string, 2: \Closure}> [jenis => [rute, izin, pembuat dokumen]] */

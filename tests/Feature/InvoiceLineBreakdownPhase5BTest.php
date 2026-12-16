@@ -365,22 +365,23 @@ it('Isu 10: invoices:backfill-line-breakdown — dry-run tidak mengubah; --apply
 
 // ───────────────────────────── 10.3 & 10.4 Tampilan: PDF = layar ─────────────────────────────
 
-it('Isu 10: PDF invoice memuat Harga × Qty = Jumlah, Diskon (% dan Rp), DPP, PPN (% dan Rp), Total — 2 desimal', function () {
+it('Isu 10: PDF invoice memuat Harga × Qty − Diskon per baris, lalu Diskon, DPP, PPN dan Total di blok total — 2 desimal', function () {
     $ctx = p5bContext();
     [$so] = p5bSaleOrder($ctx);
     $invoice = p5bInvoiceViaSaleOrder($so);
 
     $html = view('pdf.sale-order-invoice', ['invoice' => $invoice->fresh(['invoiceItem.product'])])->render();
 
+    // Cetak ringkas untuk dot matrix (Ko Handy, 16 Des 2026): DPP & PPN per baris pindah ke blok total.
     expect($html)
-        ->toContain('Harga Satuan')->toContain('Jumlah')->toContain('Diskon (%)')->toContain('Diskon (Rp)')
-        ->toContain('DPP')->toContain('PPN (%)')->toContain('PPN (Rp)')
-        ->toContain('Rp 8.687,00')          // harga satuan gross
-        ->toContain('Rp 173.740,00')        // jumlah
-        ->toContain('5,00%')->toContain('Rp 8.687,00')
-        ->toContain('Rp 165.053,00')        // DPP
-        ->toContain('11,00%')->toContain('Rp 18.155,83')
-        ->toContain('Rp 183.208,83')        // total baris & TOTAL
+        ->toContain('Harga Satuan')->toContain('Disc')->toContain('Jumlah')
+        ->toContain('Subtotal (DPP)')->toContain('PPN')->toContain('TOTAL')
+        ->toContain('Rp 8.687,00')          // harga satuan & diskon
+        ->toContain('5%')                   // diskon baris
+        ->toContain('Rp 173.740,00')        // Jumlah (Harga × Qty)
+        ->toContain('Rp 165.053,00')        // jumlah baris setelah diskon = DPP
+        ->toContain('Rp 18.155,83')         // PPN
+        ->toContain('Rp 183.208,83')        // TOTAL
         ->not->toContain('Rp 183.209');
 });
 

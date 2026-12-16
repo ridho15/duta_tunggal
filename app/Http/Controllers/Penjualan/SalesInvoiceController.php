@@ -16,7 +16,6 @@ use App\Services\InvoiceService;
 use App\Services\SalesInvoiceLineBuilder;
 use App\Services\SalesInvoiceTaxResolver;
 use App\Support\CurrencyConversionResolver;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -529,8 +528,8 @@ class SalesInvoiceController extends Controller
     {
         $invoice->loadMissing(['invoiceItem.product.uom', 'cabang']);
 
-        $pdf = Pdf::loadView('pdf.sale-order-invoice', compact('invoice'))
-            ->setPaper('a4', 'landscape');
+        // A5 bila muat, selain itu A4 (berlanjut) — printer dot matrix.
+        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', compact('invoice'));
 
         return $pdf->stream("Invoice-Penjualan-{$invoice->invoice_number}.pdf");
     }
