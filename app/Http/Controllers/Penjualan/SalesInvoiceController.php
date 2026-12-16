@@ -456,7 +456,15 @@ class SalesInvoiceController extends Controller
             ->where('from_model_type', SuratJalan::class)
             ->whereIn('status', [Invoice::STATUS_CANCELLED, 'canceled'])
             ->whereIn('from_model_id', $sjIds)
+            ->whereNotNull('cancelled_at')
             ->where('invoice_number', 'not like', '%-BATAL%')
+            ->whereNotExists(function ($sub) {
+                $sub->selectRaw('1')
+                    ->from('customer_returns')
+                    ->whereColumn('customer_returns.invoice_id', 'invoices.id')
+                    ->whereNull('customer_returns.deleted_at')
+                    ->where('customer_returns.status', '!=', 'rejected');
+            })
             ->latest('cancelled_at')
             ->lockForUpdate()
             ->first();

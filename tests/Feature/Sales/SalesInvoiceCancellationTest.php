@@ -121,3 +121,37 @@ it('menolak peran lain, alasan pendek, faktur yang sudah dibayar, dan periode te
 
     expect($inv->fresh()->status)->not->toBe(Invoice::STATUS_CANCELLED);
 });
+
+it('mencegah faktur ulang Surat Jalan ketika invoice dibatalkan akibat CustomerReturn penuh', function () {
+    $ctx = sicInvoice($this);
+    $inv = $ctx['invoice'];
+    $sj = $ctx['sj'];
+    $number = $inv->invoice_number;
+
+    \App\Models\CustomerReturn::create([
+        'return_number' => 'CR-TEST-0001',
+        'invoice_id' => $inv->id,
+        'customer_id' => $ctx['customer']->id,
+        'cabang_id' => $ctx['cabang']->id,
+        'warehouse_id' => $ctx['warehouse']->id,
+        'return_date' => now()->toDateString(),
+        'reason' => 'Retur penuh test',
+        'status' => \App\Models\CustomerReturn::STATUS_COMPLETED,
+    ]);
+    // Simulasi CustomerReturnService:550 yang mengeset invoice->status = cancelled tanpa cancelled_at
+    $inv->forceFill(['status' => Invoice::STATUS_CANCELLED])->saveQuietly();
+
+    expect($sj->fresh()->isInvoiced())->toBeTrue();
+
+    $this->actingAs($ctx['user'])
+        ->get(route('penjualan.invoices.create'))
+        ->assertOk()
+        ->assertDontSee($sj->sj_number);
+
+    $this->actingAs($ctx['user'])
+        ->post(route('penjualan.invoices.store'), sicPayload($ctx))
+        ->assertSessionHasErrors('surat_jalan_ids');
+
+    expect(Invoice::where('from_model_type', SuratJalan::class)->where('from_model_id', $sj->id)->count())->toBe(1)
+        ->and($inv->fresh()->invoice_number)->toBe($number);
+});
