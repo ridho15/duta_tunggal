@@ -22,6 +22,7 @@ class CustomerReceiptItem extends Model
         'amount',
         'amount_idr',
         'coa_id',
+        'reference',
         'payment_date',
         'selected_invoices',
     ];

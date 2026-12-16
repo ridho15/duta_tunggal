@@ -62,12 +62,14 @@ class CustomerReceiptAllocator
         ?CustomerReceipt $existing = null,
         ?User $user = null,
         bool $settleDifference = false,
+        array $adjustmentTotals = [],
     ): array {
         $user ??= Auth::user();
 
         $amounts = [];
         foreach ($invoiceReceipts as $invoiceId => $amount) {
             $numeric = round(MoneyHelper::safeParse($amount), 2);
+            $numeric = round($numeric + (float) ($adjustmentTotals[(int) $invoiceId] ?? 0), 2); // potongan ikut melunasi
             if ($numeric > 0 && is_numeric($invoiceId)) {
                 $amounts[(int) $invoiceId] = $numeric;
             }
@@ -122,6 +124,14 @@ class CustomerReceiptAllocator
 
             if ($remaining <= self::TOLERANCE) {
                 $errors['total_payment'][] = "Invoice {$invoice->invoice_number} sudah lunas (tidak ada sisa tagihan).";
+
+                continue;
+            }
+
+            $adjustment = round((float) ($adjustmentTotals[$invoiceId] ?? 0), 2);
+            if ($adjustment > $remaining + 0.009) {
+                $errors['adjustments'][] = sprintf('Total potongan %s untuk invoice %s melebihi sisa tagihan %s.',
+                    MoneyHelper::rupiah($adjustment), $invoice->invoice_number, MoneyHelper::rupiah($remaining));
 
                 continue;
             }
