@@ -434,7 +434,7 @@
                         <p class="m-0 p-3 text-sm">{{ $creditBlock['message'] }}</p>
                     @endif
                     @unless($creditBlock['may_override'])
-                        <p class="m-0 p-3 text-sm">Hanya Super Admin, Owner, atau Finance Manager yang bisa menyetujui SO ini, dengan alasan.</p>
+                        <p class="m-0 p-3 text-sm">Hanya peran dengan wewenang "Bypass SO" yang bisa menyetujui SO ini, dengan alasan. Owner mengatur wewenang ini di Peran &amp; Hak Akses.</p>
                     @endunless
                 </div>
                 @if($creditBlock['may_override'])

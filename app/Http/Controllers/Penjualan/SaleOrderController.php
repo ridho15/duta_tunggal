@@ -442,7 +442,7 @@ class SaleOrderController extends Controller
             $creditCheck = $this->creditValidationService->canCustomerMakePurchase($customer, (float) $grandTotalIdr);
             if (! $creditCheck['can_purchase']) {
                 $creditWarning = 'Peringatan Plafon Kredit: ' . implode('; ', $creditCheck['messages']);
-                session()->flash('warning', $creditWarning . ' — Pesanan ini disimpan dan memerlukan persetujuan khusus (Credit Override) dari Super Admin / Owner / Finance Manager sebelum dapat disetujui.');
+                session()->flash('warning', $creditWarning . ' — Pesanan ini disimpan dan memerlukan persetujuan khusus dari peran dengan wewenang "Bypass SO" sebelum dapat disetujui.');
                 $validated['notes'] = trim(($validated['notes'] ?? '') . "\n[PERINGATAN PLAFON KREDIT]: " . implode('; ', $creditCheck['messages']));
             }
         }
@@ -746,7 +746,6 @@ class SaleOrderController extends Controller
     /**
      * Tampilan Detail SO & Stepper Progres (Mockup E2_SO-Detail.html).
      */
-    private const CREDIT_OVERRIDE_ROLES = ['Super Admin', 'Owner', 'Finance Manager'];
 
     /** Pesan blok kredit: sebab (plafon / tagihan lewat tempo) dan jalan keluarnya. */
     private static function creditBlockMessage(array $creditCheck, bool $mayOverride): string
@@ -764,7 +763,7 @@ class SaleOrderController extends Controller
         }
         $parts[] = $mayOverride
             ? 'Untuk tetap menyetujui, isi alasan persetujuan minimal 10 karakter.'
-            : 'Persetujuan memerlukan wewenang Super Admin / Owner / Finance Manager dengan alasan resmi (minimal 10 karakter).';
+            : 'Persetujuan memerlukan wewenang "Bypass SO" di Peran & Hak Akses, dengan alasan resmi (minimal 10 karakter).';
 
         return implode(' ', $parts);
     }
@@ -804,7 +803,7 @@ class SaleOrderController extends Controller
         if ($canApprove && $saleOrder->customer?->tipe_pembayaran === 'Kredit') {
             $creditCheck = app(\App\Services\CreditValidationService::class)->canCustomerMakePurchase($saleOrder->customer, (float) $saleOrder->grandTotal());
             if (! $creditCheck['can_purchase']) {
-                $mayOverride = $user->hasRole(self::CREDIT_OVERRIDE_ROLES);
+                $mayOverride = \App\Services\SalesOrderService::mayBypassCredit($user);
                 $creditBlock = [
                     'message' => self::creditBlockMessage($creditCheck, $mayOverride),
                     'may_override' => $mayOverride,
@@ -1010,9 +1009,9 @@ class SaleOrderController extends Controller
                     $creditCheck = $creditService->canCustomerMakePurchase($saleOrder->customer, (float) $saleOrder->grandTotal());
                     if (! $creditCheck['can_purchase']) {
                         $reason = trim((string) ($request->input('credit_override_reason') ?? $request->input('override_reason') ?? ''));
-                        if (! $user->hasRole(self::CREDIT_OVERRIDE_ROLES) || mb_strlen($reason) < 10) {
+                        if (! \App\Services\SalesOrderService::mayBypassCredit($user) || mb_strlen($reason) < 10) {
                             throw \Illuminate\Validation\ValidationException::withMessages([
-                                'customer_id' => self::creditBlockMessage($creditCheck, $user->hasRole(self::CREDIT_OVERRIDE_ROLES)),
+                                'customer_id' => self::creditBlockMessage($creditCheck, \App\Services\SalesOrderService::mayBypassCredit($user)),
                             ]);
                         }
 

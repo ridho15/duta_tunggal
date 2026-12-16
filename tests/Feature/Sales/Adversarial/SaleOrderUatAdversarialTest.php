@@ -142,7 +142,7 @@ test('ADV-SO-02: Sales Order rejects total amount exceeding customer credit limi
 
     $response->assertRedirect();
     $response->assertSessionHasNoErrors();
-    $response->assertSessionHas('warning', fn ($msg) => str_contains($msg, 'Peringatan Plafon Kredit') && str_contains($msg, 'Credit Override'));
+    $response->assertSessionHas('warning', fn ($msg) => str_contains($msg, 'Peringatan Plafon Kredit') && str_contains($msg, 'Bypass SO'));
 
     $so = SaleOrder::where('customer_id', $this->customer->id)->sole();
     expect($so->status)->toBe('request_approve')
