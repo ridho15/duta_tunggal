@@ -81,8 +81,10 @@ class Access
         }
         self::$routeIndex ??= self::buildRouteIndex();
         $lastSegment = substr($routeName, strrpos($routeName, '.') !== false ? strrpos($routeName, '.') + 1 : 0);
-        if (in_array($lastSegment, config('access.export_route_suffixes', []), true)
-            || str_starts_with($lastSegment, 'export') || str_starts_with($lastSegment, 'import')) {
+        if (str_starts_with($lastSegment, 'import')) {
+            return 'import';
+        }
+        if (in_array($lastSegment, config('access.export_route_suffixes', []), true) || str_starts_with($lastSegment, 'export')) {
             return 'export';
         }
         if (isset(config('access.route_overrides', [])[$routeName])) {
@@ -100,6 +102,24 @@ class Access
         foreach (self::$routeIndex['prefixes'] as $prefix => $pageKeyOrKey) {
             if (str_starts_with($routeName, $prefix . '.')) {
                 return $pageKeyOrKey;
+            }
+        }
+
+        return null;
+    }
+
+    /** Halaman pemilik route menurut awalan route (mis. penjualan.laporan.excel -> penjualan.laporan); null bila tidak ada. */
+    public static function pageForRoute(?string $routeName): ?string
+    {
+        if (! $routeName) {
+            return null;
+        }
+        self::$routeIndex ??= self::buildRouteIndex();
+        foreach (self::$routeIndex['prefixes'] as $prefix => $key) {
+            if (str_starts_with($routeName, $prefix . '.')) {
+                $page = self::split($key)[0];
+
+                return $page === 'data.transfer' ? null : $page;
             }
         }
 
@@ -147,10 +167,29 @@ class Access
         return $user !== null && $user->hasAnyRole(config('access.super_roles', ['Owner', 'Super Admin']));
     }
 
-    /** Boleh export/import Excel/CSV: hanya Owner / Super Admin. */
+    /**
+     * Export Excel/CSV: Owner / Super Admin, atau peran dengan centang "Export / Import Excel > Export"
+     * (keputusan Ko Handy 16 Des 2026; sebelumnya khusus Owner / Super Admin).
+     */
+    public static function canExport(?User $user = null): bool
+    {
+        $user ??= Auth::user();
+
+        return self::isSuper($user) || ($user && ! self::unmanaged($user) && (self::grantedKeys($user)['data.transfer.export'] ?? false));
+    }
+
+    /** Import Excel/CSV data master: Owner / Super Admin, atau peran dengan centang "Export / Import Excel > Import". */
+    public static function canImport(?User $user = null): bool
+    {
+        $user ??= Auth::user();
+
+        return self::isSuper($user) || ($user && ! self::unmanaged($user) && (self::grantedKeys($user)['data.transfer.import'] ?? false));
+    }
+
+    /** Boleh salah satu (export atau import). */
     public static function canExportImport(?User $user = null): bool
     {
-        return self::isSuper($user ?? Auth::user());
+        return self::canExport($user) || self::canImport($user);
     }
 
     /**
@@ -182,7 +221,10 @@ class Access
             return false;
         }
         if ($key === 'export') {
-            return self::canExportImport($user);
+            return self::canExport($user);
+        }
+        if ($key === 'import') {
+            return self::canImport($user);
         }
         if (self::isSuper($user) || self::unmanaged($user)) {
             return true;   // user tanpa peran: tombol tidak disembunyikan checklist, aturan lama di halaman yang menentukan

@@ -852,7 +852,9 @@ class SalesReportService
             $payload['columns'] = self::dropColumns($payload['columns'], $drop);
             $payload['rows'] = array_map(fn ($r) => self::dropColumns($r, $drop), $payload['rows'] ?? []);
         }
-        $payload['summary_lines'] = array_filter($payload['summary_lines'] ?? [], fn ($v, $k) => ! self::isCostLabel((string) $k),
+        // Ringkasan nilai penjualan & piutang ikut disembunyikan (Ko Handy 16 Des 2026: 4 kartu hanya Owner/Finance/Akunting)
+        $payload['summary_lines'] = array_filter($payload['summary_lines'] ?? [],
+            fn ($v, $k) => ! self::isCostLabel((string) $k) && ! in_array($k, ['Total Penjualan', 'Piutang Belum Dibayar'], true),
             ARRAY_FILTER_USE_BOTH);
         $payload['footnote'] = null;
 

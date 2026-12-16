@@ -8,7 +8,7 @@ use App\Support\AccessDefaults;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-// Keputusan Ko Handy 15 Des 2026: HPP, margin & laba kotor Laporan Penjualan hanya untuk akunting & super,
+// Keputusan Ko Handy 15-16 Des 2026: 4 kartu ringkasan, HPP, margin & laba kotor Laporan Penjualan hanya untuk Owner/Super Admin, Finance Manager & Accounting,
 // diatur lewat centang "Lihat HPP & Margin" di Peran & Hak Akses.
 
 function marginRole(string $name, array $keys): Role
@@ -31,12 +31,13 @@ function marginUser(Role $role): User
     return $user;
 }
 
-it('peran tanpa centang HPP & Margin tidak melihat HPP, margin dan laba kotor', function () {
+it('peran tanpa centang HPP & Margin tidak melihat 4 kartu ringkasan, HPP, margin dan laba kotor', function () {
     $user = marginUser(marginRole('Admin Inventory V2 2', ['penjualan.laporan.view', 'penjualan.laporan.print']));
 
     $html = $this->actingAs($user)->get(route('penjualan.laporan.index', ['mode' => 'invoice']))->assertOk()->getContent();
 
-    expect($html)->toContain('Grand Total')->toContain('Piutang Belum Tertagih')
+    expect($html)->toContain('Grand Total')
+        ->not->toContain('Piutang Belum Tertagih')->not->toContain('Total Penjualan')
         ->not->toContain('Beban Pokok (HPP)')->not->toContain('Laba Kotor')
         ->not->toContain('Margin (Rp)')->not->toContain('Margin %');
 
@@ -48,7 +49,7 @@ it('peran dengan centang HPP & Margin tetap melihat HPP dan margin', function ()
     $user = marginUser(marginRole('Akunting Uji', ['penjualan.laporan.view', 'penjualan.laporan.margin']));
 
     $this->actingAs($user)->get(route('penjualan.laporan.index', ['mode' => 'invoice']))->assertOk()
-        ->assertSee('Beban Pokok (HPP)')->assertSee('Laba Kotor')->assertSee('Margin (Rp)');
+        ->assertSee('Beban Pokok (HPP)')->assertSee('Laba Kotor')->assertSee('Margin (Rp)')->assertSee('Piutang Belum Tertagih');
 });
 
 it('PDF dan Excel tanpa centang tidak memuat kolom maupun ringkasan HPP/margin', function () {
@@ -71,14 +72,16 @@ it('PDF dan Excel tanpa centang tidak memuat kolom maupun ringkasan HPP/margin',
     }
 });
 
-it('bawaan: hanya Owner; peran lain termasuk akunting tidak tercentang', function () {
-    $keys = fn (string $name) => AccessDefaults::keysFor(Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']));
+it('bawaan (16 Des): Owner, Finance Manager & Accounting tercentang; peran operasional tidak', function () {
+    $role = fn (string $name) => Role::firstOrCreate(['name' => $name, 'guard_name' => 'web']);
 
-    foreach (['Accounting', 'Finance Manager', 'Sales Manager', 'Admin Inventory'] as $name) {
-        expect($keys($name))->not->toContain('penjualan.laporan.margin');
+    foreach (['Owner', 'Finance Manager', 'Accounting'] as $name) {
+        expect(AccessDefaults::defaultFor($role($name), 'penjualan.laporan.margin'))->toBeTrue($name);
     }
-    expect(AccessDefaults::defaultFor(Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']), 'penjualan.laporan.margin'))->toBeTrue();
+    foreach (['Sales Manager', 'Admin Inventory'] as $name) {
+        expect(AccessDefaults::keysFor($role($name)))->not->toContain('penjualan.laporan.margin');
+    }
 
-    $owner = marginUser(Role::firstOrCreate(['name' => 'Owner', 'guard_name' => 'web']));
+    $owner = marginUser($role('Owner'));
     $this->actingAs($owner)->get(route('penjualan.laporan.index', ['mode' => 'invoice']))->assertOk()->assertSee('Laba Kotor');
 });

@@ -46,9 +46,13 @@ return [
 
     // Aksi yang bawaannya hanya tercentang untuk peran ini (+ super_roles; peran duplikat dinilai dari peran asalnya).
     // Beda dengan limited_actions: peran lain tetap boleh dicentang manual di Peran & Hak Akses.
-    // HPP & margin Laporan Penjualan: bawaan hanya Owner (keputusan Ko Handy 15 Des 2026); peran lain dicentang manual.
+    // HPP, margin & ringkasan nilai Laporan Penjualan: Owner/Super Admin, Finance Manager, Akunting (Ko Handy 16 Des 2026;
+    // 15 Des sempat "hanya owner dulu"); peran lain dicentang manual.
     'action_default_roles' => [
-        'penjualan.laporan.margin' => [],
+        'penjualan.laporan.margin' => ['Finance Manager', 'Accounting'],
+        // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
+        'data.transfer.export' => ['Finance Manager', 'Accounting'],
+        'data.transfer.import' => ['Finance Manager', 'Accounting'],
     ],
 
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
@@ -591,6 +595,14 @@ return [
         'pengaturan' => [
             'label' => 'Pengaturan',
             'pages' => [
+                // Tombol "Export / Import data" di setiap halaman daftar + Excel laporan (akhiran route excel/export/import)
+                'data.transfer' => [
+                    'label' => 'Export / Import Excel', 'prefix' => 'data-transfer', 'bypass' => true,
+                    'actions' => [
+                        'export' => ['Export (unduh Excel/CSV halaman yang bisa dibuka)', []],
+                        'import' => ['Import (unggah data master)', []],
+                    ],
+                ],
                 'settings.users' => [
                     'label' => 'Pengguna', 'prefix' => 'settings.users', 'subject' => 'user', 'bypass' => true,
                     'actions' => array_merge($crud('user'), [

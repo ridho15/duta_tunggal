@@ -28,7 +28,7 @@ class EnforceAccess
         }
 
         // User tanpa peran & tanpa akses khusus: aturan lama per halaman yang berlaku (perilaku sebelum checklist); export tetap dicek
-        if ($key !== 'export' && Access::unmanaged($user)) {
+        if (! in_array($key, ['export', 'import'], true) && Access::unmanaged($user)) {
             return $next($request);
         }
 
@@ -36,9 +36,19 @@ class EnforceAccess
         $allowed = str_ends_with($key, '.view') && ! str_ends_with($routeName, '.index')
             ? Access::allowsAnyOnPage(Access::split($key)[0], $user)
             : Access::allows($key, $user);
+        // Excel/import sebuah halaman (mis. penjualan.laporan.excel): selain centang Export/Import, harus boleh membuka halamannya
+        $ownerPage = in_array($key, ['export', 'import'], true) ? Access::pageForRoute($routeName) : null;
+        if ($allowed && $ownerPage !== null && ! Access::isSuper($user) && ! Access::allowsAnyOnPage($ownerPage, $user)) {
+            $allowed = false;
+            $key = "{$ownerPage}.view";
+        }
 
         if (! $allowed) {
-            $what = $key === 'export' ? 'Export/Import Excel (khusus Owner / Super Admin)' : Access::label($key);
+            $what = match ($key) {
+                'export' => 'Export Excel/CSV',
+                'import' => 'Import Excel/CSV',
+                default => Access::label($key),
+            };
             $message = "Anda tidak memiliki akses: {$what}. Solusi: minta Owner / Super Admin mencentang akses ini di Pengaturan → Peran & Hak Akses.";
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $message], 403);

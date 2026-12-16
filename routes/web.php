@@ -254,9 +254,11 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 
         // Terima Pembayaran Customer (Pelunasan Piutang)
         Route::get('/piutang', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'index'])->name('piutang.index');
+        Route::get('/piutang/excel', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'excel'])->name('piutang.excel');
         Route::get('/piutang/{customer}', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'show'])->name('piutang.show');
         Route::get('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'index'])->name('receipts.index');
         Route::get('/giro-masuk', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'index'])->name('receipts.giro');
+        Route::get('/giro-masuk/excel', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'excel'])->name('receipts.giro.excel');
         Route::post('/giro-masuk/{customerReceipt}/cair', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'clear'])->name('receipts.giro-clear');
         Route::post('/giro-masuk/{customerReceipt}/tolak', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'bounce'])->name('receipts.giro-bounce');
         Route::get('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'index'])->name('receipts.unidentified');
