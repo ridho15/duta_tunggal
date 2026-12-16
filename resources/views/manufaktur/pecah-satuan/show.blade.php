@@ -12,7 +12,7 @@
                 <span class="text-[#15803d] font-bold">{{ $breakdown->breakdown_number }}</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">{{ $breakdown->breakdown_number }}</h1>
-            <p class="text-xs text-gray-500 mt-1">{{ $breakdown->date?->format('d/m/Y') }} · {{ $breakdown->warehouse->name }} · dibuat {{ $breakdown->creator->name }}</p>
+            <p class="text-xs text-gray-500 mt-1">{{ $breakdown->date?->format('d/m/Y') }} · dibuat {{ $breakdown->creator->name }}</p>
         </div>
         <a href="{{ route('manufaktur.pecah-satuan.index') }}" class="px-4 py-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Kembali</a>
     </div>
@@ -22,13 +22,13 @@
             <div class="rounded-xl border border-gray-200 p-4">
                 <div class="text-[11px] font-bold text-gray-500 mb-1">Keluar (barang asal)</div>
                 <div class="font-semibold text-gray-900">{{ $breakdown->fromProduct->name }}</div>
-                <div class="text-xs text-gray-500">{{ $breakdown->fromProduct->sku }}{{ $breakdown->from_rak_id ? ' · Rak '.$breakdown->fromRak->name : '' }}</div>
+                <div class="text-xs text-gray-500">{{ $breakdown->fromProduct->sku }} · {{ $breakdown->warehouse->name }}{{ $breakdown->from_rak_id ? ' · Rak '.$breakdown->fromRak->name : '' }}</div>
                 <div class="mt-2 text-lg font-bold text-rose-600 tabular-nums">-{{ formatNumber($breakdown->from_qty) }}</div>
             </div>
             <div class="rounded-xl border border-gray-200 p-4">
                 <div class="text-[11px] font-bold text-gray-500 mb-1">Masuk (barang hasil)</div>
                 <div class="font-semibold text-gray-900">{{ $breakdown->toProduct->name }}</div>
-                <div class="text-xs text-gray-500">{{ $breakdown->toProduct->sku }}{{ $breakdown->to_rak_id ? ' · Rak '.$breakdown->toRak->name : '' }}</div>
+                <div class="text-xs text-gray-500">{{ $breakdown->toProduct->sku }} · {{ $breakdown->toWarehouse->name }}{{ $breakdown->to_rak_id ? ' · Rak '.$breakdown->toRak->name : '' }}</div>
                 <div class="mt-2 text-lg font-bold text-[#15803d] tabular-nums">+{{ formatNumber($breakdown->to_qty) }}</div>
             </div>
         </div>

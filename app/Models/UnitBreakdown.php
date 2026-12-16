@@ -4,11 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-/** Pecah Satuan / ecer: barang asal (mis. 1 Dus) dipecah menjadi barang hasil (mis. 12 Pcs) di gudang yang sama. */
+/** Pecah Satuan / ecer: barang asal (mis. 1 Dus) di gudang asal dipecah menjadi barang hasil (mis. 12 Pcs) di gudang tujuan (satu cabang, boleh sama). */
 class UnitBreakdown extends Model
 {
     protected $fillable = [
-        'breakdown_number', 'date', 'warehouse_id', 'from_product_id', 'from_rak_id', 'from_qty',
+        'breakdown_number', 'date', 'warehouse_id', 'to_warehouse_id', 'from_product_id', 'from_rak_id', 'from_qty',
         'to_product_id', 'to_rak_id', 'to_qty', 'value', 'cost_mode', 'cost_input', 'production_cost', 'cost_coa_id', 'notes', 'created_by',
     ];
 
@@ -25,6 +25,12 @@ class UnitBreakdown extends Model
     public function warehouse()
     {
         return $this->belongsTo(Warehouse::class)->withDefault();
+    }
+
+    /** Gudang barang hasil; transaksi sebelum kolom ini ada memakai gudang asal. */
+    public function toWarehouse()
+    {
+        return $this->belongsTo(Warehouse::class, 'to_warehouse_id')->withDefault(fn ($w, $b) => $b->warehouse);
     }
 
     public function fromProduct()

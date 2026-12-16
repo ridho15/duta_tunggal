@@ -27,8 +27,8 @@ class UnitBreakdownController extends Controller
         $search = trim((string) $request->query('search', ''));
         $warehouseIds = $this->warehouses()->pluck('id');
 
-        $breakdowns = UnitBreakdown::query()->with(['warehouse', 'fromProduct', 'toProduct', 'creator'])
-            ->whereIn('warehouse_id', $warehouseIds)
+        $breakdowns = UnitBreakdown::query()->with(['warehouse', 'toWarehouse', 'fromProduct', 'toProduct', 'creator'])
+            ->where(fn ($w) => $w->whereIn('warehouse_id', $warehouseIds)->orWhereIn('to_warehouse_id', $warehouseIds))
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%'.addcslashes($search, '\\%_').'%';
                 $q->where(fn ($w) => $w->where('breakdown_number', 'like', $like)
@@ -51,21 +51,27 @@ class UnitBreakdownController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $allowed = $this->warehouses()->pluck('id')->all();
+        $toWarehouseId = $request->integer('to_warehouse_id') ?: $request->integer('warehouse_id');
         $data = $request->validate([
             'date' => ['required', 'date'],
-            'warehouse_id' => ['required', 'integer', Rule::in($this->warehouses()->pluck('id')->all())],
+            'warehouse_id' => ['required', 'integer', Rule::in($allowed)],
+            'to_warehouse_id' => ['nullable', 'integer', Rule::in($allowed)],
             'from_product_id' => ['required', 'integer', 'exists:products,id'],
             'from_rak_id' => ['nullable', 'integer', Rule::exists('raks', 'id')->where('warehouse_id', $request->integer('warehouse_id'))],
             'from_qty' => ['required', 'numeric', 'gt:0'],
             'to_product_id' => ['required', 'integer', 'exists:products,id', 'different:from_product_id'],
-            'to_rak_id' => ['nullable', 'integer', Rule::exists('raks', 'id')->where('warehouse_id', $request->integer('warehouse_id'))],
+            'to_rak_id' => ['nullable', 'integer', Rule::exists('raks', 'id')->where('warehouse_id', $toWarehouseId)],
             'to_qty' => ['required', 'numeric', 'gt:0'],
             'cost_mode' => ['nullable', Rule::in(array_keys(UnitBreakdown::COST_MODES))],
             'cost_input' => ['nullable', 'numeric', 'min:0'],
             'cost_coa_id' => ['nullable', 'integer'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ], [
-            'warehouse_id.in' => 'Gudang tidak termasuk gudang yang boleh Anda pakai.',
+            'warehouse_id.in' => 'Gudang asal tidak termasuk gudang yang boleh Anda pakai.',
+            'to_warehouse_id.in' => 'Gudang tujuan tidak termasuk gudang yang boleh Anda pakai.',
+            'from_rak_id.exists' => 'Rak barang asal bukan rak di gudang asal.',
+            'to_rak_id.exists' => 'Rak barang hasil bukan rak di gudang tujuan.',
             'to_product_id.different' => 'Barang hasil harus berbeda dari barang asal.',
             'from_qty.gt' => 'Qty barang asal harus lebih dari 0.',
             'to_qty.gt' => 'Qty barang hasil harus lebih dari 0.',
@@ -79,8 +85,9 @@ class UnitBreakdownController extends Controller
 
     public function show(UnitBreakdown $unitBreakdown): View
     {
-        abort_unless($this->warehouses()->contains('id', $unitBreakdown->warehouse_id), 403, 'Gudang transaksi ini bukan gudang yang boleh Anda lihat.');
-        $unitBreakdown->load(['warehouse', 'fromProduct', 'toProduct', 'fromRak', 'toRak', 'costCoa', 'creator', 'journalEntries.coa']);
+        $allowed = $this->warehouses();
+        abort_unless($allowed->contains('id', $unitBreakdown->warehouse_id) || $allowed->contains('id', $unitBreakdown->to_warehouse_id), 403, 'Gudang transaksi ini bukan gudang yang boleh Anda lihat.');
+        $unitBreakdown->load(['warehouse', 'toWarehouse', 'fromProduct', 'toProduct', 'fromRak', 'toRak', 'costCoa', 'creator', 'journalEntries.coa']);
 
         return view('manufaktur.pecah-satuan.show', ['breakdown' => $unitBreakdown]);
     }
