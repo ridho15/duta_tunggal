@@ -297,6 +297,7 @@ class CustomerReceiptController extends Controller
             'selected_invoices.*' => ['integer'],
             'invoice_receipts' => ['nullable', 'array'],
             'overpayment_as_deposit' => ['nullable', 'boolean'],
+            'settle_difference' => ['nullable', 'boolean'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -352,7 +353,8 @@ class CustomerReceiptController extends Controller
             $paymentMethod,
             $allowDepositOverpayment,
             null,
-            Auth::user()
+            Auth::user(),
+            $request->boolean('settle_difference'),
         );
 
         if ($isGiro && $plan['overpayment'] > 0) {
@@ -465,14 +467,16 @@ class CustomerReceiptController extends Controller
                 $itemExchangeRate = (float) ($inv?->exchange_rate ?? $exchangeRate);
                 $itemExchangeRate = $itemExchangeRate > 0 ? $itemExchangeRate : 1.0;
 
+                // Kas/bank = uang yang benar-benar diterima (termasuk kelebihan kecil yang jadi pendapatan Pembulatan).
+                $roundExcess = round((float) ($plan['round_excess'][$invId] ?? 0), 2);
                 CustomerReceiptItem::create([
                     'customer_receipt_id' => $receipt->id,
                     'invoice_id' => $invId,
                     'currency_id' => $itemCurrencyId,
                     'exchange_rate' => $itemExchangeRate,
                     'method' => $paymentMethod,
-                    'amount' => $appliedAmount,
-                    'amount_idr' => $appliedAmount,
+                    'amount' => round($appliedAmount + $roundExcess, 2),
+                    'amount_idr' => round($appliedAmount + $roundExcess, 2),
                     'coa_id' => $receipt->coa_id,
                     'payment_date' => $receipt->payment_date,
                     'selected_invoices' => [$invId],
@@ -494,6 +498,21 @@ class CustomerReceiptController extends Controller
                         'selected_invoices' => [$invId],
                     ]);
                     $appliedAmount = round($appliedAmount + $writeOff, 2);
+                }
+                if ($roundExcess > 0) {
+                    // Rincian minus: Cr Pembulatan sebesar kelebihan; jumlah rincian invoice tetap = piutang yang dilunasi.
+                    CustomerReceiptItem::create([
+                        'customer_receipt_id' => $receipt->id,
+                        'invoice_id' => $invId,
+                        'currency_id' => $itemCurrencyId,
+                        'exchange_rate' => $itemExchangeRate,
+                        'method' => CustomerReceiptAllocator::WRITE_OFF_METHOD,
+                        'amount' => -$roundExcess,
+                        'amount_idr' => -$roundExcess,
+                        'coa_id' => $plan['write_off_coa_id'],
+                        'payment_date' => $receipt->payment_date,
+                        'selected_invoices' => [$invId],
+                    ]);
                 }
 
                 // Update saldo Piutang (AccountReceivable)
@@ -570,6 +589,14 @@ class CustomerReceiptController extends Controller
         $msg = "Penerimaan Customer KW-" . str_pad((string) $receipt->id, 6, '0', STR_PAD_LEFT) . " senilai " . MoneyHelper::rupiah($receipt->total_payment) . " berhasil diproses.";
         if ($receipt->deposit_id && $receipt->deposit) {
             $msg .= " Kelebihan " . MoneyHelper::rupiah($receipt->overpayment_amount) . " dicatat sebagai Deposit Customer ({$receipt->deposit->deposit_number}).";
+        }
+        $roundShort = array_sum($plan['write_off'] ?? []);
+        $roundOver = array_sum($plan['round_excess'] ?? []);
+        if ($roundShort > 0 || $roundOver > 0) {
+            $msg .= ' Selisih ke Pembulatan:'
+                . ($roundShort > 0 ? ' kurang bayar ' . MoneyHelper::rupiah($roundShort) . ' (biaya)' : '')
+                . ($roundOver > 0 ? ($roundShort > 0 ? ',' : '') . ' lebih bayar ' . MoneyHelper::rupiah($roundOver) . ' (pendapatan)' : '')
+                . '.';
         }
 
         return redirect()->route('penjualan.receipts.show', $receipt->id)->with('success', $msg);

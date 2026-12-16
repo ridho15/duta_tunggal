@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Exports\PageDataExport;
 use App\Support\Access;
 use App\Support\DataTransfer;
+use App\Support\TransactionImport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -85,6 +86,56 @@ class DataTransferController extends Controller
             'token' => null,
             'listRoute' => Access::pages()[$page]['prefix'] . '.index',
         ]);
+    }
+
+    // ------------------------------------------------------------ import dokumen transaksi (dokumen baru, Draft)
+
+    private function authorizeDocImport(string $page): array
+    {
+        $this->authorizeImport($page);
+        abort_unless(TransactionImport::supports($page), 404, 'Import dokumen belum tersedia untuk halaman ini.');
+        $def = TransactionImport::definition($page);
+        abort_unless(Access::allowsRoute($def['store_route']), 403,
+            'Anda tidak memiliki akses membuat ' . $def['label'] . '. Solusi: minta Owner mencentang aksi Buat di Peran & Hak Akses.');
+
+        return $def;
+    }
+
+    public function importDocForm(string $page): View
+    {
+        $def = $this->authorizeDocImport($page);
+
+        return view('data-transfer.import-doc', ['page' => $page, 'def' => $def, 'listRoute' => Access::pages()[$page]['prefix'] . '.index']);
+    }
+
+    public function importDocTemplate(string $page): BinaryFileResponse
+    {
+        $def = $this->authorizeDocImport($page);
+
+        return Excel::download(new \App\Exports\ArrayReportExport($def['columns'], [$def['example']], 'Template'),
+            'template-import-' . Str::slug($def['label']) . '.xlsx', ExcelFormat::XLSX);
+    }
+
+    public function importDocStore(Request $request, string $page): RedirectResponse
+    {
+        $def = $this->authorizeDocImport($page);
+        $request->validate(['file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:10240']], [
+            'file.required' => 'Pilih file Excel dulu.',
+            'file.mimes' => 'File harus Excel (.xlsx/.xls) atau .csv. Solusi: pakai template dari halaman ini.',
+            'file.max' => 'File lebih dari 10 MB. Solusi: pecah menjadi beberapa file.',
+        ]);
+
+        $result = TransactionImport::import($page, $request->file('file')->getRealPath());
+        if ($result['errors'] !== []) {
+            return redirect()->route('data-transfer.import-doc', $page)
+                ->with('import_errors', $result['errors'])
+                ->with('error', 'Import dibatalkan, tidak ada dokumen yang dibuat. Perbaiki baris di bawah lalu unggah ulang.');
+        }
+        Log::info('Import dokumen', ['page' => $page, 'user' => $request->user()->id, 'count' => count($result['created'])]);
+
+        return redirect()->route('data-transfer.import-doc', $page)
+            ->with('import_created', $result['created'])
+            ->with('success', count($result['created']) . ' ' . $def['label'] . ' baru dibuat sebagai Draft. Periksa lalu ajukan persetujuan dari masing-masing dokumen.');
     }
 
     public function importTemplate(string $page): BinaryFileResponse

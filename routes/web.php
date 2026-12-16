@@ -826,6 +826,10 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/import/template', [\App\Http\Controllers\DataTransferController::class, 'importTemplate'])->name('import-template');
         Route::post('/import/periksa', [\App\Http\Controllers\DataTransferController::class, 'importCheck'])->name('import-check');
         Route::post('/import/proses', [\App\Http\Controllers\DataTransferController::class, 'importStore'])->name('import-store');
+        // Import dokumen transaksi: setiap No. Ref menjadi dokumen BARU berstatus Draft (Ko Handy 16 Des 2026)
+        Route::get('/import-dokumen', [\App\Http\Controllers\DataTransferController::class, 'importDocForm'])->name('import-doc');
+        Route::get('/import-dokumen/template', [\App\Http\Controllers\DataTransferController::class, 'importDocTemplate'])->name('import-doc-template');
+        Route::post('/import-dokumen', [\App\Http\Controllers\DataTransferController::class, 'importDocStore'])->name('import-doc-store');
     });
 
     // Pengaturan
@@ -852,6 +856,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/audit-trail', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'index'])->name('audit-trail.index');
         Route::get('/audit-trail/{activity}', [\App\Http\Controllers\Pengaturan\AuditTrailController::class, 'show'])->name('audit-trail.show')->whereNumber('activity');
         Route::put('/aturan-persetujuan/approve-otomatis-so', [\App\Http\Controllers\Pengaturan\ApprovalRuleController::class, 'updateAutoSaleOrder'])->name('approval-rules.auto-so');
+        Route::put('/aturan-persetujuan/selisih-pembayaran', [\App\Http\Controllers\Pengaturan\ApprovalRuleController::class, 'updateReceiptRounding'])->name('approval-rules.receipt-rounding');
         Route::resource('aturan-persetujuan', \App\Http\Controllers\Pengaturan\ApprovalRuleController::class)
             ->only(['index', 'create', 'store', 'edit', 'update'])
             ->names('approval-rules')

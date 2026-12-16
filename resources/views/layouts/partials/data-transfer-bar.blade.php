@@ -13,6 +13,8 @@
         $dtHasDate = ! empty(\App\Support\DataTransfer::datasets()[$dtPage]['date']);
         $dtImportable = \App\Support\DataTransfer::importable($dtPage) && \App\Support\Access::canImport();
         $dtCanExport = \App\Support\Access::canExport();
+        $dtDocImport = \App\Support\TransactionImport::supports($dtPage) && \App\Support\Access::canImport()
+            && \App\Support\Access::allowsRoute(\App\Support\TransactionImport::definition($dtPage)['store_route']);
     @endphp
     <details class="group rounded-xl border border-gray-200 bg-white text-sm">
         <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
@@ -46,6 +48,11 @@
                 <p class="text-xs text-gray-600 lg:flex-1">Kosongkan tanggal untuk semua data.</p>
             @else
                 <span class="lg:flex-1"></span>
+            @endif
+            @if ($dtDocImport)
+                <a href="{{ route('data-transfer.import-doc', $dtPage) }}" class="min-h-10 inline-flex items-center justify-center px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">
+                    Import Excel (dokumen baru)
+                </a>
             @endif
             @if ($dtImportable)
                 <a href="{{ route('data-transfer.import', $dtPage) }}" class="min-h-10 inline-flex items-center justify-center px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">
