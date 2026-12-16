@@ -600,7 +600,7 @@ return [
                     'label' => 'Export / Import Excel', 'prefix' => 'data-transfer', 'bypass' => true,
                     'actions' => [
                         'export' => ['Export (unduh Excel/CSV halaman yang bisa dibuka)', []],
-                        'import' => ['Import (unggah data master)', []],
+                        'import' => ['Import (unggah data master & buat dokumen baru dari Excel)', []],
                     ],
                 ],
                 'settings.users' => [
