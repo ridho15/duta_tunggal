@@ -252,7 +252,7 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index', 'show']],
                         'create' => ['Tambah', ['create', 'store']],
-                        'process' => ['Hitung / Simpan / Selesai', ['start', 'save-progress', 'recount', 'complete']],
+                        'process' => ['Hitung / Simpan / Selesai', ['start', 'save-progress', 'recount', 'complete', 'sheet', 'upload']],
                         'approve' => ['Setujui', ['approve']],
                         'cancel' => ['Batalkan', ['cancel']],
                         'delete' => ['Hapus', ['destroy']],

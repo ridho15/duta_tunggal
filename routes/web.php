@@ -454,6 +454,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/opname/{opname}/cancel', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'cancel'])->name('opname.cancel');
         Route::get('/opname/{opname}/pdf', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'pdf'])->name('opname.pdf');
         Route::get('/opname/{opname}/excel', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'excel'])->name('opname.excel');
+        // Lembar hitung Excel: unduh & unggah hasil fisik (bagian dari "Hitung / Simpan / Selesai", bukan Export/Import data)
+        Route::get('/opname/{opname}/lembar-hitung', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'sheet'])->name('opname.sheet');
+        Route::post('/opname/{opname}/lembar-hitung', [\App\Http\Controllers\Gudang\StockOpnameController::class, 'upload'])->name('opname.upload');
 
         // Laporan Persediaan & Mutasi Stok
         Route::prefix('laporan')->name('laporan.')->group(function () {
