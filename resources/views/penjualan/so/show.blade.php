@@ -38,7 +38,7 @@
             </div>
 
             <div class="text-xs sm:text-sm text-gray-500">
-                <span class="font-semibold text-gray-700">{{ $saleOrder->customer?->name }}</span>
+                <span class="font-semibold text-gray-700">{{ $saleOrder->customer?->name }}</span> <x-tipe2-badge :customer="$saleOrder->customer" />
                 · {{ $saleOrder->tipe_pengiriman }}
                 · {{ $saleOrder->order_date ? $saleOrder->order_date->translatedFormat('d F Y') : '-' }}
                 · Cabang <span class="font-semibold text-gray-700">{{ $saleOrder->cabang?->nama ?? '-' }}</span>
@@ -434,7 +434,7 @@
                         <p class="m-0 p-3 text-sm">{{ $creditBlock['message'] }}</p>
                     @endif
                     @unless($creditBlock['may_override'])
-                        <p class="m-0 p-3 text-sm">Hanya Super Admin, Owner, atau Finance Manager yang bisa menyetujui SO ini, dengan alasan.</p>
+                        <p class="m-0 p-3 text-sm">Hanya peran dengan wewenang "Bypass SO" yang bisa menyetujui SO ini, dengan alasan. Owner mengatur wewenang ini di Peran &amp; Hak Akses.</p>
                     @endunless
                 </div>
                 @if($creditBlock['may_override'])

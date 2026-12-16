@@ -7,6 +7,7 @@ use App\Models\BillOfMaterialItem;
 use App\Models\Cabang;
 use App\Models\InventoryStock;
 use App\Models\ManufacturingOrder;
+use App\Models\MaterialIssue;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\ProductionPlan;
@@ -389,6 +390,24 @@ class BladeManufacturingOrderWorkflowTest extends TestCase
 
         $this->assertEquals('in_progress', $mo->fresh()->status);
         $this->assertEquals('in_progress', $mo->fresh()->productionPlan->status);
+
+        // Ko Handy 16 Des 2026: Ambil Bahan dibuat otomatis dari BOM dan langsung diajukan ke gudang.
+        $issue = MaterialIssue::where('manufacturing_order_id', $mo->id)->with('items')->sole();
+        $this->assertSame('issue', $issue->type);
+        $this->assertSame(MaterialIssue::STATUS_PENDING_APPROVAL, $issue->status);
+        $this->assertEquals($this->warehouse->id, $issue->warehouse_id);
+        $this->assertEquals(
+            [$this->rawMaterial1->id => 150.0, $this->rawMaterial2->id => 100.0],
+            $issue->items->mapWithKeys(fn ($i) => [$i->product_id => (float) $i->quantity])->sortKeys()->all()
+        );
+        $this->assertTrue($issue->warehouseConfirmations()->exists());
+        $this->assertStringContainsString($issue->issue_number, session('success'));
+        // Stok bahan belum keluar sampai gudang konfirmasi.
+        $this->assertEquals(300.0, (float) InventoryStock::where('product_id', $this->rawMaterial1->id)->where('warehouse_id', $this->warehouse->id)->value('qty_available'));
+
+        // Tidak dibuat dobel bila dokumen Ambil Bahan untuk SPK ini sudah ada.
+        $this->assertNull(app(\App\Services\ManufacturingService::class)->createMaterialIssueForStartedOrder($mo->fresh()));
+        $this->assertSame(1, MaterialIssue::where('manufacturing_order_id', $mo->id)->count());
     }
 
     public function test_cannot_start_spk_when_stock_is_insufficient(): void

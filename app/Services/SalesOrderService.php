@@ -235,11 +235,27 @@ class SalesOrderService
      *
      * @param  array<int, string>  $messages  alasan penolakan yang dikecualikan
      */
+    /**
+     * Centang "Pesanan Penjualan (SO) > Bypass SO" di Peran & Hak Akses (Owner/Super Admin selalu boleh).
+     * User tanpa peran tidak pernah boleh, walau checklist tidak menyembunyikan tombol untuknya.
+     */
+    public static function mayBypassCredit(?\App\Models\User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        if (\App\Support\Access::isSuper($user)) {
+            return true;
+        }
+
+        return ! \App\Support\Access::unmanaged($user) && \App\Support\Access::allows('penjualan.so.credit-override', $user);
+    }
+
     private function creditOverrideGranted($saleOrder, array $options, array $messages): bool
     {
         $user = Auth::user();
         $reason = trim((string) ($options['credit_override_reason'] ?? $options['override_reason'] ?? ''));
-        if (! $user || ! $user->hasRole(['Super Admin', 'Owner', 'Finance Manager']) || mb_strlen($reason) < 10) {
+        if (! self::mayBypassCredit($user) || mb_strlen($reason) < 10) {
             return false;
         }
 

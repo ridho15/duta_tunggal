@@ -50,6 +50,7 @@ return [
     // 15 Des sempat "hanya owner dulu"); peran lain dicentang manual.
     'action_default_roles' => [
         'penjualan.laporan.margin' => ['Finance Manager', 'Accounting'],
+        'penjualan.so.credit-override' => ['Finance Manager'],
         // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
         'data.transfer.export' => ['Finance Manager', 'Accounting'],
         'data.transfer.import' => ['Finance Manager', 'Accounting'],
@@ -92,6 +93,8 @@ return [
                         'approve' => ['Approve / Tolak', ['approve', 'reject', 'cashier-verify'], ['response sales order']],
                         'cancel' => ['Batalkan / Revisi SO', ['cancel', 'revise'], ['update sales order']],
                         'complete' => ['Selesai', ['complete'], ['update sales order']],
+                        // Ko Handy 16 Des 2026: siapa yang boleh menyetujui SO walau plafon terlampaui / ada tagihan lewat tempo
+                        'credit-override' => ['Bypass SO (setujui walau lewat limit / lewat tempo)', []],
                     ],
                 ],
                 'penjualan.do' => [

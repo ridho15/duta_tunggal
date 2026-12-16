@@ -87,6 +87,7 @@
                         placeholder="-- Pilih Customer --"
                         :required="true"
                     />
+                    <p id="tipe2Badge" class="hidden text-[11px] font-semibold text-purple-700">Customer Tipe 2: diskon kategori produk terisi otomatis di kolom Diskon (bisa diubah).</p>
                 </div>
 
                 {{-- Nomor Penawaran --}}
@@ -325,6 +326,13 @@
     const productSearchUrl = @json(route('penjualan.so.products.search'));
     // Harga khusus Tipe 2: diskon % kategori produk otomatis untuk customer yang dicentang Tipe 2 (sales masih bisa ubah).
     const tipe2CustomerIds = new Set(@json(\App\Models\Customer::query()->where('is_tipe_2', true)->pluck('id')));
+    function refreshTipe2Badge() {
+        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
+        document.getElementById('tipe2Badge')?.classList.toggle('hidden', !(cid && tipe2CustomerIds.has(cid)));
+    }
+    document.addEventListener('change', (e) => { if (e.target?.name === 'customer_id') refreshTipe2Badge(); });
+    document.addEventListener('DOMContentLoaded', refreshTipe2Badge);
+    document.addEventListener('alpine:initialized', refreshTipe2Badge);
     function tipe2Discount(prod) {
         const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
         return cid && tipe2CustomerIds.has(cid) ? (parseFloat(prod?.tipe2_discount) || 0) : 0;

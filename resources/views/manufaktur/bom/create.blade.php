@@ -132,7 +132,7 @@
                                 :value="old('product_id')"
                                 placeholder="Pilih produk"
                                 :required="true"
-                                hint="Hanya menampilkan produk yang ditandai sebagai barang hasil produksi."
+                                hint="Hanya produk yang dicentang &quot;Barang Jadi (hasil produksi)&quot; di Master Produk."
                             />
                         </div>
 
@@ -484,7 +484,9 @@
         const unitPrice = parseFloat(data ? data.unit_price : 0) || 0;
         const note = data ? (data.note || '') : '';
 
-        let productOptions = '<option value="">Pilih bahan baku</option>';
+        let productOptions = RAW_MATERIALS.length
+            ? '<option value="">Pilih bahan baku</option>'
+            : '<option value="">Belum ada produk bertanda Bahan Baku. Centang "Bahan Baku" di Master Produk.</option>';
         RAW_MATERIALS.forEach(item => {
             const isSel = (item.id == selectedProductId) ? 'selected' : '';
             productOptions += `<option value="${item.id}" data-uom-id="${item.uom_id}" data-cost="${item.cost_price || 0}" ${isSel}>(${item.sku}) ${item.name}</option>`;

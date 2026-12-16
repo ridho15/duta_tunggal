@@ -1,10 +1,12 @@
 <?php
 
+use App\Models\Cabang;
 use App\Models\ChartOfAccount;
 use App\Models\InventoryStock;
 use App\Models\JournalEntry;
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Models\StockOpname;
 use App\Models\UnitBreakdown;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -121,4 +123,48 @@ it('halaman daftar, form, dan detail terbuka; Kasir ditolak', function () {
     $this->actingAs($user)->get(route('manufaktur.pecah-satuan.show', $b))->assertOk()->assertSee('Beras 1kg')->assertSee('Repack untuk toko');
 
     $this->actingAs(psUser('Kasir'))->get(route('manufaktur.pecah-satuan.index'))->assertForbidden();
+});
+
+it('barang hasil masuk gudang tujuan lain di cabang yang sama', function () {
+    [$warehouse, $karung, $bungkus] = psSetup();
+    $tujuan = Warehouse::factory()->create(['status' => 1, 'cabang_id' => $warehouse->cabang_id]);
+
+    $this->actingAs(psUser())->post(route('manufaktur.pecah-satuan.store'), psPayload($warehouse, $karung, $bungkus, ['to_warehouse_id' => $tujuan->id]))
+        ->assertRedirect()->assertSessionHasNoErrors();
+
+    $b = UnitBreakdown::firstOrFail();
+    expect($b->to_warehouse_id)->toBe($tujuan->id)
+        ->and((float) InventoryStock::where('product_id', $karung->id)->where('warehouse_id', $warehouse->id)->sum('qty_available'))->toBe(4.0)
+        ->and((float) InventoryStock::where('product_id', $bungkus->id)->where('warehouse_id', $tujuan->id)->sum('qty_available'))->toBe(100.0)
+        ->and((float) InventoryStock::where('product_id', $bungkus->id)->where('warehouse_id', $warehouse->id)->sum('qty_available'))->toBe(0.0)
+        ->and(StockMovement::where('from_model_type', UnitBreakdown::class)->where('type', 'manufacture_in')->value('warehouse_id'))->toBe($tujuan->id);
+
+    $this->get(route('manufaktur.pecah-satuan.show', $b))->assertOk()->assertSee($tujuan->name);
+});
+
+it('tanpa gudang tujuan, barang hasil masuk gudang asal', function () {
+    [$warehouse, $karung, $bungkus] = psSetup();
+
+    $this->actingAs(psUser())->post(route('manufaktur.pecah-satuan.store'), psPayload($warehouse, $karung, $bungkus))->assertSessionHasNoErrors();
+
+    expect(UnitBreakdown::firstOrFail()->to_warehouse_id)->toBe($warehouse->id);
+});
+
+it('menolak gudang tujuan beda cabang dan gudang yang sedang stock opname, stok tidak berubah', function () {
+    [$warehouse, $karung, $bungkus] = psSetup();
+    $lain = Warehouse::factory()->create(['status' => 1, 'cabang_id' => Cabang::factory()->create()->id]);
+    $user = psUser();
+
+    $this->actingAs($user)->post(route('manufaktur.pecah-satuan.store'), psPayload($warehouse, $karung, $bungkus, ['to_warehouse_id' => $lain->id]))
+        ->assertSessionHasErrors('to_warehouse_id');
+    expect(session('errors')->first('to_warehouse_id'))->toContain('beda cabang')->toContain('Mutasi Antar Gudang');
+
+    $tujuan = Warehouse::factory()->create(['status' => 1, 'cabang_id' => $warehouse->cabang_id]);
+    StockOpname::factory()->create(['warehouse_id' => $tujuan->id, 'status' => 'in_progress', 'created_by' => $user->id]);
+    $this->post(route('manufaktur.pecah-satuan.store'), psPayload($warehouse, $karung, $bungkus, ['to_warehouse_id' => $tujuan->id]))
+        ->assertSessionHasErrors('warehouse_id');
+    expect(session('errors')->first('warehouse_id'))->toContain($tujuan->name)->toContain('sedang stock opname');
+
+    expect(UnitBreakdown::count())->toBe(0)
+        ->and((float) InventoryStock::where('product_id', $karung->id)->sum('qty_available'))->toBe(5.0);
 });

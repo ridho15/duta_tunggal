@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Http\Middleware\LockWarehouseDuringOpname;
 use App\Models\ChartOfAccount;
 use App\Models\InventoryStock;
 use App\Models\JournalEntry;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  * Pecah Satuan / ecer (Ko Handy 10 Des 2026).
  *
  * Satu langkah, langsung berlaku: barang asal keluar (manufacture_out, nilai = qty asal x HPP asal) dan barang hasil masuk
- * (manufacture_in, nilai = nilai asal + biaya produksi) di gudang yang sama. HPP rata-rata barang hasil dihitung ulang dari
+ * (manufacture_in, nilai = nilai asal + biaya produksi) di gudang tujuan (satu cabang dengan gudang asal, boleh sama). HPP rata-rata barang hasil dihitung ulang dari
  * nilai itu, sehingga Σ qty x HPP tetap sama dengan saldo persediaan.
  * Jurnal: Dr persediaan hasil / Cr persediaan asal (hanya bila akunnya berbeda), dan Dr persediaan hasil / Cr Kas-Bank
  * untuk biaya produksi (kemasan, ongkos; per unit hasil atau total).
@@ -29,6 +30,15 @@ class UnitBreakdownService
             $from = Product::withoutGlobalScopes()->lockForUpdate()->findOrFail($data['from_product_id']);
             $to = Product::withoutGlobalScopes()->lockForUpdate()->findOrFail($data['to_product_id']);
             $warehouse = Warehouse::findOrFail($data['warehouse_id']);
+            $toWarehouse = Warehouse::findOrFail($data['to_warehouse_id'] ?? $data['warehouse_id']);
+            if ((int) $toWarehouse->cabang_id !== (int) $warehouse->cabang_id) {
+                throw ValidationException::withMessages(['to_warehouse_id' => "Gudang tujuan {$toWarehouse->name} beda cabang dengan gudang asal {$warehouse->name}. Pecah di gudang asal dulu, lalu kirim lewat Mutasi Antar Gudang supaya ada bukti kirim & terima."]);
+            }
+            $opname = LockWarehouseDuringOpname::activeOpnameFor([$warehouse->id, $toWarehouse->id]);
+            if ($opname) {
+                $locked = (int) $opname->warehouse_id === (int) $warehouse->id ? $warehouse->name : $toWarehouse->name;
+                throw ValidationException::withMessages(['warehouse_id' => "Gudang {$locked} sedang stock opname ({$opname->opname_number}). Pecah satuan di gudang ini dikunci sampai opname disetujui atau dibatalkan."]);
+            }
             $fromQty = round((float) $data['from_qty'], 2);
             $toQty = round((float) $data['to_qty'], 2);
 
@@ -72,6 +82,7 @@ class UnitBreakdownService
                 'breakdown_number' => $this->nextNumber($data['date']),
                 'date' => $data['date'],
                 'warehouse_id' => $warehouse->id,
+                'to_warehouse_id' => $toWarehouse->id,
                 'from_product_id' => $from->id,
                 'from_rak_id' => $data['from_rak_id'] ?? null,
                 'from_qty' => $fromQty,
@@ -88,10 +99,10 @@ class UnitBreakdownService
             ]);
 
             $note = "Pecah satuan {$breakdown->breakdown_number}: {$from->name} " . formatNumber($fromQty) . ' -> ' . $to->name . ' ' . formatNumber($toQty);
-            foreach ([['manufacture_out', $from->id, $breakdown->from_rak_id, $fromQty, $value], ['manufacture_in', $to->id, $breakdown->to_rak_id, $toQty, $toValue]] as [$type, $productId, $rakId, $qty, $movementValue]) {
+            foreach ([['manufacture_out', $from->id, $warehouse->id, $breakdown->from_rak_id, $fromQty, $value], ['manufacture_in', $to->id, $toWarehouse->id, $breakdown->to_rak_id, $toQty, $toValue]] as [$type, $productId, $warehouseId, $rakId, $qty, $movementValue]) {
                 StockMovement::create([
                     'product_id' => $productId,
-                    'warehouse_id' => $warehouse->id,
+                    'warehouse_id' => $warehouseId,
                     'rak_id' => $rakId,
                     'quantity' => $qty,
                     'value' => $movementValue,

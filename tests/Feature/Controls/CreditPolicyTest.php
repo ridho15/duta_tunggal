@@ -261,3 +261,51 @@ it('halaman customer menampilkan piutang berjalan yang sama dengan cek kredit ap
         ->assertSee('Rp 10.710.000')->assertSee('Rp 189.290.000')->assertSee('dari V1')
         ->assertSee(route('penjualan.piutang.show', $customer->id), false);
 });
+
+/** Simpan checklist bawaan peran lalu tambah/cabut centang "Bypass SO" (seperti Owner di Peran & Hak Akses). */
+function crdSetBypass(string $roleName, bool $granted): void
+{
+    $role = \Spatie\Permission\Models\Role::findByName($roleName, 'web');
+    \App\Support\AccessDefaults::ensurePermissions();
+    \App\Support\AccessDefaults::installFor($role);
+    $perm = \App\Support\Access::PREFIX . 'penjualan.so.credit-override';
+    $granted ? $role->givePermissionTo($perm) : $role->revokePermissionTo($perm);
+    \App\Support\Access::flush();
+    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+}
+
+it('Bypass SO: peran yang dicentang Owner boleh menyetujui SO lewat limit, centang dicabut = tidak boleh', function () {
+    $ctx = stkContext();
+    stkSetStock($ctx['product'], $ctx['warehouse'], 30);
+    crdCustomer($ctx, 'Kredit', 10000000);
+    $service = app(SalesOrderService::class);
+    $reason = 'Customer strategis, pembayaran DP sudah masuk';
+
+    // Sales Manager diberi centang Bypass SO: bisa
+    $manager = crdApproverContext($ctx, 'Sales Manager');
+    crdSetBypass('Sales Manager', true);
+    expect(SalesOrderService::mayBypassCredit($manager->fresh()))->toBeTrue();
+    $so = crdSo($ctx, 50000000);
+    $service->approve($so, ['credit_override_reason' => $reason]);
+    expect($so->fresh()->status)->toBe('approved')
+        ->and(ApprovalOverride::where('document_id', $so->id)->value('user_id'))->toBe($manager->id);
+
+    // Finance Manager dicabut centangnya: tidak bisa lagi
+    $finance = crdApproverContext($ctx, 'Finance Manager');
+    crdSetBypass('Finance Manager', false);
+    expect(SalesOrderService::mayBypassCredit($finance->fresh()))->toBeFalse();
+    $so2 = crdSo($ctx, 50000000);
+    expect(fn () => $service->approve($so2, ['credit_override_reason' => $reason]))->toThrow(ValidationException::class);
+    expect($so2->fresh()->status)->toBe('request_approve');
+});
+
+it('Bypass SO: tampil sebagai centang di Peran & Hak Akses, bawaan hanya Finance Manager selain Owner', function () {
+    $pages = collect(\App\Support\Access::pages());
+    expect($pages['penjualan.so']['actions'])->toHaveKey('credit-override')
+        ->and($pages['penjualan.so']['actions']['credit-override'][0])->toContain('Bypass SO');
+
+    $sales = \Spatie\Permission\Models\Role::findOrCreate('Sales Manager', 'web');
+    $fm = \Spatie\Permission\Models\Role::findOrCreate('Finance Manager', 'web');
+    expect(\App\Support\AccessDefaults::defaultFor($sales, 'penjualan.so.credit-override'))->toBeFalse()
+        ->and(\App\Support\AccessDefaults::defaultFor($fm, 'penjualan.so.credit-override'))->toBeTrue();
+});

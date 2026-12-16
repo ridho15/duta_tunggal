@@ -419,11 +419,15 @@ class ManufacturingOrderController extends Controller
                 $manufacturingOrder->productionPlan->update(['status' => 'in_progress']);
             }
 
+            $issue = $this->manufacturingService->createMaterialIssueForStartedOrder($manufacturingOrder, Auth::id());
+
             DB::commit();
 
             return redirect()
                 ->back()
-                ->with('success', "SPK {$manufacturingOrder->mo_number} telah dimulai (In Progress). Tahap berikutnya: Lakukan pengeluaran bahan baku (Material Issue) ke lantai produksi.");
+                ->with('success', $issue
+                    ? "SPK {$manufacturingOrder->mo_number} telah dimulai. Pengeluaran bahan {$issue->issue_number} dibuat otomatis dan sudah diajukan ke gudang; tinggal konfirmasi gudang."
+                    : "SPK {$manufacturingOrder->mo_number} telah dimulai (In Progress). Pengeluaran bahan tidak dibuat otomatis karena sudah ada atau resep BOM tidak berisi bahan; buat di Catat Pengeluaran Bahan bila perlu.");
         } catch (Throwable $e) {
             DB::rollBack();
             return redirect()

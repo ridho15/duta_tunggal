@@ -48,7 +48,7 @@
                             <tr class="hover:bg-gray-50/60">
                                 <td class="px-4 py-3 font-semibold whitespace-nowrap"><a href="{{ route('manufaktur.pecah-satuan.show', $b) }}" class="text-[#15803d] hover:underline">{{ $b->breakdown_number }}</a></td>
                                 <td class="px-4 py-3 whitespace-nowrap text-gray-700">{{ $b->date?->format('d/m/Y') }}</td>
-                                <td class="px-4 py-3 text-gray-700">{{ $b->warehouse->name }}</td>
+                                <td class="px-4 py-3 text-gray-700">{{ $b->warehouse->name }}@if ($b->to_warehouse_id && $b->to_warehouse_id !== $b->warehouse_id)<span class="block text-[11px] text-gray-500">ke {{ $b->toWarehouse->name }}</span>@endif</td>
                                 <td class="px-4 py-3 text-gray-700"><span class="tabular-nums font-semibold">{{ formatNumber($b->from_qty) }}</span> {{ $b->fromProduct->name }}</td>
                                 <td class="px-4 py-3 text-gray-700"><span class="tabular-nums font-semibold">{{ formatNumber($b->to_qty) }}</span> {{ $b->toProduct->name }}</td>
                                 <td class="px-4 py-3 text-right text-gray-700">{{ $b->production_cost > 0 ? 'Rp '.formatNumber($b->production_cost) : '-' }}</td>

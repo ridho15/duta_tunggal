@@ -30,3 +30,23 @@ it('kategori menyimpan Diskon Tipe 2, customer menyimpan centang Tipe 2, dan for
     $this->get(route('penjualan.so.create'))->assertOk()->assertSee('tipe2CustomerIds', false)->assertSee('[' . $customer->id . ']', false);
     $this->get(route('penjualan.quotations.create'))->assertOk()->assertSee('tipe2CustomerIds', false);
 });
+
+it('label Tipe 2 tampil di form, daftar dan detail SO & Penawaran untuk customer Tipe 2 saja', function () {
+    $ctx = stkContext();
+    Role::firstOrCreate(['name' => 'Super Admin', 'guard_name' => 'web']);
+    $ctx['user']->assignRole('Super Admin');
+    $this->actingAs($ctx['user']);
+    $so = stkSaleOrder($ctx, 1);
+    $quotation = \App\Models\Quotation::factory()->create(['customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id ?? $so->cabang_id]);
+    $badge = 'title="Customer Tipe 2';
+
+    $this->get(route('penjualan.so.show', $so))->assertOk()->assertDontSee($badge, false);
+
+    $ctx['customer']->forceFill(['is_tipe_2' => true])->save();
+    $this->get(route('penjualan.so.show', $so))->assertOk()->assertSee($badge, false);
+    $this->get(route('penjualan.so.index'))->assertOk()->assertSee($badge, false);
+    $this->get(route('penjualan.quotations.show', $quotation))->assertOk()->assertSee($badge, false);
+    $this->get(route('penjualan.quotations.index'))->assertOk()->assertSee($badge, false);
+    $this->get(route('penjualan.so.create'))->assertOk()->assertSee('id="tipe2Badge"', false);
+    $this->get(route('penjualan.quotations.create'))->assertOk()->assertSee('id="tipe2Badge"', false);
+});

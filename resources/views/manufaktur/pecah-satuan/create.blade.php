@@ -35,6 +35,8 @@
     <form method="POST" action="{{ route('manufaktur.pecah-satuan.store') }}"
           x-data="unitBreakdownForm({
               warehouseId: @js((string) old('warehouse_id', $warehouses->count() === 1 ? $warehouses->first()->id : '')),
+              toWarehouseId: @js((string) old('to_warehouse_id', old('warehouse_id', $warehouses->count() === 1 ? $warehouses->first()->id : ''))),
+              warehouses: @js($warehouses->map(fn ($w) => ['id' => (string) $w->id, 'cabang' => (string) $w->cabang_id, 'label' => "({$w->kode}) {$w->name}"])->values()),
               from: @js($labelFor(old('from_product_id'))), fromRak: @js((string) old('from_rak_id', '')), fromQty: @js(old('from_qty', '')),
               to: @js($labelFor(old('to_product_id'))), toRak: @js((string) old('to_rak_id', '')), toQty: @js(old('to_qty', '')),
               costMode: @js(old('cost_mode', '')), costInput: @js(old('cost_input', '')),
@@ -47,24 +49,35 @@
                 <label for="date" class="block text-xs font-bold text-gray-700 mb-2">Tanggal <span class="text-rose-500">*</span></label>
                 <input id="date" type="date" name="date" required value="{{ old('date', now()->format('Y-m-d')) }}" class="{{ $inputClass }}">
             </div>
-            <div>
-                <label for="warehouse_id" class="block text-xs font-bold text-gray-700 mb-2">Gudang <span class="text-rose-500">*</span></label>
-                <select id="warehouse_id" name="warehouse_id" required x-model="warehouseId" @change="warehouseChanged()" class="{{ $inputClass }}">
-                    <option value="">Pilih gudang</option>
-                    @foreach ($warehouses as $warehouse)
-                        <option value="{{ $warehouse->id }}">({{ $warehouse->kode }}) {{ $warehouse->name }}</option>
-                    @endforeach
-                </select>
-                @if ($warehouses->isEmpty())
-                    <p class="text-xs text-rose-600 mt-1">Akun Anda belum punya gudang aktif. Minta admin menambahkan cabang/gudang di pengaturan user.</p>
-                @endif
-            </div>
         </div>
+        @if ($warehouses->isEmpty())
+            <p class="text-xs text-rose-600">Akun Anda belum punya gudang aktif. Minta admin menambahkan cabang/gudang di pengaturan user.</p>
+        @endif
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             @foreach (['from' => ['Barang asal', 'Dipecah (keluar)', 'beras karung'], 'to' => ['Barang hasil', 'Hasil (masuk)', 'beras 1 kg']] as $side => [$sideTitle, $qtyLabel, $hint])
                 <fieldset class="rounded-xl border border-gray-200 p-4 space-y-3">
                     <legend class="px-1 text-xs font-bold text-gray-700">{{ $sideTitle }}</legend>
+                    @if ($side === 'from')
+                        <div>
+                            <label for="warehouse_id" class="block text-[11px] font-bold text-gray-600 mb-1">Gudang asal <span class="text-rose-500">*</span></label>
+                            <select id="warehouse_id" name="warehouse_id" required x-model="warehouseId" @change="warehouseChanged()" class="{{ $inputClass }}">
+                                <option value="">Pilih gudang</option>
+                                @foreach ($warehouses as $warehouse)
+                                    <option value="{{ $warehouse->id }}">({{ $warehouse->kode }}) {{ $warehouse->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @else
+                        <div>
+                            <label for="to_warehouse_id" class="block text-[11px] font-bold text-gray-600 mb-1">Gudang tujuan <span class="text-rose-500">*</span></label>
+                            <select id="to_warehouse_id" name="to_warehouse_id" required x-model="toWarehouseId" @change="toWarehouseChanged()" class="{{ $inputClass }}">
+                                <option value="">Pilih gudang asal dulu</option>
+                                <template x-for="w in toWarehouseOptions()" :key="w.id"><option :value="w.id" x-text="w.label" :selected="w.id === toWarehouseId"></option></template>
+                            </select>
+                            <p class="text-[11px] text-gray-500 mt-1">Otomatis sama dengan gudang asal, bisa diganti gudang lain di cabang yang sama.</p>
+                        </div>
+                    @endif
                     <div class="relative">
                         <label for="{{ $side }}_q" class="block text-[11px] font-bold text-gray-600 mb-1">Barang <span class="text-rose-500">*</span></label>
                         <input id="{{ $side }}_q" type="text" autocomplete="off" x-model="{{ $side }}.label" @input.debounce.300ms="search('{{ $side }}')" @keydown.escape="{{ $side }}.results = []"
@@ -82,7 +95,7 @@
                             <label for="{{ $side }}_rak_id" class="block text-[11px] font-bold text-gray-600 mb-1">Rak</label>
                             <select id="{{ $side }}_rak_id" name="{{ $side }}_rak_id" x-model="{{ $side }}.rak" @change="loadStock()" class="{{ $inputClass }}">
                                 <option value="">Tanpa rak</option>
-                                <template x-for="r in raks" :key="r.id"><option :value="r.id" x-text="r.name" :selected="String(r.id) === String({{ $side }}.rak)"></option></template>
+                                <template x-for="r in {{ $side }}Raks" :key="r.id"><option :value="r.id" x-text="r.name" :selected="String(r.id) === String({{ $side }}.rak)"></option></template>
                             </select>
                         </div>
                         <div>
@@ -94,7 +107,7 @@
                         <p class="text-[11px] text-gray-500" x-show="from.id" x-cloak>
                             Stok tersedia: <span class="font-semibold text-gray-800 tabular-nums" x-text="fmt(stock)"></span> · HPP: <span class="font-semibold text-gray-800 tabular-nums" x-text="'Rp ' + fmt(from.cost)"></span>
                         </p>
-                        <p class="text-xs text-rose-600" x-show="from.id && from.qty > stock" x-cloak>Qty melebihi stok tersedia di gudang ini.</p>
+                        <p class="text-xs text-rose-600" x-show="from.id && from.qty > stock" x-cloak>Qty melebihi stok tersedia di gudang asal.</p>
                         <p class="text-xs text-rose-600" x-show="from.id && from.cost <= 0" x-cloak>HPP barang ini masih 0. Isi HPP di Master Produk dulu.</p>
                     @else
                         <p class="text-xs text-rose-600" x-show="to.id && from.id && String(to.id) === String(from.id)" x-cloak>Barang hasil harus berbeda dari barang asal.</p>
@@ -158,7 +171,7 @@
         const side = (p, rak, qty) => ({ id: p?.id ?? null, label: p?.label ?? '', cost: p?.cost_price ?? 0, rak, qty, results: [], empty: false });
         const json = async (url) => (await fetch(url, { headers: { Accept: 'application/json' } })).json();
         return {
-            warehouseId: cfg.warehouseId, raks: [], stock: 0, submitting: false,
+            warehouseId: cfg.warehouseId, toWarehouseId: cfg.toWarehouseId, fromRaks: [], toRaks: [], stock: 0, submitting: false,
             from: side(cfg.from, cfg.fromRak, cfg.fromQty), to: side(cfg.to, cfg.toRak, cfg.toQty),
             costMode: cfg.costMode, costInput: cfg.costInput,
             fmt: (n) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(Number(n) || 0),
@@ -167,9 +180,23 @@
                 const v = Number(this.costInput) || 0;
                 return this.costMode === 'per_unit' ? v * (Number(this.to.qty) || 0) : (this.costMode === 'total' ? v : 0);
             },
-            async init() { if (this.warehouseId) { await this.loadRaks(); this.loadStock(); } },
-            async warehouseChanged() { this.from.rak = ''; this.to.rak = ''; await this.loadRaks(); this.loadStock(); },
-            async loadRaks() { this.raks = this.warehouseId ? await json(`${cfg.urls.raks}?warehouse_id=${this.warehouseId}`) : []; },
+            cabangOf(id) { return cfg.warehouses.find(w => w.id === String(id))?.cabang ?? null; },
+            toWarehouseOptions() { const c = this.cabangOf(this.warehouseId); return c === null ? [] : cfg.warehouses.filter(w => w.cabang === c); },
+            raksFor: async (id) => id ? await json(`${cfg.urls.raks}?warehouse_id=${id}`) : [],
+            async init() {
+                if (this.warehouseId) { this.fromRaks = await this.raksFor(this.warehouseId); this.loadStock(); }
+                if (this.toWarehouseId) { this.toRaks = await this.raksFor(this.toWarehouseId); }
+            },
+            async warehouseChanged() {
+                const previousTo = this.toWarehouseId;
+                // Gudang tujuan ikut gudang asal, kecuali user sudah memilih gudang lain di cabang yang sama.
+                if (!previousTo || this.cabangOf(previousTo) !== this.cabangOf(this.warehouseId)) this.toWarehouseId = this.warehouseId;
+                this.from.rak = '';
+                this.fromRaks = await this.raksFor(this.warehouseId);
+                if (this.toWarehouseId !== previousTo) await this.toWarehouseChanged();
+                this.loadStock();
+            },
+            async toWarehouseChanged() { this.to.rak = ''; this.toRaks = await this.raksFor(this.toWarehouseId); },
             async search(key) {
                 const s = this[key];
                 s.id = null; s.empty = false;

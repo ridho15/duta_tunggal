@@ -217,6 +217,71 @@ class ManufacturingService
         return $candidate;
     }
 
+    /**
+     * Ko Handy 16 Des 2026: saat SPK dimulai, dokumen Ambil Bahan dibuat otomatis dari BOM (qty BOM x qty SPK, gudang bahan SPK)
+     * dan langsung diajukan ke gudang. Gudang tinggal konfirmasi; stok & jurnal BDP tetap baru bergerak saat dokumen selesai.
+     * Tidak dibuat bila SPK sudah punya dokumen Ambil Bahan yang belum dibatalkan/ditolak, atau BOM tidak punya bahan.
+     */
+    public function createMaterialIssueForStartedOrder(ManufacturingOrder $order, ?int $userId = null): ?MaterialIssue
+    {
+        $order->loadMissing(['productionPlan.billOfMaterial.items.product']);
+        $plan = $order->productionPlan;
+        $bomItems = $plan?->billOfMaterial?->items ?? collect();
+        $warehouseId = $order->warehouse_id ?: $plan?->warehouse_id;
+        if ($bomItems->isEmpty() || ! $warehouseId) {
+            return null;
+        }
+
+        $exists = MaterialIssue::query()
+            ->where('manufacturing_order_id', $order->id)
+            ->where('type', 'issue')
+            ->whereNotIn('status', [MaterialIssue::STATUS_CANCELLED, MaterialIssue::STATUS_REJECTED])
+            ->exists();
+        if ($exists) {
+            return null;
+        }
+
+        $multiplier = (float) ($plan->quantity ?? 1);
+        $issue = MaterialIssue::create([
+            'type' => 'issue',
+            'issue_number' => $this->generateIssueNumber('issue'),
+            'manufacturing_order_id' => $order->id,
+            'production_plan_id' => $plan->id,
+            'warehouse_id' => $warehouseId,
+            'issue_date' => now()->toDateString(),
+            'status' => MaterialIssue::STATUS_DRAFT,
+            'total_cost' => 0,
+            'notes' => "Otomatis dari SPK {$order->mo_number} saat dimulai.",
+            'created_by' => $userId ?? Auth::id(),
+        ]);
+
+        $total = 0.0;
+        foreach ($bomItems as $bomItem) {
+            $qty = (float) $bomItem->quantity * $multiplier;
+            $unitCost = (float) ($bomItem->product->cost_price ?? 0);
+            $total += $qty * $unitCost;
+            MaterialIssueItem::create([
+                'material_issue_id' => $issue->id,
+                'product_id' => $bomItem->product_id,
+                'uom_id' => $bomItem->uom_id ?: $bomItem->product->uom_id,
+                'warehouse_id' => $warehouseId,
+                'rak_id' => null,
+                'quantity' => $qty,
+                'cost_per_unit' => $unitCost,
+                'total_cost' => $qty * $unitCost,
+                'status' => MaterialIssueItem::STATUS_DRAFT,
+            ]);
+        }
+        $issue->total_cost = $total;
+        $issue->saveQuietly();
+
+        // Sama dengan tombol "Ajukan ke Gudang" di form.
+        $issue->ensureWarehouseConfirmationRequest();
+        $issue->update(['status' => MaterialIssue::STATUS_PENDING_APPROVAL, 'approved_by' => null, 'approved_at' => null]);
+
+        return $issue;
+    }
+
     public function generateIssueNumber(string $type = 'issue'): string
     {
         $prefix = $type === 'issue' ? 'MI' : 'MR'; // Material Issue / Material Return
