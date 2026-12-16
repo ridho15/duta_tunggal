@@ -187,6 +187,62 @@ class BladePurchaseInvoiceWorkflowTest extends TestCase
         $response->assertSee('Jatuh Tempo');
     }
 
+    public function test_invoice_index_search_filters_by_supplier_perusahaan_without_sql_error(): void
+    {
+        $otherSupplier = Supplier::factory()->create([
+            'code' => 'SUP-INV-02',
+            'perusahaan' => 'PT Baja Mandiri',
+            'tempo_hutang' => 30,
+            'cabang_id' => $this->cabang->id,
+        ]);
+
+        $matchingInvoice = Invoice::withoutEvents(fn () => Invoice::create([
+            'invoice_number' => 'PINV-SEARCH-MATCH-01',
+            'from_model_type' => PurchaseOrder::class,
+            'from_model_id' => $this->purchaseOrder->id,
+            'supplier_id' => $this->supplier->id,
+            'supplier_name' => 'Alias Penguji Satu',
+            'cabang_id' => $this->cabang->id,
+            'currency_id' => $this->currency->id,
+            'invoice_date' => now()->toDateString(),
+            'due_date' => now()->addDays(30)->toDateString(),
+            'status' => Invoice::STATUS_DRAFT,
+            'subtotal' => 100000,
+            'dpp' => 100000,
+            'tax' => 11000,
+            'total' => 111000,
+        ]));
+
+        Invoice::withoutEvents(fn () => Invoice::create([
+            'invoice_number' => 'PINV-SEARCH-OTHER-02',
+            'from_model_type' => PurchaseOrder::class,
+            'from_model_id' => $this->purchaseOrder->id,
+            'supplier_id' => $otherSupplier->id,
+            'supplier_name' => 'Alias Penguji Dua',
+            'cabang_id' => $this->cabang->id,
+            'currency_id' => $this->currency->id,
+            'invoice_date' => now()->toDateString(),
+            'due_date' => now()->addDays(30)->toDateString(),
+            'status' => Invoice::STATUS_DRAFT,
+            'subtotal' => 200000,
+            'dpp' => 200000,
+            'tax' => 22000,
+            'total' => 222000,
+        ]));
+
+        $this->actingAs($this->user)
+            ->get(route('pembelian.invoices.index', ['search' => 'Sumber Logam']))
+            ->assertOk()
+            ->assertSee($matchingInvoice->invoice_number)
+            ->assertDontSee('PINV-SEARCH-OTHER-02');
+
+        $this->actingAs($this->user)
+            ->get(route('pembelian.invoices.index', ['search' => 'TIDAK-ADA-XYZ']))
+            ->assertOk()
+            ->assertDontSee('PINV-SEARCH-MATCH-01')
+            ->assertDontSee('PINV-SEARCH-OTHER-02');
+    }
+
     public function test_invoice_create_page_loads_with_suppliers(): void
     {
         $response = $this->actingAs($this->user)->get(route('pembelian.invoices.create'));

@@ -242,7 +242,7 @@ class StockOpnameService
                 }
             } else {
                 // If warehouse has no inventory stock rows yet, load active products
-                $products = Product::where('status', 1)->get();
+                $products = Product::active()->get();
                 foreach ($products as $product) {
                     $avgCost = (float) ($product->cost_price ?? 0);
                     StockOpnameItem::firstOrCreate([
