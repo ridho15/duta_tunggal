@@ -348,7 +348,7 @@
                     </div>
                 </td>
                 <td class="py-2 px-3 text-right font-mono font-bold text-gray-800" id="subtotal_${idx}">
-                    Rp ${formatRupiah(subtotal)}
+                    Rp ${formatIssueAmount(subtotal)}
                 </td>
                 <td class="py-2 px-2 text-center">
                     <button
@@ -422,7 +422,7 @@
 
         const subtotalEl = document.getElementById(`subtotal_${idx}`);
         if (subtotalEl) {
-            subtotalEl.innerText = 'Rp ' + formatRupiah(subtotal);
+            subtotalEl.innerText = 'Rp ' + formatIssueAmount(subtotal);
         }
 
         recalculateTotals();
@@ -440,10 +440,10 @@
         });
 
         document.getElementById('displayTotalRows').innerText = `${Number(count).toLocaleString('id-ID')} baris`;
-        document.getElementById('displayTotalCost').innerText = 'Rp ' + formatRupiah(totalCost);
+        document.getElementById('displayTotalCost').innerText = 'Rp ' + formatIssueAmount(totalCost);
     }
 
-    function formatRupiah(number) {
+    function formatIssueAmount(number) {
         return new Intl.NumberFormat('id-ID').format(Math.round(number));
     }
 
