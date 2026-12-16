@@ -516,4 +516,44 @@ class BladeStockOpnameWorkflowTest extends TestCase
         $denied = $this->actingAs($this->unauthorizedUser)->get(route('gudang.opname.sheet', $opname));
         $this->assertContains($denied->status(), [403, 302]);
     }
+
+    public function test_lembar_hitung_kosong_jadi_nol_dan_barang_baru_lewat_sku_tanpa_rak_masuk_stok_gantung(): void
+    {
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+        $baru = $this->createTestProduct('OPN-XL-BARU', 'Barang Ditemukan');
+        $baruRak = $this->createTestProduct('OPN-XL-RAK', 'Barang Ditemukan di Rak');
+
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 35, ''],
+            [$itemB->id, '000777', 'Barang Excel 2', 'Pcs', '', '', ''],                 // kosong = 0
+            ['', 'OPN-XL-BARU', '', '', '', 4, ''],                                         // tanpa rak = stok gantung
+            ['', 'opn-xl-rak', '', '', $this->rak->name, 2, 'di rak'],
+        ])])->assertSessionHas('success');
+
+        $this->assertEquals(0, (float) $itemB->fresh()->physical_qty);
+        $this->assertEquals(-12, (float) $itemB->fresh()->difference_qty);
+        $hanging = $opname->items()->where('product_id', $baru->id)->first();
+        $this->assertNotNull($hanging);
+        $this->assertNull($hanging->rak_id);
+        $this->assertEquals(0, (float) $hanging->system_qty);
+        $this->assertEquals(4, (float) $hanging->difference_qty);
+        $this->assertSame($this->rak->id, $opname->items()->where('product_id', $baruRak->id)->value('rak_id'));
+        $this->assertStringContainsString('stok gantung', session('success'));
+
+        // Kode yang tidak ada di Master Produk ditolak, tidak ada yang berubah.
+        $this->post(route('gudang.opname.upload', $opname), ['file' => $this->sheetFile([
+            [$itemA->id, 'OPN-XL-01', '', '', '', 1, ''],
+            ['', 'TIDAK-ADA', '', '', '', 3, ''],
+        ])])->assertSessionHas('error');
+        $this->assertEquals(35, (float) $itemA->fresh()->physical_qty);
+
+        // Setelah disetujui, barang tanpa rak tercatat masuk sebagai stok gantung (rak kosong).
+        $this->post(route('gudang.opname.complete', $opname));
+        $this->post(route('gudang.opname.approve', $opname))->assertSessionHas('success');
+        $this->assertSame('approved', $opname->fresh()->status);
+        $move = StockMovement::where('from_model_type', StockOpname::class)->where('from_model_id', $opname->id)
+            ->where('product_id', $baru->id)->first();
+        $this->assertSame('adjustment_in', $move->type);
+        $this->assertNull($move->rak_id);
+    }
 }

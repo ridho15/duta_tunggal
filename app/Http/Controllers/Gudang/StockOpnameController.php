@@ -269,7 +269,10 @@ class StockOpnameController extends Controller
         }
 
         return redirect()->route('gudang.opname.show', $opname)->with('success',
-            "{$result['filled']} barang terisi dari file." . ($result['skipped'] > 0 ? " {$result['skipped']} baris tanpa Hasil Fisik dilewati (isian lama tetap)." : '')
+            "{$result['filled']} barang terisi dari file."
+            . ($result['skipped'] > 0 ? " {$result['skipped']} baris dengan Hasil Fisik kosong diisi 0." : '')
+            . ($result['added'] > 0 ? " {$result['added']} barang baru ditambahkan dari kode SKU." : '')
+            . ($result['hanging'] > 0 ? " {$result['hanging']} di antaranya tanpa rak, masuk stok gantung." : '')
             . ' Periksa lalu klik Selesai Hitung.');
     }
 

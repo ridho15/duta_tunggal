@@ -255,13 +255,19 @@
             </div>
         @endif
 
+        @if (in_array($opname->status, \App\Http\Middleware\LockWarehouseDuringOpname::LOCKING_STATUSES, true))
+            <p class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900" role="status">
+                DO dan Surat Jalan dari gudang <strong>{{ $opname->warehouse?->name }}</strong> dikunci sampai opname ini disetujui atau dibatalkan.
+            </p>
+        @endif
+
         @if ($opname->status === 'in_progress')
             @accessRoute('gudang.opname.upload')
             {{-- Hitung lewat Excel: unduh, isi Hasil Fisik, unggah (Ko Handy 16 Des 2026) --}}
             <div class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div class="min-w-0">
                     <h2 class="text-sm font-bold text-gray-900">Isi hasil hitung lewat Excel</h2>
-                    <p class="text-xs text-gray-600 mt-1">Unduh lembar hitung, isi kolom <strong>Hasil Fisik</strong>, lalu unggah. Baris yang kosong tidak mengubah isian di sistem. Kalau ada satu baris salah, seluruh file ditolak dan tidak ada angka yang berubah.</p>
+                    <p class="text-xs text-gray-600 mt-1">Unduh lembar hitung, isi kolom <strong>Hasil Fisik</strong>, lalu unggah. Hasil Fisik yang kosong dihitung 0. Barang yang ditemukan tapi tidak ada di lembar: tambah baris baru, kosongkan ID, isi Kode / SKU, Rak dan Hasil Fisik; tanpa rak masuk stok gantung. Kalau ada satu baris salah, seluruh file ditolak dan tidak ada angka yang berubah.</p>
                 </div>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
                     <a href="{{ route('gudang.opname.sheet', $opname) }}"
@@ -401,7 +407,7 @@
 
                                     {{-- Rak --}}
                                     <td class="py-2.5 px-3 text-gray-600">
-                                        {{ $item->rak?->name ?? '-' }}
+                                        {{ $item->rak?->name ?? 'Stok gantung (tanpa rak)' }}
                                     </td>
 
                                     {{-- Stok Sistem (disembunyikan saat blind count) --}}

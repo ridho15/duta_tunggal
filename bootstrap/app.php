@@ -23,6 +23,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Jam kerja sistem & lembur per peran (Pengaturan → Jam Kerja Sistem); nonaktif sampai Owner menyalakannya.
         $middleware->web(append: [\App\Http\Middleware\EnforceWorkHours::class]);
         $middleware->web(append: [\App\Http\Middleware\EnforceAccess::class]);
+        // DO & Surat Jalan dikunci untuk gudang yang sedang stock opname (Ko Handy 16 Des 2026).
+        $middleware->web(append: [\App\Http\Middleware\LockWarehouseDuringOpname::class]);
         // Audit trail: IP, perangkat, halaman & aksi untuk setiap perubahan; satu simpan = satu kelompok (batch)
         $middleware->web(append: [\App\Http\Middleware\AuditRequestContext::class]);
         // Setujui / Tolak dari Dashboard Owner: kembali ke dashboard setelah aksi (lihat middleware).
