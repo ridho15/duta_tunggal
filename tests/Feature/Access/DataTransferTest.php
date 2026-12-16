@@ -90,3 +90,19 @@ it('import dengan baris bermasalah tidak menyimpan apa pun dan menjelaskan solus
 it('halaman transaksi tidak bisa diimpor', function () {
     $this->actingAs($this->owner)->get(route('data-transfer.import', ['page' => 'penjualan.so']))->assertNotFound();
 });
+
+it('export data transaksi & stok diberi keterangan "data per tanggal", data master tidak', function () {
+    $at = \Illuminate\Support\Carbon::parse('2026-12-16 14:30');
+
+    expect(\App\Exports\PageDataExport::stampFor('gudang.stok', null, null, $at))
+        ->toBe(DataTransfer::label('gudang.stok') . ' - data per 16/12/2026 14:30');
+    expect(\App\Exports\PageDataExport::stampFor('penjualan.returns', '2026-12-01', '2026-12-15', $at))
+        ->toEndWith('data per 16/12/2026 14:30 - Periode 01/12/2026 s/d 15/12/2026');
+    expect(\App\Exports\PageDataExport::stampFor('penjualan.so', null, null, $at))->toEndWith('Semua tanggal');
+    expect(\App\Exports\PageDataExport::stampFor('master.customers', null, null, $at))->toBeNull();
+
+    $export = new \App\Exports\PageDataExport('gudang.stok', null, null, 'Stok - data per 16/12/2026 14:30');
+    expect($export->headings()[0])->toBe(['Stok - data per 16/12/2026 14:30'])
+        ->and($export->headings()[1])->toBe(DataTransfer::headings('gudang.stok'));
+    expect((new \App\Exports\PageDataExport('master.customers'))->headings())->toBe(DataTransfer::headings('master.customers'));
+});

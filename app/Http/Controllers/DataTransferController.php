@@ -58,7 +58,9 @@ class DataTransferController extends Controller
         $name = Str::slug(DataTransfer::label($page)) . '-' . now()->format('Ymd-His') . '.' . $format;
 
         try {
-            return Excel::download(new PageDataExport($page, $data['from'] ?? null, $data['to'] ?? null), $name,
+            $stamp = PageDataExport::stampFor($page, $data['from'] ?? null, $data['to'] ?? null, now());
+
+            return Excel::download(new PageDataExport($page, $data['from'] ?? null, $data['to'] ?? null, $stamp), $name,
                 $format === 'csv' ? ExcelFormat::CSV : ExcelFormat::XLSX);
         } catch (Throwable $e) {
             Log::error('Export gagal', ['page' => $page, 'error' => $e->getMessage()]);
