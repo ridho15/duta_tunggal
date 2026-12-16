@@ -139,6 +139,29 @@ class BladeStockTransferWorkflowTest extends TestCase
         $response->assertSee('Disetujui / Selesai');
     }
 
+    public function test_index_can_filter_by_transfer_date_range(): void
+    {
+        foreach (['ST-DEC-01' => '2026-12-01', 'ST-DEC-15' => '2026-12-15'] as $no => $date) {
+            StockTransfer::create([
+                'transfer_number' => $no,
+                'from_warehouse_id' => $this->fromWarehouse->id,
+                'to_warehouse_id' => $this->toWarehouse->id,
+                'transfer_date' => $date,
+                'status' => 'Draft',
+            ]);
+        }
+
+        $this->actingAs($this->authorizedUser)
+            ->get(route('gudang.transfer.index', ['start_date' => '2026-12-10', 'end_date' => '2026-12-16']))
+            ->assertOk()
+            ->assertSee('ST-DEC-15')->assertDontSee('ST-DEC-01')
+            ->assertSee('name="start_date"', false)->assertSee('value="2026-12-10"', false);
+
+        $this->actingAs($this->authorizedUser)
+            ->get(route('gudang.transfer.index', ['start_date' => 'bukan-tanggal']))
+            ->assertSessionHasErrors('start_date');
+    }
+
     public function test_user_can_access_create_stock_transfer_page(): void
     {
         $response = $this->actingAs($this->authorizedUser)

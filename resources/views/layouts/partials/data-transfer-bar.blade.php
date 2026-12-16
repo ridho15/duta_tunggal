@@ -27,11 +27,11 @@
                 @if ($dtHasDate)
                     <label class="text-xs font-semibold text-gray-700">
                         Dari tanggal
-                        <input type="date" name="from" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        <input type="date" name="from" value="{{ request('from', request('start_date', request('date_from'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
                     </label>
                     <label class="text-xs font-semibold text-gray-700">
                         Sampai
-                        <input type="date" name="to" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        <input type="date" name="to" value="{{ request('to', request('end_date', request('date_to'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
                     </label>
                 @endif
                 <button type="submit" name="format" value="xlsx" class="cursor-pointer min-h-10 px-3 py-2 rounded-lg bg-[#15803d] text-white text-xs font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
