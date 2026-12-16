@@ -339,11 +339,19 @@ class SalesOrderService
 
     public function close($saleOrder)
     {
-        return $saleOrder->update([
-            'status' => 'closed',
-            'close_by' => Auth::id() ?? auth()->id(),
-            'close_at' => Carbon::now()
-        ]);
+        return DB::transaction(function () use ($saleOrder) {
+            $updated = $saleOrder->update([
+                'status' => 'closed',
+                'close_by' => Auth::id() ?? auth()->id(),
+                'close_at' => Carbon::now()
+            ]);
+            app(SaleOrderCashierVerification::class)->releaseRemainingReserve(
+                $saleOrder,
+                "Dilepas: SO {$saleOrder->so_number} ditutup"
+            );
+
+            return $updated;
+        });
     }
 
     public function reject($saleOrder)
@@ -358,10 +366,15 @@ class SalesOrderService
     public function completed($saleOrder)
     {
         try {
-            return $saleOrder->update([
-                'status' => 'completed',
-                'completed_at' => Carbon::now()
-            ]);
+            return DB::transaction(function () use ($saleOrder) {
+                $updated = $saleOrder->update([
+                    'status' => 'completed',
+                    'completed_at' => Carbon::now()
+                ]);
+                app(SaleOrderCashierVerification::class)->releaseRemainingReserve($saleOrder);
+
+                return $updated;
+            });
         } catch (\App\Exceptions\DeliveryOrderTransitionException $e) {
             // T2.3 (D15): stok fisik "Ambil Sendiri" tidak cukup
             throw ValidationException::withMessages(['stock' => $e->getMessage()]);

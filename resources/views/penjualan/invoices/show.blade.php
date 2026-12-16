@@ -276,11 +276,34 @@
                 </div>
 
                 <div class="pt-2 border-t border-gray-100 flex justify-between items-center text-sm">
-                    <span class="font-bold text-gray-900">Total Tagihan</span>
+                    <span class="font-bold text-gray-900">Total Tagihan (Bruto)</span>
                     <span class="font-black text-gray-900 text-base">
                         Rp {{ number_format((float)$invoice->total, 0, ',', '.') }}
                     </span>
                 </div>
+
+                @if(($creditNoteTotal ?? 0) > 0)
+                    <div class="flex justify-between items-start gap-2 text-xs text-amber-700">
+                        <span>
+                            Nota Kredit (Terbit)
+                            @if(isset($issuedCreditNotes) && $issuedCreditNotes->isNotEmpty())
+                                <span class="block text-[11px] text-gray-500 font-normal">
+                                    {{ $issuedCreditNotes->pluck('credit_note_number')->implode(', ') }}
+                                </span>
+                            @endif
+                        </span>
+                        <span class="font-bold whitespace-nowrap">
+                            - Rp {{ number_format((float)$creditNoteTotal, 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="font-semibold text-gray-700">Tagihan Bersih (Netto)</span>
+                        <span class="font-bold text-gray-900">
+                            Rp {{ number_format((float)$netTotal, 0, ',', '.') }}
+                        </span>
+                    </div>
+                @endif
 
                 <div class="pt-2 border-t border-dashed border-gray-200 flex justify-between items-center text-xs">
                     <span class="text-gray-500">Sudah Dibayar</span>
@@ -288,7 +311,7 @@
                 </div>
 
                 <div class="flex justify-between items-center text-xs">
-                    <span class="font-bold text-gray-700">Sisa Tagihan</span>
+                    <span class="font-bold text-gray-700">Sisa Tagihan (Bersih)</span>
                     <span class="font-black {{ $remainingAmount > 0 ? 'text-red-600 text-sm' : 'text-emerald-700' }}">
                         Rp {{ number_format((float)$remainingAmount, 0, ',', '.') }}
                     </span>

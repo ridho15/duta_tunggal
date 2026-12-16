@@ -120,6 +120,26 @@
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+                <div>
+                    <label for="coretax_code" class="block text-xs font-bold text-gray-700 mb-2">
+                        Kode Barang Coretax
+                    </label>
+                    <input
+                        type="text"
+                        id="coretax_code"
+                        name="coretax_code"
+                        value="{{ old('coretax_code', $kategori->coretax_code) }}"
+                        maxlength="6"
+                        inputmode="numeric"
+                        placeholder="741100"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                    >
+                    <p class="text-[11px] text-gray-500 mt-1">6 angka kode barang Coretax. Produk baru & produk belum berkode di kategori ini otomatis memakai kode ini.</p>
+                    @error('coretax_code')
+                        <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
 
             <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-100">

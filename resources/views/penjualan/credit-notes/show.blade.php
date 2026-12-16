@@ -437,7 +437,7 @@
                             </td>
                             <td class="py-3 px-4 text-right font-bold text-gray-900">
                                 {{ number_format((float) $line->quantity, 2, ',', '.') }}
-                                <span class="text-xs font-normal text-gray-500">{{ $line->product->unit ?? '' }}</span>
+                                <span class="text-xs font-normal text-gray-500">{{ ($line->product?->uom?->abbreviation ?: $line->product?->uom?->name) ?? '' }}</span>
                             </td>
                             <td class="py-3 px-4 text-right font-medium text-gray-700">
                                 Rp {{ number_format((float) $line->unit_price, 0, ',', '.') }}

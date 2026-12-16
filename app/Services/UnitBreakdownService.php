@@ -39,7 +39,7 @@ class UnitBreakdownService
             if ($hpp <= 0) {
                 throw ValidationException::withMessages(['from_product_id' => "HPP {$from->name} masih 0, sehingga nilai barang hasil tidak bisa dihitung. Isi HPP di Master Produk dulu."]);
             }
-            $free = InventoryStock::freeQtyFor($from->id, $warehouse->id, $data['from_rak_id'] ?? null);
+            $free = InventoryStock::freeQtyFor($from->id, $warehouse->id, $data['from_rak_id'] ?? null, lock: true);
             if ($free + 0.0001 < $fromQty) {
                 throw ValidationException::withMessages(['from_qty' => sprintf('Stok %s di %s tidak cukup: tersedia %s, dipecah %s.', $from->name, $warehouse->name, formatNumber($free), formatNumber($fromQty))]);
             }

@@ -152,7 +152,7 @@
                     @error('coretax_code')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-[11px] text-gray-500 mt-1">6 angka kode barang Coretax. Kosong = 000000.</p>
+                    <p class="text-[11px] text-gray-500 mt-1">6 angka kode barang Coretax. Kosongkan untuk otomatis mengikuti kode kategori.</p>
                 </div>
 
                 {{-- Cabang --}}

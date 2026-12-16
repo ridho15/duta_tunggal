@@ -255,4 +255,83 @@ class BladeUomCategoryTest extends TestCase
             'deleted_at' => null,
         ]);
     }
+
+    public function test_kategori_stores_coretax_code_and_rejects_invalid_format(): void
+    {
+        $invalid = $this->actingAs($this->user)->post(route('master.kategori.store'), [
+            'kode' => 'INV-CT',
+            'name' => 'Kategori Salah Kode',
+            'coretax_code' => '74AB0',
+        ]);
+        $invalid->assertSessionHasErrors('coretax_code');
+
+        $kode = 'KCT-' . rand(100, 999);
+        $valid = $this->actingAs($this->user)->post(route('master.kategori.store'), [
+            'kode' => $kode,
+            'name' => 'Pipa Roll Tembaga QA',
+            'coretax_code' => '741100',
+            'kenaikan_harga' => 0,
+        ]);
+        $valid->assertRedirect(route('master.kategori.index'));
+        $this->assertDatabaseHas('product_categories', [
+            'kode' => $kode,
+            'coretax_code' => '741100',
+        ]);
+
+        $this->actingAs($this->user)->get(route('master.kategori.index', ['search' => '741100']))
+            ->assertOk()
+            ->assertSee($kode)
+            ->assertSee('741100');
+    }
+
+    public function test_new_product_inherits_category_coretax_code_and_category_update_fills_empty_products(): void
+    {
+        $uom = UnitOfMeasure::first() ?? UnitOfMeasure::factory()->create();
+        $cat = ProductCategory::create([
+            'name' => 'Fitting Kuningan QA ' . rand(100, 999),
+            'kode' => 'FKN-' . rand(100, 999),
+            'coretax_code' => '741200',
+        ]);
+
+        $inherited = Product::factory()->create([
+            'product_category_id' => $cat->id,
+            'uom_id' => $uom->id,
+            'coretax_code' => null,
+        ]);
+        $this->assertSame('741200', $inherited->fresh()->coretax_code);
+
+        $custom = Product::factory()->create([
+            'product_category_id' => $cat->id,
+            'uom_id' => $uom->id,
+            'coretax_code' => '848100',
+        ]);
+        $this->assertSame('848100', $custom->fresh()->coretax_code);
+
+        $catZero = ProductCategory::create([
+            'name' => 'Instrumen Kosong QA ' . rand(100, 999),
+            'kode' => 'INS-' . rand(100, 999),
+            'coretax_code' => null,
+        ]);
+        $pZero = Product::factory()->create([
+            'product_category_id' => $catZero->id,
+            'uom_id' => $uom->id,
+            'coretax_code' => '000000',
+        ]);
+        $pKeep = Product::factory()->create([
+            'product_category_id' => $catZero->id,
+            'uom_id' => $uom->id,
+            'coretax_code' => '848100',
+        ]);
+
+        $this->actingAs($this->user)->put(route('master.kategori.update', $catZero), [
+            'kode' => $catZero->kode,
+            'name' => $catZero->name,
+            'coretax_code' => '902600',
+            'kenaikan_harga' => 0,
+            'diskon_tipe_2' => 0,
+        ])->assertRedirect(route('master.kategori.index'));
+
+        $this->assertSame('902600', $pZero->fresh()->coretax_code);
+        $this->assertSame('848100', $pKeep->fresh()->coretax_code);
+    }
 }

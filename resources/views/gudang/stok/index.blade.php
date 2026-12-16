@@ -107,9 +107,9 @@
 
     {{-- Filter Panel --}}
     <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
-        <form method="GET" action="{{ route('gudang.stok.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <form method="GET" action="{{ route('gudang.stok.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             {{-- Search Input --}}
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 lg:col-span-3">
                 <label for="search" class="block text-xs font-medium text-gray-700 mb-1">Cari Produk / SKU</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
@@ -128,30 +128,32 @@
             </div>
 
             {{-- Kategori --}}
-            <div>
+            <div class="lg:col-span-2">
                 <label for="category_id" class="block text-xs font-medium text-gray-700 mb-1">Kategori Produk</label>
                 <x-searchable-select name="category_id" :options="collect($categories)->map(fn ($cat) => ['id' => $cat->id, 'label' => $cat->name])->values()" :value="$filters['category_id']" placeholder="Semua Kategori" size="sm" id="category_id" :auto-submit="true" />
             </div>
 
             {{-- Gudang --}}
-            <div>
+            <div class="lg:col-span-3">
                 <label for="warehouse_id" class="block text-xs font-medium text-gray-700 mb-1">Gudang Penyimpanan</label>
                 <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name])->values()" :value="$filters['warehouse_id']" placeholder="Semua Gudang" size="sm" id="warehouse_id" :auto-submit="true" />
             </div>
 
-            {{-- Status Stok & Submit Buttons --}}
-            <div class="flex items-end gap-2">
-                <div class="flex-1">
-                    <label for="status" class="block text-xs font-medium text-gray-700 mb-1">Status Ketersediaan</label>
-                    <select name="status" id="status" class="w-full py-2 px-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none bg-white text-gray-700 transition">
-                        <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
-                        <option value="in_stock" {{ $filters['status'] === 'in_stock' ? 'selected' : '' }}>Tersedia (> 0)</option>
-                        <option value="low_stock" {{ $filters['status'] === 'low_stock' ? 'selected' : '' }}>Menipis (&le; Min)</option>
-                        <option value="out_of_stock" {{ $filters['status'] === 'out_of_stock' ? 'selected' : '' }}>Habis (0)</option>
-                    </select>
-                </div>
+            {{-- Status Stok --}}
+            <div class="lg:col-span-2">
+                <label for="status" class="block text-xs font-medium text-gray-700 mb-1">Status Ketersediaan</label>
+                <select name="status" id="status" class="w-full py-2 px-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none bg-white text-gray-700 transition">
+                    <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
+                    <option value="in_stock" {{ $filters['status'] === 'in_stock' ? 'selected' : '' }}>Tersedia (> 0)</option>
+                    <option value="low_stock" {{ $filters['status'] === 'low_stock' ? 'selected' : '' }}>Menipis (&le; Min)</option>
+                    <option value="out_of_stock" {{ $filters['status'] === 'out_of_stock' ? 'selected' : '' }}>Habis (0)</option>
+                </select>
+            </div>
+
+            {{-- Submit Buttons --}}
+            <div class="lg:col-span-2 flex items-end gap-2">
                 <button type="submit"
-                        class="px-4 py-2 text-xs font-semibold text-white bg-gray-900 hover:bg-black rounded-xl transition shadow-sm flex-shrink-0">
+                        class="flex-1 px-4 py-2 text-xs font-semibold text-white bg-gray-900 hover:bg-black rounded-xl transition shadow-sm">
                     Filter
                 </button>
                 @if ($filters['search'] || $filters['category_id'] || $filters['warehouse_id'] || $filters['status'] !== 'all')

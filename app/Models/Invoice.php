@@ -12,14 +12,19 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Invoice extends Model
 {
-    use SoftDeletes, HasFactory, LogsGlobalActivity;
+    use HasFactory, LogsGlobalActivity, SoftDeletes;
 
     // Status constants
     const STATUS_DRAFT = 'draft';
+
     const STATUS_SENT = 'sent';
+
     const STATUS_PAID = 'paid';
+
     const STATUS_PARTIALLY_PAID = 'partially_paid';
+
     const STATUS_OVERDUE = 'overdue';
+
     const STATUS_CANCELLED = 'cancelled';
 
     // Status labels
@@ -33,6 +38,7 @@ class Invoice extends Model
     ];
 
     protected $table = 'invoices';
+
     protected $fillable = [
         'invoice_number',
         'supplier_invoice_number',
@@ -58,7 +64,7 @@ class Invoice extends Model
         'ppn_rate',
         'tipe_pajak',
         'ppn_exempt_reason', // alasan PPN 0% (invoice penjualan customer bebas PPN)
-        'dpp', //Dasar penggunaan pajak,
+        'dpp', // Dasar penggunaan pajak,
         'dpp_nilai_lain', // 11/12 × DPP untuk Faktur Pajak (PMK 131/2024)
         'customer_name',
         'customer_phone',
@@ -119,6 +125,7 @@ class Invoice extends Model
     {
         if ($value === null || $value === '') {
             $this->attributes['status'] = null;
+
             return;
         }
 
@@ -148,7 +155,7 @@ class Invoice extends Model
 
     public function getInvoiceDateAttribute($value): ?\Illuminate\Support\Carbon
     {
-        if (!$value || trim((string) $value) === '' || trim((string) $value) === '-') {
+        if (! $value || trim((string) $value) === '' || trim((string) $value) === '-') {
             return null;
         }
 
@@ -161,8 +168,9 @@ class Invoice extends Model
 
     public function setInvoiceDateAttribute(mixed $value): void
     {
-        if (!$value || (is_string($value) && (trim($value) === '' || trim($value) === '-'))) {
+        if (! $value || (is_string($value) && (trim($value) === '' || trim($value) === '-'))) {
             $this->attributes['invoice_date'] = null;
+
             return;
         }
 
@@ -171,7 +179,7 @@ class Invoice extends Model
 
     public function getDueDateAttribute($value): ?\Illuminate\Support\Carbon
     {
-        if (!$value || trim((string) $value) === '' || trim((string) $value) === '-') {
+        if (! $value || trim((string) $value) === '' || trim((string) $value) === '-') {
             return null;
         }
 
@@ -184,8 +192,9 @@ class Invoice extends Model
 
     public function setDueDateAttribute(mixed $value): void
     {
-        if (!$value || (is_string($value) && (trim($value) === '' || trim($value) === '-'))) {
+        if (! $value || (is_string($value) && (trim($value) === '' || trim($value) === '-'))) {
             $this->attributes['due_date'] = null;
+
             return;
         }
 
@@ -255,6 +264,7 @@ class Invoice extends Model
             return [];
         }
         $decoded = is_string($value) ? json_decode($value, true) : $value;
+
         return is_array($decoded) ? $decoded : [];
     }
 
@@ -267,7 +277,7 @@ class Invoice extends Model
             $this->attributes['other_fee'] = json_encode($value);
         } elseif (is_numeric($value) && (float) $value > 0) {
             $this->attributes['other_fee'] = json_encode([
-                ['name' => 'Biaya Lain / Ongkos Kirim', 'amount' => (float) $value]
+                ['name' => 'Biaya Lain / Ongkos Kirim', 'amount' => (float) $value],
             ]);
         } else {
             $this->attributes['other_fee'] = json_encode([]);
@@ -307,7 +317,9 @@ class Invoice extends Model
     public function getOtherFeeTotalAttribute(): int|float
     {
         $fees = $this->other_fee;
-        if (!$fees) return 0;
+        if (! $fees) {
+            return 0;
+        }
         $sum = 0.0;
         foreach ((array) $fees as $fee) {
             $sum += is_array($fee) ? (float) ($fee['amount'] ?? 0) : (float) $fee;
@@ -386,6 +398,7 @@ class Invoice extends Model
 
         $dpp = (float) ($this->subtotal ?? $this->dpp ?? 0);
         $rate = $this->effective_ppn_rate;
+
         return $rate > 0 ? round($dpp * $rate / 100, 2) : 0.0;
     }
 
@@ -469,6 +482,11 @@ class Invoice extends Model
         return $this->hasOne(AccountReceivable::class, 'invoice_id')->withDefault();
     }
 
+    public function creditNotes()
+    {
+        return $this->hasMany(CreditNote::class, 'invoice_id');
+    }
+
     public function journalEntries()
     {
         return $this->morphMany(JournalEntry::class, 'source');
@@ -492,7 +510,7 @@ class Invoice extends Model
         }
 
         // Fallback via surat_jalan_ids
-        if (!empty($this->surat_jalan_ids)) {
+        if (! empty($this->surat_jalan_ids)) {
             $firstSj = \App\Models\SuratJalan::with('deliveryOrder.salesOrders.customer')->find($this->surat_jalan_ids[0] ?? null);
             if ($firstSj) {
                 return $firstSj->deliveryOrder->first()?->salesOrders->first()?->customer;
@@ -534,24 +552,26 @@ class Invoice extends Model
     public function getCustomerNameDisplayAttribute()
     {
         // First check if customer_name is filled manually
-        if (!empty($this->customer_name)) {
+        if (! empty($this->customer_name)) {
             return $this->customer_name;
         }
-        
+
         // Otherwise get from relationship
         $customer = $this->customer;
+
         return $customer ? $customer->name : '';
     }
 
     public function getCustomerPhoneDisplayAttribute()
     {
         // First check if customer_phone is filled manually
-        if (!empty($this->customer_phone)) {
+        if (! empty($this->customer_phone)) {
             return $this->customer_phone;
         }
-        
+
         // Otherwise get from relationship
         $customer = $this->customer;
+
         return $customer ? $customer->phone : '';
     }
 
@@ -562,12 +582,14 @@ class Invoice extends Model
 
     public function getDeliveryOrdersDisplayAttribute()
     {
-        if (is_array($this->delivery_orders) && !empty($this->delivery_orders)) {
+        if (is_array($this->delivery_orders) && ! empty($this->delivery_orders)) {
             $doNumbers = \App\Models\DeliveryOrder::whereIn('id', $this->delivery_orders)
                 ->pluck('do_number')
                 ->join(', ');
-            return $doNumbers ?: 'Has ' . count($this->delivery_orders) . ' delivery order(s)';
+
+            return $doNumbers ?: 'Has '.count($this->delivery_orders).' delivery order(s)';
         }
+
         return 'None';
     }
 
@@ -578,7 +600,7 @@ class Invoice extends Model
 
     protected static function booted()
     {
-        static::addGlobalScope(new CabangScope());
+        static::addGlobalScope(new CabangScope);
 
         static::deleting(function ($invoice) {
             if ($invoice->isForceDeleting()) {
@@ -653,7 +675,7 @@ class Invoice extends Model
             return false;
         }
 
-        if (!$this->due_date) {
+        if (! $this->due_date) {
             return false;
         }
 
@@ -661,7 +683,7 @@ class Invoice extends Model
             ? $this->due_date->copy()->startOfDay()
             : \Illuminate\Support\Carbon::parse($this->due_date)->startOfDay();
 
-        if ($dueDate->isPast() && !$dueDate->isToday()) {
+        if ($dueDate->isPast() && ! $dueDate->isToday()) {
             return $this->getRemainingAmount() > 0.01;
         }
 
@@ -708,30 +730,30 @@ class Invoice extends Model
                         ->whereNull('account_receivables.deleted_at');
                 })
                 // OR legacy invoices linked to SaleOrder directly
-                ->orWhere(function ($soQuery) use ($customerId) {
-                    $soQuery->where('invoices.from_model_type', SaleOrder::class)
-                        ->whereExists(function ($sub) use ($customerId) {
-                            $sub->selectRaw('1')
-                                ->from('sale_orders')
-                                ->whereColumn('sale_orders.id', 'invoices.from_model_id')
-                                ->where('sale_orders.customer_id', $customerId)
-                                ->whereNull('sale_orders.deleted_at');
-                        });
-                })
+                    ->orWhere(function ($soQuery) use ($customerId) {
+                        $soQuery->where('invoices.from_model_type', SaleOrder::class)
+                            ->whereExists(function ($sub) use ($customerId) {
+                                $sub->selectRaw('1')
+                                    ->from('sale_orders')
+                                    ->whereColumn('sale_orders.id', 'invoices.from_model_id')
+                                    ->where('sale_orders.customer_id', $customerId)
+                                    ->whereNull('sale_orders.deleted_at');
+                            });
+                    })
                 // OR invoices linked to SuratJalan whose delivery order belongs to this customer
-                ->orWhere(function ($sjQuery) use ($customerId) {
-                    $sjQuery->where('invoices.from_model_type', \App\Models\SuratJalan::class)
-                        ->whereExists(function ($sub) use ($customerId) {
-                            $sub->selectRaw('1')
-                                ->from('surat_jalans')
-                                ->join('surat_jalan_delivery_orders', 'surat_jalans.id', '=', 'surat_jalan_delivery_orders.surat_jalan_id')
-                                ->join('delivery_sales_orders', 'surat_jalan_delivery_orders.delivery_order_id', '=', 'delivery_sales_orders.delivery_order_id')
-                                ->join('sale_orders', 'delivery_sales_orders.sales_order_id', '=', 'sale_orders.id')
-                                ->whereColumn('surat_jalans.id', 'invoices.from_model_id')
-                                ->where('sale_orders.customer_id', $customerId)
-                                ->whereNull('sale_orders.deleted_at');
-                        });
-                });
+                    ->orWhere(function ($sjQuery) use ($customerId) {
+                        $sjQuery->where('invoices.from_model_type', \App\Models\SuratJalan::class)
+                            ->whereExists(function ($sub) use ($customerId) {
+                                $sub->selectRaw('1')
+                                    ->from('surat_jalans')
+                                    ->join('surat_jalan_delivery_orders', 'surat_jalans.id', '=', 'surat_jalan_delivery_orders.surat_jalan_id')
+                                    ->join('delivery_sales_orders', 'surat_jalan_delivery_orders.delivery_order_id', '=', 'delivery_sales_orders.delivery_order_id')
+                                    ->join('sale_orders', 'delivery_sales_orders.sales_order_id', '=', 'sale_orders.id')
+                                    ->whereColumn('surat_jalans.id', 'invoices.from_model_id')
+                                    ->where('sale_orders.customer_id', $customerId)
+                                    ->whereNull('sale_orders.deleted_at');
+                            });
+                    });
             })
             ->where(function ($query) use ($includeInvoiceIds) {
                 $query->whereExists(function ($sub) {

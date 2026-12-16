@@ -60,7 +60,8 @@ class ProductCategoryController extends Controller
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('kode', 'like', "%{$search}%");
+                    ->orWhere('kode', 'like', "%{$search}%")
+                    ->orWhere('coretax_code', 'like', "%{$search}%");
             });
         }
 
@@ -125,6 +126,18 @@ class ProductCategoryController extends Controller
                 $data['diskon_tipe_2'] = (float) ($data['diskon_tipe_2'] ?? 0);
             }
             $kategori->update($data);
+
+            $newCoretax = trim((string) ($kategori->coretax_code ?? ''));
+            if (preg_match('/^\d{6}$/', $newCoretax) && $newCoretax !== '000000') {
+                Product::withoutGlobalScopes()
+                    ->where('product_category_id', $kategori->id)
+                    ->where(function ($q) {
+                        $q->whereNull('coretax_code')
+                            ->orWhere('coretax_code', '')
+                            ->orWhere('coretax_code', '000000');
+                    })
+                    ->update(['coretax_code' => $newCoretax]);
+            }
 
             return redirect()->route('master.kategori.index')
                 ->with('success', "Data kategori '{$kategori->name}' ({$kategori->kode}) berhasil diperbarui.");

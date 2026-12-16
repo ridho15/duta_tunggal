@@ -172,32 +172,30 @@
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                     <tr>
-                        <th class="py-3 px-4">No. Titip</th>
-                        <th class="py-3 px-4">Tanggal</th>
-                        <th class="py-3 px-4">Customer</th>
-                        <th class="py-3 px-4">Metode &amp; Akun</th>
-                        <th class="py-3 px-4 text-right">Nominal</th>
-                        <th class="py-3 px-4 text-right">Sisa Saldo</th>
-                        <th class="py-3 px-4">Dicatat Oleh</th>
-                        <th class="py-3 px-4">Dibuat / Diedit</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
+                        <th class="py-3 px-3">No. Titip</th>
+                        <th class="py-3 px-3">Tanggal</th>
+                        <th class="py-3 px-3">Customer</th>
+                        <th class="py-3 px-3">Metode &amp; Akun</th>
+                        <th class="py-3 px-3 text-right">Nominal</th>
+                        <th class="py-3 px-3 text-right">Sisa Saldo</th>
+                        <th class="py-3 px-3">Dicatat / Diedit</th>
+                        <th class="py-3 px-3 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($deposits as $dep)
                         <tr class="hover:bg-gray-50/60">
-                            <td class="py-3 px-4 font-bold text-gray-900">{{ $dep->deposit_number }}</td>
-                            <td class="py-3 px-4 text-gray-700">{{ ($d = $dep->receivedDate()) ? \Carbon\Carbon::parse($d)->format('d/m/Y') : '-' }}</td>
-                            <td class="py-3 px-4 text-gray-900">{{ $dep->fromModel?->name ?? '-' }}</td>
-                            <td class="py-3 px-4 text-gray-700">
+                            <td class="py-3 px-3 font-bold text-gray-900">{{ $dep->deposit_number }}</td>
+                            <td class="py-3 px-3 text-gray-700">{{ ($d = $dep->receivedDate()) ? \Carbon\Carbon::parse($d)->format('d/m/Y') : '-' }}</td>
+                            <td class="py-3 px-3 text-gray-900">{{ $dep->fromModel?->name ?? '-' }}</td>
+                            <td class="py-3 px-3 text-gray-700">
                                 {{ $dep->payment_method ?: 'Titip Dana' }}{{ $dep->payment_reference ? ' · ' . $dep->payment_reference : '' }}
                                 <div class="text-[11px] text-gray-500">{{ $dep->paymentCoa?->code ? $dep->paymentCoa->code . ' ' . $dep->paymentCoa->name : '' }}</div>
                             </td>
-                            <td class="py-3 px-4 text-right font-semibold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
-                            <td class="py-3 px-4 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#15803d] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
-                            <td class="py-3 px-4 text-gray-700">{{ $dep->createdBy?->name ?? '-' }}</td>
-                            <td class="py-3 px-4"><x-ui.created-at :model="$dep" /></td>
-                            <td class="py-3 px-4 text-right">
+                            <td class="py-3 px-3 text-right font-semibold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
+                            <td class="py-3 px-3 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#15803d] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
+                            <td class="py-3 px-3"><x-ui.created-at :model="$dep" /></td>
+                            <td class="py-3 px-3 text-right">
                                 @if ($dep->sourceReceipt)
                                     <a href="{{ route('penjualan.receipts.show', $dep->sourceReceipt) }}" class="text-[11px] font-semibold text-[#15803d] underline underline-offset-2" title="Kelebihan bayar: uangnya sudah tercantum di voucher penerimaan ini">
                                         Ikut voucher KW-{{ str_pad((string) $dep->sourceReceipt->id, 6, '0', STR_PAD_LEFT) }}
@@ -240,7 +238,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="py-12 text-center text-sm text-gray-700">
+                            <td colspan="8" class="py-12 text-center text-sm text-gray-700">
                                 Belum ada titip dana customer{{ $search ? ' yang cocok dengan "' . $search . '"' : '' }}.
                                 @accessRoute('penjualan.receipts.create')
                                     <a href="{{ route('penjualan.receipts.create') }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Catat titip dana</a>
