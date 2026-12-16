@@ -514,4 +514,31 @@ class BladeOrderRequestWorkflowTest extends TestCase
         $response->assertStatus(200);
         $response->assertHeader('content-type', 'application/pdf');
     }
+
+    public function test_po_create_prefills_cabang_from_order_request_item(): void
+    {
+        $cabangKedua = Cabang::create([
+            'kode' => 'CBG-OR2',
+            'nama' => 'Cabang Kedua OR',
+            'alamat' => 'Jl. Dua',
+            'status' => true,
+        ]);
+        $orderRequest = OrderRequest::create([
+            'request_number' => 'OR-CAB2-' . uniqid(),
+            'request_date' => now()->format('Y-m-d'),
+            'status' => 'approved',
+            'created_by' => $this->user->id,
+        ]);
+        OrderRequestItem::create([
+            'order_request_id' => $orderRequest->id,
+            'product_id' => $this->productA->id,
+            'quantity' => 5,
+            'cabang_id' => $cabangKedua->id,
+            'status' => 'approved',
+        ]);
+
+        $response = $this->actingAs($this->user)->get(route('pembelian.po.create', ['order_request_id' => $orderRequest->id]));
+
+        $response->assertOk()->assertViewHas('defaultCabangId', $cabangKedua->id);
+    }
 }

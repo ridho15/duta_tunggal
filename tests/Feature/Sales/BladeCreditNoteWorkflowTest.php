@@ -554,4 +554,31 @@ class BladeCreditNoteWorkflowTest extends TestCase
 
         $this->actingAs($this->user)->get(route('penjualan.credit-notes.replacementPdf', $cn->id))->assertNotFound();
     }
+
+    public function test_credit_note_show_and_invoice_details_render_uom_label_instead_of_json(): void
+    {
+        $uom = $this->product->uom;
+        $uom->update(['name' => 'Liter', 'abbreviation' => 'Ltr']);
+
+        $service = app(CreditNoteService::class);
+        $cn = $service->draft(
+            $this->invoice,
+            CreditNote::TYPE_CORRECTION,
+            [$this->invoiceItem->id => 2],
+            'Verifikasi satuan UOM tampil sebagai label bukan JSON',
+            ['credit_date' => now()->toDateString()],
+            $this->user
+        );
+
+        $this->actingAs($this->user)
+            ->get(route('penjualan.credit-notes.show', $cn->id))
+            ->assertOk()
+            ->assertSee('Ltr')
+            ->assertDontSee('{"id":', false);
+
+        $this->actingAs($this->user)
+            ->getJson(route('penjualan.credit-notes.invoiceDetails', $this->invoice->id))
+            ->assertOk()
+            ->assertJsonPath('items.0.unit', 'Ltr');
+    }
 }

@@ -203,8 +203,9 @@ class PurchaseOrderController extends Controller
             ])->find($selectedOrderRequestId);
 
             if ($selectedOrderRequest) {
-                if ($selectedOrderRequest->cabang_id) {
-                    $defaultCabangId = $selectedOrderRequest->cabang_id;
+                $orCabangId = $selectedOrderRequest->orderRequestItem->pluck('cabang_id')->filter()->first();
+                if ($orCabangId) {
+                    $defaultCabangId = (int) $orCabangId;
                 }
 
                 $orProductIds = $selectedOrderRequest->orderRequestItem->pluck('product_id')->filter()->unique();

@@ -126,6 +126,9 @@ class PurchaseInvoiceAccountingService
         $data['tax'] = $taxSummary['effective_rate'];
         $data['ppn_rate'] = $taxSummary['effective_rate'];
         $data['ppn_amount'] = $taxSummary['tax_amount'];
+        if (empty($data['tipe_pajak']) && ! empty($taxSummary['all_non_tax'])) {
+            $data['tipe_pajak'] = 'none';
+        }
 
         $data['pph22_amount'] = (float) MoneyHelper::safeParse($data['pph22_amount'] ?? 0);
         $data['bea_masuk_amount'] = (float) MoneyHelper::safeParse($data['bea_masuk_amount'] ?? 0);
@@ -912,7 +915,7 @@ class PurchaseInvoiceAccountingService
 
             if ($sourceLine) {
                 $remainingLines->forget($sourceIndex);
-                $taxRate = (float) ($sourceLine['tax_rate'] ?? 0);
+                $taxRate = $this->resolveSourceTaxRate($sourceLine['tax_rate'] ?? 0, $sourceLine['tipe_pajak'] ?? null);
                 if ($taxRate > 100 && $lineTotal > 0) {
                     $lineTaxAmount = $taxRate;
                     $taxRate = min(100.0, round(($lineTaxAmount / $lineTotal) * 100, 2));
@@ -952,10 +955,14 @@ class PurchaseInvoiceAccountingService
             $taxAmount = round($fallbackSubtotal * $defaultPpnRate / 100, 2);
         }
 
+        $allNonTax = $hasSourceLines
+            && $sourceLines->every(fn (array $line) => $this->isNonTaxType($line['tipe_pajak'] ?? null));
+
         return [
             'items' => $items,
             'tax_amount' => round($taxAmount, 2),
             'effective_rate' => $subtotal > 0 ? round(($taxAmount / $subtotal) * 100, 6) : 0.0,
+            'all_non_tax' => $allNonTax,
         ];
     }
 
@@ -977,7 +984,7 @@ class PurchaseInvoiceAccountingService
             ->flatMap(fn (PurchaseReceipt $receipt) => $receipt->purchaseReceiptItem->map(fn ($item) => [
                 'product_id' => $item->product_id,
                 'quantity' => (float) ($item->qty_accepted ?? 0),
-                'tax_rate' => (float) ($item->purchaseOrderItem?->tax ?? 0),
+                'tax_rate' => $this->resolveSourceTaxRate($item->purchaseOrderItem?->tax, $item->purchaseOrderItem?->tipe_pajak),
                 'tipe_pajak' => $item->purchaseOrderItem?->tipe_pajak,
             ]))
             ->values();
@@ -1002,7 +1009,7 @@ class PurchaseInvoiceAccountingService
     protected function buildReceiptBackedInvoiceItem($receiptItem, \App\Models\PurchaseOrderItem $purchaseOrderItem, float $quantity): array
     {
         $unitPrice = (float) ($purchaseOrderItem->unit_price ?? 0);
-        $taxRate = (float) ($purchaseOrderItem->tax ?? 0);
+        $taxRate = $this->resolveSourceTaxRate($purchaseOrderItem->tax, $purchaseOrderItem->tipe_pajak);
         $dppUnitPrice = \App\Support\JournalCurrencyAmountResolver::purchaseOrderItemDppUnitPrice($purchaseOrderItem);
 
         $lineTotal = round($dppUnitPrice * $quantity, 2);
@@ -1160,10 +1167,29 @@ class PurchaseInvoiceAccountingService
             ->flatMap(fn (PurchaseOrder $purchaseOrder) => $purchaseOrder->purchaseOrderItem->map(fn ($item) => [
                 'product_id' => $item->product_id,
                 'quantity' => (float) ($item->quantity ?? 0),
-                'tax_rate' => (float) ($item->tax ?? 0),
+                'tax_rate' => $this->resolveSourceTaxRate($item->tax, $item->tipe_pajak),
                 'tipe_pajak' => $item->tipe_pajak,
             ]))
             ->values();
+    }
+
+    protected function isNonTaxType(?string $tipePajak): bool
+    {
+        $raw = strtolower(trim((string) $tipePajak));
+        if ($raw === '' || $raw === 'null') {
+            return false;
+        }
+
+        return TaxService::normalizeType($tipePajak) === 'Non Pajak';
+    }
+
+    protected function resolveSourceTaxRate(mixed $rawTaxRate, ?string $tipePajak): float
+    {
+        if ($this->isNonTaxType($tipePajak)) {
+            return 0.0;
+        }
+
+        return max(0.0, (float) ($rawTaxRate ?? 0));
     }
 
     public function repairInvoice(Invoice $invoice, bool $reverseExistingJournals = true): Invoice
