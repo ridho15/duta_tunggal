@@ -10,7 +10,8 @@
         coasByMethod: {{ json_encode($coasByMethod) }},
         defaultCoaByMethod: {{ json_encode($defaultCoaByMethod) }},
         invoicesUrl: '{{ url('penjualan/terima-pembayaran/customer-invoices') }}',
-        roundingLimit: {{ (float) \App\Services\CustomerReceiptAllocator::roundingLimit() }}
+        roundingLimit: {{ (float) \App\Services\CustomerReceiptAllocator::roundingLimit() }},
+        adjustmentTypes: {{ json_encode(collect(\App\Services\ReceiptAdjustments::types())->reject(fn ($t) => $t['restricted'] && ! \App\Services\ReceiptAdjustments::canUseRestricted(auth()->user()))->map(fn ($t) => ['label' => $t['label'], 'reference' => $t['reference'], 'limited' => $t['limited']])) }}
     })"
     class="space-y-6 max-w-6xl mx-auto"
 >
@@ -407,6 +408,72 @@
             </div>
         </div>
 
+        {{-- Potongan: admin bank, PPh dipotong customer, potongan penjualan (Ko Handy 16 Des 2026) --}}
+        <div x-show="!isDepositOnly && selectedInvoices.length > 0 && !['Deposit', 'Giro', 'Cheque'].includes(paymentMethod)" x-cloak
+             class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-bold text-gray-900">Potongan dari customer <span class="font-normal text-gray-500">(opsional)</span></h2>
+                    <p class="text-xs text-gray-600 mt-0.5">Bila customer membayar dikurangi biaya admin bank, PPh, atau potongan. Potongan ikut melunasi invoice; nominal diterima di invoice otomatis dikurangi.</p>
+                </div>
+                <button type="button" @click="addAdjustment()"
+                        class="min-h-11 px-4 rounded-xl border border-[#15803d] text-[#15803d] text-xs font-bold hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+                    Tambah potongan
+                </button>
+            </div>
+
+            <template x-for="(adj, index) in adjustments" :key="index">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-gray-50 border border-gray-200">
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-gray-700 mb-1" :for="'adj-inv-' + index">Invoice</label>
+                        <select :id="'adj-inv-' + index" :name="'adjustments[' + index + '][invoice_id]'" x-model.number="adj.invoice_id"
+                                @change="syncCashAfterAdjustment(adj.invoice_id)"
+                                class="w-full min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-900">
+                            <template x-for="inv in invoices.filter(i => selectedInvoices.includes(i.id))" :key="inv.id">
+                                <option :value="inv.id" x-text="inv.invoice_number" :selected="Number(adj.invoice_id) === Number(inv.id)"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] font-semibold text-gray-700 mb-1" :for="'adj-type-' + index">Jenis potongan</label>
+                        <select :id="'adj-type-' + index" :name="'adjustments[' + index + '][type]'" x-model="adj.type"
+                                @change="syncCashAfterAdjustment(adj.invoice_id)"
+                                class="w-full min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-900">
+                            <option value="">Pilih jenis</option>
+                            <template x-for="(t, key) in adjustmentTypes" :key="key">
+                                <option :value="key" x-text="t.label" :selected="adj.type === key"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-semibold text-gray-700 mb-1" :for="'adj-amt-' + index">Nominal (Rp)</label>
+                        <input :id="'adj-amt-' + index" type="text" inputmode="numeric"
+                               :value="adj.amount ? Number(adj.amount).toLocaleString('id-ID') : ''"
+                               @input="setAdjustmentAmount(index, $event.target.value)"
+                               class="w-full min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-right text-xs font-mono font-bold text-gray-900">
+                        <input type="hidden" :name="'adjustments[' + index + '][amount]'" :value="adj.amount || 0">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <template x-if="adjustmentTypes[adj.type] && adjustmentTypes[adj.type].reference">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-gray-700 mb-1" :for="'adj-ref-' + index">No. Bukti Potong <span class="font-normal text-gray-500">(boleh menyusul)</span></label>
+                                <input :id="'adj-ref-' + index" type="text" maxlength="100" :name="'adjustments[' + index + '][reference]'" x-model="adj.reference"
+                                       class="w-full min-h-11 rounded-lg border border-gray-300 bg-white px-2 text-xs text-gray-900">
+                            </div>
+                        </template>
+                        <p x-show="adjustmentTypes[adj.type] && adjustmentTypes[adj.type].limited" class="text-[11px] text-gray-600">Maksimal <span x-text="formatRupiah(roundingLimit)"></span> per invoice.</p>
+                    </div>
+                    <div class="sm:col-span-1 flex sm:justify-end">
+                        <button type="button" @click="removeAdjustment(index)" :aria-label="'Hapus potongan baris ' + (index + 1)"
+                                class="min-h-11 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-red-700 hover:bg-red-50">Hapus</button>
+                    </div>
+                </div>
+            </template>
+
+            <p x-show="adjustmentTotal > 0" class="text-xs text-gray-800">Total potongan: <b x-text="formatRupiah(adjustmentTotal)"></b>. Uang yang diterima: <b x-text="formatRupiah(totalAllocated - adjustmentTotal + roundingOver + totalOverpayment)"></b>.</p>
+            @error('adjustments') <p class="text-xs text-red-600 font-bold">{{ $message }}</p> @enderror
+        </div>
+
         {{-- Kartu 3: Ringkasan Total & Submit --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
@@ -490,7 +557,7 @@
                     </svg>
                     <span x-text="isDepositOnly ? 'Simpan Titip Dana' : 'Simpan Penerimaan'"></span>
                     <span x-show="isDepositOnly && depositOnlyAmount > 0" x-text="'(' + formatRupiah(depositOnlyAmount) + ')'"></span>
-                    <span x-show="!isDepositOnly && totalAllocated > 0" x-text="'(' + formatRupiah(totalAllocated + roundingOver + (overpaymentAsDeposit ? totalOverpayment : 0)) + ')'"></span>
+                    <span x-show="!isDepositOnly && totalAllocated > 0" x-text="'(' + formatRupiah(totalAllocated - adjustmentTotal + roundingOver + (overpaymentAsDeposit ? totalOverpayment : 0)) + ')'"></span>
                 </button>
             </div>
         </div>
@@ -510,6 +577,40 @@ function customerReceiptForm(config) {
         invoicesUrl: config.invoicesUrl,
         roundingLimit: config.roundingLimit || 0,
         settleDifference: false,
+        adjustmentTypes: config.adjustmentTypes || {},
+        adjustments: [],
+
+        addAdjustment() {
+            this.adjustments.push({ invoice_id: this.selectedInvoices[0] || '', type: '', amount: 0, reference: '' });
+        },
+
+        removeAdjustment(index) {
+            const invoiceId = this.adjustments[index].invoice_id;
+            this.adjustments.splice(index, 1);
+            this.syncCashAfterAdjustment(invoiceId);
+        },
+
+        setAdjustmentAmount(index, raw) {
+            this.adjustments[index].amount = parseFloat(String(raw).replace(/\D/g, '')) || 0;
+            this.syncCashAfterAdjustment(this.adjustments[index].invoice_id);
+        },
+
+        adjustmentFor(invoiceId) {
+            return this.adjustments.filter(a => Number(a.invoice_id) === Number(invoiceId) && a.type)
+                .reduce((s, a) => s + (parseFloat(a.amount) || 0), 0);
+        },
+
+        /** Uang diterima di invoice = sisa tagihan dikurangi potongan; kasir tetap bisa mengubahnya bila transfernya beda. */
+        syncCashAfterAdjustment(invoiceId) {
+            const inv = this.invoices.find(i => Number(i.id) === Number(invoiceId));
+            if (!inv) return;
+            this.invoiceAmounts[inv.id] = Math.max(0, (parseFloat(inv.remaining) || 0) - this.adjustmentFor(inv.id));
+        },
+
+        get adjustmentTotal() {
+            return this.adjustments.filter(a => a.type && this.selectedInvoices.includes(Number(a.invoice_id)))
+                .reduce((s, a) => s + (parseFloat(a.amount) || 0), 0);
+        },
 
         paymentMethod: 'Cash',
         selectedCoaId: '',
@@ -700,7 +801,7 @@ function customerReceiptForm(config) {
 
         get totalAllocated() {
             return this.selectedInvoices.reduce((sum, id) => {
-                const amt = parseFloat(this.invoiceAmounts[id]) || 0;
+                const amt = (parseFloat(this.invoiceAmounts[id]) || 0) + this.adjustmentFor(id);
                 const inv = this.invoices.find(i => i.id === id);
                 const rem = inv ? parseFloat(inv.remaining) : amt;
                 return sum + Math.min(amt, rem);
@@ -715,7 +816,7 @@ function customerReceiptForm(config) {
         /** Selisih per invoice terpilih: plus = lebih bayar, minus = kurang bayar. */
         get differences() {
             return this.selectedInvoices.map(id => {
-                const amt = parseFloat(this.invoiceAmounts[id]) || 0;
+                const amt = (parseFloat(this.invoiceAmounts[id]) || 0) + this.adjustmentFor(id);
                 const inv = this.invoices.find(i => i.id === id);
                 const rem = inv ? parseFloat(inv.remaining) : amt;
                 return Math.round((amt - rem) * 100) / 100;

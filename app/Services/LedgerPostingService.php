@@ -1103,9 +1103,12 @@ class LedgerPostingService
                         'coa_id' => $coa->id,
                         'date' => $date,
                         'reference' => 'REC-' . ($receipt->id ?? 'N/A'),
-                        'description' => ($group->first()->method === \App\Services\CustomerReceiptAllocator::WRITE_OFF_METHOD
-                            ? 'Selisih pembayaran ke Pembulatan untuk receipt id ' . $receipt->id
-                            : 'Bank/Cash for receipt id ' . $receipt->id . ' via ' . ($group->first()->method ?? 'Cash/Bank')),
+                        'description' => match (true) {
+                            $group->first()->method === \App\Services\CustomerReceiptAllocator::WRITE_OFF_METHOD => 'Selisih pembayaran ke Pembulatan untuk receipt id ' . $receipt->id,
+                            in_array($group->first()->method, \App\Services\ReceiptAdjustments::labels(), true) => 'Potongan ' . $group->first()->method . ' untuk receipt id ' . $receipt->id
+                                . (($refs = $group->pluck('reference')->filter()->unique()->implode(', ')) !== '' ? ' (bukti potong ' . $refs . ')' : ''),
+                            default => 'Bank/Cash for receipt id ' . $receipt->id . ' via ' . ($group->first()->method ?? 'Cash/Bank'),
+                        },
                         // Minus = kelebihan bayar kecil yang diakui sebagai pendapatan Pembulatan (kredit).
                         'debit' => max(0, $amount),
                         'credit' => max(0, -$amount),

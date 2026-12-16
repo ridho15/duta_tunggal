@@ -298,6 +298,11 @@ class CustomerReceiptController extends Controller
             'invoice_receipts' => ['nullable', 'array'],
             'overpayment_as_deposit' => ['nullable', 'boolean'],
             'settle_difference' => ['nullable', 'boolean'],
+            'adjustments' => ['nullable', 'array', 'max:50'],
+            'adjustments.*.invoice_id' => ['nullable', 'integer'],
+            'adjustments.*.type' => ['nullable', 'string', 'max:30'],
+            'adjustments.*.amount' => ['nullable'],
+            'adjustments.*.reference' => ['nullable', 'string', 'max:100'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
         ]);
 
@@ -346,6 +351,14 @@ class CustomerReceiptController extends Controller
 
         $allowDepositOverpayment = (bool) ($request->boolean('overpayment_as_deposit'));
 
+        // Potongan (admin bank, PPh dipotong customer, potongan penjualan) ikut melunasi invoice-nya.
+        $adjustments = \App\Services\ReceiptAdjustments::normalize(
+            $validated['adjustments'] ?? [],
+            array_map('intval', $validated['selected_invoices'] ?? []),
+            $paymentMethod,
+            Auth::user(),
+        );
+
         // Jalankan alokasi pembayaran resmi menggunakan CustomerReceiptAllocator
         $plan = $this->allocator->plan(
             (int) $validated['customer_id'],
@@ -355,6 +368,7 @@ class CustomerReceiptController extends Controller
             null,
             Auth::user(),
             $request->boolean('settle_difference'),
+            \App\Services\ReceiptAdjustments::totals($adjustments),
         );
 
         if ($isGiro && $plan['overpayment'] > 0) {
@@ -389,7 +403,7 @@ class CustomerReceiptController extends Controller
         }
 
         try {
-            $receipt = DB::transaction(function () use ($validated, $plan, $proofPath, $paymentMethod, $allowDepositOverpayment, $depositAccount, $isGiro, $giroCoaId) {
+            $receipt = DB::transaction(function () use ($validated, $plan, $proofPath, $paymentMethod, $allowDepositOverpayment, $depositAccount, $isGiro, $giroCoaId, $adjustments) {
             $totalApplied = round(array_sum($plan['applied']), 2);
             $overpayment = round((float) ($plan['overpayment'] ?? 0), 2);
             $firstInvoiceId = array_key_first($plan['applied']);
@@ -469,18 +483,38 @@ class CustomerReceiptController extends Controller
 
                 // Kas/bank = uang yang benar-benar diterima (termasuk kelebihan kecil yang jadi pendapatan Pembulatan).
                 $roundExcess = round((float) ($plan['round_excess'][$invId] ?? 0), 2);
-                CustomerReceiptItem::create([
-                    'customer_receipt_id' => $receipt->id,
-                    'invoice_id' => $invId,
-                    'currency_id' => $itemCurrencyId,
-                    'exchange_rate' => $itemExchangeRate,
-                    'method' => $paymentMethod,
-                    'amount' => round($appliedAmount + $roundExcess, 2),
-                    'amount_idr' => round($appliedAmount + $roundExcess, 2),
-                    'coa_id' => $receipt->coa_id,
-                    'payment_date' => $receipt->payment_date,
-                    'selected_invoices' => [$invId],
-                ]);
+                $invoiceAdjustments = $adjustments[$invId] ?? [];
+                $cashAmount = round($appliedAmount - array_sum(array_column($invoiceAdjustments, 'amount')) + $roundExcess, 2);
+                if ($cashAmount > 0.004) {
+                    CustomerReceiptItem::create([
+                        'customer_receipt_id' => $receipt->id,
+                        'invoice_id' => $invId,
+                        'currency_id' => $itemCurrencyId,
+                        'exchange_rate' => $itemExchangeRate,
+                        'method' => $paymentMethod,
+                        'amount' => $cashAmount,
+                        'amount_idr' => $cashAmount,
+                        'coa_id' => $receipt->coa_id,
+                        'payment_date' => $receipt->payment_date,
+                        'selected_invoices' => [$invId],
+                    ]);
+                }
+                foreach ($invoiceAdjustments as $adjustment) {
+                    // Dr akun potongan (Biaya Admin Bank / PPh dibayar di muka / Potongan Penjualan), ikut melunasi piutang.
+                    CustomerReceiptItem::create([
+                        'customer_receipt_id' => $receipt->id,
+                        'invoice_id' => $invId,
+                        'currency_id' => $itemCurrencyId,
+                        'exchange_rate' => $itemExchangeRate,
+                        'method' => $adjustment['label'],
+                        'amount' => $adjustment['amount'],
+                        'amount_idr' => $adjustment['amount'],
+                        'coa_id' => $adjustment['coa_id'],
+                        'reference' => $adjustment['reference'],
+                        'payment_date' => $receipt->payment_date,
+                        'selected_invoices' => [$invId],
+                    ]);
+                }
 
                 // Selisih kecil (<= toleransi) yang dihapuskan: piutang lunas, kas tetap sebesar uang yang diterima (Dr Pembulatan)
                 $writeOff = round((float) ($plan['write_off'][$invId] ?? 0), 2);
@@ -590,6 +624,10 @@ class CustomerReceiptController extends Controller
         if ($receipt->deposit_id && $receipt->deposit) {
             $msg .= " Kelebihan " . MoneyHelper::rupiah($receipt->overpayment_amount) . " dicatat sebagai Deposit Customer ({$receipt->deposit->deposit_number}).";
         }
+        $adjustmentSum = array_sum(array_map(fn ($lines) => array_sum(array_column($lines, 'amount')), $adjustments));
+        if ($adjustmentSum > 0) {
+            $msg .= ' Potongan ' . MoneyHelper::rupiah($adjustmentSum) . ' (admin bank / PPh / potongan penjualan) ikut melunasi invoice.';
+        }
         $roundShort = array_sum($plan['write_off'] ?? []);
         $roundOver = array_sum($plan['round_excess'] ?? []);
         if ($roundShort > 0 || $roundOver > 0) {
@@ -668,6 +706,22 @@ class CustomerReceiptController extends Controller
     /**
      * Menampilkan detail Kwitansi Penerimaan Customer.
      */
+    /** No. Bukti Potong (ebupot) PPh sering datang belakangan: boleh diisi/diubah setelah penerimaan dicatat. */
+    public function withholdingReference(Request $request, CustomerReceipt $customerReceipt, int $item): RedirectResponse
+    {
+        $line = $customerReceipt->customerReceiptItem()->whereKey($item)->firstOrFail();
+        $withholding = collect(\App\Services\ReceiptAdjustments::types())->filter(fn ($t) => $t['reference'])->pluck('label')->all();
+        abort_unless(in_array($line->method, $withholding, true), 422, 'No. Bukti Potong hanya untuk rincian potongan PPh.');
+        abort_if($customerReceipt->status === 'Cancelled', 422, 'Penerimaan sudah dibatalkan; No. Bukti Potong tidak bisa diubah.');
+
+        $data = $request->validate(['reference' => ['nullable', 'string', 'max:100']], [
+            'reference.max' => 'No. Bukti Potong maksimal 100 karakter.',
+        ]);
+        $line->update(['reference' => trim((string) ($data['reference'] ?? '')) ?: null]);
+
+        return back()->with('success', 'No. Bukti Potong ' . $line->method . ' tersimpan.');
+    }
+
     public function show(CustomerReceipt $customerReceipt): View
     {
         $customerReceipt->loadMissing([

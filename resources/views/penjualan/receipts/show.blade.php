@@ -239,6 +239,9 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 font-medium text-gray-700">
+                        @php
+                            $withholdingLabels = collect(\App\Services\ReceiptAdjustments::types())->filter(fn ($t) => $t['reference'])->pluck('label')->all();
+                        @endphp
                         @forelse($customerReceipt->customerReceiptItem as $item)
                             @php
                                 $inv = $item->invoice;
@@ -275,6 +278,28 @@
 
                                 <td class="py-3 px-4 text-right font-black text-[#15803d] text-sm">
                                     Rp {{ number_format((float)$item->amount, 0, ',', '.') }}
+                                    @if ($item->method && $item->method !== $customerReceipt->payment_method)
+                                        <span class="block text-[11px] font-semibold text-gray-600">{{ $item->method }}</span>
+                                    @endif
+                                    @if (in_array($item->method, $withholdingLabels, true))
+                                        @if ($item->reference)
+                                            <span class="block text-[11px] font-medium text-gray-600">Bukti potong: {{ $item->reference }}</span>
+                                        @else
+                                            <span class="block text-[11px] font-semibold text-amber-700">Bukti potong belum diisi</span>
+                                        @endif
+                                        @if ($customerReceipt->status !== 'Cancelled')
+                                            @accessRoute('penjualan.receipts.withholding-reference')
+                                            <form method="POST" action="{{ route('penjualan.receipts.withholding-reference', [$customerReceipt->id, $item->id]) }}" class="mt-1 flex justify-end gap-1">
+                                                @csrf
+                                                @method('PATCH')
+                                                <label for="ref-{{ $item->id }}" class="sr-only">No. Bukti Potong {{ $item->method }}</label>
+                                                <input id="ref-{{ $item->id }}" name="reference" value="{{ $item->reference }}" maxlength="100" placeholder="No. bukti potong"
+                                                       class="w-36 min-h-9 rounded-lg border border-gray-300 px-2 text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">
+                                                <button type="submit" class="min-h-9 px-2.5 rounded-lg border border-[#15803d] text-[#15803d] text-xs font-bold hover:bg-emerald-50">Simpan</button>
+                                            </form>
+                                            @endaccessRoute
+                                        @endif
+                                    @endif
                                 </td>
                             </tr>
                         @empty
