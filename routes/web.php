@@ -728,6 +728,8 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/laba-produk-customer/excel', 'profitabilityExcel')->name('laba-produk-customer.excel');
         Route::get('/modal-tertahan-stok', 'slowStock')->name('stok-lambat.index');
         Route::get('/modal-tertahan-stok/excel', 'slowStockExcel')->name('stok-lambat.excel');
+        Route::get('/bypass', 'overrides')->name('bypass.index');
+        Route::get('/bypass/excel', 'overridesExcel')->name('bypass.excel');
     });
 
     // Modul Laporan Keuangan

@@ -940,6 +940,8 @@ class SaleOrderController extends Controller
             'canApprove' => $canApprove,
             'approveDenyReason' => $approveDenyReason,
             'creditBlock' => $creditBlock,
+            'overrides' => \App\Models\ApprovalOverride::query()->with('user:id,name')
+                ->where('document_type', 'sale_order')->where('document_id', $saleOrder->id)->latest('id')->get(),
             'canCashierVerify' => $canCashierVerify,
             'cashierOverride' => Auth::user()?->hasRole(SaleOrderCashierVerification::OVERRIDE_ROLES) ?? false,
             'titipBalance' => $saleOrder->isCod() && $saleOrder->customer_id ? \App\Models\Deposit::availableForCustomer((int) $saleOrder->customer_id) : null,
