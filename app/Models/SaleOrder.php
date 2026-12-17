@@ -195,7 +195,7 @@ class SaleOrder extends Model
      */
     public function priceLimitViolations(): array
     {
-        $this->loadMissing('saleOrderItem.product');
+        $this->loadMissing(['saleOrderItem.product.productCategory', 'customer']);
         $messages = [];
         // Harga yang sudah disetujui lewat Penawaran (asal SO ini) bukan pelanggaran: penawaran adalah jalur persetujuannya
         $approvedQuotePrices = Quotation::approvedEffectivePrices($this->quotation_id, true);
@@ -206,7 +206,7 @@ class SaleOrder extends Model
             }
             $unitPrice = (float) \App\Helpers\MoneyHelper::parseHighPrecision($item->unit_price ?? 0);
             $discount = (float) ($item->discount ?? 0);
-            $message = \App\Support\ProductPriceLimitation::validatePrice($item->product, $unitPrice, $discount);
+            $message = \App\Support\ProductPriceLimitation::validatePrice($item->product, $unitPrice, $discount, $this->customer);
             $approvedFloor = $approvedQuotePrices[(int) $item->product_id] ?? null;
             if ($message && $approvedFloor !== null && $unitPrice * (1 - max(0.0, min(100.0, $discount)) / 100) + 0.005 >= $approvedFloor) {
                 $message = null;

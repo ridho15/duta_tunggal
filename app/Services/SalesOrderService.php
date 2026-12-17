@@ -206,7 +206,7 @@ class SalesOrderService
             if (! $check['can_purchase'] && ! $this->creditOverrideGranted($saleOrder, $options, $check['messages'])) {
                 $messages = implode('; ', $check['messages']);
                 if ($creditService->policyEnabled()) {
-                    $messages .= ' — Owner, Super Admin atau Finance Manager dapat mengecualikan dengan alasan tercatat.';
+                    $messages .= ' — Peran dengan centang "Bypass SO" dapat mengecualikan dengan alasan tercatat.';
                 }
                 throw ValidationException::withMessages([
                     'customer_id' => $messages,

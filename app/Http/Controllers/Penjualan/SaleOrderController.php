@@ -347,6 +347,7 @@ class SaleOrderController extends Controller
             'name' => $p->name,
             'sell_price' => (float) $p->sell_price,
             'bottom_price' => ProductPriceLimitation::getMinimumAllowedPrice($p),
+            'bottom_price_tipe2' => ProductPriceLimitation::getMinimumAllowedPrice($p, new Customer(['is_tipe_2' => true])),
             'free_stock' => max(0.0, (float) ($freeStock[$p->id] ?? 0)),
             'uom' => $p->uom?->abbreviation ?? 'PCS',
             'tipe2_discount' => (float) ($p->productCategory?->diskon_tipe_2 ?? 0),
@@ -415,7 +416,7 @@ class SaleOrderController extends Controller
             $disc = (float) ($item['discount'] ?? 0);
             $qty = (float) $item['quantity'];
 
-            $message = $product ? ProductPriceLimitation::validatePrice($product, $unitPrice, $disc) : null;
+            $message = $product ? ProductPriceLimitation::validatePrice($product, $unitPrice, $disc, $customer) : null;
             $effective = $unitPrice * (1 - max(0.0, min(100.0, $disc)) / 100);
             $approvedFloor = $approvedQuotePrices[(int) $item['product_id']] ?? null;
             if ($message && ($approvedFloor === null || $effective + 0.005 < $approvedFloor)) {
@@ -675,7 +676,7 @@ class SaleOrderController extends Controller
             $unitPrice = (float) $item['unit_price'];
             $disc = (float) ($item['discount'] ?? 0);
             $qty = (float) $item['quantity'];
-            $message = $product ? ProductPriceLimitation::validatePrice($product, $unitPrice, $disc) : null;
+            $message = $product ? ProductPriceLimitation::validatePrice($product, $unitPrice, $disc, $customer) : null;
             $effective = $unitPrice * (1 - max(0.0, min(100.0, $disc)) / 100);
             $approvedFloor = $approvedQuotePrices[(int) $item['product_id']] ?? null;
             if ($message && ($approvedFloor === null || $effective + 0.005 < $approvedFloor)) {
@@ -940,6 +941,8 @@ class SaleOrderController extends Controller
             'canApprove' => $canApprove,
             'approveDenyReason' => $approveDenyReason,
             'creditBlock' => $creditBlock,
+            'overrides' => \App\Models\ApprovalOverride::query()->with('user:id,name')
+                ->where('document_type', 'sale_order')->where('document_id', $saleOrder->id)->latest('id')->get(),
             'canCashierVerify' => $canCashierVerify,
             'cashierOverride' => Auth::user()?->hasRole(SaleOrderCashierVerification::OVERRIDE_ROLES) ?? false,
             'titipBalance' => $saleOrder->isCod() && $saleOrder->customer_id ? \App\Models\Deposit::availableForCustomer((int) $saleOrder->customer_id) : null,

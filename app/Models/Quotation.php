@@ -221,12 +221,13 @@ class Quotation extends Model
      */
     public function hasBelowFloorPrice(): bool
     {
-        foreach ($this->quotationItem()->with('product')->get() as $item) {
+        $this->loadMissing('customer');
+        foreach ($this->quotationItem()->with('product.productCategory')->get() as $item) {
             if (! $item->product) {
                 continue;
             }
 
-            $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($item->product);
+            $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($item->product, $this->customer);
             if ($floor <= 0) {
                 continue;
             }

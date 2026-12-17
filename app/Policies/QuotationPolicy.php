@@ -138,6 +138,10 @@ class QuotationPolicy
         if (\App\Support\MenuAccess::isSuper($user)) {
             return true;
         }
+        // Centang "Penawaran Harga > Setujui harga di bawah batas" di Peran & Hak Akses
+        if (! \App\Support\Access::unmanaged($user) && \App\Support\Access::allows('penjualan.quotations.approve-below-floor', $user)) {
+            return true;
+        }
 
         // Permission belum tentu ada di DB (mis. sebelum migrasi jalan); jangan sampai melempar — anggap tak berizin.
         try {

@@ -374,9 +374,18 @@
         const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
         document.getElementById('tipe2Badge')?.classList.toggle('hidden', !(cid && tipe2CustomerIds.has(cid)));
     }
-    document.addEventListener('change', (e) => { if (e.target?.name === 'customer_id') refreshTipe2Badge(); });
+    document.addEventListener('change', (e) => {
+        if (e.target?.name !== 'customer_id') return;
+        refreshTipe2Badge();
+        if (typeof calculateTotals === 'function') calculateTotals();   // batas harga ikut tipe customer
+    });
     document.addEventListener('DOMContentLoaded', refreshTipe2Badge);
     document.addEventListener('alpine:initialized', refreshTipe2Badge);
+    /** Batas harga per customer: customer Tipe 2 boleh sampai harga Tipe 2 (Ko Handy 17 Des 2026). */
+    function bottomPrice(prod) {
+        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
+        return (cid && tipe2CustomerIds.has(cid) ? prod?.bottom_price_tipe2 : prod?.bottom_price) || 0;
+    }
     function tipe2Discount(prod) {
         const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
         return cid && tipe2CustomerIds.has(cid) ? (parseFloat(prod?.tipe2_discount) || 0) : 0;
@@ -693,7 +702,7 @@
         }
 
         const price = prod.sell_price || 0;
-        const bottom = prod.bottom_price || 0;
+        const bottom = bottomPrice(prod);
         const stock = prod.free_stock || 0;
         const uom = prod.uom || 'PCS';
         const sku = prod.sku || '-';
@@ -747,7 +756,7 @@
             subtotalBarang += lineSubtotal;
 
             if (prod) {
-                const bottom = prod.bottom_price || 0;
+                const bottom = bottomPrice(prod);
                 const stock = prod.free_stock || 0;
                 const floorInfo = document.getElementById(`item-floor-info-${idx}`);
                 const warningEl = document.getElementById(`item-stock-warning-${idx}`);

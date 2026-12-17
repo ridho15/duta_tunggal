@@ -51,6 +51,8 @@ return [
     'action_default_roles' => [
         'penjualan.laporan.margin' => ['Finance Manager', 'Accounting'],
         'penjualan.so.credit-override' => ['Finance Manager'],
+        'laporan.bypass.view' => [],
+        'penjualan.quotations.approve-below-floor' => [],
         // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
         'data.transfer.export' => ['Finance Manager', 'Accounting'],
         'data.transfer.import' => ['Finance Manager', 'Accounting'],
@@ -80,6 +82,8 @@ return [
                         'update' => ['Ubah', ['edit', 'update', 'revision'], ['update quotation']],
                         'request_approve' => ['Ajukan Approve', ['requestApprove'], ['request quotation']],
                         'approve' => ['Approve / Tolak', ['approve', 'reject'], ['response quotation']],
+                        // Harga efektif di bawah batas (customer biasa: harga batas; Tipe 2: harga Tipe 2). Ko Handy 17 Des 2026.
+                        'approve-below-floor' => ['Setujui harga di bawah batas', [], ['approve below-floor quotation']],
                         'convert' => ['Jadikan SO', ['convertToSaleOrder'], ['create sales order']],
                         'print' => ['Cetak', ['pdf'], ['view quotation']],
                     ]),
@@ -509,6 +513,12 @@ return [
                 'laporan.stok-lambat' => [
                     'label' => 'Modal Tertahan di Stok', 'prefix' => 'laporan.stok-lambat',
                     'default_from' => ['laporan.financial'],
+                    'actions' => ['view' => ['Lihat', ['index']]],
+                ],
+                // Ko Handy 16 Des 2026: hanya Owner/Super Admin, peran lain bila dicentang Owner
+                'laporan.bypass' => [
+                    'label' => 'Laporan Bypass / Pengecualian', 'prefix' => 'laporan.bypass',
+                    'export_suffixes' => ['excel'],
                     'actions' => ['view' => ['Lihat', ['index']]],
                 ],
                 'laporan.penjualan-detail' => [

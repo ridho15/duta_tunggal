@@ -291,6 +291,21 @@
 
         <!-- Kolom Kanan: Dokumen Terkait -->
         <aside class="w-full lg:w-[320px] shrink-0 flex flex-col gap-4">
+            @if(($overrides ?? collect())->isNotEmpty())
+                <section class="bg-amber-50 border border-amber-300 rounded-2xl p-5 flex flex-col gap-2.5 text-xs text-amber-950" aria-labelledby="so-bypass">
+                    <h2 id="so-bypass" class="m-0 text-sm font-bold text-amber-950">Disetujui dengan pengecualian</h2>
+                    @foreach($overrides as $ov)
+                        <div class="{{ $loop->first ? '' : 'pt-2.5 border-t border-amber-200' }}">
+                            <div class="font-semibold">{{ \App\Services\Reports\Center\OverrideReport::kindLabel($ov->context['kind'] ?? null) }}</div>
+                            <div>oleh <span class="font-semibold">{{ $ov->user?->name ?? '(user dihapus)' }}</span>, {{ $ov->created_at?->translatedFormat('j M Y, H:i') }}</div>
+                            <div class="mt-1 break-words">Alasan: {{ $ov->reason }}</div>
+                        </div>
+                    @endforeach
+                    @accessRoute('laporan.bypass.index')
+                        <a href="{{ route('laporan.bypass.index') }}" class="font-bold text-amber-900 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/40 rounded">Lihat Laporan Bypass</a>
+                    @endaccessRoute
+                </section>
+            @endif
             <!-- Card Dokumen Terkait -->
             <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm flex flex-col gap-3">
                 <h2 class="m-0 text-base font-bold text-gray-900 border-b border-gray-100 pb-2.5">Dokumen Terkait</h2>

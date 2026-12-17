@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cabang;
 use App\Services\Reports\Center\BusinessSummaryReport;
 use App\Services\Reports\Center\ProfitabilityReport;
+use App\Services\Reports\Center\OverrideReport;
 use App\Services\Reports\Center\SlowStockReport;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -113,6 +114,47 @@ class OwnerReportController extends Controller
             'rows' => ($top ?? $report->rows($cabangId, $bucket))->paginate(25)->withQueryString(),
             'salesTotal' => $top ? (float) DB::query()->fromSub(clone $top, 't')->sum('sales') : 0.0,
         ]);
+    }
+
+    private function overrideFilters(Request $request): array
+    {
+        $data = $request->validate([
+            'dari' => ['nullable', 'date'], 'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+            'user_id' => ['nullable', 'integer'], 'cabang_id' => ['nullable', 'integer'],
+            'jenis' => ['nullable', 'in:' . implode(',', array_keys(OverrideReport::KINDS))],
+        ], ['sampai.after_or_equal' => 'Tanggal "sampai" harus sama atau setelah tanggal "dari".']);
+
+        return [
+            'from' => $data['dari'] ?? now()->startOfMonth()->toDateString(),
+            'to' => $data['sampai'] ?? now()->toDateString(),
+            'user_id' => $data['user_id'] ?? null,
+            'jenis' => $data['jenis'] ?? null,
+            'cabang_id' => $this->cabangFilter($request),
+        ];
+    }
+
+    public function overrides(Request $request, OverrideReport $report): View
+    {
+        $filters = $this->overrideFilters($request);
+
+        return view('laporan.pusat.bypass', [
+            'filters' => $filters, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
+            'users' => \App\Models\User::query()->whereIn('id', DB::table('approval_overrides')->select('user_id'))->orderBy('name')->get(['id', 'name']),
+            'rows' => $report->query($filters)->paginate(25)->withQueryString(),
+        ]);
+    }
+
+    public function overridesExcel(Request $request, OverrideReport $report): BinaryFileResponse
+    {
+        $filters = $this->overrideFilters($request);
+        $rows = $report->query($filters)->limit(50000)->get()->map(fn ($r) => [
+            \Carbon\Carbon::parse($r->created_at)->format('d/m/Y H:i'), $r->user_name, OverrideReport::kindLabel($r->kind),
+            OverrideReport::docLabel($r->document_type) . ' ' . ($r->document_number ?? '#' . $r->document_id),
+            $r->customer_name ?? '', $r->amount !== null ? (float) $r->amount : '', $r->reason,
+        ])->all();
+
+        return self::excel(['Tanggal & jam', 'User', 'Jenis', 'Dokumen', 'Customer', 'Nilai', 'Alasan'], $rows,
+            'Laporan Bypass ' . $filters['from'] . ' s.d. ' . $filters['to'], 'laporan-bypass-' . $filters['from'] . '-' . $filters['to'] . '.xlsx');
     }
 
     // ---------------------------------------------------------------- Excel (ikut centang Export)

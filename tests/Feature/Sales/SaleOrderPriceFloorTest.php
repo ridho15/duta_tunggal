@@ -111,3 +111,79 @@ it('SO yang masih punya DO aktif tidak bisa dibatalkan; setelah DO ditutup bisa'
     $service->cancel($so->fresh());
     expect($so->fresh()->status)->toBe('canceled');
 });
+
+/** Kategori dengan diskon Tipe 2 20% → harga Tipe 2 Rp 8.000 (di bawah harga batas Rp 9.000). */
+function floorTipe2(array &$ctx, bool $tipe2 = true, float $diskon = 20): void
+{
+    $cat = \App\Models\ProductCategory::create(['name' => 'Kat Tipe 2 ' . uniqid(), 'kode' => 'T2' . random_int(100, 999), 'kenaikan_harga' => 0, 'diskon_tipe_2' => $diskon]);
+    $ctx['product']->forceFill(['product_category_id' => $cat->id])->save();
+    $ctx['customer']->forceFill(['is_tipe_2' => $tipe2])->save();
+}
+
+it('3 level harga: customer Tipe 2 boleh sampai harga Tipe 2, di bawahnya ditolak; customer biasa tetap di harga batas', function () {
+    $ctx = floorContext();
+    floorTipe2($ctx);
+
+    // Tipe 2: Rp 8.000 (= harga Tipe 2) lolos walau di bawah harga batas Rp 9.000
+    $this->actingAs($ctx['user'])->post(route('penjualan.so.store'), floorPayload($ctx, 8000))->assertSessionHasNoErrors();
+    expect(SaleOrder::count())->toBe(1);
+
+    // Di bawah harga Tipe 2 ditolak, pesannya menyebut Tipe 2
+    $this->post(route('penjualan.so.store'), floorPayload($ctx, 7900))->assertSessionHasErrors('items.0.unit_price');
+    expect(session('errors')->first('items.0.unit_price'))->toContain('Tipe 2');
+
+    // Customer yang sama tanpa centang Tipe 2: Rp 8.500 ditolak (batas Rp 9.000)
+    $ctx['customer']->forceFill(['is_tipe_2' => false])->save();
+    $this->post(route('penjualan.so.store'), floorPayload($ctx, 8500))->assertSessionHasErrors('items.0.unit_price');
+    expect(SaleOrder::count())->toBe(1);
+});
+
+it('harga Tipe 2 lebih tinggi dari harga batas: Tipe 2 tetap boleh sampai harga batas; modal tetap batas mutlak', function () {
+    $ctx = floorContext();
+    floorTipe2($ctx, true, 5);   // harga Tipe 2 Rp 9.500 > harga batas Rp 9.000
+    $p = $ctx['product']->fresh();
+    $tipe2 = $ctx['customer']->fresh();
+    expect(\App\Support\ProductPriceLimitation::getMinimumAllowedPrice($p, $tipe2))->toBe(9000.0);
+
+    $ctx['product']->productCategory->update(['diskon_tipe_2' => 50]);   // harga Tipe 2 Rp 5.000 < modal Rp 6.000
+    expect(\App\Support\ProductPriceLimitation::getMinimumAllowedPrice($ctx['product']->fresh(), $tipe2))->toBe(6000.0)
+        ->and(\App\Support\ProductPriceLimitation::getMinimumAllowedPrice($ctx['product']->fresh()))->toBe(9000.0);
+});
+
+it('penawaran Tipe 2 di bawah harga Tipe 2: hanya peran dengan centang yang bisa approve, dan tercatat di Laporan Bypass', function () {
+    $ctx = floorContext();
+    floorTipe2($ctx);
+    $idr = Currency::firstOrCreate(['code' => 'IDR'], ['name' => 'Rupiah', 'symbol' => 'Rp', 'to_rupiah' => 1]);
+    $make = function (float $price) use ($ctx, $idr) {
+        $q = Quotation::create([
+            'quotation_number' => 'QO-T2-' . uniqid(), 'customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id,
+            'date' => now()->toDateString(), 'valid_until' => now()->addDays(30)->toDateString(), 'currency_id' => $idr->id,
+            'status' => Quotation::STATUS_REQUEST_APPROVE, 'total_amount' => $price * 2,
+        ]);
+        QuotationItem::create(['quotation_id' => $q->id, 'product_id' => $ctx['product']->id, 'quantity' => 2, 'unit_price' => $price, 'discount' => 0, 'tax' => 0, 'tax_type' => 'None', 'total_price' => $price * 2]);
+
+        return $q->fresh();
+    };
+
+    expect($make(8000)->hasBelowFloorPrice())->toBeFalse();   // tepat harga Tipe 2
+    $below = $make(7500);
+    expect($below->hasBelowFloorPrice())->toBeTrue();
+
+    $manager = ctlUser($ctx, 'Sales Manager');
+    expect(app(\App\Policies\QuotationPolicy::class)->mayApproveBelowFloor($manager))->toBeFalse();
+
+    $role = \Spatie\Permission\Models\Role::findByName('Sales Manager', 'web');
+    \App\Support\AccessDefaults::ensurePermissions();
+    \App\Support\AccessDefaults::installFor($role);
+    $role->givePermissionTo(\App\Support\Access::PREFIX . 'penjualan.quotations.approve-below-floor');
+    \App\Support\Access::flush();
+    app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+    expect(app(\App\Policies\QuotationPolicy::class)->mayApproveBelowFloor($manager->fresh()))->toBeTrue();
+
+    $this->actingAs(ctlUser($ctx, 'Owner'));
+    app(\App\Services\QuotationService::class)->approve($below);
+    $log = \App\Models\ApprovalOverride::where('document_type', 'quotation')->where('document_id', $below->id)->sole();
+    expect($log->context['kind'])->toBe('below_floor_price')
+        ->and($log->reason)->toContain('Tipe 2')
+        ->and(\App\Services\Reports\Center\OverrideReport::kindLabel('below_floor_price'))->toContain('di bawah harga batas');
+});
