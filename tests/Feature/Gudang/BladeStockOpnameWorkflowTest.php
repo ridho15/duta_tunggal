@@ -205,6 +205,69 @@ class BladeStockOpnameWorkflowTest extends TestCase
         $this->assertNull($item->physical_qty);
     }
 
+    public function test_starting_physical_count_on_empty_warehouse_loads_active_products_only(): void
+    {
+        $activeProduct = Product::create([
+            'sku' => 'OPN-EMPTY-ACT-' . uniqid(),
+            'name' => 'Produk Aktif Gudang Kosong',
+            'kode_merk' => 'MRK-OPN',
+            'product_category_id' => $this->category->id,
+            'uom_id' => $this->uom->id,
+            'is_active' => true,
+            'price_buy' => 10000,
+            'cost_price' => 12500,
+            'price_sell' => 15000,
+        ]);
+
+        $inactiveProduct = Product::create([
+            'sku' => 'OPN-EMPTY-OFF-' . uniqid(),
+            'name' => 'Produk Nonaktif Gudang Kosong',
+            'kode_merk' => 'MRK-OPN',
+            'product_category_id' => $this->category->id,
+            'uom_id' => $this->uom->id,
+            'is_active' => false,
+            'price_buy' => 10000,
+            'cost_price' => 12500,
+            'price_sell' => 15000,
+        ]);
+
+        // Gudang baru setelah produk sudah ada belum memiliki baris inventory_stocks
+        $emptyWarehouse = Warehouse::factory()->create([
+            'kode' => 'GDG-OPN-KOSONG-' . uniqid(),
+            'name' => 'Gudang Kosong Opname',
+            'cabang_id' => $this->cabang->id,
+            'status' => 1,
+        ]);
+
+        // Pastikan gudang kosong (tanpa baris inventory_stocks agar cabang fallback active() teruji)
+        InventoryStock::where('warehouse_id', $emptyWarehouse->id)->delete();
+
+        $this->assertSame(0, InventoryStock::where('warehouse_id', $emptyWarehouse->id)->count());
+
+        $opname = StockOpname::create([
+            'opname_number' => 'OPN-EMPTY-' . uniqid(),
+            'opname_date' => now()->format('Y-m-d'),
+            'warehouse_id' => $emptyWarehouse->id,
+            'status' => 'draft',
+            'created_by' => $this->authorizedUser->id,
+        ]);
+
+        $response = $this->actingAs($this->authorizedUser)
+            ->post(route('gudang.opname.start', $opname));
+
+        $response->assertRedirect(route('gudang.opname.show', $opname));
+        $response->assertSessionMissing('error');
+
+        $freshOpname = $opname->fresh();
+        $this->assertSame('in_progress', $freshOpname->status);
+
+        $activeItem = $freshOpname->items()->where('product_id', $activeProduct->id)->first();
+        $this->assertNotNull($activeItem);
+        $this->assertEquals(0, (float) $activeItem->system_qty);
+        $this->assertEquals(12500, (float) $activeItem->average_cost);
+        $this->assertNull($freshOpname->items()->where('product_id', $inactiveProduct->id)->first());
+    }
+
     public function test_user_can_save_physical_counts_and_variance_is_computed(): void
     {
         $product = $this->createTestProduct('OPN-SKU-02', 'Barang Opname 2', 50000);

@@ -139,7 +139,7 @@ class PurchaseInvoiceController extends Controller
                   ->orWhere('supplier_invoice_number', 'like', "%{$search}%")
                   ->orWhere('tax_invoice_number', 'like', "%{$search}%")
                   ->orWhere('supplier_name', 'like', "%{$search}%")
-                  ->orWhereHas('supplier', fn ($sq) => $sq->where('perusahaan', 'like', "%{$search}%")->orWhere('name', 'like', "%{$search}%"));
+                  ->orWhereHas('supplier', fn ($sq) => $sq->where('perusahaan', 'like', "%{$search}%"));
             });
         }
 

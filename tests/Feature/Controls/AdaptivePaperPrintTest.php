@@ -61,21 +61,18 @@ const AP_A4 = '595x842';
 
 it('invoice dengan sedikit baris dicetak di 1 halaman A5 landscape', function () {
     $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
-    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-1.pdf', $pdf);
     expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
 });
 
 it('invoice yang tidak muat di A5 dicetak di A4 portrait', function () {
     apAddRows($this->inv, 14);
     $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
-    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-14.pdf', $pdf);
     expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A4]]);
 });
 
 it('invoice yang melebihi 1 halaman A4 dicetak beberapa halaman A4 seragam', function () {
     apAddRows($this->inv, 70);
     $pdf = $this->get(route('penjualan.invoices.pdf', $this->inv->id))->assertOk()->getContent();
-    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/inv-70.pdf', $pdf);
     $info = apPages($pdf);
     expect($info['pages'])->toBeGreaterThan(1)->and($info['sizes'])->toBe([AP_A4]);
 });
@@ -83,14 +80,12 @@ it('invoice yang melebihi 1 halaman A4 dicetak beberapa halaman A4 seragam', fun
 it('surat jalan dengan sedikit baris dicetak di A5, yang panjang di A4 seragam', function () {
     $sj = SuratJalan::latest('id')->firstOrFail();
     $pdf = $this->get(route('penjualan.sj.pdf', $sj->id))->assertOk()->getContent();
-    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/sj-1.pdf', $pdf);
     expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
 
     $base = DeliveryOrderItem::where('delivery_order_id', $sj->deliveryOrder()->first()->id)->firstOrFail();
     $row = collect($base->getAttributes())->except('id')->all();
     \Illuminate\Support\Facades\DB::table($base->getTable())->insert(array_fill(0, 59, $row));
     $pdf = $this->get(route('penjualan.sj.pdf', $sj->id))->assertOk()->getContent();
-    file_put_contents('/tmp/claude-0/s/671395866206/scratchpad/paper/sj-60.pdf', $pdf);
     $info = apPages($pdf);
     expect($info['pages'])->toBeGreaterThan(1)->and($info['sizes'])->toBe([AP_A4]);
 });
