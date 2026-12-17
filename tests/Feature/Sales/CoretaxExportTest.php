@@ -351,7 +351,6 @@ it('customer PRI (perorangan) diekspor dengan NIK: kolom NPWP 0000, Jenis ID Nat
         ->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'NIK customer perorangan'));
 });
 
-<<<<<<< HEAD
 it('ekspor faktur mewarisi kode Coretax kategori bila produk masih 000000 atau kosong', function () {
     $cat = ProductCategory::findOrFail($this->ctx['product']->product_category_id);
     $cat->update(['coretax_code' => '741100']);
@@ -366,7 +365,8 @@ it('ekspor faktur mewarisi kode Coretax kategori bila produk masih 000000 atau k
 
     expect($d->getCell('C2')->getValue())->toBe('741100')
         ->and($d->getCell('C2')->getDataType())->toBe('s');
-=======
+});
+
 it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-20261214-0056 & 0007, selisih Rp 1)', function () {
     $d = ctaxInvoice($this->ctx, 'INV/UJI/0056', $this->so, 'Eksklusif', [
         ['quantity' => 100, 'price' => 92666.66, 'subtotal' => 9266666, 'tax_amount' => 1019334, 'total' => 10286000, 'tax_rate' => 11],
@@ -385,5 +385,4 @@ it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-2026
     }
     expect((float) $det->getCell('L2')->getValue())->toBe(1019334.0)
         ->and((float) $det->getCell('L3')->getValue())->toBe(2201182.0);
->>>>>>> 5cab2b8949618779fd8912e153f6b474f1cf3179
 });

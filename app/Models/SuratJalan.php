@@ -260,6 +260,23 @@ class SuratJalan extends Model
 
     public function isInvoiced(): bool
     {
-        return $this->invoices()->exists();
+        return Invoice::where(function ($q) {
+            $q->where(function ($inner) {
+                $inner->where('from_model_type', self::class)
+                      ->where('from_model_id', $this->id);
+            })->orWhereJsonContains('surat_jalan_ids', (int) $this->id)
+              ->orWhereJsonContains('surat_jalan_ids', (string) $this->id);
+        })->where(function ($q) {
+            // Faktur aktif, atau faktur yang dibatalkan karena retur penjualan penuh (punya CustomerReturn aktif/selesai):
+            // Surat Jalan tetap dianggap sudah difakturkan agar tidak terfaktur ganda pasca-retur.
+            $q->whereNotIn('status', [Invoice::STATUS_CANCELLED, 'canceled'])
+              ->orWhereExists(function ($sub) {
+                  $sub->selectRaw('1')
+                      ->from('customer_returns')
+                      ->whereColumn('customer_returns.invoice_id', 'invoices.id')
+                      ->whereNull('customer_returns.deleted_at')
+                      ->where('customer_returns.status', '!=', 'rejected');
+              });
+        })->exists();
     }
 }

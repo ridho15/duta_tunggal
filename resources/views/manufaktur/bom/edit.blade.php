@@ -122,7 +122,7 @@
                                 :value="old('product_id', $billOfMaterial->product_id)"
                                 placeholder="Pilih produk"
                                 :required="true"
-                                hint="Hanya produk yang dicentang &quot;Barang Jadi (hasil produksi)&quot; di Master Produk."
+                                hint='Hanya produk yang dicentang "Barang Jadi (hasil produksi)" di Master Produk.'
                             />
                         </div>
 
