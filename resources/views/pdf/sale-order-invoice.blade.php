@@ -38,7 +38,7 @@
         .totals-table .total-row td { border-top: 1.5px solid #000; font-weight: bold; font-size: {{ $fs + 1 }}pt; padding-top: 2px; }
         .small { font-size: {{ $fs - 1 }}pt; }
         .sign td { text-align: center; vertical-align: top; border: none; padding: 0 6px; }
-        .sign .space { height: {{ $isA5 ? 30 : 48 }}px; }
+        .sign .space { height: {{ $isA5 ? 26 : 30 }}mm; } /* ruang meterai tempel (40 x 25 mm) + tanda tangan, semua invoice (Ko Handy 18 Des 2026) */
         .sign .line { border-top: 1px solid #000; padding-top: 2px; }
         .bottom-block { page-break-inside: avoid; }
     </style>
