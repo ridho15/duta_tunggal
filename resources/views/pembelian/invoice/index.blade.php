@@ -49,7 +49,7 @@
         {{-- Hutang Belum Dibayar --}}
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-gray-500">Belum Dibayar (Unpaid)</span>
+                <span class="text-xs font-bold text-gray-500">Belum Dibayar (sisa hutang)</span>
                 <span class="p-2 bg-amber-50 text-amber-600 rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -73,9 +73,9 @@
                 </span>
             </div>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-bold text-red-600">{{ formatNumber($kpi['overdue_count'] ?? 0) }}</span>
-                <span class="text-xs font-semibold text-red-700 bg-red-100 px-1.5 py-0.5 rounded">Perhatian</span>
+                <span class="text-xl font-bold text-red-600">Rp {{ number_format($kpi['overdue_amount'] ?? 0, 0, ',', '.') }}</span>
             </div>
+            <span class="text-xs text-gray-500 mt-1 block">{{ formatNumber($kpi['overdue_count'] ?? 0) }} faktur lewat jatuh tempo, sisa hutang</span>
         </div>
 
         {{-- Faktur Lunas --}}
@@ -92,6 +92,7 @@
                 <span class="text-2xl font-bold text-gray-900">{{ formatNumber($kpi['paid_count'] ?? 0) }}</span>
                 <span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-1.5 py-0.5 rounded">Lunas</span>
             </div>
+            <span class="text-xs text-gray-500 mt-1 block">{{ ($dateFrom || $dateTo) ? 'Tanggal faktur ' . ($dateFrom ? \Carbon\Carbon::parse($dateFrom)->format('d/m/Y') : 'awal') . ' s.d. ' . ($dateTo ? \Carbon\Carbon::parse($dateTo)->format('d/m/Y') : 'sekarang') : 'Semua periode, termasuk data migrasi V1. Pilih rentang tanggal untuk per periode.' }}</span>
         </div>
     </div>
 
@@ -247,8 +248,17 @@
                             <td class="py-3 px-4">
                                 <span class="text-xs text-gray-600">{{ $inv->cabang?->name ?? '-' }}</span>
                             </td>
-                            <td class="py-3 px-4 text-right font-bold text-gray-900">
-                                Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
+                            @php
+                                $curCode = strtoupper((string) ($inv->currency?->code ?? ''));
+                                $isForeign = ($curCode !== '' && $curCode !== 'IDR') || (float) $inv->exchange_rate > 1;
+                            @endphp
+                            <td class="py-3 px-4 text-right font-bold text-gray-900 whitespace-nowrap">
+                                @if ($isForeign)
+                                    {{ $curCode !== '' && $curCode !== 'IDR' ? $curCode : 'Valas' }} {{ number_format((float) $inv->total, 2, ',', '.') }}
+                                    <span class="block text-[11px] font-medium text-gray-500">≈ Rp {{ number_format((float) ($inv->accountPayable?->total ?: (float) $inv->total * (float) $inv->exchange_rate), 0, ',', '.') }}</span>
+                                @else
+                                    Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
+                                @endif
                             </td>
                             <td class="py-3 px-4 text-right font-bold {{ $remaining > 0 ? 'text-amber-700' : 'text-[#15803d]' }}">
                                 Rp {{ number_format((float)$remaining, 0, ',', '.') }}
