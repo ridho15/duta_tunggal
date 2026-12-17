@@ -278,7 +278,7 @@ class QuotationController extends Controller
             if ($validated['action'] === 'request_approve') {
                 $this->quotationService->requestApprove($quotation);
                 return redirect()->route('penjualan.quotations.show', $quotation)
-                    ->with('success', "Penawaran {$quotation->quotation_number} berhasil dibuat dan diajukan persetujuan.");
+                    ->with('success', "Penawaran {$quotation->quotation_number} berhasil dibuat" . self::submittedText($quotation));
             }
 
             return redirect()->route('penjualan.quotations.show', $quotation)
@@ -438,7 +438,7 @@ $this->assertNotBelowCostPrice($validated['items']);
             if ($validated['action'] === 'request_approve') {
                 $this->quotationService->requestApprove($quotation);
                 return redirect()->route('penjualan.quotations.show', $quotation)
-                    ->with('success', "Penawaran {$quotation->quotation_number} berhasil diperbarui dan diajukan persetujuan.");
+                    ->with('success', "Penawaran {$quotation->quotation_number} berhasil diperbarui" . self::submittedText($quotation));
             }
 
             return redirect()->route('penjualan.quotations.show', $quotation)
@@ -480,7 +480,15 @@ $this->assertNotBelowCostPrice($validated['items']);
         $this->quotationService->requestApprove($quotation);
 
         return redirect()->route('penjualan.quotations.show', $quotation)
-            ->with('success', "Penawaran {$quotation->quotation_number} berhasil diajukan untuk persetujuan.");
+            ->with('success', "Penawaran {$quotation->quotation_number}" . self::submittedText($quotation));
+    }
+
+    /** Akhir pesan setelah diajukan: disetujui otomatis atau menunggu approval. */
+    private static function submittedText(Quotation $quotation): string
+    {
+        return $quotation->status === Quotation::STATUS_APPROVE
+            ? ' dan langsung disetujui otomatis karena semua harga sesuai batas.'
+            : ' dan diajukan untuk persetujuan.';
     }
 
     /**

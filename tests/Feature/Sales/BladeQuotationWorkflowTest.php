@@ -236,13 +236,18 @@ class BladeQuotationWorkflowTest extends TestCase
 
         $quotation = Quotation::where('quotation_number', $payload['quotation_number'])->first();
         $this->assertNotNull($quotation);
-        $this->assertEquals(Quotation::STATUS_REQUEST_APPROVE, $quotation->status);
+        // Harga sesuai batas: langsung disetujui otomatis (Ko Handy 17 Des 2026); pengaju tetap tercatat
+        $this->assertEquals(Quotation::STATUS_APPROVE, $quotation->status);
+        $this->assertNull($quotation->approve_by);
+        $this->assertNotNull($quotation->auto_approved_reason);
         $this->assertEquals($this->authorizedUser->id, $quotation->request_approve_by);
         $this->assertNotNull($quotation->request_approve_at);
+        $response->assertSessionHas('success', fn ($m) => str_contains($m, 'disetujui otomatis'));
     }
 
     public function test_user_can_request_approval_from_draft(): void
     {
+        \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_ENABLED, '0');   // alur approval manual
         $product = $this->createTestProduct('QO-SKU-REQ2', 'Produk Request 2', 50000);
 
         $quotation = Quotation::create([

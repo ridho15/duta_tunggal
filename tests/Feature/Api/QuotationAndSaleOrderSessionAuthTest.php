@@ -149,6 +149,7 @@ class QuotationAndSaleOrderSessionAuthTest extends TestCase
             ],
         ];
 
+        \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_ENABLED, '0');   // alur approval manual
         $response = $this->actingAs($salesUser)->postJson('/api/v1/quotations', $payload);
 
         $response->assertStatus(200)

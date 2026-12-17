@@ -187,3 +187,45 @@ it('penawaran Tipe 2 di bawah harga Tipe 2: hanya peran dengan centang yang bisa
         ->and($log->reason)->toContain('Tipe 2')
         ->and(\App\Services\Reports\Center\OverrideReport::kindLabel('below_floor_price'))->toContain('di bawah harga batas');
 });
+
+it('approve otomatis penawaran: harga sesuai batas langsung Disetujui; di bawah batas, di atas batas nilai, atau dimatikan tetap menunggu', function () {
+    $ctx = floorContext();
+    floorTipe2($ctx);   // Tipe 2: batas Rp 8.000
+    $idr = Currency::firstOrCreate(['code' => 'IDR'], ['name' => 'Rupiah', 'symbol' => 'Rp', 'to_rupiah' => 1]);
+    $this->actingAs($ctx['user']);
+    $submit = function (float $price) use ($ctx, $idr) {
+        $q = Quotation::create([
+            'quotation_number' => 'QO-AUTO-' . uniqid(), 'customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id,
+            'date' => now()->toDateString(), 'valid_until' => now()->addDays(30)->toDateString(), 'currency_id' => $idr->id,
+            'status' => Quotation::STATUS_DRAFT, 'total_amount' => $price * 2,
+        ]);
+        QuotationItem::create(['quotation_id' => $q->id, 'product_id' => $ctx['product']->id, 'quantity' => 2, 'unit_price' => $price, 'discount' => 0, 'tax' => 0, 'tax_type' => 'None', 'total_price' => $price * 2]);
+        app(\App\Services\QuotationService::class)->requestApprove($q);
+
+        return $q->fresh();
+    };
+
+    $ok = $submit(8000);   // tepat harga Tipe 2
+    expect($ok->status)->toBe(Quotation::STATUS_APPROVE)
+        ->and($ok->approve_by)->toBeNull()
+        ->and($ok->auto_approved_reason)->toContain('Tipe 2');
+
+    expect($submit(7900)->status)->toBe(Quotation::STATUS_REQUEST_APPROVE);   // di bawah harga Tipe 2
+
+    \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_MAX, '10000');   // nilai 16.000 > batas 10.000
+    expect($submit(8000)->status)->toBe(Quotation::STATUS_REQUEST_APPROVE);
+
+    \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_MAX, '0');
+    \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_ENABLED, '0');
+    expect($submit(9000)->status)->toBe(Quotation::STATUS_REQUEST_APPROVE);
+});
+
+it('Owner mengatur approve otomatis penawaran di Aturan Persetujuan', function () {
+    $ctx = floorContext();
+    $this->actingAs(ctlUser($ctx, 'Owner'))->put(route('settings.approval-rules.auto-so'), [
+        'auto_max' => '0', 'quote_auto_present' => '1', 'quote_auto_max' => '25.000.000',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect(\App\Services\QuotationAutoApproval::enabled())->toBeFalse()   // centang tidak dikirim = dimatikan
+        ->and(\App\Services\QuotationAutoApproval::maxAmount())->toBe(25000000.0);
+});

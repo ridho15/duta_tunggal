@@ -25,13 +25,18 @@ class QuotationService
         ]);
     }
 
+    /** Ajukan persetujuan; penawaran yang semua harganya sesuai batas langsung disetujui otomatis (QuotationAutoApproval). */
     public function requestApprove($quotation)
     {
-        return $quotation->update([
+        $updated = $quotation->update([
             'status' => 'request_approve',
             'request_approve_by' => Auth::user()->id,
             'request_approve_at' => Carbon::now()
         ]);
+        app(QuotationAutoApproval::class)->attempt($quotation->fresh());
+        $quotation->refresh();
+
+        return $updated;
     }
 
     /**

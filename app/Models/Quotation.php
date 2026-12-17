@@ -191,6 +191,7 @@ class Quotation extends Model
         'reject_at',
         'approve_by',
         'approve_at',
+        'auto_approved_reason',
         'cabang_id',
         'revision_of_id',
         'revision_no',

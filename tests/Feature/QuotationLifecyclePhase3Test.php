@@ -308,6 +308,7 @@ it('T1: API quotation — request_approve butuh izin request-approve; hasilnya l
         ->postJson('/api/v1/quotations', phase3ApiPayload($noPermission, ['status' => 'request_approve']))
         ->assertStatus(403);
 
+    \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_ENABLED, '0');   // alur approval manual
     $ctx = phase3Context('draft');
     $payload = phase3ApiPayload($ctx, ['status' => 'request_approve']);
     $id = $this->actingAs($ctx['user'])->postJson('/api/v1/quotations', $payload)->assertOk()->json('data.id');

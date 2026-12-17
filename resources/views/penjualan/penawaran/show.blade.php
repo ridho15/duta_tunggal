@@ -149,6 +149,10 @@
     </div>
 
 
+    @if($quotation->auto_approved_reason && $quotation->status === 'approve')
+        <p class="text-xs sm:text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5"><b>Disetujui otomatis oleh sistem.</b> {{ $quotation->auto_approved_reason }}</p>
+    @endif
+
     {{-- Status Banner Info (if expired, rejected, superseded, or has active SO) --}}
     @if($isExpired)
         <div class="p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-800 flex items-start gap-3 shadow-sm">
@@ -256,7 +260,7 @@
                 @if($quotation->approve_at)
                     <div class="flex justify-between">
                         <span class="text-gray-500">Disetujui Oleh:</span>
-                        <span class="font-bold text-[#15803d]">{{ $quotation->approveBy->name ?? 'Manajer' }} (<span class="font-mono">{{ \Carbon\Carbon::parse($quotation->approve_at)->format('d/m/Y') }}</span>)</span>
+                        <span class="font-bold text-[#15803d]">{{ $quotation->approve_by ? ($quotation->approveBy->name ?? 'Manajer') : 'Sistem (otomatis)' }} (<span class="font-mono">{{ \Carbon\Carbon::parse($quotation->approve_at)->format('d/m/Y') }}</span>)</span>
                     </div>
                 @endif
                 @if($quotation->reject_at)
