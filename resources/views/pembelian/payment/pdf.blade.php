@@ -245,6 +245,12 @@
     </style>
 </head>
 <body>
+@php
+    $fxCode = $payment->foreignCurrencyCode();
+    $fx = fn ($amount) => $fxCode !== null
+        ? $fxCode . ' ' . number_format((float) $amount, 2, ',', '.')
+        : \App\Helpers\MoneyHelper::rupiah($amount);
+@endphp
     @php
         $st = strtolower((string)$payment->status);
     @endphp
@@ -371,10 +377,10 @@
                         <br><span style="color: #718096; font-size: 8.5px;">Due: {{ $inv?->due_date ? \Carbon\Carbon::parse($inv->due_date)->format('d/m/Y') : '-' }}</span>
                     </td>
                     <td style="text-align: right;">
-                        {{ \App\Helpers\MoneyHelper::rupiah($inv?->total ?? 0) }}
+                        {{ $fx($inv?->total ?? 0) }}
                     </td>
                     <td style="text-align: right; font-weight: bold; color: #15803d;">
-                        {{ \App\Helpers\MoneyHelper::rupiah($detail->amount) }}
+                        {{ $fx($detail->amount) }}
                     </td>
                 </tr>
             @empty
@@ -393,7 +399,7 @@
         @if ($pph23 > 0)
         <tr>
             <td class="total-label">PELUNASAN HUTANG:</td>
-            <td class="total-value" style="width: 25%;">{{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}</td>
+            <td class="total-value" style="width: 25%;">{{ $fx($payment->total_payment) }}</td>
         </tr>
         <tr>
             <td class="total-label">DIPOTONG PPh 23:</td>
@@ -403,9 +409,15 @@
         <tr>
             <td class="total-label">TOTAL PENGELUARAN KAS / BANK:</td>
             <td class="total-value" style="width: 25%;">
-                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment - $pph23) }}
+                {{ $fx($payment->total_payment - $pph23) }}
             </td>
         </tr>
+        @if ($fxCode !== null)
+        <tr>
+            <td class="total-label">SETARA RUPIAH:</td>
+            <td class="total-value" style="width: 25%;">{{ \App\Helpers\MoneyHelper::rupiah($payment->totalPaymentIdr()) }}</td>
+        </tr>
+        @endif
     </table>
 
     {{-- Catatan --}}

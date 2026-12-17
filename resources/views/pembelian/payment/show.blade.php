@@ -9,6 +9,11 @@
     $isCancelled = ($st === 'cancelled');
     $isPaid = ($st === 'paid');
     $isPartial = ($st === 'partial');
+    $isSettledInstallment = $payment->isSettledInstallment();
+    $fxCode = $payment->foreignCurrencyCode();
+    $fx = fn ($amount, ?string $code) => $code !== null
+        ? $code . ' ' . number_format((float) $amount, 2, ',', '.')
+        : \App\Helpers\MoneyHelper::rupiah($amount);
 @endphp
 
 <div class="space-y-6" x-data="{ 
@@ -23,11 +28,15 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-[#15803d] font-bold">{{ $payment->payment_number }}</span>
             </div>
-            <div class="flex items-center gap-3">
-                <h1 class="text-xl font-semibold text-gray-900">{{ $payment->payment_number }}</h1>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 class="text-xl font-semibold text-gray-900 break-all">{{ $payment->payment_number }}</h1>
                 @if ($isPaid)
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                         Lunas
+                    </span>
+                @elseif ($isSettledInstallment)
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                        Cicilan · faktur sudah lunas
                     </span>
                 @elseif ($isPartial)
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
@@ -166,7 +175,7 @@
                     <p class="text-xs font-bold {{ $isPaid ? 'text-emerald-800' : ($isCancelled ? 'text-rose-700' : 'text-gray-400') }}">
                         {{ $isCancelled ? 'Dibatalkan' : ($isPaid ? '4. Lunas Sempurna' : '4. Status Akhir') }}
                     </p>
-                    <p class="text-[11px] text-gray-400">{{ $isCancelled ? 'Jurnal & AP direversalkan' : ($isPaid ? 'Siklus pembayaran selesai' : 'Menunggu pelunasan penuh') }}</p>
+                    <p class="text-[11px] text-gray-400">{{ $isCancelled ? 'Jurnal & AP direversalkan' : ($isPaid ? 'Siklus pembayaran selesai' : ($isSettledInstallment ? 'Sisa faktur dilunasi lewat pembayaran lain' : 'Menunggu pelunasan penuh')) }}</p>
                 </div>
             </div>
         </div>
@@ -179,8 +188,11 @@
             <span class="text-xs font-bold text-gray-500">Total Nominal Pembayaran</span>
             @php $pph23 = (float) $payment->vendorPaymentDetail->sum('pph23_amount'); @endphp
             <div class="mt-2 text-xl font-bold text-[#15803d]">
-                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment - $pph23) }}
+                {{ $fx($payment->total_payment - $pph23, $fxCode) }}
             </div>
+            @if ($fxCode !== null)
+                <p class="text-[11px] text-gray-600 mt-1">≈ {{ \App\Helpers\MoneyHelper::rupiah($payment->totalPaymentIdr()) }}@if ((float) $payment->exchange_rate > 1) · kurs {{ number_format((float) $payment->exchange_rate, 2, ',', '.') }}@endif</p>
+            @endif
             @if ($pph23 > 0)
                 <p class="text-[11px] text-gray-600 mt-1">Pelunasan hutang {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }} − PPh 23 dipotong {{ \App\Helpers\MoneyHelper::rupiah($pph23) }} (Utang PPh 23)</p>
             @else
@@ -273,6 +285,12 @@
                         @foreach ($payment->vendorPaymentDetail as $detail)
                             @php
                                 $inv = $detail->invoice;
+                                $invFx = $inv ? (function () use ($inv) {
+                                    $c = strtoupper((string) ($inv->currency?->code ?? ''));
+                                    if ($c !== '' && $c !== 'IDR') { return $c; }
+                                    return $c === '' && (float) $inv->exchange_rate > 1 ? 'Valas' : null;
+                                })() : null;
+                                $detFx = $invFx ?? $fxCode;
                             @endphp
                             <tr class="hover:bg-gray-50/80 transition">
                                 <td class="px-4 py-3">
@@ -285,10 +303,13 @@
                                     {{ $inv?->invoice_date ? \Carbon\Carbon::parse($inv->invoice_date)->format('d/m/Y') : '-' }}
                                 </td>
                                 <td class="px-4 py-3 text-right font-semibold text-gray-700 whitespace-nowrap">
-                                    {{ \App\Helpers\MoneyHelper::rupiah($inv?->total ?? 0) }}
+                                    {{ $fx($inv?->total ?? 0, $invFx) }}
                                 </td>
                                 <td class="px-4 py-3 text-right font-bold text-[#15803d] whitespace-nowrap">
-                                    {{ \App\Helpers\MoneyHelper::rupiah($detail->amount) }}
+                                    {{ $fx($detail->amount, $detFx) }}
+                                    @if ($detFx !== null && (float) $detail->amount_idr > 0)
+                                        <span class="block text-[11px] font-medium text-gray-500">≈ {{ \App\Helpers\MoneyHelper::rupiah($detail->amount_idr) }}</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3 text-right font-semibold text-gray-900 whitespace-nowrap">
                                     {{ \App\Helpers\MoneyHelper::rupiah($inv?->accountPayable?->remaining ?? 0) }}

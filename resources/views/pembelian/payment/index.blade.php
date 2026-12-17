@@ -282,14 +282,24 @@
 
                             {{-- Total Bayar --}}
                             <td class="px-4 py-3 text-right font-bold text-gray-900 whitespace-nowrap">
-                                {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}
+                                @php $rowFx = $payment->foreignCurrencyCode(); @endphp
+                                @if ($rowFx !== null)
+                                    {{ $rowFx }} {{ number_format((float) $payment->total_payment, 2, ',', '.') }}
+                                    <span class="block text-[11px] font-medium text-gray-500">≈ {{ \App\Helpers\MoneyHelper::rupiah($payment->totalPaymentIdr()) }}</span>
+                                @else
+                                    {{ \App\Helpers\MoneyHelper::rupiah($payment->total_payment) }}
+                                @endif
                             </td>
 
                             {{-- Status Badge --}}
                             <td class="px-4 py-3 text-center whitespace-nowrap">
                                 @php
                                     $st = strtolower((string)$payment->status);
+                                    if ($st === 'partial' && $payment->isSettledInstallment()) {
+                                        $st = 'settled_installment';
+                                    }
                                     $badgeClass = match($st) {
+                                        'settled_installment' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                         'paid' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                         'partial' => 'bg-amber-50 text-amber-700 border-amber-200',
                                         'draft' => 'bg-gray-50 text-gray-700 border-gray-200',
@@ -297,6 +307,7 @@
                                         default => 'bg-gray-50 text-gray-700 border-gray-200',
                                     };
                                     $dotClass = match($st) {
+                                        'settled_installment' => 'bg-emerald-500',
                                         'paid' => 'bg-emerald-500',
                                         'partial' => 'bg-amber-500',
                                         'draft' => 'bg-gray-400',
@@ -304,6 +315,7 @@
                                         default => 'bg-gray-400',
                                     };
                                     $label = match($st) {
+                                        'settled_installment' => 'Cicilan · faktur lunas',
                                         'paid' => 'Lunas',
                                         'partial' => 'Sebagian',
                                         'draft' => 'Draft',
