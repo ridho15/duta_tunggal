@@ -63,7 +63,7 @@ class PurchaseInvoiceController extends Controller
         $dateTo = $request->query('date_to');
 
         // Query dasar faktur pembelian
-        $baseQuery = Invoice::with(['supplier', 'cabang', 'accountPayable'])
+        $baseQuery = Invoice::with(['supplier', 'cabang', 'accountPayable', 'currency'])
             ->where(function ($q) {
                 $q->where('from_model_type', PurchaseOrder::class)
                   ->orWhere('from_model_type', 'App\Models\PurchaseOrder')
@@ -72,6 +72,20 @@ class PurchaseInvoiceController extends Controller
 
         if (!$canManageAll && $user?->cabang_id) {
             $baseQuery->whereIn('cabang_id', $user->cabangIds());
+        }
+
+        // Filter cabang / pemasok / tanggal ikut ke kartu ringkasan & jumlah per tab (Ko Handy 17 Des 2026: angka Lunas per periode)
+        if (!empty($cabangFilter) && $canManageAll) {
+            $baseQuery->where('cabang_id', $cabangFilter);
+        }
+        if (!empty($supplierFilter)) {
+            $baseQuery->where('supplier_id', $supplierFilter);
+        }
+        if (!empty($dateFrom)) {
+            $baseQuery->whereDate('invoice_date', '>=', $dateFrom);
+        }
+        if (!empty($dateTo)) {
+            $baseQuery->whereDate('invoice_date', '<=', $dateTo);
         }
 
         // Hitung live counter per status untuk tab
@@ -89,9 +103,16 @@ class PurchaseInvoiceController extends Controller
         ];
 
         // 4 KPI Cards
+        // Nilai dalam Rupiah dari Hutang Usaha (faktur valas sudah dikurs), sisa = setelah dibayar sebagian.
+        $apSum = fn ($invoices, string $column) => (float) \App\Models\AccountPayable::query()
+            ->whereIn('invoice_id', $invoices->select('invoices.id'))->sum($column);
+        $active = (clone $baseQuery)->where('status', '!=', Invoice::STATUS_CANCELLED);
+        $overdueQuery = (clone $baseQuery)->whereNotIn('status', [Invoice::STATUS_PAID, Invoice::STATUS_CANCELLED])->where('due_date', '<', today());
         $kpi = [
-            'total_amount' => (float) (clone $baseQuery)->where('status', '!=', Invoice::STATUS_CANCELLED)->sum('total'),
-            'unpaid_amount' => (float) (clone $baseQuery)->whereIn('status', [Invoice::STATUS_SENT, Invoice::STATUS_PARTIALLY_PAID])->sum('total'),
+            'total_amount' => $apSum(clone $active, 'total')
+                + (float) (clone $active)->whereDoesntHave('accountPayable')->sum(DB::raw('total * IF(exchange_rate > 0, exchange_rate, 1)')),
+            'unpaid_amount' => $apSum((clone $baseQuery)->whereIn('status', [Invoice::STATUS_SENT, Invoice::STATUS_PARTIALLY_PAID]), 'remaining'),
+            'overdue_amount' => $apSum($overdueQuery, 'remaining'),
             'overdue_count' => $counts['overdue'],
             'paid_count' => $counts['paid'],
         ];
@@ -110,23 +131,6 @@ class PurchaseInvoiceController extends Controller
             default => $query,
         };
 
-        // Filter Cabang
-        if (!empty($cabangFilter) && $canManageAll) {
-            $query->where('cabang_id', $cabangFilter);
-        }
-
-        // Filter Supplier
-        if (!empty($supplierFilter)) {
-            $query->where('supplier_id', $supplierFilter);
-        }
-
-        // Filter Rentang Tanggal
-        if (!empty($dateFrom)) {
-            $query->whereDate('invoice_date', '>=', $dateFrom);
-        }
-        if (!empty($dateTo)) {
-            $query->whereDate('invoice_date', '<=', $dateTo);
-        }
 
         // Pencarian multi-kolom
         if (!empty($search)) {

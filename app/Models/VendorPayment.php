@@ -166,6 +166,43 @@ class VendorPayment extends Model
         return $this->morphMany(JournalEntry::class, 'source');
     }
 
+    /** Kode valas (USD, CNY, ...) atau null bila pembayaran dalam Rupiah. */
+    public function foreignCurrencyCode(): ?string
+    {
+        $code = strtoupper((string) ($this->currency?->code ?? ''));
+
+        if ($code !== '' && $code !== 'IDR') {
+            return $code;
+        }
+
+        return $code === '' && (float) $this->exchange_rate > 1 ? 'Valas' : null;
+    }
+
+    /** Nominal dalam Rupiah: total_payment_idr untuk valas, total_payment untuk Rupiah. */
+    public function totalPaymentIdr(): float
+    {
+        return $this->foreignCurrencyCode() !== null && (float) $this->total_payment_idr > 0
+            ? (float) $this->total_payment_idr
+            : (float) $this->total_payment;
+    }
+
+    /**
+     * Voucher cicilan (status partial) yang semua fakturnya sudah lunas lewat
+     * pembayaran lain. Status voucher hasil migrasi V1 bersifat kumulatif, jadi
+     * cicilan pertama tetap "partial" walau fakturnya kini lunas.
+     */
+    public function isSettledInstallment(): bool
+    {
+        if (strtolower((string) $this->status) !== 'partial') {
+            return false;
+        }
+
+        $invoices = $this->vendorPaymentDetail->pluck('invoice')->filter();
+
+        return $invoices->isNotEmpty()
+            && $invoices->every(fn ($inv) => strtolower((string) $inv->status) === 'paid');
+    }
+
     public function deposits()
     {
         return $this->hasMany(Deposit::class, 'from_model_id')

@@ -52,7 +52,7 @@ class VendorPaymentController extends Controller
         $user = Auth::user();
         $canManageAll = $user && method_exists($user, 'canManageAllCabang') ? $user->canManageAllCabang() : true;
 
-        $baseQuery = VendorPayment::with(['supplier', 'cabang', 'coa', 'vendorPaymentDetail.invoice']);
+        $baseQuery = VendorPayment::with(['supplier', 'cabang', 'coa', 'currency', 'vendorPaymentDetail.invoice']);
 
         if (! $canManageAll && $user?->cabang_id) {
             $baseQuery->whereIn('cabang_id', $user->cabangIds());
@@ -71,12 +71,12 @@ class VendorPaymentController extends Controller
         $kpi = [
             'total_paid' => (float) (clone $baseQuery)
                 ->whereNotIn('status', ['Draft', 'draft', 'Cancelled', 'cancelled'])
-                ->sum('total_payment'),
+                ->sum(DB::raw('COALESCE(NULLIF(total_payment_idr, 0), total_payment)')),
             'this_month' => (float) (clone $baseQuery)
                 ->whereNotIn('status', ['Draft', 'draft', 'Cancelled', 'cancelled'])
                 ->whereYear('payment_date', now()->year)
                 ->whereMonth('payment_date', now()->month)
-                ->sum('total_payment'),
+                ->sum(DB::raw('COALESCE(NULLIF(total_payment_idr, 0), total_payment)')),
             'draft_count' => $counts['draft'],
             'total_ap_remaining' => (float) AccountPayable::withoutGlobalScopes()
                 ->where('remaining', '>', 0)
@@ -424,7 +424,9 @@ class VendorPaymentController extends Controller
             'supplier',
             'cabang',
             'coa',
+            'currency',
             'vendorPaymentDetail.invoice.accountPayable',
+            'vendorPaymentDetail.invoice.currency',
             'journalEntries.coa',
         ]);
 
@@ -676,6 +678,7 @@ class VendorPaymentController extends Controller
             'supplier',
             'cabang',
             'coa',
+            'currency',
             'vendorPaymentDetail.invoice',
         ]);
 

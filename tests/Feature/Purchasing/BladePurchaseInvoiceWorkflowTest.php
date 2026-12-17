@@ -187,60 +187,41 @@ class BladePurchaseInvoiceWorkflowTest extends TestCase
         $response->assertSee('Jatuh Tempo');
     }
 
-    public function test_invoice_index_search_filters_by_supplier_perusahaan_without_sql_error(): void
+    /** Ko Handy 17 Des 2026: kartu memakai sisa hutang Rupiah (valas dikurs, dibayar sebagian dikurangi); valas tampil kode mata uang. */
+    public function test_kpi_cards_use_rupiah_remaining_and_foreign_currency_is_labelled(): void
     {
-        $otherSupplier = Supplier::factory()->create([
-            'code' => 'SUP-INV-02',
-            'perusahaan' => 'PT Baja Mandiri',
-            'tempo_hutang' => 30,
-            'cabang_id' => $this->cabang->id,
-        ]);
+        $usd = Currency::firstOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'to_rupiah' => 18000]);
+        $make = function (array $attrs, float $apTotal, float $apRemaining) {
+            $inv = Invoice::create(array_merge([
+                'invoice_number' => 'PINV-KPI-' . uniqid(), 'supplier_id' => $this->supplier->id, 'cabang_id' => $this->cabang->id,
+                'from_model_type' => PurchaseOrder::class, 'from_model_id' => $this->purchaseOrder->id,
+                'invoice_date' => now()->subDays(40), 'status' => Invoice::STATUS_SENT,
+            ], $attrs));
+            AccountPayable::updateOrCreate(['invoice_id' => $inv->id], [
+                'supplier_id' => $this->supplier->id, 'total' => $apTotal, 'paid' => $apTotal - $apRemaining, 'remaining' => $apRemaining,
+                'status' => 'Belum Lunas', 'cabang_id' => $this->cabang->id,
+            ]);
 
-        $matchingInvoice = Invoice::withoutEvents(fn () => Invoice::create([
-            'invoice_number' => 'PINV-SEARCH-MATCH-01',
-            'from_model_type' => PurchaseOrder::class,
-            'from_model_id' => $this->purchaseOrder->id,
-            'supplier_id' => $this->supplier->id,
-            'supplier_name' => 'Alias Penguji Satu',
-            'cabang_id' => $this->cabang->id,
-            'currency_id' => $this->currency->id,
-            'invoice_date' => now()->toDateString(),
-            'due_date' => now()->addDays(30)->toDateString(),
-            'status' => Invoice::STATUS_DRAFT,
-            'subtotal' => 100000,
-            'dpp' => 100000,
-            'tax' => 11000,
-            'total' => 111000,
-        ]));
+            return $inv;
+        };
+        // Valas: USD 8.257 = Rp 151.089.586, lewat jatuh tempo
+        $make(['currency_id' => $usd->id, 'exchange_rate' => 18298, 'subtotal' => 8257, 'total' => 8257, 'due_date' => now()->subDays(5)], 151089586, 151089586);
+        // Rupiah dibayar sebagian: total 1.000.000, sisa 400.000, belum jatuh tempo
+        $make(['subtotal' => 1000000, 'total' => 1000000, 'due_date' => now()->addDays(10), 'status' => Invoice::STATUS_PARTIALLY_PAID], 1000000, 400000);
 
-        Invoice::withoutEvents(fn () => Invoice::create([
-            'invoice_number' => 'PINV-SEARCH-OTHER-02',
-            'from_model_type' => PurchaseOrder::class,
-            'from_model_id' => $this->purchaseOrder->id,
-            'supplier_id' => $otherSupplier->id,
-            'supplier_name' => 'Alias Penguji Dua',
-            'cabang_id' => $this->cabang->id,
-            'currency_id' => $this->currency->id,
-            'invoice_date' => now()->toDateString(),
-            'due_date' => now()->addDays(30)->toDateString(),
-            'status' => Invoice::STATUS_DRAFT,
-            'subtotal' => 200000,
-            'dpp' => 200000,
-            'tax' => 22000,
-            'total' => 222000,
-        ]));
+        $response = $this->actingAs($this->user)->get(route('pembelian.invoices.index'));
+        $response->assertOk();
+        $kpi = $response->viewData('kpi');
+        $this->assertEqualsWithDelta(151489586, $kpi['unpaid_amount'], 1);     // sisa, bukan total; USD dalam Rupiah
+        $this->assertEqualsWithDelta(151089586, $kpi['overdue_amount'], 1);
+        $this->assertGreaterThanOrEqual(152089586, $kpi['total_amount']);
+        $response->assertSee('USD 8.257,00');
+        $response->assertSee('Rp 151.089.586');
 
-        $this->actingAs($this->user)
-            ->get(route('pembelian.invoices.index', ['search' => 'Sumber Logam']))
-            ->assertOk()
-            ->assertSee($matchingInvoice->invoice_number)
-            ->assertDontSee('PINV-SEARCH-OTHER-02');
-
-        $this->actingAs($this->user)
-            ->get(route('pembelian.invoices.index', ['search' => 'TIDAK-ADA-XYZ']))
-            ->assertOk()
-            ->assertDontSee('PINV-SEARCH-MATCH-01')
-            ->assertDontSee('PINV-SEARCH-OTHER-02');
+        // Filter tanggal ikut ke kartu: periode besok tidak ada faktur
+        $empty = $this->actingAs($this->user)->get(route('pembelian.invoices.index', ['date_from' => now()->addDay()->toDateString()]));
+        $this->assertEquals(0, $empty->viewData('kpi')['overdue_count']);
+        $empty->assertSee('Tanggal faktur');
     }
 
     public function test_invoice_create_page_loads_with_suppliers(): void

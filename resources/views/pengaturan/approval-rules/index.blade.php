@@ -41,6 +41,26 @@
                     <span class="text-gray-600">Berapa pun nilainya. Plafon kredit customer tetap dicek.</span></span>
             </label>
         </div>
+        <div class="border-t border-gray-100 pt-4">
+            <h3 class="text-sm font-semibold text-gray-900">Approve otomatis Penawaran</h3>
+            <p class="mt-1 text-sm text-gray-700">Penawaran yang diajukan langsung Disetujui bila semua harga tidak di bawah batas (customer Tipe 2: harga Tipe 2). Penawaran dengan harga di bawah batas tetap menunggu approval.</p>
+        </div>
+        <input type="hidden" name="quote_auto_present" value="1">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="flex items-start gap-2 cursor-pointer min-h-11">
+                <input type="checkbox" name="quote_auto" value="1" @checked(old('quote_auto', $quoteAutoEnabled))
+                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]/40">
+                <span class="text-sm text-gray-900"><b>Aktifkan approve otomatis Penawaran</b></span>
+            </label>
+            <div>
+                <label for="quote_auto_max" class="block text-xs font-bold text-gray-700 mb-2">Batas nilai penawaran (Rp)</label>
+                <input id="quote_auto_max" type="text" inputmode="numeric" data-currency name="quote_auto_max" value="{{ old('quote_auto_max', $quoteAutoMax > 0 ? (int) round($quoteAutoMax) : '') }}"
+                       placeholder="Kosong = tanpa batas"
+                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 @error('quote_auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                @error('quote_auto_max') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
+                <p class="text-xs text-gray-600 mt-1">Penawaran di atas nilai ini tetap lewat approval. Kosong atau 0 = tanpa batas nilai.</p>
+            </div>
+        </div>
         <div class="flex justify-end">
             <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Simpan approve otomatis</button>
         </div>

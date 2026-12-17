@@ -33,6 +33,8 @@ class ApprovalRuleController extends Controller
             'rules' => $rules,
             'autoMax' => \App\Services\SaleOrderAutoApproval::maxAmount(),
             'autoFromQuotation' => \App\Services\SaleOrderAutoApproval::fromQuotationEnabled(),
+            'quoteAutoEnabled' => \App\Services\QuotationAutoApproval::enabled(),
+            'quoteAutoMax' => \App\Services\QuotationAutoApproval::maxAmount(),
             'roundingLimit' => \App\Services\CustomerReceiptAllocator::roundingLimit(),
         ]);
     }
@@ -51,8 +53,16 @@ class ApprovalRuleController extends Controller
 
         \App\Models\AppSetting::set(\App\Services\SaleOrderAutoApproval::KEY_MAX, (string) (float) $data['auto_max'], 'Batas grand total SO yang disetujui otomatis (0 = nonaktif)');
         \App\Models\AppSetting::set(\App\Services\SaleOrderAutoApproval::KEY_FROM_QUOTATION, $request->boolean('auto_from_quotation') ? '1' : '0', 'SO dari Penawaran yang sudah di-approve langsung disetujui');
+        if ($request->has('quote_auto_present')) {
+            $quoteMax = filled($request->input('quote_auto_max')) ? (float) MoneyHelper::safeParse($request->input('quote_auto_max')) : 0.0;
+            if ($quoteMax < 0) {
+                return back()->withInput()->withErrors(['quote_auto_max' => 'Batas penawaran tidak boleh minus. Kosongkan atau isi 0 untuk tanpa batas.']);
+            }
+            \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_ENABLED, $request->boolean('quote_auto') ? '1' : '0', 'Penawaran yang semua harganya sesuai batas langsung disetujui');
+            \App\Models\AppSetting::set(\App\Services\QuotationAutoApproval::KEY_MAX, (string) $quoteMax, 'Batas nilai penawaran yang disetujui otomatis (0 = tanpa batas)');
+        }
 
-        return redirect()->route('settings.approval-rules.index')->with('success', 'Pengaturan approve otomatis SO tersimpan. Berlaku untuk SO yang diajukan setelah ini.');
+        return redirect()->route('settings.approval-rules.index')->with('success', 'Pengaturan approve otomatis SO & Penawaran tersimpan. Berlaku untuk dokumen yang diajukan setelah ini.');
     }
 
     /** Batas selisih pembayaran per invoice yang boleh diselesaikan ke akun Pembulatan di Terima Pembayaran. */

@@ -178,6 +178,66 @@ class BladeVendorPaymentWorkflowTest extends TestCase
         $response->assertSee('Total Sisa Hutang (AP)');
     }
 
+    public function test_settled_installment_and_foreign_currency_are_labelled(): void
+    {
+        $usd = Currency::firstOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'to_rupiah' => 16000]);
+        $invoice = $this->createPostedInvoice(1000);
+        $invoice->update(['currency_id' => $usd->id, 'exchange_rate' => 16000, 'status' => 'paid']);
+        $invoice->accountPayable()->update(['total' => 16000000, 'paid' => 16000000, 'remaining' => 0]);
+
+        // Cicilan pertama (status kumulatif "partial"); sisa faktur dibayar voucher lain.
+        $payment = VendorPayment::create([
+            'payment_number' => 'LEGACY-VP-TEST-0065',
+            'supplier_id' => $this->supplier->id,
+            'cabang_id' => $this->cabang->id,
+            'coa_id' => $this->cashBankCoa->id,
+            'payment_date' => now()->toDateString(),
+            'payment_method' => 'Transfer',
+            'currency_id' => $usd->id,
+            'exchange_rate' => 16000,
+            'total_payment' => 600,
+            'total_payment_idr' => 9600000,
+            'status' => 'partial',
+        ]);
+        VendorPaymentDetail::create([
+            'vendor_payment_id' => $payment->id,
+            'invoice_id' => $invoice->id,
+            'currency_id' => $usd->id,
+            'exchange_rate' => 16000,
+            'method' => 'Transfer',
+            'amount' => 600,
+            'amount_idr' => 9600000,
+            'coa_id' => $this->cashBankCoa->id,
+            'payment_date' => now()->toDateString(),
+        ]);
+
+        // Sisa USD 400 dilunasi voucher lain (di V1), faktur kini lunas.
+        \Illuminate\Support\Facades\DB::table('invoices')->where('id', $invoice->id)->update(['status' => 'paid']);
+
+        $this->actingAs($this->user)->get(route('pembelian.payments.show', $payment))
+            ->assertOk()
+            ->assertSee('Cicilan · faktur sudah lunas')
+            ->assertSee('Sisa faktur dilunasi lewat pembayaran lain')
+            ->assertSee('USD 600,00')
+            ->assertSee('USD 1.000,00')
+            ->assertSee('9.600.000')
+            ->assertDontSee('Menunggu pelunasan penuh');
+
+        $this->actingAs($this->user)->get(route('pembelian.payments.index'))
+            ->assertOk()
+            ->assertSee('Cicilan · faktur lunas')
+            ->assertSee('USD 600,00');
+
+        // Faktur belum lunas: label "Sebagian" tetap.
+        \Illuminate\Support\Facades\DB::table('invoices')->where('id', $invoice->id)->update(['status' => 'partially_paid']);
+        $this->actingAs($this->user)->get(route('pembelian.payments.show', $payment))
+            ->assertOk()
+            ->assertDontSee('Cicilan · faktur sudah lunas')
+            ->assertSee('Menunggu pelunasan penuh');
+
+        $this->actingAs($this->user)->get(route('pembelian.payments.pdf', $payment))->assertOk();
+    }
+
     public function test_payment_create_page_loads_with_suppliers_and_accounts(): void
     {
         $response = $this->actingAs($this->user)->get(route('pembelian.payments.create'));
