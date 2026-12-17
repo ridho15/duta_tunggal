@@ -632,13 +632,40 @@ class LedgerPostingService
             $departmentId = app(\App\Services\JournalBranchResolver::class)->resolveDepartment($payment);
             $projectId = app(\App\Services\JournalBranchResolver::class)->resolveProject($payment);
 
-            if ($utangCoa) {
+            // Faktur Tagihan Non-Barang mengurangi akun hutangnya sendiri (2160.02 Hutang Pihak Ke Tiga), bukan Hutang Dagang.
+            $otherApDebits = [];
+            foreach ($detailSnapshots as $snap) {
+                $apCoaId = \App\Models\NonGoodsBill::apCoaIdForInvoice($snap->invoice ?? null);
+                if ($apCoaId && $apCoaId !== $utangCoa?->id && (float) $snap->amount_idr > 0) {
+                    $otherApDebits[$apCoaId] = round(($otherApDebits[$apCoaId] ?? 0) + (float) $snap->amount_idr, 2);
+                }
+            }
+            foreach ($otherApDebits as $apCoaId => $apAmount) {
+                $entries[] = $this->createJournalEntry([
+                    'coa_id' => $apCoaId,
+                    'date' => $date,
+                    'reference' => $docRef,
+                    'description' => $baseDesc,
+                    'debit' => $apAmount,
+                    'credit' => 0,
+                    'amounts_are_idr' => true,
+                    'journal_type' => 'payment',
+                    'cabang_id' => $branchId,
+                    'department_id' => $departmentId,
+                    'project_id' => $projectId,
+                    'source_type' => VendorPayment::class,
+                    'source_id' => $payment->id,
+                ], $currencyId, $exchangeRate);
+            }
+            $defaultApDebit = round($total - array_sum($otherApDebits), 2);
+
+            if ($utangCoa && $defaultApDebit > 0.005) {
                 $entries[] = $this->createJournalEntry([
                     'coa_id' => $utangCoa->id,
                     'date' => $date,
                     'reference' => $docRef,
                     'description' => $baseDesc,
-                    'debit' => $total,
+                    'debit' => $defaultApDebit,
                     'credit' => 0,
                     'amounts_are_idr' => true,
                     'journal_type' => 'payment',
@@ -951,6 +978,7 @@ class LedgerPostingService
                 'pph23_amount' => (float) ($detail->pph23_amount ?? 0),
                 'currency_id' => $this->validCurrencyId($context['currency_id'] ?? null),
                 'exchange_rate' => $rate,
+                'invoice' => $detail->invoice,
             ];
         });
 

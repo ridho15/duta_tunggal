@@ -399,6 +399,15 @@ return [
                         'cancel' => ['Batalkan', ['cancel']],
                     ],
                 ],
+                'pembelian.non-goods-bills' => [
+                    'label' => 'Tagihan Non-Barang', 'prefix' => 'pembelian.non-goods-bills',
+                    'default_from' => ['pembelian.invoices'],
+                    'actions' => [
+                        'view' => ['Lihat', ['index', 'show', 'supplier-search']],
+                        'create' => ['Buat & posting', ['create', 'store']],
+                        'cancel' => ['Batalkan', ['cancel']],
+                    ],
+                ],
                 'pembelian.returns' => [
                     'label' => 'Retur Pembelian', 'prefix' => 'pembelian.returns', 'subject' => 'purchase return',
                     'actions' => array_merge($crud('purchase return'), [
