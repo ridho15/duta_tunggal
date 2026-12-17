@@ -13,6 +13,7 @@ class OverrideReport
 {
     public const KINDS = [
         'credit_limit' => 'Bypass SO (lewat limit / lewat tempo)',
+        'below_floor_price' => 'Penawaran disetujui di bawah harga batas',
         'cashier_deposit_shortfall' => 'SO COD disetujui walau titipan kurang',
         'self_approval' => 'Menyetujui dokumen buatan sendiri',
         'duplicate_customer' => 'Customer mirip tetap disimpan',

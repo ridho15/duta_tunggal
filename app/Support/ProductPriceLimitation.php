@@ -29,7 +29,7 @@ class ProductPriceLimitation
      *
      * Batas mutlak: harga jual tidak boleh di bawah cost_price (modal).
      */
-    public static function getMinimumAllowedPrice(Product|int $product): float
+    public static function getMinimumAllowedPrice(Product|int $product, ?\App\Models\Customer $customer = null): float
     {
         if (is_int($product)) {
             $product = Product::withoutGlobalScopes()->find($product);
@@ -51,6 +51,13 @@ class ProductPriceLimitation
             $floorPrice = $sellPrice > 0 ? $sellPrice : $costPrice;
         }
 
+        // Level 3 (Ko Handy 17 Des 2026): customer Tipe 2 boleh turun sampai harga Tipe 2 (harga jual - diskon kategori Tipe 2),
+        // walau di bawah harga batas. Bila harga Tipe 2 lebih tinggi dari harga batas, harga batas yang dipakai.
+        $tipe2Price = $customer?->is_tipe_2 ? self::tipe2Price($product) : null;
+        if ($tipe2Price !== null) {
+            $floorPrice = min($floorPrice, $tipe2Price);
+        }
+
         // Harga minimum tidak boleh di bawah modal jika modal terdefinisi
         if ($costPrice > 0) {
             $floorPrice = max($floorPrice, $costPrice);
@@ -59,12 +66,24 @@ class ProductPriceLimitation
         return round($floorPrice, 2);
     }
 
+    /** Harga Tipe 2 = harga jual dikurangi % diskon Tipe 2 kategori produk; null bila kategori tidak punya diskon Tipe 2. */
+    public static function tipe2Price(Product $product): ?float
+    {
+        $discount = (float) ($product->productCategory?->diskon_tipe_2 ?? 0);
+        $sellPrice = (float) ($product->sell_price ?? 0);
+        if ($discount <= 0 || $sellPrice <= 0) {
+            return null;
+        }
+
+        return round($sellPrice * (1.0 - min(100.0, $discount) / 100.0), 2);
+    }
+
     /**
      * Validasi apakah harga satuan yang dimasukkan memenuhi aturan batasan harga.
      *
      * @return string|null Pesan error jika melanggar, atau null jika valid.
      */
-    public static function validatePrice(Product|int $product, float $unitPrice, float $discountPercent = 0.0): ?string
+    public static function validatePrice(Product|int $product, float $unitPrice, float $discountPercent = 0.0, ?\App\Models\Customer $customer = null): ?string
     {
         if (is_int($product)) {
             $product = Product::withoutGlobalScopes()->find($product);
@@ -78,13 +97,13 @@ class ProductPriceLimitation
         $discountPercent = max(0.0, min(100.0, $discountPercent));
         $effectivePrice = $unitPrice * (1.0 - $discountPercent / 100.0);
 
-        $minPrice = self::getMinimumAllowedPrice($product);
+        $minPrice = self::getMinimumAllowedPrice($product, $customer);
         if ($minPrice > 0 && $effectivePrice < ($minPrice - 0.009)) {
             $productName = $product->name ?: "Produk #{$product->id}";
             $formattedInput = number_format($effectivePrice, 2, ',', '.');
             $formattedMin = number_format($minPrice, 2, ',', '.');
             $afterDiscount = $discountPercent > 0 ? ' setelah diskon ' . rtrim(rtrim(number_format($discountPercent, 2, ',', '.'), '0'), ',') . '%' : '';
-            return "Harga satuan untuk '{$productName}' (Rp {$formattedInput}{$afterDiscount}) di bawah batas harga minimum yang diizinkan (Rp {$formattedMin}).";
+            return "Harga satuan untuk '{$productName}' (Rp {$formattedInput}{$afterDiscount}) di bawah batas harga minimum yang diizinkan (Rp {$formattedMin})" . ($customer?->is_tipe_2 ? ' untuk customer Tipe 2.' : '.');
         }
 
         return null;

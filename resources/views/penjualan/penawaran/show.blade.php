@@ -285,7 +285,7 @@
         if ($showFloor) {
             foreach ($quotation->quotationItem as $it) {
                 if (! $it->product) { continue; }
-                $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($it->product);
+                $floor = \App\Support\ProductPriceLimitation::getMinimumAllowedPrice($it->product, $quotation->customer);
                 $eff = (float) $it->unit_price * (1 - max(0.0, min(100.0, (float) ($it->discount ?? 0))) / 100);
                 $floorRows[$it->id] = ['floor' => $floor, 'eff' => $eff, 'gap' => $eff - $floor];
             }
@@ -315,7 +315,7 @@
                         <th class="py-2.5 px-3 text-right">Kuantitas</th>
                         <th class="py-2.5 px-2 text-center">Satuan</th>
                         @if ($showFloor)
-                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Batas</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Batas{{ $quotation->customer?->is_tipe_2 ? ' (Tipe 2)' : '' }}</th>
                         @endif
                         <th class="py-2.5 px-3 text-right">Harga Satuan</th>
                         <th class="py-2.5 px-3 text-right">Diskon (%)</th>
