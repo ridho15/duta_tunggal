@@ -22,7 +22,7 @@ class DocumentPrintBuilder
 {
     public const DEFAULT_COMPANY_NAME = 'PT DUTA TUNGGAL';
 
-    public const DEFAULT_COMPANY_EMAIL = 'admin@dutatunggal.co.id';
+    public const DEFAULT_COMPANY_EMAIL = 'admdt123@gmail.com';
 
     public const WATERMARK_DRAFT = 'DRAFT';
 
@@ -48,7 +48,8 @@ class DocumentPrintBuilder
 
         return [
             'name' => $name,
-            'branch' => self::clean($cabang?->nama),
+            // Nama cabang yang sama dengan nama perusahaan tidak dicetak ulang (kop jadi dobel)
+            'branch' => self::sameName(self::clean($cabang?->nama), $name) ? null : self::clean($cabang?->nama),
             'address' => $address,
             'npwp' => $npwp,
             'phone' => $phone,
@@ -62,6 +63,13 @@ class DocumentPrintBuilder
             ])),
             'logo' => is_file($logo) ? $logo : null,
         ];
+    }
+
+    private static function sameName(?string $a, ?string $b): bool
+    {
+        $norm = fn (?string $s) => preg_replace('/^(pt|cv)\b|[^a-z0-9]/', '', strtolower(trim((string) $s)));
+
+        return $a !== null && $norm($a) === $norm($b);
     }
 
     /** DRAFT / DIBATALKAN / null menurut status dokumen. */
