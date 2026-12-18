@@ -90,3 +90,10 @@ it('surat jalan dengan sedikit baris dicetak di A5, yang panjang di A4 seragam',
     expect($info['pages'])->toBeGreaterThan(1)->and($info['sizes'])->toBe([AP_A4]);
 });
 
+
+it('syarat invoice: tempo mengikuti termin kredit customer', function () {
+    $customer = $this->inv->customer;
+    $customer->forceFill(['tempo_kredit' => 45])->save();
+    $doc = app(\App\Services\DocumentPrintBuilder::class)->invoice($this->inv->fresh());
+    expect($doc['terms'][0])->toContain('tempo 45 hari');
+});
