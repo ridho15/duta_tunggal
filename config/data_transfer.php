@@ -50,6 +50,7 @@ return [
         'pembelian.payments' => ['model' => Models\VendorPayment::class, 'date' => 'payment_date'],
         'pembelian.returns' => ['model' => Models\PurchaseReturn::class, 'date' => 'return_date'],
         'pembelian.cost-bills' => ['model' => Models\PurchaseCostBill::class, 'date' => 'bill_date'],
+        'pembelian.non-goods-bills' => ['model' => Models\NonGoodsBill::class, 'date' => 'bill_date'],
 
         'keuangan.cashbank' => ['model' => Models\CashBankTransaction::class, 'date' => 'date'],
         'keuangan.journal' => ['model' => Models\JournalEntry::class, 'date' => 'date'],

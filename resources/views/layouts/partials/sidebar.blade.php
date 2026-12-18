@@ -447,7 +447,7 @@
         @endif
 
         {{-- MODUL PEMBELIAN --}}
-        @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index','pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
+        @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index', 'pembelian.non-goods-bills.index', 'pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="pembelian" aria-expanded="true" aria-controls="nav-group-pembelian"
                     class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
@@ -493,6 +493,15 @@
                             <circle cx="7" cy="18" r="1.5" stroke-width="1.8"></circle><circle cx="17" cy="18" r="1.5" stroke-width="1.8"></circle>
                         </svg>
                         <span>Tagihan Biaya Vendor</span>
+                    </a>
+                    @endif
+
+                    @if ($can('pembelian.non-goods-bills.index'))
+                    <a href="{{ route('pembelian.non-goods-bills.index') }}" class="{{ $itemClass(request()->is('pembelian/tagihan-non-barang*')) }}">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21V3zM10 8h4M10 12h4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        <span>Tagihan Non-Barang</span>
                     </a>
                     @endif
 

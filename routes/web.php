@@ -683,6 +683,17 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/{costBill}/batal', 'cancel')->name('cancel');
     });
 
+    Route::prefix('pembelian/tagihan-non-barang')->name('pembelian.non-goods-bills.')->controller(\App\Http\Controllers\Pembelian\NonGoodsBillController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/buat', 'create')->name('create');
+        Route::get('/cari-vendor', 'supplierSearch')->name('supplier-search');
+        Route::get('/import/template', 'importTemplate')->name('import-template');
+        Route::post('/import', 'importStore')->name('import-store');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{bill}', 'show')->name('show');
+        Route::post('/{bill}/batal', 'cancel')->name('cancel');
+    });
+
     // Permintaan Bayar non-barang (Keuangan) + tanda tangan digital pengguna
     Route::prefix('keuangan/permintaan-bayar')->name('keuangan.payment-requests.')->controller(\App\Http\Controllers\Keuangan\ExpenseRequestController::class)->group(function () {
         Route::get('/', 'index')->name('index');

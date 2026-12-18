@@ -69,3 +69,27 @@ it('form Buat SJ menampilkan isian Dikirim ke yang terisi dari SO', function () 
         ->assertSee('name="ship_to_address"', false)->assertSee('name="ship_to_recipient"', false)
         ->assertSee('name="ship_to_phone"', false)->assertSee('Alamat dari SO');
 });
+
+it('alamat di samping nomor DO hanya tampil bila DO dalam satu SJ dikirim ke alamat berbeda', function () {
+    $ctx = shipToCtx();
+    $sj = shipToStore($this, $ctx, ['ship_to_address' => 'Cikapundung Electronic Centre Lt I Blok JJ No 06 Bandung']);
+    $doc = app(\App\Services\SuratJalanDocumentBuilder::class)->build($sj->fresh());
+    $first = $doc['groups'][0];
+    $render = fn (array $d) => view('pdf.surat-jalan', ['doc' => $d, 'paper' => 'a4', 'isA5' => false])->render();
+
+    // Dua DO, alamat kirim diisi di SJ: alamat customer tidak diulang di samping nomor DO
+    $twoDo = $doc;
+    $twoDo['groups'] = [$first + [], array_merge($first, ['do_number' => 'DO-UJI-02', 'addresses' => ['Jl. Karasak Utara IV No. 10 Bandung']])];
+    $twoDo['groups'][0]['addresses'] = ['Jl. Karasak Utara IV No. 10 Bandung'];
+    $html = $render($twoDo);
+    expect(substr_count($html, 'Jl. Karasak Utara IV No. 10 Bandung'))->toBe(0)
+        ->and($html)->toContain('Cikapundung Electronic Centre');
+
+    // Multi-drop tanpa isian SJ: tiap DO beda alamat, alamat per DO tetap tampil
+    $multi = $twoDo;
+    $multi['addresses'] = ['Alamat Gudang A', 'Alamat Toko B'];
+    $multi['groups'][0]['addresses'] = ['Alamat Gudang A'];
+    $multi['groups'][1]['addresses'] = ['Alamat Toko B'];
+    $html = $render($multi);
+    expect($html)->toContain('(Alamat Gudang A)')->toContain('(Alamat Toko B)');
+});

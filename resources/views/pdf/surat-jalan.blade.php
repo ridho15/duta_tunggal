@@ -130,7 +130,7 @@
         </thead>
         <tbody>
             @forelse ($doc['groups'] as $group)
-                <tr class="do-row"><td colspan="6">{{ $group['do_number'] }}@if (count($doc['groups']) > 1 && count($group['addresses'])) <span style="font-weight: normal;">({{ implode(' | ', $group['addresses']) }})</span>@endif</td></tr>
+                <tr class="do-row"><td colspan="6">{{ $group['do_number'] }}@if (count($doc['addresses']) > 1 && count($group['addresses'])) <span style="font-weight: normal;">({{ implode(' | ', $group['addresses']) }})</span>@endif</td></tr>
                 @forelse ($group['items'] as $item)
                     <tr>
                         <td>{{ ++$no }}</td>
