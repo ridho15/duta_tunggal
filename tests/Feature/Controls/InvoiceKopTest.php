@@ -8,6 +8,7 @@ it('kop: cabang bernama sama dengan perusahaan tidak dicetak dobel, email baru',
     $c = app(DocumentPrintBuilder::class)->company($cabang);
 
     expect($c['branch'])->toBeNull()
+        ->and($c['logo'])->toBeNull()
         ->and($c['email'])->toBe('admdt123@gmail.com')
         ->and($c['lines'])->toContain('NPWP: 0029861663023000');
 

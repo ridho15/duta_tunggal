@@ -44,8 +44,6 @@ class DocumentPrintBuilder
         $email = self::global('company_email') ?? self::DEFAULT_COMPANY_EMAIL;
         $banks = $this->banks($cabang?->rekening) ?: $this->banks(json_decode((string) self::global('company_bank_accounts'), true));
 
-        $logo = public_path('logo_duta_tunggal.png');
-
         return [
             'name' => $name,
             // Nama cabang yang sama dengan nama perusahaan tidak dicetak ulang (kop jadi dobel)
@@ -61,7 +59,8 @@ class DocumentPrintBuilder
                 $email ? "Email: {$email}" : null,
                 $npwp ? "NPWP: {$npwp}" : null,
             ])),
-            'logo' => is_file($logo) ? $logo : null,
+            // Kop memakai nama PT tertulis saja, tanpa logo (Ko Handy 18 Des 2026: logo + nama terbaca dobel)
+            'logo' => null,
         ];
     }
 
