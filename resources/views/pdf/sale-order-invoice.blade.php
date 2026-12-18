@@ -71,7 +71,7 @@
                 @endif
                 <div class="company">{{ $c['name'] }}</div>
                 @if (!empty($c['branch']))<div>Cabang {{ $c['branch'] }}</div>@endif
-                <div class="small">{{ implode(' · ', $c['lines']) }}</div>
+                <div class="small">@foreach ($c['lines'] as $line)@if (!$loop->first) · @endif<span style="white-space: nowrap;">{{ $line }}</span>@endforeach</div>
             </td>
             <td class="text-right">
                 <div class="title">{{ $doc['title'] }}</div>

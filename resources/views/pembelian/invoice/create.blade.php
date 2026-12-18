@@ -36,6 +36,9 @@
         },
 
         onSupplierChange(supplierId) {
+            // Searchable select mengirim 2 event change (detail id, lalu event bawaan input tersembunyi); abaikan yang sama
+            supplierId = supplierId ? String(supplierId) : '';
+            if (supplierId === String(this.selectedSupplierId || '')) return;
             this.selectedSupplierId = supplierId;
             this.selectedReceiptIds = [];
             this.items = [];
@@ -227,7 +230,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Pemasok (Supplier) <span class="text-red-500">*</span>
                     </label>
-                    <div @change="onSupplierChange($event.detail)">
+                    <div @change="onSupplierChange($event.detail ?? $event.target.value)">
                         @php
                             $supplierOptions = $suppliers->map(function($s) {
                                 return [
