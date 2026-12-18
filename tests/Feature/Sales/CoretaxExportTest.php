@@ -386,3 +386,28 @@ it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-2026
     expect((float) $det->getCell('L2')->getValue())->toBe(1019334.0)
         ->and((float) $det->getCell('L3')->getValue())->toBe(2201182.0);
 });
+
+it('diskon baris invoice ditulis di kolom Total Diskon: Harga Satuan = harga sebelum diskon tanpa PPN, DPP tetap sama dengan faktur (INV-20261217-0066)', function () {
+    $d = ctaxInvoice($this->ctx, 'INV/UJI/0066', $this->so, 'Inklusif', [
+        ['quantity' => 1, 'price' => 62168, 'discount' => 10, 'subtotal' => 50406.31, 'tax_amount' => 5544.69, 'total' => 55951],
+        ['quantity' => 6, 'price' => 9495, 'discount' => 10, 'subtotal' => 46192.79, 'tax_amount' => 5080.21, 'total' => 51273],
+        ['quantity' => 16, 'price' => 8779, 'discount' => 10, 'subtotal' => 113890.09, 'tax_amount' => 12527.91, 'total' => 126418],
+    ]);
+    // Eksklusif: harga sudah tanpa PPN, diskon 10% dari 6 x 155.000
+    $e = ctaxInvoice($this->ctx, 'INV/UJI/0067', $this->so, 'Eksklusif', [
+        ['quantity' => 6, 'price' => 155000, 'discount' => 10, 'subtotal' => 837000, 'tax_amount' => 92070, 'total' => 929070],
+    ]);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id, $e->id]]);
+    $res->assertOk();
+    [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    $rows = [2 => [56007.21, 1, 5600.90, 50406.31], 3 => [8554.22, 6, 5132.53, 46192.79], 4 => [7909.01, 16, 12654.07, 113890.09], 5 => [155000.0, 6, 93000.0, 837000.0]];
+    foreach ($rows as $r => [$price, $qty, $disc, $dpp]) {
+        expect((float) $det->getCell("F{$r}")->getValue())->toBe($price)
+            ->and((float) $det->getCell("G{$r}")->getValue())->toBe((float) $qty)
+            ->and((float) $det->getCell("H{$r}")->getValue())->toBe($disc)
+            ->and((float) $det->getCell("I{$r}")->getValue())->toBe($dpp)
+            ->and(round($price * $qty - $disc, 2))->toBe($dpp);
+    }
+});

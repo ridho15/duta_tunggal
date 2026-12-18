@@ -22,7 +22,7 @@ class DocumentPrintBuilder
 {
     public const DEFAULT_COMPANY_NAME = 'PT DUTA TUNGGAL';
 
-    public const DEFAULT_COMPANY_EMAIL = 'admin@dutatunggal.co.id';
+    public const DEFAULT_COMPANY_EMAIL = 'admdt123@gmail.com';
 
     public const WATERMARK_DRAFT = 'DRAFT';
 
@@ -80,9 +80,12 @@ class DocumentPrintBuilder
         $customer = $invoice->customer;
         $creditNotes = $this->issuedCreditNotes($invoice);
         $creditTotal = round((float) $creditNotes->sum('total'), 2);
-        $tempo = $invoice->due_date && $invoice->invoice_date
-            ? (int) Carbon::parse($invoice->invoice_date)->diffInDays(Carbon::parse($invoice->due_date), false)
-            : null;
+        // Tempo = kredit term customer (Master Customer, hari); cadangan: selisih tanggal invoice dan jatuh tempo.
+        $tempo = $customer && (int) $customer->tempo_kredit > 0
+            ? (int) $customer->tempo_kredit
+            : ($invoice->due_date && $invoice->invoice_date
+                ? (int) Carbon::parse($invoice->invoice_date)->diffInDays(Carbon::parse($invoice->due_date), false)
+                : null);
 
         $sjDisplay = $invoice->surat_jalans_display;
         if ($sjDisplay === '-') {

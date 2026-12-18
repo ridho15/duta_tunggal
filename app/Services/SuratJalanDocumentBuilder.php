@@ -20,7 +20,7 @@ class SuratJalanDocumentBuilder
 {
     public const COMPANY_NAME = 'PT DUTA TUNGGAL';
 
-    public const DEFAULT_COMPANY_EMAIL = 'admin@dutatunggal.co.id';
+    public const DEFAULT_COMPANY_EMAIL = 'admdt123@gmail.com';
 
     public const NOT_SCHEDULED_LABEL = 'Belum dijadwalkan';
 

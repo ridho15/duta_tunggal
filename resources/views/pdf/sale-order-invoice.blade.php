@@ -69,9 +69,11 @@
                 @if (!empty($c['logo']))
                     <img src="{{ $c['logo'] }}" alt="Logo" style="height: {{ $isA5 ? 26 : 34 }}px; float: left; margin-right: 8px;">
                 @endif
-                <div class="company">{{ $c['name'] }}</div>
+                {{-- Logo sudah memuat nama perusahaan: nama teks hanya tampil bila logo tidak ada (Ko Handy 18 Des 2026). --}}
+                @if (empty($c['logo']))<div class="company">{{ $c['name'] }}</div>@endif
                 @if (!empty($c['branch']))<div>Cabang {{ $c['branch'] }}</div>@endif
-                <div class="small">{{ implode(' · ', $c['lines']) }}</div>
+                {{-- Tiap bagian kop tidak dipotong di tengah (mis. "NPWP:" terpisah dari nomornya di A5); alamat boleh berganti baris. --}}
+                <div class="small">@foreach ($c['lines'] as $i => $kopLine)@if ($i > 0) · @endif<span class="{{ $i > 0 ? 'nowrap' : '' }}">{{ $kopLine }}</span>@endforeach</div>
             </td>
             <td class="text-right">
                 <div class="title">{{ $doc['title'] }}</div>
