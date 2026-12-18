@@ -386,3 +386,23 @@ it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-2026
     expect((float) $det->getCell('L2')->getValue())->toBe(1019334.0)
         ->and((float) $det->getCell('L3')->getValue())->toBe(2201182.0);
 });
+
+it('diskon baris masuk kolom Total Diskon; Harga Satuan sebelum diskon (kasus INV-20261217-0066, diskon 10%)', function () {
+    $d = ctaxInvoice($this->ctx, 'INV/UJI/0066', $this->so, 'Inklusif', [
+        ['quantity' => 1, 'price' => 62168, 'discount' => 10, 'subtotal' => 50406.49, 'tax_amount' => 5544.72, 'total' => 55951.21],
+        ['quantity' => 6, 'price' => 9495, 'discount' => 10, 'subtotal' => 46191.87, 'tax_amount' => 5081.16, 'total' => 51273.03],
+        ['quantity' => 16, 'price' => 8779, 'discount' => 10, 'subtotal' => 113889.74, 'tax_amount' => 12527.88, 'total' => 126417.62],
+    ]);
+
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id]]);
+    $res->assertOk();
+    [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    // Sama dengan yang diisi manual di Coretax: Harga Satuan, Potongan Harga, DPP
+    foreach ([2 => [56007.21, 5600.72, 50406.49], 3 => [8554.05, 5132.43, 46191.87], 4 => [7909.01, 12654.42, 113889.74]] as $r => [$price, $disc, $dpp]) {
+        expect((float) $det->getCell("F{$r}")->getValue())->toBe($price)
+            ->and((float) $det->getCell("H{$r}")->getValue())->toBe($disc)
+            ->and((float) $det->getCell("I{$r}")->getValue())->toBe($dpp)
+            ->and(round($price * (float) $det->getCell("G{$r}")->getValue() - $disc, 2))->toBe($dpp);
+    }
+});
