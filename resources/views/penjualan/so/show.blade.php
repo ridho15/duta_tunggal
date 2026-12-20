@@ -33,7 +33,7 @@
             <div class="flex items-center gap-2.5 mt-1">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $saleOrder->so_number }}</h1>
                 <span class="text-[11px] font-bold border rounded-md px-2.5 py-0.5 {{ $statusBadgeStyle }}">
-                    {{ $waitsCashier ? 'Tunggu kasir (COD)' : \App\Models\SaleOrder::statusLabel($saleOrder->status) }}
+                    {{ $waitsCashier ? 'Tunggu kasir (COD)' : ($statusText ?? \App\Models\SaleOrder::statusLabel($saleOrder->status)) }}
                 </span>
             </div>
 
@@ -327,7 +327,7 @@
 
                             @if($do->suratJalan->isNotEmpty())
                                 <div class="mt-2 pt-1.5 border-t border-gray-200 text-xs text-emerald-800 font-semibold flex items-center gap-1">
-                                    <span>SJ: {{ $do->suratJalan->pluck('sj_number')->implode(', ') }}</span>
+                                    <span>SJ: {{ $do->suratJalan->map(fn ($sj) => $sj->sj_number . ($sj->isCancelled() ? ' (dibatalkan)' : ''))->implode(', ') }}</span>
                                 </div>
                             @endif
                         </div>

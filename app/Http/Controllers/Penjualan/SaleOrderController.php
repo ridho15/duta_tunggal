@@ -831,8 +831,18 @@ class SaleOrderController extends Controller
         $hasDoSent = $dos->whereIn('status', ['sent', 'received', 'completed'])->isNotEmpty();
         $isDoAllSent = $dos->isNotEmpty() && $dos->whereNotIn('status', ['sent', 'received', 'completed'])->isEmpty();
 
-        $hasSj = $dos->flatMap->suratJalan->isNotEmpty();
+        // Surat Jalan yang dibatalkan tidak dihitung (SO-00866, Ko Handy 20 Des 2026)
+        $hasSj = $dos->flatMap->suratJalan->reject(fn ($sj) => $sj->isCancelled())->isNotEmpty();
         $isInvoiceDone = in_array($saleOrder->status, ['completed', 'received']);
+
+        $statusText = SaleOrder::statusLabel($saleOrder->status);
+        if ($saleOrder->status === 'approved' && $totals['ordered'] > 0) {
+            if ($totals['available'] <= 0) {
+                $statusText = 'Disetujui · DO lengkap';
+            } elseif ($totals['available'] < $totals['ordered']) {
+                $statusText = 'Disetujui · sebagian DO';
+            }
+        }
 
         $stepper = [
             'so_created' => [
@@ -935,6 +945,7 @@ class SaleOrderController extends Controller
         return view('penjualan.so.show', [
             'saleOrder' => $saleOrder,
             'stepper' => $stepper,
+            'statusText' => $statusText,
             'nextStep' => $nextStep,
             'itemProgress' => $itemProgress,
             'totals' => $totals,
