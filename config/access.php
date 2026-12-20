@@ -52,6 +52,7 @@ return [
         'penjualan.laporan.margin' => ['Finance Manager', 'Accounting'],
         'penjualan.so.credit-override' => ['Finance Manager'],
         'laporan.bypass.view' => [],
+        'gudang.opname.system-qty' => [],
         'penjualan.quotations.approve-below-floor' => [],
         // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
         'data.transfer.export' => ['Finance Manager', 'Accounting'],
@@ -264,6 +265,8 @@ return [
                         'view' => ['Lihat', ['index', 'show']],
                         'create' => ['Tambah', ['create', 'store']],
                         'process' => ['Hitung / Simpan / Selesai', ['start', 'save-progress', 'recount', 'complete', 'sheet', 'upload']],
+                        // Ko Handy 19 Des 2026: penghitung buta stok sistem kecuali perannya dicentang
+                        'system-qty' => ['Lihat stok sistem saat hitung', []],
                         'approve' => ['Setujui', ['approve']],
                         'cancel' => ['Batalkan', ['cancel']],
                         'delete' => ['Hapus', ['destroy']],

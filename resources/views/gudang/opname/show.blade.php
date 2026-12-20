@@ -246,7 +246,8 @@
         @php
             // Blind count: selama penghitungan (in_progress), stok sistem & selisih DISEMBUNYIKAN dari penghitung
             // agar angka fisik murni. Baru ditampilkan setelah sesi diselesaikan (temuan UAT).
-            $blind = $opname->status === 'in_progress';
+            // Peran yang dicentang "Lihat stok sistem saat hitung" (Ko Handy 19 Des 2026) tetap melihat stok sistem & selisih.
+            $blind = $opname->status === 'in_progress' && ! \App\Support\Access::allows('gudang.opname.system-qty');
         @endphp
         @if ($blind)
             <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 flex items-center gap-2">
@@ -267,7 +268,7 @@
             <div class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div class="min-w-0">
                     <h2 class="text-sm font-bold text-gray-900">Isi hasil hitung lewat Excel</h2>
-                    <p class="text-xs text-gray-600 mt-1">Unduh lembar hitung, isi kolom <strong>Hasil Fisik</strong>, lalu unggah. Hasil Fisik yang kosong dihitung 0. Barang yang ditemukan tapi tidak ada di lembar: tambah baris baru, kosongkan ID, isi Kode / SKU, Rak dan Hasil Fisik; tanpa rak masuk stok gantung. Kalau ada satu baris salah, seluruh file ditolak dan tidak ada angka yang berubah.</p>
+                    <p class="text-xs text-gray-600 mt-1">Unduh lembar hitung, isi kolom <strong>Hasil Fisik</strong>, lalu unggah. Hasil Fisik yang kosong dihitung 0; untuk opname sebagian, hapus baris barang yang tidak dihitung lalu centang "Opname sebagian" saat Selesai. Barang yang ditemukan tapi tidak ada di lembar: tambah baris baru, kosongkan ID, isi Kode / SKU, Rak dan Hasil Fisik; tanpa rak masuk stok gantung. Kalau ada satu baris salah, seluruh file ditolak dan tidak ada angka yang berubah.</p>
                 </div>
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
                     <a href="{{ route('gudang.opname.sheet', $opname) }}"
@@ -489,10 +490,16 @@
                 {{-- Action Bar saat Status IN_PROGRESS --}}
                 @if ($opname->status === 'in_progress')
                     @accessRoute('gudang.opname.save-progress')
-                    <div class="p-4 bg-gray-50/80 border-t border-gray-100 flex items-center justify-between">
-                        <span class="text-xs text-gray-500">
-                            Simpan berkala agar hasil hitung tidak hilang.
-                        </span>
+                    <div class="p-4 bg-gray-50/80 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <span class="block text-xs text-gray-500">Simpan berkala agar hasil hitung tidak hilang.</span>
+                            @if ($summary['uncounted_items'] > 0)
+                                <label class="flex items-start gap-2 text-xs text-gray-800 cursor-pointer">
+                                    <input type="checkbox" name="skip_uncounted" value="1" class="mt-0.5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                                    <span><strong>Opname sebagian:</strong> {{ number_format($summary['uncounted_items'], 0, ',', '.') }} barang yang Hasil Fisik-nya kosong tidak ikut dihitung dan stoknya tidak diubah.</span>
+                                </label>
+                            @endif
+                        </div>
                         <div class="flex items-center gap-2.5">
                             <button type="submit"
                                     name="action"

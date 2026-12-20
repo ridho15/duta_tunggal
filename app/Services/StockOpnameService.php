@@ -270,9 +270,9 @@ class StockOpnameService
     /**
      * Complete physical counting: sets status from in_progress to completed
      */
-    public function completePhysicalCount(StockOpname $stockOpname): StockOpname
+    public function completePhysicalCount(StockOpname $stockOpname, bool $skipUncounted = false): StockOpname
     {
-        return DB::transaction(function () use ($stockOpname) {
+        return DB::transaction(function () use ($stockOpname, $skipUncounted) {
             /** @var StockOpname $lockedOpname */
             $lockedOpname = StockOpname::query()
                 ->whereKey($stockOpname->getKey())
@@ -291,9 +291,25 @@ class StockOpnameService
                 ]);
             }
 
+            // Opname sebagian (Ko Handy 19 Des 2026): barang yang tidak dihitung dikeluarkan dari sesi, stoknya tidak disesuaikan
+            if ($skipUncounted) {
+                $uncounted = $lockedOpname->items()->whereNull('physical_qty');
+                $skipped = (clone $uncounted)->count();
+                if ($skipped > 0 && $skipped === $lockedOpname->items()->count()) {
+                    throw ValidationException::withMessages([
+                        'items' => 'Belum ada barang yang dihitung. Isi Hasil Fisik minimal satu barang, atau batalkan sesi opname.',
+                    ]);
+                }
+                if ($skipped > 0) {
+                    $uncounted->delete();
+                    $lockedOpname->update(['notes' => trim(($lockedOpname->notes ? $lockedOpname->notes . "\n" : '')
+                        . "Opname sebagian: {$skipped} barang tidak dihitung dan tidak ikut disesuaikan.")]);
+                }
+            }
+
             if ($lockedOpname->items()->whereNull('physical_qty')->exists()) {
                 throw ValidationException::withMessages([
-                    'items' => 'Terdapat item opname yang belum diisi kuantitas fisiknya.',
+                    'items' => 'Terdapat item opname yang belum diisi kuantitas fisiknya. Solusi: isi Hasil Fisik semua barang, atau centang "Opname sebagian" agar barang yang tidak dihitung tidak ikut disesuaikan.',
                 ]);
             }
 
