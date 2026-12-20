@@ -279,4 +279,42 @@ class SuratJalan extends Model
               });
         })->exists();
     }
+
+    /**
+     * SJ yang sudah / belum punya faktur penjualan aktif (aturan sama dengan isInvoiced(): faktur batal karena retur penuh tetap dihitung).
+     * Kontrol "barang terkirim belum ditagih" (Ko Handy 19 Des 2026).
+     */
+    public function scopeInvoiced($query, bool $invoiced = true)
+    {
+        $method = $invoiced ? 'whereExists' : 'whereNotExists';
+
+        return $query->{$method}(function ($sub) {
+            $sub->selectRaw('1')->from('invoices')
+                ->whereNull('invoices.deleted_at')
+                ->where(function ($link) {
+                    $link->where(function ($own) {
+                        $own->where('invoices.from_model_type', self::class)->whereColumn('invoices.from_model_id', 'surat_jalans.id');
+                    })
+                        ->orWhereRaw('JSON_CONTAINS(invoices.surat_jalan_ids, CONCAT(surat_jalans.id))')
+                        ->orWhereRaw("JSON_CONTAINS(invoices.surat_jalan_ids, CONCAT('\"', surat_jalans.id, '\"'))");
+                })
+                ->where(function ($active) {
+                    $active->whereNotIn('invoices.status', [Invoice::STATUS_CANCELLED, 'canceled'])
+                        ->orWhereExists(function ($ret) {
+                            $ret->selectRaw('1')->from('customer_returns')
+                                ->whereColumn('customer_returns.invoice_id', 'invoices.id')
+                                ->whereNull('customer_returns.deleted_at')
+                                ->where('customer_returns.status', '!=', 'rejected');
+                        });
+                });
+        });
+    }
+
+    /** Nomor faktur aktif untuk export; "Tidak ada nomor" bila belum ditagih. */
+    public function invoiceNumbersLabel(): string
+    {
+        $numbers = $this->invoices()->pluck('invoice_number')->filter()->unique()->implode(', ');
+
+        return $numbers !== '' ? $numbers : 'Tidak ada nomor';
+    }
 }

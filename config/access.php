@@ -530,6 +530,13 @@ return [
                     'export_suffixes' => ['excel'],
                     'actions' => ['view' => ['Lihat', ['index']]],
                 ],
+                // Ko Handy 19 Des 2026: barang terkirim (SJ terbit) yang belum jadi faktur penjualan
+                'laporan.sj-belum-invoice' => [
+                    'label' => 'Surat Jalan Belum Diinvoice', 'prefix' => 'laporan.sj-belum-invoice',
+                    'default_from' => ['laporan.financial'],
+                    'export_suffixes' => ['excel'],
+                    'actions' => ['view' => ['Lihat', ['index']]],
+                ],
                 'laporan.penjualan-detail' => [
                     'label' => 'Detail Penjualan', 'prefix' => 'laporan.penjualan-detail',
                     'default_from' => ['penjualan.laporan'],

@@ -101,6 +101,9 @@ class DataTransfer
                 }
             }
         }
+        foreach (array_keys(self::dataset($pageKey)['extra'] ?? []) as $extra) {
+            $out[] = $extra;
+        }
 
         return $out;
     }
@@ -137,6 +140,9 @@ class DataTransfer
                     $out[] = $record->{$rels[$col]['relation']}?->{$rels[$col]['label']};
                 }
             }
+        }
+        foreach (self::dataset($pageKey)['extra'] ?? [] as $method) {
+            $out[] = $record->{$method}();
         }
 
         return $out;
@@ -199,7 +205,7 @@ class DataTransfer
         $rels = self::relations($pageKey);
         $required = self::requiredColumns($pageKey);
         $displayToFk = [];
-        $labelCols = [];
+        $labelCols = array_keys($ds['extra'] ?? []);
         foreach ($rels as $fk => $rel) {
             $displayToFk[substr($fk, 0, -3) . '_' . $rel['display']] = $fk;
             if ($rel['label']) {

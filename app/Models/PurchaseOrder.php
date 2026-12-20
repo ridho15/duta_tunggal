@@ -449,4 +449,24 @@ class PurchaseOrder extends Model
 
         return $hasReceiptItems;
     }
+
+    /**
+     * PO yang barangnya sudah diterima (sebagian/penuh) tetapi belum punya faktur pembelian aktif (Ko Handy 19 Des 2026).
+     */
+    public function scopeUninvoiced($query)
+    {
+        return $query->whereIn('purchase_orders.status', ['partially_received', 'completed'])
+            ->whereNotExists(function ($sub) {
+                $sub->selectRaw('1')->from('invoices')
+                    ->whereNull('invoices.deleted_at')
+                    ->whereNotIn('invoices.status', [Invoice::STATUS_CANCELLED, 'canceled'])
+                    ->where(function ($link) {
+                        $link->where(function ($own) {
+                            $own->where('invoices.from_model_type', self::class)->whereColumn('invoices.from_model_id', 'purchase_orders.id');
+                        })
+                            ->orWhereRaw('JSON_CONTAINS(invoices.purchase_order_ids, CONCAT(purchase_orders.id))')
+                            ->orWhereRaw("JSON_CONTAINS(invoices.purchase_order_ids, CONCAT('\"', purchase_orders.id, '\"'))");
+                    });
+            });
+    }
 }

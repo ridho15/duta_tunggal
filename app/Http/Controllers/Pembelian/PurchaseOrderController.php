@@ -79,6 +79,7 @@ class PurchaseOrderController extends Controller
             'partially_received' => (clone $baseQuery)->where('status', 'partially_received')->count(),
             'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
             'closed' => (clone $baseQuery)->whereIn('status', ['closed', 'cancelled', 'canceled'])->count(),
+            'belum_invoice' => (clone $baseQuery)->uninvoiced()->count(),
         ];
 
         // Hitung 4 KPI utama
@@ -99,6 +100,7 @@ class PurchaseOrderController extends Controller
             'partially_received' => $query->where('status', 'partially_received'),
             'completed' => $query->where('status', 'completed'),
             'closed' => $query->whereIn('status', ['closed', 'cancelled', 'canceled']),
+            'belum_invoice' => $query->uninvoiced(),
             default => $query,
         };
 
