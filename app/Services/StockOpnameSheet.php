@@ -26,20 +26,28 @@ class StockOpnameSheet
 
     public const HEADINGS = [self::COL_ID, self::COL_SKU, 'Nama Produk', 'Satuan', self::COL_RAK, self::COL_QTY, self::COL_NOTE];
 
+    public const COL_SYSTEM = 'Stok Sistem (info)';
+
     public function download(StockOpname $opname)
     {
         $opname->load(['items.product.uom', 'items.rak']);
-        $rows = $opname->items->sortBy(fn ($i) => [$i->rak?->name ?? '', $i->product?->name ?? ''])->map(fn (StockOpnameItem $i) => [
+        // Stok sistem hanya untuk peran yang dicentang "Lihat stok sistem saat hitung"; kolom ini diabaikan saat unggah.
+        $withSystem = \App\Support\Access::allows('gudang.opname.system-qty');
+        $rows = $opname->items->sortBy(fn ($i) => [$i->rak?->name ?? '', $i->product?->name ?? ''])->map(fn (StockOpnameItem $i) => array_merge([
             $i->id,
             (string) ($i->product?->sku ?? ''),
             (string) ($i->product?->name ?? ''),
             (string) ($i->product?->uom?->abbreviation ?: ($i->product?->uom?->name ?? '')),
             (string) ($i->rak?->name ?? 'Stok gantung'),
+        ], $withSystem ? [(float) $i->system_qty] : [], [
             $i->physical_qty === null ? null : (float) $i->physical_qty,
             (string) ($i->notes ?? ''),
-        ])->values()->all();
+        ]))->values()->all();
+        $headings = $withSystem
+            ? array_merge(array_slice(self::HEADINGS, 0, 5), [self::COL_SYSTEM], array_slice(self::HEADINGS, 5))
+            : self::HEADINGS;
 
-        return Excel::download(new ArrayReportExport(self::HEADINGS, $rows, 'Lembar Hitung'),
+        return Excel::download(new ArrayReportExport($headings, $rows, 'Lembar Hitung'),
             "Lembar-Hitung-{$opname->opname_number}.xlsx");
     }
 

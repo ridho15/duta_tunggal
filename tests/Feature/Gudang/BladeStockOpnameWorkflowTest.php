@@ -525,11 +525,94 @@ class BladeStockOpnameWorkflowTest extends TestCase
         return new \Illuminate\Http\UploadedFile($path, 'lembar.xlsx', null, null, true);
     }
 
+    private function counterUser(bool $withSystemQty): User
+    {
+        $keys = ['gudang.opname.view', 'gudang.opname.process'];
+        if ($withSystemQty) {
+            $keys[] = 'gudang.opname.system-qty';
+        }
+        $role = Role::firstOrCreate(['name' => $withSystemQty ? 'Kepala Gudang Uji' : 'Penghitung Opname Uji', 'guard_name' => 'web']);
+        foreach (array_merge([\App\Support\Access::CONFIGURED, 'view any inventory stock', 'create inventory stock', 'update inventory stock'], array_map(fn ($k) => \App\Support\Access::PREFIX . $k, $keys)) as $perm) {
+            $role->givePermissionTo(Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']));
+        }
+        $user = User::factory()->create(['cabang_id' => $this->cabang->id, 'manage_type' => ['all']]);
+        $user->assignRole($role);
+        \App\Support\Access::flush();
+
+        return $user;
+    }
+
+    public function test_stok_sistem_saat_hitung_hanya_untuk_peran_yang_dicentang(): void
+    {
+        [$opname] = $this->startedOpnameForSheet();
+        $sheetHeadings = function (User $user) use ($opname) {
+            $download = $this->actingAs($user)->get(route('gudang.opname.sheet', $opname));
+            $download->assertOk();
+
+            return \PhpOffice\PhpSpreadsheet\IOFactory::load($download->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray()[0];
+        };
+
+        $blind = $this->counterUser(false);
+        $this->assertSame(\App\Services\StockOpnameSheet::HEADINGS, $sheetHeadings($blind));
+
+        $allowed = $this->counterUser(true);
+        $headings = $sheetHeadings($allowed);
+        $this->assertSame(\App\Services\StockOpnameSheet::COL_SYSTEM, $headings[5]);
+        $this->assertSame('Hasil Fisik', $headings[6]);
+    }
+
+    public function test_lembar_dengan_kolom_stok_sistem_tetap_bisa_diunggah(): void
+    {
+        [$opname, $itemA] = $this->startedOpnameForSheet();
+        $path = tempnam(sys_get_temp_dir(), 'opn') . '.xlsx';
+        $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $book->getActiveSheet()->fromArray([
+            array_merge(array_slice(\App\Services\StockOpnameSheet::HEADINGS, 0, 5), [\App\Services\StockOpnameSheet::COL_SYSTEM], array_slice(\App\Services\StockOpnameSheet::HEADINGS, 5)),
+            [$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 35, 30, ''],
+        ]);
+        (new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($book))->save($path);
+
+        $this->actingAs($this->counterUser(true))->post(route('gudang.opname.upload', $opname), [
+            'file' => new \Illuminate\Http\UploadedFile($path, 'lembar.xlsx', null, null, true),
+        ])->assertSessionMissing('error')->assertSessionHas('success');
+        $this->assertEquals(30, (float) $itemA->fresh()->physical_qty);
+    }
+
+    public function test_opname_sebagian_hanya_menyesuaikan_barang_yang_dihitung(): void
+    {
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+        $itemA->update(['physical_qty' => 30]);
+        $opname->items()->where('id', '!=', $itemA->id)->update(['physical_qty' => null]);
+
+        // Tanpa centang Opname sebagian: ditolak karena masih ada Hasil Fisik kosong
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.complete', $opname))->assertSessionHas('error');
+        $this->assertSame('in_progress', $opname->fresh()->status);
+
+        $this->post(route('gudang.opname.complete', $opname), ['skip_uncounted' => 1])
+            ->assertRedirect(route('gudang.opname.show', $opname));
+        $fresh = $opname->fresh();
+        $this->assertSame('completed', $fresh->status);
+        $this->assertSame([$itemA->id], $fresh->items()->pluck('id')->all());
+        $this->assertStringContainsString('Opname sebagian', (string) $fresh->notes);
+        $this->assertNull(StockOpnameItem::find($itemB->id));
+    }
+
+    public function test_opname_sebagian_ditolak_kalau_belum_ada_barang_dihitung(): void
+    {
+        [$opname] = $this->startedOpnameForSheet();
+        $opname->items()->update(['physical_qty' => null]);
+
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.complete', $opname), ['skip_uncounted' => 1])
+            ->assertSessionHas('error');
+        $this->assertSame('in_progress', $opname->fresh()->status);
+        $this->assertGreaterThan(0, $opname->items()->count());
+    }
+
     public function test_lembar_hitung_excel_diunduh_tanpa_stok_sistem_lalu_hasil_fisik_diunggah(): void
     {
         [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
 
-        $download = $this->actingAs($this->authorizedUser)->get(route('gudang.opname.sheet', $opname));
+        $download = $this->actingAs($this->counterUser(false))->get(route('gudang.opname.sheet', $opname));
         $download->assertOk();
         $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($download->baseResponse->getFile()->getPathname())->getActiveSheet()->toArray();
         $this->assertSame(\App\Services\StockOpnameSheet::HEADINGS, $sheet[0]);

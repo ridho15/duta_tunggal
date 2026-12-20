@@ -157,6 +157,39 @@ class OwnerReportController extends Controller
             'Laporan Bypass ' . $filters['from'] . ' s.d. ' . $filters['to'], 'laporan-bypass-' . $filters['from'] . '-' . $filters['to'] . '.xlsx');
     }
 
+    private function uninvoicedFilters(Request $request): array
+    {
+        $data = $request->validate([
+            'dari' => ['nullable', 'date'], 'sampai' => ['nullable', 'date', 'after_or_equal:dari'], 'cabang_id' => ['nullable', 'integer'],
+        ], ['sampai.after_or_equal' => 'Tanggal "sampai" harus sama atau setelah tanggal "dari".']);
+
+        // Tanpa tanggal: semua SJ yang belum ditagih, berapa pun umurnya
+        return ['from' => $data['dari'] ?? null, 'to' => $data['sampai'] ?? null, 'cabang_id' => $this->cabangFilter($request)];
+    }
+
+    public function uninvoiced(Request $request, \App\Services\Reports\Center\UninvoicedDeliveryReport $report): View
+    {
+        $filters = $this->uninvoicedFilters($request);
+
+        return view('laporan.pusat.sj-belum-invoice', [
+            'filters' => $filters, 'branches' => $this->branches(), 'allBranches' => $this->seesAllBranches(),
+            'rows' => $report->query($filters)->paginate(25)->withQueryString(),
+        ]);
+    }
+
+    public function uninvoicedExcel(Request $request, \App\Services\Reports\Center\UninvoicedDeliveryReport $report): BinaryFileResponse
+    {
+        $filters = $this->uninvoicedFilters($request);
+        $rows = $report->query($filters)->limit(50000)->get()->map(function ($sj) {
+            $d = \App\Services\Reports\Center\UninvoicedDeliveryReport::describe($sj);
+
+            return [$sj->sj_number, $sj->issued_at?->format('d/m/Y'), $d['age'], $d['customers'], $d['sos'], $d['dos'], $sj->cabang?->nama];
+        })->all();
+
+        return self::excel(['No. Surat Jalan', 'Tanggal terbit', 'Umur (hari)', 'Customer', 'SO', 'DO (Gudang)', 'Cabang'], $rows,
+            'Surat Jalan Belum Diinvoice per ' . now()->format('d/m/Y'), 'sj-belum-diinvoice-' . now()->format('Y-m-d') . '.xlsx');
+    }
+
     // ---------------------------------------------------------------- Excel (ikut centang Export)
 
     private static function excel(array $headings, array $rows, string $title, string $file): BinaryFileResponse

@@ -41,6 +41,7 @@ class ReportCenterController extends Controller
         ['laporan.laba-produk-customer.index', 'Laba per Produk & Customer', 'Laba dan rugi per produk dan per customer.', 'Gambaran Usaha'],
         ['laporan.stok-lambat.index', 'Modal Tertahan di Stok', 'Nilai stok yang lama tidak terjual.', 'Gambaran Usaha'],
         ['laporan.bypass.index', 'Laporan Bypass / Pengecualian', 'Siapa melewati aturan persetujuan, kapan, dokumen apa, dan alasannya.', 'Gambaran Usaha'],
+        ['laporan.sj-belum-invoice.index', 'Surat Jalan Belum Diinvoice', 'Barang sudah terkirim tetapi belum dibuatkan faktur penjualan.', 'Gambaran Usaha'],
         ['laporan.penjualan-detail.index', 'Detail Penjualan', 'Per barang dan customer: qty, nilai, kirim, retur.', 'Penjualan'],
         ['penjualan.laporan.index', 'Laporan Penjualan', 'Rekap per faktur / SO / DO: DPP, PPN, HPP, margin, status bayar.', 'Penjualan'],
         ['laporan.stok-terjual.index', 'Stok Barang Terjual', 'Barang terjual per gudang vs stok dan stok minimum.', 'Gudang & Stok'],

@@ -20,7 +20,8 @@ return [
         'penjualan.quotations' => ['model' => Models\Quotation::class, 'date' => 'date'],
         'penjualan.so' => ['model' => Models\SaleOrder::class, 'date' => 'order_date'],
         'penjualan.do' => ['model' => Models\DeliveryOrder::class, 'date' => 'delivery_date'],
-        'penjualan.sj' => ['model' => Models\SuratJalan::class, 'date' => 'issued_at'],
+        // extra: kolom hitungan hanya-baca (nama kolom => method model)
+        'penjualan.sj' => ['model' => Models\SuratJalan::class, 'date' => 'issued_at', 'extra' => ['nomor_invoice' => 'invoiceNumbersLabel']],
         'penjualan.schedules' => ['model' => Models\DeliverySchedule::class, 'date' => 'scheduled_date'],
         'penjualan.invoices' => ['model' => Models\Invoice::class, 'date' => 'invoice_date',
             'where_in' => ['from_model_type' => [Models\SuratJalan::class, Models\SaleOrder::class]]],

@@ -332,6 +332,12 @@ class BladeManufacturingOrderWorkflowTest extends TestCase
         $responseEdit->assertStatus(200);
         $responseEdit->assertSee($mo->mo_number);
 
+        // Qty bulat berakhiran 0 tidak boleh terpotong (Ko Handy 19 Des: 30 tampil 3 lalu tersimpan 3)
+        $plan->update(['quantity' => 30]);
+        $this->actingAs($this->user)->get(route('manufaktur.spk.edit', $mo))
+            ->assertSee('value="30"', false)
+            ->assertDontSee('value="3"', false);
+
         $updatePayload = [
             'quantity' => 25,
             'warehouse_id' => $this->warehouse->id,

@@ -42,3 +42,23 @@ it('layar detail PO menampilkan ringkasan pajak yang sama: Harga Jual, DPP Nilai
         ->assertSee('DPP Nilai Lain (11/12)')->assertSee('165.165')
         ->assertSee('PPN 12% × DPP Nilai Lain')->assertSee('19.820');
 });
+
+it('cetak PO memakai kertas adaptif: sedikit baris A5 landscape, banyak baris A4 berlanjut (Ko Handy 19 Des 2026)', function () {
+    $ctx = purContext();
+    [$po, $poItem] = purOrder($ctx, 10, 20000);
+    $poItem->forceFill(['tax' => 11, 'tipe_pajak' => 'Inklusif'])->save();
+    $load = fn () => $po->fresh(['supplier', 'cabang', 'warehouse', 'approvedBy', 'createdBy', 'purchaseOrderItem.product.uom', 'purchaseOrderItem.currency', 'purchaseOrderCurrency.currency']);
+
+    $size = function ($pdf) {
+        $canvas = $pdf->getDomPDF()->getCanvas();
+
+        return [round($canvas->get_width()), round($canvas->get_height()), $canvas->get_page_count()];
+    };
+    expect($size(\App\Support\AdaptivePaper::render('pdf.purchase-order', ['purchaseOrder' => $load()])))->toBe([595.0, 420.0, 1]);
+
+    for ($i = 0; $i < 40; $i++) {
+        $poItem->replicate()->save();
+    }
+    [$w, $h, $pages] = $size(\App\Support\AdaptivePaper::render('pdf.purchase-order', ['purchaseOrder' => $load()]));
+    expect([$w, $h])->toBe([595.0, 842.0])->and($pages)->toBeGreaterThan(1);
+});

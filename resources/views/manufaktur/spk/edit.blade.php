@@ -97,7 +97,7 @@
                         step="any"
                         min="0.0001"
                         name="quantity"
-                        value="{{ old('quantity', rtrim(rtrim((string)$manufacturingOrder->quantity, '0'), '.')) }}"
+                        value="{{ old('quantity', plainQty($manufacturingOrder->quantity)) }}"
                         required
                         class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
                     >

@@ -126,6 +126,7 @@
                     'partially_received' => ['label' => 'Diterima Sebagian', 'count' => $counts['partially_received'] ?? 0],
                     'completed' => ['label' => 'Selesai', 'count' => $counts['completed'] ?? 0],
                     'closed' => ['label' => 'Ditutup', 'count' => $counts['closed'] ?? 0],
+                    'belum_invoice' => ['label' => 'Belum diinvoice', 'count' => $counts['belum_invoice'] ?? 0],
                 ];
             @endphp
 

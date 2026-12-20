@@ -189,7 +189,10 @@ class PurchaseInvoiceController extends Controller
                 : (Cabang::where('status', true)->first() ?? Cabang::first());
         }
 
+        $expenseAccounts = ExpenseRequestService::expenseAccountQuery()->get(['id', 'code', 'name']);
+
         return view('pembelian.invoice.create', compact(
+            'expenseAccounts',
             'suppliers',
             'cabangs',
             'activeCabang',
@@ -344,6 +347,7 @@ class PurchaseInvoiceController extends Controller
                     'ppn_rate' => $items->first()['tax_rate'] ?? 0,
                     'tipe_pajak' => $normalized['tipe_pajak'] ?? 'Include',
                     'other_fee' => $feeLines,
+                    'expense_coa_id' => $this->feeExpenseCoa($validated, $feeLines),
                     'price_variance_amount' => $priceVariance,
                     'total' => $totalAmount,
                     'status' => $status,
@@ -443,7 +447,9 @@ class PurchaseInvoiceController extends Controller
 
         $invoice->loadMissing(['supplier', 'cabang', 'invoiceItem.product.uom']);
 
-        return view('pembelian.invoice.edit', compact('invoice'));
+        $expenseAccounts = ExpenseRequestService::expenseAccountQuery()->get(['id', 'code', 'name']);
+
+        return view('pembelian.invoice.edit', compact('invoice', 'expenseAccounts'));
     }
 
     /**
@@ -473,6 +479,9 @@ class PurchaseInvoiceController extends Controller
                     'due_date' => $validated['due_date'],
                     'other_fee' => $feeLines,
                 ], fn ($v, $k) => $k !== 'other_fee' || $v !== null, ARRAY_FILTER_USE_BOTH));
+                if ($feeLines !== null) {
+                    $invoice->update(['expense_coa_id' => $this->feeExpenseCoa($validated, $feeLines)]);
+                }
                 if ($feeLines !== null && empty($validated['items'])) {
                     $invoice->update(['total' => round((float) $invoice->total - $oldFee + $newFee, 2)]);
                 }
@@ -574,6 +583,31 @@ class PurchaseInvoiceController extends Controller
         }
 
         return $lines;
+    }
+
+    /**
+     * Akun beban untuk biaya supplier tanpa "Masuk HPP" (PINV-20261218-0001, Ko Handy 20 Des 2026): dulu selalu ke 6100
+     * yang merupakan akun induk sehingga posting gagal. Sekarang wajib dipilih dari akun beban (bukan induk) bila ada biaya non-HPP.
+     */
+    private function feeExpenseCoa(array $validated, array $feeLines): ?int
+    {
+        $hasExpenseFee = collect($feeLines)->contains(fn ($f) => (float) ($f['amount'] ?? 0) > 0 && ! ($f['masuk_hpp'] ?? false));
+        if (! $hasExpenseFee) {
+            return null;
+        }
+        $id = (int) ($validated['expense_coa_id'] ?? 0);
+        if ($id <= 0) {
+            // Tanpa pilihan: tetap pakai akun beban bawaan (config coa.general_expense), kecuali akun itu akun induk
+            $default = \App\Models\ChartOfAccount::where('code', config('coa.general_expense'))->first();
+            if (! $default || ! $default->children()->exists()) {
+                return null;
+            }
+        }
+        if ($id <= 0 || ! ExpenseRequestService::expenseAccountQuery()->whereKey($id)->exists()) {
+            throw ValidationException::withMessages(['expense_coa_id' => 'Ada biaya supplier tanpa centang Masuk HPP. Solusi: pilih "Akun beban biaya" (akun beban, bukan akun induk), atau centang Masuk HPP bila biaya itu bagian harga barang.']);
+        }
+
+        return $id;
     }
 
     /** Nilai uang dari form (boleh format "1.576.600"); kosong = null (pakai hitungan sistem). */

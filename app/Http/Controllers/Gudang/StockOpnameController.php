@@ -284,7 +284,7 @@ class StockOpnameController extends Controller
         $this->authorizeAccess('create inventory stock');
 
         try {
-            $this->stockOpnameService->completePhysicalCount($opname);
+            $this->stockOpnameService->completePhysicalCount($opname, request()->boolean('skip_uncounted'));
 
             return redirect()->route('gudang.opname.show', $opname)
                 ->with('success', 'Penghitungan fisik telah selesai! Seluruh selisih siap direview dan disetujui.');

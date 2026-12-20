@@ -741,6 +741,8 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/modal-tertahan-stok/excel', 'slowStockExcel')->name('stok-lambat.excel');
         Route::get('/bypass', 'overrides')->name('bypass.index');
         Route::get('/bypass/excel', 'overridesExcel')->name('bypass.excel');
+        Route::get('/sj-belum-diinvoice', 'uninvoiced')->name('sj-belum-invoice.index');
+        Route::get('/sj-belum-diinvoice/excel', 'uninvoicedExcel')->name('sj-belum-invoice.excel');
     });
 
     // Modul Laporan Keuangan
