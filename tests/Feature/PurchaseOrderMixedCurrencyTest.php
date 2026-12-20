@@ -105,8 +105,9 @@ class PurchaseOrderMixedCurrencyTest extends TestCase
         $this->assertStringContainsString('$ 5.00', $html);
 
         // Check table structure: sejak PDF PO seperti Faktur Pajak (24 Nov 2026: Tax 12%, Harga Jual,
-        // DPP Nilai Lain, PPN) baris ringkasan non-import merentang 12 kolom data.
-        $this->assertStringContainsString('colspan="12"', $html);
+        // DPP Nilai Lain, PPN) baris ringkasan non-import merentang 10 kolom data (19 Des 2026: Disc % & Rp serta
+        // Tipe & Tarif pajak digabung agar muat kertas A5/A4 portrait).
+        $this->assertStringContainsString('colspan="10"', $html);
         $this->assertStringContainsString('PURCHASE ORDER', $html);
     }
 }
