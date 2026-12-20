@@ -131,3 +131,19 @@ if (!function_exists('formatShortCurrency')) {
     }
 }
 
+
+if (!function_exists('plainQty')) {
+    /**
+     * Angka qty tanpa nol desimal di belakang, untuk isian form & tampilan ringkas: 30.0000 → "30", 2.50 → "2.5", 30 → "30".
+     * (rtrim(..., '0') langsung pada nilai tanpa titik desimal memotong 30 jadi 3.)
+     */
+    function plainQty($value): string
+    {
+        $s = (string) $value;
+        if ($s === '' || $s === null) {
+            return '';
+        }
+
+        return str_contains($s, '.') ? rtrim(rtrim($s, '0'), '.') : $s;
+    }
+}

@@ -125,7 +125,7 @@
         </tr>
         <tr>
             <td class="label">Target Output:</td>
-            <td><strong>{{ rtrim(rtrim((string) $billOfMaterial->quantity, '0'), '.') }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}</strong></td>
+            <td><strong>{{ plainQty($billOfMaterial->quantity) }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}</strong></td>
             <td class="label" style="text-align: right;">Estimasi HPP/Unit:</td>
             <td style="text-align: right; width: 120px; font-weight: bold; color: #15803d;">
                 Rp {{ number_format($billOfMaterial->quantity > 0 ? (float)$billOfMaterial->total_cost / (float)$billOfMaterial->quantity : (float)$billOfMaterial->total_cost, 0, ',', '.') }}
@@ -166,7 +166,7 @@
                     <td class="text-center">{{ $idx + 1 }}</td>
                     <td>{{ $item->product?->sku ?? '-' }}</td>
                     <td>{{ $item->product?->name ?? '-' }}</td>
-                    <td class="text-center font-bold">{{ rtrim(rtrim((string) $item->quantity, '0'), '.') }}</td>
+                    <td class="text-center font-bold">{{ plainQty($item->quantity) }}</td>
                     <td class="text-center">{{ $item->uom?->name ?? 'Pcs' }}</td>
                     <td class="text-right">Rp {{ number_format((float) $item->unit_price, 0, ',', '.') }}</td>
                     <td class="text-right font-bold">Rp {{ number_format($subtotal, 0, ',', '.') }}</td>

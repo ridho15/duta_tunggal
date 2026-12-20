@@ -108,7 +108,7 @@
         </tr>
         <tr>
             <td class="label">Target Output:</td>
-            <td><strong style="font-size: 12px; color: #15803d;">{{ rtrim(rtrim((string)$manufacturingOrder->quantity, '0'), '.') }} {{ $plan?->uom?->name ?? 'Pcs' }}</strong></td>
+            <td><strong style="font-size: 12px; color: #15803d;">{{ plainQty($manufacturingOrder->quantity) }} {{ $plan?->uom?->name ?? 'Pcs' }}</strong></td>
             <td class="label" style="text-align: right;">Status Dokumen:</td>
             <td style="text-align: right; width: 130px;"><strong>{{ strtoupper($manufacturingOrder->status) }}</strong></td>
         </tr>
@@ -160,7 +160,7 @@
                     <td class="text-center">{{ $idx + 1 }}</td>
                     <td>{{ $prod?->sku ?? '-' }}</td>
                     <td><strong>{{ $prod?->name ?? 'Material' }}</strong></td>
-                    <td class="text-center font-bold">{{ rtrim(rtrim((string)($it['quantity'] ?? 0), '0'), '.') }}</td>
+                    <td class="text-center font-bold">{{ plainQty(($it['quantity'] ?? 0)) }}</td>
                     <td class="text-center">{{ $uom?->name ?? 'pcs' }}</td>
                     <td class="text-center font-mono">....... {{ $uom?->name ?? 'pcs' }}</td>
                     <td class="text-center"><span class="checkbox-box"></span></td>

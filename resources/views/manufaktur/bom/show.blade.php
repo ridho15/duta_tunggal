@@ -114,7 +114,7 @@
                     <div>
                         <span class="text-gray-400 block text-[11px]">Hasil per batch</span>
                         <span class="font-extrabold text-gray-900 text-sm block mt-0.5">
-                            {{ rtrim(rtrim((string) $billOfMaterial->quantity, '0'), '.') }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}
+                            {{ plainQty($billOfMaterial->quantity) }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}
                         </span>
                     </div>
 
@@ -173,7 +173,7 @@
                                         <div class="text-[11px] text-gray-400 font-mono">SKU: {{ $item->product?->sku ?? '-' }}</div>
                                     </td>
                                     <td class="py-2.5 px-3 text-center font-bold text-gray-900">
-                                        {{ rtrim(rtrim((string) $item->quantity, '0'), '.') }}
+                                        {{ plainQty($item->quantity) }}
                                         <span class="text-gray-500 font-normal text-[11px]">{{ $item->uom?->name ?? 'pcs' }}</span>
                                     </td>
                                     <td class="py-2.5 px-3 text-right font-mono text-gray-700">
@@ -263,7 +263,7 @@
                             <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 flex items-center justify-between text-xs">
                                 <div>
                                     <div class="font-bold text-gray-900">{{ $plan->plan_number }}</div>
-                                    <div class="text-[11px] text-gray-500">Qty: {{ rtrim(rtrim((string) $plan->quantity, '0'), '.') }} • Status: {{ strtoupper($plan->status) }}</div>
+                                    <div class="text-[11px] text-gray-500">Qty: {{ plainQty($plan->quantity) }} • Status: {{ strtoupper($plan->status) }}</div>
                                 </div>
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $plan->status === 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                     {{ $plan->status }}
