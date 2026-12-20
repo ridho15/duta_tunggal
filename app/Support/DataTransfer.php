@@ -78,7 +78,9 @@ class DataTransfer
             $display = collect(self::DISPLAY_COLUMNS)->first(fn ($c) => Schema::hasColumn($related->getTable(), $c))
                 ?? collect(Schema::getColumnListing($related->getTable()))->first(fn ($c) => str_ends_with($c, '_number'));
             if ($display) {
-                $out[$col] = ['relation' => $method, 'display' => $display, 'model' => $related];
+                // Kolom nama tambahan bila tampilan utama berupa kode (mis. supplier_code + supplier_perusahaan), hanya untuk dibaca
+                $label = collect(['perusahaan', 'name', 'nama'])->first(fn ($c) => $c !== $display && Schema::hasColumn($related->getTable(), $c));
+                $out[$col] = ['relation' => $method, 'display' => $display, 'label' => $label, 'model' => $related];
             }
         }
 
@@ -94,6 +96,9 @@ class DataTransfer
             $out[] = $col;
             if (isset($rels[$col])) {
                 $out[] = substr($col, 0, -3) . '_' . $rels[$col]['display'];
+                if ($rels[$col]['label']) {
+                    $out[] = substr($col, 0, -3) . '_' . $rels[$col]['label'];
+                }
             }
         }
 
@@ -128,6 +133,9 @@ class DataTransfer
             $out[] = is_array($value) || is_object($value) ? json_encode($value) : $value;
             if (isset($rels[$col])) {
                 $out[] = $record->{$rels[$col]['relation']}?->{$rels[$col]['display']};
+                if ($rels[$col]['label']) {
+                    $out[] = $record->{$rels[$col]['relation']}?->{$rels[$col]['label']};
+                }
             }
         }
 
@@ -191,10 +199,14 @@ class DataTransfer
         $rels = self::relations($pageKey);
         $required = self::requiredColumns($pageKey);
         $displayToFk = [];
+        $labelCols = [];
         foreach ($rels as $fk => $rel) {
             $displayToFk[substr($fk, 0, -3) . '_' . $rel['display']] = $fk;
+            if ($rel['label']) {
+                $labelCols[] = substr($fk, 0, -3) . '_' . $rel['label'];
+            }
         }
-        $result['unknown'] = array_values(array_filter($header, fn ($h) => $h !== '' && ! in_array($h, $allowed, true) && ! isset($displayToFk[$h])
+        $result['unknown'] = array_values(array_filter($header, fn ($h) => $h !== '' && ! in_array($h, $allowed, true) && ! isset($displayToFk[$h]) && ! in_array($h, $labelCols, true)
             && ! in_array($h, ['id', 'created_at', 'updated_at', 'deleted_at'], true)));
 
         $modelClass = $ds['model'];
