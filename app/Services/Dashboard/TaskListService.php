@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Cache;
 class TaskListService
 {
     /** Hitungan antrean di-cache singkat per lingkup cabang (bukan per user); filter akses dilakukan sesudahnya. */
-    public const CACHE_TTL_SECONDS = 120;
+    public const CACHE_TTL_SECONDS = 300;
 
     public function __construct(private PendingApprovalService $pendingApprovals) {}
 
@@ -146,14 +146,38 @@ class TaskListService
     /** @param array<int>|null $cabangIds */
     private function counts(?array $cabangIds, Carbon $today): array
     {
-        $inCabang = fn ($q) => $cabangIds === null ? $q : $q->whereIn('cabang_id', $cabangIds);
+        $inCabang = fn ($q, string $table = '') => $cabangIds === null
+            ? $q
+            : $q->whereIn($table !== '' ? "{$table}.cabang_id" : 'cabang_id', $cabangIds);
 
-        $ar = $inCabang(AccountReceivable::query())->where('status', '!=', 'Lunas')->where('remaining', '>', 0)
-            ->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today));
+        $todayDate = $today->toDateString();
+        $dueSoonBefore = $today->copy()->addDays(8)->toDateString();
+        $dayStart = $today->copy()->startOfDay()->toDateTimeString();
+        $dayEnd = $today->copy()->endOfDay()->toDateTimeString();
 
-        $ap = $inCabang(AccountPayable::query())->where('status', '!=', 'Lunas')->where('remaining', '>', 0);
-        $apOverdue = (clone $ap)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today));
-        $apDueSoon = (clone $ap)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<=', $today->copy()->addDays(7)));
+        $arRow = $inCabang(AccountReceivable::query(), 'account_receivables')
+            ->join('invoices', 'invoices.id', '=', 'account_receivables.invoice_id')
+            ->whereNull('invoices.deleted_at')
+            ->where('account_receivables.status', '!=', 'Lunas')
+            ->where('account_receivables.remaining', '>', 0)
+            ->where('invoices.due_date', '<', $todayDate)
+            ->selectRaw('COUNT(*) AS cnt, COALESCE(SUM(account_receivables.remaining), 0) AS amt, COUNT(DISTINCT account_receivables.customer_id) AS custs')
+            ->first();
+
+        $apRow = $inCabang(AccountPayable::query(), 'account_payables')
+            ->join('invoices', 'invoices.id', '=', 'account_payables.invoice_id')
+            ->whereNull('invoices.deleted_at')
+            ->where('account_payables.status', '!=', 'Lunas')
+            ->where('account_payables.remaining', '>', 0)
+            ->where('invoices.due_date', '<', $dueSoonBefore)
+            ->selectRaw(
+                'SUM(CASE WHEN invoices.due_date < ? THEN 1 ELSE 0 END) AS overdue_cnt, '
+                . 'COALESCE(SUM(CASE WHEN invoices.due_date < ? THEN account_payables.remaining ELSE 0 END), 0) AS overdue_amt, '
+                . 'COUNT(*) AS due_soon_cnt, '
+                . 'COALESCE(SUM(account_payables.remaining), 0) AS due_soon_amt',
+                [$todayDate, $todayDate]
+            )
+            ->first();
 
         $undelivered = $inCabang(SaleOrder::query())->whereIn('status', SaleOrder::DELIVERABLE_STATUSES)
             ->whereHas('saleOrderItem', fn ($i) => $i->whereRaw(SaleOrderDeliveryProgress::availableQuantitySql('sale_order_items') . ' > 0'));
@@ -164,28 +188,30 @@ class TaskListService
             ->when($cabangIds !== null, fn ($q) => $q->whereHas('warehouse', fn ($w) => $w->whereIn('cabang_id', $cabangIds)));
 
         $unbilled = $inCabang(SuratJalan::query())->where('status', SuratJalan::STATUS_ISSUED)
-            ->get()->reject(fn (SuratJalan $sj) => $sj->isInvoiced())->count();
+            ->invoiced(false)->count();
 
-        $low = InventoryStock::query()->where('qty_min', '>', 0)->whereColumn('qty_available', '<=', 'qty_min')
-            ->when($cabangIds !== null, fn ($q) => $q->whereHas('warehouse', fn ($w) => $w->whereIn('cabang_id', $cabangIds)));
+        $lowRow = InventoryStock::query()->where('qty_min', '>', 0)->whereColumn('qty_available', '<=', 'qty_min')
+            ->when($cabangIds !== null, fn ($q) => $q->whereHas('warehouse', fn ($w) => $w->whereIn('cabang_id', $cabangIds)))
+            ->selectRaw('COUNT(DISTINCT product_id) AS low_cnt, COUNT(DISTINCT CASE WHEN qty_available <= 0 THEN product_id END) AS oos_cnt')
+            ->first();
 
         return [
-            'ar_overdue_count' => (clone $ar)->count(),
-            'ar_overdue_amount' => (float) (clone $ar)->sum('remaining'),
-            'ar_overdue_customers' => (clone $ar)->distinct('customer_id')->count('customer_id'),
-            'ap_overdue_count' => (clone $apOverdue)->count(),
-            'ap_overdue_amount' => (float) (clone $apOverdue)->sum('remaining'),
-            'ap_due_soon_count' => (clone $apDueSoon)->count(),
-            'ap_due_soon_amount' => (float) (clone $apDueSoon)->sum('remaining'),
+            'ar_overdue_count' => (int) ($arRow->cnt ?? 0),
+            'ar_overdue_amount' => (float) ($arRow->amt ?? 0),
+            'ar_overdue_customers' => (int) ($arRow->custs ?? 0),
+            'ap_overdue_count' => (int) ($apRow->overdue_cnt ?? 0),
+            'ap_overdue_amount' => (float) ($apRow->overdue_amt ?? 0),
+            'ap_due_soon_count' => (int) ($apRow->due_soon_cnt ?? 0),
+            'ap_due_soon_amount' => (float) ($apRow->due_soon_amt ?? 0),
             'so_without_do' => (clone $undelivered)->count(),
             'so_without_do_days' => $oldestUndelivered ? (int) Carbon::parse($oldestUndelivered)->startOfDay()->diffInDays($today) : null,
             'do_waiting' => $doWaiting->count(),
             'sj_unbilled' => $unbilled,
-            'low_stock' => (clone $low)->distinct('product_id')->count('product_id'),
-            'out_of_stock' => (clone $low)->where('qty_available', '<=', 0)->distinct('product_id')->count('product_id'),
-            'today_so' => $inCabang(SaleOrder::query())->whereDate('approve_at', $today)->count(),
-            'today_invoices' => $inCabang(Invoice::query())->where('from_model_type', SaleOrder::class)->whereDate('created_at', $today)->count(),
-            'today_receipts' => $inCabang(CustomerReceipt::query())->whereDate('created_at', $today)->count(),
+            'low_stock' => (int) ($lowRow->low_cnt ?? 0),
+            'out_of_stock' => (int) ($lowRow->oos_cnt ?? 0),
+            'today_so' => $inCabang(SaleOrder::query())->whereBetween('approve_at', [$dayStart, $dayEnd])->count(),
+            'today_invoices' => $inCabang(Invoice::query())->where('from_model_type', SaleOrder::class)->whereBetween('created_at', [$dayStart, $dayEnd])->count(),
+            'today_receipts' => $inCabang(CustomerReceipt::query())->whereBetween('created_at', [$dayStart, $dayEnd])->count(),
         ];
     }
 }

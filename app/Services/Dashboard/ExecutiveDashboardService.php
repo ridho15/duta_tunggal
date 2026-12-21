@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Cache;
 class ExecutiveDashboardService
 {
     /** Angka bisnis (bukan persetujuan) di-cache singkat per cabang. */
-    public const CACHE_TTL_SECONDS = 120;
+    public const CACHE_TTL_SECONDS = 300;
 
     public function __construct(
         private IncomeStatementService $incomeStatement,
@@ -78,7 +78,7 @@ class ExecutiveDashboardService
 
         $ids = $accounts->pluck('id');
         $sums = JournalEntry::query()->whereIn('coa_id', $ids)
-            ->whereDate('date', '<=', $today)
+            ->where('date', '<=', $today->toDateString())
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->groupBy('coa_id')
             ->selectRaw('coa_id, SUM(debit) AS d, SUM(credit) AS c')
@@ -113,41 +113,68 @@ class ExecutiveDashboardService
 
     protected function receivable(?int $cabangId, Carbon $today): array
     {
-        $open = AccountReceivable::query()
-            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
-            ->where('status', '!=', 'Lunas')->where('remaining', '>', 0);
-        $overdue = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today));
-        $overdue30 = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today->copy()->subDays(30)));
-        $oldestDue = \App\Models\Invoice::withoutGlobalScopes()->whereIn('id', (clone $overdue)->select('invoice_id'))->min('due_date');
+        $todayDate = $today->toDateString();
+        $over30Date = $today->copy()->subDays(30)->toDateString();
+
+        $row = AccountReceivable::query()
+            ->leftJoin('invoices', fn ($j) => $j->on('invoices.id', '=', 'account_receivables.invoice_id')->whereNull('invoices.deleted_at'))
+            ->when($cabangId, fn ($q) => $q->where('account_receivables.cabang_id', $cabangId))
+            ->where('account_receivables.status', '!=', 'Lunas')
+            ->where('account_receivables.remaining', '>', 0)
+            ->selectRaw(
+                'COALESCE(SUM(account_receivables.remaining), 0) AS total, '
+                . 'COALESCE(SUM(CASE WHEN invoices.due_date < ? THEN account_receivables.remaining ELSE 0 END), 0) AS overdue, '
+                . 'SUM(CASE WHEN invoices.due_date < ? THEN 1 ELSE 0 END) AS overdue_count, '
+                . 'COUNT(DISTINCT CASE WHEN invoices.due_date < ? THEN account_receivables.customer_id END) AS overdue_customers, '
+                . 'COALESCE(SUM(CASE WHEN invoices.due_date < ? THEN account_receivables.remaining ELSE 0 END), 0) AS overdue_over_30, '
+                . 'MIN(CASE WHEN invoices.due_date < ? THEN invoices.due_date END) AS oldest_due',
+                [$todayDate, $todayDate, $todayDate, $over30Date, $todayDate]
+            )
+            ->first();
+
+        $oldestDue = $row->oldest_due ?? null;
 
         return [
-            'total' => (float) (clone $open)->sum('remaining'),
-            'overdue' => (float) (clone $overdue)->sum('remaining'),
-            'overdue_count' => (clone $overdue)->count(),
-            'overdue_customers' => (clone $overdue)->distinct('customer_id')->count('customer_id'),
-            'overdue_over_30' => (float) $overdue30->sum('remaining'),
+            'total' => (float) ($row->total ?? 0),
+            'overdue' => (float) ($row->overdue ?? 0),
+            'overdue_count' => (int) ($row->overdue_count ?? 0),
+            'overdue_customers' => (int) ($row->overdue_customers ?? 0),
+            'overdue_over_30' => (float) ($row->overdue_over_30 ?? 0),
             'oldest_overdue_days' => $oldestDue ? (int) Carbon::parse($oldestDue)->startOfDay()->diffInDays($today) : null,
         ];
     }
 
     protected function payable(?int $cabangId, Carbon $today): array
     {
-        $open = AccountPayable::query()
-            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
-            ->where('status', '!=', 'Lunas')->where('remaining', '>', 0);
-        $dueSoon = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<=', $today->copy()->addDays(7)));
-        $overdue = (clone $open)->whereHas('invoice', fn ($q) => $q->whereDate('due_date', '<', $today));
+        $todayDate = $today->toDateString();
+        $dueSoonBefore = $today->copy()->addDays(8)->toDateString();
 
-        $nearest = \App\Models\Invoice::withoutGlobalScopes()
-            ->whereIn('id', (clone $dueSoon)->select('invoice_id'))->min('due_date');
+        $row = AccountPayable::query()
+            ->leftJoin('invoices', fn ($j) => $j->on('invoices.id', '=', 'account_payables.invoice_id')->whereNull('invoices.deleted_at'))
+            ->when($cabangId, fn ($q) => $q->where('account_payables.cabang_id', $cabangId))
+            ->where('account_payables.status', '!=', 'Lunas')
+            ->where('account_payables.remaining', '>', 0)
+            ->selectRaw(
+                'COALESCE(SUM(account_payables.remaining), 0) AS total, '
+                . 'COALESCE(SUM(CASE WHEN invoices.due_date < ? THEN account_payables.remaining ELSE 0 END), 0) AS due_soon, '
+                . 'COUNT(DISTINCT CASE WHEN invoices.due_date < ? THEN account_payables.supplier_id END) AS due_soon_suppliers, '
+                . 'COALESCE(SUM(CASE WHEN invoices.due_date < ? THEN account_payables.remaining ELSE 0 END), 0) AS overdue, '
+                . 'SUM(CASE WHEN invoices.due_date < ? THEN 1 ELSE 0 END) AS overdue_count, '
+                . 'COUNT(DISTINCT CASE WHEN invoices.due_date < ? THEN account_payables.supplier_id END) AS overdue_suppliers, '
+                . 'MIN(CASE WHEN invoices.due_date < ? THEN invoices.due_date END) AS nearest_due',
+                [$dueSoonBefore, $dueSoonBefore, $todayDate, $todayDate, $todayDate, $dueSoonBefore]
+            )
+            ->first();
+
+        $nearest = $row->nearest_due ?? null;
 
         return [
-            'total' => (float) (clone $open)->sum('remaining'),
-            'due_soon' => (float) (clone $dueSoon)->sum('remaining'),
-            'due_soon_suppliers' => (clone $dueSoon)->distinct('supplier_id')->count('supplier_id'),
-            'overdue' => (float) (clone $overdue)->sum('remaining'),
-            'overdue_count' => (clone $overdue)->count(),
-            'overdue_suppliers' => (clone $overdue)->distinct('supplier_id')->count('supplier_id'),
+            'total' => (float) ($row->total ?? 0),
+            'due_soon' => (float) ($row->due_soon ?? 0),
+            'due_soon_suppliers' => (int) ($row->due_soon_suppliers ?? 0),
+            'overdue' => (float) ($row->overdue ?? 0),
+            'overdue_count' => (int) ($row->overdue_count ?? 0),
+            'overdue_suppliers' => (int) ($row->overdue_suppliers ?? 0),
             'nearest_date' => $nearest ? Carbon::parse($nearest)->locale('id')->isoFormat('D MMM Y') : null,
         ];
     }

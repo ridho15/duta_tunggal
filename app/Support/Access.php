@@ -23,6 +23,8 @@ class Access
 
     private static ?array $routeIndex = null;
 
+    private static ?bool $hasOverridesTable = null;
+
     // ------------------------------------------------------------------ katalog
 
     /** @return array<string, array> [section => [label, icon, pages => [pageKey => page]]] */
@@ -380,7 +382,8 @@ class Access
     /** @return array<string, bool> [kunci => true tambah / false cabut] */
     public static function overrides(User $user): array
     {
-        if (! Schema::hasTable('user_access_overrides')) {
+        self::$hasOverridesTable ??= Schema::hasTable('user_access_overrides');
+        if (! self::$hasOverridesTable) {
             return [];
         }
 
@@ -392,6 +395,7 @@ class Access
     {
         self::$cache = [];
         self::$defaultsCache = [];
+        self::$hasOverridesTable = null;
         app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
