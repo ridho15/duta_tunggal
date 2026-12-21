@@ -97,3 +97,24 @@ it('syarat invoice: tempo mengikuti termin kredit customer', function () {
     $doc = app(\App\Services\DocumentPrintBuilder::class)->invoice($this->inv->fresh());
     expect($doc['terms'][0])->toContain('tempo 45 hari');
 });
+
+it('Cetak Tanpa PPN: DPP, DPP Nilai Lain dan PPN tidak dicetak, harga & total sudah termasuk pajak (Ko Handy 21 Des 2026)', function () {
+    if (! trim((string) shell_exec('command -v pdftotext'))) {
+        $this->markTestSkipped('pdftotext tidak tersedia');
+    }
+    $this->inv->update(['tipe_pajak' => 'Inklusif', 'ppn_rate' => 11]);
+    $text = function (bool $inklusif) {
+        $path = tempnam(sys_get_temp_dir(), 'inv') . '.pdf';
+        file_put_contents($path, $this->get(route('penjualan.invoices.pdf', ['invoice' => $this->inv->id] + ($inklusif ? ['inklusif' => 1] : [])))->assertOk()->getContent());
+
+        return (string) shell_exec('pdftotext -layout ' . escapeshellarg($path) . ' -');
+    };
+    $full = $text(false);
+    $plain = $text(true);
+    $total = \App\Support\LineAmounts::money((float) $this->inv->fresh()->total);
+
+    expect($full)->toContain('Subtotal (DPP)')
+        ->and($plain)->not->toContain('DPP')->not->toContain('PPN (12%')
+        ->and($plain)->toContain($total);
+    $this->get(route('penjualan.invoices.show', $this->inv->id))->assertSee('Cetak Tanpa PPN');
+});
