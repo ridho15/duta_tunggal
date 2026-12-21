@@ -538,6 +538,20 @@ class BladeCreditNoteWorkflowTest extends TestCase
         $this->assertStringContainsString(\App\Support\LineAmounts::money($data['total']), $html);
 
         $this->actingAs($this->user)->get(route('penjualan.credit-notes.replacementPdf', $second->id))->assertOk();
+
+        // Reprint Invoice final sales dari halaman invoice (Ko Handy 21 Des 2026): Invoice Pengganti terakhir, juga versi tanpa PPN
+        $this->get(route('penjualan.invoices.show', $this->invoice->id))->assertOk()
+            ->assertSee('Reprint Invoice Final ('.$second->replacement_number.')')
+            ->assertSee(route('penjualan.credit-notes.replacementPdf', ['creditNote' => $second->id, 'inklusif' => 1]), false);
+        $plain = view('pdf.sale-order-invoice', [
+            'invoice' => $invoice,
+            'doc' => app(\App\Services\DocumentPrintBuilder::class)->replacementInvoice($invoice, $second),
+            'replacement' => $data + ['number' => $second->replacement_number],
+            'inklusif' => true,
+        ])->render();
+        $this->assertStringNotContainsString('DPP', $plain);
+        $this->assertStringContainsString(\App\Support\LineAmounts::money($data['total']), $plain);
+        $this->get(route('penjualan.credit-notes.replacementPdf', ['creditNote' => $second->id, 'inklusif' => 1]))->assertOk();
     }
 
     public function test_return_in_later_period_keeps_full_version_with_sales_return_account(): void
