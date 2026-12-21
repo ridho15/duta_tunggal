@@ -286,28 +286,46 @@ class SuratJalan extends Model
      */
     public function scopeInvoiced($query, bool $invoiced = true)
     {
-        $method = $invoiced ? 'whereExists' : 'whereNotExists';
+        // Tanpa subquery berkorelasi JSON_CONTAINS (berat di data produksi, 21 Des 2026): ID dibaca sekali dari tabel invoices.
+        $ids = self::invoicedIds();
 
-        return $query->{$method}(function ($sub) {
-            $sub->selectRaw('1')->from('invoices')
-                ->whereNull('invoices.deleted_at')
-                ->where(function ($link) {
-                    $link->where(function ($own) {
-                        $own->where('invoices.from_model_type', self::class)->whereColumn('invoices.from_model_id', 'surat_jalans.id');
-                    })
-                        ->orWhereRaw('JSON_CONTAINS(invoices.surat_jalan_ids, CONCAT(surat_jalans.id))')
-                        ->orWhereRaw("JSON_CONTAINS(invoices.surat_jalan_ids, CONCAT('\"', surat_jalans.id, '\"'))");
-                })
-                ->where(function ($active) {
-                    $active->whereNotIn('invoices.status', [Invoice::STATUS_CANCELLED, 'canceled'])
-                        ->orWhereExists(function ($ret) {
-                            $ret->selectRaw('1')->from('customer_returns')
-                                ->whereColumn('customer_returns.invoice_id', 'invoices.id')
-                                ->whereNull('customer_returns.deleted_at')
-                                ->where('customer_returns.status', '!=', 'rejected');
-                        });
-                });
-        });
+        return $invoiced
+            ? $query->whereIntegerInRaw('surat_jalans.id', $ids)
+            : $query->whereIntegerNotInRaw('surat_jalans.id', $ids);
+    }
+
+    /** ID Surat Jalan yang punya faktur aktif (atau faktur batal karena retur), dari from_model atau surat_jalan_ids. */
+    public static function invoicedIds(): array
+    {
+        $ids = [];
+        \Illuminate\Support\Facades\DB::table('invoices')
+            ->whereNull('invoices.deleted_at')
+            ->where(fn ($q) => $q->where('invoices.from_model_type', self::class)->orWhereNotNull('invoices.surat_jalan_ids'))
+            ->where(function ($active) {
+                $active->whereNotIn('invoices.status', [Invoice::STATUS_CANCELLED, 'canceled'])
+                    ->orWhereExists(function ($ret) {
+                        $ret->selectRaw('1')->from('customer_returns')
+                            ->whereColumn('customer_returns.invoice_id', 'invoices.id')
+                            ->whereNull('customer_returns.deleted_at')
+                            ->where('customer_returns.status', '!=', 'rejected');
+                    });
+            })
+            ->select(['invoices.id', 'invoices.from_model_type', 'invoices.from_model_id', 'invoices.surat_jalan_ids'])
+            ->orderBy('invoices.id')
+            ->chunk(2000, function ($rows) use (&$ids) {
+                foreach ($rows as $r) {
+                    if ($r->from_model_type === self::class && $r->from_model_id) {
+                        $ids[(int) $r->from_model_id] = true;
+                    }
+                    foreach ((array) json_decode((string) $r->surat_jalan_ids, true) as $sjId) {
+                        if (is_numeric($sjId)) {
+                            $ids[(int) $sjId] = true;
+                        }
+                    }
+                }
+            });
+
+        return array_keys($ids);
     }
 
     /** Nomor faktur aktif untuk export; "Tidak ada nomor" bila belum ditagih. */
