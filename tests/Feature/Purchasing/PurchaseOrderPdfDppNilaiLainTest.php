@@ -62,3 +62,14 @@ it('cetak PO memakai kertas adaptif: sedikit baris A5 landscape, banyak baris A4
     [$w, $h, $pages] = $size(\App\Support\AdaptivePaper::render('pdf.purchase-order', ['purchaseOrder' => $load()]));
     expect([$w, $h])->toBe([595.0, 842.0])->and($pages)->toBeGreaterThan(1);
 });
+
+it('keterangan PO (opsional) ikut tercetak; tanpa keterangan baris tidak muncul (Ko Handy 21 Des 2026)', function () {
+    $ctx = purContext();
+    [$po] = purOrder($ctx, 10, 20000);
+    $render = fn () => view('pdf.purchase-order', ['purchaseOrder' => $po->fresh(['supplier', 'cabang', 'purchaseOrderItem.product.uom', 'purchaseOrderCurrency.currency'])])->render();
+
+    expect($render())->not->toContain('>Keterangan<');
+
+    $po->forceFill(['note' => "Kirim pagi hari\nHubungi Bu Rosa"])->save();
+    expect($render())->toContain('>Keterangan<')->toContain('Kirim pagi hari<br />')->toContain('Hubungi Bu Rosa');
+});

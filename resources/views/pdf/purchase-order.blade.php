@@ -131,6 +131,13 @@
             <td class="label">Rekening Supplier</td>
             <td>: {{ ($purchaseOrder->supplier && ($purchaseOrder->supplier->nama_bank || $purchaseOrder->supplier->nomor_rekening)) ? trim(($purchaseOrder->supplier->nama_bank ?? '') . ' - ' . ($purchaseOrder->supplier->nomor_rekening ?? '') . ($purchaseOrder->supplier->nama_rekening ? ' (a/n ' . $purchaseOrder->supplier->nama_rekening . ')' : '')) : '-' }}</td>
         </tr>
+        @if (filled($purchaseOrder->note))
+        {{-- Keterangan (opsional) dari form PO ikut tercetak (Ko Handy 21 Des 2026) --}}
+        <tr>
+            <td class="label">Keterangan</td>
+            <td colspan="3">: {!! nl2br(e($purchaseOrder->note)) !!}</td>
+        </tr>
+        @endif
     </table>
 
     <table class="items-table">
