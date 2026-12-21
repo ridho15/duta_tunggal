@@ -497,7 +497,7 @@ class SalesInvoiceController extends Controller
      */
     public function cancel(Request $request, Invoice $invoice, \App\Services\SalesInvoiceCancellation $cancellation): RedirectResponse
     {
-        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user())) {
+        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user()) && ! \App\Support\Access::grantsCurrentRoute($request->user())) {
             abort(403, 'Pembatalan faktur hanya untuk Finance Manager, Owner, atau Super Admin.');
         }
         $data = $request->validateWithBag('cancelInvoice', ['reason' => ['required', 'string', 'min:10', 'max:500']], [
