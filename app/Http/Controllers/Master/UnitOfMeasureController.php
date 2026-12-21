@@ -36,6 +36,11 @@ class UnitOfMeasureController extends Controller
             return;
         }
 
+        // Centang Peran & Hak Akses untuk halaman ini berlaku juga untuk peran di luar daftar lama (21 Des 2026)
+        if (\App\Support\Access::grantsCurrentRoute($user)) {
+            return;
+        }
+
         abort(403, 'Anda tidak memiliki hak akses untuk modul Satuan Produk.');
     }
 

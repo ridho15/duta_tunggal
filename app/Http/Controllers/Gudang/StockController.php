@@ -24,7 +24,7 @@ class StockController extends Controller
      */
     public function index(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $search = trim($request->input('search', ''));
         $categoryId = $request->integer('category_id') ?: null;
@@ -151,7 +151,7 @@ class StockController extends Controller
      */
     public function stockCard(Product $product, Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
@@ -184,7 +184,7 @@ class StockController extends Controller
      */
     public function stockCardPdf(Product $product, Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
@@ -222,7 +222,7 @@ class StockController extends Controller
      */
     public function stockCardExcel(Product $product, Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
@@ -246,7 +246,7 @@ class StockController extends Controller
      */
     public function inventoryCardReport(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());
@@ -281,7 +281,7 @@ class StockController extends Controller
      */
     public function inventoryCardReportPdf(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $startDate = $request->input('start_date', now()->startOfMonth()->toDateString());
         $endDate = $request->input('end_date', now()->endOfMonth()->toDateString());

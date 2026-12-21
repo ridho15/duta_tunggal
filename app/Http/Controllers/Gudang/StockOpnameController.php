@@ -472,7 +472,7 @@ class StockOpnameController extends Controller
             abort(401);
         }
 
-        if (MenuAccess::isSuper($user) || in_array('GDG', MenuAccess::codesFor($user))) {
+        if (MenuAccess::isSuper($user) || in_array('GDG', MenuAccess::codesFor($user)) || \App\Support\Access::grantsCurrentRoute($user)) {
             return;
         }
 
@@ -482,4 +482,6 @@ class StockOpnameController extends Controller
 
         abort(403, 'Anda tidak memiliki hak akses untuk fitur ini.');
     }
+
+
 }

@@ -31,7 +31,7 @@ class PosShiftController extends Controller
     {
         $user = Auth::user();
         abort_unless(
-            $user && (\App\Support\MenuAccess::isSuper($user) || $user->hasAnyRole(['Super Admin', 'Owner', 'Admin', 'Kasir', 'Sales Manager'])),
+            $user && (\App\Support\MenuAccess::isSuper($user) || $user->hasAnyRole(['Super Admin', 'Owner', 'Admin', 'Kasir', 'Sales Manager']) || \App\Support\Access::grantsCurrentRoute($user)),
             403,
             'Anda tidak memiliki hak akses untuk Shift Kasir & Laporan POS.'
         );

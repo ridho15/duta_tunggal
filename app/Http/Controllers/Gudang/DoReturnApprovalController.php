@@ -112,11 +112,12 @@ class DoReturnApprovalController extends Controller
     private function authorizeView(): void
     {
         $user = Auth::user();
-        abort_unless($user && (self::userMayApprove($user) || in_array('GDG', MenuAccess::codesFor($user), true)), 403, 'Anda tidak memiliki akses ke Persetujuan Retur DO.');
+        abort_unless($user && (self::userMayApprove($user) || in_array('GDG', MenuAccess::codesFor($user), true) || \App\Support\Access::grantsCurrentRoute($user)), 403, 'Anda tidak memiliki akses ke Persetujuan Retur DO.');
     }
+
 
     private function authorizeApprove(): void
     {
-        abort_unless(self::userMayApprove(Auth::user()), 403, 'Hanya kepala gudang / atasan (izin "approve return product") yang dapat menyetujui atau menolak Retur DO.');
+        abort_unless(self::userMayApprove(Auth::user()) || \App\Support\Access::grantsCurrentRoute(Auth::user()), 403, 'Hanya kepala gudang / atasan (izin "approve return product") yang dapat menyetujui atau menolak Retur DO.');
     }
 }

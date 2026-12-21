@@ -16,7 +16,7 @@ class InventoryCardController extends Controller
      */
     public function printView(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $data = $this->buildReportData($request);
         $data['isPdf'] = false;
@@ -28,7 +28,7 @@ class InventoryCardController extends Controller
      */
     public function downloadPdf(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $data = $this->buildReportData($request);
         $data['isPdf'] = true;
@@ -46,7 +46,7 @@ class InventoryCardController extends Controller
      */
     public function downloadExcel(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403);
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403);
 
         $export   = new InventoryCardExport(
             startDate:   $request->input('start'),

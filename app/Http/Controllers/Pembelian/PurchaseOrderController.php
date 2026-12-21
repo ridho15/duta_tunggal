@@ -994,7 +994,7 @@ class PurchaseOrderController extends Controller
     private function guardPurchasePriceAccess(): void
     {
         abort_unless(
-            MenuAccess::canSeePurchasePrices(Auth::user()),
+            MenuAccess::canSeePurchasePrices(Auth::user()) || \App\Support\Access::grantsCurrentRoute(Auth::user()),
             403,
             'Pesanan Pembelian memuat harga sehingga tidak dapat dibuka oleh staf gudang. Gunakan menu Terima Barang untuk daftar barang yang akan diterima.'
         );

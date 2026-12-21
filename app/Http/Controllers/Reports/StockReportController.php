@@ -15,7 +15,7 @@ class StockReportController extends Controller
      */
     public function preview(Request $request)
     {
-        abort_if(! Auth::user()?->can('view any inventory stock'), 403); // permission enforced
+        abort_if(! Auth::user()?->can('view any inventory stock') && ! \App\Support\Access::grantsCurrentRoute(Auth::user()), 403); // permission enforced
 
         $validator = Validator::make($request->all(), [
             'start_date' => ['nullable', 'date'],

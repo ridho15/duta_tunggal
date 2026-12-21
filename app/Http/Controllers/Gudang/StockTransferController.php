@@ -437,7 +437,7 @@ class StockTransferController extends Controller
     public function void(Request $request, StockTransfer $transfer)
     {
         $user = Auth::user();
-        $isSuperAdmin = $user && (MenuAccess::isSuper($user) || (method_exists($user, 'canManageAllCabang') && $user->canManageAllCabang()) || self::userMay($user, 'response stock transfer'));
+        $isSuperAdmin = $user && (MenuAccess::isSuper($user) || (method_exists($user, 'canManageAllCabang') && $user->canManageAllCabang()) || self::userMay($user, 'response stock transfer') || \App\Support\Access::grantsCurrentRoute($user));
 
         if (! $isSuperAdmin) {
             abort(403, 'Hanya Super Admin atau Kepala Gudang yang berhak melakukan Void Transfer Stok.');
@@ -550,7 +550,7 @@ class StockTransferController extends Controller
     public function resolveShortage(Request $request, StockTransferShipmentItem $shipmentItem)
     {
         $this->authorizeAccess('response stock transfer');
-        if (! self::mayResolveShortage(Auth::user())) {
+        if (! self::mayResolveShortage(Auth::user()) && ! \App\Support\Access::grantsCurrentRoute(Auth::user())) {
             abort(403, 'Selisih terima mutasi hanya bisa diputuskan oleh Owner / Inventory Manager. Solusi: minta Owner atau Inventory Manager membuka mutasi ini.');
         }
         $transfer = $shipmentItem->shipment->stockTransfer;
@@ -689,12 +689,14 @@ class StockTransferController extends Controller
             abort(401);
         }
 
-        if (self::userMay($user, $permission)) {
+        if (self::userMay($user, $permission) || \App\Support\Access::grantsCurrentRoute($user)) {
             return;
         }
 
         abort(403, 'Anda tidak memiliki hak akses untuk fitur ini.');
     }
+
+
 
     /** Aturan akses Pindah Stok; dipakai juga untuk menampilkan tombol yang menuju ke sini (mis. dari detail GRN). */
     /** Putuskan selisih terima: hanya Owner / Super Admin / Inventory Manager (+ duplikatnya), keputusan Ko Handy 4 Des 2026. */
