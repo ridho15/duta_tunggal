@@ -542,6 +542,26 @@ class BladeStockOpnameWorkflowTest extends TestCase
         return $user;
     }
 
+    public function test_peran_non_gudang_yang_dicentang_bisa_membuat_sesi_opname(): void
+    {
+        // Fadhlan (Sales Manager, 21 Des 2026): Stock Opname dicentang Owner tetapi "Sesi Opname Baru" ditolak "Tidak punya akses".
+        $role = Role::firstOrCreate(['name' => 'Sales Manager', 'guard_name' => 'web']);
+        foreach ([\App\Support\Access::CONFIGURED, \App\Support\Access::PREFIX . 'gudang.opname.view', \App\Support\Access::PREFIX . 'gudang.opname.create'] as $perm) {
+            $role->givePermissionTo(Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']));
+        }
+        $user = User::factory()->create(['cabang_id' => $this->cabang->id, 'manage_type' => ['all']]);
+        $user->assignRole($role);
+        \App\Support\Access::flush();
+
+        $this->actingAs($user)->get(route('gudang.opname.index'))->assertOk();
+        $this->get(route('gudang.opname.create'))->assertOk();
+
+        // Tanpa centang Tambah: tetap ditolak
+        $role->revokePermissionTo(\App\Support\Access::PREFIX . 'gudang.opname.create');
+        \App\Support\Access::flush();
+        $this->actingAs($user->fresh())->get(route('gudang.opname.create'))->assertForbidden();
+    }
+
     public function test_stok_sistem_saat_hitung_hanya_untuk_peran_yang_dicentang(): void
     {
         [$opname] = $this->startedOpnameForSheet();

@@ -31,7 +31,7 @@ class StockAdjustmentController extends Controller
     private function authorizeAccess(): void
     {
         $user = Auth::user();
-        abort_unless($user && (MenuAccess::isSuper($user) || array_intersect(['GDG', 'FIN'], MenuAccess::codesFor($user))),
+        abort_unless($user && (MenuAccess::isSuper($user) || array_intersect(['GDG', 'FIN'], MenuAccess::codesFor($user)) || \App\Support\Access::grantsCurrentRoute($user)),
             403, 'Anda tidak memiliki hak akses untuk Penyesuaian Stok.');
     }
 
