@@ -529,7 +529,9 @@ class SalesInvoiceController extends Controller
         $invoice->loadMissing(['invoiceItem.product.uom', 'cabang']);
 
         // A5 bila muat, selain itu A4 (berlanjut) — printer dot matrix.
-        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', compact('invoice'));
+        // ?inklusif=1: versi tanpa DPP & PPN, harga sudah termasuk pajak (Ko Handy 21 Des 2026)
+        $inklusif = request()->boolean('inklusif');
+        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', compact('invoice', 'inklusif'));
 
         return $pdf->stream("Invoice-Penjualan-{$invoice->invoice_number}.pdf");
     }
