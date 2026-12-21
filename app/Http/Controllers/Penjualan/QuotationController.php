@@ -234,6 +234,7 @@ class QuotationController extends Controller
         ]);
 
         $this->assertNotBelowCostPrice($validated['items']);
+        $this->assertSingleTaxType($validated['items']);
 
         return \App\Support\DocumentNumberLock::run('quotation', fn () => DB::transaction(function () use ($validated, $request) {
             $cabangId = (int) $validated['cabang_id'];
@@ -401,6 +402,7 @@ class QuotationController extends Controller
         ]);
 
 $this->assertNotBelowCostPrice($validated['items']);
+        $this->assertSingleTaxType($validated['items']);
 
                 return DB::transaction(function () use ($validated, $quotation) {
             $quotation->update([
@@ -542,6 +544,21 @@ $this->assertNotBelowCostPrice($validated['items']);
      *
      * @param  array<int, array<string, mixed>>  $items
      */
+    /**
+     * Satu penawaran = satu tipe pajak (SO-00915, 21 Des 2026): baris "0% (None)" di antara baris PPN terbawa ke SO
+     * dan membuat PPN seluruh invoice menjadi 0.
+     */
+    private function assertSingleTaxType(array $items): void
+    {
+        $types = collect($items)->map(fn ($i) => \App\Services\SalesInvoiceTaxResolver::normalizeType($i['tax_type'] ?? 'None'))->unique()->values();
+        if ($types->count() > 1) {
+            $label = fn ($t) => ['None' => '0% (None)', 'Inklusif' => '11% Inklusif', 'Eksklusif' => '11% Eksklusif'][$t] ?? $t;
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'items' => 'Tipe pajak barang berbeda-beda (' . $types->map($label)->implode(', ') . '). Solusi: samakan kolom Pajak di semua barang, biasanya 11% Inklusif. Satu penawaran hanya boleh satu tipe pajak, karena SO dan invoice memakai satu tipe pajak.',
+            ]);
+        }
+    }
+
     private function assertNotBelowCostPrice(array $items): void
     {
         $errors = [];

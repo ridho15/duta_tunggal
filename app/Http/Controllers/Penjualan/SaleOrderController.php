@@ -258,7 +258,9 @@ class SaleOrderController extends Controller
                 'unit_price' => (float) $item->unit_price,
                 'discount' => (float) ($item->discount ?? 0),
             ])->values()->all();
-            $prefillTaxType = $this->formTaxType($selectedQuotation->quotationItem->first()?->tax_type);
+            // Penawaran lama bisa campur tipe pajak per barang: pakai tipe berpajak bila ada, bukan baris pertama (SO-00915, 21 Des 2026)
+            $prefillTaxType = $this->formTaxType($selectedQuotation->quotationItem->pluck('tax_type')
+                ->first(fn ($t) => $this->formTaxType($t) !== 'None') ?? $selectedQuotation->quotationItem->first()?->tax_type);
         } elseif ($copyFrom) {
             $prefillItems = $copyFrom->saleOrderItem->map(fn ($item) => [
                 'product_id' => $item->product_id,
