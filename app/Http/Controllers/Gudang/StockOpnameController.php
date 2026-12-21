@@ -101,7 +101,7 @@ class StockOpnameController extends Controller
     {
         $this->authorizeAccess('create inventory stock');
 
-        $warehouses = Warehouse::where('status', 1)->orderBy('name')->get();
+        $warehouses = Warehouse::where('status', 1)->orderBy('kode')->orderBy('name')->get();
         $suggestedNumber = StockOpname::generateOpnameNumber();
 
         return view('gudang.opname.create', compact('warehouses', 'suggestedNumber'));
@@ -122,6 +122,16 @@ class StockOpnameController extends Controller
         ]);
 
         $opnameNumber = $validated['opname_number'] ?: StockOpname::generateOpnameNumber();
+        if (StockOpname::withTrashed()->where('opname_number', $opnameNumber)->exists()) {
+            // Nomor saran bisa sudah terpakai bila dua orang membuka form bersamaan: ambil nomor berikutnya.
+            if ($opnameNumber === $request->input('suggested_number') || ! $request->filled('opname_number')) {
+                $opnameNumber = StockOpname::generateOpnameNumber();
+            } else {
+                return back()->withInput()->withErrors([
+                    'opname_number' => "Nomor {$opnameNumber} sudah dipakai sesi lain (termasuk yang sudah dihapus). Kosongkan untuk nomor otomatis atau pakai nomor lain.",
+                ]);
+            }
+        }
 
         $opname = StockOpname::create([
             'opname_number' => $opnameNumber,
