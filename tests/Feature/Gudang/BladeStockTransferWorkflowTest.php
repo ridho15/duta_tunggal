@@ -200,10 +200,25 @@ class BladeStockTransferWorkflowTest extends TestCase
             'action' => 'save_draft',
         ];
 
+        $countBefore = StockTransfer::count();
+
         $response = $this->actingAs($this->authorizedUser)
             ->post(route('gudang.transfer.store'), $payload);
 
         $response->assertRedirect();
+
+        // Form terkirim dua kali (klik ganda, kasus ST-20261222-0002 tanggal 22 Des 2026): tetap satu mutasi.
+        $this->actingAs($this->authorizedUser)
+            ->post(route('gudang.transfer.store'), $payload)
+            ->assertRedirect();
+        $this->assertSame(1, StockTransfer::where('transfer_number', $payload['transfer_number'])->count());
+
+        // Nomor sama tapi isi berbeda (form lain dibuka bersamaan): dapat nomor baru, bukan nomor kembar.
+        $other = $payload;
+        $other['items'][0]['quantity'] = 5;
+        $this->actingAs($this->authorizedUser)->post(route('gudang.transfer.store'), $other)->assertRedirect();
+        $this->assertSame(1, StockTransfer::where('transfer_number', $payload['transfer_number'])->count());
+        $this->assertSame(2, StockTransfer::count() - $countBefore);
 
         $transfer = StockTransfer::where('transfer_number', $payload['transfer_number'])->first();
         $this->assertNotNull($transfer);
