@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class CreditValidationService
 {
-    public function canCustomerMakePurchase(Customer $customer, float $orderAmount): array
+    public function canCustomerMakePurchase(Customer $customer, float $orderAmount, bool $lock = true): array
     {
         $result = [
             'can_purchase' => true,
@@ -21,7 +21,7 @@ class CreditValidationService
         ];
 
         if ($customer->tipe_pembayaran === 'Kredit') {
-            $creditLimitCheck = $this->checkCreditLimit($customer, $orderAmount);
+            $creditLimitCheck = $this->checkCreditLimit($customer, $orderAmount, $lock);
             if (!$creditLimitCheck['is_valid']) {
                 $result['can_purchase'] = false;
                 $result['messages'][] = $creditLimitCheck['message'];
@@ -55,7 +55,7 @@ class CreditValidationService
      * Check credit limit atomically using a row-level lock to prevent race conditions
      * where two concurrent SO submissions both pass the credit limit check.
      */
-    public function checkCreditLimit(Customer $customer, float $orderAmount): array
+    public function checkCreditLimit(Customer $customer, float $orderAmount, bool $lock = true): array
     {
         if ($customer->kredit_limit <= 0) {
             return [
@@ -64,28 +64,20 @@ class CreditValidationService
             ];
         }
 
-        // Lock the customer row for the duration of this check so that concurrent
-        // requests cannot both read the same outstanding balance before either commits.
-        return DB::transaction(function () use ($customer, $orderAmount) {
-            // Re-fetch inside the transaction with a write lock.
-            $lockedCustomer = Customer::withoutGlobalScopes()
-                ->where('id', $customer->id)
-                ->lockForUpdate()
-                ->first();
-
+        $evaluate = function (Customer $targetCustomer) use ($orderAmount): array {
             // T3.2 (flag credit_policy, D27): pemakaian = paparan (piutang + SO aktif yang belum ditagih); perilaku lama: piutang saja.
             $exposure = $this->policyEnabled() ? app(CreditExposure::class) : null;
-            $currentCreditUsage = $exposure ? $exposure->exposure($lockedCustomer) : $this->getCurrentCreditUsage($lockedCustomer);
+            $currentCreditUsage = $exposure ? $exposure->exposure($targetCustomer) : $this->getCurrentCreditUsage($targetCustomer);
             $totalAfterOrder = $currentCreditUsage + $orderAmount;
 
-            if ($totalAfterOrder > $lockedCustomer->kredit_limit) {
-                $openSo = $exposure ? $exposure->openSalesOrders($lockedCustomer)['total'] : 0;
+            if ($totalAfterOrder > $targetCustomer->kredit_limit) {
+                $openSo = $exposure ? $exposure->openSalesOrders($targetCustomer)['total'] : 0;
 
                 return [
                     'is_valid' => false,
                     'message' => sprintf(
                         'Kredit limit tidak mencukupi. Limit: Rp %s, Terpakai: Rp %s%s, Order: Rp %s, Total akan menjadi: Rp %s',
-                        number_format($lockedCustomer->kredit_limit, 0, ',', '.'),
+                        number_format($targetCustomer->kredit_limit, 0, ',', '.'),
                         number_format($currentCreditUsage, 0, ',', '.'),
                         $openSo > 0 ? ' (termasuk SO terbuka Rp ' . number_format($openSo, 0, ',', '.') . ')' : '',
                         number_format($orderAmount, 0, ',', '.'),
@@ -98,6 +90,22 @@ class CreditValidationService
                 'is_valid' => true,
                 'message' => 'Kredit limit mencukupi'
             ];
+        };
+
+        if (! $lock) {
+            return $evaluate($customer);
+        }
+
+        // Lock the customer row for the duration of this check so that concurrent
+        // requests cannot both read the same outstanding balance before either commits.
+        return DB::transaction(function () use ($customer, $evaluate) {
+            // Re-fetch inside the transaction with a write lock.
+            $lockedCustomer = Customer::withoutGlobalScopes()
+                ->where('id', $customer->id)
+                ->lockForUpdate()
+                ->first();
+
+            return $evaluate($lockedCustomer);
         });
     }
 

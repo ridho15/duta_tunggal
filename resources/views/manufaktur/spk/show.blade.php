@@ -151,7 +151,7 @@
                     <div>
                         <span class="text-gray-400 block text-[11px]">Qty</span>
                         <span class="font-extrabold text-[#15803d] text-base block mt-0.5">
-                            {{ rtrim(rtrim((string)$manufacturingOrder->quantity, '0'), '.') }} {{ $plan?->uom?->name ?? 'Pcs' }}
+                            {{ plainQty($manufacturingOrder->quantity) }} {{ $plan?->uom?->name ?? 'Pcs' }}
                         </span>
                     </div>
 
@@ -237,11 +237,11 @@
                                         <div class="text-[11px] text-gray-400 font-mono">SKU: {{ $check['product']?->sku ?? '-' }}</div>
                                     </td>
                                     <td class="py-2.5 px-3 text-center font-bold text-gray-900">
-                                        {{ rtrim(rtrim((string)$check['required'], '0'), '.') }}
+                                        {{ plainQty($check['required']) }}
                                         <span class="text-gray-500 font-normal text-[11px]">{{ $check['uom_name'] }}</span>
                                     </td>
                                     <td class="py-2.5 px-3 text-center font-mono {{ $check['is_sufficient'] ? 'text-emerald-700' : 'text-rose-600 font-bold' }}">
-                                        {{ rtrim(rtrim((string)$check['available'], '0'), '.') }}
+                                        {{ plainQty($check['available']) }}
                                         <span class="text-gray-400 text-[11px]">{{ $check['uom_name'] }}</span>
                                     </td>
                                     <td class="py-2.5 px-3 text-center">
@@ -331,7 +331,7 @@
                         @foreach ($manufacturingOrder->productions as $prod)
                             <div class="p-2.5 bg-gray-50 rounded-xl border border-gray-100 text-xs space-y-1">
                                 <div class="font-bold text-gray-900">{{ $prod->production_number ?? ('Produksi #' . $prod->id) }}</div>
-                                <div class="text-[11px] text-gray-500">Output: {{ rtrim(rtrim((string)$prod->quantity, '0'), '.') }} Pcs</div>
+                                <div class="text-[11px] text-gray-500">Output: {{ plainQty($prod->quantity) }} Pcs</div>
                             </div>
                         @endforeach
                     </div>

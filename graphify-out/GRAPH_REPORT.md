@@ -1,68 +1,69 @@
-# Graph Report - duta_tunggal  (2026-12-16)
+# Graph Report - duta_tunggal  (2026-12-21)
 
 ## Corpus Check
-- 2400 files · ~2,079,312 words
+- 2428 files · ~2,101,907 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 41 file(s) not represented in the graph (top: (none) 17, .log 7, .example 5)
 
 ## Summary
-- 19542 nodes · 51047 edges · 1128 communities (383 shown, 745 thin omitted)
-- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 5268 edges (avg confidence: 0.85)
+- 19805 nodes · 51696 edges · 1156 communities (399 shown, 757 thin omitted)
+- Extraction: 90% EXTRACTED · 10% INFERRED · 0% AMBIGUOUS · INFERRED: 5324 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e9efc422`
+- Built from commit: `fdcd85af`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - User
 - Surat Jalan & Delivery Flow
-- Product
+- ProductionPlan
 - Illuminate\Foundation\Testing\RefreshDatabase
 - Illuminate\Foundation\Http\FormRequest
 - Illuminate\Database\Schema\Blueprint
 - Illuminate\Http\RedirectResponse
 - AccountingPeriod
-- SalesInvoiceController.php
+- App\Models\Invoice
 - User Access & RBAC Middleware
 - Asset COA & Example Seeders
-- Illuminate\Database\Eloquent\Model
+- PurchaseInvoiceReceiptBackedRepairTest.php
 - PurchaseReceipt
 - Invoice
 - Illuminate\Http\Request
-- Illuminate\Http\JsonResponse
+- DiagnosticController.php
 - Illuminate\Support\Facades\Schema
-- Illuminate\Database\Migrations\Migration
+- Illuminate\Support\Facades\DB
 - stkContext
-- Cabang
-- StockOpname
-- OrderRequest
+- SuratJalan
+- StockOpnameItemFactory.php
+- CustomerReceipt
 - Illuminate\Console\Command
-- IndonesianMoneyValidationTest.php
+- Livewire\Livewire
 - DeliverySchedule
 - Accounts Receivable & Periods
-- Cash Bank Transactions & Periods
+- Illuminate\Database\Eloquent\Relations\BelongsTo
 - Sales Detail & Invoice Reports
 - Tax Calculation & PO Helpers
-- .listPermission
+- HelperController
 - Web Routes Penjualan Pembelian
 - SalesCycleAuditTest.php
 - Factory Item Order Stock
 - Sales Workflow Assert Pdf
 - DeliveryOrder
 - Export Exports Delivery Recap
-- ProductService
-- CashBankController.php
-- CashFlowReportService
-- .isSuper
+- .warehouseConfirmationItems
+- DeliveryOrderService
+- PurchaseInvoiceAccountingService
+- ExpenseRequest
 - Quotation
 - PurchaseOrderObserver
-- Balance Sheet Financial Reports
+- IncomeStatementServiceTest.php
 - AlkGrafikExport.php
-- Dashboard Income Statement Executive
+- App\Services\BalanceSheetService
 - PurchaseOrderController.php
-- PurchaseOrderCurrency
+- MaterialIssueItem
+- Illuminate\Validation\Rule
 - Customer Return Returns Sales
 - Pos Kasir Shift Return
 - Issue Material Observer Observers
@@ -73,66 +74,66 @@
 - PurchaseCostBillController.php
 - LegacyV1MigrationService
 - Observer Observers Stock Opname
-- .config
+- ProfileRequestTest.php
 - Asset Adversarial Boundary Depreciation
 - Purchasing Purchase Adversarial Invoice
 - Package Tailwindcss Vite React
 - Inventory Reports Gudang Aging
-- WarehouseConfirmationItem
-- Order Pembelian Requests Authorize
+- SaleOrderMultiWarehouseTest.php
+- OrderRequestController.php
 - Voucher Observer Observers Approve
 - CreditPolicyTest.php
 - Customer Duplicate Finder Duplicates
 - DeliveryOrderTransitions
 - Asset Keuangan Observer Observers
-- DepositLog
+- ManufacturingOrderController.php
 - Controls Approval Rules Customer
 - Controls Credit Return Note
 - SaleOrderDeliveryProgress
 - LegacyInventoryMigrationService
 - PurchaseReturnAutomationService
-- Reports Hpp Journal Consolidation
+- Carbon\Carbon
 - Adversarial Stock Gudang Transfer
-- Transfer Stock Gudang Journal
+- App\Http\Controllers\Gudang\StockTransferController
 - Reports Data Balance Sheet
-- ManufacturingOrder
-- .compute
+- OrderRequest
+- StorePurchaseReceiptRequest
 - Skills SKILL Ponytail Antislop
 - Permission Role Branch Tax
 - Legacy Category Approval Export
 - AuditTrail
-- PosOrder
-- WarehouseConfirmationFeatureTest.php
-- LedgerPostingService
-- IncomeStatementServiceTest.php
+- Symfony\Component\HttpFoundation\BinaryFileResponse
+- UnidentifiedReceipt
+- CashBankController.php
+- FinancialReportPreviewController
 - App\Services\PurchaseInvoiceAccountingService
 - Sale Order Form Types
-- CustomerReceipt
+- Product
 - Journal Entry Grouped Entries
 - Stock Opname Gudang Count
 - Return Customer Workflow Sales
 - Invoice Purchase Number ERP
 - ref_fs
-- App\Models\Quotation
+- ManufacturingFixtures.php
 - Deploy Github Workflows Env
 - Order Form Types Item
 - DataMasterCrudTest.php
 - Illuminate\Validation\Validator
 - Sales Reports Penjualan Export
-- App\Models\SuratJalan
+- PurchaseReturnController.php
 - Warehouse Module
 - CreditNoteService
-- Phase4 Surat Jalan Schedule
-- .blocks
+- App\Models\CreditNote
+- App\Models\PurchaseReceipt
 - Duta Tunggal Docker Compose
 - Order Purchase Form Types
-- BalanceSheetServiceTest.php
+- ProductionCostEntry
 - StockTransfer
 - Pdf Preview Generation Required
 - Livewire Auth Password Illuminate
 - ReturnProduct
 - UatNov11FixesTest.php
-- SaleOrderController.php
+- App\Models\SaleOrder
 - Mockups ERP Duta Tunggal
 - Delivery Order Transitions Stock
 - Approved Field Legacy Consolidate
@@ -152,48 +153,48 @@
 - Invoice Line Breakdown Phase5
 - Balance Sheet Classic Layout
 - Security Github Workflows Name
-- ref_playwright
-- Adversarial Manufacturing Material Order
+- uat_alur_8_execution.cjs
+- .disableBaseSeeding
 - StockShortageApprovalTest.php
 - CustomerAuditCommandsTest.php
 - CreditNote
 - Asset Transfer Keuangan Hardening
 - PurchasingCycleAuditTest.php
 - InvoiceObserver.php
-- PurchaseOrderTaxBreakdownTest
+- .normalizeType
 - Evidence Qa Verification Operational
 - Github Workflows DB PASSWORD
 - App\Services\ExpenseRequestService
-- Customer Merger Master Merge
+- CustomerMerger
 - PayablesAgeingSheet
-- CashBankController.php
+- .authorizeRolesOrPermissions
 - Purchase Receipt Observer Observers
-- SaleOrderDeliveryCancellationTest.php
+- SaleOrderDraftEditTest.php
 - QualityControlPartialTest
 - Phase2 Order Sale Delivery
-- ApprovalControlService
+- ApprovalRuleUiTest.php
 - Production Export Exports Data
-- LedgerControlsAuditTest.php
-- Setting Approval Auto Sale
+- StockAdjustmentItem
+- .set
 - Stock Transfer Item Observer
 - Purchase Flow Comprehensive
 - Legacy Purchase Order Rehydration
 - Order Sale Approval Cashier
-- DeliveryScheduleController.php
+- Illuminate\Database\Eloquent\Model
 - Ageing Reports Pdf Export
 - Sales Phase6 P6 Exports
-- Symfony\Component\HttpFoundation\Response
+- ReportCenterController
 - Search Remote Controls Label
-- KirimanController
+- AppServiceProvider.php
 - VendorPayment
-- SaleOrderMultiWarehouseTest.php
-- App\Models\CustomerReceipt
+- Illuminate\Database\Eloquent\Relations\HasMany
+- CustomerReceiptController.php
 - StockReservation
 - Manufacturing Journal Resolve Coa
 - Diagnose Github Workflows Query
 - Phase3 Quotation Lifecycle Api
-- CashBankServiceTest.php
-- BankReconciliation
+- CashBankService
+- VendorPaymentDetail
 - Notifications Journal Entry Created
 - AccountingSettingsTest.php
 - Cash Flow Receipt Item
@@ -202,49 +203,49 @@
 - DeliveryOrderController.php
 - Contrast Antislop Human Skills
 - Resource Sorting First Newest
-- VendorPaymentDetailObserver
+- .error
 - sync_unpaid_v2_20261211.php
-- CreditNoteController
+- ProcessQualityControlManufactureRequest.php
 - ReconcileHistoricalDataCommand.php
 - Control Internal Verification Context
 - Order Module
 - StockAdjustmentTest.php
-- SupplierController.php
+- AssetDisposalService
 - Legacy Order Rehydration Rehydrate
 - Export Inventory Exports Vendor
-- UserController
-- Purchase Return Item Policies
+- StoreUserRequest
+- PurchaseReturnItem
 - Document Print Builder Controls
 - BladeDeliveryScheduleWorkflowTest
-- ProductionController.php
-- TaxInvoiceNumber
-- DeliveryScheduleService
+- Production
+- StockOpnameItemTest
+- NonGoodsBillController.php
 - Order Delivery Valuation Document
 - Stock Availability Fmt
-- StockAdjustmentItem
-- App\Services\IncomeStatementService
-- Issue Material Item Observer
+- ProductionReportExport.php
+- LedgerMixedScenarioAuditTest.php
+- CoretaxFakturExport.php
 - G03 G08 WCApprove Triggers
-- PaymentRequest
+- SaleOrderPriceFloorTest.php
 - Opname Stock Journal Entries
 - Order Sale Reservations Top
-- CustomerController
+- sync_cleanup_20261214.php
 - Coretax Export Faktur Penjualan
 - DeliverySchedulePermissionTest
-- ExpenseRequest
+- DocumentPrintTemplatesTest.php
 - UAT DAN DO SALES
 - Journal Cabang Invoice Dpp
 - StockFixtures.php
-- SaleOrderReservationSynchronizer
-- OrderRequestQuantityLock
-- Surat Jalan Document Builder
+- PageDataExport
+- AccountReceivableSummaryQueryTest.php
+- App\Services\SuratJalanDocumentBuilder
 - Landed Cost V2 Purchasing
 - Uat Alur Execution Runners
-- Delivery Shipments Convert Open
-- StockAvailability
+- DataTransferController
+- WarehouseConfirmationItem
 - SalesOrderService
 - Task List Dashboard Construct
-- QualityControlService.php
+- JournalCurrencyAmountResolver
 - App\Providers\EventServiceProvider
 - StockReservationService
 - Invoice Other Fee Valid
@@ -253,55 +254,55 @@
 - Product Coa Mappings Default
 - Legacy Bersihkan Cabang V1
 - Legacy Stock Transfer Rehydration
-- App\Models\Product
+- PurchaseInvoiceCancellationTest
 - Purchase Reports Pembelian Export
 - Payment Vendor Purchasing Workflow
-- CustomerReturnAuditTest.php
+- CustomerReturnTest
 - Payment Vendor Flow Status
 - BladeMaterialIssueWorkflowTest
 - Pending Approval Dashboard Returns
-- CreditValidationService
-- CustomerReceiptItemObserver
-- AccountReceivableSummaryQueryTest.php
+- FinanceAuditTest
+- OverdueInvoiceNotificationTest.php
+- Illuminate\Http\JsonResponse
 - Laporan Eksekusi Website Duta
-- QualityControlService
-- stkContext
+- QualityControl
+- stkStock
 - Import Legacy Workbook Normalize
-- ProfileRecorder
+- BladeOrderRequestWorkflowTest
 - OrderRequestItem
-- MaterialIssueObserver
+- BladeCreditNoteWorkflowTest
 - Payment Vendor Updates Adjustment
 - app.js
 - Inventory Control Returns Aud
 - Material Issue Manufacturing Plan
-- OrderRequestToPurchaseOrderTest.php
-- DeliveryScheduleTest
+- MasterDataReadiness
+- DepositLog
 - Legacy Stock Adjustment Rehydration
 - BladeStockOpnameWorkflowTest
 - Stock Reconcile Reservations Backup
 - Order Currency Repair Anchors
-- CreditNoteRefundTest.php
-- BillOfMaterialController
+- StockMovementTest
+- StoreBillOfMaterialRequest
 - Lint Github Workflows Name
 - Ledger Controls Must Closed
 - Dpp Invoice Calculation Purchase
-- App\Services\SuratJalanService
-- Profile Perf Queries Entries
+- OpsSecurityCheck.php
+- TaxDefaultResolver
 - OtherSale
-- FinancialReportPreviewControllerTest.php
+- BalanceSheetService
 - Bootstrap Error Code Support
 - StockAdjustmentController
 - Document Numbering Controls Num
 - Return Purchase Workflow Purchasing
 - Surat Jalan Invoice Workflow
-- OverdueStatusPresenter
+- PaymentStatus
 - PhpOffice\PhpSpreadsheet\Worksheet\Worksheet
 - StockMovementObserver
-- AssetDepreciationServiceTest.php
-- OrderRequestService
+- react
+- CreditNoteRefundTest.php
 - ProfitLossMultiDivisionService
 - Stock Reports Generate Movement
-- Access Support Manager Legacy
+- ExportImportAccessTest.php
 - Asset Depreciation
 - Dashboard Owner Dash Pending
 - Currency Tax Master User
@@ -311,34 +312,34 @@
 - Legacy V1
 - BladeBillOfMaterialWorkflowTest
 - Voucher Illuminate Eloquent Not
-- Deposit Customer Journal Entries
+- CustomerReceiptFeatureTest
 - Preview Financial Statement Export
-- BladePurchaseInvoiceWorkflowTest
+- DoReturnApprovalController
 - Armada Master User Driver
-- App\Models\User
+- BladeUomCategoryTest
 - Order Delivery Workflow Sales
-- App\Models\Customer
+- CoretaxExportTest.php
 - Source Delivery Order Hardening
-- JournalEntryObserver
-- .error
-- .isSuper
+- BankReconciliation
+- DocumentSignature
+- CustomerReturnAuditTest.php
 - ReceiptAdjustmentTest.php
-- CashFlowPageTest.php
-- MasterDataReadiness
+- OrderRequestRegressionTest.php
+- App\Support\DataTransfer
 - Accounts Payable
-- LegacyV1TargetResolver.php
-- WorkHoursTest.php
+- LegacyV1TargetResolver
+- CreditNotePolicy
 - Vendor Payment Accounts Support
 - Ops DR PLAN Security
 - Alert Sdlc Ui Standards
-- CurrencyConversionResolver
-- 2026_06_04_000002_add_currency_snapshots_to_ar_and_customer_receipts.php
-- AuditTrailController.php
+- AccountingSettings
+- CustomerReceiptAccounts
+- StockOpnameItem
 - Customer Receipt Workflow Sales
 - QcBeforeReceiptTest
 - Legacy Prepare Product Approval
 - StockReconcileCommandTest.php
-- ExpenseRequestController.php
+- App\Services\ImpactPreview
 - PasswordResetTest.php
 - 2026_03_10_130453_add_created_at_indexes_for_sorting_performance.php
 - Deposit
@@ -348,19 +349,19 @@
 - Duta Tunggal ERP Developer
 - Duta Tunggal CONTEXT Multi
 - Order Delivery Surat Jalan
-- CreditNoteRefundTest.php
-- Journal Workflow Finance User
+- OrderRequestService
+- 2026_06_04_000001_add_currency_snapshots_to_ap_and_vendor_payments.php
 - AuditRepairPurchaseInvoice
 - Stock Card Overview Workflow
 - Stock Adjustment Ui Gudang
-- Production Workflow Manufacturing Draft
-- SaleOrderReservationSynchronizer
+- WorkHoursTest.php
+- PaymentLedgerPostingTest
 - Purchase Receipt Workflow Purchasing
 - Quotation Workflow Sales User
 - Order Status Approved Or
 - QuotationToSaleOrderPhase1Test.php
 - BladeSalesOrderWorkflowTest
-- CustomerReceiptAccounts
+- PaymentRequest
 - QuotationApprovalLevelingTest.php
 - Bill Material Bom Code
 - Zero Balance Sheet Legacy
@@ -368,80 +369,84 @@
 - Return Purchase Returns Aud
 - Document Code Generation ERP
 - LegacyExportConflictReport.php
-- ManufacturingJournalService.php
+- BladeStockTransferWorkflowTest
 - JournalReversalService.php
-- Transfer Stock Receive Shortage
+- {closure#7}
 - Pos Workflow Kasir Cashier
-- Master Data Workflow Product
-- AssetController
+- AuditRemediationBugFixesPhase4And5Test
+- NonGoodsBillTest.php
 - Order Frontend Logic
-- PenerimaanBarangController.php
-- uat_alur_5_execution.cjs
+- OrderRequestQuantityLock
+- ref_playwright
 - Deactivate Products Bulk
-- TaxDefaultResolver
+- HealthReport
 - FinancialStatementExport
-- BladeCashBankWorkflowTest
-- DocumentPrintTemplatesTest.php
-- DeliveryOrderReturnProcessor.php
-- ImpactPreviewTest.php
-- StockTransferTest
+- TransactionImportTest.php
 - AccountingPeriodUiTest.php
+- SalesInvoiceCancellationTest.php
+- App\Support\HealthReport
+- StockTransferTest
+- PerfReport
 - SyncArApCommandTest.php
 - Warehouse Options Stock Support
 - Composer Autoload Dev Psr
 - Delivery Schedule Factory Static
 - Production Plan Factory Static
-- SalesWorkflowTest
+- ProfitAndLossReportData
 - UAT DAN QC Bug
 - Role Per Uat Sales
 - Api Order Purchase Active
 - CashBankServiceIntegrationTest.php
-- CustomerReturnTest
-- OrderRequestRegressionTest.php
+- .effectiveRate
+- App\Support\Access
+- PHPUnit\Framework\TestCase
 - Data Integrity Transaction Operations
-- 2026_06_04_000001_add_currency_snapshots_to_ap_and_vendor_payments.php
+- DepositCancellationTest.php
 - Financial Workflow Finance Balance
-- 2026_12_01_100003_coretax_faktur_export.php
 - AccountingPeriodClosingTest.php
+- CustomerReceiptReferenceProofTest.php
 - .parseIndonesianMoney
-- BladePurchaseOrderWorkflowTest
+- CustomerMasterTest.php
 - AccountingTaxTest
-- .describe
+- StockTransferReceiveShortageTest.php
 - Legacy Prefill Product Approval
 - LegacyPrepareCategoryApproval
-- PosOrderService.php
-- .enabled
+- BladeCabangTest
 - InvoiceArFeatureTest
-- ProfitAndLossReportData
-- CustomerReceiptJournalTest
-- PdfGenerationTest
-- PurchaseOrderApprovalGuardTest
-- SalesReportMarginAccessTest.php
-- ConsolidateDuplicateMasterEntitiesCommand
+- DeliveryWorkflowTest
+- UnitBreakdownTest.php
+- BladeCoaTest
+- OperationalAuditStage5Test
+- TaxInvoiceNumber
+- StoreProductionRequest
+- StoreQualityControlManufactureRequest.php
 - PurchaseReceiptFlowTest
 - Composer Post Cmd Safe
 - Asset Transfer Workflow User
 - CashBankService
-- PurgeDuplicateQcPurchaseReturns.php
+- {closure#1}
 - IncomeStatementPdfExport
 - Sales Ppn Invoice Exempt
 - Surat Jalan Delivery Date
 - IncomeStatementExport
-- DataTransferController.php
+- DataTransfer
 - Legacy Apply Category Approval
-- PurchaseOrderService
+- TransactionImportTest.php
 - Move Receivables Piutang Dagang
+- Illuminate\Support\Str
 - Qc Repair Receipt Currencies
-- Order Sale Penjualan Warehouse
+- helpers.php
 - Profile Settings Livewire Mount
-- CustomerReceiptReferenceProofTest.php
-- InventoryCardExport
+- .enabled
+- StockController.php
+- DeliveryOrderItemService
 - Profit Loss Multi Division
 - Antislop Human Skills SKILL
 - Composer Laravel Mockery Pestphp
 - Customer Receipt Factory Self
 - AuditInventoryConsistency.php
 - Stock Opname Factory Static
+- CustomerMerger.php
 - Credit Notes Tables Ensure
 - Docker Compose Override Environment
 - Duta Tunggal Production Deployment
@@ -450,40 +455,40 @@
 - Asset Depreciation Workflow User
 - Asset Disposal Workflow User
 - CashBankTransferTest.php
-- CustomerMerger.php
+- DocumentLock.php
 - DeliveryOrderStatusGuardTest
-- AdminLockdownRedirectTest
+- AssetDepreciationService
 - uat_alur_9_execution.cjs
 - AssetServiceTest
 - BladeWarehouseTest
 - Auth Login Authentication Livewire
-- AuditRemediationBugFixesPhase6Test
-- PerfReport
+- MasterDataReadiness.php
+- Illuminate\Support\Facades\File
 - JournalConsolidationPreviewControllerTest
-- Inventory Card Reports Aggregate
+- DepositVoucherTest.php
 - Purchase Flow Legacy Assert
 - StoreAssetRequest
 - POS Uat KASIR DAN
 - Order Enhancements Illuminate Foundation
 - Modal Confirmation Component UI
-- FinanceWorkflowUatAdversarialTest.php
-- helpers.php
+- OrderRequestApiTest
+- FinanceAndAccountingIntegrityP0Test
 - Api Sale Order So
-- .log
-- OperationalAuditStage1Test
-- Operational Stage5 Asset Super
-- OrderRequestQuantityLockTest
+- FixCustomerDepositAccounts.php
+- AssetAcquisitionAndCoaBoundaryTest.php
+- CustomerReceiptJournalIntegrationTest
+- CustomerReceiptJournalTest
 - Sale Order Quotation Linkage
-- 2026_03_25_000002_add_confirm_from_to_warehouse_confirmations.php
+- 2026_12_21_110000_add_dashboard_performance_indexes.php
+- ExpenseRequestFlowTest.php
 - Hpp Calculates Values Raw
 - Inventory Finance Impact Balance
 - Log Cleanup Failure Error
-- BankReconciliationAdversarialTest.php
 - SyncArApCommand.php
-- MaterialIssueAutoJournalTest.php
-- OrderRequestTriggersTest
-- FixCustomerDepositAccounts
-- Order Item Delivery Items
+- OperationalAuditStage3Test
+- .render
+- StockTransferShipment
+- 2026_11_14_140000_add_void_and_cancellation_fields_stage4.php
 - Asset Factory Static Definition
 - Bill Material Factory Static
 - Bill Material Item Factory
@@ -495,46 +500,46 @@
 - Lookup Indexes Name
 - Lib Ops Backup Fail
 - Deploy Ops Cleanup Stash
-- ProfileRecorder.php
-- Quotation Order Auth Sale
-- 2026_03_11_030000_add_delivery_failed_status_and_nullable_driver_to_delivery_orders_table.php
+- AssetMasterManagementTest
+- OperationalAuditStage4Test
+- PurgeDuplicateQcPurchaseReturns.php
+- App\Models\DeliveryOrder
 - Cogm Preview Seed Hpp
-- Expense Flow Finance Pr
+- 2025_12_24_010715_drop_cabang_id_from_product_categories_and_products_tables.php
 - Journal Links Source Document
-- 2026_03_12_100002_rename_branch_id_to_cabang_id_in_customer_returns.php
-- 2026_03_16_143700_create_delivery_schedules_table.php
-- SuratJalanTest
-- QueryBudgetTest.php
+- .children
+- UpdateUserRequest
+- CreditExposure
+- OrderRequestQuantityLockTest
 - DeliveryScheduleInventoryFixTest
 - Balance Sheet Page
-- 2026_03_16_174453_add_supplier_id_to_order_request_items.php
+- QaEvidenceRbacAccessTest
 - RakServiceTest
-- App\Models\JournalEntry
-- 2026_03_18_111610_add_tipe_pajak_to_invoices_table.php
-- HppOverheadItem
-- 2026_03_26_170518_add_created_by_to_journal_entries_table.php
 - CustomerReturnHppGuardTest.php
+- ProcessDepreciationRequest
+- HppPreviewControllerTest
+- ProductionPlanService
+- UpdateAssetRequest
 - Setup Blueprint Promax Skills
 - Composer Pestphp Pest Plugin
 - Purchase Transaction Legacy Transactions
 - Sales Transaction Legacy Transactions
-- 2026_03_26_170704_add_unique_po_number_to_purchase_orders_table.php
-- UpdateDeliveryScheduleRequest
-- 2026_04_01_120000_drop_finished_goods_coa_id_from_bill_of_materials_table.php
+- StoreMaterialIssueRequest
+- UpdateBillOfMaterialRequest
+- AdminLockdownRedirectTest
 - Legacy V1 Lookup Indexes
 - Manufacturing Order Plan Orders
 - Stock HP Uat INVENTORY
 - Layouts Partials Enhancer Currency
 - Alk Grafik Preview Export
 - Api Quotation Number User
-- AssetService
-- 2026_04_02_000001_add_material_issue_confirmation_support.php
-- 2025_12_16_000000_add_columns_to_income_statement_items.php
-- 2026_09_18_121001_add_warehouse_id_to_purchase_orders_table.php
-- 2026_09_19_170000_add_cabang_id_to_purchase_orders_table.php
-- 2026_02_24_192704_add_payment_request_id_to_vendor_payments_table.php
-- 2026_03_18_210000_add_h4_wc_do_flow.php
-- 2026_03_31_090000_add_cabang_id_to_production_plans_table.php
+- AssetService.php
+- UpdateMaterialIssueRequest
+- StoreCustomerRequest
+- 2025_12_14_120048_add_coa_id_to_invoice_items_table.php
+- StoreProductCategoryRequest
+- StoreProductRequest
+- StoreRakRequest
 - tutorial-operasional-umum.spec.ts
 - Uat Alur Execution Runners
 - Uat Alur Execution Runners
@@ -543,10 +548,10 @@
 - Uat Browser Modul Runners
 - Legacy Compare Imported Sources
 - Plan Legacy Consolidation Entity
-- 2026_09_24_100000_add_letterhead_columns_to_cabangs_table.php
-- 2026_05_28_000001_add_currency_anchor_to_quotation_items.php
-- 2026_10_12_090000_add_receiving_qty_columns_to_delivery_order_items_table.php
-- 2026_11_04_090000_add_warehouse_override_reason_to_purchase_receipts.php
+- StoreUnitOfMeasureRequest
+- 2026_03_18_210000_add_h4_wc_do_flow.php
+- UpdateCustomerRequest
+- InventoryStockObserver
 - Kernel Illuminate Schedule Scheduling
 - DrillDownFinancialReportPreviewControllerTest
 - DoReturnApprovalTest.php
@@ -556,90 +561,105 @@
 - Cash Bank Transfer Factory
 - Delivery Order Item Factory
 - Manufacturing Order Factory Static
-- User Factory Static Definition
-- 2026_05_02_100001_change_tax_type_column_on_order_requests_table.php
-- 2026_11_22_130001_make_coa_is_current_nullable_and_backfill.php
-- 2026_05_02_100002_change_ppn_option_column_on_purchase_orders_table.php
-- 2026_12_15_100001_add_coretax_code_to_product_categories.php
-- QualityControlCompleteTest
-- 2026_09_21_120000_add_backorder_fields_to_sale_orders_table.php
-- Item Mapping Events Stock
-- 2026_10_22_142100_create_pos_orders_and_items_tables.php
+- UpdateProductCategoryRequest
+- UpdateProductRequest
+- UpdateRakRequest
+- StoreOrderRequestRequest
+- StorePurchaseInvoiceRequest
+- UpdateOrderRequestRequest
+- UpdatePurchaseInvoiceRequest
+- TaxService
+- 2025_12_24_011218_add_cabang_id_back_to_products_table.php
 - Sale Order Id Invoices
-- SeedDocumentSequences
+- 2026_02_02_111435_drop_name_column_from_suppliers_table.php
 - Production Order Productions
 - UAT DASHBOARD EKSEKUTIF DAN
 - 2026_11_27_100004_add_payment_info_to_deposits.php
 - pdf.partials.watermark
-- ManufacturingOrder
+- 2026_02_27_121616_add_default_to_total_payment_in_vendor_payments.php
 - QuotationCostFloorTest.php
 - SuratJalanShipToTest.php
 - LegacyCheckOpenReceivables.php
-- CompleteDeliveryOrderFlowTest
+- UserFactory.php
 - HppReportServiceProductFilterTest
-- .freeQtyFor
+- LegacyResetErpData.php
 - uat_browser_modul_09.cjs
 - App\Models\ChartOfAccount
-- CurrencyAmountInputValidationTest
+- 2025_12_17_093209_create_hpp_tables.php
 - Maatwebsite\Excel\Concerns\ShouldAutoSize
-- CustomerFactory.php
-- SupplierFactory.php
-- 2026_02_23_120000_add_status_to_purchase_receipt_items_table.php
-- CurrencyAmountPersistenceTest
-- Product Factory Static Configure
+- 2026_03_01_001946_drop_is_primary_from_product_supplier_table.php
+- 2026_03_11_022738_add_shipping_fields_to_surat_jalans_table.php
+- 2026_03_18_111300_add_delivery_method_to_delivery_schedules_table.php
+- 2026_03_25_000002_add_confirm_from_to_warehouse_confirmations.php
+- ProductFactory
 - Complete Transaction Legacy Prerequisites
-- Drop Cabang Id Products
-- Cabang Id Back Products
+- 2026_03_12_213236_modify_column_tipe_pajak_in_order_request.php
+- 2026_05_28_000001_add_currency_anchor_to_quotation_items.php
 - Suppliers Name Field Nullable
-- QualityControlManufactureTest
-- Partial Fulfillment Order Items
-- 2026_03_11_100000_add_tax_type_to_quotation_items_table.php
-- Drop Sent Column Purchase
+- 2026_09_21_100000_add_item_mapping_and_events_to_stock_reservations.php
+- 2026_12_04_120001_stock_transfer_receive_shortage.php
+- MasterViewsSingleAlertTest
+- tutorial-roles-access.spec.ts
 - Purchase Make Order Id
-- PurchaseOrderItemFactory.php
-- Drop Primary Product Supplier
-- QuotationFactory.php
-- 2026_03_11_210000_add_indexes_and_unique_to_account_receivables_table.php
-- VendorPaymentDetailFactory.php
-- WarehouseConfirmationFactory
-- 2026_03_12_213312_modify_column_tipe_pajak_in_order_request.php
-- 2026_03_13_100000_add_warehouse_and_completion_to_customer_returns.php
-- Quantity Received Quality Controls
-- WarehouseFactory.php
-- QuickTestDataSeeder.php
-- DepositFactory
-- PurchaseOrderFactory
+- uat_browser_modul_07.cjs
+- AuditRemediationBugFixesTest
+- uat_browser_modul_08.cjs
+- MaterialIssueApprovalTest.php
+- 2026_05_16_000000_add_tax_type_to_order_requests.php
+- uat_neg33_regression.cjs
+- 2026_05_20_000002_add_import_tax_fields_to_invoices_table.php
+- StoreCabangRequest
+- StoreTaxSettingRequest
+- StoreVehicleRequest
+- StoreWarehouseRequest
+- UpdateCabangRequest
+- 2026_02_03_191431_add_closed_status_to_order_requests_table.php
 - AssetTransferService.php
 - SaleOrderRejectGuardTest
-- SaleOrderItemFactory
+- 2026_02_24_191450_add_purchase_order_ids_to_invoices_table.php
 - 2026_04_04_000001_drop_legacy_shipping_fields_from_surat_jalans_table.php
 - 2026_04_11_150000_add_legacy_reference_to_sale_orders_table.php
 - Cabang Id Quality Controls
-- 2026_05_11_235000_drop_cabang_and_warehouse_from_order_requests.php
+- 2026_02_28_231021_drop_supplier_sku_from_product_supplier_table.php
+- 2026_09_19_230000_add_shipped_to_to_quotations_table.php
 - CleanUatMasterDataCommand
-- MaterialIssueItemFactory
-- 2026_05_16_000000_add_tax_type_to_order_requests.php
-- Illuminate\Support\Facades\DB
-- 2026_05_19_000002_add_currency_id_to_sale_order_items.php
-- Purchase Order Items Decimal
-- 2026_05_21_094333_add_idr_anchor_to_order_request_items.php
+- 2026_03_01_024900_add_reversal_fields_to_journal_entries.php
+- 2026_03_11_200000_add_tipe_pajak_to_sale_order_items_table.php
+- UpdateCurrencyRequest
+- 2026_11_04_090000_add_warehouse_override_reason_to_purchase_receipts.php
+- Illuminate\Support\Facades\Auth
+- UpdateDriverRequest
+- 2026_11_10_000000_add_notes_to_stock_transfers_table.php
+- 2026_11_10_000100_add_delivery_date_to_surat_jalans_table.php
+- UpdateSupplierRequest
+- UpdateVehicleRequest
 - routes/auth.php
-- Currency Fields Invoices
-- 2026_09_19_100002_add_supplier_id_to_invoices_table.php
-- Missing Columns Vendor Payments
-- Supplier Invoice Tax Number
-- OpnameWarehouseLockTest.php
-- 2026_09_19_150000_add_required_date_and_purpose_to_order_requests_table.php
-- 2026_09_19_220401_add_notes_to_sale_orders_table.php
-- 2026_09_22_110000_add_cancellation_to_customer_receipts_table.php
-- 2026_02_27_121616_add_default_to_total_payment_in_vendor_payments.php
-- Received Fields Delivery Orders
-- 2026_09_20_130000_add_cancellation_columns_to_surat_jalans_table.php
-- Make Physical Qty Nullable
+- UpdateWarehouseRequest
+- StorePurchaseOrderRequest
+- UpdatePurchaseOrderRequest
+- CashBankDemoSeeder.php
+- .freeQtyFor
+- stkWarehouse
+- CustomerReceiptReference
+- MaterialIssueSeeder
+- 2026_02_03_191443_add_partial_fulfillment_to_order_request_items_table.php
+- 2026_09_20_170000_add_line_breakdown_to_invoice_items_table.php
+- 2026_03_12_213312_modify_column_tipe_pajak_in_order_request.php
+- 2026_03_13_100000_add_warehouse_and_completion_to_customer_returns.php
+- 2026_03_17_145106_add_supplier_id_to_order_request_items_and_fix_enums.php
+- 2026_10_09_120000_add_surat_jalan_ids_to_invoices_table.php
+- 2026_03_18_183000_add_cabang_id_to_surat_jalans_table.php
+- 2026_03_26_170518_add_created_by_to_journal_entries_table.php
+- 2026_05_02_100001_change_tax_type_column_on_order_requests_table.php
+- 2026_05_12_000001_add_currency_fields_to_sale_orders_table.php
+- 2026_11_22_110001_widen_invoice_tax_and_add_dpp_nilai_lain.php
+- 2026_06_02_000001_add_currency_fields_to_invoices_table.php
 - 2026_03_16_094646_make_depreciation_coa_nullable_on_assets_table.php
-- 2026_09_20_130100_add_tracking_number_to_delivery_schedules_table.php
+- 2026_12_06_120001_add_journal_entries_coa_date_index.php
 - 2026_09_20_190000_add_cogs_snapshot_to_invoice_items_table.php
 - 2026_10_13_230000_add_shipping_cost_to_sale_orders_table.php
+- 2026_09_19_100000_add_supplier_invoice_and_tax_number_to_invoices_table.php
+- 2026_12_15_110000_add_ship_to_to_surat_jalans.php
 - import-doc.blade.php
 - Cancellation Deposits
 - UAT DAN Order PURCHASE
@@ -649,14 +669,16 @@
 - Pdf Credit Note Partials
 - Pdf Delivery Order Partials
 - Pdf Kwitansi Partials Company
-- 2026_03_18_215114_drop_supplier_id_from_order_requests.php
-- 2026_05_05_000001_add_cabang_id_to_order_request_items_table.php
-- 2026_05_12_000001_add_currency_fields_to_sale_orders_table.php
+- 2026_09_19_100002_add_supplier_id_to_invoices_table.php
+- 2026_09_19_170000_add_cabang_id_to_purchase_orders_table.php
+- PurchaseOrderBiayaFactory.php
+- 2026_09_20_210000_add_reference_and_proof_to_customer_receipts_table.php
 - ProductTest
 - Journal Entry Factory Static
 - Purchase Receipt Item Factory
 - Return Product Item Factory
-- 2026_11_24_100001_add_tax_adjustment_to_invoices.php
+- 2026_12_17_100000_add_auto_approved_reason_to_quotations.php
+- 2026_09_21_110000_add_received_fields_to_delivery_orders_table.php
 - Duta Tunggal DO Coretax
 - Settings Profile Livewire Resend
 - Laporan Pusat Cetak Produk
@@ -665,18 +687,22 @@
 - Laporan Pusat Stok Terjual
 - Pdf Customer Return Partials
 - Pengaturan Access Users Roles
-- 2026_12_03_100001_user_multi_cabang_warehouse.php
-- 2026_03_12_213236_modify_column_tipe_pajak_in_order_request.php
-- Stock Preview Does Not
+- 2026_10_22_142100_create_pos_orders_and_items_tables.php
+- HppAveragingTest.php
+- 2026_11_15_120000_add_cancel_request_to_delivery_orders.php
+- 2026_11_22_100001_increase_products_cost_price_precision.php
+- 2026_11_22_100002_add_dpp_nilai_lain_to_invoices_table.php
 - Inventory Fixture Builds Backed
 - 2026_12_05_110001_credit_note_excess_settlement.php
-- 2026_12_09_100004_add_auto_approved_reason_to_sale_orders.php
+- 2026_11_29_100001_add_shipping_dpp_to_invoices.php
 - 2026_03_25_000001_add_status_to_delivery_order_items.php
 - Composer Extra Laravel Dont
 - Dashboard Home Layouts
 - 2026_12_13_090000_add_voucher_fields_to_expense_requests.php
-- 2026_12_14_090000_add_giro_tracking_to_customer_receipts.php
-- 2026_04_11_151000_add_legacy_reference_to_purchase_orders_table.php
+- 2026_12_03_100001_user_multi_cabang_warehouse.php
+- 2026_12_09_100004_add_auto_approved_reason_to_sale_orders.php
+- 2026_12_14_140000_add_net_sales_to_credit_notes.php
+- 2026_12_16_110000_add_reference_to_customer_receipt_items.php
 - Rules Anti Slop Sdlc
 - Cost Sdlc Landed V2
 - Tutorial Screenshot Screenshots DOKUMEN
@@ -704,7 +730,10 @@
 - Manufacturing Bin Script
 - Start Duta Tunggal Container
 - Dashboard Home Partials Business
-- 2026_09_21_130000_add_cancellation_to_invoices_table.php
+- PurchaseOrderPriceVisibilityTest
+- uat_browser_modul_03.cjs
+- bypass.blade.php
+- uat_browser_modul_04.cjs
 - Entrypoint Docker Script
 - V1 Ops MIGRASI HPP
 - Landed Cost V2 Sdlc
@@ -917,44 +946,49 @@
 - Robots Duta Tunggal Crawler
 - Duta Tunggal README Website
 - _owner-head.blade.php
-- 2026_11_15_120000_add_cancel_request_to_delivery_orders.php
-- 2026_09_22_140000_add_legacy_code_and_merged_into_to_customers_table.php
+- .journalEntries
+- WarehouseCreationPerformanceTest.php
+- StockReportPreviewTest
+- CashFlowReportServiceTest
+- non-goods-bills/create.blade.php
+- non-goods-bills/index.blade.php
+- VehicleFactory
+- non-goods-bills/show.blade.php
+- InventoryStockFactory
+- SaleOrderFactory
 - 2026_09_29_020000_add_bank_account_columns_to_suppliers_table.php
-- 2026_12_12_160000_widen_purchase_order_amounts.php
-- CustomerReceiptItemFactory.php
-- CabangFactory
 - QualityControlPurchaseWithJournalSeeder
 - ProductSupplierSeeder
 - ManufacturingFeatureTestCase
-- AccountPayableFactory
+- LedgerPostingService
 - giro/index.blade.php
 - SaleOrderListVisibilityTest.php
 - financial/cash-flow.blade.php
 - dana-tanpa-nama/index.blade.php
 
 ## God Nodes (most connected - your core abstractions)
-1. `User` - 1320 edges
-2. `Cabang` - 491 edges
-3. `Product` - 487 edges
-4. `ChartOfAccount` - 454 edges
-5. `TestCase` - 450 edges
-6. `Invoice` - 448 edges
-7. `Warehouse` - 345 edges
-8. `SaleOrder` - 341 edges
-9. `stkContext()` - 315 edges
-10. `JournalEntry` - 311 edges
+1. `User` - 1269 edges
+2. `Cabang` - 480 edges
+3. `Product` - 472 edges
+4. `ChartOfAccount` - 448 edges
+5. `TestCase` - 442 edges
+6. `Invoice` - 431 edges
+7. `Warehouse` - 342 edges
+8. `SaleOrder` - 336 edges
+9. `stkContext()` - 322 edges
+10. `JournalEntry` - 306 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Yang sudah baik (tidak perlu tindakan)` --references--> `LegacyTransactionArchive`  [INFERRED]
-  docs/security/AUDIT-2026-12-14.md → app/Models/LegacyTransactionArchive.php
+- `L3 — Passthrough user "unmanaged" (RENDAH)` --references--> `EnforceAccess`  [INFERRED]
+  docs/security/AUDIT-2026-12-14.md → app/Http/Middleware/EnforceAccess.php
 - `L2 — CabangScope dilewati untuk cabang_id null (RENDAH, DIPERBAIKI 14 Des)` --references--> `CabangScope`  [INFERRED]
   docs/security/AUDIT-2026-12-14.md → app/Models/Scopes/CabangScope.php
 - `Ringkasan` --references--> `CabangScope`  [INFERRED]
   docs/security/AUDIT-2026-12-14.md → app/Models/Scopes/CabangScope.php
 - `Yang sudah baik (tidak perlu tindakan)` --references--> `CabangScope`  [INFERRED]
   docs/security/AUDIT-2026-12-14.md → app/Models/Scopes/CabangScope.php
-- `L3 — Passthrough user "unmanaged" (RENDAH)` --references--> `EnforceAccess`  [INFERRED]
-  docs/security/AUDIT-2026-12-14.md → app/Http/Middleware/EnforceAccess.php
+- `Yang sudah baik (tidak perlu tindakan)` --references--> `LegacyTransactionArchive`  [INFERRED]
+  docs/security/AUDIT-2026-12-14.md → app/Models/LegacyTransactionArchive.php
 
 ## Import Cycles
 - None detected.
@@ -979,251 +1013,263 @@
 - **V1 vs V2 Cutover Verification and Payment Mapping Feedback Loop** — laporan_eksekusi_20261206_165229_db_inventory_cab, laporan_eksekusi_20261206_165229_db_inventory, laporan_eksekusi_20261206_165229_erp_v2, laporan_eksekusi_20261206_165229_v1_v2_reconciliation_audit, laporan_eksekusi_20261206_165229_legacy_purchase_invoice_rehydration_service_buildpayments [INFERRED 0.85]
 - **Production Ops Resilience Suite (DR, Observability, Security Baseline)** — docs_ops_dr_plan_dr_plan, docs_ops_observability_observability, docs_ops_security_baseline_security_baseline [INFERRED 0.95]
 
-## Communities (1128 total, 745 thin omitted)
+## Communities (1156 total, 757 thin omitted)
 
 ### Community 0 - "User"
 Cohesion: 0.01
-Nodes (79): AgeingSchedule, AssetDepreciation, CashBankAccount, DeliveryOrderApprovalLog, DeliveryOrderLog, DeliverySalesOrder, Permission, ReturnProductItem (+71 more)
+Nodes (83): AgeingSchedule, AssetDepreciation, CashBankAccount, CashBankTransactionDetail, DeliveryOrderApprovalLog, DeliveryOrderLog, DeliverySalesOrder, Permission (+75 more)
 
 ### Community 1 - "Surat Jalan & Delivery Flow"
 Cohesion: 0.01
-Nodes (171): {closure#3}(), {closure#1}(), {closure#4}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#3}() (+163 more)
+Nodes (196): {closure#3}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#3}(), {closure#2}() (+188 more)
 
-### Community 2 - "Product"
-Cohesion: 0.01
-Nodes (37): BillOfMaterial, BillOfMaterialItem, InventoryStock, {closure#7}(), {closure#8}(), Product, ProductCategory, {closure#5}() (+29 more)
+### Community 2 - "ProductionPlan"
+Cohesion: 0.02
+Nodes (35): BillOfMaterial, BillOfMaterialItem, {closure#7}(), ManufacturingOrder, {closure#2}(), {closure#5}(), ProductionPlan, HppPrefix (+27 more)
 
 ### Community 3 - "Illuminate\Foundation\Testing\RefreshDatabase"
 Cohesion: 0.01
-Nodes (72): AccountPayable, ChartOfAccount, {closure#6}(), JournalEntry, PurchaseOrder, PurchaseOrderItem, Supplier, VendorPaymentDetail (+64 more)
+Nodes (82): Cabang, ChartOfAccount, Currency, InventoryStock, JournalEntry, ProductCategory, PurchaseOrder, PurchaseOrderItem (+74 more)
 
 ### Community 4 - "Illuminate\Foundation\Http\FormRequest"
-Cohesion: 0.01
-Nodes (37): MoneyHelper, ProcessDepreciationRequest, StoreAssetDisposalRequest, StoreBillOfMaterialRequest, StoreManufacturingOrderRequest, StoreMaterialIssueRequest, UpdateBillOfMaterialRequest, UpdateManufacturingOrderRequest (+29 more)
+Cohesion: 0.08
+Nodes (6): UpdateProductionRequest, StoreChartOfAccountRequest, StoreCurrencyRequest, StoreDriverRequest, UpdateChartOfAccountRequest, UpdateTaxSettingRequest
 
 ### Community 5 - "Illuminate\Database\Schema\Blueprint"
 Cohesion: 0.01
-Nodes (161): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}() (+153 more)
+Nodes (160): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+152 more)
 
 ### Community 6 - "Illuminate\Http\RedirectResponse"
 Cohesion: 0.02
-Nodes (16): VerifyEmailController, ManufacturingOrderController, MaterialIssueController, CurrencyController, DriverController, RakController, TaxSettingController, UnitOfMeasureController (+8 more)
+Nodes (22): PenerimaanBarangController, BillOfMaterialController, QualityControlManufactureController, CabangController, ChartOfAccountController, CurrencyController, CustomerController, DriverController (+14 more)
 
 ### Community 7 - "AccountingPeriod"
 Cohesion: 0.04
-Nodes (10): ClosedPeriodException, AccountingPeriodController, {closure#13}(), {closure#10}(), {closure#9}(), GiroReceiptController, AccountingPeriod, AccountingPeriodService (+2 more)
+Nodes (17): ClosedPeriodException, AccountingPeriodController, {closure#4}(), {closure#6}(), {closure#13}(), {closure#6}(), PurchaseCostBillController, AccountingPeriod (+9 more)
+
+### Community 8 - "App\Models\Invoice"
+Cohesion: 0.03
+Nodes (14): {closure#10}(), {closure#9}(), PurchaseInvoiceController, {closure#10}(), {closure#11}(), {closure#8}(), {closure#9}(), {closure#8}() (+6 more)
 
 ### Community 9 - "User Access & RBAC Middleware"
 Cohesion: 0.02
-Nodes (93): {closure#1}(), {closure#2}(), {closure#4}(), Access, AccessDefaults, AccessManager, {closure#1}(), up() (+85 more)
+Nodes (105): {closure#1}(), UserAccessController, {closure#2}(), {closure#4}(), Access, AccessDefaults, AccessManager, {closure#10}() (+97 more)
 
 ### Community 10 - "Asset COA & Example Seeders"
 Cohesion: 0.02
-Nodes (58): AssetCoaSeeder, AssetExampleSeeder, CashBankAccountsSeeder, ChartOfAccountWithBalanceSeeder, CleanupSampleJournalSeeder, DeliveryOrderIncompleteSeeder, DeliveryOrderItemSeeder, DeliveryOrderTestSeeder (+50 more)
+Nodes (62): AssetCoaSeeder, AssetExampleSeeder, {closure#1}(), BukuBesarTestSeeder, CashBankAccountsSeeder, ChartOfAccountWithBalanceSeeder, CleanupSampleJournalSeeder, DeliveryOrderIncompleteSeeder (+54 more)
 
-### Community 11 - "Illuminate\Database\Eloquent\Model"
-Cohesion: 0.02
-Nodes (34): AccountingSetting, {closure#2}(), {closure#1}(), {closure#2}(), DeliveryOrderItemCheck, DeliveryOrderItemWarehouseSource, HelpVideo, IncomeStatementItem (+26 more)
+### Community 11 - "PurchaseInvoiceReceiptBackedRepairTest.php"
+Cohesion: 0.05
+Nodes (13): PurchaseOrderBiaya, PurchaseOrderCurrency, PurchaseOrderBiayaPolicy, PurchaseOrderCurrencyPolicy, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+5 more)
 
 ### Community 12 - "PurchaseReceipt"
-Cohesion: 0.01
-Nodes (32): ReconcilePurchaseReceiptStock, {closure#10}(), PurchaseReceipt, PurchaseReceiptItem, QualityControl, QualityControlObserver, {closure#1}(), {closure#3}() (+24 more)
+Cohesion: 0.02
+Nodes (22): ReconcilePurchaseReceiptStock, AccountPayable, PurchaseReceipt, PurchaseReceiptItem, {closure#1}(), {closure#3}(), {closure#4}(), PurchaseReceiptService (+14 more)
 
 ### Community 13 - "Invoice"
-Cohesion: 0.02
-Nodes (34): BackfillInvoiceCogs, {closure#3}(), {closure#1}(), {closure#5}(), {closure#6}(), {closure#1}(), Invoice, {closure#8}() (+26 more)
+Cohesion: 0.03
+Nodes (18): BackfillInvoiceCogs, {closure#3}(), {closure#1}(), Invoice, {closure#9}(), PurchaseInvoiceTaxAdjustment, {closure#1}(), {closure#2}() (+10 more)
 
 ### Community 14 - "Illuminate\Http\Request"
-Cohesion: 0.04
-Nodes (11): LoginController, StockController, InventoryCardController, FinancialReportController, OwnerReportController, PurchaseCostBillController, ApprovalRuleController, ReceivableController (+3 more)
-
-### Community 15 - "Illuminate\Http\JsonResponse"
 Cohesion: 0.02
-Nodes (32): DiagnosticSqlCommand, {closure#1}(), {closure#15}(), {closure#16}(), {closure#5}(), {closure#6}(), DiagnosticController, {closure#3}() (+24 more)
+Nodes (27): PageViewExport, formatNumber(), LoginController, CustomerReceiptProofController, InventoryCardController, FinancialReportController, {closure#1}(), {closure#2}() (+19 more)
+
+### Community 15 - "DiagnosticController.php"
+Cohesion: 0.08
+Nodes (4): {closure#1}(), {closure#16}(), {closure#5}(), {closure#6}()
 
 ### Community 16 - "Illuminate\Support\Facades\Schema"
 Cohesion: 0.01
-Nodes (50): {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+42 more)
+Nodes (50): {closure#1}(), SupplierMerger, {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#1}() (+42 more)
 
-### Community 17 - "Illuminate\Database\Migrations\Migration"
+### Community 17 - "Illuminate\Support\Facades\DB"
 Cohesion: 0.01
-Nodes (37): {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}() (+29 more)
+Nodes (62): QuickTestDataSeeder, {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}() (+54 more)
 
 ### Community 18 - "stkContext"
-Cohesion: 0.05
-Nodes (106): {closure#1}(), {closure#2}(), {closure#4}(), {closure#1}(), {closure#7}(), {closure#1}(), {closure#1}(), {closure#3}() (+98 more)
-
-### Community 19 - "Cabang"
-Cohesion: 0.01
-Nodes (48): AccountReceivable, Cabang, Currency, Customer, DeliveryOrderItem, {closure#1}(), Driver, InvoiceItem (+40 more)
-
-### Community 20 - "StockOpname"
-Cohesion: 0.07
-Nodes (6): {closure#3}(), StockOpname, StockOpnameItem, StockOpnameItemFactory, {closure#1}(), {closure#9}()
-
-### Community 21 - "OrderRequest"
 Cohesion: 0.04
-Nodes (13): OrderRequest, OrderRequestPolicy, {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}() (+5 more)
+Nodes (124): {closure#1}(), {closure#2}(), {closure#1}(), {closure#4}(), {closure#1}(), {closure#4}(), {closure#1}(), {closure#1}() (+116 more)
+
+### Community 19 - "SuratJalan"
+Cohesion: 0.04
+Nodes (37): {closure#2}(), DispatchScheduledSuratJalan, {closure#5}(), {closure#6}(), {closure#1}(), SuratJalan, SequentialNumberGenerator, {closure#11}() (+29 more)
+
+### Community 21 - "CustomerReceipt"
+Cohesion: 0.05
+Nodes (14): FixCustomerReceiptData, {closure#6}(), {closure#1}(), CustomerReceipt, {closure#1}(), CustomerReceiptObserver, {closure#1}(), {closure#2}() (+6 more)
 
 ### Community 22 - "Illuminate\Console\Command"
-Cohesion: 0.02
-Nodes (36): AuditPurchaseInvoices, AutomatePurchaseReturn, BackfillInvoiceLineBreakdown, CheckOverdueInvoicesCommand, CreateTestData, DispatchScheduledSuratJalan, ExpireQuotations, FixCustomerReceiptData (+28 more)
+Cohesion: 0.03
+Nodes (26): AutomatePurchaseReturn, CheckOverdueInvoicesCommand, CreateTestData, ExpireQuotations, FixUtf8Data, InventoryValuationGapReport, ListRecommendedCoa, MakeService (+18 more)
+
+### Community 23 - "Livewire\Livewire"
+Cohesion: 0.05
+Nodes (14): {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}(), {closure#7}(), createFeedbackAuditContext(), makeAdminUserWithMoneyPerms(), {closure#1}() (+6 more)
 
 ### Community 24 - "DeliverySchedule"
-Cohesion: 0.09
-Nodes (5): {closure#13}(), DeliveryScheduleController, {closure#2}(), DeliverySchedule, DeliveryScheduleObserver
+Cohesion: 0.03
+Nodes (19): {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#8}(), DeliveryScheduleController, StoreDeliveryScheduleRequest, UpdateDeliveryScheduleRequest (+11 more)
 
 ### Community 25 - "Accounts Receivable & Periods"
-Cohesion: 0.04
-Nodes (62): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#1}() (+54 more)
-
-### Community 26 - "Cash Bank Transactions & Periods"
 Cohesion: 0.03
-Nodes (19): HasSignatures, SignsOnCreate, CostVariance, CustomerMerge, DocumentSignature, ExpenseRequestLine, ProductionCostEntry, ProductStandardCost (+11 more)
+Nodes (65): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#1}() (+57 more)
+
+### Community 26 - "Illuminate\Database\Eloquent\Relations\BelongsTo"
+Cohesion: 0.05
+Nodes (8): CostVariance, CustomerMerge, ExpenseRequestLine, NonGoodsBillItem, PurchaseCostAllocation, CashFlowItemPrefix, CashFlowItemSource, HppOverheadItemPrefix
 
 ### Community 27 - "Sales Detail & Invoice Reports"
 Cohesion: 0.02
-Nodes (24): {closure#3}(), {closure#5}(), {closure#9}(), {closure#4}(), {closure#20}(), {closure#24}(), {closure#26}(), {closure#28}() (+16 more)
+Nodes (25): {closure#12}(), {closure#5}(), {closure#7}(), {closure#10}(), {closure#11}(), {closure#20}(), {closure#24}(), {closure#26}() (+17 more)
 
 ### Community 28 - "Tax Calculation & PO Helpers"
 Cohesion: 0.04
-Nodes (41): TaxService, {closure#1}(), {closure#15}(), {closure#16}(), {closure#21}(), {closure#22}(), {closure#24}(), {closure#78}() (+33 more)
+Nodes (39): {closure#1}(), TaxCalculationTest, {closure#23}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#7}(), {closure#79}() (+31 more)
 
-### Community 29 - ".listPermission"
-Cohesion: 0.09
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#9}(), registerPurchaseReturnPermissions() (+1 more)
+### Community 29 - "HelperController"
+Cohesion: 0.06
+Nodes (11): HelperController, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#9}() (+3 more)
 
 ### Community 31 - "SalesCycleAuditTest.php"
-Cohesion: 0.21
-Nodes (32): audArSub(), audCancelInvoice(), audDepositSub(), audGl(), audInvoice(), audLog(), audPay(), audSetup() (+24 more)
+Cohesion: 0.10
+Nodes (45): {closure#1}(), {closure#5}(), audArSub(), audCancelInvoice(), audDepositSub(), audGl(), audInvoice(), audLog() (+37 more)
 
 ### Community 32 - "Factory Item Order Stock"
 Cohesion: 0.03
-Nodes (28): AccountReceivableFactory, ChartOfAccountFactory, CurrencyFactory, DeliveryOrderFactory, DeliverySalesOrderFactory, DriverFactory, InventoryStockFactory, InvoiceFactory (+20 more)
+Nodes (34): AccountPayableFactory, AccountReceivableFactory, CabangFactory, ChartOfAccountFactory, CurrencyFactory, CustomerReceiptItemFactory, DeliveryOrderFactory, DeliverySalesOrderFactory (+26 more)
 
 ### Community 33 - "Sales Workflow Assert Pdf"
 Cohesion: 0.04
 Nodes (46): assertPdfHasColumns(), auditCabang(), auditCoas(), auditCompleteSo(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}() (+38 more)
 
 ### Community 34 - "DeliveryOrder"
-Cohesion: 0.07
-Nodes (8): DeliveryOrder, DeliveryOrderObserver, {closure#1}(), {closure#2}(), {closure#5}(), {closure#3}(), {closure#5}(), {closure#1}()
+Cohesion: 0.04
+Nodes (19): {closure#1}(), {closure#2}(), ConvertOpenDoDeductions, DeliveryOrder, {closure#3}(), DeliveryOrderObserver, {closure#1}(), {closure#2}() (+11 more)
 
 ### Community 35 - "Export Exports Delivery Recap"
-Cohesion: 0.05
-Nodes (11): PayablesAgeingSheet, DeliveryOrderRecapDriverSheet, DeliveryOrderRecapExport, DeliveryOrderRecapSummarySheet, DeliveryScheduleRecapDriverSheet, DeliveryScheduleRecapExport, DeliveryScheduleRecapSummarySheet, PosShiftExport (+3 more)
+Cohesion: 0.04
+Nodes (12): SummarySheet, BalanceSheetExport, DeliveryOrderRecapDriverSheet, DeliveryOrderRecapExport, DeliveryOrderRecapSummarySheet, DeliveryScheduleRecapDriverSheet, DeliveryScheduleRecapExport, DeliveryScheduleRecapSummarySheet (+4 more)
 
-### Community 37 - "CashBankController.php"
-Cohesion: 0.05
-Nodes (3): {closure#20}(), SignatureController, SignatureService
+### Community 36 - ".warehouseConfirmationItems"
+Cohesion: 0.25
+Nodes (3): {closure#3}(), {closure#4}(), {closure#6}()
 
-### Community 38 - "CashFlowReportService"
+### Community 37 - "DeliveryOrderService"
+Cohesion: 0.06
+Nodes (7): {closure#2}(), {closure#4}(), {closure#8}(), DeliveryOrderService, ProductService, {closure#1}(), SaleOrderRevision
+
+### Community 38 - "PurchaseInvoiceAccountingService"
+Cohesion: 0.12
+Nodes (7): AuditPurchaseInvoices, {closure#18}(), {closure#21}(), {closure#22}(), {closure#39}(), {closure#43}(), PurchaseInvoiceAccountingService
+
+### Community 39 - "ExpenseRequest"
 Cohesion: 0.09
-Nodes (7): CashFlowReportService, {closure#11}(), {closure#12}(), {closure#13}(), {closure#7}(), {closure#8}(), {closure#9}()
-
-### Community 39 - ".isSuper"
-Cohesion: 0.14
-Nodes (3): {closure#20}(), {closure#2}(), ExpenseRequestService
+Nodes (9): {closure#10}(), {closure#11}(), {closure#7}(), {closure#8}(), {closure#9}(), ExpenseRequestController, ExpenseRequest, {closure#2}() (+1 more)
 
 ### Community 40 - "Quotation"
-Cohesion: 0.07
-Nodes (11): BackfillQuotationCreator, {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#4}(), {closure#5}() (+3 more)
+Cohesion: 0.05
+Nodes (17): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}(), {closure#9}(), QuotationController, {closure#1}() (+9 more)
 
-### Community 42 - "Balance Sheet Financial Reports"
+### Community 42 - "IncomeStatementServiceTest.php"
 Cohesion: 0.06
-Nodes (9): BalanceSheetService, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), AlkGrafikReportService, {closure#4}() (+1 more)
+Nodes (26): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#18}(), {closure#19}(), {closure#2}(), {closure#20}() (+18 more)
 
 ### Community 43 - "AlkGrafikExport.php"
-Cohesion: 0.04
-Nodes (14): AlkGrafikCompositionSheet, AlkGrafikExport, AlkGrafikRatioSheet, AlkGrafikSummarySheet, AlkGrafikTrendSheet, ArrayReportExport, BalanceSheetExport, FinancialStatementBalanceSheetSheet (+6 more)
+Cohesion: 0.05
+Nodes (11): AlkGrafikCompositionSheet, AlkGrafikExport, AlkGrafikSummarySheet, AlkGrafikTrendSheet, ArrayReportExport, FinancialStatementBalanceSheetSheet, FinancialStatementCogmSheet, FinancialStatementProfitLossSheet (+3 more)
 
-### Community 44 - "Dashboard Income Statement Executive"
+### Community 44 - "App\Services\BalanceSheetService"
 Cohesion: 0.06
-Nodes (6): {closure#1}(), ExecutiveDashboardService, IncomeStatementService, BusinessSummaryReport, {closure#1}(), {closure#1}()
+Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#10}(), {closure#3}(), {closure#7}() (+1 more)
 
 ### Community 45 - "PurchaseOrderController.php"
 Cohesion: 0.04
-Nodes (10): {closure#5}(), {closure#7}(), HelperController, {closure#11}(), {closure#12}(), {closure#13}(), {closure#4}(), {closure#8}() (+2 more)
+Nodes (15): {closure#11}(), {closure#12}(), {closure#13}(), {closure#4}(), {closure#8}(), PurchaseOrderController, ApprovalRuleController, ApprovalRule (+7 more)
 
-### Community 46 - "PurchaseOrderCurrency"
-Cohesion: 0.05
-Nodes (13): PurchaseOrderBiaya, PurchaseOrderCurrency, PurchaseOrderBiayaPolicy, PurchaseOrderCurrencyPolicy, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}() (+5 more)
+### Community 46 - "MaterialIssueItem"
+Cohesion: 0.10
+Nodes (6): {closure#1}(), MaterialIssueItem, MaterialIssueItemObserver, {closure#3}(), {closure#4}(), createIssueWithItems()
+
+### Community 47 - "Illuminate\Validation\Rule"
+Cohesion: 0.08
+Nodes (4): StoreManufacturingOrderRequest, UpdateManufacturingOrderRequest, StoreSupplierRequest, UpdateUnitOfMeasureRequest
 
 ### Community 48 - "Customer Return Returns Sales"
 Cohesion: 0.04
 Nodes (16): {closure#11}(), {closure#12}(), {closure#13}(), {closure#8}(), {closure#9}(), CustomerReturnController, CustomerReturn, CustomerReturnItem (+8 more)
 
 ### Community 49 - "Pos Kasir Shift Return"
-Cohesion: 0.04
-Nodes (10): {closure#3}(), {closure#4}(), DoReturnApprovalController, {closure#4}(), PosController, PosShiftController, PosShift, PosOrderService (+2 more)
+Cohesion: 0.03
+Nodes (13): {closure#4}(), PosController, PosShiftController, {closure#18}(), PosOrder, PosShift, {closure#5}(), {closure#9}() (+5 more)
 
 ### Community 50 - "Issue Material Observer Observers"
-Cohesion: 0.07
-Nodes (7): {closure#4}(), {closure#4}(), {closure#5}(), {closure#6}(), MaterialIssue, {closure#11}(), MaterialIssueTest
+Cohesion: 0.06
+Nodes (10): {closure#4}(), {closure#5}(), {closure#6}(), MaterialIssue, {closure#11}(), {closure#2}(), MaterialIssueObserver, {closure#5}() (+2 more)
 
 ### Community 51 - ".setUp"
-Cohesion: 0.02
-Nodes (8): OrderRequestApiTest, AssetDisposalTest, CustomerReceiptFeatureTest, DeliveryOrderJournalIntegrationTest, BladeCabangTest, BladeCoaTest, LedgerPostingServiceTest, StockMovementComprehensiveTest
+Cohesion: 0.01
+Nodes (17): AssetPurchaseWorkflowTest, AuditRemediationBugFixesPhase6Test, CompleteDeliveryOrderFlowTest, CurrencyAmountInputValidationTest, CurrencyAmountPersistenceTest, DeliveryOrderJournalIntegrationTest, DepositFeatureTest, SalesWorkflowTest (+9 more)
 
 ### Community 52 - "Legacy Rehydration Purchase Quotation"
 Cohesion: 0.11
 Nodes (4): LegacyRehydrateQuotations, LegacyTransactionArchive, {closure#1}(), LegacyQuotationRehydrationService
 
 ### Community 53 - "FinanceSeedContext"
-Cohesion: 0.06
-Nodes (18): AutoBalanceSeeder, {closure#1}(), {closure#1}(), FinanceBankReconciliationSeeder, FinanceCashBankTransactionSeeder, FinanceChartOfAccountSeeder, FinanceCurrencySeeder, FinanceCustomerSupplierSeeder (+10 more)
+Cohesion: 0.08
+Nodes (16): AutoBalanceSeeder, FinanceBankReconciliationSeeder, FinanceCashBankTransactionSeeder, FinanceChartOfAccountSeeder, FinanceCurrencySeeder, FinanceCustomerSupplierSeeder, FinanceFixedAssetSeeder, FinanceHppSeeder (+8 more)
 
 ### Community 54 - "Purchase Return Returns Prebilling"
 Cohesion: 0.07
-Nodes (9): {closure#2}(), {closure#5}(), FixPrebillingPurchaseReturns, PurchaseReturn, PurchaseReturnObserver, {closure#1}(), {closure#15}(), {closure#3}() (+1 more)
+Nodes (10): {closure#2}(), {closure#5}(), FixPrebillingPurchaseReturns, PurchaseReturn, PurchaseReturnObserver, {closure#1}(), {closure#12}(), {closure#15}() (+2 more)
 
 ### Community 55 - "PurchaseCostBillController.php"
-Cohesion: 0.06
-Nodes (13): {closure#17}(), {closure#6}(), {closure#9}(), {closure#1}(), {closure#2}(), PurchaseCost, PurchaseCostBill, {closure#1}() (+5 more)
+Cohesion: 0.07
+Nodes (12): {closure#17}(), {closure#9}(), {closure#1}(), {closure#2}(), PurchaseCostController, PurchaseCost, {closure#1}(), {closure#3}() (+4 more)
 
 ### Community 56 - "LegacyV1MigrationService"
-Cohesion: 0.09
-Nodes (6): {closure#1}(), LegacyMigrateV1, LegacyV1MigrationService, {closure#4}(), LegacyV1TargetResolver, {closure#4}()
+Cohesion: 0.16
+Nodes (4): {closure#1}(), LegacyMigrateV1, LegacyV1MigrationService, {closure#4}()
 
 ### Community 57 - "Observer Observers Stock Opname"
 Cohesion: 0.04
-Nodes (5): QualityControlWorkflowTest, StockOpnameItemTest, CashBankTransferObserverTest, OtherSaleObserverTest, PurchaseOrderObserverTest
+Nodes (5): BladePurchaseOrderWorkflowTest, QualityControlWorkflowTest, CashBankTransferObserverTest, OtherSaleObserverTest, PurchaseOrderObserverTest
 
-### Community 58 - ".config"
-Cohesion: 0.06
-Nodes (11): OpsSecurityCheck, {closure#2}(), {closure#3}(), {closure#4}(), RoleAccessController, UserAccessController, {closure#6}(), {closure#7}() (+3 more)
+### Community 58 - "ProfileRequestTest.php"
+Cohesion: 0.09
+Nodes (18): {closure#1}(), ProfileRecorder, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}() (+10 more)
 
 ### Community 59 - "Asset Adversarial Boundary Depreciation"
-Cohesion: 0.04
-Nodes (41): {closure#1}(), {closure#2}(), {closure#4}(), {closure#6}(), {closure#8}(), {closure#1}(), {closure#2}(), {closure#3}() (+33 more)
+Cohesion: 0.05
+Nodes (34): {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#9}() (+26 more)
 
 ### Community 60 - "Purchasing Purchase Adversarial Invoice"
 Cohesion: 0.06
-Nodes (41): {closure#1}(), {closure#3}(), {closure#7}(), {closure#1}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#1}() (+33 more)
+Nodes (43): {closure#1}(), {closure#3}(), {closure#7}(), {closure#1}(), {closure#3}(), {closure#5}(), {closure#7}(), {closure#1}() (+35 more)
 
 ### Community 61 - "Package Tailwindcss Vite React"
 Cohesion: 0.05
-Nodes (55): dependencies, clsx@^2.1.1, concurrently@^9.0.1, html5-qrcode@^2.3.8, laravel-vite-plugin@^1.0, lucide-react@^1.38.0, react@^19.2.8, tailwind-merge@^3.6.0 (+47 more)
+Nodes (57): dependencies, clsx@^2.1.1, concurrently@^9.0.1, html5-qrcode@^2.3.8, laravel-vite-plugin@^1.0, lucide-react@^1.38.0, react@^19.2.8, react-dom@^19.2.8 (+49 more)
 
 ### Community 62 - "Inventory Reports Gudang Aging"
 Cohesion: 0.05
 Nodes (10): InventoryReportController, {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#26}(), {closure#27}() (+2 more)
 
-### Community 63 - "WarehouseConfirmationItem"
-Cohesion: 0.04
-Nodes (15): {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+7 more)
+### Community 63 - "SaleOrderMultiWarehouseTest.php"
+Cohesion: 0.23
+Nodes (17): SaleOrderObserver, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}() (+9 more)
 
-### Community 64 - "Order Pembelian Requests Authorize"
-Cohesion: 0.05
-Nodes (9): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), OrderRequestController, StoreOrderRequestRequest, UpdateOrderRequestRequest, {closure#10}() (+1 more)
+### Community 64 - "OrderRequestController.php"
+Cohesion: 0.07
+Nodes (7): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#6}(), {closure#10}(), {closure#9}()
 
 ### Community 65 - "Voucher Observer Observers Approve"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (5): {closure#1}(), TestVoucherApprove, VoucherRequest, VoucherRequestObserver, VoucherRequestService
 
 ### Community 66 - "CreditPolicyTest.php"
 Cohesion: 0.07
-Nodes (40): DeliveryOrderPolicy, {closure#10}(), {closure#11}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#20}() (+32 more)
+Nodes (40): {closure#10}(), {closure#11}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#2}(), {closure#20}(), {closure#22}() (+32 more)
 
 ### Community 67 - "Customer Duplicate Finder Duplicates"
 Cohesion: 0.06
@@ -1231,87 +1277,95 @@ Nodes (18): AuditCustomerDuplicates, {closure#3}(), {closure#2}(), {closure#3}()
 
 ### Community 68 - "DeliveryOrderTransitions"
 Cohesion: 0.07
-Nodes (10): DeliveryOrderTransitionException, ProductCoaMissingException, {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}(), {closure#1}(), {closure#2}() (+2 more)
+Nodes (11): DeliveryOrderTransitionException, ProductCoaMissingException, {closure#1}(), {closure#2}(), {closure#3}(), DeliveryOrderTransitions, CheckerQueue, {closure#1}() (+3 more)
+
+### Community 69 - "Asset Keuangan Observer Observers"
+Cohesion: 0.08
+Nodes (4): AssetController, Asset, AssetObserver, AssetService
+
+### Community 70 - "ManufacturingOrderController.php"
+Cohesion: 0.04
+Nodes (11): ManufacturingOrderController, MaterialIssueController, {closure#1}(), {closure#4}(), {closure#1}(), {closure#2}(), {closure#5}(), {closure#7}() (+3 more)
 
 ### Community 71 - "Controls Approval Rules Customer"
-Cohesion: 0.07
-Nodes (34): {closure#10}(), {closure#12}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#3}(), {closure#4}() (+26 more)
+Cohesion: 0.06
+Nodes (37): {closure#10}(), {closure#12}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}(), {closure#3}(), {closure#4}() (+29 more)
 
 ### Community 72 - "Controls Credit Return Note"
 Cohesion: 0.14
 Nodes (18): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#18}(), {closure#19}(), {closure#2}() (+10 more)
 
 ### Community 73 - "SaleOrderDeliveryProgress"
-Cohesion: 0.05
-Nodes (10): RemediateLegacyCorruptedDataCommand, ResyncSaleOrderStatus, {closure#3}(), {closure#6}(), {closure#5}(), {closure#11}(), DeliveryOrderSourceValidator, {closure#9}() (+2 more)
+Cohesion: 0.06
+Nodes (9): RemediateLegacyCorruptedDataCommand, {closure#3}(), {closure#6}(), {closure#5}(), {closure#8}(), DeliveryOrderSourceValidator, {closure#9}(), SaleOrderDeliveryProgress (+1 more)
 
 ### Community 74 - "LegacyInventoryMigrationService"
 Cohesion: 0.06
-Nodes (6): LegacyExportImportWorkbooks, {closure#12}(), {closure#13}(), {closure#16}(), {closure#6}(), LegacyInventoryMigrationService
+Nodes (7): LegacyAuditMerge, LegacyExportImportWorkbooks, {closure#12}(), {closure#13}(), {closure#16}(), {closure#6}(), LegacyInventoryMigrationService
 
-### Community 75 - "PurchaseReturnAutomationService"
-Cohesion: 0.16
-Nodes (4): {closure#15}(), {closure#16}(), {closure#1}(), PurchaseReturnAutomationService
-
-### Community 76 - "Reports Hpp Journal Consolidation"
-Cohesion: 0.09
-Nodes (10): {closure#14}(), {closure#15}(), HppReportService, {closure#3}(), {closure#4}(), {closure#5}(), JournalConsolidationReportService, BalanceSheetExportPresenter (+2 more)
+### Community 76 - "Carbon\Carbon"
+Cohesion: 0.07
+Nodes (6): {closure#1}(), ExecutiveDashboardService, CashFlowReportService, {closure#14}(), {closure#15}(), HppReportService
 
 ### Community 77 - "Adversarial Stock Gudang Transfer"
-Cohesion: 0.07
-Nodes (32): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#10}(), {closure#4}(), {closure#8}(), {closure#9}() (+24 more)
+Cohesion: 0.08
+Nodes (34): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#10}(), {closure#4}(), {closure#8}(), {closure#9}() (+26 more)
 
-### Community 78 - "Transfer Stock Gudang Journal"
-Cohesion: 0.07
-Nodes (7): {closure#10}(), {closure#13}(), {closure#8}(), StockTransferController, {closure#2}(), {closure#3}(), StockTransferShipment
+### Community 78 - "App\Http\Controllers\Gudang\StockTransferController"
+Cohesion: 0.09
+Nodes (6): {closure#10}(), {closure#13}(), {closure#8}(), StockTransferController, {closure#2}(), {closure#3}()
 
 ### Community 79 - "Reports Data Balance Sheet"
 Cohesion: 0.08
 Nodes (6): BalanceSheetReportData, {closure#1}(), {closure#4}(), CashFlowReportData, DrillDownFinancialReportService, HppReportData
 
-### Community 80 - "ManufacturingOrder"
-Cohesion: 0.07
-Nodes (12): {closure#7}(), ManufacturingOrder, ManufacturingOrderPolicy, buildLateIssueFixture(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}() (+4 more)
+### Community 80 - "OrderRequest"
+Cohesion: 0.03
+Nodes (13): OrderRequest, OrderRequestPolicy, {closure#1}(), {closure#3}(), LargePurchaseFlowDemoSeeder, OrderRequestTest, {closure#2}(), {closure#3}() (+5 more)
 
-### Community 81 - ".compute"
-Cohesion: 0.06
-Nodes (14): TaxCalculationTest, {closure#17}(), {closure#18}(), {closure#20}(), {closure#36}(), {closure#10}(), {closure#11}(), {closure#13}() (+6 more)
+### Community 81 - "StorePurchaseReceiptRequest"
+Cohesion: 0.11
+Nodes (6): {closure#5}(), {closure#7}(), {closure#8}(), StorePurchaseReceiptRequest, UpdatePurchaseReceiptRequest, ValidatesWarehouseOverride
 
 ### Community 82 - "Skills SKILL Ponytail Antislop"
 Cohesion: 0.06
 Nodes (40): App Setup Blueprint ProMax (Full-Cycle SDLC), 13 Core Engineering Paradigms, Evidence Verification Gate, Mandatory UI, Data & Interaction Standards, Plan & Goal Verification Gate, 7-Phase Full-Cycle SDLC Workflow, SDLC ProMax Agent Instructions, ERP Business Flow Auditor (+32 more)
 
 ### Community 83 - "Permission Role Branch Tax"
-Cohesion: 0.09
-Nodes (35): {closure#1}(), QuotationService, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#19}() (+27 more)
+Cohesion: 0.08
+Nodes (41): {closure#1}(), QuotationService, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#17}() (+33 more)
 
 ### Community 84 - "Legacy Category Approval Export"
 Cohesion: 0.06
-Nodes (15): LegacyExportCategoryApproval, {closure#10}(), {closure#12}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+7 more)
+Nodes (16): LegacyExportCategoryApproval, LegacySimulateCategoryApproval, {closure#10}(), {closure#12}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+8 more)
 
 ### Community 85 - "AuditTrail"
-Cohesion: 0.18
-Nodes (4): {closure#1}(), {closure#2}(), AuditTrail, {closure#10}()
+Cohesion: 0.05
+Nodes (18): AuditTrailController, {closure#2}(), {closure#6}(), {closure#2}(), {closure#3}(), {closure#4}(), RoleAccessController, WorkHoursController (+10 more)
 
-### Community 88 - "LedgerPostingService"
-Cohesion: 0.07
-Nodes (10): AccountingSettings, {closure#1}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#17}(), {closure#19}(), {closure#20}() (+2 more)
+### Community 86 - "Symfony\Component\HttpFoundation\BinaryFileResponse"
+Cohesion: 0.04
+Nodes (9): {closure#2}(), {closure#3}(), OwnerReportController, BusinessSummaryReport, {closure#1}(), OverrideReport, ProfitabilityReport, SlowStockReport (+1 more)
 
-### Community 89 - "IncomeStatementServiceTest.php"
-Cohesion: 0.06
-Nodes (26): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#18}(), {closure#19}(), {closure#2}(), {closure#20}() (+18 more)
+### Community 87 - "UnidentifiedReceipt"
+Cohesion: 0.13
+Nodes (4): {closure#5}(), UnidentifiedReceipt, {closure#1}(), UnidentifiedReceiptService
+
+### Community 88 - "CashBankController.php"
+Cohesion: 0.09
+Nodes (3): {closure#19}(), {closure#20}(), {closure#21}()
 
 ### Community 90 - "App\Services\PurchaseInvoiceAccountingService"
-Cohesion: 0.03
-Nodes (32): {closure#8}(), {closure#9}(), {closure#10}(), {closure#14}(), {closure#18}(), {closure#20}(), {closure#21}(), {closure#22}() (+24 more)
+Cohesion: 0.05
+Nodes (12): {closure#4}(), {closure#16}(), {closure#10}(), {closure#20}(), {closure#33}(), {closure#36}(), {closure#41}(), {closure#44}() (+4 more)
 
 ### Community 91 - "Sale Order Form Types"
-Cohesion: 0.11
-Nodes (33): ConfirmModalProps, DataTablePaginationProps, PaginationState, react, calculateItemPreview(), calculateSaleOrderSummary(), formatCurrency(), formatNumber() (+25 more)
+Cohesion: 0.14
+Nodes (29): calculateItemPreview(), calculateSaleOrderSummary(), formatCurrency(), formatNumber(), Props, SaleOrderApp(), Props, SaleOrderFloatingSummary() (+21 more)
 
-### Community 92 - "CustomerReceipt"
-Cohesion: 0.03
-Nodes (11): {closure#6}(), {closure#1}(), CustomerReceipt, CustomerReceiptItem, {closure#1}(), CustomerReceiptObserver, CustomerReceiptItemPolicy, {closure#4}() (+3 more)
+### Community 92 - "Product"
+Cohesion: 0.01
+Nodes (38): AccountReceivable, Customer, CustomerReceiptItem, DeliveryOrderItem, Driver, InvoiceItem, {closure#7}(), {closure#8}() (+30 more)
 
 ### Community 93 - "Journal Entry Grouped Entries"
 Cohesion: 0.12
@@ -1326,16 +1380,16 @@ Cohesion: 0.10
 Nodes (28): buildApprovedReturn(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+20 more)
 
 ### Community 96 - "Invoice Purchase Number ERP"
-Cohesion: 0.06
-Nodes (16): InvoiceService, InvoiceTest, InvoiceNumberGeneratorTest, InvoiceServiceFeatureTest, PurchaseInvoiceTest, {closure#10}(), {closure#11}(), {closure#2}() (+8 more)
+Cohesion: 0.05
+Nodes (15): InvoiceTest, InvoiceNumberGeneratorTest, InvoiceServiceFeatureTest, PurchaseInvoiceTest, {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}() (+7 more)
 
 ### Community 97 - "ref_fs"
-Cohesion: 0.05
-Nodes (23): QA_EVIDENCE_DIR, BRAIN_SCREENSHOT_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, { chromium } (+15 more)
+Cohesion: 0.07
+Nodes (12): QA_EVIDENCE_DIR, BRAIN_SCREENSHOT_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR, QA_EVIDENCE_DIR (+4 more)
 
-### Community 98 - "App\Models\Quotation"
-Cohesion: 0.11
-Nodes (5): CustomerSearchController, {closure#8}(), {closure#9}(), QuotationController, CustomerPicker
+### Community 98 - "ManufacturingFixtures.php"
+Cohesion: 0.15
+Nodes (31): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#3}(), {closure#4}() (+23 more)
 
 ### Community 99 - "Deploy Github Workflows Env"
 Cohesion: 0.05
@@ -1343,71 +1397,71 @@ Nodes (43): default, description, options, required, type, concurrency, cancel-i
 
 ### Community 100 - "Order Form Types Item"
 Cohesion: 0.12
-Nodes (35): CalculatedItemPreview, calculateItemPreview(), convertFromIdrAnchor(), convertToIdrAnchor(), formatCurrency(), formatMoney(), mountOrderRequestApp(), Window (+27 more)
+Nodes (34): CalculatedItemPreview, calculateItemPreview(), convertFromIdrAnchor(), convertToIdrAnchor(), formatCurrency(), formatMoney(), mountOrderRequestApp(), Window (+26 more)
 
 ### Community 101 - "DataMasterCrudTest.php"
-Cohesion: 0.06
-Nodes (4): {closure#2}(), {closure#27}(), {closure#5}(), setupDataMasterUser()
+Cohesion: 0.04
+Nodes (13): ChartOfAccountSeeder, {closure#2}(), {closure#27}(), {closure#5}(), setupDataMasterUser(), {closure#2}(), createAuditedProduct(), {closure#3}() (+5 more)
 
 ### Community 102 - "Illuminate\Validation\Validator"
 Cohesion: 0.06
-Nodes (7): StoreAssetTransferRequest, StorePurchaseReturnRequest, {closure#1}(), StoreVendorPaymentRequest, UpdatePurchaseReturnRequest, {closure#1}(), UpdateVendorPaymentRequest
+Nodes (6): StoreAssetDisposalRequest, StoreAssetTransferRequest, StorePurchaseReturnRequest, {closure#1}(), StoreVendorPaymentRequest, UpdateVendorPaymentRequest
 
 ### Community 103 - "Sales Reports Penjualan Export"
-Cohesion: 0.10
-Nodes (4): {closure#1}(), SalesReportController, {closure#80}(), SalesReportService
+Cohesion: 0.07
+Nodes (9): {closure#11}(), {closure#1}(), SalesReportController, {closure#3}(), {closure#4}(), {closure#5}(), JournalConsolidationReportService, SalesReportService (+1 more)
 
-### Community 104 - "App\Models\SuratJalan"
-Cohesion: 0.09
-Nodes (18): ApprovalOverride, {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), SaleOrderCashierVerification, {closure#1}() (+10 more)
+### Community 104 - "PurchaseReturnController.php"
+Cohesion: 0.07
+Nodes (6): {closure#1}(), {closure#10}(), {closure#11}(), {closure#15}(), {closure#16}(), UpdatePurchaseReturnRequest
 
 ### Community 105 - "Warehouse Module"
 Cohesion: 0.05
 Nodes (14): {closure#10}(), {closure#11}(), {closure#13}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#20}() (+6 more)
 
 ### Community 106 - "CreditNoteService"
-Cohesion: 0.12
-Nodes (4): {closure#2}(), {closure#4}(), CreditNoteService, DepositNumberGenerator
+Cohesion: 0.10
+Nodes (4): {closure#2}(), {closure#4}(), CreditNoteService, qbCount()
 
-### Community 107 - "Phase4 Surat Jalan Schedule"
-Cohesion: 0.11
-Nodes (23): {closure#1}(), {closure#12}(), {closure#14}(), {closure#16}(), {closure#18}(), {closure#2}(), {closure#20}(), {closure#24}() (+15 more)
+### Community 108 - "App\Models\PurchaseReceipt"
+Cohesion: 0.12
+Nodes (9): {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#8}(), {closure#14}(), {closure#29}(), {closure#5}() (+1 more)
 
 ### Community 109 - "Duta Tunggal Docker Compose"
 Cohesion: 0.06
 Nodes (39): build, container_name, depends_on, env_file, healthcheck, image, networks, restart (+31 more)
 
 ### Community 110 - "Order Purchase Form Types"
-Cohesion: 0.11
-Nodes (32): calculatePurchaseOrderSummary(), formatMoney(), hitungItemCalculations(), ItemCalculationResult, parseMoneyInput(), Props, PurchaseOrderApp(), Props (+24 more)
+Cohesion: 0.10
+Nodes (34): calculatePurchaseOrderSummary(), formatMoney(), hitungItemCalculations(), ItemCalculationResult, parseMoneyInput(), mountPurchaseOrderApp(), Window, Props (+26 more)
 
-### Community 111 - "BalanceSheetServiceTest.php"
-Cohesion: 0.06
-Nodes (21): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#17}(), {closure#21}(), {closure#22}() (+13 more)
+### Community 111 - "ProductionCostEntry"
+Cohesion: 0.12
+Nodes (3): ProductionCostEntry, ProductStandardCost, AdvancedHppSeeder
 
 ### Community 112 - "StockTransfer"
-Cohesion: 0.06
-Nodes (19): StockTransfer, StockTransferShipmentItem, StockTransferPolicy, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}() (+11 more)
+Cohesion: 0.07
+Nodes (18): StockTransfer, StockTransferShipmentItem, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#5}() (+10 more)
 
 ### Community 113 - "Pdf Preview Generation Required"
-Cohesion: 0.11
-Nodes (18): PdfPreviewController, {closure#10}(), {closure#12}(), {closure#13}(), {closure#16}(), {closure#17}(), {closure#20}(), {closure#21}() (+10 more)
+Cohesion: 0.08
+Nodes (19): PdfPreviewController, PdfGenerationTest, {closure#10}(), {closure#12}(), {closure#13}(), {closure#16}(), {closure#17}(), {closure#20}() (+11 more)
 
 ### Community 114 - "Livewire Auth Password Illuminate"
-Cohesion: 0.10
+Cohesion: 0.08
 Nodes (7): Logout, ForgotPassword, VerifyEmail, ModalProductFooter, Appearance, DeleteUserForm, Password
 
 ### Community 115 - "ReturnProduct"
-Cohesion: 0.05
-Nodes (11): {closure#1}(), {closure#2}(), ReturnProduct, ReturnProductPolicy, DeliveryOrderReturnProcessor, {closure#1}(), {closure#2}(), DeliveryOrderShortageReturn (+3 more)
+Cohesion: 0.04
+Nodes (16): {closure#1}(), {closure#2}(), ReturnProduct, ReturnProductPolicy, {closure#10}(), {closure#11}(), {closure#5}(), {closure#6}() (+8 more)
 
 ### Community 116 - "UatNov11FixesTest.php"
-Cohesion: 0.08
-Nodes (14): {closure#1}(), {closure#5}(), {closure#1}(), {closure#11}(), {closure#14}(), {closure#17}(), {closure#18}(), {closure#2}() (+6 more)
+Cohesion: 0.13
+Nodes (9): {closure#1}(), {closure#14}(), {closure#17}(), {closure#2}(), {closure#6}(), {closure#7}(), {closure#8}(), uatApprovedQuotation() (+1 more)
 
-### Community 117 - "SaleOrderController.php"
-Cohesion: 0.06
-Nodes (3): {closure#20}(), {closure#27}(), SaleOrderController
+### Community 117 - "App\Models\SaleOrder"
+Cohesion: 0.04
+Nodes (16): {closure#14}(), {closure#21}(), {closure#29}(), SaleOrderController, {closure#1}(), {closure#2}(), {closure#5}(), {closure#1}() (+8 more)
 
 ### Community 118 - "Mockups ERP Duta Tunggal"
 Cohesion: 0.09
@@ -1415,11 +1469,11 @@ Nodes (36): A1. Dashboard Owner (Desktop 1440px), A2. Dashboard Owner (HP 390px)
 
 ### Community 119 - "Delivery Order Transitions Stock"
 Cohesion: 0.09
-Nodes (29): {closure#12}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#2}(), {closure#20}(), {closure#21}() (+21 more)
+Nodes (26): {closure#12}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#2}(), {closure#20}(), {closure#24}(), {closure#26}() (+18 more)
 
 ### Community 120 - "Approved Field Legacy Consolidate"
 Cohesion: 0.08
-Nodes (11): {closure#1}(), {closure#10}(), {closure#11}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}() (+3 more)
+Nodes (10): {closure#1}(), {closure#10}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#19}(), {closure#21}() (+2 more)
 
 ### Community 121 - "Staging Legacy Consolidate Product"
 Cohesion: 0.07
@@ -1431,19 +1485,19 @@ Nodes (5): LegacyRehydrateSalesOrders, {closure#1}(), {closure#3}(), {closure#7}
 
 ### Community 123 - ".rupiah"
 Cohesion: 0.05
-Nodes (47): {closure#2}(), {closure#4}(), {closure#1}(), {closure#7}(), UpdateAssetRequest, {closure#72}(), {closure#74}(), {closure#10}() (+39 more)
+Nodes (50): {closure#2}(), {closure#4}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#10}(), {closure#12}(), {closure#13}() (+42 more)
 
 ### Community 124 - "Pending Approval Dashboard Action"
 Cohesion: 0.09
-Nodes (13): {closure#10}(), {closure#12}(), {closure#15}(), {closure#16}(), {closure#18}(), {closure#22}(), {closure#25}(), {closure#28}() (+5 more)
+Nodes (14): {closure#10}(), {closure#12}(), {closure#14}(), {closure#17}(), {closure#18}(), {closure#20}(), {closure#24}(), {closure#27}() (+6 more)
 
 ### Community 125 - "Customer Receipt Phase5 Controls"
-Cohesion: 0.11
-Nodes (19): {closure#4}(), {closure#5}(), {closure#11}(), {closure#12}(), {closure#14}(), {closure#17}(), {closure#2}(), {closure#22}() (+11 more)
+Cohesion: 0.13
+Nodes (17): {closure#11}(), {closure#12}(), {closure#14}(), {closure#17}(), {closure#2}(), {closure#22}(), {closure#4}(), {closure#5}() (+9 more)
 
 ### Community 126 - "Quotation Form Types Props"
-Cohesion: 0.14
-Nodes (29): lucide-react, Props, SelectOption, calculateItemPreview(), calculateQuotationSummary(), formatCurrency(), formatNumber(), Props (+21 more)
+Cohesion: 0.13
+Nodes (30): lucide-react, Props, SearchableSelect(), SelectOption, calculateItemPreview(), calculateQuotationSummary(), formatCurrency(), formatNumber() (+22 more)
 
 ### Community 127 - "Product Approved Bucket Legacy"
 Cohesion: 0.08
@@ -1454,16 +1508,16 @@ Cohesion: 0.10
 Nodes (4): LegacyRehydratePurchaseInvoices, {closure#2}(), {closure#4}(), LegacyPurchaseInvoiceRehydrationService
 
 ### Community 129 - "Adversarial Finance Cash Bank"
-Cohesion: 0.06
-Nodes (24): CashBankTransactionDetail, {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#2}() (+16 more)
+Cohesion: 0.07
+Nodes (23): {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#2}(), {closure#3}() (+15 more)
 
 ### Community 130 - "Product Approval Legacy Export"
 Cohesion: 0.09
 Nodes (11): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#18}(), {closure#19}(), {closure#4}() (+3 more)
 
 ### Community 131 - "Legacy Archive Transaction Import"
-Cohesion: 0.12
-Nodes (3): LegacyImportDeliveryHistory, LegacyImportTransactionArchive, LegacyTransactionArchiveService
+Cohesion: 0.11
+Nodes (4): LegacyImportDeliveryHistory, LegacyImportTransactionArchive, LegacyTransactionArchiveService, {closure#7}()
 
 ### Community 132 - "Sale Legacy Invoice Rehydration"
 Cohesion: 0.10
@@ -1471,27 +1525,31 @@ Nodes (5): LegacyRehydrateSaleInvoices, {closure#1}(), {closure#4}(), {closure#8
 
 ### Community 133 - "CashBankTransfer"
 Cohesion: 0.07
-Nodes (7): TransferPosted, {closure#21}(), AutoCreateBankReconciliation, CashBankTransfer, CashBankTransferObserver, CashBankTransferPolicy, {closure#1}()
+Nodes (8): TransferPosted, AutoCreateBankReconciliation, CashBankTransfer, CashBankTransferObserver, CashBankTransferPolicy, {closure#1}(), {closure#2}(), {closure#1}()
 
 ### Community 134 - "Invoice Line Breakdown Phase5"
+Cohesion: 0.10
+Nodes (33): {closure#13}(), {closure#5}(), {closure#6}(), {closure#19}(), {closure#41}(), {closure#79}(), {closure#10}(), {closure#11}() (+25 more)
+
+### Community 135 - "Balance Sheet Classic Layout"
 Cohesion: 0.06
-Nodes (37): {closure#11}(), {closure#5}(), {closure#6}(), {closure#1}(), {closure#19}(), {closure#41}(), {closure#79}(), {closure#7}() (+29 more)
+Nodes (7): {closure#1}(), {closure#3}(), {closure#2}(), {closure#24}(), {closure#43}(), {closure#1}(), {closure#2}()
 
 ### Community 136 - "Security Github Workflows Name"
 Cohesion: 0.06
 Nodes (35): name, runs-on, steps, name, runs-on, steps, GITHUB_TOKEN, GITLEAKS_CONFIG (+27 more)
 
-### Community 137 - "ref_playwright"
-Cohesion: 0.06
-Nodes (23): { chromium }, fs, path, { chromium }, fs, path, SCREENSHOT_DIR, { chromium } (+15 more)
+### Community 137 - "uat_alur_8_execution.cjs"
+Cohesion: 0.29
+Nodes (4): { chromium }, fs, path, SCREENSHOT_DIR
 
-### Community 138 - "Adversarial Manufacturing Material Order"
-Cohesion: 0.05
-Nodes (59): ProductionPlanService, {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+51 more)
+### Community 138 - ".disableBaseSeeding"
+Cohesion: 0.07
+Nodes (28): {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+20 more)
 
 ### Community 139 - "StockShortageApprovalTest.php"
-Cohesion: 0.13
-Nodes (13): bkoShortSo(), bkoUser(), {closure#10}(), {closure#11}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#2}() (+5 more)
+Cohesion: 0.15
+Nodes (11): bkoShortSo(), bkoUser(), {closure#10}(), {closure#11}(), {closure#15}(), {closure#18}(), {closure#2}(), {closure#23}() (+3 more)
 
 ### Community 140 - "CustomerAuditCommandsTest.php"
 Cohesion: 0.28
@@ -1499,71 +1557,71 @@ Nodes (10): auditCsv(), auditCustomer(), auditDir(), auditFingerprint(), {closur
 
 ### Community 141 - "CreditNote"
 Cohesion: 0.08
-Nodes (25): CreditNote, CreditNotePolicy, {closure#3}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}() (+17 more)
+Nodes (30): CreditNote, {closure#3}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+22 more)
 
 ### Community 142 - "Asset Transfer Keuangan Hardening"
-Cohesion: 0.11
-Nodes (4): AssetTransferController, AssetTransfer, AssetTransferService, AssetHardeningConcurrencyTest
+Cohesion: 0.13
+Nodes (3): AssetTransferController, AssetTransfer, AssetTransferService
 
 ### Community 143 - "PurchasingCycleAuditTest.php"
 Cohesion: 0.27
 Nodes (29): audCtx(), audGl(), audInvoice(), audJournalCount(), audLog(), audPay(), audPayViaStore(), audPo() (+21 more)
 
 ### Community 144 - "InvoiceObserver.php"
-Cohesion: 0.14
-Nodes (3): {closure#1}(), InvoiceObserver, InvoiceObserverPostSalesTest
+Cohesion: 0.12
+Nodes (5): {closure#1}(), RepairOrphanInvoicesJournalCommand, {closure#1}(), InvoiceObserver, InvoiceObserverPostSalesTest
+
+### Community 145 - ".normalizeType"
+Cohesion: 0.08
+Nodes (12): {closure#3}(), {closure#30}(), {closure#15}(), {closure#16}(), PurchaseOrderTaxBreakdownTest, {closure#78}(), {closure#10}(), {closure#11}() (+4 more)
 
 ### Community 147 - "Github Workflows DB PASSWORD"
 Cohesion: 0.06
 Nodes (34): environment, runs-on, services, steps, DB_DATABASE, DB_HOST, DB_PASSWORD, DB_PORT (+26 more)
 
 ### Community 148 - "App\Services\ExpenseRequestService"
-Cohesion: 0.15
-Nodes (4): {closure#14}(), {closure#4}(), {closure#6}(), {closure#8}()
+Cohesion: 0.14
+Nodes (3): {closure#4}(), {closure#6}(), SignatureService
 
-### Community 149 - "Customer Merger Master Merge"
-Cohesion: 0.19
-Nodes (4): MergeCustomers, CustomerMergeController, {closure#3}(), CustomerMerger
+### Community 149 - "CustomerMerger"
+Cohesion: 0.13
+Nodes (5): ConsolidateDuplicateMasterEntitiesCommand, MergeCustomers, CustomerMergeController, {closure#3}(), CustomerMerger
 
 ### Community 150 - "PayablesAgeingSheet"
 Cohesion: 0.09
-Nodes (4): AgeingReportExport, ReceivablesAgeingSheet, SummarySheet, AgeingReportExportTest
+Nodes (4): AgeingReportExport, PayablesAgeingSheet, ReceivablesAgeingSheet, AgeingReportExportTest
 
-### Community 151 - "CashBankController.php"
-Cohesion: 0.03
-Nodes (15): PenerimaanBarangController, AssetDepreciationController, AssetDisposalController, CashBankController, JournalController, QualityControlManufactureController, WarehouseController, VendorPaymentController (+7 more)
+### Community 151 - ".authorizeRolesOrPermissions"
+Cohesion: 0.06
+Nodes (7): AssetDepreciationController, AssetDisposalController, CashBankController, JournalController, AssetDisposal, {closure#1}(), {closure#2}()
 
 ### Community 152 - "Purchase Receipt Observer Observers"
-Cohesion: 0.11
-Nodes (3): PurchaseReceiptItemObserver, PurchaseReceiptObserver, ProcurementFailureNotifier
+Cohesion: 0.09
+Nodes (4): {closure#14}(), PurchaseReceiptItemObserver, PurchaseReceiptObserver, ProcurementFailureNotifier
 
-### Community 153 - "SaleOrderDeliveryCancellationTest.php"
-Cohesion: 0.11
-Nodes (16): MasterViewsSingleAlertTest, PurchaseOrderPriceVisibilityTest, cancelUser(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}() (+8 more)
+### Community 153 - "SaleOrderDraftEditTest.php"
+Cohesion: 0.67
+Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), draftSo(), editPayload()
 
 ### Community 155 - "Phase2 Order Sale Delivery"
+Cohesion: 0.15
+Nodes (27): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}() (+19 more)
+
+### Community 156 - "ApprovalRuleUiTest.php"
+Cohesion: 0.47
+Nodes (7): {closure#2}(), approvalPayload(), approvalUser(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
+
+### Community 158 - "StockAdjustmentItem"
 Cohesion: 0.17
-Nodes (26): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#18}() (+18 more)
+Nodes (5): StockAdjustmentItem, {closure#13}(), {closure#1}(), {closure#3}(), StockAdjustmentService
 
-### Community 156 - "ApprovalControlService"
-Cohesion: 0.14
-Nodes (13): ApprovalRule, {closure#1}(), {closure#2}(), {closure#3}(), ApprovalControlService, {closure#4}(), {closure#2}(), approvalPayload() (+5 more)
-
-### Community 157 - "Production Export Exports Data"
-Cohesion: 0.09
-Nodes (5): {closure#13}(), {closure#4}(), {closure#9}(), ProductionReportExport, ProductionReportTest
-
-### Community 158 - "LedgerControlsAuditTest.php"
-Cohesion: 0.10
-Nodes (7): ChartOfAccountSeeder, {closure#3}(), {closure#4}(), createProductWithoutObserver(), {closure#2}(), productDefaultAccounts(), productFormPayload()
-
-### Community 159 - "Setting Approval Auto Sale"
+### Community 159 - ".set"
 Cohesion: 0.16
-Nodes (12): AppSettingTest, autoContext(), autoPayload(), {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}() (+4 more)
+Nodes (13): AppSetting, AppSettingTest, autoContext(), autoPayload(), {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}() (+5 more)
 
 ### Community 160 - "Stock Transfer Item Observer"
-Cohesion: 0.11
-Nodes (6): {closure#1}(), {closure#4}(), StockTransferItem, DeliveryOrderItemObserver, StockTransferItemObserver, {closure#3}()
+Cohesion: 0.16
+Nodes (4): {closure#1}(), {closure#4}(), StockTransferItem, StockTransferItemObserver
 
 ### Community 161 - "Purchase Flow Comprehensive"
 Cohesion: 0.06
@@ -1574,12 +1632,12 @@ Cohesion: 0.11
 Nodes (3): LegacyRehydratePurchaseOrders, {closure#2}(), LegacyPurchaseOrderRehydrationService
 
 ### Community 163 - "Order Sale Approval Cashier"
-Cohesion: 0.19
-Nodes (4): SaleOrderDiagnose, {closure#26}(), SaleOrderAutoApproval, {closure#5}()
+Cohesion: 0.12
+Nodes (6): SaleOrderDiagnose, {closure#28}(), {closure#1}(), CreditValidationService, SaleOrderAutoApproval, {closure#5}()
 
-### Community 164 - "DeliveryScheduleController.php"
-Cohesion: 0.08
-Nodes (3): {closure#16}(), {closure#8}(), StoreDeliveryScheduleRequest
+### Community 164 - "Illuminate\Database\Eloquent\Model"
+Cohesion: 0.01
+Nodes (55): MoneyHelper, {closure#5}(), {closure#4}(), AccountingSetting, {closure#2}(), {closure#2}(), ApprovalOverride, {closure#1}() (+47 more)
 
 ### Community 165 - "Ageing Reports Pdf Export"
 Cohesion: 0.10
@@ -1589,33 +1647,33 @@ Nodes (4): AgeingReportPdfExport, AgeingReportService, {closure#2}(), {closure#5
 Cohesion: 0.12
 Nodes (25): SalesReportExport, {closure#4}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}() (+17 more)
 
-### Community 167 - "Symfony\Component\HttpFoundation\Response"
-Cohesion: 0.02
-Nodes (31): CustomerReceiptProofController, {closure#1}(), {closure#2}(), {closure#5}(), {closure#6}(), ReportCenterController, AuditRequestContext, DiagnosticToken (+23 more)
+### Community 167 - "ReportCenterController"
+Cohesion: 0.04
+Nodes (10): ReportCenterController, {closure#2}(), ProductStockList, {closure#11}(), {closure#7}(), PurchaseDetailReport, SalesDetailReport, {closure#9}() (+2 more)
 
 ### Community 168 - "Search Remote Controls Label"
-Cohesion: 0.13
-Nodes (12): {closure#1}(), {closure#2}(), {closure#3}(), RemoteSearch, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}() (+4 more)
+Cohesion: 0.14
+Nodes (11): {closure#1}(), {closure#2}(), RemoteSearch, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+3 more)
 
-### Community 169 - "KirimanController"
-Cohesion: 0.13
-Nodes (8): KirimanController, PickingList, HpWarehouse, {closure#1}(), {closure#2}(), {closure#3}(), menuUser(), {closure#5}()
+### Community 169 - "AppServiceProvider.php"
+Cohesion: 0.14
+Nodes (4): CustomerReceiptItemObserver, DeliveryOrderItemObserver, ManufacturingOrder, {closure#3}()
 
 ### Community 170 - "VendorPayment"
 Cohesion: 0.08
-Nodes (13): {closure#10}(), {closure#11}(), {closure#13}(), {closure#14}(), {closure#16}(), {closure#8}(), {closure#1}(), VendorPayment (+5 more)
+Nodes (9): {closure#12}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#20}(), VendorPayment, VendorPaymentObserver, {closure#3}() (+1 more)
 
-### Community 171 - "SaleOrderMultiWarehouseTest.php"
-Cohesion: 0.23
-Nodes (17): SaleOrderObserver, {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}() (+9 more)
+### Community 171 - "Illuminate\Database\Eloquent\Relations\HasMany"
+Cohesion: 0.15
+Nodes (3): CashFlowItem, CashFlowSection, HppOverheadItem
 
-### Community 172 - "App\Models\CustomerReceipt"
-Cohesion: 0.04
-Nodes (16): AppSetting, CustomerReceiptAllocator, {closure#2}(), CustomerReceiptCancellation, {closure#3}(), {closure#1}(), {closure#2}(), GiroReceiptService (+8 more)
+### Community 172 - "CustomerReceiptController.php"
+Cohesion: 0.03
+Nodes (18): {closure#5}(), {closure#8}(), CustomerReceiptController, {closure#10}(), {closure#9}(), GiroReceiptController, CustomerReceiptAllocator, {closure#2}() (+10 more)
 
-### Community 173 - "StockReservation"
-Cohesion: 0.06
-Nodes (9): StockReservation, StockReservationObserver, {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}() (+1 more)
+### Community 174 - "Manufacturing Journal Resolve Coa"
+Cohesion: 0.14
+Nodes (6): {closure#1}(), {closure#3}(), {closure#5}(), {closure#8}(), {closure#9}(), ManufacturingJournalService
 
 ### Community 175 - "Diagnose Github Workflows Query"
 Cohesion: 0.06
@@ -1625,12 +1683,16 @@ Nodes (30): concurrency, cancel-in-progress, group, APP_DIR, DEPLOY_PHP, HOST, K
 Cohesion: 0.13
 Nodes (25): {closure#1}(), {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}() (+17 more)
 
+### Community 177 - "CashBankService"
+Cohesion: 0.06
+Nodes (7): {closure#14}(), CashBankService, {closure#8}(), {closure#12}(), {closure#10}(), {closure#8}(), {closure#9}()
+
 ### Community 179 - "Notifications Journal Entry Created"
-Cohesion: 0.09
-Nodes (4): JournalEntryCreated, JournalEntryDeleted, JournalEntryUpdated, VoucherRequestApprovalRequestedToOwner
+Cohesion: 0.07
+Nodes (5): JournalEntryCreated, JournalEntryDeleted, JournalEntryUpdated, VoucherRequestApprovalRequestedToOwner, JournalEntryObserver
 
 ### Community 180 - "AccountingSettingsTest.php"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (10): acc(), accInvoice(), {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}() (+2 more)
 
 ### Community 181 - "Cash Flow Receipt Item"
@@ -1642,20 +1704,24 @@ Cohesion: 0.10
 Nodes (16): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#2}(), {closure#20}(), {closure#21}() (+8 more)
 
 ### Community 183 - "Transaction Cash Bank Details"
-Cohesion: 0.12
-Nodes (6): {closure#16}(), CashBankTransaction, {closure#1}(), {closure#2}(), CashBankTransactionDetailsUITest, CashBankTransactionPostingTest
+Cohesion: 0.10
+Nodes (7): {closure#16}(), CashBankTransaction, {closure#1}(), {closure#2}(), SignsOnCreate, CashBankTransactionDetailsUITest, CashBankTransactionPostingTest
 
 ### Community 184 - "DeliveryOrderController.php"
 Cohesion: 0.05
-Nodes (9): {closure#2}(), {closure#23}(), {closure#6}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#7}() (+1 more)
+Nodes (10): {closure#2}(), {closure#23}(), {closure#6}(), DeliveryOrderItemWarehouseSource, {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}() (+2 more)
 
 ### Community 185 - "Contrast Antislop Human Skills"
 Cohesion: 0.13
 Nodes (18): contrast_ratio(), linearize(), luminance(), main(), parse_hex(), parse_pairing(), parse_reference_rows(), reference_doc_path() (+10 more)
 
+### Community 187 - ".error"
+Cohesion: 0.40
+Nodes (6): Flash, {closure#1}(), {closure#2}(), {closure#3}(), renderFlash(), withSessionRequest()
+
 ### Community 188 - "sync_unpaid_v2_20261211.php"
-Cohesion: 0.10
-Nodes (10): {closure#9}(), {closure#1}(), DeliveryOrderValuation, SalesInvoiceLineBuilder, SalesInvoiceTaxResolver, {closure#1}(), {closure#4}(), {closure#8}() (+2 more)
+Cohesion: 0.09
+Nodes (12): {closure#10}(), {closure#9}(), {closure#1}(), DeliveryOrderValuation, SalesInvoiceLineBuilder, SalesInvoiceTaxResolver, {closure#1}(), {closure#4}() (+4 more)
 
 ### Community 191 - "Control Internal Verification Context"
 Cohesion: 0.14
@@ -1669,65 +1735,69 @@ Nodes (16): {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {clo
 Cohesion: 0.08
 Nodes (4): adjJournal(), {closure#22}(), {closure#26}(), {closure#8}()
 
-### Community 194 - "SupplierController.php"
-Cohesion: 0.13
-Nodes (4): SupplierController, {closure#1}(), SupplierMerger, SupplierService
+### Community 194 - "AssetDisposalService"
+Cohesion: 0.16
+Nodes (3): AssetDisposalService, AssetDisposalTest, AssetHardeningConcurrencyTest
 
 ### Community 195 - "Legacy Order Rehydration Rehydrate"
 Cohesion: 0.16
 Nodes (3): LegacyRehydrateOrderRequests, {closure#1}(), LegacyOrderRequestRehydrationService
 
-### Community 197 - "UserController"
+### Community 198 - "PurchaseReturnItem"
 Cohesion: 0.10
-Nodes (6): UserController, WorkHoursController, {closure#1}(), StoreUserRequest, {closure#1}(), UpdateUserRequest
-
-### Community 198 - "Purchase Return Item Policies"
-Cohesion: 0.10
-Nodes (6): PurchaseReturnItem, PurchaseReturnItemPolicy, {closure#11}(), {closure#12}(), {closure#4}(), {closure#8}()
+Nodes (5): PurchaseReturnItem, PurchaseReturnItemPolicy, {closure#11}(), {closure#4}(), {closure#8}()
 
 ### Community 199 - "Document Print Builder Controls"
-Cohesion: 0.21
+Cohesion: 0.18
 Nodes (9): DocumentPrintBuilder, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}() (+1 more)
 
-### Community 201 - "ProductionController.php"
+### Community 201 - "Production"
 Cohesion: 0.07
-Nodes (6): ProductionController, StoreProductionRequest, {closure#1}(), Production, ProductionObserver, ProductionService
+Nodes (5): ProductionController, {closure#1}(), Production, ProductionObserver, ProductionService
 
-### Community 202 - "TaxInvoiceNumber"
-Cohesion: 0.12
-Nodes (7): InternationalPhoneNumber, NoDuplicateProducts, TaxInvoiceNumber, SalesInvoiceTaxNumber, {closure#3}(), {closure#4}(), {closure#6}()
-
-### Community 203 - "DeliveryScheduleService"
-Cohesion: 0.15
-Nodes (6): {closure#14}(), {closure#15}(), {closure#1}(), {closure#2}(), {closure#3}(), DeliveryScheduleService
+### Community 203 - "NonGoodsBillController.php"
+Cohesion: 0.07
+Nodes (6): NonGoodsBillController, NonGoodsBill, {closure#3}(), {closure#4}(), {closure#8}(), NonGoodsBillService
 
 ### Community 204 - "Order Delivery Valuation Document"
 Cohesion: 0.19
-Nodes (12): DocumentLabels, {closure#11}(), {closure#12}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}() (+4 more)
+Nodes (11): DocumentLabels, {closure#11}(), {closure#12}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#8}(), {closure#9}() (+3 more)
 
-### Community 206 - "StockAdjustmentItem"
-Cohesion: 0.20
-Nodes (4): StockAdjustmentItem, {closure#13}(), {closure#1}(), StockAdjustmentService
-
-### Community 207 - "App\Services\IncomeStatementService"
+### Community 205 - "Stock Availability Fmt"
 Cohesion: 0.06
-Nodes (6): {closure#10}(), {closure#3}(), {closure#7}(), {closure#3}(), TrialBalanceService, {closure#1}()
+Nodes (5): {closure#7}(), {closure#17}(), {closure#19}(), {closure#9}(), StockAvailability
 
-### Community 208 - "Issue Material Item Observer"
-Cohesion: 0.11
-Nodes (3): {closure#1}(), MaterialIssueItem, MaterialIssueItemObserver
+### Community 206 - "ProductionReportExport.php"
+Cohesion: 0.13
+Nodes (3): {closure#13}(), {closure#4}(), {closure#9}()
+
+### Community 207 - "LedgerMixedScenarioAuditTest.php"
+Cohesion: 0.06
+Nodes (3): TrialBalanceService, LedgerMixedScenarioAuditTest, {closure#1}()
 
 ### Community 209 - "G03 G08 WCApprove Triggers"
 Cohesion: 0.08
 Nodes (9): {closure#12}(), {closure#13}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#20}(), {closure#24}(), {closure#7}() (+1 more)
 
-### Community 210 - "PaymentRequest"
-Cohesion: 0.11
-Nodes (3): {closure#2}(), PaymentRequest, {closure#2}()
+### Community 210 - "SaleOrderPriceFloorTest.php"
+Cohesion: 0.29
+Nodes (13): {closure#1}(), {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}() (+5 more)
+
+### Community 212 - "Order Sale Reservations Top"
+Cohesion: 0.07
+Nodes (8): BackfillSaleOrderReservations, {closure#5}(), TopUpSaleOrderReservations, {closure#1}(), {closure#3}(), {closure#4}(), SaleOrderReservationSynchronizer, StockReservationLedger
+
+### Community 213 - "sync_cleanup_20261214.php"
+Cohesion: 0.13
+Nodes (4): {closure#14}(), {closure#10}(), {closure#7}(), {closure#3}()
 
 ### Community 214 - "Coretax Export Faktur Penjualan"
 Cohesion: 0.18
 Nodes (4): {closure#1}(), CoretaxExportController, CoretaxFakturExport, {closure#11}()
+
+### Community 216 - "DocumentPrintTemplatesTest.php"
+Cohesion: 0.30
+Nodes (12): {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+4 more)
 
 ### Community 217 - "UAT DAN DO SALES"
 Cohesion: 0.10
@@ -1739,47 +1809,39 @@ Nodes (6): BackfillJournalBranch, {closure#1}(), BackfillJournalDeptProject, {cl
 
 ### Community 219 - "StockFixtures.php"
 Cohesion: 0.07
-Nodes (27): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+19 more)
+Nodes (25): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+17 more)
 
-### Community 220 - "SaleOrderReservationSynchronizer"
+### Community 221 - "AccountReceivableSummaryQueryTest.php"
 Cohesion: 0.14
-Nodes (4): {closure#1}(), {closure#3}(), {closure#4}(), StockReservationLedger
+Nodes (10): AccountReceivableQuery, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#6}(), {closure#7}() (+2 more)
 
-### Community 221 - "OrderRequestQuantityLock"
-Cohesion: 0.09
-Nodes (10): {closure#6}(), {closure#7}(), {closure#1}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#5}(), {closure#5}() (+2 more)
-
-### Community 222 - "Surat Jalan Document Builder"
-Cohesion: 0.05
-Nodes (16): {closure#4}(), {closure#5}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#57}(), {closure#58}(), {closure#1}() (+8 more)
+### Community 222 - "App\Services\SuratJalanDocumentBuilder"
+Cohesion: 0.07
+Nodes (9): {closure#2}(), {closure#4}(), {closure#5}(), {closure#1}(), {closure#12}(), {closure#13}(), {closure#16}(), {closure#19}() (+1 more)
 
 ### Community 223 - "Landed Cost V2 Purchasing"
-Cohesion: 0.17
-Nodes (13): {closure#10}(), {closure#11}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#19}(), {closure#5}(), {closure#7}() (+5 more)
+Cohesion: 0.16
+Nodes (14): {closure#10}(), {closure#11}(), {closure#12}(), {closure#15}(), {closure#16}(), {closure#18}(), {closure#20}(), {closure#5}() (+6 more)
 
 ### Community 224 - "Uat Alur Execution Runners"
 Cohesion: 0.28
 Nodes (22): { chromium }, edg_3_12(), fail(), fs, loginAs(), neg_3_1(), neg_3_10(), neg_3_11() (+14 more)
 
-### Community 225 - "Delivery Shipments Convert Open"
-Cohesion: 0.11
-Nodes (6): {closure#1}(), {closure#2}(), ConvertOpenDoDeductions, {closure#3}(), DeliveryOrderReservations, DeliveryShipments
-
-### Community 226 - "StockAvailability"
-Cohesion: 0.20
-Nodes (3): {closure#7}(), {closure#9}(), StockAvailability
+### Community 226 - "WarehouseConfirmationItem"
+Cohesion: 0.13
+Nodes (4): {closure#8}(), {closure#1}(), {closure#2}(), WarehouseConfirmationItem
 
 ### Community 227 - "SalesOrderService"
-Cohesion: 0.05
-Nodes (13): BackfillSaleOrderFromQuotation, {closure#2}(), {closure#4}(), CancelDuplicateSaleOrder, {closure#6}(), {closure#8}(), SaleOrderApiController, {closure#1}() (+5 more)
+Cohesion: 0.10
+Nodes (5): CancelDuplicateSaleOrder, {closure#5}(), SalesOrderService, phase2CreatePage(), {closure#6}()
 
 ### Community 228 - "Task List Dashboard Construct"
-Cohesion: 0.10
+Cohesion: 0.12
 Nodes (4): {closure#1}(), {closure#2}(), {closure#6}(), TaskListService
 
-### Community 229 - "QualityControlService.php"
-Cohesion: 0.13
-Nodes (3): {closure#2}(), JournalCurrencyAmountResolver, JournalCurrencyAmountResolverTest
+### Community 229 - "JournalCurrencyAmountResolver"
+Cohesion: 0.22
+Nodes (3): JournalCurrencyAmountResolver, QualityControlServiceTest, JournalCurrencyAmountResolverTest
 
 ### Community 230 - "App\Providers\EventServiceProvider"
 Cohesion: 0.12
@@ -1790,8 +1852,8 @@ Cohesion: 0.16
 Nodes (15): ValidIndonesianMoney, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}() (+7 more)
 
 ### Community 233 - "DocumentNumberService"
-Cohesion: 0.12
-Nodes (5): AssignCustomerCodes, {closure#1}(), CheckDocumentNumbering, {closure#1}(), DocumentNumberService
+Cohesion: 0.10
+Nodes (6): AssignCustomerCodes, {closure#1}(), CheckDocumentNumbering, SeedDocumentSequences, {closure#1}(), DocumentNumberService
 
 ### Community 234 - "BUG Sdlc PRD FASE"
 Cohesion: 0.11
@@ -1805,61 +1867,53 @@ Nodes (7): AuditProductCoaMappings, {closure#1}(), BackfillProductCoaMappings, {
 Cohesion: 0.15
 Nodes (4): LegacyRehydrateStockTransfers, {closure#1}(), {closure#4}(), LegacyStockTransferRehydrationService
 
-### Community 239 - "App\Models\Product"
-Cohesion: 0.05
-Nodes (5): {closure#6}(), {closure#1}(), {closure#2}(), BladeStockTransferWorkflowTest, BladeManufacturingOrderWorkflowTest
+### Community 245 - "Pending Approval Dashboard Returns"
+Cohesion: 0.16
+Nodes (3): {closure#3}(), PendingApprovalService, {closure#3}()
 
-### Community 242 - "CustomerReturnAuditTest.php"
-Cohesion: 0.31
-Nodes (13): audCrJournal(), audCrLog(), audCrReturn(), audCrSetup(), {closure#10}(), {closure#14}(), {closure#3}(), {closure#4}() (+5 more)
+### Community 247 - "OverdueInvoiceNotificationTest.php"
+Cohesion: 0.26
+Nodes (10): {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), overdueApInvoice() (+2 more)
 
-### Community 246 - "CreditValidationService"
-Cohesion: 0.13
-Nodes (4): AuditCustomerCreditLimit, CreditExposure, {closure#1}(), CreditValidationService
-
-### Community 248 - "AccountReceivableSummaryQueryTest.php"
-Cohesion: 0.14
-Nodes (10): AccountReceivableQuery, {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#2}(), {closure#6}(), {closure#7}() (+2 more)
+### Community 248 - "Illuminate\Http\JsonResponse"
+Cohesion: 0.02
+Nodes (49): {closure#2}(), DiagnosticSqlCommand, {closure#15}(), DiagnosticController, {closure#3}(), {closure#6}(), {closure#7}(), OrderRequestApiController (+41 more)
 
 ### Community 249 - "Laporan Eksekusi Website Duta"
 Cohesion: 0.18
 Nodes (18): V1 Store and Warehouse Topology Mapping to V2, legacy:import-master-data, legacy:import-transaction-archive, legacy:rehydrate-order-requests, legacy:rehydrate-purchase-invoices, legacy:rehydrate-purchase-orders, legacy:rehydrate-quotations, legacy:rehydrate-sale-invoices (+10 more)
 
-### Community 250 - "QualityControlService"
-Cohesion: 0.09
-Nodes (7): {closure#2}(), {closure#6}(), QualityControlService, SequentialNumberGenerator, {closure#11}(), {closure#16}(), QualityControlServiceTest
+### Community 250 - "QualityControl"
+Cohesion: 0.03
+Nodes (5): QualityControl, QualityControlObserver, {closure#2}(), QualityControlService, BladeQualityControlManufactureWorkflowTest
 
-### Community 251 - "stkContext"
-Cohesion: 0.04
-Nodes (75): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#9}(), cstData() (+67 more)
-
-### Community 253 - "ProfileRecorder"
-Cohesion: 0.19
-Nodes (4): ProfileRequest, ProfileRecorder, {closure#11}(), {closure#9}()
+### Community 251 - "stkStock"
+Cohesion: 0.07
+Nodes (49): StockReservationEvent, {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#8}() (+41 more)
 
 ### Community 254 - "OrderRequestItem"
 Cohesion: 0.07
-Nodes (15): {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), OrderRequestItem (+7 more)
-
-### Community 255 - "MaterialIssueObserver"
-Cohesion: 0.21
-Nodes (3): MaterialIssueObserver, {closure#5}(), createManufacturingObserverContext()
+Nodes (14): {closure#1}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), OrderRequestItem (+6 more)
 
 ### Community 257 - "app.js"
-Cohesion: 0.12
-Nodes (12): AsyncSearchSelectProps, SelectOption, axios@^1.7.4, react-dom@^19.2.8, axios, react-dom, mountPurchaseOrderApp(), Window (+4 more)
+Cohesion: 0.27
+Nodes (6): axios@^1.7.4, axios, isGetForm(), submit(), wireAll(), wireIcon()
 
 ### Community 258 - "Inventory Control Returns Aud"
-Cohesion: 0.23
-Nodes (13): audIcAdjust(), audIcJ(), audIcLog(), audIcOpening(), audIcOpname(), {closure#10}(), {closure#12}(), {closure#3}() (+5 more)
+Cohesion: 0.13
+Nodes (15): audIcAdjust(), audIcJ(), audIcLog(), audIcOpening(), audIcOpname(), {closure#10}(), {closure#12}(), {closure#3}() (+7 more)
 
 ### Community 259 - "Material Issue Manufacturing Plan"
 Cohesion: 0.13
 Nodes (6): {closure#11}(), {closure#16}(), {closure#2}(), {closure#5}(), {closure#8}(), createManufacturingTestPlan()
 
-### Community 261 - "DeliveryScheduleTest"
-Cohesion: 0.11
-Nodes (4): DeliveryScheduleTest, {closure#2}(), {closure#3}(), stkEnsureStockForDo()
+### Community 260 - "MasterDataReadiness"
+Cohesion: 0.27
+Nodes (3): MasterReadinessCommand, MasterDataReadiness, {closure#19}()
+
+### Community 261 - "DepositLog"
+Cohesion: 0.18
+Nodes (3): DepositLog, DepositLogObserser, DepositLogPolicy
 
 ### Community 262 - "Legacy Stock Adjustment Rehydration"
 Cohesion: 0.12
@@ -1873,61 +1927,57 @@ Nodes (3): {closure#1}(), {closure#2}(), ReconcileStockReservations
 Cohesion: 0.16
 Nodes (3): {closure#5}(), RepairOrderRequestCurrencyAnchors, OrderRequestPricing
 
-### Community 266 - "CreditNoteRefundTest.php"
-Cohesion: 0.14
-Nodes (4): {closure#3}(), ImpactPreview, StatusLabels, {closure#1}()
-
 ### Community 268 - "Lint Github Workflows Name"
 Cohesion: 0.11
 Nodes (18): jobs, quality, name, on, pull_request, push, permissions, contents (+10 more)
 
-### Community 271 - "App\Services\SuratJalanService"
-Cohesion: 0.07
-Nodes (14): {closure#2}(), {closure#3}(), CheckerQueue, {closure#1}(), {closure#12}(), {closure#13}(), {closure#15}(), {closure#3}() (+6 more)
-
-### Community 272 - "Profile Perf Queries Entries"
-Cohesion: 0.20
-Nodes (14): {closure#10}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#4}(), {closure#5}(), {closure#6}() (+6 more)
+### Community 272 - "TaxDefaultResolver"
+Cohesion: 0.30
+Nodes (4): TaxDefaultResolver, {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 273 - "OtherSale"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (4): {closure#1}(), OtherSale, OtherSaleObserver, OtherSaleService
 
+### Community 274 - "BalanceSheetService"
+Cohesion: 0.04
+Nodes (8): CashFlowCashAccount, BalanceSheetService, IncomeStatementService, AlkGrafikReportService, FinancialStatementReportService, {closure#4}(), {closure#1}(), {closure#1}()
+
 ### Community 275 - "Bootstrap Error Code Support"
-Cohesion: 0.14
+Cohesion: 0.17
 Nodes (6): ErrorCode, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}()
 
 ### Community 276 - "StockAdjustmentController"
 Cohesion: 0.11
-Nodes (10): {closure#3}(), {closure#5}(), StockAdjustmentController, {closure#1}(), StockAdjustment, {closure#3}(), {closure#10}(), {closure#2}() (+2 more)
+Nodes (9): {closure#3}(), {closure#5}(), StockAdjustmentController, {closure#1}(), StockAdjustment, {closure#10}(), {closure#2}(), {closure#3}() (+1 more)
 
 ### Community 277 - "Document Numbering Controls Num"
 Cohesion: 0.17
 Nodes (11): {closure#1}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+3 more)
 
-### Community 280 - "OverdueStatusPresenter"
+### Community 280 - "PaymentStatus"
 Cohesion: 0.10
 Nodes (5): PaymentStatus, PAID, UNPAID, OverdueStatusPresenter, OverdueStatusPresenterTest
 
 ### Community 281 - "PhpOffice\PhpSpreadsheet\Worksheet\Worksheet"
-Cohesion: 0.15
-Nodes (16): {closure#1}(), {closure#3}(), {closure#5}(), AlkGrafikSheet, {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}() (+8 more)
-
-### Community 284 - "AssetDepreciationServiceTest.php"
 Cohesion: 0.12
-Nodes (12): {closure#10}(), {closure#11}(), {closure#13}(), {closure#15}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+4 more)
+Nodes (16): {closure#1}(), {closure#3}(), {closure#5}(), AlkGrafikRatioSheet, AlkGrafikSheet, {closure#6}(), {closure#7}(), {closure#8}() (+8 more)
 
-### Community 285 - "OrderRequestService"
-Cohesion: 0.09
-Nodes (4): OrderRequestService, ProductSupplierSyncService, OrderRequestTest, PurchaseOrderTest
+### Community 284 - "react"
+Cohesion: 0.17
+Nodes (6): AsyncSearchSelectProps, SelectOption, ConfirmModalProps, DataTablePaginationProps, PaginationState, react
+
+### Community 285 - "CreditNoteRefundTest.php"
+Cohesion: 0.38
+Nodes (9): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), rfCoa(), rfDraft() (+1 more)
 
 ### Community 287 - "Stock Reports Generate Movement"
 Cohesion: 0.15
 Nodes (4): {closure#1}(), {closure#11}(), {closure#6}(), StockReportService
 
-### Community 288 - "Access Support Manager Legacy"
-Cohesion: 0.09
-Nodes (9): {closure#10}(), {closure#3}(), {closure#5}(), {closure#9}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}() (+1 more)
+### Community 288 - "ExportImportAccessTest.php"
+Cohesion: 0.21
+Nodes (8): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), xiUser(), {closure#2}(), {closure#3}(), rcRole()
 
 ### Community 289 - "Asset Depreciation"
 Cohesion: 0.12
@@ -1945,41 +1995,41 @@ Nodes (6): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), pdfAu
 Cohesion: 0.12
 Nodes (11): {closure#10}(), {closure#11}(), {closure#12}(), {closure#13}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+3 more)
 
-### Community 302 - "App\Models\User"
-Cohesion: 0.04
-Nodes (12): {closure#8}(), {closure#5}(), {closure#1}(), {closure#2}(), UnidentifiedReceiptService, BladeUomCategoryTest, {closure#2}(), {closure#3}() (+4 more)
+### Community 304 - "CoretaxExportTest.php"
+Cohesion: 0.16
+Nodes (14): {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}(), {closure#19}(), {closure#2}() (+6 more)
 
-### Community 304 - "App\Models\Customer"
-Cohesion: 0.05
-Nodes (15): {closure#4}(), BladeCreditNoteWorkflowTest, {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#17}(), {closure#18}() (+7 more)
+### Community 306 - "BankReconciliation"
+Cohesion: 0.17
+Nodes (7): BankReconciliation, BankReconciliationDemoSeeder, {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), finReconciliation()
 
-### Community 307 - ".error"
-Cohesion: 0.24
-Nodes (7): {closure#2}(), Flash, {closure#1}(), {closure#2}(), {closure#3}(), renderFlash(), withSessionRequest()
+### Community 307 - "DocumentSignature"
+Cohesion: 0.20
+Nodes (3): HasSignatures, DocumentSignature, {closure#22}()
 
-### Community 308 - ".isSuper"
-Cohesion: 0.06
-Nodes (7): DashboardController, CabangController, ChartOfAccountController, ProductCategoryController, ProductController, VehicleController, DeliveryOrderController
+### Community 308 - "CustomerReturnAuditTest.php"
+Cohesion: 0.31
+Nodes (13): audCrJournal(), audCrLog(), audCrReturn(), audCrSetup(), {closure#10}(), {closure#14}(), {closure#3}(), {closure#4}() (+5 more)
 
 ### Community 309 - "ReceiptAdjustmentTest.php"
 Cohesion: 0.20
 Nodes (11): ReceiptAdjustments, {closure#10}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
 
-### Community 310 - "CashFlowPageTest.php"
-Cohesion: 0.11
-Nodes (12): {closure#11}(), {closure#12}(), {closure#13}(), {closure#14}(), {closure#15}(), {closure#16}(), {closure#17}(), {closure#4}() (+4 more)
+### Community 310 - "OrderRequestRegressionTest.php"
+Cohesion: 0.26
+Nodes (7): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#9}(), createItemsForOrderRequest()
 
-### Community 311 - "MasterDataReadiness"
-Cohesion: 0.27
-Nodes (3): MasterReadinessCommand, MasterDataReadiness, {closure#19}()
+### Community 311 - "App\Support\DataTransfer"
+Cohesion: 0.09
+Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#1}(), {closure#3}(), {closure#4}(), {closure#5}()
 
 ### Community 312 - "Accounts Payable"
 Cohesion: 0.13
 Nodes (3): {closure#10}(), {closure#13}(), {closure#9}()
 
-### Community 314 - "WorkHoursTest.php"
-Cohesion: 0.19
-Nodes (9): WorkHours, {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), enableWorkHours() (+1 more)
+### Community 313 - "LegacyV1TargetResolver"
+Cohesion: 0.10
+Nodes (4): {closure#3}(), {closure#4}(), {closure#8}(), LegacyV1TargetResolver
 
 ### Community 315 - "Vendor Payment Accounts Support"
 Cohesion: 0.16
@@ -1993,33 +2043,29 @@ Nodes (12): backup.sh (Daily GFS & Offsite rclone Backup), binlog-sync.sh (Hourl
 Cohesion: 0.21
 Nodes (6): alertManager, AlertPayload, AlertType, DeduplicatedAlertManager, iconMap, styleMap
 
-### Community 318 - "CurrencyConversionResolver"
-Cohesion: 0.08
-Nodes (16): {closure#2}(), {closure#10}(), {closure#1}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#34}(), CurrencyConversionResolver (+8 more)
+### Community 319 - "CustomerReceiptAccounts"
+Cohesion: 0.31
+Nodes (5): CustomerReceiptAccounts, {closure#3}(), {closure#1}(), {closure#2}(), dbtNet()
 
-### Community 319 - "2026_06_04_000002_add_currency_snapshots_to_ar_and_customer_receipts.php"
-Cohesion: 0.17
-Nodes (6): {closure#1}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#8}(), {closure#9}()
-
-### Community 320 - "AuditTrailController.php"
-Cohesion: 0.14
-Nodes (3): AuditTrailController, {closure#2}(), {closure#6}()
+### Community 320 - "StockOpnameItem"
+Cohesion: 0.09
+Nodes (3): {closure#1}(), StockOpnameItem, {closure#2}()
 
 ### Community 324 - "StockReconcileCommandTest.php"
-Cohesion: 0.29
-Nodes (14): StockReservationEvent, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+6 more)
+Cohesion: 0.36
+Nodes (13): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}() (+5 more)
 
-### Community 325 - "ExpenseRequestController.php"
-Cohesion: 0.17
-Nodes (5): {closure#10}(), {closure#11}(), {closure#7}(), {closure#8}(), {closure#9}()
+### Community 325 - "App\Services\ImpactPreview"
+Cohesion: 0.09
+Nodes (8): {closure#1}(), {closure#3}(), ImpactPreview, {closure#7}(), LineAmounts, StatusLabels, {closure#1}(), {closure#6}()
 
 ### Community 327 - "2026_03_10_130453_add_created_at_indexes_for_sorting_performance.php"
 Cohesion: 0.20
 Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
 
 ### Community 328 - "Deposit"
-Cohesion: 0.08
-Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#3}(), {closure#4}(), Deposit, DepositObserver, {closure#1}() (+1 more)
+Cohesion: 0.09
+Nodes (7): {closure#3}(), {closure#4}(), Deposit, DepositObserver, {closure#1}(), DepositCancellation, DepositNumberGenerator
 
 ### Community 329 - "Composer Laravel Livewire Spatie"
 Cohesion: 0.14
@@ -2041,13 +2087,21 @@ Nodes (11): Alur Bisnis Ko Handy (Authoritative Business Rules), List Pengerjaan
 Cohesion: 0.14
 Nodes (10): CabangScope (Multi-Branch Isolation), Duta Tunggal ERP Context (v1.0.0), MoneyHelper & Lowercase Tax Convention, 4-Stage Inter-Branch Stock Transfer (1180.02), Multi-Cabang & Multi-Gudang User Assignment, UnitBreakdownService (Pecah Satuan) & Transfer Shortage Resolution, V1 -> V2 Multi-Store Migration (migrate-v1.sh), LedgerPostingService (+2 more)
 
-### Community 335 - "CreditNoteRefundTest.php"
-Cohesion: 0.38
-Nodes (9): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), rfCoa(), rfDraft() (+1 more)
+### Community 335 - "OrderRequestService"
+Cohesion: 0.12
+Nodes (3): OrderRequestService, ProductSupplierSyncService, PurchaseOrderTest
+
+### Community 336 - "2026_06_04_000001_add_currency_snapshots_to_ap_and_vendor_payments.php"
+Cohesion: 0.18
+Nodes (6): {closure#1}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}()
 
 ### Community 339 - "Stock Adjustment Ui Gudang"
 Cohesion: 0.46
 Nodes (13): adjPayload(), adjSetup(), adjUser(), {closure#1}(), {closure#10}(), {closure#2}(), {closure#3}(), {closure#4}() (+5 more)
+
+### Community 340 - "WorkHoursTest.php"
+Cohesion: 0.35
+Nodes (8): {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), enableWorkHours(), workDays()
 
 ### Community 344 - "Order Status Approved Or"
 Cohesion: 0.30
@@ -2056,10 +2110,6 @@ Nodes (11): approvedOrItem(), {closure#10}(), {closure#11}(), {closure#3}(), {cl
 ### Community 345 - "QuotationToSaleOrderPhase1Test.php"
 Cohesion: 0.27
 Nodes (14): {closure#1}(), {closure#10}(), {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+6 more)
-
-### Community 347 - "CustomerReceiptAccounts"
-Cohesion: 0.31
-Nodes (5): CustomerReceiptAccounts, {closure#3}(), {closure#1}(), {closure#2}(), dbtNet()
 
 ### Community 348 - "QuotationApprovalLevelingTest.php"
 Cohesion: 0.61
@@ -2073,57 +2123,49 @@ Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#
 Cohesion: 0.45
 Nodes (10): audPrJournal(), audPrLog(), audPrReturn(), audPrSetup(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+2 more)
 
-### Community 356 - "ManufacturingJournalService.php"
-Cohesion: 0.20
-Nodes (4): {closure#1}(), {closure#3}(), {closure#5}(), {closure#9}()
-
 ### Community 357 - "JournalReversalService.php"
 Cohesion: 0.13
 Nodes (9): {closure#2}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#3}(), {closure#6}(), JournalReversalService, {closure#1}() (+1 more)
 
-### Community 358 - "Transfer Stock Receive Shortage"
-Cohesion: 0.24
-Nodes (8): {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#9}(), rsNet(), rsTransfer()
+### Community 358 - "{closure#7}"
+Cohesion: 0.29
+Nodes (3): {closure#25}(), {closure#7}(), {closure#8}()
 
 ### Community 359 - "Pos Workflow Kasir Cashier"
 Cohesion: 0.09
 Nodes (11): EnforceAccess, Audit Keamanan Kode — Duta Tunggal ERP V2, C1 — Password DB produksi ter-commit (KRITIS), C2 — APP_KEY ter-commit (KRITIS), L1 — Route di luar katalog hanya ter-`auth` (RENDAH, SUDAH DITELUSURI 14 Des), L2 — CabangScope dilewati untuk cabang_id null (RENDAH, DIPERBAIKI 14 Des), L3 — Passthrough user "unmanaged" (RENDAH), M1 — Endpoint diagnostik SQL (SEDANG, sebagian memang desain) (+3 more)
 
+### Community 361 - "NonGoodsBillTest.php"
+Cohesion: 0.22
+Nodes (7): {closure#1}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}(), ngbGl()
+
 ### Community 362 - "Order Frontend Logic"
 Cohesion: 0.15
 Nodes (4): {closure#12}(), {closure#3}(), {closure#4}(), {closure#6}()
 
-### Community 363 - "PenerimaanBarangController.php"
+### Community 363 - "OrderRequestQuantityLock"
 Cohesion: 0.07
-Nodes (10): {closure#5}(), {closure#7}(), {closure#8}(), StorePurchaseReceiptRequest, UpdatePurchaseReceiptRequest, ValidatesWarehouseOverride, {closure#3}(), {closure#5}() (+2 more)
+Nodes (8): {closure#6}(), {closure#7}(), {closure#1}(), {closure#1}(), {closure#5}(), {closure#5}(), {closure#6}(), OrderRequestQuantityLock
 
-### Community 364 - "uat_alur_5_execution.cjs"
-Cohesion: 0.14
-Nodes (8): PERM_SECTIONS_DIR, ROLE_ACCESS_DIR, ROLES_DETAIL_DIR, USER_ACCESS_DIR, { chromium }, fs, path, SCREENSHOT_DIR
-
-### Community 366 - "TaxDefaultResolver"
-Cohesion: 0.30
-Nodes (4): TaxDefaultResolver, {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 369 - "DocumentPrintTemplatesTest.php"
-Cohesion: 0.30
-Nodes (12): {closure#10}(), {closure#11}(), {closure#12}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+4 more)
-
-### Community 370 - "DeliveryOrderReturnProcessor.php"
-Cohesion: 0.14
-Nodes (5): {closure#10}(), {closure#11}(), {closure#5}(), {closure#6}(), {closure#7}()
-
-### Community 371 - "ImpactPreviewTest.php"
-Cohesion: 0.31
-Nodes (6): {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#8}(), ipUser()
-
-### Community 372 - "StockTransferTest"
+### Community 364 - "ref_playwright"
 Cohesion: 0.09
-Nodes (3): StockTransferTest, stkCompleteTransfer(), StockTransferTest
+Nodes (15): { chromium }, fs, path, { chromium }, fs, path, SCREENSHOT_DIR, { chromium } (+7 more)
 
-### Community 373 - "AccountingPeriodUiTest.php"
+### Community 368 - "TransactionImportTest.php"
+Cohesion: 0.31
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), tiFile(), tiUser()
+
+### Community 369 - "AccountingPeriodUiTest.php"
 Cohesion: 0.42
 Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), periodJournal(), periodPayload() (+1 more)
+
+### Community 370 - "SalesInvoiceCancellationTest.php"
+Cohesion: 0.40
+Nodes (7): {closure#2}(), {closure#4}(), {closure#5}(), sicInvoice(), sicNet(), sicPayload(), sicUser()
+
+### Community 371 - "App\Support\HealthReport"
+Cohesion: 0.11
+Nodes (6): {closure#6}(), {closure#7}(), {closure#2}(), WorkHours, {closure#1}(), {closure#2}()
 
 ### Community 374 - "SyncArApCommandTest.php"
 Cohesion: 0.17
@@ -2145,45 +2187,49 @@ Nodes (7): QC Passed + Rejected Quantity Overflow Validation, Modul UAT 07: Teri
 Cohesion: 0.17
 Nodes (8): Sales Order Credit Limit On-Hold Enforcement, UAT Role 1: Sales & Sales Manager (No Happy Path), Material Issue Variance/Stock Guard & 5% Over-Production Ceiling, UAT Role 4: PPIC, Produksi & Manufaktur (No Happy Path), PO Landed Cost, FX Rate, Supplier Status & Return Ceiling Validation, UAT Role 5: Purchasing & Purchasing Manager (No Happy Path), UAT Role 8: Super Admin, Owner & Auditor (No Happy Path), Master Index Dokumen UAT Per Role (63 Skenario Negatif)
 
-### Community 385 - "OrderRequestRegressionTest.php"
-Cohesion: 0.26
-Nodes (7): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#7}(), {closure#9}(), createItemsForOrderRequest()
+### Community 384 - ".effectiveRate"
+Cohesion: 0.25
+Nodes (4): {closure#25}(), {closure#27}(), {closure#30}(), {closure#42}()
 
-### Community 388 - "2026_06_04_000001_add_currency_snapshots_to_ap_and_vendor_payments.php"
-Cohesion: 0.18
-Nodes (6): {closure#1}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), {closure#8}()
-
-### Community 390 - "2026_12_01_100003_coretax_faktur_export.php"
+### Community 385 - "App\Support\Access"
 Cohesion: 0.22
-Nodes (6): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}(), {closure#6}(), {closure#7}()
+Nodes (3): {closure#1}(), {closure#2}(), down()
 
-### Community 391 - "AccountingPeriodClosingTest.php"
+### Community 390 - "AccountingPeriodClosingTest.php"
 Cohesion: 0.22
 Nodes (3): {closure#2}(), {closure#4}(), {closure#6}()
+
+### Community 391 - "CustomerReceiptReferenceProofTest.php"
+Cohesion: 0.39
+Nodes (7): {closure#3}(), {closure#4}(), {closure#5}(), rpContext(), rpForm(), rpInvoice(), rpReceipt()
 
 ### Community 392 - ".parseIndonesianMoney"
 Cohesion: 0.39
 Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
 
-### Community 396 - ".describe"
-Cohesion: 0.25
-Nodes (6): {closure#1}(), {closure#2}(), {closure#24}(), {closure#43}(), {closure#1}(), {closure#2}()
+### Community 394 - "CustomerMasterTest.php"
+Cohesion: 0.26
+Nodes (8): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#9}(), cstData()
 
-### Community 399 - "PosOrderService.php"
-Cohesion: 0.14
-Nodes (5): {closure#17}(), {closure#5}(), {closure#9}(), ProductPriceLimitation, ProductPriceLimitationTest
+### Community 396 - "StockTransferReceiveShortageTest.php"
+Cohesion: 0.24
+Nodes (8): {closure#11}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#7}(), {closure#9}(), rsNet(), rsTransfer()
 
-### Community 407 - "SalesReportMarginAccessTest.php"
-Cohesion: 0.43
-Nodes (5): {closure#2}(), {closure#3}(), {closure#5}(), marginRole(), marginUser()
+### Community 403 - "UnitBreakdownTest.php"
+Cohesion: 0.53
+Nodes (11): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}() (+3 more)
+
+### Community 406 - "TaxInvoiceNumber"
+Cohesion: 0.12
+Nodes (7): InternationalPhoneNumber, NoDuplicateProducts, TaxInvoiceNumber, SalesInvoiceTaxNumber, {closure#3}(), {closure#4}(), {closure#6}()
 
 ### Community 410 - "Composer Post Cmd Safe"
 Cohesion: 0.18
 Nodes (11): scripts, dev, post-autoload-dump, post-create-project-cmd, post-root-package-install, post-update-cmd, test, test:chunked (+3 more)
 
 ### Community 412 - "CashBankService"
-Cohesion: 0.07
-Nodes (16): {closure#19}(), CashBankService, {closure#1}(), {closure#2}(), JournalValidationTrait, {closure#3}(), {closure#4}(), {closure#5}() (+8 more)
+Cohesion: 0.17
+Nodes (9): JournalValidationTrait, {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}(), {closure#8}(), {closure#9}() (+1 more)
 
 ### Community 415 - "Sales Ppn Invoice Exempt"
 Cohesion: 0.47
@@ -2193,25 +2239,25 @@ Nodes (10): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure
 Cohesion: 0.40
 Nodes (9): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#6}(), {closure#7}(), sjPost(), sjReady() (+1 more)
 
-### Community 418 - "DataTransferController.php"
-Cohesion: 0.05
-Nodes (20): PageDataExport, {closure#1}(), DataTransferController, DataTransfer, TransactionImport, {closure#1}(), {closure#2}(), {closure#3}() (+12 more)
+### Community 418 - "DataTransfer"
+Cohesion: 0.27
+Nodes (4): {closure#1}(), DataTransfer, {closure#4}(), {closure#3}()
 
-### Community 420 - "PurchaseOrderService"
-Cohesion: 0.14
-Nodes (4): RepairPurchaseOrderTotal, {closure#1}(), {closure#2}(), PurchaseOrderService
+### Community 422 - "Illuminate\Support\Str"
+Cohesion: 0.05
+Nodes (4): CustomerFactory, PurchaseReceiptFactory, RakFactory, SupplierFactory
 
 ### Community 423 - "Qc Repair Receipt Currencies"
 Cohesion: 0.24
 Nodes (3): {closure#4}(), {closure#5}(), RepairQcReceiptCurrencies
 
-### Community 424 - "Order Sale Penjualan Warehouse"
-Cohesion: 0.29
-Nodes (3): {closure#24}(), {closure#7}(), {closure#8}()
+### Community 424 - "helpers.php"
+Cohesion: 0.32
+Nodes (4): formatAmount(), formatAmountNoDecimal(), formatCurrency(), formatCurrencyNoDecimal()
 
-### Community 426 - "CustomerReceiptReferenceProofTest.php"
-Cohesion: 0.21
-Nodes (9): CustomerReceiptReference, {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), rpContext(), rpForm(), rpInvoice() (+1 more)
+### Community 427 - "StockController.php"
+Cohesion: 0.07
+Nodes (3): InventoryCardExport, StockController, InventoryCardReportService
 
 ### Community 430 - "Antislop Human Skills SKILL"
 Cohesion: 0.24
@@ -2241,41 +2287,53 @@ Nodes (9): php artisan legacy:migrasi-v1, legacy_transaction_archives Table, cfg
 Cohesion: 0.27
 Nodes (4): audDoGl(), audDoLog(), audDoStock(), {closure#5}()
 
+### Community 446 - "AssetDepreciationService"
+Cohesion: 0.13
+Nodes (5): GenerateMonthlyDepreciation, AssetDepreciationService, {closure#2}(), {closure#3}(), {closure#8}()
+
 ### Community 447 - "uat_alur_9_execution.cjs"
 Cohesion: 0.22
 Nodes (5): { chromium }, { execSync }, fs, path, SCREENSHOT_DIR
+
+### Community 452 - "MasterDataReadiness.php"
+Cohesion: 0.25
+Nodes (3): {closure#3}(), {closure#4}(), {closure#5}()
+
+### Community 453 - "Illuminate\Support\Facades\File"
+Cohesion: 0.06
+Nodes (8): AuditCustomerCreditLimit, BackfillInvoiceLineBreakdown, BackfillQuotationCreator, {closure#1}(), BackfillSaleOrderFromQuotation, {closure#4}(), FlagCashBankAccounts, ResyncSaleOrderStatus
 
 ### Community 458 - "POS Uat KASIR DAN"
 Cohesion: 0.22
 Nodes (7): Modul UAT 10: Kasir POS, Saldo Titip Customer, Kas/Bank & Jurnal Otomatis, POS Retail Floor Price (harga_batas) Validation, POS Four-Leg Automated GL Posting, POS Checkout Underpayment Block, Customer Service Quotation Approval & Approved SO Edit Restriction, POS Checkout Zero-Stock, Underpayment & Non-Cash Reference Guard, UAT Role 6: Kasir POS & Customer Service (No Happy Path)
 
-### Community 461 - "FinanceWorkflowUatAdversarialTest.php"
-Cohesion: 0.29
-Nodes (6): {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), {closure#7}()
+### Community 464 - "FixCustomerDepositAccounts.php"
+Cohesion: 0.24
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), FixCustomerDepositAccounts
 
-### Community 462 - "helpers.php"
-Cohesion: 0.38
-Nodes (4): formatAmount(), formatAmountNoDecimal(), formatCurrency(), formatCurrencyNoDecimal()
+### Community 465 - "AssetAcquisitionAndCoaBoundaryTest.php"
+Cohesion: 0.25
+Nodes (4): {closure#2}(), {closure#4}(), {closure#6}(), {closure#8}()
 
 ### Community 468 - "Sale Order Quotation Linkage"
 Cohesion: 0.39
 Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}(), makeFixtures()
 
-### Community 469 - "2026_03_25_000002_add_confirm_from_to_warehouse_confirmations.php"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+### Community 469 - "2026_12_21_110000_add_dashboard_performance_indexes.php"
+Cohesion: 0.32
+Nodes (4): {closure#3}(), {closure#4}(), down(), indexName()
+
+### Community 470 - "ExpenseRequestFlowTest.php"
+Cohesion: 0.46
+Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), prPayload(), prUser()
 
 ### Community 473 - "Log Cleanup Failure Error"
 Cohesion: 0.44
 Nodes (8): cleanup_on_failure(), log_error(), log_info(), log_step(), log_success(), log_warn(), run_artisan(), update.sh script
 
-### Community 474 - "BankReconciliationAdversarialTest.php"
-Cohesion: 0.47
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), finReconciliation()
-
-### Community 476 - "MaterialIssueAutoJournalTest.php"
-Cohesion: 0.47
-Nodes (3): {closure#3}(), {closure#4}(), createIssueWithItems()
+### Community 479 - "2026_11_14_140000_add_void_and_cancellation_fields_stage4.php"
+Cohesion: 0.22
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}()
 
 ### Community 489 - "Lookup Indexes Name"
 Cohesion: 0.36
@@ -2289,23 +2347,19 @@ Nodes (7): fail(), log(), mysql_exec(), read_file(), lib.sh script, sql(), sync_
 Cohesion: 0.54
 Nodes (7): cleanup_stash(), die(), envval(), on_error(), run_composer(), say(), deploy.sh script
 
-### Community 498 - "Expense Flow Finance Pr"
-Cohesion: 0.46
-Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), prPayload(), prUser()
+### Community 495 - "App\Models\DeliveryOrder"
+Cohesion: 0.05
+Nodes (11): KirimanController, DeliveryOrderController, {closure#2}(), {closure#4}(), {closure#5}(), {closure#57}(), {closure#58}(), {closure#10}() (+3 more)
+
+### Community 498 - "2025_12_24_010715_drop_cabang_id_from_product_categories_and_products_tables.php"
+Cohesion: 0.29
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
 
 ### Community 505 - "Balance Sheet Page"
 Cohesion: 0.29
 Nodes (3): {closure#3}(), {closure#4}(), {closure#5}()
 
-### Community 508 - "App\Models\JournalEntry"
-Cohesion: 0.08
-Nodes (21): formatNumber(), {closure#4}(), {closure#6}(), {closure#1}(), {closure#2}(), {closure#4}(), {closure#5}(), UnitBreakdown (+13 more)
-
-### Community 510 - "HppOverheadItem"
-Cohesion: 0.13
-Nodes (4): HppOverheadItem, HppPrefix, HppSeeder, HppPreviewControllerTest
-
-### Community 512 - "CustomerReturnHppGuardTest.php"
+### Community 508 - "CustomerReturnHppGuardTest.php"
 Cohesion: 0.48
 Nodes (4): {closure#2}(), {closure#4}(), crgReturn(), crgSetup()
 
@@ -2325,15 +2379,7 @@ Nodes (5): DO-Aware Free Stock Formula (qty_available - qty_reserved), Modul UAT
 Cohesion: 0.29
 Nodes (6): layouts.partials.currency-enhancer, layouts.partials.data-transfer-bar, layouts.partials.flash, layouts.partials.select-enhancer, layouts.partials.sidebar, layouts.partials.topbar
 
-### Community 526 - "AssetService"
-Cohesion: 0.21
-Nodes (3): AssetService, {closure#1}(), {closure#2}()
-
-### Community 528 - "2025_12_16_000000_add_columns_to_income_statement_items.php"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
-
-### Community 532 - "2026_03_18_210000_add_h4_wc_do_flow.php"
+### Community 530 - "2025_12_14_120048_add_coa_id_to_invoice_items_table.php"
 Cohesion: 0.33
 Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
@@ -2357,9 +2403,9 @@ Nodes (4): { chromium }, fs, path, SCREENSHOT_DIR
 Cohesion: 0.29
 Nodes (4): { chromium }, fs, path, SCREENSHOT_DIR
 
-### Community 543 - "2026_05_28_000001_add_currency_anchor_to_quotation_items.php"
+### Community 543 - "2026_03_18_210000_add_h4_wc_do_flow.php"
 Cohesion: 0.33
-Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), up()
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
 
 ### Community 548 - "DoReturnApprovalTest.php"
 Cohesion: 0.73
@@ -2373,14 +2419,6 @@ Nodes (3): Core Web Vitals (LCP, INP, CLS), Web Baseline Checklist, antislop-ui
 Cohesion: 0.33
 Nodes (6): autoload, files, psr-4, App\\, Database\\Factories\\, Database\\Seeders\\
 
-### Community 557 - "2026_11_22_130001_make_coa_is_current_nullable_and_backfill.php"
-Cohesion: 0.29
-Nodes (3): {closure#1}(), {closure#2}(), {closure#5}()
-
-### Community 562 - "Item Mapping Events Stock"
-Cohesion: 0.33
-Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
-
 ### Community 567 - "UAT DASHBOARD EKSEKUTIF DAN"
 Cohesion: 0.33
 Nodes (3): Executive 4 KPI Cards & 5-Stage Order Pipeline, Executive Quick Approval Modal, Modul UAT 11: Dashboard Eksekutif & Keramahan Pengguna Awam
@@ -2390,40 +2428,80 @@ Cohesion: 0.73
 Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), quotationActor(), quotationPayload()
 
 ### Community 573 - "SuratJalanShipToTest.php"
-Cohesion: 0.67
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), shipToCtx(), shipToStore()
-
-### Community 577 - ".freeQtyFor"
 Cohesion: 0.50
-Nodes (4): {closure#1}(), buildPostedPurchaseReceiptFixture(), {closure#1}(), {closure#2}()
+Nodes (7): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}(), shipToCtx(), shipToStore()
 
 ### Community 578 - "uat_browser_modul_09.cjs"
 Cohesion: 0.33
 Nodes (4): { chromium }, { execSync }, fs, path
 
 ### Community 579 - "App\Models\ChartOfAccount"
-Cohesion: 0.05
-Nodes (18): FixUnbilledPurchaseProductAccounts, {closure#2}(), CreditNoteItem, {closure#5}(), {closure#4}(), apAddRows(), apPages(), {closure#3}() (+10 more)
+Cohesion: 0.10
+Nodes (10): {closure#5}(), {closure#4}(), apAddRows(), apPages(), {closure#3}(), {closure#4}(), {closure#5}(), {closure#6}() (+2 more)
+
+### Community 580 - "2025_12_17_093209_create_hpp_tables.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
+### Community 583 - "2026_03_11_022738_add_shipping_fields_to_surat_jalans_table.php"
+Cohesion: 0.04
+Nodes (18): {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}(), {closure#1}(), {closure#2}() (+10 more)
+
+### Community 585 - "2026_03_25_000002_add_confirm_from_to_warehouse_confirmations.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
+### Community 590 - "2026_05_28_000001_add_currency_anchor_to_quotation_items.php"
+Cohesion: 0.33
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), up()
+
+### Community 592 - "2026_09_21_100000_add_item_mapping_and_events_to_stock_reservations.php"
+Cohesion: 0.33
+Nodes (3): {closure#1}(), {closure#2}(), {closure#3}()
+
+### Community 593 - "2026_12_04_120001_stock_transfer_receive_shortage.php"
+Cohesion: 0.33
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}()
+
+### Community 596 - "tutorial-roles-access.spec.ts"
+Cohesion: 0.33
+Nodes (4): PERM_SECTIONS_DIR, ROLE_ACCESS_DIR, ROLES_DETAIL_DIR, USER_ACCESS_DIR
+
+### Community 598 - "uat_browser_modul_07.cjs"
+Cohesion: 0.33
+Nodes (4): { chromium }, { execSync }, fs, path
+
+### Community 600 - "uat_browser_modul_08.cjs"
+Cohesion: 0.33
+Nodes (4): { chromium }, { execSync }, fs, path
+
+### Community 601 - "MaterialIssueApprovalTest.php"
+Cohesion: 0.33
+Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), {closure#5}()
+
+### Community 603 - "uat_neg33_regression.cjs"
+Cohesion: 0.33
+Nodes (4): { chromium }, fs, path, SS_DIR
 
 ### Community 611 - "AssetTransferService.php"
 Cohesion: 0.33
 Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), {closure#5}()
 
-### Community 625 - "Illuminate\Support\Facades\DB"
-Cohesion: 0.01
-Nodes (15): SearchController, Controller, PickingListController, {closure#1}(), {closure#10}(), {closure#11}(), {closure#14}(), {closure#4}() (+7 more)
-
-### Community 628 - "2026_05_19_000002_add_currency_id_to_sale_order_items.php"
-Cohesion: 0.40
-Nodes (3): {closure#1}(), {closure#2}(), up()
+### Community 625 - "Illuminate\Support\Facades\Auth"
+Cohesion: 0.02
+Nodes (13): SearchController, VerifyEmailController, Controller, DashboardController, {closure#3}(), {closure#4}(), {closure#10}(), PickingListController (+5 more)
 
 ### Community 632 - "routes/auth.php"
-Cohesion: 0.10
+Cohesion: 0.12
 Nodes (4): ConfirmPassword, Register, GET /email/verify/{id}/{hash}(), POST /email/verification-notification()
 
-### Community 638 - "OpnameWarehouseLockTest.php"
-Cohesion: 0.60
-Nodes (5): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), lockCtx()
+### Community 637 - ".freeQtyFor"
+Cohesion: 0.50
+Nodes (4): {closure#1}(), buildPostedPurchaseReceiptFixture(), {closure#1}(), {closure#2}()
+
+### Community 638 - "stkWarehouse"
+Cohesion: 0.23
+Nodes (18): {closure#1}(), {closure#2}(), {closure#3}(), {closure#4}(), lockCtx(), {closure#1}(), {closure#10}(), {closure#2}() (+10 more)
 
 ### Community 664 - "Role Uat Per FINANCE"
 Cohesion: 0.40
@@ -2481,6 +2559,10 @@ Nodes (3): pdf.partials.company-header, pdf.partials.signature-block, pdf.partia
 Cohesion: 0.50
 Nodes (3): layouts.app, pengaturan.roles._checklist, pengaturan.roles._history
 
+### Community 691 - "HppAveragingTest.php"
+Cohesion: 0.70
+Nodes (4): {closure#1}(), {closure#2}(), {closure#3}(), purchaseIn()
+
 ### Community 701 - "Composer Extra Laravel Dont"
 Cohesion: 0.67
 Nodes (3): extra, laravel, dont-discover
@@ -2505,33 +2587,49 @@ Nodes (3): laporan.financial.partials.tabs, layouts.app, partials.excel-button
 Cohesion: 0.50
 Nodes (3): laporan.financial.partials.tabs, layouts.app, partials.excel-button
 
-### Community 1149 - "2026_12_12_160000_widen_purchase_order_amounts.php"
+### Community 739 - "uat_browser_modul_03.cjs"
+Cohesion: 0.40
+Nodes (4): { chromium }, { execSync }, fs, path
+
+### Community 740 - "bypass.blade.php"
+Cohesion: 0.40
+Nodes (3): laporan.pusat._owner-head, layouts.app, layouts.app
+
+### Community 741 - "uat_browser_modul_04.cjs"
+Cohesion: 0.40
+Nodes (4): { chromium }, { execSync }, fs, path
+
+### Community 1134 - "WarehouseCreationPerformanceTest.php"
 Cohesion: 0.83
-Nodes (3): alter(), down(), up()
+Nodes (3): {closure#1}(), {closure#2}(), wcpSeedProducts()
+
+### Community 1169 - "LedgerPostingService"
+Cohesion: 0.06
+Nodes (13): FixUnbilledPurchaseProductAccounts, PostInvoiceToLedger, {closure#1}(), {closure#10}(), {closure#11}(), {closure#13}(), {closure#17}(), {closure#19}() (+5 more)
 
 ### Community 1181 - "financial/cash-flow.blade.php"
 Cohesion: 0.50
 Nodes (3): laporan.financial.partials.tabs, layouts.app, partials.excel-button
 
 ## Knowledge Gaps
-- **372 isolated node(s):** `layouts.app`, `layouts.app`, `layouts.app`, `layouts.app`, `layouts.app` (+367 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6493 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **745 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **377 isolated node(s):** `partials.excel-button`, `layouts.app`, `layouts.app`, `layouts.app`, `layouts.app` (+372 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 6586 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **757 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `User` connect `User` to `Surat Jalan & Delivery Flow`, `Product`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Illuminate\Foundation\Http\FormRequest`, `Illuminate\Http\RedirectResponse`, `AccountingPeriod`, `User Access & RBAC Middleware`, `Asset COA & Example Seeders`, `Illuminate\Database\Eloquent\Model`, `PurchaseReceipt`, `Api Quotation Number User`, `Invoice`, `stkContext`, `Cabang`, `OrderRequest`, `IndonesianMoneyValidationTest.php`, `DeliverySchedule`, `Accounts Receivable & Periods`, `Cash Bank Transactions & Periods`, `Factory Item Order Stock`, `DeliveryOrder`, `Export Exports Delivery Recap`, `DoReturnApprovalTest.php`, `CashBankController.php`, `.isSuper`, `Balance Sheet Financial Reports`, `Dashboard Income Statement Executive`, `PurchaseOrderController.php`, `PurchaseOrderCurrency`, `Customer Return Returns Sales`, `Pos Kasir Shift Return`, `Issue Material Observer Observers`, `.setUp`, `PurchaseCostBillController.php`, `Observer Observers Stock Opname`, `.config`, `Asset Adversarial Boundary Depreciation`, `QuotationCostFloorTest.php`, `CreditPolicyTest.php`, `App\Models\ChartOfAccount`, `DeliveryOrderTransitions`, `Controls Approval Rules Customer`, `Controls Credit Return Note`, `Adversarial Stock Gudang Transfer`, `ManufacturingOrder`, `.compute`, `Permission Role Branch Tax`, `WarehouseConfirmationFeatureTest.php`, `LedgerPostingService`, `CustomerReceipt`, `Journal Entry Grouped Entries`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `SaleOrderRejectGuardTest`, `DataMasterCrudTest.php`, `Warehouse Module`, `Phase4 Surat Jalan Schedule`, `StockTransfer`, `Illuminate\Support\Facades\DB`, `Livewire Auth Password Illuminate`, `ReturnProduct`, `UatNov11FixesTest.php`, `SaleOrderController.php`, `routes/auth.php`, `Pending Approval Dashboard Action`, `Customer Receipt Phase5 Controls`, `Adversarial Finance Cash Bank`, `Sale Legacy Invoice Rehydration`, `CashBankTransfer`, `Adversarial Manufacturing Material Order`, `DashboardTest.php`, `StockShortageApprovalTest.php`, `CreditNote`, `App\Services\ExpenseRequestService`, `CashBankController.php`, `SaleOrderDeliveryCancellationTest.php`, `QualityControlPartialTest`, `Phase2 Order Sale Delivery`, `ApprovalControlService`, `LedgerControlsAuditTest.php`, `Setting Approval Auto Sale`, `Purchase Flow Comprehensive`, `Order Sale Approval Cashier`, `Sales Phase6 P6 Exports`, `Symfony\Component\HttpFoundation\Response`, `KirimanController`, `Phase3 Quotation Lifecycle Api`, `BankReconciliation`, `Cash Flow Receipt Item`, `Resource Sorting First Newest`, `sync_unpaid_v2_20261211.php`, `Control Internal Verification Context`, `Order Module`, `StockAdjustmentTest.php`, `UserController`, `Purchase Return Item Policies`, `BladeDeliveryScheduleWorkflowTest`, `Order Delivery Valuation Document`, `G03 G08 WCApprove Triggers`, `DeliverySchedulePermissionTest`, `StockFixtures.php`, `SalesOrderService`, `Task List Dashboard Construct`, `Voucher Module`, `Purchase Reports Pembelian Export`, `Payment Vendor Purchasing Workflow`, `Payment Vendor Flow Status`, `BladeMaterialIssueWorkflowTest`, `Pending Approval Dashboard Returns`, `AccountReceivableSummaryQueryTest.php`, `Material Issue Manufacturing Plan`, `OrderRequestToPurchaseOrderTest.php`, `DeliveryScheduleTest`, `Ledger Controls Must Closed`, `App\Services\SuratJalanService`, `FinancialReportPreviewControllerTest.php`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `PdfRoutesTest.php`, `OrderRequestService`, `Access Support Manager Legacy`, `Dashboard Owner Dash Pending`, `Currency Tax Master User`, `BladeUserWorkflowTest`, `Purchase Return Accounting Stock`, `BladeBillOfMaterialWorkflowTest`, `Voucher Illuminate Eloquent Not`, `Preview Financial Statement Export`, `Armada Master User Driver`, `App\Models\User`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `Accounts Payable`, `WorkHoursTest.php`, `AuditTrailController.php`, `Customer Receipt Workflow Sales`, `QcBeforeReceiptTest`, `PasswordResetTest.php`, `Deposit`, `Stock Adjustment Factory Static`, `Voucher Factory Static Approved`, `Journal Workflow Finance User`, `Stock Card Overview Workflow`, `Stock Adjustment Ui Gudang`, `Production Workflow Manufacturing Draft`, `Purchase Receipt Workflow Purchasing`, `Quotation Workflow Sales User`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `Document Code Generation ERP`, `JournalReversalService.php`, `Transfer Stock Receive Shortage`, `Pos Workflow Kasir Cashier`, `Master Data Workflow Product`, `Order Frontend Logic`, `BladeCashBankWorkflowTest`, `ImpactPreviewTest.php`, `AccountingPeriodUiTest.php`, `Production Plan Factory Static`, `SalesWorkflowTest`, `Api Order Purchase Active`, `CustomerReturnTest`, `OrderRequestRegressionTest.php`, `Financial Workflow Finance Balance`, `Voucher Module`, `BladePurchaseOrderWorkflowTest`, `AccountingTaxTest`, `PosOrderService.php`, `DeliveryScheduleFactory.php`, `PurchaseOrderApprovalGuardTest`, `PurchaseReceiptFlowTest`, `Asset Transfer Workflow User`, `CashBankService`, `Sales Ppn Invoice Exempt`, `Profile Settings Livewire Mount`, `CustomerReceiptReferenceProofTest.php`, `AuditTrail.php`, `Stock Opname Factory Static`, `Asset Depreciation Workflow User`, `Asset Disposal Workflow User`, `CashBankTransferTest.php`, `DeliveryOrderStatusGuardTest`, `AdminLockdownRedirectTest`, `BladeWarehouseTest`, `Auth Login Authentication Livewire`, `AuditRemediationBugFixesPhase6Test`, `FinanceWorkflowUatAdversarialTest.php`, `Api Sale Order So`, `Operational Stage5 Asset Super`, `OrderRequestQuantityLockTest`, `MaterialIssueAutoJournalTest.php`, `App\Support\HpWarehouse`, `Cross Cabang Product Autofill`, `Expense Flow Finance Pr`, `Journal Links Source Document`, `SuratJalanTest`, `HppOverheadItem`?**
-  _High betweenness centrality (0.111) - this node is a cross-community bridge._
-- **What connects `layouts.app`, `layouts.app`, `layouts.app` to the rest of the system?**
-  _372 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Why does `User` connect `User` to `Surat Jalan & Delivery Flow`, `ProductionPlan`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Illuminate\Http\RedirectResponse`, `AccountingPeriod`, `AdminLockdownRedirectTest`, `User Access & RBAC Middleware`, `Asset COA & Example Seeders`, `PurchaseInvoiceReceiptBackedRepairTest.php`, `PurchaseReceipt`, `Api Quotation Number User`, `stkContext`, `SuratJalan`, `CustomerReceipt`, `Livewire\Livewire`, `DeliverySchedule`, `Accounts Receivable & Periods`, `Sales Detail & Invoice Reports`, `Tax Calculation & PO Helpers`, `Factory Item Order Stock`, `DeliveryOrder`, `Export Exports Delivery Recap`, `DoReturnApprovalTest.php`, `DeliveryOrderService`, `ExpenseRequest`, `MaterialIssueItem`, `Customer Return Returns Sales`, `Pos Kasir Shift Return`, `Issue Material Observer Observers`, `.setUp`, `PurchaseCostBillController.php`, `Observer Observers Stock Opname`, `Asset Adversarial Boundary Depreciation`, `QuotationCostFloorTest.php`, `CreditPolicyTest.php`, `DeliveryOrderTransitions`, `Controls Approval Rules Customer`, `Controls Credit Return Note`, `Adversarial Stock Gudang Transfer`, `OrderRequest`, `MasterViewsSingleAlertTest`, `Permission Role Branch Tax`, `AuditTrail`, `AuditRemediationBugFixesTest`, `MaterialIssueApprovalTest.php`, `Product`, `Journal Entry Grouped Entries`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `ManufacturingFixtures.php`, `SaleOrderRejectGuardTest`, `DataMasterCrudTest.php`, `Warehouse Module`, `Illuminate\Support\Facades\Auth`, `Livewire Auth Password Illuminate`, `ReturnProduct`, `routes/auth.php`, `Customer Receipt Phase5 Controls`, `MaterialIssueSeeder`, `Sale Legacy Invoice Rehydration`, `CashBankTransfer`, `StockShortageApprovalTest.php`, `CreditNote`, `App\Services\ExpenseRequestService`, `SaleOrderDraftEditTest.php`, `QualityControlPartialTest`, `Phase2 Order Sale Delivery`, `ApprovalRuleUiTest.php`, `.set`, `Purchase Flow Comprehensive`, `Illuminate\Database\Eloquent\Model`, `Sales Phase6 P6 Exports`, `ReportCenterController`, `CustomerReceiptController.php`, `CashBankService`, `Notifications Journal Entry Created`, `Cash Flow Receipt Item`, `Resource Sorting First Newest`, `sync_unpaid_v2_20261211.php`, `Control Internal Verification Context`, `Order Module`, `StockAdjustmentTest.php`, `PurchaseReturnItem`, `BladeDeliveryScheduleWorkflowTest`, `Production`, `Order Delivery Valuation Document`, `LedgerMixedScenarioAuditTest.php`, `G03 G08 WCApprove Triggers`, `sync_cleanup_20261214.php`, `DeliverySchedulePermissionTest`, `StockFixtures.php`, `AccountReceivableSummaryQueryTest.php`, `PurchaseOrderPriceVisibilityTest`, `Voucher Module`, `PurchaseInvoiceCancellationTest`, `Purchase Reports Pembelian Export`, `CustomerReturnTest`, `Payment Vendor Flow Status`, `BladeMaterialIssueWorkflowTest`, `Pending Approval Dashboard Returns`, `OverdueInvoiceNotificationTest.php`, `QualityControl`, `BladeOrderRequestWorkflowTest`, `Material Issue Manufacturing Plan`, `DepositLog`, `Ledger Controls Must Closed`, `BalanceSheetService`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `PdfRoutesTest.php`, `Dashboard Owner Dash Pending`, `Currency Tax Master User`, `BladeUserWorkflowTest`, `Purchase Return Accounting Stock`, `BladeBillOfMaterialWorkflowTest`, `Voucher Illuminate Eloquent Not`, `Preview Financial Statement Export`, `Armada Master User Driver`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `OrderRequestRegressionTest.php`, `Accounts Payable`, `CreditNotePolicy`, `AccountingSettings`, `Customer Receipt Workflow Sales`, `QcBeforeReceiptTest`, `PasswordResetTest.php`, `Deposit`, `Stock Adjustment Factory Static`, `Voucher Factory Static Approved`, `OrderRequestService`, `Stock Card Overview Workflow`, `Stock Adjustment Ui Gudang`, `WorkHoursTest.php`, `Purchase Receipt Workflow Purchasing`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `Document Code Generation ERP`, `JournalReversalService.php`, `Pos Workflow Kasir Cashier`, `AuditRemediationBugFixesPhase4And5Test`, `Order Frontend Logic`, `AccountingPeriodUiTest.php`, `App\Support\HealthReport`, `Delivery Schedule Factory Static`, `Production Plan Factory Static`, `Api Order Purchase Active`, `DepositCancellationTest.php`, `Financial Workflow Finance Balance`, `CustomerReceiptReferenceProofTest.php`, `Voucher Module`, `AccountingTaxTest`, `StockTransferReceiveShortageTest.php`, `BladeCabangTest`, `DeliveryWorkflowTest`, `BladeCoaTest`, `OperationalAuditStage5Test`, `PurchaseReceiptFlowTest`, `Asset Transfer Workflow User`, `CashBankService`, `Sales Ppn Invoice Exempt`, `Illuminate\Support\Str`, `Profile Settings Livewire Mount`, `Stock Opname Factory Static`, `Asset Depreciation Workflow User`, `Asset Disposal Workflow User`, `CashBankTransferTest.php`, `DeliveryOrderStatusGuardTest`, `AssetDepreciationService`, `BladeWarehouseTest`, `Auth Login Authentication Livewire`, `DepositVoucherTest.php`, `OrderRequestApiTest`, `FinanceAndAccountingIntegrityP0Test`, `Api Sale Order So`, `ExpenseRequestFlowTest.php`, `FinanceAuditTest.php`, `OperationalAuditStage3Test`, `AssetMasterManagementTest`, `OperationalAuditStage4Test`, `App\Models\DeliveryOrder`, `Cross Cabang Product Autofill`, `Journal Links Source Document`, `UpdateUserRequest`, `OrderRequestQuantityLockTest`, `QaEvidenceRbacAccessTest`?**
+  _High betweenness centrality (0.125) - this node is a cross-community bridge._
+- **What connects `partials.excel-button`, `layouts.app`, `layouts.app` to the rest of the system?**
+  _377 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `User` be split into smaller, more focused modules?**
-  _Cohesion score 0.007816751595507841 - nodes in this community are weakly interconnected._
-- **Why does `Cabang` connect `Cabang` to `User`, `Surat Jalan & Delivery Flow`, `Product`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Illuminate\Foundation\Http\FormRequest`, `AccountingPeriod`, `User Access & RBAC Middleware`, `Asset COA & Example Seeders`, `Illuminate\Database\Eloquent\Model`, `PurchaseReceipt`, `Invoice`, `Illuminate\Http\Request`, `Illuminate\Http\JsonResponse`, `OrderRequest`, `IndonesianMoneyValidationTest.php`, `Factory Item Order Stock`, `Export Exports Delivery Recap`, `CashBankController.php`, `Balance Sheet Financial Reports`, `PurchaseOrderController.php`, `PurchaseOrderCurrency`, `Customer Return Returns Sales`, `Issue Material Observer Observers`, `FinanceSeedContext`, `Asset Adversarial Boundary Depreciation`, `WarehouseConfirmationItem`, `Order Pembelian Requests Authorize`, `CustomerFactory.php`, `SupplierFactory.php`, `LegacyInventoryMigrationService`, `Product Factory Static Configure`, `Adversarial Stock Gudang Transfer`, `ManufacturingOrder`, `.compute`, `Permission Role Branch Tax`, `IncomeStatementServiceTest.php`, `CustomerReceipt`, `WarehouseFactory.php`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `SaleOrderRejectGuardTest`, `DataMasterCrudTest.php`, `Warehouse Module`, `Phase4 Surat Jalan Schedule`, `BalanceSheetServiceTest.php`, `StockTransfer`, `Illuminate\Support\Facades\DB`, `Pdf Preview Generation Required`, `Customer Receipt Phase5 Controls`, `Adversarial Finance Cash Bank`, `CabangFactory`, `Balance Sheet Classic Layout`, `Adversarial Manufacturing Material Order`, `CustomerAuditCommandsTest.php`, `CashBankController.php`, `Purchase Receipt Observer Observers`, `Phase2 Order Sale Delivery`, `LedgerControlsAuditTest.php`, `Purchase Flow Comprehensive`, `DeliveryScheduleController.php`, `Ageing Reports Pdf Export`, `Sales Phase6 P6 Exports`, `SaleOrderMultiWarehouseTest.php`, `Phase3 Quotation Lifecycle Api`, `Cash Flow Receipt Item`, `Profit Loss Multi Division`, `DeliveryOrderController.php`, `sync_unpaid_v2_20261211.php`, `Control Internal Verification Context`, `Order Module`, `Document Print Builder Controls`, `BladeDeliveryScheduleWorkflowTest`, `Order Delivery Valuation Document`, `App\Services\IncomeStatementService`, `DeliverySchedulePermissionTest`, `StockFixtures.php`, `DocumentNumberService`, `Payment Vendor Purchasing Workflow`, `Payment Vendor Flow Status`, `BladeMaterialIssueWorkflowTest`, `AccountReceivableSummaryQueryTest.php`, `stkContext`, `Material Issue Manufacturing Plan`, `OrderRequestToPurchaseOrderTest.php`, `DeliveryScheduleTest`, `Ledger Controls Must Closed`, `FinancialReportPreviewControllerTest.php`, `Document Numbering Controls Num`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `PdfRoutesTest.php`, `OrderRequestService`, `Dashboard Owner Dash Pending`, `BladeUserWorkflowTest`, `Purchase Return Accounting Stock`, `Legacy V1`, `BladeBillOfMaterialWorkflowTest`, `Armada Master User Driver`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `.isSuper`, `CashFlowPageTest.php`, `LegacyV1TargetResolver.php`, `Customer Receipt Workflow Sales`, `ExpenseRequestController.php`, `Voucher Factory Static Approved`, `Journal Workflow Finance User`, `Stock Card Overview Workflow`, `Production Workflow Manufacturing Draft`, `Purchase Receipt Workflow Purchasing`, `Quotation Workflow Sales User`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `ProfitLossMultiDivisionService.php`, `Document Code Generation ERP`, `Transfer Stock Receive Shortage`, `Pos Workflow Kasir Cashier`, `Master Data Workflow Product`, `Order Frontend Logic`, `BladeCashBankWorkflowTest`, `DocumentPrintTemplatesTest.php`, `DeliveryOrderReturnProcessor.php`, `AccountingPeriodUiTest.php`, `SyncArApCommandTest.php`, `Delivery Schedule Factory Static`, `SalesWorkflowTest`, `CustomerReturnTest`, `OrderRequestRegressionTest.php`, `Financial Workflow Finance Balance`, `AccountingPeriodClosingTest.php`, `BladePurchaseOrderWorkflowTest`, `AccountingTaxTest`, `DeliveryScheduleFactory.php`, `PurchaseOrderApprovalGuardTest`, `Asset Transfer Workflow User`, `CashBankService`, `IncomeStatementPdfExport`, `CustomerReceiptReferenceProofTest.php`, `Asset Depreciation Workflow User`, `Asset Disposal Workflow User`, `DeliveryOrderStatusGuardTest`, `BladeWarehouseTest`, `AuditRemediationBugFixesPhase6Test`, `FinanceWorkflowUatAdversarialTest.php`, `Operational Stage5 Asset Super`, `OrderRequestQuantityLockTest`, `Sale Order Quotation Linkage`, `MaterialIssueAutoJournalTest.php`, `Quotation Order Auth Sale`, `Cross Cabang Product Autofill`, `Journal Links Source Document`, `SuratJalanTest`, `Balance Sheet Page`, `HppOverheadItem`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _Cohesion score 0.007567293042153377 - nodes in this community are weakly interconnected._
+- **Why does `Product` connect `Product` to `User`, `Surat Jalan & Delivery Flow`, `ProductionPlan`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Illuminate\Http\RedirectResponse`, `Asset COA & Example Seeders`, `PurchaseInvoiceReceiptBackedRepairTest.php`, `PurchaseReceipt`, `Api Quotation Number User`, `Illuminate\Http\Request`, `stkContext`, `SuratJalan`, `StockOpnameItemFactory.php`, `CustomerReceipt`, `Livewire\Livewire`, `DeliverySchedule`, `Accounts Receivable & Periods`, `Tax Calculation & PO Helpers`, `Factory Item Order Stock`, `Pos Kasir Shift Return`, `Issue Material Observer Observers`, `.setUp`, `PurchaseCostBillController.php`, `Observer Observers Stock Opname`, `Inventory Reports Gudang Aging`, `SaleOrderMultiWarehouseTest.php`, `OrderRequestController.php`, `Maatwebsite\Excel\Concerns\ShouldAutoSize`, `ManufacturingOrderController.php`, `Adversarial Stock Gudang Transfer`, `OrderRequest`, `Permission Role Branch Tax`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `ManufacturingFixtures.php`, `DataMasterCrudTest.php`, `Warehouse Module`, `WarehouseCreationPerformanceTest.php`, `ProductionCostEntry`, `Illuminate\Support\Facades\Auth`, `Livewire Auth Password Illuminate`, `Pdf Preview Generation Required`, `QualityControlPartialTest`, `Phase2 Order Sale Delivery`, `Purchase Flow Comprehensive`, `Illuminate\Database\Eloquent\Model`, `Sales Phase6 P6 Exports`, `Search Remote Controls Label`, `AppServiceProvider.php`, `Manufacturing Journal Resolve Coa`, `Resource Sorting First Newest`, `ReconcileHistoricalDataCommand.php`, `Control Internal Verification Context`, `Order Module`, `StockAdjustmentTest.php`, `BladeDeliveryScheduleWorkflowTest`, `Order Delivery Valuation Document`, `StockFixtures.php`, `Product Coa Mappings Default`, `CustomerReturnTest`, `BladeMaterialIssueWorkflowTest`, `Illuminate\Http\JsonResponse`, `QualityControl`, `stkStock`, `BladeOrderRequestWorkflowTest`, `Inventory Control Returns Aud`, `Material Issue Manufacturing Plan`, `TaxDefaultResolver`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `PaymentStatus`, `StockMovementObserver`, `PdfRoutesTest.php`, `Stock Reports Generate Movement`, `Purchase Return Accounting Stock`, `BladeBillOfMaterialWorkflowTest`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `OrderRequestRegressionTest.php`, `Customer Receipt Workflow Sales`, `QcBeforeReceiptTest`, `OrderRequestService`, `Stock Card Overview Workflow`, `Stock Adjustment Ui Gudang`, `Purchase Receipt Workflow Purchasing`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `Pos Workflow Kasir Cashier`, `Order Frontend Logic`, `Deactivate Products Bulk`, `Production Plan Factory Static`, `DeliveryWorkflowTest`, `PurchaseReceiptFlowTest`, `StockController.php`, `DeliveryOrderStatusGuardTest`, `Api Sale Order So`, `Sale Order Quotation Linkage`, `OperationalAuditStage3Test`, `Bill Material Factory Static`, `Bill Material Item Factory`, `Stock Adjustment Item Factory`, `Cross Cabang Product Autofill`, `OrderRequestQuantityLockTest`?**
+  _High betweenness centrality (0.063) - this node is a cross-community bridge._
 - **Should `Surat Jalan & Delivery Flow` be split into smaller, more focused modules?**
-  _Cohesion score 0.007089285241035698 - nodes in this community are weakly interconnected._
-- **Why does `Product` connect `Product` to `User`, `Surat Jalan & Delivery Flow`, `Illuminate\Foundation\Testing\RefreshDatabase`, `Illuminate\Foundation\Http\FormRequest`, `Illuminate\Http\RedirectResponse`, `Asset COA & Example Seeders`, `Illuminate\Database\Eloquent\Model`, `PurchaseReceipt`, `Api Quotation Number User`, `Illuminate\Http\Request`, `Illuminate\Http\JsonResponse`, `stkContext`, `Cabang`, `StockOpname`, `OrderRequest`, `IndonesianMoneyValidationTest.php`, `Accounts Receivable & Periods`, `Cash Bank Transactions & Periods`, `Factory Item Order Stock`, `PurchaseOrderController.php`, `PurchaseOrderCurrency`, `Pos Kasir Shift Return`, `Issue Material Observer Observers`, `PurchaseCostBillController.php`, `Observer Observers Stock Opname`, `Inventory Reports Gudang Aging`, `Order Pembelian Requests Authorize`, `Maatwebsite\Excel\Concerns\ShouldAutoSize`, `Reports Hpp Journal Consolidation`, `Adversarial Stock Gudang Transfer`, `ManufacturingOrder`, `.compute`, `Permission Role Branch Tax`, `WarehouseConfirmationFeatureTest.php`, `CustomerReceipt`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `DataMasterCrudTest.php`, `Warehouse Module`, `Phase4 Surat Jalan Schedule`, `Illuminate\Support\Facades\DB`, `Livewire Auth Password Illuminate`, `Pdf Preview Generation Required`, `Adversarial Manufacturing Material Order`, `QualityControlPartialTest`, `Phase2 Order Sale Delivery`, `LedgerControlsAuditTest.php`, `Stock Transfer Item Observer`, `Purchase Flow Comprehensive`, `Sales Phase6 P6 Exports`, `Search Remote Controls Label`, `SaleOrderMultiWarehouseTest.php`, `Manufacturing Journal Resolve Coa`, `Phase3 Quotation Lifecycle Api`, `Resource Sorting First Newest`, `ReconcileHistoricalDataCommand.php`, `Control Internal Verification Context`, `Order Module`, `StockAdjustmentTest.php`, `BladeDeliveryScheduleWorkflowTest`, `Order Delivery Valuation Document`, `StockFixtures.php`, `Landed Cost V2 Purchasing`, `QualityControlService.php`, `Product Coa Mappings Default`, `App\Models\Product`, `Payment Vendor Purchasing Workflow`, `BladeMaterialIssueWorkflowTest`, `stkContext`, `Inventory Control Returns Aud`, `Material Issue Manufacturing Plan`, `OrderRequestToPurchaseOrderTest.php`, `DeliveryScheduleTest`, `BillOfMaterialController`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `OverdueStatusPresenter`, `StockMovementObserver`, `PdfRoutesTest.php`, `OrderRequestService`, `Stock Reports Generate Movement`, `Purchase Return Accounting Stock`, `BladeBillOfMaterialWorkflowTest`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `.isSuper`, `CurrencyConversionResolver`, `Customer Receipt Workflow Sales`, `QcBeforeReceiptTest`, `Stock Card Overview Workflow`, `Stock Adjustment Ui Gudang`, `Production Workflow Manufacturing Draft`, `Purchase Receipt Workflow Purchasing`, `Quotation Workflow Sales User`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `Pos Workflow Kasir Cashier`, `Order Frontend Logic`, `Deactivate Products Bulk`, `TaxDefaultResolver`, `Production Plan Factory Static`, `SalesWorkflowTest`, `CustomerReturnTest`, `OrderRequestRegressionTest.php`, `BladePurchaseOrderWorkflowTest`, `PosOrderService.php`, `PurchaseOrderApprovalGuardTest`, `PurchaseReceiptFlowTest`, `InventoryCardExport`, `DeliveryOrderStatusGuardTest`, `Inventory Card Reports Aggregate`, `Api Sale Order So`, `OrderRequestQuantityLockTest`, `Sale Order Quotation Linkage`, `Bill Material Factory Static`, `Bill Material Item Factory`, `Stock Adjustment Item Factory`, `Quotation Order Auth Sale`, `Cross Cabang Product Autofill`, `SuratJalanTest`?**
-  _High betweenness centrality (0.043) - this node is a cross-community bridge._
-- **Should `Product` be split into smaller, more focused modules?**
-  _Cohesion score 0.014483780792105213 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0073323149562560756 - nodes in this community are weakly interconnected._
+- **Why does `Cabang` connect `Illuminate\Foundation\Testing\RefreshDatabase` to `User`, `Surat Jalan & Delivery Flow`, `ProductionPlan`, `Illuminate\Http\RedirectResponse`, `AccountingPeriod`, `Asset COA & Example Seeders`, `PurchaseInvoiceReceiptBackedRepairTest.php`, `PurchaseReceipt`, `stkContext`, `SuratJalan`, `Livewire\Livewire`, `DeliverySchedule`, `Tax Calculation & PO Helpers`, `Factory Item Order Stock`, `ExpenseRequest`, `IncomeStatementServiceTest.php`, `MaterialIssueItem`, `Customer Return Returns Sales`, `Issue Material Observer Observers`, `.setUp`, `FinanceSeedContext`, `Observer Observers Stock Opname`, `Asset Adversarial Boundary Depreciation`, `SaleOrderMultiWarehouseTest.php`, `OrderRequestController.php`, `LegacyInventoryMigrationService`, `ProductFactory`, `Adversarial Stock Gudang Transfer`, `OrderRequest`, `Permission Role Branch Tax`, `AuditRemediationBugFixesTest`, `CashBankController.php`, `Product`, `Return Customer Workflow Sales`, `Invoice Purchase Number ERP`, `ManufacturingFixtures.php`, `SaleOrderRejectGuardTest`, `DataMasterCrudTest.php`, `PurchaseReturnController.php`, `Warehouse Module`, `StockTransfer`, `Illuminate\Support\Facades\Auth`, `Pdf Preview Generation Required`, `ReturnProduct`, `CashBankDemoSeeder.php`, `Customer Receipt Phase5 Controls`, `stkWarehouse`, `Balance Sheet Classic Layout`, `CustomerAuditCommandsTest.php`, `Purchase Receipt Observer Observers`, `Phase2 Order Sale Delivery`, `Purchase Flow Comprehensive`, `Illuminate\Database\Eloquent\Model`, `Ageing Reports Pdf Export`, `Sales Phase6 P6 Exports`, `CashBankService`, `Cash Flow Receipt Item`, `Profit Loss Multi Division`, `DeliveryOrderController.php`, `sync_unpaid_v2_20261211.php`, `Control Internal Verification Context`, `Order Module`, `Document Print Builder Controls`, `BladeDeliveryScheduleWorkflowTest`, `Order Delivery Valuation Document`, `LedgerMixedScenarioAuditTest.php`, `DeliverySchedulePermissionTest`, `DocumentPrintTemplatesTest.php`, `StockFixtures.php`, `AccountReceivableSummaryQueryTest.php`, `DocumentNumberService`, `PurchaseInvoiceCancellationTest`, `CustomerReturnTest`, `Payment Vendor Flow Status`, `BladeMaterialIssueWorkflowTest`, `OverdueInvoiceNotificationTest.php`, `Illuminate\Http\JsonResponse`, `QualityControl`, `BladeOrderRequestWorkflowTest`, `Material Issue Manufacturing Plan`, `Ledger Controls Must Closed`, `BalanceSheetService`, `Document Numbering Controls Num`, `Return Purchase Workflow Purchasing`, `Surat Jalan Invoice Workflow`, `PhpOffice\PhpSpreadsheet\Worksheet\Worksheet`, `PdfRoutesTest.php`, `Dashboard Owner Dash Pending`, `BladeUserWorkflowTest`, `Purchase Return Accounting Stock`, `Legacy V1`, `BladeBillOfMaterialWorkflowTest`, `Armada Master User Driver`, `Order Delivery Workflow Sales`, `Source Delivery Order Hardening`, `OrderRequestRegressionTest.php`, `LegacyV1TargetResolver`, `Customer Receipt Workflow Sales`, `Voucher Factory Static Approved`, `OrderRequestService`, `Stock Card Overview Workflow`, `Purchase Receipt Workflow Purchasing`, `QuotationToSaleOrderPhase1Test.php`, `BladeSalesOrderWorkflowTest`, `QuotationApprovalLevelingTest.php`, `ProfitLossMultiDivisionService.php`, `Document Code Generation ERP`, `Pos Workflow Kasir Cashier`, `AuditRemediationBugFixesPhase4And5Test`, `Order Frontend Logic`, `AccountingPeriodUiTest.php`, `SyncArApCommandTest.php`, `Delivery Schedule Factory Static`, `Financial Workflow Finance Balance`, `AccountingPeriodClosingTest.php`, `CustomerReceiptReferenceProofTest.php`, `AccountingTaxTest`, `StockTransferReceiveShortageTest.php`, `DeliveryWorkflowTest`, `OperationalAuditStage5Test`, `Asset Transfer Workflow User`, `CashBankService`, `IncomeStatementPdfExport`, `Illuminate\Support\Str`, `Asset Depreciation Workflow User`, `Asset Disposal Workflow User`, `DeliveryOrderStatusGuardTest`, `AssetDepreciationService`, `BladeWarehouseTest`, `MasterDataReadiness.php`, `FinanceAndAccountingIntegrityP0Test`, `Sale Order Quotation Linkage`, `FinanceAuditTest.php`, `AssetMasterManagementTest`, `OperationalAuditStage4Test`, `App\Models\DeliveryOrder`, `Cross Cabang Product Autofill`, `Journal Links Source Document`, `OrderRequestQuantityLockTest`, `Balance Sheet Page`, `QaEvidenceRbacAccessTest`?**
+  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Should `ProductionPlan` be split into smaller, more focused modules?**
+  _Cohesion score 0.017077175697865352 - nodes in this community are weakly interconnected._

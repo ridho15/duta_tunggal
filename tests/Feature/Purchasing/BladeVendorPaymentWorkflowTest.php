@@ -228,12 +228,18 @@ class BladeVendorPaymentWorkflowTest extends TestCase
             ->assertSee('Cicilan · faktur lunas')
             ->assertSee('USD 600,00');
 
+        // Voucher cicilan yang fakturnya sudah lunas pindah ke tab Lunas (Ko Handy 20 Des 2026)
+        $this->get(route('pembelian.payments.index', ['tab' => 'paid']))->assertOk()->assertSee('LEGACY-VP-TEST-0065');
+        $this->get(route('pembelian.payments.index', ['tab' => 'partial']))->assertOk()->assertDontSee('LEGACY-VP-TEST-0065');
+
         // Faktur belum lunas: label "Sebagian" tetap.
         \Illuminate\Support\Facades\DB::table('invoices')->where('id', $invoice->id)->update(['status' => 'partially_paid']);
         $this->actingAs($this->user)->get(route('pembelian.payments.show', $payment))
             ->assertOk()
             ->assertDontSee('Cicilan · faktur sudah lunas')
             ->assertSee('Menunggu pelunasan penuh');
+        $this->get(route('pembelian.payments.index', ['tab' => 'partial']))->assertOk()->assertSee('LEGACY-VP-TEST-0065');
+        $this->get(route('pembelian.payments.index', ['tab' => 'paid']))->assertOk()->assertDontSee('LEGACY-VP-TEST-0065');
 
         $this->actingAs($this->user)->get(route('pembelian.payments.pdf', $payment))->assertOk();
     }

@@ -50,6 +50,8 @@ class SuratJalanController extends Controller
             'terbit' => SuratJalan::where('status', SuratJalan::STATUS_ISSUED)->count(),
             'draft' => SuratJalan::where('status', SuratJalan::STATUS_DRAFT)->count(),
             'dibatalkan' => SuratJalan::where('status', SuratJalan::STATUS_CANCELLED)->count(),
+            // Barang sudah terkirim (SJ terbit) tetapi belum ditagih: kontrol penjualan (Ko Handy 19 Des 2026)
+            'belum_invoice' => SuratJalan::where('status', SuratJalan::STATUS_ISSUED)->invoiced(false)->count(),
         ];
 
         $query = SuratJalan::with([
@@ -67,6 +69,8 @@ class SuratJalanController extends Controller
             $query->where('status', SuratJalan::STATUS_DRAFT);
         } elseif ($tab === 'dibatalkan') {
             $query->where('status', SuratJalan::STATUS_CANCELLED);
+        } elseif ($tab === 'belum_invoice') {
+            $query->where('status', SuratJalan::STATUS_ISSUED)->invoiced(false);
         }
 
         // Filter cabang
@@ -93,9 +97,11 @@ class SuratJalanController extends Controller
         }
 
         $suratJalans = $query->paginate(15)->withQueryString();
+        $uninvoicedIds = SuratJalan::whereIn('id', $suratJalans->pluck('id'))
+            ->where('status', SuratJalan::STATUS_ISSUED)->invoiced(false)->pluck('id')->all();
         $cabangs = Cabang::where('status', true)->get();
 
-        return view('penjualan.sj.index', compact('suratJalans', 'counts', 'tab', 'search', 'cabangs', 'cabangId'));
+        return view('penjualan.sj.index', compact('suratJalans', 'uninvoicedIds', 'counts', 'tab', 'search', 'cabangs', 'cabangId'));
     }
 
     /**

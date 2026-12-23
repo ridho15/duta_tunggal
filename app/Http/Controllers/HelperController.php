@@ -870,9 +870,9 @@ class HelperController extends Controller
 
     public static function cetakPO($purchaseOrder)
     {
-        $pdf = Pdf::loadView('pdf.purchase-order', [
-            'purchaseOrder' => $purchaseOrder
-        ]);
+        // A5 bila muat, selain itu A4 berlanjut (sama dengan Invoice & Surat Jalan, Ko Handy 19 Des 2026)
+        $pdf = \App\Support\AdaptivePaper::render('pdf.purchase-order', ['purchaseOrder' => $purchaseOrder]);
+
         return $pdf->stream('PO-' . $purchaseOrder->po_number . '.pdf');
     }
 

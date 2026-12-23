@@ -645,6 +645,7 @@ class CreditNoteController extends Controller
             'invoice' => $invoice,
             'doc' => $doc,
             'replacement' => $data + ['number' => $creditNote->replacement_number],
+            'inklusif' => request()->boolean('inklusif'),   // versi tanpa DPP & PPN
         ]);
 
         return $pdf->stream('Invoice_Penjualan_'.str_replace('/', '-', $creditNote->replacement_number).'.pdf');

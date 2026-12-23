@@ -62,7 +62,44 @@
                 </svg>
                 <span>Cetak Faktur (PDF)</span>
             </a>
+            <a
+                href="{{ route('penjualan.invoices.pdf', ['invoice' => $invoice->id, 'inklusif' => 1]) }}"
+                target="_blank"
+                title="Harga sudah termasuk pajak, tanpa DPP & PPN"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs shadow-xs transition"
+            >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke-width="1.8"></path>
+                    <rect x="6" y="14" width="12" height="8" rx="1" stroke-width="1.8"></rect>
+                </svg>
+                <span>Cetak Tanpa PPN</span>
+            </a>
             @endaccessRoute
+
+            @php
+                // Reprint Invoice final sales (Ko Handy 21 Des 2026): Invoice Pengganti terakhir setelah retur net sales, tanpa baris retur
+                $finalNote = \App\Models\CreditNote::query()->where('invoice_id', $invoice->id)
+                    ->where('status', \App\Models\CreditNote::STATUS_ISSUED)->where('net_sales', true)
+                    ->whereNotNull('replacement_number')->latest('id')->first();
+            @endphp
+            @if ($finalNote)
+            @accessRoute('penjualan.credit-notes.replacementPdf')
+            @foreach ([[false, 'Reprint Invoice Final'], [true, 'Reprint Final Tanpa PPN']] as [$noTax, $label])
+            <a
+                href="{{ route('penjualan.credit-notes.replacementPdf', array_filter(['creditNote' => $finalNote->id, 'inklusif' => $noTax ? 1 : null])) }}"
+                target="_blank"
+                title="Invoice {{ $finalNote->replacement_number }}: nilai akhir setelah retur, tanpa baris retur, untuk customer"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold text-xs shadow-xs transition"
+            >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" stroke-width="1.8"></path>
+                    <rect x="6" y="14" width="12" height="8" rx="1" stroke-width="1.8"></rect>
+                </svg>
+                <span>{{ $label }} ({{ $finalNote->replacement_number }})</span>
+            </a>
+            @endforeach
+            @endaccessRoute
+            @endif
 
             @if($remainingAmount > 0 && ! $isCancelled)
                 @accessRoute('penjualan.receipts.create')

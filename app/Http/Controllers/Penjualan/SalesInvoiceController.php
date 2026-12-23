@@ -497,7 +497,7 @@ class SalesInvoiceController extends Controller
      */
     public function cancel(Request $request, Invoice $invoice, \App\Services\SalesInvoiceCancellation $cancellation): RedirectResponse
     {
-        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user())) {
+        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user()) && ! \App\Support\Access::grantsCurrentRoute($request->user())) {
             abort(403, 'Pembatalan faktur hanya untuk Finance Manager, Owner, atau Super Admin.');
         }
         $data = $request->validateWithBag('cancelInvoice', ['reason' => ['required', 'string', 'min:10', 'max:500']], [
@@ -529,7 +529,9 @@ class SalesInvoiceController extends Controller
         $invoice->loadMissing(['invoiceItem.product.uom', 'cabang']);
 
         // A5 bila muat, selain itu A4 (berlanjut) — printer dot matrix.
-        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', compact('invoice'));
+        // ?inklusif=1: versi tanpa DPP & PPN, harga sudah termasuk pajak (Ko Handy 21 Des 2026)
+        $inklusif = request()->boolean('inklusif');
+        $pdf = \App\Support\AdaptivePaper::render('pdf.sale-order-invoice', compact('invoice', 'inklusif'));
 
         return $pdf->stream("Invoice-Penjualan-{$invoice->invoice_number}.pdf");
     }

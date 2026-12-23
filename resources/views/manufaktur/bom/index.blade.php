@@ -193,7 +193,7 @@
                                 <div class="text-[11px] text-gray-400 font-mono">SKU: {{ $bom->product?->sku ?? '-' }}</div>
                             </td>
                             <td class="py-3 px-4 text-center font-bold text-gray-900">
-                                {{ rtrim(rtrim((string) $bom->quantity, '0'), '.') }}
+                                {{ plainQty($bom->quantity) }}
                                 <span class="text-gray-500 font-normal text-[11px]">{{ $bom->uom?->name ?? 'Pcs' }}</span>
                             </td>
                             <td class="py-3 px-4 text-center">

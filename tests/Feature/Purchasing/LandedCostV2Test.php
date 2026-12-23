@@ -133,6 +133,29 @@ it('Step 1: biaya tidak masuk HPP dan field lama other_fee tetap beban 6100 (per
         ->and((float) $this->a->fresh()->cost_price)->toBe(1000.0);
 });
 
+it('biaya tanpa Masuk HPP saat 6100 akun induk: wajib pilih akun beban, lalu jurnal ke akun itu (PINV-20261218-0001)', function () {
+    $child = ChartOfAccount::firstOrCreate(['code' => '6100.09'], ['name' => 'Biaya Lain-lain', 'type' => 'Expense', 'is_active' => true, 'opening_balance' => 0]);
+    $child->forceFill(['parent_id' => $this->expense->id])->saveQuietly();
+    $num = 'SUP-LC2-' . uniqid();
+    $payload = [
+        'supplier_id' => $this->ctx['supplier']->id, 'purchase_receipts' => [$this->receipt->id], 'supplier_invoice_number' => $num,
+        'invoice_date' => now()->toDateString(), 'due_date' => now()->addDays(30)->toDateString(), 'action' => 'save_and_post',
+        'fees' => [['name' => 'Materai', 'amount' => 10000, 'masuk_hpp' => 0]],
+    ];
+
+    $this->post(route('pembelian.invoices.store'), $payload)->assertSessionHasErrors('expense_coa_id');
+    expect(Invoice::where('supplier_invoice_number', $num)->exists())->toBeFalse();
+
+    $this->post(route('pembelian.invoices.store'), $payload + ['expense_coa_id' => $this->expense->id])->assertSessionHasErrors('expense_coa_id');
+
+    $this->post(route('pembelian.invoices.store'), $payload + ['expense_coa_id' => $child->id])->assertSessionHasNoErrors()->assertSessionMissing('error');
+    $invoice = Invoice::where('supplier_invoice_number', $num)->firstOrFail();
+    $je = JournalEntry::withoutGlobalScopes()->where('source_type', Invoice::class)->where('source_id', $invoice->id)->get();
+    expect($invoice->expense_coa_id)->toBe($child->id)
+        ->and((float) $je->where('coa_id', $child->id)->sum('debit'))->toBe(10000.0)
+        ->and((float) $je->where('coa_id', $this->expense->id)->sum('debit'))->toBe(0.0);
+});
+
 it('Step 1 di draf: ubah biaya supplier lalu posting → hutang termasuk biaya, REF terbentuk saat posting', function () {
     $invoice = lc2Invoice([['name' => 'Handling', 'amount' => 1000, 'masuk_hpp' => 1]], 'save_draft');
     expect(PurchaseCost::count())->toBe(0);

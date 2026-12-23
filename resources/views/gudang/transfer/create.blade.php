@@ -35,7 +35,8 @@
     @endif
 
     {{-- Form --}}
-    <form action="{{ route('gudang.transfer.store') }}" method="POST" id="transferForm" class="space-y-6">
+    <form action="{{ route('gudang.transfer.store') }}" method="POST" id="transferForm" class="space-y-6"
+          x-data="{ sending: false }" @submit="if (sending) { $event.preventDefault(); return; } sending = true; setTimeout(() => $el.querySelectorAll('button[type=submit]').forEach(b => b.disabled = true), 0)">
         @csrf
 
         @if (!empty($prefill) && !old('items'))

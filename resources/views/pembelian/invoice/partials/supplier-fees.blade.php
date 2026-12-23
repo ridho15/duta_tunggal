@@ -30,6 +30,19 @@
                     class="sm:col-span-1 cursor-pointer min-h-10 px-2 rounded-lg text-xs font-bold text-red-700 hover:bg-red-50 active:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Hapus</button>
         </div>
     </template>
+    @php $feeExpenseValue = (string) old('expense_coa_id', isset($invoice) ? ($invoice->expense_coa_id ?? '') : ''); @endphp
+    <label x-show="fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)" x-cloak class="block pt-1">
+        <span class="text-xs font-semibold text-gray-700">Akun beban biaya (untuk biaya tanpa Masuk HPP)</span>
+        <select name="expense_coa_id" :required="fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)" :disabled="! fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)"
+                class="cursor-pointer mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent">
+            <option value="">Pilih akun beban</option>
+            @foreach ($expenseAccounts ?? [] as $a)
+                <option value="{{ $a->id }}" @selected($feeExpenseValue === (string) $a->id)>{{ $a->code }} · {{ $a->name }}</option>
+            @endforeach
+        </select>
+        <span class="block mt-1 text-[11px] text-gray-600">PPN dan PPh jangan diisi di sini. Isi PPN di kolom pajak faktur.</span>
+        @error('expense_coa_id')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
+    </label>
     @foreach ($errors->get('fees.*') as $messages)
         <p class="text-xs text-red-600">{{ $messages[0] }}</p>
     @endforeach

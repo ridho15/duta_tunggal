@@ -61,8 +61,8 @@ class VendorPaymentController extends Controller
         // Live counter per status
         $counts = [
             'semua' => (clone $baseQuery)->count(),
-            'paid' => (clone $baseQuery)->whereIn('status', ['Paid', 'paid'])->count(),
-            'partial' => (clone $baseQuery)->whereIn('status', ['Partial', 'partial'])->count(),
+            'paid' => (clone $baseQuery)->where(fn ($q) => $q->whereIn('status', ['Paid', 'paid'])->orWhere(fn ($s) => $s->settledInstallment()))->count(),
+            'partial' => (clone $baseQuery)->settledInstallment(false)->count(),
             'draft' => (clone $baseQuery)->whereIn('status', ['Draft', 'draft'])->count(),
             'cancelled' => (clone $baseQuery)->whereIn('status', ['Cancelled', 'cancelled'])->count(),
         ];
@@ -87,8 +87,8 @@ class VendorPaymentController extends Controller
 
         // Filter tab
         match ($tab) {
-            'paid' => $query->whereIn('status', ['Paid', 'paid']),
-            'partial' => $query->whereIn('status', ['Partial', 'partial']),
+            'paid' => $query->where(fn ($q) => $q->whereIn('status', ['Paid', 'paid'])->orWhere(fn ($s) => $s->settledInstallment())),
+            'partial' => $query->settledInstallment(false),
             'draft' => $query->whereIn('status', ['Draft', 'draft']),
             'cancelled' => $query->whereIn('status', ['Cancelled', 'cancelled']),
             default => null,

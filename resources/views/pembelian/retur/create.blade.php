@@ -31,6 +31,8 @@
         },
 
         async onSupplierChange(newSupplierId) {
+            newSupplierId = newSupplierId ? String(newSupplierId) : '';
+            if (newSupplierId === String(this.supplierId || '')) return;
             this.supplierId = newSupplierId;
             this.receiptId = '';
             this.availableReceipts = [];
@@ -234,7 +236,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">
                         Pemasok <span class="text-red-500">*</span>
                     </label>
-                    <div @change="onSupplierChange($event.detail)">
+                    <div @change="onSupplierChange($event.detail ?? $event.target.value)">
                         @php
                             $supplierOptions = $suppliers->map(function($s) {
                                 return [

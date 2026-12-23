@@ -37,188 +37,47 @@
                 ? \Carbon\Carbon::parse($purchaseOrder->order_date)->addDays($tempoHutang)->format('d/m/Y')
                 : '-';
     @endphp
+    @php
+        // Kertas mengikuti isi (App\Support\AdaptivePaper, sama dengan Invoice & Surat Jalan): A5 landscape bila muat,
+        // selain itu A4 portrait berlanjut dengan judul kolom berulang. Ramah dot matrix: hitam pekat, tanpa latar abu-abu.
+        $paper = $paper ?? 'a4';
+        $isA5 = $paper === 'a5';
+        $fs = $isA5 ? 7.5 : 8.5;
+    @endphp
     <style>
-        @page {
-            size: A4 landscape;
-            margin: 15mm 20mm;
-            @bottom-right {
-                content: "Hal. " counter(page) " dari " counter(pages);
-                font-size: 9pt;
-                color: #666;
-            }
-        }
-
-        body {
-            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-            font-size: 11px;
-            color: #333;
-            line-height: 1.4;
-        }
-
-        .header-table {
-            width: 100%;
-            border: none;
-            margin-bottom: 5px;
-        }
-
-        .header-table td {
-            border: none;
-            padding: 0;
-            vertical-align: top;
-        }
-
-        .company-name {
-            font-size: 16px;
-            font-weight: bold;
-            margin-bottom: 5px;
-            color: #222;
-        }
-
-        .company-info {
-            font-size: 11px;
-            color: #555;
-        }
-
-        .logo {
-            height: 50px;
-            object-fit: contain;
-        }
-
-        .title-container {
-            text-align: center;
-            margin: 15px 0;
-        }
-
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            display: inline-block;
-            border-bottom: 2px solid #222;
-            padding-bottom: 3px;
-        }
-
-        .info-table {
-            width: 100%;
-            border: none;
-            margin-bottom: 15px;
-        }
-
-        .info-table td {
-            border: none;
-            padding: 4px 8px;
-            vertical-align: top;
-        }
-
-        .info-table td.label {
-            font-weight: bold;
-            width: 130px;
-            color: #555;
-            white-space: nowrap;
-        }
-
-        .items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-        }
-
-        .items-table td.right { white-space: nowrap; }   /* angka uang tidak terlipat (kolom pajak bertambah) */
-        .items-table th,
-        .items-table td {
-            padding: 6px 5px;
-            border: 1px solid #ddd;
-            text-align: left;
-            vertical-align: middle;
-        }
-
-        .items-table th {
-            background-color: #f4f6f8;
-            font-weight: bold;
-            color: #444;
-            font-size: 10px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .right {
-            text-align: right !important;
-        }
-
-        .center {
-            text-align: center !important;
-        }
-
-        .summary-row td {
-            border-top: none;
-            border-bottom: none;
-            padding: 5px 8px;
-            font-size: 11px;
-        }
-
-        .summary-row.total td {
-            border-top: 1px solid #222;
-            border-bottom: 2px solid #222;
-            background-color: #f4f6f8;
-            font-size: 12px;
-            font-weight: bold;
-            color: #111;
-        }
-
-        .asset-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        .asset-table th,
-        .asset-table td {
-            padding: 6px 8px;
-            border: 1px solid #ddd;
-            font-size: 10px;
-        }
-        
-        .asset-table th {
-            background-color: #f4f6f8;
-        }
-
-        .signature-section {
-            margin-top: 40px;
-            width: 100%;
-        }
-
-        .signature-table {
-            width: 100%;
-            border: none;
-        }
-
-        .signature-table td {
-            border: none;
-            text-align: center;
-            width: 50%;
-            vertical-align: bottom;
-            padding: 0;
-        }
-
-        .signature-box {
-            display: inline-block;
-            width: 250px;
-        }
-
-        .signature-img {
-            height: 70px;
-            margin: 10px 0;
-            object-fit: contain;
-        }
-        
-        .signature-name {
-            font-weight: bold;
-            border-top: 1px solid #888;
-            padding-top: 5px;
-            width: 80%;
-            margin: 0 auto;
-        }
+        @page { margin: {{ $isA5 ? '7mm 8mm' : '10mm 11mm 14mm' }}; }
+        body { font-family: "DejaVu Sans", Arial, sans-serif; margin: 0; padding: 0; font-size: {{ $fs }}pt; line-height: 1.25; color: #000; }
+        table { border-collapse: collapse; }
+        .header-table { width: 100%; }
+        .header-table td { border: none; padding: 0; vertical-align: top; }
+        .company-name { font-size: {{ $isA5 ? 11 : 13 }}pt; font-weight: bold; }
+        .company-info { font-size: {{ $fs - 0.5 }}pt; }
+        .doc-title { font-size: {{ $isA5 ? 13 : 16 }}pt; font-weight: bold; letter-spacing: 1px; text-align: right; white-space: nowrap; }
+        .doc-number { font-size: {{ $fs + 1 }}pt; font-weight: bold; text-align: right; }
+        .rule { border-bottom: 1.5px solid #000; margin: {{ $isA5 ? '3px 0 4px' : '5px 0 7px' }}; }
+        .info-table { width: 100%; margin-bottom: {{ $isA5 ? '4px' : '7px' }}; }
+        .info-table td { border: none; padding: 0 4px 1px 0; vertical-align: top; }
+        .info-table td.label { font-weight: bold; white-space: nowrap; width: 1%; }
+        .items-table { width: 100%; margin-bottom: {{ $isA5 ? '4px' : '8px' }}; font-size: 7pt; }
+        .items-table thead { display: table-header-group; }
+        .items-table tr { page-break-inside: avoid; }
+        .items-table th { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: {{ $isA5 ? '2px 2px' : '3px 3px' }}; font-weight: bold; text-align: left; vertical-align: bottom; }
+        .items-table td { border-bottom: 0.5px solid #000; padding: {{ $isA5 ? '2px 2px' : '3px 3px' }}; vertical-align: top; }
+        .items-table td.right { white-space: nowrap; }
+        .right { text-align: right !important; }
+        .center { text-align: center !important; }
+        .summary-row td { border-bottom: none; padding: 1px 2px; }
+        .summary-row.total td { border-top: 1.5px solid #000; font-weight: bold; font-size: {{ $fs + 1 }}pt; }
+        .asset-table { width: 100%; margin-top: 4px; }
+        .asset-table th, .asset-table td { padding: 2px 3px; border-bottom: 0.5px solid #000; font-size: {{ $fs - 0.5 }}pt; }
+        .asset-table th { border-top: 1px solid #000; border-bottom: 1px solid #000; text-align: left; }
+        .signature-section { margin-top: {{ $isA5 ? '6px' : '12px' }}; width: 100%; page-break-inside: avoid; }
+        .signature-table { width: 100%; }
+        .signature-table td { border: none; text-align: center; width: 50%; vertical-align: bottom; padding: 0 6px; }
+        .signature-img { height: {{ $isA5 ? 40 : 55 }}px; margin: 2px 0; }
+        .signature-space { height: {{ $isA5 ? 40 : 55 }}px; }
+        .signature-name { font-weight: bold; border-top: 1px solid #000; padding-top: 2px; margin: 0 20px; }
+        .small { font-size: {{ $fs - 1 }}pt; }
     </style>
 </head>
 
@@ -226,25 +85,21 @@
 
     <table class="header-table">
         <tr>
-            <td style="width: 70%;">
+            <td style="width: 62%;">
                 @php $kop = app(\App\Services\DocumentPrintBuilder::class)->company($purchaseOrder->cabang, false); @endphp
                 <div class="company-name">{{ $kop['name'] }}</div>
-                <div class="company-info">
-                    @foreach ($kop['lines'] as $kopLine){{ $kopLine }}<br>@endforeach
-                </div>
+                <div class="company-info">@foreach ($kop['lines'] as $kopLine)@if (! $loop->first) · @endif<span style="white-space: nowrap;">{{ $kopLine }}</span>@endforeach</div>
             </td>
-            <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+            <td>
+                <div class="doc-title">PURCHASE ORDER</div>
+                <div class="doc-number">{{ $purchaseOrder->po_number }}</div>
             </td>
         </tr>
     </table>
-
-    <div class="title-container">
-        <div class="title">PURCHASE ORDER</div>
-    </div>
+    <div class="rule"></div>
 
     @if ($isImport)
-        <div style="margin-bottom: 10px; font-style: italic; color: #666; font-size: 10px;">
+        <div class="small" style="margin-bottom: 3px; font-style: italic;">
             * Transaksi impor diringkas pada PO. Breakdown fiskal lengkap ditampilkan pada dokumen Purchase Invoice.
         </div>
     @endif
@@ -276,26 +131,31 @@
             <td class="label">Rekening Supplier</td>
             <td>: {{ ($purchaseOrder->supplier && ($purchaseOrder->supplier->nama_bank || $purchaseOrder->supplier->nomor_rekening)) ? trim(($purchaseOrder->supplier->nama_bank ?? '') . ' - ' . ($purchaseOrder->supplier->nomor_rekening ?? '') . ($purchaseOrder->supplier->nama_rekening ? ' (a/n ' . $purchaseOrder->supplier->nama_rekening . ')' : '')) : '-' }}</td>
         </tr>
+        @if (filled($purchaseOrder->note))
+        {{-- Keterangan (opsional) dari form PO ikut tercetak (Ko Handy 21 Des 2026) --}}
+        <tr>
+            <td class="label">Keterangan</td>
+            <td colspan="3">: {!! nl2br(e($purchaseOrder->note)) !!}</td>
+        </tr>
+        @endif
     </table>
 
     <table class="items-table">
         <thead>
             <tr>
                 <th class="center" style="width: 3%;">No</th>
-                <th>Nama Barang</th>
-                <th class="center" style="width: 5%;">Qty</th>
-                <th class="center" style="width: 6%;">Satuan</th>
-                <th class="right" style="width: 9%;">Harga Satuan</th>
-                <th class="right" style="width: 5%;">Disc (%)</th>
-                <th class="right" style="width: 7%;">Disc (Rp)</th>
+                <th style="width: 18%;">Nama Barang</th>
+                <th class="right" style="width: 5%;">Qty</th>
+                <th style="width: 5%;">Sat.</th>
+                <th class="right" style="width: 10%;">Harga Satuan</th>
+                <th class="right" style="width: 9%;">Disc</th>
                 @unless ($isImport)
-                    <th class="center" style="width: 7%;">Tipe Pajak</th>
-                    <th class="right" style="width: 5%;">Tax (%)</th>
-                    <th class="right" style="width: 9%;">Harga Jual (DPP)</th>
-                    <th class="right" style="width: 9%;">DPP Nilai Lain</th>
-                    <th class="right" style="width: 8%;">PPN</th>
+                    <th style="width: 7%;">Pajak</th>
+                    <th class="right" style="width: 10%;">Harga Jual (DPP)</th>
+                    <th class="right" style="width: 10%;">DPP Nilai Lain</th>
+                    <th class="right" style="width: 9%;">PPN</th>
                 @endunless
-                <th class="right" style="width: 9%;">Total</th>
+                <th class="right" style="width: 11%;">Total</th>
             </tr>
         </thead>
         <tbody>
@@ -398,14 +258,12 @@
                 <tr>
                     <td class="center">{{ $index + 1 }}</td>
                     <td>({{ $item->product->sku }}) {{ $item->product->name }}</td>
-                    <td class="center">{{ number_format($quantity, 0, ',', '.') }}</td>
-                    <td class="center">{{ $item->product->uom->name ?? '-' }}</td>
+                    <td class="right">{{ number_format($quantity, 0, ',', '.') }}</td>
+                    <td>{{ $item->product->uom->name ?? '-' }}</td>
                     <td class="right">{{ $formatMoney($unitPrice, $lineCurrencyId) }}</td>
-                    <td class="right">{{ number_format($discount, 2, ',', '.') }}%</td>
-                    <td class="right">{{ $formatMoney($discountAmount, $lineCurrencyId) }}</td>
+                    <td class="right">@if ($discount > 0){{ number_format($discount, 2, ',', '.') }}%<br>{{ $formatMoney($discountAmount, $lineCurrencyId) }}@else - @endif</td>
                     @unless ($isImport)
-                        <td class="center">{{ $taxType }}</td>
-                        <td class="right">{{ number_format($displayRate, 2, ',', '.') }}%</td>
+                        <td>{{ $taxType }}<br>{{ number_format($displayRate, 2, ',', '.') }}%</td>
                         <td class="right">{{ $formatMoney($itemDPP, $lineCurrencyId) }}</td>
                         <td class="right">{{ $itemDppNilaiLain !== null ? $formatMoney($itemDppNilaiLain, $lineCurrencyId) : '-' }}</td>
                         <td class="right">{{ $formatMoney($itemPPN, $lineCurrencyId) }}</td>
@@ -416,11 +274,11 @@
 
             {{-- Summary Breakdown --}}
             <tr class="summary-row">
-                <td colspan="{{ $isImport ? 7 : 12 }}" class="right">Subtotal Bruto</td>
+                <td colspan="{{ $isImport ? 6 : 10 }}" class="right">Subtotal Bruto</td>
                 <td class="right">{{ $formatMoney($totalBruto, $headerCurrencyId) }}</td>
             </tr>
             <tr class="summary-row">
-                <td colspan="{{ $isImport ? 7 : 12 }}" class="right">Total Diskon</td>
+                <td colspan="{{ $isImport ? 6 : 10 }}" class="right">Total Diskon</td>
                 <td class="right">({{ $formatMoney($totalDiskon, $headerCurrencyId) }})</td>
             </tr>
             <tr class="summary-row">
@@ -432,36 +290,36 @@
                         default => '',
                     };
                 @endphp
-                <td colspan="{{ $isImport ? 7 : 12 }}" class="right">Sub Total setelah diskon{{ $subLabel }}</td>
+                <td colspan="{{ $isImport ? 6 : 10 }}" class="right">Sub Total setelah diskon{{ $subLabel }}</td>
                 <td class="right">{{ $formatMoney($totalAfterDiskon, $headerCurrencyId) }}</td>
             </tr>
             @unless ($isImport)
                 {{-- Urutan seperti Faktur Pajak: Harga Jual (tanpa PPN) → DPP Nilai Lain → PPN 12% → Grand Total --}}
                 <tr class="summary-row">
-                    <td colspan="12" class="right">Harga Jual / DPP (tanpa PPN)</td>
+                    <td colspan="10" class="right">Harga Jual / DPP (tanpa PPN)</td>
                     <td class="right">{{ $formatMoney($totalDPP, $headerCurrencyId) }}</td>
                 </tr>
                 @if ($hasNilaiLain)
                     <tr class="summary-row">
-                        <td colspan="12" class="right">DPP Nilai Lain (11/12 × Harga Jual{{ $hasOtherTax ? ', barang tarif 12%' : '' }})</td>
+                        <td colspan="10" class="right">DPP Nilai Lain (11/12 × Harga Jual{{ $hasOtherTax ? ', barang tarif 12%' : '' }})</td>
                         <td class="right">{{ $formatMoney($totalDppNilaiLain, $headerCurrencyId) }}</td>
                     </tr>
                 @endif
                 <tr class="summary-row">
-                    <td colspan="12" class="right">{{ $hasNilaiLain && ! $hasOtherTax ? 'PPN 12% × DPP Nilai Lain' : 'PPN' }}</td>
+                    <td colspan="10" class="right">{{ $hasNilaiLain && ! $hasOtherTax ? 'PPN 12% × DPP Nilai Lain' : 'PPN' }}</td>
                     <td class="right">{{ $formatMoney($totalPPN, $headerCurrencyId) }}</td>
                 </tr>
             @endunless
             <tr class="summary-row total">
-                <td colspan="{{ $isImport ? 7 : 12 }}" class="right">GRAND TOTAL</td>
+                <td colspan="{{ $isImport ? 6 : 10 }}" class="right">GRAND TOTAL</td>
                 <td class="right">{{ $formatMoney($grandTotal, $headerCurrencyId) }}</td>
             </tr>
         </tbody>
     </table>
 
     @if ($purchaseOrder->is_asset)
-        <div style="margin-top: 25px;">
-            <h4 style="margin-bottom: 8px; color: #444;">INFORMASI ASET</h4>
+        <div style="margin-top: 6px; page-break-inside: avoid;">
+            <div style="font-weight: bold;">INFORMASI ASET</div>
             <table class="asset-table">
                 <thead>
                     <tr>
@@ -512,18 +370,16 @@
             <tr>
                 @foreach ([['Dibuat Oleh,', $made, 'Staff Purchasing'], ['Disetujui Oleh,', $ok, 'Direktur']] as [$label, $s, $fallback])
                     <td>
-                        <div class="signature-box">
-                            <p style="margin-bottom: 10px;">{{ $label }}</p>
-                            @if ($s['img'])
-                                <img src="{{ $s['img'] }}" class="signature-img" alt="">
-                            @else
-                                <div style="height: 70px; margin: 10px 0;"></div>
-                            @endif
-                            <div class="signature-name">{{ $s['name'] ?? $fallback }}</div>
-                            @if ($s['at'])
-                                <div style="font-size: 7.5px; color: #6b7280;">Ditandatangani digital {{ $s['at']->translatedFormat('d M Y H:i') }}</div>
-                            @endif
-                        </div>
+                        <div>{{ $label }}</div>
+                        @if ($s['img'])
+                            <img src="{{ $s['img'] }}" class="signature-img" alt="">
+                        @else
+                            <div class="signature-space"></div>
+                        @endif
+                        <div class="signature-name">{{ $s['name'] ?? $fallback }}</div>
+                        @if ($s['at'])
+                            <div class="small">Ditandatangani digital {{ $s['at']->translatedFormat('d M Y H:i') }}</div>
+                        @endif
                     </td>
                 @endforeach
             </tr>

@@ -89,24 +89,44 @@ class PendingApprovalService
         $docs = $this->scan(SaleOrder::query()->with('customer')->where('status', 'request_approve')
             ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId)), 'created_at');
 
-        $rows = $docs->filter(fn (SaleOrder $so) => $this->approvalControl->canApproveSaleOrder($user, $so)['allowed'])
-            ->map(function (SaleOrder $so) use ($user) {
-                $reason = $this->saleOrderReason($so);
+        if ($docs->isNotEmpty() && $user->hasRole(ApprovalControlService::CASHIER_ROLE)) {
+            $docs->loadMissing(['saleOrderItem.product.productCategory', 'quotation.quotationItem']);
+        }
 
-                return $this->row(
-                    $so->so_number,
-                    $so->customer?->name,
-                    (float) $so->total_amount,
-                    $so->request_approve_at ?? $so->created_at,
-                    route('penjualan.so.show', $so),
-                    $reason,
-                    route('penjualan.so.approve', $so),
-                    $this->action($user, 'penjualan.so.reject', $so),
-                    'reason',
-                    // Server mewajibkan alasan hanya untuk plafon kredit terlampaui dan COD belum diverifikasi kasir.
-                    str_contains($reason, 'Plafon kredit') || str_contains($reason, 'COD'),
-                );
-            });
+        $today = Carbon::today();
+        $allowed = $this->approvalControl->withRuleCache(fn () => $docs->filter(
+            fn (SaleOrder $so) => $this->approvalControl->canApproveSaleOrder($user, $so)['allowed']
+        ))
+            ->sortByDesc(function (SaleOrder $so) use ($today) {
+                $since = $so->request_approve_at ?? $so->created_at;
+
+                return $since ? (int) Carbon::parse($since)->copy()->startOfDay()->diffInDays($today) : 0;
+            })
+            ->values();
+
+        // Hanya 5 baris teratas yang tampil di dashboard: cek alasan (kredit/batas harga) cukup untuk 5 baris itu agar tidak N+1 ke 300 SO.
+        $topDocs = $allowed->take(self::ROWS_PER_TYPE);
+        if ($topDocs->isNotEmpty()) {
+            $topDocs->loadMissing(['saleOrderItem.product.productCategory', 'quotation.quotationItem']);
+        }
+
+        $rows = $allowed->map(function (SaleOrder $so, int $index) use ($user) {
+            $reason = $index < self::ROWS_PER_TYPE ? $this->saleOrderReason($so) : null;
+
+            return $this->row(
+                $so->so_number,
+                $so->customer?->name,
+                (float) $so->total_amount,
+                $so->request_approve_at ?? $so->created_at,
+                route('penjualan.so.show', $so),
+                $reason,
+                route('penjualan.so.approve', $so),
+                $this->action($user, 'penjualan.so.reject', $so),
+                'reason',
+                // Server mewajibkan alasan hanya untuk plafon kredit terlampaui dan COD belum diverifikasi kasir.
+                $reason !== null && (str_contains($reason, 'Plafon kredit') || str_contains($reason, 'COD')),
+            );
+        });
 
         return $this->group('so', 'Pesanan penjualan (SO)', $rows, $docs, route('penjualan.so.index', ['status' => 'request_approve']), 'Buka SO');
     }
@@ -116,7 +136,7 @@ class PendingApprovalService
     {
         $reasons = [];
         if ($so->customer && $so->customer->tipe_pembayaran === 'Kredit'
-            && ! $this->creditValidation->canCustomerMakePurchase($so->customer, (float) $so->grandTotal())['can_purchase']) {
+            && ! $this->creditValidation->canCustomerMakePurchase($so->customer, (float) $so->grandTotal(), false)['can_purchase']) {
             $reasons[] = 'Plafon kredit terlampaui atau ada tagihan lewat jatuh tempo';
         }
         if ($so->priceLimitViolations() !== []) {
@@ -217,7 +237,7 @@ class PendingApprovalService
             return null;
         }
 
-        $docs = $this->scan(OrderRequest::query()->with('createdBy')->where('status', 'request_approve'), 'created_at');
+        $docs = $this->scan(OrderRequest::query()->with(['createdBy', 'orderRequestItem'])->where('status', 'request_approve'), 'created_at');
 
         $rows = $docs->map(fn (OrderRequest $or) => $this->row(
             $or->request_number,

@@ -44,11 +44,10 @@ class DocumentPrintBuilder
         $email = self::global('company_email') ?? self::DEFAULT_COMPANY_EMAIL;
         $banks = $this->banks($cabang?->rekening) ?: $this->banks(json_decode((string) self::global('company_bank_accounts'), true));
 
-        $logo = public_path('logo_duta_tunggal.png');
-
         return [
             'name' => $name,
-            'branch' => self::clean($cabang?->nama),
+            // Nama cabang yang sama dengan nama perusahaan tidak dicetak ulang (kop jadi dobel)
+            'branch' => self::sameName(self::clean($cabang?->nama), $name) ? null : self::clean($cabang?->nama),
             'address' => $address,
             'npwp' => $npwp,
             'phone' => $phone,
@@ -60,8 +59,16 @@ class DocumentPrintBuilder
                 $email ? "Email: {$email}" : null,
                 $npwp ? "NPWP: {$npwp}" : null,
             ])),
-            'logo' => is_file($logo) ? $logo : null,
+            // Kop memakai nama PT tertulis saja, tanpa logo (Ko Handy 18 Des 2026: logo + nama terbaca dobel)
+            'logo' => null,
         ];
+    }
+
+    private static function sameName(?string $a, ?string $b): bool
+    {
+        $norm = fn (?string $s) => preg_replace('/^(pt|cv)\b|[^a-z0-9]/', '', strtolower(trim((string) $s)));
+
+        return $a !== null && $norm($a) === $norm($b);
     }
 
     /** DRAFT / DIBATALKAN / null menurut status dokumen. */
@@ -80,8 +87,8 @@ class DocumentPrintBuilder
         $customer = $invoice->customer;
         $creditNotes = $this->issuedCreditNotes($invoice);
         $creditTotal = round((float) $creditNotes->sum('total'), 2);
-        // Tempo = kredit term customer (Master Customer, hari); cadangan: selisih tanggal invoice dan jatuh tempo.
-        $tempo = $customer && (int) $customer->tempo_kredit > 0
+        // Tempo ikut termin kredit customer (Ko Handy 18 Des 2026); tanpa termin: selisih tanggal invoice ke jatuh tempo
+        $tempo = (int) ($customer?->tempo_kredit ?? 0) > 0
             ? (int) $customer->tempo_kredit
             : ($invoice->due_date && $invoice->invoice_date
                 ? (int) Carbon::parse($invoice->invoice_date)->diffInDays(Carbon::parse($invoice->due_date), false)

@@ -124,6 +124,12 @@
                                 'reject' => ['badge' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-500', 'label' => 'Ditolak · Revisi'],
                                 default => ['badge' => 'bg-gray-50 text-gray-700 border-gray-200', 'dot' => 'bg-gray-400', 'label' => ucfirst($so->status)],
                             };
+                            // SO disetujui yang seluruh barangnya sudah ber-DO tidak lagi "Siap buat DO" (Ko Handy 20 Des 2026)
+                            if ($so->status === 'approved' && $ordered > 0 && $available <= 0) {
+                                $statusConfig['label'] = 'DO lengkap';
+                            } elseif ($so->status === 'approved' && $ordered > 0 && $available < $ordered) {
+                                $statusConfig['label'] = 'Sebagian DO';
+                            }
                             // SO COD yang sudah disetujui tapi belum diverifikasi kasir: DO terkunci sampai kasir verifikasi.
                             $waitsCashier = in_array($so->status, \App\Models\SaleOrder::DELIVERABLE_STATUSES, true) && $so->isCod() && ! $so->isCashierApproved();
                             if ($waitsCashier) {
@@ -257,6 +263,11 @@
                         'reject' => ['badge' => 'bg-rose-50 text-rose-700 border-rose-200', 'dot' => 'bg-rose-500', 'label' => 'Ditolak'],
                         default => ['badge' => 'bg-gray-50 text-gray-700 border-gray-200', 'dot' => 'bg-gray-400', 'label' => ucfirst($so->status)],
                     };
+                    if ($so->status === 'approved' && $ordered > 0 && $available <= 0) {
+                        $statusConfigMob['label'] = 'DO lengkap';
+                    } elseif ($so->status === 'approved' && $ordered > 0 && $available < $ordered) {
+                        $statusConfigMob['label'] = 'Sebagian DO';
+                    }
                 @endphp
                 <div class="p-4 hover:bg-gray-50/80 transition-colors">
                     <div class="flex justify-between items-center">

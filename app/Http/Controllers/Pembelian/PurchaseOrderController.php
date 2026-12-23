@@ -79,6 +79,7 @@ class PurchaseOrderController extends Controller
             'partially_received' => (clone $baseQuery)->where('status', 'partially_received')->count(),
             'completed' => (clone $baseQuery)->where('status', 'completed')->count(),
             'closed' => (clone $baseQuery)->whereIn('status', ['closed', 'cancelled', 'canceled'])->count(),
+            'belum_invoice' => (clone $baseQuery)->uninvoiced()->count(),
         ];
 
         // Hitung 4 KPI utama
@@ -99,6 +100,7 @@ class PurchaseOrderController extends Controller
             'partially_received' => $query->where('status', 'partially_received'),
             'completed' => $query->where('status', 'completed'),
             'closed' => $query->whereIn('status', ['closed', 'cancelled', 'canceled']),
+            'belum_invoice' => $query->uninvoiced(),
             default => $query,
         };
 
@@ -992,7 +994,7 @@ class PurchaseOrderController extends Controller
     private function guardPurchasePriceAccess(): void
     {
         abort_unless(
-            MenuAccess::canSeePurchasePrices(Auth::user()),
+            MenuAccess::canSeePurchasePrices(Auth::user()) || \App\Support\Access::grantsCurrentRoute(Auth::user()),
             403,
             'Pesanan Pembelian memuat harga sehingga tidak dapat dibuka oleh staf gudang. Gunakan menu Terima Barang untuk daftar barang yang akan diterima.'
         );

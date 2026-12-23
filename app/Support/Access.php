@@ -23,6 +23,8 @@ class Access
 
     private static ?array $routeIndex = null;
 
+    private static ?bool $hasOverridesTable = null;
+
     // ------------------------------------------------------------------ katalog
 
     /** @return array<string, array> [section => [label, icon, pages => [pageKey => page]]] */
@@ -264,6 +266,20 @@ class Access
         return array_values(array_unique($keys));
     }
 
+    /**
+     * Centang di Peran & Hak Akses untuk route yang sedang dibuka. Dipakai pemeriksaan lama berbasis peran/izin teknis
+     * di controller supaya centang Owner benar-benar berlaku (Fadhlan/Sales Manager tidak bisa Sesi Opname Baru, 21 Des 2026).
+     */
+    public static function grantsCurrentRoute(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+        $key = self::keyForRoute(request()->route()?->getName());
+
+        return $key !== null && self::explicitlyGranted($user, $key);
+    }
+
     /** User tanpa peran dan tanpa akses khusus: tidak diatur checklist (aturan lama per halaman berlaku). */
     public static function unmanaged(User $user): bool
     {
@@ -380,7 +396,8 @@ class Access
     /** @return array<string, bool> [kunci => true tambah / false cabut] */
     public static function overrides(User $user): array
     {
-        if (! Schema::hasTable('user_access_overrides')) {
+        self::$hasOverridesTable ??= Schema::hasTable('user_access_overrides');
+        if (! self::$hasOverridesTable) {
             return [];
         }
 
@@ -392,6 +409,7 @@ class Access
     {
         self::$cache = [];
         self::$defaultsCache = [];
+        self::$hasOverridesTable = null;
         app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
     }
 

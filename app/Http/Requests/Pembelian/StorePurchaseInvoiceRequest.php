@@ -36,6 +36,7 @@ class StorePurchaseInvoiceRequest extends FormRequest
             'fees.*.name' => 'nullable|string|max:100',
             'fees.*.amount' => 'nullable|numeric|min:0',
             'fees.*.masuk_hpp' => 'nullable|boolean',
+            'expense_coa_id' => 'nullable|integer',
             'notes' => 'nullable|string|max:1000',
             'action' => 'nullable|string|in:save_draft,save_and_post',
             'items' => 'nullable|array',

@@ -212,12 +212,22 @@ class CoretaxFakturExport
         foreach ($invoice->invoiceItem as $item) {
             $product = $item->product;
             $qty = (float) $item->quantity;
-            $parts = $item->breakdown();
-            $dpp = (float) $parts['dpp'];
-            // Harga sebelum diskon tanpa PPN: harga bruto x (DPP / nilai bersih). Pada faktur inklusif nilai bersih
-            // = total baris (termasuk PPN), pada eksklusif = DPP. Diskon baris jadi kolom Total Diskon di Coretax.
-            $net = (float) $parts['gross'] - (float) $parts['discount_amount'];
-            $grossDpp = (float) $parts['discount_amount'] > 0 && $net > 0 ? (float) $parts['gross'] * $dpp / $net : $dpp;
+            $bd = $item->breakdown();
+            $dpp = (float) $bd['dpp'];
+            // DPP sebelum diskon: diskon baris ikut ke kolom Total Diskon Coretax (Ko Handy 18 Des 2026)
+            $netGross = (float) $bd['gross'] - (float) $bd['discount_amount'];
+            $grossDpp = $dpp;
+            if ((float) $bd['discount_amount'] > 0 && $netGross > 0) {
+                if (abs($netGross - $dpp) <= 0.01) {
+                    $grossDpp = round((float) $bd['gross'], 2); // Eksklusif: harga sudah DPP
+                } elseif ($dpp > 0 && abs($netGross - (float) $bd['total']) <= 0.01) {
+                    // Inklusif: harga termasuk PPN, dibagi tarif efektif baris (total / DPP)
+                    $effRate = round(((float) $bd['total'] - $dpp) / $dpp, 4);
+                    $grossDpp = round((float) $bd['gross'] / (1 + $effRate), 2);
+                } else {
+                    $grossDpp = round($dpp * (float) $bd['gross'] / $netGross, 2);
+                }
+            }
             $ppn = $facility ? $facilityPpn($dpp) : (float) $item->tax_amount;
             $itemRate = $facility ? $rate : (float) $item->tax_rate;
             if ($qty <= 0 || $dpp <= 0) {
@@ -320,14 +330,14 @@ class CoretaxFakturExport
     {
         $nilaiLain = self::isNilaiLain($rate);
         $dpp = round($dpp, 2);
-        // Coretax menghitung DPP = Harga Satuan (2 desimal) x Jumlah - Total Diskon. Harga satuan = harga sebelum diskon
-        // (tanpa PPN), Total Diskon = selisihnya dengan DPP faktur, sehingga DPP Coretax sama persis dengan DPP faktur.
-        // Tanpa diskon: harga DPP/qty yang tidak habis dibagi (mis. 92.666,666..) dibulatkan ke atas 2 desimal dan
-        // kelebihannya ditulis sebagai Total Diskon (selisih Rp 1 kasus 15 Des 2026).
+        // Harga Satuan = DPP sebelum diskon / qty; Total Diskon = diskon faktur (+ sisa pembulatan harga), DPP tetap = DPP faktur
         $base = max($dpp, round((float) ($grossDpp ?? $dpp), 2));
+        // Coretax menghitung DPP = Harga Satuan (2 desimal) x Jumlah - Total Diskon. Harga satuan DPP/qty yang tidak habis dibagi
+        // (mis. 92.666,666..) dibulatkan Coretax ke 2 desimal sehingga DPP selisih Rp 1. Harga dibulatkan ke atas 2 desimal dan
+        // kelebihannya ditulis sebagai Total Diskon, agar DPP Coretax sama persis dengan DPP faktur.
         $price = round($base / $qty, 2);
-        if (round($price * $qty, 2) < $dpp) {
-            $price = ceil(round($dpp / $qty * 100, 6)) / 100;
+        if (round($price * $qty, 2) < $dpp - 0.001 || ($base === $dpp && abs(round($price * $qty, 2) - $dpp) > 0.001)) {
+            $price = ceil(round($base / $qty * 100, 6)) / 100;
         }
         $discount = max(0.0, round($price * $qty - $dpp, 2));
 

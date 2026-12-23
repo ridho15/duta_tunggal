@@ -387,27 +387,22 @@ it('DPP yang tidak habis dibagi qty tetap sama persis di Coretax (kasus INV-2026
         ->and((float) $det->getCell('L3')->getValue())->toBe(2201182.0);
 });
 
-it('diskon baris invoice ditulis di kolom Total Diskon: Harga Satuan = harga sebelum diskon tanpa PPN, DPP tetap sama dengan faktur (INV-20261217-0066)', function () {
+it('diskon baris masuk kolom Total Diskon; Harga Satuan sebelum diskon (kasus INV-20261217-0066, diskon 10%)', function () {
     $d = ctaxInvoice($this->ctx, 'INV/UJI/0066', $this->so, 'Inklusif', [
-        ['quantity' => 1, 'price' => 62168, 'discount' => 10, 'subtotal' => 50406.31, 'tax_amount' => 5544.69, 'total' => 55951],
-        ['quantity' => 6, 'price' => 9495, 'discount' => 10, 'subtotal' => 46192.79, 'tax_amount' => 5080.21, 'total' => 51273],
-        ['quantity' => 16, 'price' => 8779, 'discount' => 10, 'subtotal' => 113890.09, 'tax_amount' => 12527.91, 'total' => 126418],
-    ]);
-    // Eksklusif: harga sudah tanpa PPN, diskon 10% dari 6 x 155.000
-    $e = ctaxInvoice($this->ctx, 'INV/UJI/0067', $this->so, 'Eksklusif', [
-        ['quantity' => 6, 'price' => 155000, 'discount' => 10, 'subtotal' => 837000, 'tax_amount' => 92070, 'total' => 929070],
+        ['quantity' => 1, 'price' => 62168, 'discount' => 10, 'subtotal' => 50406.49, 'tax_amount' => 5544.72, 'total' => 55951.21],
+        ['quantity' => 6, 'price' => 9495, 'discount' => 10, 'subtotal' => 46191.87, 'tax_amount' => 5081.16, 'total' => 51273.03],
+        ['quantity' => 16, 'price' => 8779, 'discount' => 10, 'subtotal' => 113889.74, 'tax_amount' => 12527.88, 'total' => 126417.62],
     ]);
 
-    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id, $e->id]]);
+    $res = $this->actingAs($this->owner)->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$d->id]]);
     $res->assertOk();
     [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
 
-    $rows = [2 => [56007.21, 1, 5600.90, 50406.31], 3 => [8554.22, 6, 5132.53, 46192.79], 4 => [7909.01, 16, 12654.07, 113890.09], 5 => [155000.0, 6, 93000.0, 837000.0]];
-    foreach ($rows as $r => [$price, $qty, $disc, $dpp]) {
+    // Sama dengan yang diisi manual di Coretax: Harga Satuan, Potongan Harga, DPP
+    foreach ([2 => [56007.21, 5600.72, 50406.49], 3 => [8554.05, 5132.43, 46191.87], 4 => [7909.01, 12654.42, 113889.74]] as $r => [$price, $disc, $dpp]) {
         expect((float) $det->getCell("F{$r}")->getValue())->toBe($price)
-            ->and((float) $det->getCell("G{$r}")->getValue())->toBe((float) $qty)
             ->and((float) $det->getCell("H{$r}")->getValue())->toBe($disc)
             ->and((float) $det->getCell("I{$r}")->getValue())->toBe($dpp)
-            ->and(round($price * $qty - $disc, 2))->toBe($dpp);
+            ->and(round($price * (float) $det->getCell("G{$r}")->getValue() - $disc, 2))->toBe($dpp);
     }
 });

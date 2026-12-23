@@ -6,6 +6,9 @@
 <div
     class="max-w-6xl mx-auto space-y-6"
     x-data="{
+        currencyCode: {{ json_encode($invoice->currency?->code ?: 'IDR') }},
+        currencySymbol: {{ json_encode($invoice->currency?->symbol ?: 'Rp') }},
+        exchangeRate: {{ (float) ($invoice->exchange_rate > 0 ? $invoice->exchange_rate : 1) }},
         items: {{ json_encode($invoice->invoiceItem->map(fn($it) => [
             'id' => $it->id,
             'product_id' => $it->product_id,
@@ -71,24 +74,44 @@
             return this.finalDpp() + this.finalPpn() + this.feeTotal();
         },
 
-        parseRupiah(val) {
-            if (!val) return 0;
-            const clean = String(val).replace(/[^0-9]/g, '');
-            return clean ? parseInt(clean, 10) : 0;
+        parseInputPrice(val) {
+            if (val === null || val === undefined) return 0;
+            const cleaned = String(val).replace(/[^0-9.,]/g, '').trim();
+            if (!cleaned) return 0;
+            const hasComma = cleaned.includes(',');
+            const hasDot = cleaned.includes('.');
+            let normalized = cleaned;
+            if (hasComma && hasDot) {
+                normalized = cleaned.lastIndexOf('.') > cleaned.lastIndexOf(',')
+                    ? cleaned.replace(/,/g, '')
+                    : cleaned.replace(/\./g, '').replace(',', '.');
+            } else if (hasComma) {
+                const parts = cleaned.split(',');
+                normalized = parts.length === 2 ? `${parts[0]}.${parts[1]}` : cleaned.replace(/,/g, '');
+            } else if (hasDot) {
+                const parts = cleaned.split('.');
+                if (this.currencyCode !== 'IDR') {
+                    normalized = parts.length === 2 ? cleaned : cleaned.replace(/\./g, '');
+                } else {
+                    const last = parts[parts.length - 1];
+                    normalized = (parts.length === 2 && last.length <= 2) ? cleaned : cleaned.replace(/\./g, '');
+                }
+            }
+            const n = parseFloat(normalized);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
         },
 
         formatNumber(val) {
             if (!val) return '';
-            return Number(val).toLocaleString('id-ID');
+            return Number(val).toLocaleString('id-ID', { maximumFractionDigits: this.currencyCode === 'IDR' ? 2 : 4 });
         },
 
-        formatMoney(amount) {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
+        formatMoney(amount, maxDecimals = 2) {
+            const prefix = this.currencyCode === 'IDR' ? 'Rp ' : `${this.currencyCode} `;
+            return prefix + Number(amount || 0).toLocaleString('id-ID', {
                 minimumFractionDigits: 0,
-                maximumFractionDigits: 2
-            }).format(amount || 0);
+                maximumFractionDigits: maxDecimals
+            });
         }
     }"
 >
@@ -243,8 +266,8 @@
                             <th class="py-2.5 px-3">Produk / Barang</th>
                             <th class="py-2.5 px-3 text-right">Qty</th>
                             <th class="py-2.5 px-3">Satuan</th>
-                            <th class="py-2.5 px-3 text-right">Harga PO (Rp)</th>
-                            <th class="py-2.5 px-3 text-right w-36">Harga Vendor (Rp)</th>
+                            <th class="py-2.5 px-3 text-right">Harga PO (<span x-text="currencyCode"></span>)</th>
+                            <th class="py-2.5 px-3 text-right w-40">Harga Vendor (<span x-text="currencyCode"></span>)</th>
                             <th class="py-2.5 px-3 text-right">PPN %</th>
                             <th class="py-2.5 px-3 text-right">Subtotal</th>
                             <th class="py-2.5 px-3 text-right">Selisih (PPV)</th>
@@ -263,16 +286,17 @@
                                 </td>
                                 <td class="py-2.5 px-3 text-right font-semibold text-gray-900" x-text="item.quantity"></td>
                                 <td class="py-2.5 px-3 text-gray-500" x-text="item.uom"></td>
-                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono" x-text="formatMoney(item.po_price)"></td>
+                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono" x-text="formatMoney(item.po_price, currencyCode === 'IDR' ? 2 : 4)"></td>
                                 <td class="py-2.5 px-3 text-right">
-                                    <div class="relative w-36 ml-auto">
-                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[10px] font-bold text-gray-400">Rp</span>
+                                    <div class="relative w-40 ml-auto">
+                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[10px] font-bold text-gray-400" x-text="currencyCode === 'IDR' ? 'Rp' : currencyCode"></span>
                                         <input
                                             type="text"
                                             :value="item.price > 0 ? formatNumber(item.price) : ''"
-                                            @input="item.price = parseRupiah($event.target.value); $event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
+                                            @input="item.price = parseInputPrice($event.target.value)"
+                                            @blur="$event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
                                             placeholder="0"
-                                            class="w-full pl-7 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                                         />
                                         <input type="hidden" :name="`items[${idx}][price]`" :value="item.price">
                                     </div>

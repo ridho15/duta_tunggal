@@ -62,6 +62,12 @@
             <span>Dibatalkan</span>
             <span>({{ formatNumber($counts['dibatalkan']) }})</span>
         </a>
+
+        <a href="{{ route('penjualan.sj.index', ['tab' => 'belum_invoice', 'q' => $search, 'cabang_id' => $cabangId]) }}"
+           class="{{ $tabClass($tab === 'belum_invoice') }}">
+            <span>Belum diinvoice</span>
+            <span>({{ formatNumber($counts['belum_invoice']) }})</span>
+        </a>
     </div>
 
     {{-- Filter Bar --}}
@@ -176,6 +182,9 @@
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                                         Terbit
                                     </span>
+                                    @if(in_array($sj->id, $uninvoicedIds, true))
+                                        <div class="mt-1 text-[11px] font-semibold text-amber-700">Belum diinvoice</div>
+                                    @endif
                                 @elseif($sj->status === \App\Models\SuratJalan::STATUS_DRAFT)
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-50 text-gray-700 border border-gray-200">
                                         <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
@@ -255,10 +264,15 @@
                         <x-ui.created-at variant="line" class="mt-0.5" :model="$sj" />
                     </div>
                     @if($sj->status === \App\Models\SuratJalan::STATUS_ISSUED)
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                            Terbit
-                        </span>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Terbit
+                            </span>
+                            @if(in_array($sj->id, $uninvoicedIds, true))
+                                <span class="text-[10px] font-semibold text-amber-700">Belum diinvoice</span>
+                            @endif
+                        </div>
                     @elseif($sj->status === \App\Models\SuratJalan::STATUS_DRAFT)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gray-50 text-gray-700 border border-gray-200">
                             <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>

@@ -104,7 +104,7 @@
                                 :options="$boms->map(fn($b) => [
                                     'id' => $b->id,
                                     'label' => $b->code . ' · ' . $b->nama_bom,
-                                    'subtext' => ($b->product?->name ? 'Hasil: ' . $b->product->name . ' • ' : '') . rtrim(rtrim((string)$b->quantity, '0'), '.') . ' ' . ($b->uom?->name ?? 'Pcs'),
+                                    'subtext' => ($b->product?->name ? 'Hasil: ' . $b->product->name . ' • ' : '') . plainQty($b->quantity) . ' ' . ($b->uom?->name ?? 'Pcs'),
                                     'badge' => $b->code
                                 ])->all()"
                                 :value="old('bill_of_material_id', $selectedBomId)"

@@ -449,4 +449,40 @@ class PurchaseOrder extends Model
 
         return $hasReceiptItems;
     }
+
+    /**
+     * PO yang barangnya sudah diterima (sebagian/penuh) tetapi belum punya faktur pembelian aktif (Ko Handy 19 Des 2026).
+     */
+    public function scopeUninvoiced($query)
+    {
+        // Tanpa subquery berkorelasi JSON_CONTAINS: di produksi query itu membuat MySQL memutus koneksi ("server has gone away", 21 Des 2026).
+        return $query->whereIn('purchase_orders.status', ['partially_received', 'completed'])
+            ->whereIntegerNotInRaw('purchase_orders.id', self::invoicedIds());
+    }
+
+    /** ID PO yang punya faktur pembelian aktif (dari from_model atau purchase_order_ids), dibaca sekali dari tabel invoices. */
+    public static function invoicedIds(): array
+    {
+        $ids = [];
+        \Illuminate\Support\Facades\DB::table('invoices')
+            ->whereNull('deleted_at')
+            ->whereNotIn('status', [Invoice::STATUS_CANCELLED, 'canceled'])
+            ->where(fn ($q) => $q->where('from_model_type', self::class)->orWhereNotNull('purchase_order_ids'))
+            ->select(['id', 'from_model_type', 'from_model_id', 'purchase_order_ids'])
+            ->orderBy('id')
+            ->chunk(2000, function ($rows) use (&$ids) {
+                foreach ($rows as $r) {
+                    if ($r->from_model_type === self::class && $r->from_model_id) {
+                        $ids[(int) $r->from_model_id] = true;
+                    }
+                    foreach ((array) json_decode((string) $r->purchase_order_ids, true) as $poId) {
+                        if (is_numeric($poId)) {
+                            $ids[(int) $poId] = true;
+                        }
+                    }
+                }
+            });
+
+        return array_keys($ids);
+    }
 }

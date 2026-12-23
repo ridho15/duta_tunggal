@@ -72,8 +72,7 @@
                 {{-- Logo sudah memuat nama perusahaan: nama teks hanya tampil bila logo tidak ada (Ko Handy 18 Des 2026). --}}
                 @if (empty($c['logo']))<div class="company">{{ $c['name'] }}</div>@endif
                 @if (!empty($c['branch']))<div>Cabang {{ $c['branch'] }}</div>@endif
-                {{-- Tiap bagian kop tidak dipotong di tengah (mis. "NPWP:" terpisah dari nomornya di A5); alamat boleh berganti baris. --}}
-                <div class="small">@foreach ($c['lines'] as $i => $kopLine)@if ($i > 0) · @endif<span class="{{ $i > 0 ? 'nowrap' : '' }}">{{ $kopLine }}</span>@endforeach</div>
+                <div class="small">@foreach ($c['lines'] as $line)@if (!$loop->first) · @endif<span style="white-space: nowrap;">{{ $line }}</span>@endforeach</div>
             </td>
             <td class="text-right">
                 <div class="title">{{ $doc['title'] }}</div>
@@ -131,6 +130,17 @@
         $sumLines += $shipDpp + $shipPpn;
         $otherFees = round($grandTotal - $sumLines, 2);
         $money = fn ($amount) => \App\Support\LineAmounts::money($amount);
+        // Versi "Cetak Tanpa PPN" (Ko Handy 21 Des 2026): DPP, DPP Nilai Lain & PPN disembunyikan; harga satuan & jumlah sudah termasuk pajak.
+        $inklusif = $inklusif ?? false;
+        $inclUnit = function (array $line) {
+            $base = (float) $line['quantity'] * (1 - (float) $line['discount_pct'] / 100);
+
+            return $base > 0 ? (float) $line['total'] / $base : (float) $line['total'];
+        };
+        if ($inklusif) {
+            $sumGross = (float) $rows->sum(fn ($r) => $inclUnit($r[1]) * (float) $r[1]['quantity']) + $shipDpp + $shipPpn;
+            $sumDiscount = max(0, round($sumGross - $sumLines, 2));
+        }
     @endphp
 
     {{-- Kolom ringkas agar terbaca di dot matrix. Jumlah per baris = Harga × Qty − Diskon; DPP & PPN dirinci di bagian total. --}}
@@ -156,9 +166,9 @@
                 <td>{{ optional($product)->name ?? '-' }}</td>
                 <td class="text-right nowrap">{{ rtrim(rtrim(number_format($line['quantity'], 2, ',', '.'), '0'), ',') }}</td>
                 <td>{{ optional(optional($product)->uom)->abbreviation ?? optional(optional($product)->uom)->name ?? '' }}</td>
-                <td class="text-right nowrap">{{ $money($line['unit_price']) }}</td>
+                <td class="text-right nowrap">{{ $money($inklusif ? $inclUnit($line) : $line['unit_price']) }}</td>
                 <td class="text-right nowrap">{{ (float) $line['discount_pct'] > 0 ? rtrim(rtrim(number_format($line['discount_pct'], 2, ',', '.'), '0'), ',') . '%' : '-' }}</td>
-                <td class="text-right nowrap">{{ $money($line['gross'] - $line['discount_amount']) }}</td>
+                <td class="text-right nowrap">{{ $money($inklusif ? $line['total'] : $line['gross'] - $line['discount_amount']) }}</td>
             </tr>
             @endforeach
             @if($shipDpp > 0)
@@ -168,9 +178,9 @@
                 <td>Ongkos Kirim</td>
                 <td class="text-right">1</td>
                 <td></td>
-                <td class="text-right nowrap">{{ $money($shipDpp) }}</td>
+                <td class="text-right nowrap">{{ $money($inklusif ? $shipDpp + $shipPpn : $shipDpp) }}</td>
                 <td class="text-right">-</td>
-                <td class="text-right nowrap">{{ $money($shipDpp) }}</td>
+                <td class="text-right nowrap">{{ $money($inklusif ? $shipDpp + $shipPpn : $shipDpp) }}</td>
             </tr>
             @endif
         </tbody>
@@ -200,8 +210,10 @@
                     <tr><td>Diskon</td><td class="text-right nowrap">- {{ $money($sumDiscount) }}</td></tr>
                     @endif
                     @php $dppNilaiLain = ($sumDpp > 0 ? $sumDpp : (float) $invoice->subtotal) * 11 / 12; @endphp
+                    @unless($inklusif)
                     <tr><td>Subtotal (DPP)</td><td class="text-right nowrap">{{ $money($sumDpp > 0 ? $sumDpp : $invoice->subtotal) }}</td></tr>
-                    @if($displayRate > 0)
+                    @endunless
+                    @if($displayRate > 0 && ! $inklusif)
                     {{-- DPP Nilai Lain = 11/12 × DPP; PPN 12% × Nilai Lain (efektif 11%), untuk Faktur Pajak --}}
                     <tr><td>DPP Nilai Lain (11/12)</td><td class="text-right nowrap">{{ $money($dppNilaiLain) }}</td></tr>
                     <tr><td>PPN (12% × DPP Nilai Lain)</td><td class="text-right nowrap">{{ $money($sumPpn > 0 ? $sumPpn : $ppnMonetary) }}</td></tr>

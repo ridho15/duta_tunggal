@@ -191,6 +191,26 @@ class VendorPayment extends Model
      * pembayaran lain. Status voucher hasil migrasi V1 bersifat kumulatif, jadi
      * cicilan pertama tetap "partial" walau fakturnya kini lunas.
      */
+    /**
+     * Voucher cicilan (Sebagian) yang semua fakturnya sudah Lunas: tampil di tab Lunas, bukan Sebagian (Ko Handy 20 Des 2026).
+     * $settled = false memilih voucher Sebagian yang fakturnya masih ada sisa.
+     */
+    public function scopeSettledInstallment($query, bool $settled = true)
+    {
+        $unpaidDetail = function ($q) {
+            $q->whereNull('vendor_payment_details.deleted_at')
+                ->where(fn ($w) => $w->whereNull('vendor_payment_details.invoice_id')
+                    ->orWhereNotExists(fn ($i) => $i->selectRaw('1')->from('invoices')
+                        ->whereColumn('invoices.id', 'vendor_payment_details.invoice_id')
+                        ->where('invoices.status', 'paid')));
+        };
+        $query->whereIn($this->getTable() . '.status', ['Partial', 'partial']);
+
+        return $settled
+            ? $query->whereHas('vendorPaymentDetail')->whereDoesntHave('vendorPaymentDetail', $unpaidDetail)
+            : $query->where(fn ($q) => $q->whereDoesntHave('vendorPaymentDetail')->orWhereHas('vendorPaymentDetail', $unpaidDetail));
+    }
+
     public function isSettledInstallment(): bool
     {
         if (strtolower((string) $this->status) !== 'partial') {

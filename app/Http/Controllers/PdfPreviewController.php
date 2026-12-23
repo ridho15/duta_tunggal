@@ -37,6 +37,7 @@ class PdfPreviewController extends Controller
                 'bladeVar'    => 'purchaseOrder',
                 'paper'       => 'a4',
                 'orientation' => 'portrait',
+                'adaptive'    => true,
                 'filename'    => fn($r) => "Purchase_Order_{$r->po_number}.pdf",
                 'relations'   => ['supplier', 'purchaseOrderItem.product.uom', 'cabang'],
             ],

@@ -102,7 +102,7 @@ run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoload
 cleanup_stash
 if [ "$RUN_MIGRATE" = "1" ]; then
     MIGRATED=1
-    "$PHP" artisan migrate
+    "$PHP" artisan migrate --force
 else
     say "Migration dilewati (DEPLOY_RUN_MIGRATE=0)."
 fi
