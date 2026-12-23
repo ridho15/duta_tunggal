@@ -502,4 +502,29 @@ class BladeCustomerReceiptWorkflowTest extends TestCase
             ->assertOk()->json('results'))->pluck('id')->all();
         $this->assertSame([$debtor->id, $other->id], $ids);
     }
+
+    /** Ko Handy 23 Des 2026: titip dana yang belum terpakai bisa disaring dan diekspor Excel. */
+    public function test_titip_dana_bisa_disaring_sisa_dan_diekspor_excel(): void
+    {
+        $base = ['from_model_type' => \App\Models\Customer::class, 'from_model_id' => $this->customer->id,
+            'coa_id' => $this->depositCoa->id, 'payment_coa_id' => $this->cashCoa->id, 'created_by' => $this->user->id];
+        Deposit::create($base + ['deposit_number' => 'DEP-SISA-'.uniqid(), 'amount' => 500000, 'used_amount' => 200000, 'remaining_amount' => 300000, 'status' => 'active']);
+        Deposit::create($base + ['deposit_number' => 'DEP-HABIS-'.uniqid(), 'amount' => 400000, 'used_amount' => 400000, 'remaining_amount' => 0, 'status' => 'closed']);
+
+        $this->actingAs($this->user)->get(route('penjualan.receipts.index', ['tab' => 'titip', 'sisa' => 'ada']))
+            ->assertOk()->assertSee('DEP-SISA-')->assertDontSee('DEP-HABIS-')->assertSee('Ekspor Excel');
+
+        $this->actingAs($this->user)->get(route('penjualan.receipts.index', ['tab' => 'titip', 'sisa' => 'habis']))
+            ->assertOk()->assertSee('DEP-HABIS-')->assertDontSee('DEP-SISA-');
+
+        \Maatwebsite\Excel\Facades\Excel::fake();
+        $this->actingAs($this->user)->get(route('penjualan.receipts.titip.excel', ['sisa' => 'ada']))->assertOk();
+        \Maatwebsite\Excel\Facades\Excel::assertDownloaded('titip-dana-'.now()->format('Y-m-d-Hi').'.xlsx', function (\App\Exports\ArrayReportExport $export) {
+            $rows = $export->array();
+            $numbers = array_column($rows, 1);
+
+            return collect($numbers)->contains(fn ($n) => str_starts_with((string) $n, 'DEP-SISA-'))
+                && ! collect($numbers)->contains(fn ($n) => str_starts_with((string) $n, 'DEP-HABIS-'));
+        });
+    }
 }
