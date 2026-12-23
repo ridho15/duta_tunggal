@@ -60,6 +60,16 @@ it('dana tanpa nama: dicatat ke penampung, lalu dialihkan kasir jadi titip dana 
         'customer_id' => $ctx['customer']->id, 'assigned_date' => now()->toDateString(),
     ])->assertSessionHasErrors('customer_id', null, 'dana');
     expect(Deposit::count())->toBe(1);
+
+    // 23 Des 2026: Ekspor Excel ikut tab. Tab "Belum dialihkan" sekarang kosong, tab "Sudah dialihkan" berisi dana ini.
+    \Maatwebsite\Excel\Facades\Excel::fake();
+    $this->get(route('penjualan.receipts.unidentified', ['status' => 'assigned']))->assertOk()->assertSee('Ekspor Excel');
+    $this->get(route('penjualan.receipts.unidentified.excel', ['status' => 'assigned']))->assertOk();
+    \Maatwebsite\Excel\Facades\Excel::assertDownloaded('dana-belum-teridentifikasi-'.now()->format('Y-m-d-Hi').'.xlsx',
+        fn (\App\Exports\ArrayReportExport $e) => in_array($row->number, array_column($e->array(), 1), true));
+    $this->get(route('penjualan.receipts.unidentified.excel', ['status' => 'open']))->assertOk();
+    \Maatwebsite\Excel\Facades\Excel::assertDownloaded('dana-belum-teridentifikasi-'.now()->format('Y-m-d-Hi').'.xlsx',
+        fn (\App\Exports\ArrayReportExport $e) => ! in_array($row->number, array_column($e->array(), 1), true));
 });
 
 it('user tanpa akses terima pembayaran tidak bisa mencatat dana tanpa nama', function () {
