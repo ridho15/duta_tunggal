@@ -133,29 +133,23 @@ class CustomerReceiptController extends Controller
         $receipts = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         // Tab Titip Dana: deposit customer (uang titipan sebelum ada invoice / kelebihan bayar), bisa dicetak vouchernya
-        $depositQuery = Deposit::query()->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
-            ->where('from_model_type', Customer::class);
-        $counts['titip'] = (clone $depositQuery)->count();
+        $counts['titip'] = Deposit::query()->where('from_model_type', Customer::class)->count();
         $deposits = null;
+        $sisa = (string) $request->query('sisa', '');
+        $depositRemainingTotal = null;
         if ($tab === 'titip') {
-            if (! empty($search)) {
-                $depositQuery->where(function ($q) use ($search) {
-                    $q->where('deposit_number', 'like', "%{$search}%")
-                        ->orWhere('payment_reference', 'like', "%{$search}%")
-                        ->orWhere('note', 'like', "%{$search}%")
-                        ->orWhereIn('from_model_id', Customer::query()->where('name', 'like', "%{$search}%")->select('id'));
-                });
-            }
-            if ($cabangId) {
-                $depositQuery->where('cabang_id', $cabangId);
-            }
-            $deposits = $depositQuery->orderByDesc('id')->paginate(15)->withQueryString();
+            $depositRemainingTotal = (float) $this->depositListQuery($request)->where('status', 'active')->sum('remaining_amount');
+            $deposits = $this->depositListQuery($request)
+                ->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
+                ->orderByDesc('id')->paginate(15)->withQueryString();
         }
         $cabangs = Cabang::where('status', true)->get();
 
         return view('penjualan.receipts.index', compact(
             'receipts',
             'deposits',
+            'sisa',
+            'depositRemainingTotal',
             'counts',
             'tab',
             'search',
@@ -214,6 +208,66 @@ class CustomerReceiptController extends Controller
             'initialInvoices',
             'customerDepositBalance'
         ));
+    }
+
+    /**
+     * Daftar Titip Dana dengan filter halaman: pencarian, cabang, dan sisa saldo
+     * (sisa=ada: masih ada saldo belum terpakai; sisa=habis: sudah terpakai semua / dibatalkan).
+     */
+    private function depositListQuery(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $cabangId = $request->query('cabang_id');
+        $sisa = (string) $request->query('sisa', '');
+
+        return Deposit::query()
+            ->where('from_model_type', Customer::class)
+            ->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) {
+                $q->where('deposit_number', 'like', "%{$search}%")
+                    ->orWhere('payment_reference', 'like', "%{$search}%")
+                    ->orWhere('note', 'like', "%{$search}%")
+                    ->orWhereIn('from_model_id', Customer::query()->where('name', 'like', "%{$search}%")->select('id'));
+            }))
+            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+            ->when($sisa === 'ada', fn ($q) => $q->where('status', 'active')->where('remaining_amount', '>', 0))
+            ->when($sisa === 'habis', fn ($q) => $q->where(fn ($w) => $w->where('status', '!=', 'active')->orWhere('remaining_amount', '<=', 0)));
+    }
+
+    /** Excel Titip Dana mengikuti filter yang sedang dipakai di tab Titip Dana. */
+    public function depositExcel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $deposits = $this->depositListQuery($request)->with(['fromModel', 'paymentCoa', 'cabang'])->orderBy('id')->get();
+        $statusLabel = ['active' => 'Aktif', 'closed' => 'Terpakai habis', 'cancelled' => 'Dibatalkan'];
+
+        $rows = [];
+        foreach ($deposits as $i => $d) {
+            $received = $d->receivedDate();
+            $rows[] = [
+                $i + 1,
+                (string) $d->deposit_number,
+                $received ? \Illuminate\Support\Carbon::parse($received)->format('d/m/Y') : '',
+                $d->fromModel?->code ?? '',
+                $d->fromModel?->name ?? '-',
+                (string) ($d->cabang?->nama ?? ''),
+                trim(($d->payment_method ?: 'Titip Dana').($d->payment_reference ? ' / '.$d->payment_reference : '')),
+                $d->paymentCoa ? $d->paymentCoa->code.' '.$d->paymentCoa->name : '',
+                (float) $d->amount,
+                (float) $d->used_amount,
+                (float) $d->remaining_amount,
+                $statusLabel[$d->status] ?? (string) $d->status,
+                (string) ($d->note ?? ''),
+            ];
+        }
+        $rows[] = ['', 'TOTAL', '', '', '', '', '', '',
+            (float) $deposits->sum('amount'),
+            (float) $deposits->sum('used_amount'),
+            (float) $deposits->sum('remaining_amount'), '', ''];
+        $headings = ['No', 'No. Titip', 'Tanggal Terima', 'Kode Customer', 'Customer', 'Cabang', 'Metode / Referensi', 'Akun Kas/Bank', 'Nominal', 'Sudah Terpakai', 'Sisa Saldo', 'Status', 'Catatan'];
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayReportExport($headings, $rows, 'Titip Dana'),
+            'titip-dana-'.now()->format('Y-m-d-Hi').'.xlsx'
+        );
     }
 
     /**

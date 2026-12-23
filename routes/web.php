@@ -257,6 +257,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/piutang/excel', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'excel'])->name('piutang.excel');
         Route::get('/piutang/{customer}', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'show'])->name('piutang.show');
         Route::get('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'index'])->name('receipts.index');
+        Route::get('/terima-pembayaran/titip-dana/excel', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositExcel'])->name('receipts.titip.excel');
         Route::get('/giro-masuk', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'index'])->name('receipts.giro');
         Route::get('/giro-masuk/excel', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'excel'])->name('receipts.giro.excel');
         Route::post('/giro-masuk/{customerReceipt}/cair', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'clear'])->name('receipts.giro-clear');
