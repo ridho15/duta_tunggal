@@ -24,12 +24,7 @@ class UnidentifiedReceiptController extends Controller
         $status = in_array($request->query('status'), ['open', 'assigned', 'all'], true) ? $request->query('status') : 'open';
         $search = trim((string) $request->query('q', ''));
 
-        $rows = UnidentifiedReceipt::query()
-            ->with(['coa:id,code,name', 'customer:id,name,code', 'deposit:id,deposit_number'])
-            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
-            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('number', 'like', "%{$search}%")
-                ->orWhere('reference', 'like', "%{$search}%")
-                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%"))))
+        $rows = $this->listQuery($status, $search)
             ->orderByRaw("status = 'open' desc")
             ->orderByDesc('receipt_date')->orderByDesc('id')
             ->paginate(25)
@@ -47,6 +42,47 @@ class UnidentifiedReceiptController extends Controller
             'accountsByMethod' => ['Transfer' => CustomerReceiptAccounts::options('Transfer'), 'Cash' => CustomerReceiptAccounts::options('Cash')],
             'canAct' => Access::allowsRoute('penjualan.receipts.create'),
         ]);
+    }
+
+    private function listQuery(string $status, string $search)
+    {
+        return UnidentifiedReceipt::query()
+            ->with(['coa:id,code,name', 'customer:id,name,code', 'deposit:id,deposit_number'])
+            ->when($status !== 'all', fn ($q) => $q->where('status', $status))
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('number', 'like', "%{$search}%")
+                ->orWhere('reference', 'like', "%{$search}%")
+                ->orWhereHas('customer', fn ($c) => $c->where('name', 'like', "%{$search}%"))));
+    }
+
+    /** Excel Dana Belum Teridentifikasi, mengikuti tab (belum/sudah dialihkan/semua) dan pencarian. */
+    public function excel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $status = in_array($request->query('status'), ['open', 'assigned', 'all'], true) ? $request->query('status') : 'open';
+        $items = $this->listQuery($status, trim((string) $request->query('q', '')))
+            ->orderBy('receipt_date')->orderBy('id')->get();
+
+        $rows = [];
+        foreach ($items as $i => $r) {
+            $rows[] = [
+                $i + 1, (string) $r->number,
+                $r->receipt_date?->format('d/m/Y') ?? '',
+                (string) $r->payment_method, (string) $r->reference,
+                $r->coa ? $r->coa->code.' '.$r->coa->name : '',
+                (float) $r->amount,
+                $r->status === UnidentifiedReceipt::STATUS_OPEN ? 'Belum dialihkan' : 'Sudah dialihkan',
+                $r->customer?->name ?? '',
+                $r->deposit?->deposit_number ?? '',
+                $r->assigned_date?->format('d/m/Y') ?? '',
+                (string) ($r->notes ?? ''),
+            ];
+        }
+        $rows[] = ['', 'TOTAL', '', '', '', '', (float) $items->sum('amount'), '', '', '', '', ''];
+        $headings = ['No', 'No. Dana', 'Tanggal Terima', 'Metode', 'Berita Transfer / Referensi', 'Akun Kas/Bank', 'Nominal', 'Status', 'Dialihkan ke Customer', 'No. Titip Dana', 'Tanggal Dialihkan', 'Catatan'];
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayReportExport($headings, $rows, 'Dana Belum Teridentifikasi'),
+            'dana-belum-teridentifikasi-'.now()->format('Y-m-d-Hi').'.xlsx'
+        );
     }
 
     public function store(Request $request): RedirectResponse
