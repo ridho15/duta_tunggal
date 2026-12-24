@@ -25,6 +25,11 @@ class LockWarehouseDuringOpname
         'penjualan.do.store', 'penjualan.do.cancel', 'penjualan.do.confirmStock', 'penjualan.do.send',
         'penjualan.sj.store', 'penjualan.sj.cancel',
         'gudang.kiriman.submitCheck', 'gudang.kiriman.editQty', 'gudang.kiriman.submitRetur',
+        // Semua transaksi yang menggerakkan stok gudang: selisih opname dihitung dari stok saat Mulai Hitung, jadi
+        // barang masuk/keluar selama hitung akan terhitung dua kali (audit 24 Des 2026).
+        'gudang.penerimaan.confirm', 'gudang.penerimaan.void', 'gudang.adjustment.approve',
+        'gudang.transfer.ship', 'gudang.transfer.receive', 'gudang.transfer.void',
+        'manufaktur.material-issue.complete', 'manufaktur.material-issue.confirm-warehouse',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -40,7 +45,7 @@ class LockWarehouseDuringOpname
         }
 
         $warehouse = Warehouse::withoutGlobalScopes()->find($opname->warehouse_id)?->name ?? ('#' . $opname->warehouse_id);
-        $message = "Gudang {$warehouse} sedang stock opname ({$opname->opname_number}). DO dan Surat Jalan dari gudang ini dikunci sampai opname disetujui atau dibatalkan. "
+        $message = "Gudang {$warehouse} sedang stock opname ({$opname->opname_number}). Transaksi stok (DO, Surat Jalan, penerimaan, mutasi, penyesuaian, pengeluaran bahan) di gudang ini dikunci sampai opname disetujui atau dibatalkan. "
             . 'Solusi: tunggu opname disetujui, atau pilih gudang lain.';
 
         if ($request->expectsJson()) {
@@ -98,6 +103,35 @@ class LockWarehouseDuringOpname
             }
         }
 
+        $ids = array_merge($ids, self::documentWarehouseIds($request));
+
         return $ids;
+    }
+
+    /** Gudang dari dokumen stok di route (penerimaan, penyesuaian, mutasi, pengeluaran bahan). @return array<int, int> */
+    private static function documentWarehouseIds(Request $request): array
+    {
+        $id = fn ($param) => is_object($param) ? $param->getKey() : $param;
+        $ids = [];
+        if ($p = $request->route('penerimaan')) {
+            $ids = DB::table('purchase_receipt_items')->where('purchase_receipt_id', $id($p))->pluck('warehouse_id')->all();
+        }
+        if ($p = $request->route('adjustment')) {
+            $ids[] = DB::table('stock_adjustments')->where('id', $id($p))->value('warehouse_id');
+        }
+        if ($p = $request->route('transfer')) {
+            $ids = array_merge($ids, DB::table('stock_transfer_items')->where('stock_transfer_id', $id($p))->pluck('from_warehouse_id')->all(),
+                DB::table('stock_transfer_items')->where('stock_transfer_id', $id($p))->pluck('to_warehouse_id')->all());
+        }
+        if ($p = $request->route('shipment')) {
+            $transferId = DB::table('stock_transfer_shipments')->where('id', $id($p))->value('stock_transfer_id');
+            $ids = array_merge($ids, DB::table('stock_transfer_items')->where('stock_transfer_id', $transferId)->pluck('to_warehouse_id')->all());
+        }
+        if ($p = $request->route('materialIssue')) {
+            $ids = array_merge($ids, [DB::table('material_issues')->where('id', $id($p))->value('warehouse_id')],
+                DB::table('material_issue_items')->where('material_issue_id', $id($p))->pluck('warehouse_id')->all());
+        }
+
+        return array_values(array_filter($ids));
     }
 }

@@ -214,7 +214,7 @@
                 html += `
                     <div class="border border-gray-200 rounded-xl p-3 bg-gray-50/50 flex flex-col gap-1">
                         <div class="font-bold text-xs sm:text-sm text-gray-900 flex justify-between items-center">
-                            <span>DO${suffix} · ${wh.name}</span>
+                            <span>DO${suffix} · ${esc(wh.name)}</span>
                         </div>
                         <div class="text-xs text-gray-600 mt-0.5 leading-relaxed">
                             ${itemLines}

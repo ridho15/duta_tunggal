@@ -48,3 +48,6 @@ storage/framework/lsp-*.php
 storage/backups/
 storage/backups/
 storage/backups/
+
+# Kredensial diagnostik V1: simpan hanya di server, jangan di-commit (audit 24 Des 2026)
+/diag-sql.config.php

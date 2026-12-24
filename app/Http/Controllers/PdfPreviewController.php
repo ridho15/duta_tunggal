@@ -138,6 +138,12 @@ class PdfPreviewController extends Controller
 
         // Otorisasi per dokumen: policy `view` model terkait (izin `view <dokumen>`), bukan sekadar login.
         Gate::authorize('view', $record);
+        // Dokumen pembelian memuat harga beli: sama dengan halaman PO, tertutup bagi peran tanpa akses harga beli (audit 24 Des 2026)
+        // (izin "view invoice" dipakai bersama faktur penjualan, jadi faktur pembelian dicek terpisah)
+        if ($type === 'purchase-invoice') {
+            abort_unless(\App\Support\MenuAccess::canSeePurchasePrices(auth()->user()) || \App\Support\Access::allowsAnyOnPage('pembelian.invoices', auth()->user()), 403,
+                'Dokumen pembelian memuat harga beli dan hanya untuk Purchasing, Finance, Manajer Gudang dan Owner.');
+        }
 
         $viewData = [$config['bladeVar'] => $record];
 

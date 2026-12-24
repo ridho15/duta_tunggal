@@ -73,6 +73,10 @@ if (! preg_match('/^\s*\(?\s*(select|with|show|describe|desc|explain)\b/i', (str
 if (preg_match('/\b(into\s+(outfile|dumpfile|@)|load_file|sleep|benchmark|get_lock|release_lock|is_used_lock|for\s+update|lock\s+in\s+share\s+mode|insert|update|delete|replace\s+into|drop|alter|create|truncate|grant|revoke|rename|call|handler|load\s+data|set\s+@)\b/i', (string) $code, $m)) {
     diag_out(422, ['message' => 'Perintah "' . strtoupper(trim($m[1])) . '" tidak diizinkan (hanya baca).']);
 }
+if (! preg_match('/^\s*\(?\s*(show|describe|desc|explain)\b/i', (string) $code) && preg_match('/\\b(?:(?:from|join)\\s+`?(?:\\w+`?\\.`?)?(\\w*user\\w*|sessions?|password_reset\\w*|personal_access_tokens|oauth_\\w+|cache\\w*)|,\\s*`?(users?|sessions|password_reset_tokens|personal_access_tokens))`?\\b/i', (string) $code, $m)) {
+    // Alias UNION/subquery bisa mengganti nama kolom rahasia, jadi tabel berisi kredensial ditolak utuh (audit 24 Des 2026).
+    diag_out(422, ['message' => 'Tabel "' . ($m[1] ?: ($m[2] ?? '')) . '" berisi data login dan tidak boleh dibaca lewat diagnostik.']);
+}
 if (preg_match($secret, $sql, $m)) {
     diag_out(422, ['message' => 'Kolom rahasia "' . $m[1] . '" tidak boleh dibaca.']);
 }

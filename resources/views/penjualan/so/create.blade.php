@@ -967,8 +967,8 @@
         matches.slice(0, 25).forEach((p, index) => {
             const isHighlighted = index === quickHighlightedIndex;
             const stockBadge = p.free_stock > 0
-                ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Stok: ${p.free_stock} ${p.uom}</span>`
-                : `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Stok: 0 ${p.uom}</span>`;
+                ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Stok: ${p.free_stock} ${esc(p.uom)}</span>`
+                : `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Stok: 0 ${esc(p.uom)}</span>`;
 
             html += `
                 <div class="px-4 py-2.5 cursor-pointer flex items-center justify-between gap-3 text-xs transition ${isHighlighted ? 'bg-emerald-50/90 text-emerald-950 font-semibold' : 'hover:bg-gray-50 text-gray-800'}"

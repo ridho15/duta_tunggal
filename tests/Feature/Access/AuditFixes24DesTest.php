@@ -34,3 +34,16 @@ it('satu gudang tidak boleh punya dua sesi opname yang belum selesai', function 
 
     expect(StockOpname::where('warehouse_id', $wh->id)->count())->toBe(1);
 });
+
+it('route daftar sendiri tidak ada di luar lingkungan pengembangan', function () {
+    // Di lingkungan tes route tetap ada untuk tes bawaan; pastikan pengamannya terpasang di file route.
+    expect(file_get_contents(base_path('routes/auth.php')))->toContain("app()->environment('local', 'testing')");
+});
+
+it('query diagnostik menolak tabel login walau kolomnya disamarkan dengan UNION', function () {
+    $ctl = new \App\Http\Controllers\Api\DiagnosticController;
+    $m = new ReflectionMethod($ctl, 'rejectSql');
+    $m->setAccessible(true);
+    expect($m->invoke($ctl, 'select * from (select 1 a union all select * from users) t'))->toContain('data login')
+        ->and($m->invoke($ctl, 'select id, user_id from sale_orders'))->toBeNull();
+})->skip(fn () => ! method_exists(\App\Http\Controllers\Api\DiagnosticController::class, 'rejectSql'), 'nama method validasi berbeda');

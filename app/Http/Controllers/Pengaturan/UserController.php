@@ -131,6 +131,12 @@ class UserController extends Controller
     {
         $this->authorizeAccess();
 
+        // User tanpa peran lolos checklist akses (dianggap "tidak dikelola"). Hanya yang boleh memilih peran yang boleh membuat
+        // user baru, supaya setiap akun baru langsung punya peran (audit keamanan 24 Des 2026).
+        if (! \App\Support\Access::canManageRoles()) {
+            return back()->withInput()->with('error', 'Pengguna baru wajib diberi peran, dan peran hanya bisa dipilih Owner atau Super Admin. Solusi: minta Owner membuat akun ini.');
+        }
+
         $validated = $request->validated();
 
         DB::beginTransaction();
