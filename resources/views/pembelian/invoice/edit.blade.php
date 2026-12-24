@@ -251,11 +251,12 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-gray-700">
-                        <template x-for="(item, idx) in items" :key="item.product_id">
+                        <template x-for="(item, idx) in items" :key="item.id">
                             <tr class="hover:bg-gray-50/75 transition">
                                 <td class="py-2.5 px-3">
                                     <div class="font-bold text-gray-900" x-text="item.product_name"></div>
                                     <div class="text-[10px] text-gray-400 font-mono" x-text="item.sku"></div>
+                                    <input type="hidden" :name="`items[${idx}][id]`" :value="item.id">
                                     <input type="hidden" :name="`items[${idx}][product_id]`" :value="item.product_id">
                                     <input type="hidden" :name="`items[${idx}][quantity]`" :value="item.quantity">
                                     <input type="hidden" :name="`items[${idx}][po_price]`" :value="item.po_price">

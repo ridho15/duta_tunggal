@@ -130,6 +130,36 @@ class InventoryValuation
         $product->forceFill(['cost_price' => round($newCost, 4)])->saveQuietly();
     }
 
+    /**
+     * Void GRN = kebalikan pembelian pada rata-rata bergerak: HPP baru = (qty × HPP − nilai beli GRN) ÷ (qty − qty GRN).
+     * Dipanggil SEBELUM stok gudang dikurangi, sehingga qty yang dibaca masih termasuk barang GRN ini.
+     */
+    public static function reversePurchaseFromAverage(int $productId, float $qtyIn, float $purchaseValue): void
+    {
+        if ($qtyIn <= 0 || $purchaseValue <= 0) {
+            return;
+        }
+
+        $product = Product::withoutGlobalScopes()->find($productId);
+        if (! $product) {
+            return;
+        }
+
+        $qtyBefore = (float) InventoryStock::query()->where('product_id', $productId)->sum('qty_available');
+        $qtyAfter = $qtyBefore - $qtyIn;
+        if ($qtyAfter <= self::EPSILON) {
+            // Stok habis setelah void: tidak ada unit tersisa untuk dinilai, HPP dibiarkan.
+            return;
+        }
+
+        $newCost = (($qtyBefore * (float) ($product->cost_price ?? 0)) - $purchaseValue) / $qtyAfter;
+        if ($newCost <= 0) {
+            return;
+        }
+
+        $product->forceFill(['cost_price' => round($newCost, 4)])->saveQuietly();
+    }
+
     private static function dateString(mixed $date): string
     {
         if ($date instanceof \DateTimeInterface) {

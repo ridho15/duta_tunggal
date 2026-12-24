@@ -101,6 +101,7 @@
                 if (json.success && json.data) {
                     this.items = (json.data.invoice_items || []).map(item => {
                         return {
+                            purchase_receipt_item_id: item.purchase_receipt_item_id,
                             product_id: item.product_id,
                             product_name: item.product_name,
                             sku: item.sku,
@@ -451,11 +452,12 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 text-gray-700">
-                        <template x-for="(item, idx) in items" :key="item.product_id">
+                        <template x-for="(item, idx) in items" :key="item.purchase_receipt_item_id ?? `${item.product_id}-${idx}`">
                             <tr class="hover:bg-gray-50/75 transition">
                                 <td class="py-2.5 px-3">
                                     <div class="font-bold text-gray-900" x-text="item.product_name"></div>
                                     <div class="text-[10px] text-gray-400 font-mono" x-text="item.sku"></div>
+                                    <input type="hidden" :name="`items[${idx}][purchase_receipt_item_id]`" :value="item.purchase_receipt_item_id">
                                     <input type="hidden" :name="`items[${idx}][product_id]`" :value="item.product_id">
                                     <input type="hidden" :name="`items[${idx}][quantity]`" :value="item.quantity">
                                     <input type="hidden" :name="`items[${idx}][po_price]`" :value="item.po_price">

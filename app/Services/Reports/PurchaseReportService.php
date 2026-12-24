@@ -4,6 +4,7 @@ namespace App\Services\Reports;
 
 use App\Helpers\MoneyHelper;
 use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -67,6 +68,44 @@ class PurchaseReportService
                 'processing' => $orders->where('status', 'processing')->count(),
                 'confirmed' => $orders->where('status', 'confirmed')->count(),
                 'cancelled' => $orders->where('status', 'cancelled')->count() + $orders->where('status', 'canceled')->count(),
+            ],
+        ];
+    }
+
+    /**
+     * Ringkasan yang sama dengan summary(), dihitung di SQL: halaman laporan tidak memuat semua PO & barisnya ke memori.
+     */
+    public function summaryFromQuery(Builder $query): array
+    {
+        $base = (clone $query)->setEagerLoads([])->reorder();
+
+        $statusCounts = (clone $base)
+            ->selectRaw('LOWER(status) as status_key, COUNT(*) as aggregate')
+            ->groupByRaw('LOWER(status)')
+            ->pluck('aggregate', 'status_key')
+            ->map(fn ($count) => (int) $count);
+
+        $counted = (clone $base)->whereRaw("LOWER(COALESCE(status, '')) NOT IN ('draft', 'cancelled', 'canceled')");
+        $totalOrders = (int) (clone $counted)->count();
+        $totalAmount = (float) (clone $counted)->sum('total_amount');
+
+        $items = PurchaseOrderItem::query()->whereIn('purchase_order_id', (clone $counted)->select('purchase_orders.id'));
+
+        return [
+            'total_orders' => $totalOrders,
+            'total_amount' => $totalAmount,
+            'average_amount' => $totalOrders > 0 ? $totalAmount / $totalOrders : 0.0,
+            'total_quantity' => (float) (clone $items)->sum('quantity'),
+            'unique_products' => (int) (clone $items)->distinct()->count('product_id'),
+            'status_counts' => [
+                'draft' => $statusCounts->get('draft', 0),
+                'approved' => $statusCounts->get('approved', 0),
+                'partially_received' => $statusCounts->get('partially_received', 0),
+                'completed' => $statusCounts->get('completed', 0),
+                'closed' => $statusCounts->get('closed', 0),
+                'processing' => $statusCounts->get('processing', 0),
+                'confirmed' => $statusCounts->get('confirmed', 0),
+                'cancelled' => $statusCounts->get('cancelled', 0) + $statusCounts->get('canceled', 0),
             ],
         ];
     }
