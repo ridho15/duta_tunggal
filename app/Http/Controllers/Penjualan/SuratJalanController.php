@@ -196,6 +196,10 @@ class SuratJalanController extends Controller
         }
 
         $suratJalan = DB::transaction(function () use ($validated, $deliveryOrders, $cabangId) {
+            // Form terkirim dua kali: kunci DO lalu cek ulang, supaya satu DO tidak masuk dua Surat Jalan (audit 24 Des 2026).
+            $locked = DeliveryOrder::whereIn('id', $deliveryOrders->pluck('id'))->lockForUpdate()->get();
+            $this->suratJalanService->assertDeliveryOrdersUsable($locked);
+
             $sjNumber = $this->suratJalanService->generateCode($cabangId);
 
             $deliveryDate = Carbon::parse($validated['delivery_date'] ?? $validated['issued_at'])->startOfDay();

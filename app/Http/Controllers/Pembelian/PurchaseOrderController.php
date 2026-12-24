@@ -952,6 +952,7 @@ class PurchaseOrderController extends Controller
      */
     public function supplierDetails(Supplier $supplier): JsonResponse
     {
+        $this->guardPurchasePriceAccess();   // rekening supplier & harga beli bukan untuk staf gudang (audit 24 Des 2026)
         return response()->json([
             'id' => $supplier->id,
             'code' => $supplier->code,
@@ -972,6 +973,7 @@ class PurchaseOrderController extends Controller
      */
     public function productDetails(Product $product): JsonResponse
     {
+        $this->guardPurchasePriceAccess();
         $product->loadMissing(['uom']);
 
         return response()->json([

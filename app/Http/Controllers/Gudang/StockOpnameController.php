@@ -121,6 +121,13 @@ class StockOpnameController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        // Satu gudang hanya boleh punya satu sesi opname yang belum selesai: dua sesi akan membukukan selisih dua kali (audit 24 Des 2026).
+        $running = StockOpname::query()->where('warehouse_id', $validated['warehouse_id'])
+            ->whereIn('status', ['draft', 'in_progress', 'completed'])->value('opname_number');
+        if ($running) {
+            return back()->withInput()->withErrors(['warehouse_id' => "Gudang ini masih punya sesi opname {$running} yang belum disetujui/dibatalkan. Lanjutkan sesi itu, atau batalkan dulu sebelum membuat sesi baru."]);
+        }
+
         $opnameNumber = $validated['opname_number'] ?: StockOpname::generateOpnameNumber();
         if (StockOpname::withTrashed()->where('opname_number', $opnameNumber)->exists()) {
             // Nomor saran bisa sudah terpakai bila dua orang membuka form bersamaan: ambil nomor berikutnya.
@@ -214,6 +221,15 @@ class StockOpnameController extends Controller
         if ($opname->status === 'approved') {
             return redirect()->route('gudang.opname.show', $opname)
                 ->with('error', 'Stock opname yang sudah disetujui tidak dapat diubah.');
+        }
+
+        // PHP memotong isian form di atas max_input_vars (bawaan 1000 ≈ 500 barang): sisa angka dan tombol "Selesai"
+        // hilang tanpa pesan. Tolak sebelum menyimpan apa pun (audit 24 Des 2026).
+        $maxVars = (int) ini_get('max_input_vars');
+        if ($maxVars > 0 && count($request->request->all(), COUNT_RECURSIVE) >= $maxVars - 5) {
+            return redirect()->route('gudang.opname.show', $opname)->with('error',
+                'Jumlah barang di sesi ini terlalu banyak untuk disimpan lewat tabel (batas server sekitar '.intdiv($maxVars, 2).' baris), jadi tidak ada yang disimpan. '
+                .'Solusi: isi hasil hitung lewat Unduh Lembar Hitung lalu Unggah Hasil (Excel), atau minta developer menaikkan max_input_vars.');
         }
 
         $inputCounts = $request->input('counts', []);

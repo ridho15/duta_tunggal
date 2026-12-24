@@ -522,6 +522,11 @@ class PenerimaanBarangController extends Controller
             return redirect()->route('gudang.penerimaan.show', $penerimaan)
                 ->with('info', "Penerimaan barang ini sudah berstatus selesai/terkonfirmasi.");
         }
+        // GRN yang sudah di-void tidak boleh dikonfirmasi lagi: stok & jurnal akan masuk dua kali (audit 24 Des 2026).
+        if ($penerimaan->status === 'cancelled') {
+            return redirect()->route('gudang.penerimaan.show', $penerimaan)
+                ->with('error', "Penerimaan barang ini sudah dibatalkan (void). Buat penerimaan baru dari PO bila barang memang diterima.");
+        }
 
         if ($penerimaan->purchaseOrder && ! in_array($penerimaan->purchaseOrder->status, ['approved', 'partially_received'], true)) {
             return redirect()->route('gudang.penerimaan.show', $penerimaan)

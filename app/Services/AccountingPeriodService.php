@@ -139,7 +139,8 @@ class AccountingPeriodService
         $query = JournalEntry::query()
             ->withoutGlobalScope(CabangScope::class)
             ->where('coa_id', $coaId)
-            ->where('journal_type', '!=', 'closing')
+            // NULL != 'closing' bernilai NULL di SQL: jurnal tanpa jenis (mis. pelepasan aset) ikut ditutup (audit 24 Des 2026)
+            ->where(fn ($q) => $q->whereNull('journal_type')->orWhere('journal_type', '!=', 'closing'))
             ->whereBetween('date', [
                 Carbon::parse($period->period_start)->toDateString(),
                 Carbon::parse($period->period_end)->toDateString(),

@@ -95,9 +95,10 @@ class AssetDisposalService
             $lockedAsset->update(['status' => 'active']);
 
             // Hapus jurnal pembalikan/disposal di Buku Besar
+            // Per baris (bukan hapus massal) supaya kunci periode Tutup Buku tetap diperiksa (audit 24 Des 2026)
             JournalEntry::where('source_type', AssetDisposal::class)
                 ->where('source_id', $lockedDisposal->id)
-                ->delete();
+                ->get()->each->delete();
 
             // Update catatan disposal
             $lockedDisposal->update([

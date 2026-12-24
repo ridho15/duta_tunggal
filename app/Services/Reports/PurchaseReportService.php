@@ -47,15 +47,17 @@ class PurchaseReportService
 
     public function summary(Collection $orders): array
     {
-        $totalOrders = $orders->count();
-        $totalAmount = (float) $orders->sum('total_amount');
+        // PO draft / dibatalkan tidak dihitung sebagai pembelian (audit 24 Des 2026); jumlahnya tetap ada di status_counts.
+        $counted = $orders->reject(fn ($order) => in_array(strtolower((string) $order->status), ['draft', 'cancelled', 'canceled'], true));
+        $totalOrders = $counted->count();
+        $totalAmount = (float) $counted->sum('total_amount');
 
         return [
             'total_orders' => $totalOrders,
             'total_amount' => $totalAmount,
             'average_amount' => $totalOrders > 0 ? $totalAmount / $totalOrders : 0.0,
-            'total_quantity' => (float) $orders->sum(fn ($order) => $order->purchaseOrderItem->sum('quantity')),
-            'unique_products' => $orders->flatMap(fn ($order) => $order->purchaseOrderItem->pluck('product_id'))->unique()->count(),
+            'total_quantity' => (float) $counted->sum(fn ($order) => $order->purchaseOrderItem->sum('quantity')),
+            'unique_products' => $counted->flatMap(fn ($order) => $order->purchaseOrderItem->pluck('product_id'))->unique()->count(),
             'status_counts' => [
                 'draft' => $orders->where('status', 'draft')->count(),
                 'approved' => $orders->where('status', 'approved')->count(),

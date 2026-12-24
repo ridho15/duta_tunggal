@@ -416,7 +416,7 @@ class CustomerReceiptController extends Controller
         // Jalankan alokasi pembayaran resmi menggunakan CustomerReceiptAllocator
         $plan = $this->allocator->plan(
             (int) $validated['customer_id'],
-            $validated['invoice_receipts'],
+            $validated['invoice_receipts'] ?? [],
             $paymentMethod,
             $allowDepositOverpayment,
             null,
