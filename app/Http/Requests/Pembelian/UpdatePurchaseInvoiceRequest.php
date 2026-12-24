@@ -36,6 +36,7 @@ class UpdatePurchaseInvoiceRequest extends FormRequest
             'notes' => 'nullable|string|max:1000',
             'action' => 'nullable|string|in:update_draft,update_and_post',
             'items' => 'nullable|array',
+            'items.*.id' => 'nullable|integer',
             'items.*.product_id' => 'required_with:items|exists:products,id',
             'items.*.quantity' => 'required_with:items|numeric|min:0.001',
             'items.*.price' => 'required_with:items|numeric|min:0',

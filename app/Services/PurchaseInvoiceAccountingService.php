@@ -50,8 +50,14 @@ class PurchaseInvoiceAccountingService
             $totalVariance = 0.0;
 
             foreach ($expectedItems as $idx => $expItem) {
-                $subItem = $submittedItems->firstWhere('product_id', $expItem['product_id'])
-                    ?? ($submittedItems->get($idx) ?? null);
+                // Cocokkan per baris GRN: satu produk bisa muncul di beberapa baris dengan harga berbeda.
+                // Payload lama tanpa purchase_receipt_item_id tetap dicocokkan per product_id.
+                $subItem = $submittedItems->first(fn ($item) => is_array($item)
+                    && (int) ($item['purchase_receipt_item_id'] ?? 0) === (int) ($expItem['purchase_receipt_item_id'] ?? -1));
+                if (! $subItem && $submittedItems->every(fn ($item) => empty($item['purchase_receipt_item_id']))) {
+                    $subItem = $submittedItems->firstWhere('product_id', $expItem['product_id'])
+                        ?? ($submittedItems->get($idx) ?? null);
+                }
 
                 $poPrice = (float) $expItem['price'];
                 $quantity = (float) $expItem['quantity'];
@@ -1018,6 +1024,7 @@ class PurchaseInvoiceAccountingService
         $product = $receiptItem->product ?? $purchaseOrderItem->product ?? null;
 
         return [
+            'purchase_receipt_item_id' => (int) $receiptItem->id,
             'product_id' => $receiptItem->product_id,
             'product_name' => $product?->name ?? 'Produk #' . $receiptItem->product_id,
             'sku' => $product?->sku ?? '-',
