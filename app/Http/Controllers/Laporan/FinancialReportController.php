@@ -319,15 +319,22 @@ class FinancialReportController extends Controller
     {
         $this->authorizeReportAccess();
         $cabangs = $this->visibleCabangs();
+        $payload = $this->cashFlowPayload($request);
+        if (! empty($payload['reportData']['error'])) {
+            session()->now('error', $payload['reportData']['error']);
+        }
 
-        return view('laporan.financial.cash-flow', $this->cashFlowPayload($request) + compact('cabangs'));
+        return view('laporan.financial.cash-flow', $payload + compact('cabangs'));
     }
 
-    public function cashFlowExcel(Request $request): BinaryFileResponse
+    public function cashFlowExcel(Request $request): BinaryFileResponse|\Illuminate\Http\RedirectResponse
     {
         $this->authorizeReportAccess();
         $p = $this->cashFlowPayload($request);
         $r = $p['reportData'];
+        if (! empty($r['error'])) {
+            return redirect()->route('laporan.financial.cash-flow', $request->query())->with('error', $r['error']);
+        }
         $fmt = fn (string $d) => Carbon::parse($d)->format('d/m/Y');
         $rows = [
             ['Arus Kas (' . ($p['method'] === 'indirect' ? 'metode tidak langsung' : 'metode langsung') . ') ' . $fmt($p['startDate']) . ' s/d ' . $fmt($p['endDate'])

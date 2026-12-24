@@ -92,6 +92,10 @@ class BusinessSummaryReport
         $cash = (float) DB::table('journal_entries')->whereNull('deleted_at')->whereIn('coa_id', $cashIds)
             ->whereDate('date', '<=', $asOf)->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
             ->sum(DB::raw('debit - credit'));
+        // Saldo awal COA kas/bank: aturan cabang sama dengan Buku Besar & Neraca (hanya konsolidasi / cabang atribusi)
+        if (\App\Services\BalanceSheetService::includesOpeningBalance($cabangId)) {
+            $cash += (float) ChartOfAccount::query()->whereIn('id', $cashIds)->sum('opening_balance');
+        }
 
         $ar = DB::table('account_receivables as ar')->join('invoices as i', 'i.id', '=', 'ar.invoice_id')
             ->whereNull('ar.deleted_at')->whereNull('i.deleted_at')->where('ar.remaining', '>', 0.5)

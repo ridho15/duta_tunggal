@@ -32,8 +32,9 @@ class TrialBalanceService
         $cabangId        = $filters['cabang_id']        ?? null;
         $showZeroBalance = $filters['show_zero_balance'] ?? false;
 
-        // Fetch all active accounts ordered by code
-        $accounts = ChartOfAccount::where('is_active', true)
+        // Semua akun (termasuk nonaktif): akun nonaktif yang masih bersaldo / bermutasi tetap tampil agar riwayatnya
+        // tidak hilang dan neraca saldo tetap seimbang; akun nonaktif bernilai nol disaring di bawah.
+        $accounts = ChartOfAccount::query()
             ->whereNull('deleted_at')
             ->orderBy('code')
             ->get();
@@ -104,8 +105,13 @@ class TrialBalanceService
                 'period_credit'     => $periodCredit,
                 'ending_balance'    => $endingBalance,
                 'is_parent'         => false, // will be resolved below
+                'is_active'         => (bool) $account->is_active,
             ];
-        });
+        })->reject(fn ($row) => ! $row->is_active
+            && abs($row->beginning_balance) <= 0.001
+            && abs($row->period_debit) <= 0.001
+            && abs($row->period_credit) <= 0.001
+            && abs($row->ending_balance) <= 0.001)->values();
 
         // Mark parent accounts (those that have children)
         $parentIds = $accounts->pluck('parent_id')->filter()->unique();

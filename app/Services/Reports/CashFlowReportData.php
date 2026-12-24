@@ -32,21 +32,26 @@ class CashFlowReportData
                 'method' => $this->method ?? 'direct',
             ]);
         } catch (\Throwable $e) {
-            // Defensive: if the report service or DB is misconfigured (missing columns, etc.)
-            // we should not let the entire Filament page crash. Log the exception and
-            // return an empty, well-formed report structure so the UI can render safely.
-            if (app()->environment('local') || app()->environment('testing')) {
-                logger()->error('CashFlow report generation failed: ' . $e->getMessage(), [
-                    'exception' => $e,
-                ]);
-            }
+            // Jangan tampilkan nol seolah saldo sebenarnya: catat galatnya dan kirim pesan untuk alert halaman.
+            $ref = 'AK-' . now()->format('ymdHis');
+            logger()->error('CashFlow report generation failed [' . $ref . ']: ' . $e->getMessage(), [
+                'exception' => $e,
+                'start' => $start,
+                'end' => $end,
+                'branches' => $this->branchIds,
+                'method' => $this->method,
+            ]);
 
             return [
                 'period' => ['start' => $start ?? now()->startOfMonth()->toDateString(), 'end' => $end ?? now()->endOfMonth()->toDateString()],
+                'method' => $this->method ?? 'direct',
                 'opening_balance' => 0,
                 'net_change' => 0,
                 'closing_balance' => 0,
                 'sections' => [],
+                'error' => "Laporan Arus Kas gagal dihitung karena terjadi kesalahan saat membaca buku besar kas & bank (kode {$ref}). "
+                    . 'Angka tidak ditampilkan agar tidak dikira saldo sebenarnya. Solusi: muat ulang halaman; bila tetap gagal, '
+                    . 'kirim kode tersebut ke admin sistem untuk dicek di log aplikasi.',
             ];
         }
     }

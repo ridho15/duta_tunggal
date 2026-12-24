@@ -198,12 +198,8 @@ class FinancialReportPreviewController extends Controller
         $page->method    = $request->input('method', 'direct');
         $page->branchIds = (array) $request->input('branchIds', []);
 
-        try {
-            $report = $page->getReportData();
-        } catch (\Throwable $e) {
-            $report = ['period'=>['start'=>$page->startDate,'end'=>$page->endDate],'method'=>$page->method,'sections'=>[],'opening_balance'=>0,'closing_balance'=>0,'net_change'=>0];
-            \Illuminate\Support\Facades\Log::error('[FinancialPreview] cashFlow: ' . $e->getMessage());
-        }
+        // getReportData() menangkap & mencatat galatnya sendiri dan mengisi 'error' (ditampilkan view, bukan angka nol)
+        $report = $page->getReportData();
 
         $selectedBranches = !empty($page->branchIds)
             ? Cabang::whereIn('id', array_filter($page->branchIds))->orderBy('nama')->pluck('nama')->toArray()
