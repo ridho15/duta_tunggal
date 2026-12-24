@@ -53,6 +53,8 @@ return [
         // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
         'data.transfer.export' => ['Finance Manager', 'Accounting'],
         'data.transfer.import' => ['Finance Manager', 'Accounting'],
+        // Batalkan Faktur Penjualan (Ko Handy 12 Des 2026): bawaan Finance Manager (+ Owner/Super Admin); peran lain dicentang manual.
+        'penjualan.invoices.cancel' => ['Finance Manager'],
     ],
 
     // Voucher Penerimaan Kas/Bank: pencatat penerimaan (mis. kasir) mencetak voucher miliknya; peran ini + Owner/Super Admin
@@ -130,6 +132,7 @@ return [
                         'update' => ['Ubah / No. Faktur Pajak', ['edit', 'updateTaxNumber'], ['update invoice']],
                         'print' => ['Cetak', ['pdf'], ['view invoice']],
                         'ppn' => ['Ubah PPN jadi 0% (bebas PPN)', []],
+                        'cancel' => ['Batalkan Faktur', ['cancel'], ['update invoice']],
                     ],
                 ],
                 // File impor Faktur Pajak Coretax (Des 2026): bawaan peran yang bisa membuka Invoice Penjualan

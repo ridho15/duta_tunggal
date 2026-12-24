@@ -206,8 +206,12 @@ class JournalController extends Controller
         ]);
 
         if ($selectedCoa) {
-            // Hitung Saldo Awal (Opening balance per tgl mulai)
-            $baseOpening = (float) ($selectedCoa->opening_balance ?? 0);
+            // Hitung Saldo Awal (Opening balance per tgl mulai). Saldo awal COA tidak berdimensi cabang: ikut hanya bila
+            // cabang yang dilihat memuat cabang atribusinya (aturan sama dengan Neraca, Neraca Saldo, Ringkasan Bisnis).
+            $viewedCabangIds = (! $canManageAll && $user?->cabang_id) ? (array) $user->cabangIds() : ($cabangId ? [(int) $cabangId] : []);
+            $baseOpening = \App\Services\BalanceSheetService::includesOpeningBalance($viewedCabangIds)
+                ? (float) ($selectedCoa->opening_balance ?? 0)
+                : 0.0;
 
             $priorQuery = JournalEntry::where('coa_id', $selectedCoa->id)
                 ->where('date', '<', $startDate);

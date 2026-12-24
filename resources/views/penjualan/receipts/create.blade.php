@@ -53,8 +53,10 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('penjualan.receipts.store') }}" enctype="multipart/form-data" class="space-y-6">
+    <form method="POST" action="{{ route('penjualan.receipts.store') }}" enctype="multipart/form-data" class="space-y-6"
+        @submit="setTimeout(() => submitting = true, 0)">
         @csrf
+        <input type="hidden" name="submit_token" value="{{ old('submit_token', (string) \Illuminate\Support\Str::uuid()) }}">
 
         {{-- Kartu 1: Pelanggan & Informasi Pembayaran --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
@@ -482,13 +484,13 @@
 
                 <button
                     type="submit"
-                    :disabled="isDepositOnly ? (depositOnlyAmount <= 0 || paymentMethod === 'Deposit') : (selectedInvoices.length === 0 || totalAllocated <= 0 || (totalOverpayment > 0 && !overpaymentAsDeposit))"
+                    :disabled="submitting || (isDepositOnly ? (depositOnlyAmount <= 0 || paymentMethod === 'Deposit') : (selectedInvoices.length === 0 || totalAllocated <= 0 || (totalOverpayment > 0 && !overpaymentAsDeposit)))"
                     class="px-6 py-3 rounded-xl bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-sm shadow-sm transition flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>
                     </svg>
-                    <span x-text="isDepositOnly ? 'Simpan Titip Dana' : 'Simpan Penerimaan'"></span>
+                    <span x-text="submitting ? 'Menyimpan...' : (isDepositOnly ? 'Simpan Titip Dana' : 'Simpan Penerimaan')"></span>
                     <span x-show="isDepositOnly && depositOnlyAmount > 0" x-text="'(' + formatRupiah(depositOnlyAmount) + ')'"></span>
                     <span x-show="!isDepositOnly && totalAllocated > 0" x-text="'(' + formatRupiah(totalAllocated + roundingOver + (overpaymentAsDeposit ? totalOverpayment : 0)) + ')'"></span>
                 </button>
@@ -510,6 +512,7 @@ function customerReceiptForm(config) {
         invoicesUrl: config.invoicesUrl,
         roundingLimit: config.roundingLimit || 0,
         settleDifference: false,
+        submitting: false,
 
         paymentMethod: 'Cash',
         selectedCoaId: '',
