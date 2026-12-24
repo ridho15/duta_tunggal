@@ -321,6 +321,7 @@
 
 {{-- Product dataset in JSON for JavaScript --}}
 <script>
+    window.__itemSeq = window.__itemSeq || 0;
     // Katalog hanya berisi produk yang sudah dipakai di form; produk lain dicari lewat AJAX (±29 ribu SKU tidak dikirim ke halaman).
     const productsCatalog = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
@@ -616,6 +617,8 @@
             </div>
         `;
 
+        // Urutan input dicatat; baris baru tampil di atas, tapi disimpan sesuai urutan input (24 Des 2026).
+        card.dataset.seq = String(++window.__itemSeq);
         if (atTop && container.firstChild) {
             container.prepend(card);
         } else {
@@ -1060,6 +1063,16 @@
             addRow({}, true, false);
         @endif
         renumberItemRows();
+    });
+
+    // Barang disimpan sesuai urutan input (a, b, c ...), bukan urutan tampil (baris terbaru di atas),
+    // supaya SO, DO, Surat Jalan dan Invoice tercetak dengan urutan yang sama seperti saat diinput.
+    document.getElementById('quotationForm').addEventListener('submit', (e) => {
+        if (e.defaultPrevented) return;
+        const box = document.getElementById('itemsContainer');
+        [...box.children].filter((el) => el.dataset.seq)
+            .sort((a, b) => Number(a.dataset.seq) - Number(b.dataset.seq))
+            .forEach((el) => box.appendChild(el));
     });
 </script>
 @endsection

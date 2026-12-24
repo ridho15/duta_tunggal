@@ -61,6 +61,11 @@ class LoginController extends Controller
             ]);
         }
 
+        if (\App\Http\Middleware\EnsureUserActive::isInactive(Auth::user())) {
+            Auth::logout();
+            throw ValidationException::withMessages(['login' => \App\Http\Middleware\EnsureUserActive::MESSAGE]);
+        }
+
         RateLimiter::clear($this->throttleKey($request));
         $request->session()->regenerate();
 

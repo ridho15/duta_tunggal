@@ -228,7 +228,11 @@ class UserController extends Controller
                 $user->password = Hash::make($validated['password']);
             }
 
+            $deactivated = $user->isDirty('status') && ! $user->status;
             $user->save();
+            if ($deactivated) {
+                $this->endSessions($user);
+            }
             $user->syncAssignments($validated['extra_cabang_ids'] ?? [], $validated['extra_warehouse_ids'] ?? []);
 
             if (isset($validated['roles']) && \App\Support\Access::canManageRoles()) {
@@ -300,6 +304,9 @@ class UserController extends Controller
 
         $newStatus = $user->status ? 0 : 1;
         $user->update(['status' => $newStatus]);
+        if (! $newStatus) {
+            $this->endSessions($user);
+        }
 
         $statusLabel = $newStatus ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -334,5 +341,14 @@ class UserController extends Controller
         ]);
 
         return back()->with('success', "Password untuk akun '{$user->name}' ({$user->username}) berhasil diubah.");
+    }
+
+    /** Akhiri semua sesi user yang dinonaktifkan: cookie "Ingat saya" tidak berlaku lagi, sesi tersimpan dihapus. */
+    private function endSessions(User $user): void
+    {
+        $user->forceFill(['remember_token' => \Illuminate\Support\Str::random(60)])->saveQuietly();
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
     }
 }

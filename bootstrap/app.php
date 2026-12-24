@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(\App\Http\Middleware\IncreaseMemoryLimit::class);
         // Checklist Peran & Hak Akses (27 Nov 2026): tolak route halaman/aksi yang tidak dicentang
         // Jam kerja sistem & lembur per peran (Pengaturan → Jam Kerja Sistem); nonaktif sampai Owner menyalakannya.
+        // User nonaktif langsung dikeluarkan, termasuk sesi lama & cookie "Ingat saya" (24 Des 2026).
+        $middleware->web(append: [\App\Http\Middleware\EnsureUserActive::class]);
         $middleware->web(append: [\App\Http\Middleware\EnforceWorkHours::class]);
         $middleware->web(append: [\App\Http\Middleware\EnforceAccess::class]);
         // DO & Surat Jalan dikunci untuk gudang yang sedang stock opname (Ko Handy 16 Des 2026).
