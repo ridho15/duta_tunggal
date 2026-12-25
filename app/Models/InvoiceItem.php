@@ -35,8 +35,8 @@ class InvoiceItem extends Model
     public const COGS_SOURCE_ESTIMATE = 'estimasi';
     protected $casts = [
         'quantity' => 'decimal:2',
-        'price' => 'decimal:2',
-        'po_price' => 'decimal:2',
+        'price' => 'decimal:4',
+        'po_price' => 'decimal:4',
         'discount' => 'decimal:2',
         'gross_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',

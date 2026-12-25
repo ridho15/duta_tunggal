@@ -331,6 +331,24 @@
         </div>
 
         {{-- Tab 1: Rincian Barang --}}
+        @php
+            $invCurrencyCode = $invoice->currency?->code ?: 'IDR';
+            $isInvForeign = $invCurrencyCode !== 'IDR';
+            $fmtInvMoney = function ($amount, bool $isUnitPrice = false) use ($invCurrencyCode, $isInvForeign): string {
+                $val = (float) $amount;
+                if (! $isInvForeign) {
+                    return 'Rp ' . number_format($val, 0, ',', '.');
+                }
+                $formatted = number_format($val, $isUnitPrice ? 4 : 2, ',', '.');
+                if (str_contains($formatted, ',')) {
+                    $formatted = rtrim(rtrim($formatted, '0'), ',');
+                }
+                if ($formatted === '' || $formatted === '-0') {
+                    $formatted = '0';
+                }
+                return $invCurrencyCode . ' ' . $formatted;
+            };
+        @endphp
         <div x-show="activeTab === 'items'" class="p-6 space-y-6">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
@@ -339,10 +357,10 @@
                             <th class="py-2.5 px-3">Produk / Barang</th>
                             <th class="py-2.5 px-3 text-right">Qty</th>
                             <th class="py-2.5 px-3">Satuan</th>
-                            <th class="py-2.5 px-3 text-right">Harga PO (Rp)</th>
-                            <th class="py-2.5 px-3 text-right">Harga Vendor (Rp)</th>
+                            <th class="py-2.5 px-3 text-right">Harga PO ({{ $isInvForeign ? $invCurrencyCode : 'Rp' }})</th>
+                            <th class="py-2.5 px-3 text-right">Harga Vendor ({{ $isInvForeign ? $invCurrencyCode : 'Rp' }})</th>
                             <th class="py-2.5 px-3 text-right">PPN %</th>
-                            <th class="py-2.5 px-3 text-right">Subtotal (Rp)</th>
+                            <th class="py-2.5 px-3 text-right">Subtotal ({{ $isInvForeign ? $invCurrencyCode : 'Rp' }})</th>
                             <th class="py-2.5 px-3 text-right">Selisih (PPV)</th>
                         </tr>
                     </thead>
@@ -361,12 +379,12 @@
                                 </td>
                                 <td class="py-2.5 px-3 text-right font-semibold text-gray-900">{{ number_format($qty, 0, ',', '.') }}</td>
                                 <td class="py-2.5 px-3 text-gray-500">{{ $item->product?->uom?->name ?? 'Pcs' }}</td>
-                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono">Rp {{ number_format($poPrice, 0, ',', '.') }}</td>
-                                <td class="py-2.5 px-3 text-right font-bold text-gray-900 font-mono">Rp {{ number_format($vendorPrice, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono">{{ $fmtInvMoney($poPrice, true) }}</td>
+                                <td class="py-2.5 px-3 text-right font-bold text-gray-900 font-mono">{{ $fmtInvMoney($vendorPrice, true) }}</td>
                                 <td class="py-2.5 px-3 text-right text-gray-600">{{ (float)($item->tax_rate ?? 0) }}%</td>
-                                <td class="py-2.5 px-3 text-right font-bold text-gray-900 font-mono">Rp {{ number_format((float)$item->total, 0, ',', '.') }}</td>
+                                <td class="py-2.5 px-3 text-right font-bold text-gray-900 font-mono">{{ $fmtInvMoney($item->total) }}</td>
                                 <td class="py-2.5 px-3 text-right font-semibold font-mono {{ $diff > 0 ? 'text-amber-700' : ($diff < 0 ? 'text-emerald-700' : 'text-gray-400') }}">
-                                    Rp {{ number_format($diff, 0, ',', '.') }}
+                                    {{ $fmtInvMoney($diff) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -389,18 +407,18 @@
                     @endphp
                     <div class="flex justify-between text-gray-600">
                         <span>Harga Jual / DPP (tanpa PPN):</span>
-                        <span class="font-bold text-gray-900 font-mono">Rp {{ number_format((float)$invoice->subtotal, 0, ',', '.') }}</span>
+                        <span class="font-bold text-gray-900 font-mono">{{ $fmtInvMoney($invoice->subtotal) }}</span>
                     </div>
                     @if ($invNl)
                         <div class="flex justify-between text-gray-600">
                             <span>DPP Nilai Lain (11/12):</span>
-                            <span class="font-bold text-gray-900 font-mono">Rp {{ number_format($invDppNl, 0, ',', '.') }}</span>
+                            <span class="font-bold text-gray-900 font-mono">{{ $fmtInvMoney($invDppNl) }}</span>
                         </div>
                     @endif
                     <div class="flex justify-between text-gray-600">
                         <span>{{ $invNl ? 'PPN Masukan 12% × DPP Nilai Lain' : 'PPN Masukan (' . $invRate . '%)' }}:</span>
                         {{-- Σ PPN baris = dasar jurnal PPN Masukan (12% → 11% efektif; termasuk penyesuaian Faktur Pajak) --}}
-                        <span class="font-bold text-gray-900 font-mono">Rp {{ number_format($invoice->invoiceItem->isNotEmpty() ? (float) $invoice->invoiceItem->sum('tax_amount') : $invoice->ppn_amount, 0, ',', '.') }}</span>
+                        <span class="font-bold text-gray-900 font-mono">{{ $fmtInvMoney($invoice->invoiceItem->isNotEmpty() ? (float) $invoice->invoiceItem->sum('tax_amount') : $invoice->ppn_amount) }}</span>
                     </div>
                     @if (! empty($invoice->tax_adjustment))
                         @php $adj = $invoice->tax_adjustment; @endphp
@@ -415,20 +433,20 @@
                     @foreach ($invoice->otherFeeLines() as $fee)
                         <div class="flex justify-between gap-3 text-gray-600">
                             <span>{{ $fee['name'] }}{{ $fee['masuk_hpp'] === true ? ' (masuk HPP)' : ($fee['masuk_hpp'] === false ? ' (beban)' : '') }}:</span>
-                            <span class="font-bold text-gray-900 font-mono">Rp {{ number_format($fee['amount'], 0, ',', '.') }}</span>
+                            <span class="font-bold text-gray-900 font-mono">{{ $fmtInvMoney($fee['amount']) }}</span>
                         </div>
                     @endforeach
                     @if (abs((float)$invoice->price_variance_amount) > 0.01)
                         <div class="flex justify-between text-gray-600">
                             <span>Selisih Harga (PPV):</span>
                             <span class="font-bold font-mono {{ (float)$invoice->price_variance_amount > 0 ? 'text-amber-700' : 'text-emerald-700' }}">
-                                Rp {{ number_format((float)$invoice->price_variance_amount, 0, ',', '.') }}
+                                {{ $fmtInvMoney($invoice->price_variance_amount) }}
                             </span>
                         </div>
                     @endif
                     <div class="flex justify-between text-sm font-bold text-gray-900 border-t border-gray-200 pt-2">
                         <span>Total Tagihan:</span>
-                        <span class="text-base text-[#15803d] font-mono">Rp {{ number_format((float)$invoice->total, 0, ',', '.') }}</span>
+                        <span class="text-base text-[#15803d] font-mono">{{ $fmtInvMoney($invoice->total) }}</span>
                     </div>
                 </div>
             </div>

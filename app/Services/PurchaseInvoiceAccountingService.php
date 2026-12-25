@@ -43,6 +43,10 @@ class PurchaseInvoiceAccountingService
             $data['purchase_receipts'] ?? $data['selected_purchase_receipts'] ?? []
         );
 
+        $currencyId = $receiptBacked['currency_id'] ?? $data['currency_id'] ?? null;
+        $idrCurrencyId = CurrencyConversionResolver::resolveCurrencyIdByCode('IDR');
+        $isForeignCurrency = is_numeric($currencyId) && $idrCurrencyId && (int) $currencyId !== (int) $idrCurrencyId;
+
         if ($receiptBacked !== null) {
             $submittedItems = collect($data['invoiceItem'] ?? []);
             $expectedItems = $receiptBacked['invoice_items'];
@@ -64,7 +68,7 @@ class PurchaseInvoiceAccountingService
                 $unitPrice = $poPrice;
 
                 if ($subItem && isset($subItem['price']) && $subItem['price'] !== '') {
-                    $enteredPrice = (float) MoneyHelper::safeParse($subItem['price']);
+                    $enteredPrice = $this->parseSubmittedItemPrice($subItem['price'], $isForeignCurrency);
                     if (abs($enteredPrice - ($poPrice * 100)) <= 0.05) {
                         $unitPrice = $poPrice;
                     } elseif ($enteredPrice > 0) {
@@ -474,6 +478,7 @@ class PurchaseInvoiceAccountingService
         }
 
         $currencyContext = $this->assertSingleCurrencyContext($currencySnapshots);
+        $currency = CurrencyConversionResolver::resolveCurrency($currencyContext['currency_id']);
         $subtotal = round($subtotal, 2);
         $taxAmount = round($taxAmount, 2);
         $otherFeeTotal = round((float) collect($receiptFees)->sum(fn (array $fee) => (float) ($fee['amount'] ?? 0)), 2);
@@ -486,6 +491,8 @@ class PurchaseInvoiceAccountingService
             'invoice_items' => $items,
             'receipt_fees' => $receiptFees,
             'currency_id' => $currencyContext['currency_id'],
+            'currency_code' => $currency?->code ?? 'IDR',
+            'currency_symbol' => $currency?->symbol ?? 'Rp',
             'exchange_rate' => $currencyContext['exchange_rate'],
             'subtotal' => $subtotal,
             'dpp' => $subtotal,
@@ -1040,9 +1047,38 @@ class PurchaseInvoiceAccountingService
         ];
     }
 
+    /**
+     * Parse harga item yang dikirim form: untuk valas, string numerik standar (mis. "5.505")
+     * dipertahankan sebagai desimal agar tidak dianggap pemisah ribuan Indonesia.
+     */
+    protected function parseSubmittedItemPrice(mixed $value, bool $isForeignCurrency = false): float
+    {
+        if (is_int($value) || is_float($value)) {
+            return (float) $value;
+        }
+
+        if ($isForeignCurrency && is_string($value)) {
+            $trimmed = trim($value);
+            if ($trimmed !== '' && is_numeric($trimmed)) {
+                return (float) $trimmed;
+            }
+        }
+
+        return (float) MoneyHelper::safeParse($value);
+    }
+
     protected function resolvePurchaseOrderItemCurrencySnapshots(\App\Models\PurchaseOrderItem $item, ?PurchaseOrder $purchaseOrder): \Illuminate\Support\Collection
     {
         $currencyId = is_numeric($item->currency_id ?? null) ? (int) $item->currency_id : null;
+
+        // Jika item PO punya currency_id yang jelas, hanya ambil kurs untuk mata uang item itu
+        // agar baris mata uang lain di purchase_order_currencies (mis. IDR bawaan header) tidak memicu multi-currency palsu.
+        if ($currencyId && CurrencyConversionResolver::resolveCurrency($currencyId)) {
+            return collect([[
+                'currency_id' => $currencyId,
+                'exchange_rate' => $this->resolvePurchaseOrderCurrencyRate($purchaseOrder, $currencyId),
+            ]]);
+        }
 
         $purchaseOrder?->loadMissing('purchaseOrderCurrency');
         $poCurrencySnapshots = $purchaseOrder?->purchaseOrderCurrency
@@ -1054,21 +1090,7 @@ class PurchaseInvoiceAccountingService
             ->values() ?? collect();
 
         if ($poCurrencySnapshots->isNotEmpty()) {
-            if ($currencyId && CurrencyConversionResolver::resolveCurrency($currencyId) && ! $poCurrencySnapshots->contains(fn (array $snapshot) => (int) $snapshot['currency_id'] === $currencyId)) {
-                $poCurrencySnapshots->push([
-                    'currency_id' => $currencyId,
-                    'exchange_rate' => $this->resolvePurchaseOrderCurrencyRate($purchaseOrder, $currencyId),
-                ]);
-            }
-
             return $poCurrencySnapshots;
-        }
-
-        if ($currencyId && CurrencyConversionResolver::resolveCurrency($currencyId)) {
-            return collect([[
-                'currency_id' => $currencyId,
-                'exchange_rate' => $this->resolvePurchaseOrderCurrencyRate($purchaseOrder, $currencyId),
-            ]]);
         }
 
         return collect([[

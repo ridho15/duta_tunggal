@@ -264,9 +264,47 @@ class ApprovalControlService
         return ['allowed' => true, 'reason' => null, 'self_override' => $selfOverride, 'rule_id' => $rule?->id];
     }
 
+    private static ?bool $hasApprovalRulesTable = null;
+
+    private bool $cachingRules = false;
+
+    /** @var array<string, \Illuminate\Support\Collection<int, ApprovalRule>> */
+    private array $rulesCache = [];
+
+    /** Aktifkan cache aturan sementara untuk pemeriksaan batch read-only (mis. dashboard) agar tidak berulang per dokumen. */
+    public function withRuleCache(callable $callback): mixed
+    {
+        $prev = $this->cachingRules;
+        $this->cachingRules = true;
+        try {
+            return $callback();
+        } finally {
+            $this->cachingRules = $prev;
+            if (! $prev) {
+                $this->rulesCache = [];
+            }
+        }
+    }
+
     private function ruleFor(string $type, float $amount): ?ApprovalRule
     {
-        return Schema::hasTable('approval_rules') ? ApprovalRule::forDocument($type, $amount) : null;
+        self::$hasApprovalRulesTable ??= Schema::hasTable('approval_rules');
+        if (! self::$hasApprovalRulesTable) {
+            return null;
+        }
+
+        if (! $this->cachingRules) {
+            return ApprovalRule::forDocument($type, $amount);
+        }
+
+        $rules = $this->rulesCache[$type] ??= ApprovalRule::query()
+            ->where('document_type', $type)
+            ->where('is_active', true)
+            ->get()
+            ->sortByDesc(fn (ApprovalRule $rule) => (float) ($rule->above_amount ?? -1))
+            ->values();
+
+        return $rules->first(fn (ApprovalRule $rule) => $rule->matches($amount));
     }
 
     /** Penyetuju yang lolos hanya karena override (menyetujui dokumen buatan sendiri) wajib memberi alasan bila flag `approval_rules` hidup. */
