@@ -78,6 +78,9 @@ php artisan db:seed --class=RoleSeeder --force
 php artisan db:seed --class=PermissionSeeder --force
 php artisan db:seed --class=ChartOfAccountSeeder --force
 
+# Pastikan mata uang SGD & CNY ada di master currencies (dipakai PO V1 limac!)
+# Contoh via tinker/SQL: SGD (10700.00), CNY (2600.00) sesuai dtm_currencies.
+
 # 1) Cek awal (read-only, tanpa menulis data):
 php artisan legacy:migrasi-v1 --sumber=limac
 
@@ -85,7 +88,10 @@ php artisan legacy:migrasi-v1 --sumber=limac
 php artisan legacy:migrasi-v1 --sumber=limac --execute
 ```
 
-Pastikan output rekonsiliasi di akhir **0 SELISIH** (`SEMUA COCOK`). Laporan tersimpan di `storage/app/migrasi-v1/`.
+Pastikan output rekonsiliasi:
+- **Arsip lengkap 50/50 tabel**, **Stok semua gudang**, **Quotation**, **SO**, **Invoice Penjualan**, **PO (6.251)**, **Invoice Pembelian (6.247)**, **Mutasi Stok**, **Penyesuaian Stok**, **User (119)** = **`COCOK`**.
+- **Catatan Order Request (OR):** `1.476` dari `6.430` OR historis memiliki `product_code` yang sudah tidak ada di `dtm_products` sehingga tidak dibuatkan baris aktif di `order_requests` (yang dibuat aktif: `4.954`), namun **seluruh `6.430` baris `requests` dan seluruh `requests_detail` tetap tersimpan utuh di `transaction_archives`**.
+Laporan tersimpan di `storage/app/migrasi-v1/`.
 
 ## 5. Verifikasi Akun Login & Lampiran/Foto
 
