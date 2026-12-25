@@ -489,13 +489,13 @@
             : '<option value="">Belum ada produk bertanda Bahan Baku. Centang "Bahan Baku" di Master Produk.</option>';
         RAW_MATERIALS.forEach(item => {
             const isSel = (item.id == selectedProductId) ? 'selected' : '';
-            productOptions += `<option value="${item.id}" data-uom-id="${item.uom_id}" data-cost="${item.cost_price || 0}" ${isSel}>(${item.sku}) ${item.name}</option>`;
+            productOptions += `<option value="${item.id}" data-uom-id="${item.uom_id}" data-cost="${item.cost_price || 0}" ${isSel}>(${esc(item.sku)}) ${esc(item.name)}</option>`;
         });
 
         let uomOptions = '<option value="">Satuan</option>';
         UOMS.forEach(u => {
             const isSel = (u.id == selectedUomId) ? 'selected' : '';
-            uomOptions += `<option value="${u.id}" ${isSel}>${u.name} (${u.abbreviation})</option>`;
+            uomOptions += `<option value="${u.id}" ${isSel}>${esc(u.name)} (${u.abbreviation})</option>`;
         });
 
         card.innerHTML = `

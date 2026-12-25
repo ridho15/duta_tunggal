@@ -131,6 +131,12 @@ class UserController extends Controller
     {
         $this->authorizeAccess();
 
+        // User tanpa peran lolos checklist akses (dianggap "tidak dikelola"). Hanya yang boleh memilih peran yang boleh membuat
+        // user baru, supaya setiap akun baru langsung punya peran (audit keamanan 24 Des 2026).
+        if (! \App\Support\Access::canManageRoles()) {
+            return back()->withInput()->with('error', 'Pengguna baru wajib diberi peran, dan peran hanya bisa dipilih Owner atau Super Admin. Solusi: minta Owner membuat akun ini.');
+        }
+
         $validated = $request->validated();
 
         DB::beginTransaction();
@@ -189,6 +195,7 @@ class UserController extends Controller
     public function edit(User $user): View
     {
         $this->authorizeAccess();
+        $this->guardSuperTarget($user);
 
         $user->load(['roles', 'cabang', 'warehouse']);
         $roles = Role::orderBy('name')->get();
@@ -205,6 +212,7 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $this->authorizeAccess();
+        $this->guardSuperTarget($user);
 
         $validated = $request->validated();
 
@@ -220,7 +228,10 @@ class UserController extends Controller
             $user->telepon = $validated['telepon'] ?? null;
             $user->posisi = $validated['posisi'];
             $user->status = $request->boolean('status', true) ? 1 : 0;
-            $user->manage_type = $validated['manage_type'];
+            // Lingkup cabang diri sendiri hanya bisa diubah Owner/Super Admin (audit keamanan 24 Des 2026)
+            if ($user->id !== Auth::id() || \App\Support\Access::isSuper(Auth::user())) {
+                $user->manage_type = $validated['manage_type'];
+            }
             $user->cabang_id = $validated['cabang_id'] ?? null;
             $user->warehouse_id = $validated['warehouse_id'] ?? null;
 
@@ -228,7 +239,11 @@ class UserController extends Controller
                 $user->password = Hash::make($validated['password']);
             }
 
+            $deactivated = $user->isDirty('status') && ! $user->status;
             $user->save();
+            if ($deactivated) {
+                $this->endSessions($user);
+            }
             $user->syncAssignments($validated['extra_cabang_ids'] ?? [], $validated['extra_warehouse_ids'] ?? []);
 
             if (isset($validated['roles']) && \App\Support\Access::canManageRoles()) {
@@ -253,6 +268,7 @@ class UserController extends Controller
     public function destroy(User $user): RedirectResponse
     {
         $this->authorizeAccess();
+        $this->guardSuperTarget($user);
 
         // 1. Proteksi diri sendiri
         if ($user->id === Auth::id()) {
@@ -286,6 +302,7 @@ class UserController extends Controller
     public function toggleActive(Request $request, User $user)
     {
         $this->authorizeAccess();
+        $this->guardSuperTarget($user);
 
         if ($user->id === Auth::id()) {
             if ($request->wantsJson()) {
@@ -300,6 +317,9 @@ class UserController extends Controller
 
         $newStatus = $user->status ? 0 : 1;
         $user->update(['status' => $newStatus]);
+        if (! $newStatus) {
+            $this->endSessions($user);
+        }
 
         $statusLabel = $newStatus ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -320,6 +340,7 @@ class UserController extends Controller
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
         $this->authorizeAccess();
+        $this->guardSuperTarget($user);
 
         $validated = $request->validate([
             'password' => 'required|string|min:6|confirmed',
@@ -334,5 +355,25 @@ class UserController extends Controller
         ]);
 
         return back()->with('success', "Password untuk akun '{$user->name}' ({$user->username}) berhasil diubah.");
+    }
+
+    /** Akhiri semua sesi user yang dinonaktifkan: cookie "Ingat saya" tidak berlaku lagi, sesi tersimpan dihapus. */
+    private function endSessions(User $user): void
+    {
+        $user->forceFill(['remember_token' => \Illuminate\Support\Str::random(60)])->saveQuietly();
+        if (config('session.driver') === 'database') {
+            \Illuminate\Support\Facades\DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
+        }
+    }
+
+    /**
+     * Akun Owner / Super Admin hanya boleh diubah, direset, dinonaktifkan atau dihapus oleh Owner / Super Admin.
+     * Admin user biasa tidak boleh mengambil alih akun Owner (audit keamanan 24 Des 2026).
+     */
+    private function guardSuperTarget(User $target): void
+    {
+        if (\App\Support\Access::isSuper($target) && ! \App\Support\Access::isSuper(Auth::user())) {
+            abort(403, 'Akun Owner / Super Admin hanya dapat diubah oleh Owner atau Super Admin.');
+        }
     }
 }

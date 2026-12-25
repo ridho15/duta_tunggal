@@ -28,6 +28,14 @@ class SignatureController extends Controller
     /** Gambar tanda tangan pada dokumen (hanya untuk pengguna yang masuk; tidak butuh storage:link). */
     public function image(\App\Models\DocumentSignature $signature): \Symfony\Component\HttpFoundation\Response
     {
+        // Hanya penanda tangan sendiri, Owner/Super Admin, atau yang boleh melihat dokumennya (cegah unduh massal lewat ID berurutan, audit 24 Des 2026)
+        $user = Auth::user();
+        $doc = $signature->signable;
+        $mayView = $signature->user_id === $user->id
+            || \App\Support\Access::isSuper($user)
+            || ($doc !== null && (\Illuminate\Support\Facades\Gate::getPolicyFor($doc) === null || $user->can('view', $doc)));
+        abort_unless($mayView, 403, 'Anda tidak memiliki akses ke dokumen yang memuat tanda tangan ini.');
+
         $path = $signature->imagePath();
         abort_unless($path !== null, 404, 'Gambar tanda tangan tidak ditemukan.');
 

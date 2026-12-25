@@ -142,6 +142,18 @@ class OrderRequestApiController extends Controller
     {
         try {
             $data = $this->getDependenciesData($request);
+            // Peran tanpa akses harga beli (mis. staf gudang) tetap bisa membuat permintaan, tapi tanpa harga beli/supplier (audit 24 Des 2026)
+            if (! \App\Support\MenuAccess::canSeePurchasePrices($request->user())) {
+                $data['products'] = collect($data['products'])->map(function ($p) {
+                    $p['cost_price'] = null;
+                    $p['suppliers'] = collect($p['suppliers'])->map(fn ($s) => array_merge($s, ['supplier_price' => null]))->values();
+                    if ($p['recommended_supplier']) {
+                        $p['recommended_supplier']['price'] = null;
+                    }
+
+                    return $p;
+                })->values();
+            }
 
             return response()->json([
                 'success' => true,

@@ -36,6 +36,10 @@ class DataTransferController extends Controller
         abort_unless(Access::canImport(), 403,
             'Anda tidak memiliki akses: Import Excel/CSV. Solusi: minta Owner mencentang "Export / Import Excel > Import" di Peran & Hak Akses.');
         $this->authorizePage($page);
+        // Import menambah/mengubah data: centang Lihat saja tidak cukup (audit keamanan 24 Des 2026)
+        $user = auth()->user();
+        abort_unless(Access::isSuper($user) || Access::allows("{$page}.create", $user) || Access::allows("{$page}.update", $user), 403,
+            'Import Excel menambah atau mengubah data, jadi perlu centang Tambah atau Ubah di halaman ini. Solusi: minta Owner mencentangnya di Peran & Hak Akses.');
     }
 
     private function authorizePage(string $page): void

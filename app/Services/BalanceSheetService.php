@@ -197,8 +197,8 @@ class BalanceSheetService
         string $displayLevel = 'all',
         bool $showZeroBalance = false
     ): Collection {
+        // Akun nonaktif ikut dihitung (riwayat saldonya tetap di neraca); yang tanpa saldo & mutasi disaring sesudah dihitung.
         $query = ChartOfAccount::where('type', $type)
-            ->where('is_active', true)
             ->whereNull('deleted_at')
             ->orderBy('code');
 
@@ -269,7 +269,10 @@ class BalanceSheetService
             $accountWithBalance->nama = $account->name;
 
             return $accountWithBalance;
-        }));
+        })->reject(fn ($account) => ! $account->is_active
+            && abs((float) $account->balance) <= 0.001
+            && $account->entries_count === 0
+            && abs((float) ($account->opening_balance ?? 0)) <= 0.001)->values());
     }
 
     /**
@@ -426,15 +429,13 @@ class BalanceSheetService
      */
     protected function calculateRetainedEarnings(string $asOfDate, ?int $cabangId = null): float
     {
-        // Get all revenue accounts
+        // Semua akun pendapatan/beban, termasuk yang sudah nonaktif: laba ditahan memuat seluruh riwayat
         $revenueAccounts = ChartOfAccount::where('type', 'Revenue')
-            ->where('is_active', true)
             ->whereNull('deleted_at')
             ->pluck('id');
 
         // Get all expense accounts
         $expenseAccounts = ChartOfAccount::where('type', 'Expense')
-            ->where('is_active', true)
             ->whereNull('deleted_at')
             ->pluck('id');
 

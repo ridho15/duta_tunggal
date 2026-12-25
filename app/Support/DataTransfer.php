@@ -158,7 +158,11 @@ class DataTransfer
     /** @return array<int, string> kolom yang bisa diisi lewat import (urut tabel) */
     public static function importColumns(string $pageKey): array
     {
-        return array_values(array_diff(self::columns($pageKey), self::NEVER_IMPORT));
+        $columns = array_values(array_diff(self::columns($pageKey), self::NEVER_IMPORT));
+        // Hanya kolom yang memang boleh diisi form ($fillable): kolom lain (mis. hasil hitung sistem) tidak bisa ditimpa lewat Excel
+        $fillable = (new (self::dataset($pageKey)['model']))->getFillable();
+
+        return $fillable === [] ? $columns : array_values(array_intersect($columns, $fillable));
     }
 
     /** @return array<int, string> kolom wajib saat membuat data baru (NOT NULL tanpa nilai bawaan) */

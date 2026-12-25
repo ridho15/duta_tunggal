@@ -633,8 +633,8 @@
                     class="p-2.5 hover:bg-emerald-50 cursor-pointer flex items-center justify-between text-xs transition"
                 >
                     <div>
-                        <div class="font-bold text-gray-900">${p.name}</div>
-                        <div class="text-[10.5px] text-gray-400 font-mono">${p.sku} • Stok: ${p.available_stock}</div>
+                        <div class="font-bold text-gray-900">${esc(p.name)}</div>
+                        <div class="text-[10.5px] text-gray-400 font-mono">${esc(p.sku)} • Stok: ${p.available_stock}</div>
                     </div>
                     <div class="text-right">
                         <div class="font-extrabold text-emerald-700">Rp ${formatNumber(p.sell_price)}</div>
@@ -752,8 +752,8 @@
                 <div class="py-2.5 space-y-1.5 ${isBelowBoundary ? 'bg-rose-50/80 -mx-3 px-3 rounded-lg border border-rose-200' : ''}">
                     <div class="flex items-start justify-between">
                         <div>
-                            <div class="text-xs font-bold text-gray-900">${item.name}</div>
-                            <div class="text-[10.5px] text-gray-400 font-mono">${item.sku}</div>
+                            <div class="text-xs font-bold text-gray-900">${esc(item.name)}</div>
+                            <div class="text-[10.5px] text-gray-400 font-mono">${esc(item.sku)}</div>
                         </div>
                         <button type="button" onclick="removeFromCart(${item.product_id})" class="text-gray-400 hover:text-rose-600 text-xs p-1">
                             ✕

@@ -118,14 +118,16 @@ class SalesInvoiceController extends Controller
         // Cari Surat Jalan yang Terbit (STATUS_ISSUED = 1) dan belum pernah difakturkan
         $availableSJs = SuratJalan::with([
             'deliveryOrder.salesOrders.customer',
+            'deliveryOrder.salesOrders.cabang',
             'deliveryOrder.deliveryOrderItem.product.uom',
             'cabang',
         ])
         ->where('status', SuratJalan::STATUS_ISSUED)
-        ->orderBy('id', 'desc')
-        ->get()
         // Ko Handy 21 Nov: SJ yang sudah terbentuk boleh langsung dilanjutkan ke Invoice (barang sudah keluar dari gudang saat SJ dibuat).
-        ->reject(fn ($sj) => $sj->isInvoiced());
+        // Belum diinvoice disaring di query (satu baca tabel invoices), bukan satu query JSON_CONTAINS per SJ.
+        ->invoiced(false)
+        ->orderBy('id', 'desc')
+        ->get();
 
         // Kelompokkan Surat Jalan berdasarkan SO
         $groupedSJs = [];
@@ -497,8 +499,8 @@ class SalesInvoiceController extends Controller
      */
     public function cancel(Request $request, Invoice $invoice, \App\Services\SalesInvoiceCancellation $cancellation): RedirectResponse
     {
-        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user()) && ! \App\Support\Access::grantsCurrentRoute($request->user())) {
-            abort(403, 'Pembatalan faktur hanya untuk Finance Manager, Owner, atau Super Admin.');
+        if (! \App\Services\SalesInvoiceCancellation::mayCancel($request->user())) {
+            abort(403, \App\Services\SalesInvoiceCancellation::DENIED);
         }
         $data = $request->validateWithBag('cancelInvoice', ['reason' => ['required', 'string', 'min:10', 'max:500']], [
             'reason.required' => 'Alasan pembatalan wajib diisi.',

@@ -55,13 +55,20 @@ class LoginController extends Controller
 
         if (! $attempt) {
             RateLimiter::hit($this->throttleKey($request));
+            RateLimiter::hit($this->accountKey($request), 900);
 
             throw ValidationException::withMessages([
                 'login' => 'Email/Username atau password yang Anda masukkan salah.',
             ]);
         }
 
+        if (\App\Http\Middleware\EnsureUserActive::isInactive(Auth::user())) {
+            Auth::logout();
+            throw ValidationException::withMessages(['login' => \App\Http\Middleware\EnsureUserActive::MESSAGE]);
+        }
+
         RateLimiter::clear($this->throttleKey($request));
+        RateLimiter::clear($this->accountKey($request));
         $request->session()->regenerate();
 
         // "Ingat saya": sesi tetap masuk lewat cookie remember Laravel (sekitar 400 hari) dan, setelah keluar, nama login
@@ -93,6 +100,13 @@ class LoginController extends Controller
      */
     protected function ensureIsNotRateLimited(Request $request): void
     {
+        // Batas per akun (tanpa IP): IP bisa dipalsukan lewat header X-Forwarded-For, jadi 20 gagal per 15 menit per akun tetap berlaku (audit 24 Des 2026)
+        if (RateLimiter::tooManyAttempts($this->accountKey($request), 20)) {
+            $seconds = RateLimiter::availableIn($this->accountKey($request));
+            throw ValidationException::withMessages([
+                'login' => "Akun ini terlalu sering gagal login. Coba lagi dalam {$seconds} detik, atau hubungi admin untuk reset password.",
+            ]);
+        }
         if (! RateLimiter::tooManyAttempts($this->throttleKey($request), 5)) {
             return;
         }
@@ -110,5 +124,10 @@ class LoginController extends Controller
     protected function throttleKey(Request $request): string
     {
         return Str::transliterate(Str::lower($request->input('login', '')).'|'.$request->ip());
+    }
+
+    protected function accountKey(Request $request): string
+    {
+        return 'login-account|'.Str::transliterate(Str::lower(trim((string) $request->input('login', ''))));
     }
 }

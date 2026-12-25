@@ -25,6 +25,9 @@ class SecurityHeaders
             'X-Frame-Options' => 'SAMEORIGIN',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(), microphone=(), geolocation=(), payment=()',
+            // CSP dasar: tanpa plugin/objek, base & form hanya ke situs sendiri, tidak bisa di-iframe situs lain.
+            // script-src belum dibatasi karena halaman masih memakai script inline & Alpine (audit 24 Des 2026).
+            'Content-Security-Policy' => "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
         ];
         foreach ($defaults as $name => $value) {
             if (! $headers->has($name)) {

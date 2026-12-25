@@ -36,6 +36,8 @@ class PurchaseOrderApiController extends Controller
      */
     public function dependencies(Request $request): JsonResponse
     {
+        // Form PO memuat harga beli: sama dengan halaman PO, tertutup untuk staf gudang (audit keamanan 24 Des 2026).
+        abort_unless(\App\Support\MenuAccess::canSeePurchasePrices($request->user()), 403, 'Data harga beli hanya untuk Purchasing, Finance, Manajer Gudang dan Owner.');
         \App\Support\MemoryLimit::raiseTo('512M');
 
         try {

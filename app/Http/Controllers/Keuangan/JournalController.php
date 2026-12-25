@@ -206,8 +206,12 @@ class JournalController extends Controller
         ]);
 
         if ($selectedCoa) {
-            // Hitung Saldo Awal (Opening balance per tgl mulai)
-            $baseOpening = (float) ($selectedCoa->opening_balance ?? 0);
+            // Hitung Saldo Awal (Opening balance per tgl mulai). Saldo awal COA tidak berdimensi cabang: ikut hanya bila
+            // cabang yang dilihat memuat cabang atribusinya (aturan sama dengan Neraca, Neraca Saldo, Ringkasan Bisnis).
+            $viewedCabangIds = (! $canManageAll && $user?->cabang_id) ? (array) $user->cabangIds() : ($cabangId ? [(int) $cabangId] : []);
+            $baseOpening = \App\Services\BalanceSheetService::includesOpeningBalance($viewedCabangIds)
+                ? (float) ($selectedCoa->opening_balance ?? 0)
+                : 0.0;
 
             $priorQuery = JournalEntry::where('coa_id', $selectedCoa->id)
                 ->where('date', '<', $startDate);
@@ -361,6 +365,16 @@ class JournalController extends Controller
             'entries.*.coa_id.required' => 'Akun COA pada setiap baris jurnal wajib dipilih.',
         ]);
 
+        // Cek di server, bukan hanya di form (audit 24 Des 2026): akun induk tidak boleh dijurnal, dan cabang harus cabang user.
+        if (! empty($validated['cabang_id']) && ! Auth::user()->canAccessCabang((int) $validated['cabang_id'])) {
+            return back()->withInput()->with('error', 'Anda tidak punya akses ke cabang yang dipilih. Pilih cabang tempat Anda bertugas.');
+        }
+        $parents = \App\Models\ChartOfAccount::query()->whereIn('id', collect($validated['entries'])->pluck('coa_id'))
+            ->whereHas('children')->get(['code', 'name']);
+        if ($parents->isNotEmpty()) {
+            return back()->withInput()->with('error', 'Akun induk tidak bisa dijurnal langsung: '.$parents->map(fn ($c) => "{$c->code} {$c->name}")->implode(', ').'. Pilih sub-akunnya.');
+        }
+
         // Validasi per baris: satu baris hanya boleh berisi Debit ATAU Kredit (bukan keduanya).
         $postedLines = 0;
         $debitLines = 0;
@@ -503,6 +517,12 @@ class JournalController extends Controller
             return back()->with('error', "Jurnal ini dibuat otomatis oleh transaksi sistem ({$firstEntry->journal_type}). Untuk menjaga integritas data, jurnal otomatis tidak dapat dihapus secara manual.");
         }
 
+        // Voucher yang sudah dibalik: menghapus aslinya meninggalkan jurnal pembalik sepihak (audit 24 Des 2026).
+        $reversal = JournalEntry::where('reversal_of_transaction_id', $reference)->value('reference');
+        if ($reversal) {
+            return back()->with('error', "Voucher {$reference} sudah dibalik oleh {$reversal}. Hapus voucher pembalik {$reversal} dulu, atau biarkan keduanya (saling meniadakan).");
+        }
+
         try {
             DB::transaction(function () use ($lines) {
                 foreach ($lines as $line) {
@@ -574,7 +594,8 @@ class JournalController extends Controller
                             'debit' => $credit,   // Dibalik: credit menjadi debit
                             'credit' => $debit,   // Dibalik: debit menjadi credit
                             'journal_type' => 'reversal',
-                            'cabang_id' => $cabangId,
+                            // Tiap baris dibalik di cabangnya sendiri (jurnal antar cabang punya dua cabang) (audit 24 Des 2026)
+                            'cabang_id' => $line->cabang_id ?? $cabangId,
                             'created_by' => $userId,
                             'source_type' => $line->source_type,
                             'source_id' => $line->source_id,

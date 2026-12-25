@@ -60,7 +60,13 @@ class GiroReceiptService
             $bank = $this->bankCoa($bankCoaId);
             AccountingPeriod::ensureDateIsOpen($date, $locked->cabang_id);
 
-            $this->ledger->postReceiptAdjustment($locked, $bank->id, self::giroCoa()->id, (float) $locked->total_payment_idr, $date,
+            $amount = $this->giroFaceAmount($locked);
+            if ($amount <= 0) {
+                throw ValidationException::withMessages(['giro' => "Nominal giro REC-{$locked->id} tidak ditemukan pada rincian penerimaan. "
+                    .'Solusi: batalkan penerimaan giro ini lalu catat ulang, atau hubungi admin keuangan untuk memeriksa rinciannya.']);
+            }
+
+            $this->ledger->postReceiptAdjustment($locked, $bank->id, self::giroCoa()->id, $amount, $date,
                 "Pencairan {$locked->payment_method} {$locked->payment_reference} (REC-{$locked->id})", 'giro_clear');
 
             $locked->forceFill([
@@ -100,6 +106,18 @@ class GiroReceiptService
 
             return $locked->fresh();
         });
+    }
+
+    /**
+     * Nominal yang benar-benar didebit ke 1122 saat giro diterima = nilai lembar giro: rincian uang (bukan rincian
+     * penghapusan selisih/Pembulatan, yang sudah dijurnal ke akun Pembulatan). total_payment_idr tidak dipakai karena
+     * ikut memuat penghapusan selisih, sehingga kurang bayar kecil ikut masuk bank dan lebih bayar kecil tertinggal di 1122.
+     */
+    private function giroFaceAmount(CustomerReceipt $receipt): float
+    {
+        return round((float) $receipt->customerReceiptItem()
+            ->where(fn ($q) => $q->whereNull('method')->orWhereNotIn('method', [CustomerReceiptAllocator::WRITE_OFF_METHOD, 'Deposit']))
+            ->sum(DB::raw('COALESCE(NULLIF(amount_idr, 0), amount)')), 2);
     }
 
     private function lockPending(CustomerReceipt $receipt): CustomerReceipt

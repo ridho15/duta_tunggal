@@ -27,7 +27,9 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -358,8 +360,47 @@ class CustomerReceiptController extends Controller
             'adjustments.*.amount' => ['nullable'],
             'adjustments.*.reference' => ['nullable', 'string', 'max:100'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
+            'submit_token' => ['nullable', 'string', 'max:64'],
         ]);
 
+        // Token per form: klik ganda / kirim ulang form yang sama tidak membuat penerimaan atau titip dana kedua.
+        // Kiriman kedua menunggu kiriman pertama selesai (kunci), lalu diarahkan ke dokumen yang sudah tersimpan.
+        $tokenKey = filled($validated['submit_token'] ?? null) ? 'receipt-submit:'.Auth::id().':'.$validated['submit_token'] : null;
+        if (! $tokenKey) {
+            return $this->storeValidated($request, $validated, null);
+        }
+
+        $lock = Cache::lock($tokenKey.':lock', 120);
+        try {
+            $lock->block(20);
+        } catch (LockTimeoutException) {
+            return back()->withInput()->with('error', 'Penyimpanan sebelumnya dari form ini masih diproses (tombol Simpan terkirim dua kali). '
+                .'Solusi: tunggu sebentar, lalu cek daftar Terima Pembayaran sebelum menyimpan ulang agar tidak tercatat dobel.');
+        }
+
+        try {
+            $done = Cache::get($tokenKey);
+            if (is_array($done) && filled($done['url'] ?? null)) {
+                return redirect()->to($done['url'])->with('success', ($done['label'] ?? 'Penerimaan ini')
+                    .' sudah tersimpan. Tombol Simpan terkirim dua kali, data kedua tidak dibuat.');
+            }
+
+            return $this->storeValidated($request, $validated, $tokenKey);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Catat bahwa token form sudah menghasilkan dokumen, supaya kiriman ulang token yang sama diarahkan ke sana. */
+    private function rememberSubmit(?string $tokenKey, string $url, string $label): void
+    {
+        if ($tokenKey) {
+            Cache::put($tokenKey, ['url' => $url, 'label' => $label], now()->addHours(6));
+        }
+    }
+
+    private function storeValidated(Request $request, array $validated, ?string $tokenKey): RedirectResponse
+    {
         $paymentMethod = $validated['payment_method'];
         $depositOnly = empty($validated['selected_invoices']) && (float) ($validated['deposit_amount'] ?? 0) > 0;
 
@@ -387,7 +428,7 @@ class CustomerReceiptController extends Controller
         }
 
         if ($depositOnly) {
-            return $this->storeDepositOnly($request, $validated);
+            return $this->storeDepositOnly($request, $validated, $tokenKey);
         }
 
         // Giro / cek mundur: piutang pindah ke 1122 Piutang Giro Mundur sampai giro cair (Ko Handy 14 Des 2026).
@@ -416,7 +457,7 @@ class CustomerReceiptController extends Controller
         // Jalankan alokasi pembayaran resmi menggunakan CustomerReceiptAllocator
         $plan = $this->allocator->plan(
             (int) $validated['customer_id'],
-            $validated['invoice_receipts'],
+            $validated['invoice_receipts'] ?? [],
             $paymentMethod,
             $allowDepositOverpayment,
             null,
@@ -674,6 +715,8 @@ class CustomerReceiptController extends Controller
             return back()->withInput()->with('error', 'Gagal memproses penerimaan: ' . $e->getMessage());
         }
 
+        $this->rememberSubmit($tokenKey, route('penjualan.receipts.show', $receipt->id), 'Penerimaan Customer KW-'.str_pad((string) $receipt->id, 6, '0', STR_PAD_LEFT));
+
         $msg = "Penerimaan Customer KW-" . str_pad((string) $receipt->id, 6, '0', STR_PAD_LEFT) . " senilai " . MoneyHelper::rupiah($receipt->total_payment) . " berhasil diproses.";
         if ($receipt->deposit_id && $receipt->deposit) {
             $msg .= " Kelebihan " . MoneyHelper::rupiah($receipt->overpayment_amount) . " dicatat sebagai Deposit Customer ({$receipt->deposit->deposit_number}).";
@@ -699,7 +742,7 @@ class CustomerReceiptController extends Controller
      * Dicatat sebagai Deposit Customer — Dr Kas/Bank / Cr Deposit Pelanggan — dan menambah saldo titip yang dipakai
      * verifikasi kasir untuk SO COD serta pelunasan invoice berikutnya (metode Deposit Pelanggan).
      */
-    private function storeDepositOnly(Request $request, array $validated): RedirectResponse
+    private function storeDepositOnly(Request $request, array $validated, ?string $tokenKey = null): RedirectResponse
     {
         if ($validated['payment_method'] === 'Deposit') {
             throw ValidationException::withMessages([
@@ -750,6 +793,7 @@ class CustomerReceiptController extends Controller
             return $deposit;
         });
 
+        $this->rememberSubmit($tokenKey, route('penjualan.receipts.index', ['tab' => 'titip']), "Titip dana {$deposit->deposit_number}");
         $balance = Deposit::availableForCustomer($customer->id);
 
         return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',

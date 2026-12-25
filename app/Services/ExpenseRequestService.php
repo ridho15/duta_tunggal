@@ -198,6 +198,11 @@ class ExpenseRequestService
         $request->loadMissing('lines');
 
         DB::transaction(function () use ($request, $user, $cashCoa, $date, $method) {
+            // Klik ganda / dua kasir bersamaan: kunci baris lalu cek ulang, supaya tidak dibayar dua kali (audit 24 Des 2026).
+            $locked = ExpenseRequest::query()->whereKey($request->getKey())->lockForUpdate()->first();
+            if (! $locked || $locked->status !== ExpenseRequest::STATUS_APPROVED) {
+                throw ValidationException::withMessages(['status' => "Permintaan {$request->number} sudah dibayar atau statusnya berubah. Muat ulang halaman untuk melihat status terbaru."]);
+            }
             $isBank = str_starts_with((string) $cashCoa->code, '1112');
             $trx = CashBankTransaction::create([
                 'number' => $this->cashBank->generateNumber($isBank ? 'BK' : 'KK'),

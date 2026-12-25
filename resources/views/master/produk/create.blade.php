@@ -449,7 +449,7 @@
         let optionsHtml = '<option value="">Pilih Satuan Konversi</option>';
         uomOptions.forEach(u => {
             const selected = (String(u.id) === String(uomId)) ? 'selected' : '';
-            optionsHtml += `<option value="${u.id}" ${selected}>${u.name} (${u.abbreviation})</option>`;
+            optionsHtml += `<option value="${u.id}" ${selected}>${esc(u.name)} (${u.abbreviation})</option>`;
         });
 
         const row = document.createElement('div');

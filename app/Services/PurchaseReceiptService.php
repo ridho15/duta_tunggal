@@ -12,6 +12,7 @@ use App\Models\StockMovement;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use App\Support\InventoryValuation;
 use App\Support\JournalCurrencyAmountResolver;
 use App\Helpers\MoneyHelper;
 
@@ -135,16 +136,71 @@ class PurchaseReceiptService
      */
     public function voidPurchaseReceipt(PurchaseReceipt $penerimaan, string $reason): void
     {
+        // Kunci GRN dan cek ulang status: klik ganda tidak boleh membalik stok & HPP dua kali.
+        $locked = PurchaseReceipt::withoutGlobalScopes()->whereKey($penerimaan->id)->lockForUpdate()->first();
+        if (! $locked || strtolower((string) $locked->status) === 'cancelled') {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'reason' => 'Penerimaan barang ini sudah dibatalkan sebelumnya. Muat ulang halaman untuk melihat status terbaru.',
+            ]);
+        }
+
         $penerimaan->loadMissing(['purchaseReceiptItem', 'purchaseOrder']);
         $itemIds = $penerimaan->purchaseReceiptItem->pluck('id')->filter()->all();
 
-        // 1. Hapus mutasi stok yang berasal dari penerimaan ini
-        StockMovement::where(function ($q) use ($itemIds, $penerimaan) {
-            $q->where('from_model_type', PurchaseReceiptItem::class)
-              ->whereIn('from_model_id', $itemIds);
-        })->orWhere(function ($q) use ($penerimaan) {
-            $q->where('meta->purchase_receipt_id', $penerimaan->id);
-        })->delete();
+        $movements = StockMovement::where(function ($q) use ($itemIds, $penerimaan) {
+            $q->where(function ($q) use ($itemIds) {
+                $q->where('from_model_type', PurchaseReceiptItem::class)
+                  ->whereIn('from_model_id', $itemIds);
+            })->orWhere(function ($q) use ($penerimaan) {
+                $q->where('meta->purchase_receipt_id', $penerimaan->id);
+            });
+        })->get();
+
+        // 1a. Stok bebas (tersedia - dipesan) di gudang harus cukup untuk menarik kembali barang yang diterima.
+        $movements->groupBy(fn (StockMovement $m) => $m->product_id . '-' . $m->warehouse_id)
+            ->each(function ($group) {
+                $first = $group->first();
+                $qtyToRemove = (float) $group->sum(fn (StockMovement $m) => $m->signedQuantity());
+                if ($qtyToRemove <= InventoryValuation::EPSILON) {
+                    return;
+                }
+
+                $stocks = InventoryStock::query()
+                    ->where('product_id', $first->product_id)
+                    ->where('warehouse_id', $first->warehouse_id)
+                    ->lockForUpdate()
+                    ->get();
+                $freeQty = (float) $stocks->sum(fn (InventoryStock $s) => (float) $s->qty_available - (float) $s->qty_reserved);
+
+                if ($freeQty + InventoryValuation::EPSILON < $qtyToRemove) {
+                    $product = \App\Models\Product::withoutGlobalScopes()->find($first->product_id);
+                    $warehouse = \App\Models\Warehouse::withoutGlobalScopes()->find($first->warehouse_id);
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'reason' => sprintf(
+                            'Penerimaan barang tidak dapat dibatalkan: stok bebas %s di gudang %s tinggal %s, sedangkan qty yang harus ditarik %s. '
+                            . 'Barang sudah terpakai (terjual, dipindah, atau dipesan). Selesaikan dengan Retur Pembelian atau Penyesuaian Stok, bukan membatalkan GRN.',
+                            $product?->name ?? ('Produk #' . $first->product_id),
+                            $warehouse?->name ?? ('#' . $first->warehouse_id),
+                            rtrim(rtrim(number_format(max(0, $freeQty), 2, ',', '.'), '0'), ','),
+                            rtrim(rtrim(number_format($qtyToRemove, 2, ',', '.'), '0'), ',')
+                        ),
+                    ]);
+                }
+            });
+
+        // 1b. Kembalikan HPP rata-rata: keluarkan kontribusi penerimaan ini (qty & nilai beli) dari rata-rata bergerak.
+        $movements->where('type', 'purchase_in')->groupBy('product_id')
+            ->each(function ($group, $productId) {
+                $qty = (float) $group->sum('quantity');
+                $value = (float) $group->sum(function (StockMovement $m) {
+                    $unit = (float) data_get($m->meta, 'po_unit_price_idr');
+                    return $unit > 0 ? $unit * (float) $m->quantity : (float) $m->value;
+                });
+                InventoryValuation::reversePurchaseFromAverage((int) $productId, $qty, $value);
+            });
+
+        // 1c. Hapus mutasi stok yang berasal dari penerimaan ini
+        StockMovement::whereIn('id', $movements->pluck('id'))->delete();
 
         // 2. Sinkronisasi ulang saldo stok fisik di gudang untuk setiap item
         foreach ($penerimaan->purchaseReceiptItem as $item) {
@@ -152,11 +208,17 @@ class PurchaseReceiptService
         }
 
         // 3. Hapus jurnal akuntansi yang dibukukan dari penerimaan ini
-        \App\Models\JournalEntry::where(function ($q) use ($penerimaan, $itemIds) {
-            $q->where('source_type', PurchaseReceipt::class)->where('source_id', $penerimaan->id);
-        })->orWhere(function ($q) use ($itemIds) {
-            $q->where('source_type', PurchaseReceiptItem::class)->whereIn('source_id', $itemIds);
-        })->delete();
+        //    Per baris supaya kunci Tutup Buku (JournalEntry::deleting) diperiksa.
+        JournalEntry::withoutGlobalScope(\App\Models\Scopes\CabangScope::class)
+            ->where(function ($q) use ($penerimaan, $itemIds) {
+                $q->where(function ($q) use ($penerimaan) {
+                    $q->where('source_type', PurchaseReceipt::class)->where('source_id', $penerimaan->id);
+                })->orWhere(function ($q) use ($itemIds) {
+                    $q->where('source_type', PurchaseReceiptItem::class)->whereIn('source_id', $itemIds);
+                });
+            })
+            ->get()
+            ->each->delete();
 
         // 4. Batalkan QC otomatis dan draft retur jika ada
         \App\Models\QualityControl::where('from_model_type', PurchaseReceipt::class)
