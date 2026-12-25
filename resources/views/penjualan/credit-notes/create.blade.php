@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Nota Kredit (Draf) – Duta Tunggal ERP')
+@section('title', 'Buat Nota Kredit (Draf) – Starmed ERP')
 
 @section('content')
 <div
@@ -20,7 +20,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('penjualan.credit-notes.index') }}" class="hover:text-gray-700 transition">Nota Kredit</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d]">Buat Baru</span>
+                <span class="text-[#0f766e]">Buat Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Nota Kredit (Draf)</h1>
         </div>
@@ -59,7 +59,7 @@
         {{-- Card 1: Informasi Pelanggan & Faktur --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5">
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">1</span>
+                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#0f766e] text-xs font-black flex items-center justify-center">1</span>
                 Customer & Invoice
             </h2>
 
@@ -88,7 +88,7 @@
                     </label>
                     <select data-searchable
                         name="invoice_id"
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         x-model="invoiceId"
                         @change="onInvoiceChange()"
                         :disabled="!customerId || isLoadingInvoices"
@@ -133,7 +133,7 @@
         {{-- Card 2: Jenis & Parameter Nota Kredit --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-5" x-show="invoiceDetails" x-transition>
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">2</span>
+                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#0f766e] text-xs font-black flex items-center justify-center">2</span>
                 Jenis & Tanggal
             </h2>
 
@@ -145,7 +145,7 @@
                     </label>
                     <select
                         name="type"
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         x-model="type"
                         @change="onTypeChange()"
                         required
@@ -170,7 +170,7 @@
                         type="date"
                         name="credit_date"
                         x-model="creditDate"
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         required
                     >
                 </div>
@@ -185,7 +185,7 @@
                         value="1"
                         x-model="includeShipping"
                         @change="recomputeTotals()"
-                        class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"
+                        class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
                     >
                     <span class="text-sm font-semibold text-gray-700">
                         Kreditkan sisa ongkir
@@ -199,7 +199,7 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4" x-show="invoiceDetails" x-transition>
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">3</span>
+                    <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#0f766e] text-xs font-black flex items-center justify-center">3</span>
                     Qty Dikreditkan
                 </h2>
                 <div x-show="type === 'pembatalan'" class="text-xs bg-rose-50 text-rose-700 font-bold px-2.5 py-1 rounded-md border border-rose-200">
@@ -242,7 +242,7 @@
                                         min="0"
                                         :max="item.creditable_qty"
                                         :disabled="type === 'pembatalan'"
-                                        class="w-24 text-right py-1 px-2 text-sm font-bold border-gray-300 rounded-md focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                                        class="w-24 text-right py-1 px-2 text-sm font-bold border-gray-300 rounded-md focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                     >
                                 </td>
                                 <td class="py-3 px-3 text-right font-medium text-gray-800" x-text="`Rp ${formatNumber(item.subtotal)}`"></td>
@@ -293,7 +293,7 @@
                     </div>
                     <div class="flex justify-between text-base font-black text-gray-900 pt-2 border-t border-gray-200">
                         <span>Total Nilai Nota Kredit:</span>
-                        <span class="text-[#15803d]" x-text="`Rp ${formatNumber(grandTotal)}`"></span>
+                        <span class="text-[#0f766e]" x-text="`Rp ${formatNumber(grandTotal)}`"></span>
                     </div>
                 </div>
             </div>
@@ -302,7 +302,7 @@
         {{-- Card 4: Alasan & Submit --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-4" x-show="invoiceDetails" x-transition>
             <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#15803d] text-xs font-black flex items-center justify-center">4</span>
+                <span class="w-6 h-6 rounded-full bg-[#dcfce7] text-[#0f766e] text-xs font-black flex items-center justify-center">4</span>
                 Alasan
             </h2>
 
@@ -315,7 +315,7 @@
                     name="reason"
                     rows="3"
                     x-model="reason"
-                    class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                    class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     placeholder="Barang cacat dikembalikan customer"
                     required
                 ></textarea>
@@ -336,7 +336,7 @@
                 <button
                     type="submit"
                     :disabled="grandTotal <= 0 || reason.length < 10"
-                    class="inline-flex items-center gap-2 px-5 py-2 bg-[#15803d] hover:bg-[#166534] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />

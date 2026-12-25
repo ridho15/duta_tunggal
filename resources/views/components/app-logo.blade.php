@@ -1,4 +1,4 @@
 <div class="flex items-center gap-2">
-    <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" class="h-7 w-auto object-contain">
-    <span class="text-[10px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5">ERP</span>
+    <img src="{{ asset('logo_starmed.png') }}" alt="Starmed" class="h-7 w-auto object-contain">
+    <span class="text-[10px] font-bold text-[#0f766e] border border-[#5eead4] bg-[#f0fdfa] rounded px-1.5 py-0.5">ERP</span>
 </div>

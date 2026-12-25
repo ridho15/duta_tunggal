@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peran & Hak Akses · Duta Tunggal ERP')
+@section('title', 'Peran & Hak Akses · Starmed ERP')
 
 @section('content')
 <div class="space-y-5 max-w-6xl mx-auto" x-data="{ dup: { open: false, id: null, name: '', action: '' } }">
@@ -9,10 +9,10 @@
             <p class="text-xs font-semibold text-gray-600">Pengaturan</p>
             <h1 class="text-xl font-semibold text-gray-900">Peran &amp; Hak Akses</h1>
             <p class="text-sm text-gray-700 mt-1">
-                Akses per orang: <a href="{{ route('settings.users.index') }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">daftar pengguna</a>.
+                Akses per orang: <a href="{{ route('settings.users.index') }}" class="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a]">daftar pengguna</a>.
             </p>
         </div>
-        <a href="{{ route('settings.roles.create') }}" class="cursor-pointer min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+        <a href="{{ route('settings.roles.create') }}" class="cursor-pointer min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
             Tambah peran
         </a>
@@ -21,7 +21,7 @@
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row gap-2" role="search">
         <label for="role-search" class="sr-only">Cari nama peran</label>
         <input id="role-search" type="search" name="search" value="{{ $search }}" placeholder="Cari nama peran"
-            class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
         @if ($search !== '')
             <a href="{{ route('settings.roles.index') }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-100">Hapus pencarian</a>
@@ -34,7 +34,7 @@
                 @if ($search !== '')
                     Tidak ada peran bernama "<b>{{ $search }}</b>". Coba kata lain.
                 @else
-                    Belum ada peran. <a href="{{ route('settings.roles.create') }}" class="font-semibold text-[#15803d] underline">Tambah peran</a>.
+                    Belum ada peran. <a href="{{ route('settings.roles.create') }}" class="font-semibold text-[#0f766e] underline">Tambah peran</a>.
                 @endif
             </div>
         @else
@@ -59,7 +59,7 @@
                             @endphp
                             <tr class="align-top">
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('settings.roles.edit', $role) }}" class="font-bold text-gray-900 hover:text-[#15803d] hover:underline underline-offset-2">{{ $role->name }}</a>
+                                    <a href="{{ route('settings.roles.edit', $role) }}" class="font-bold text-gray-900 hover:text-[#0f766e] hover:underline underline-offset-2">{{ $role->name }}</a>
                                     <p class="text-xs text-gray-600 mt-0.5">
                                         @if ($isSuperRole)
                                             Akses penuh, tidak bisa dikurangi
@@ -75,7 +75,7 @@
                                 <td class="px-4 py-3 min-w-40">
                                     <p class="text-xs text-gray-800"><b>{{ formatNumber($counts[$role->id]) }}</b> dari {{ $totalKeys }}</p>
                                     <div class="mt-1 h-1.5 w-32 rounded-full bg-gray-200" role="img" aria-label="{{ $pct }} persen akses">
-                                        <div class="h-1.5 rounded-full bg-[#15803d]" style="width: {{ $pct }}%"></div>
+                                        <div class="h-1.5 rounded-full bg-[#0f766e]" style="width: {{ $pct }}%"></div>
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-gray-800">{{ formatNumber($role->users_count) }}</td>
@@ -123,12 +123,12 @@
                 <div>
                     <label for="dup-name" class="block text-xs font-semibold text-gray-700 mb-1">Nama peran baru</label>
                     <input id="dup-name" x-ref="dupName" name="name" type="text" required maxlength="100" x-model="dup.name"
-                        class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
                 </div>
             </div>
             <div class="bg-gray-50 px-5 py-3 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-gray-100 rounded-b-2xl">
                 <button type="button" @click="dup.open = false" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Batal</button>
-                <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-xs font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Buat duplikat</button>
+                <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-xs font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Buat duplikat</button>
             </div>
         </form>
     </div>

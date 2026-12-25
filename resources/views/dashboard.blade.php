@@ -2,7 +2,7 @@
 
 @section('breadcrumbs')
     <div class="flex items-center gap-2 text-sm">
-        <span class="text-gray-500">Duta Tunggal</span>
+        <span class="text-gray-500">Starmed</span>
         <span class="text-gray-300">/</span>
         <span class="font-bold text-gray-900">Beranda</span>
     </div>

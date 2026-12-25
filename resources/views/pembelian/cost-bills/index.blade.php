@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Tagihan Biaya Vendor · Duta Tunggal ERP')
+@section('title', 'Tagihan Biaya Vendor · Starmed ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
     $tone = ['Belum dibayar' => 'bg-amber-50 text-amber-900 border-amber-300', 'Dibayar sebagian' => 'bg-amber-50 text-amber-900 border-amber-300',
-        'Lunas' => 'bg-[#f0fdf4] text-[#14532d] border-[#86efac]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
+        'Lunas' => 'bg-[#f0fdfa] text-[#134e4a] border-[#5eead4]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
     $tabs = ['semua' => 'Semua'] + \App\Http\Controllers\Pembelian\PurchaseCostBillController::TABS;
     $activeTab = $tab ?? 'semua';
 @endphp
@@ -19,7 +19,7 @@
             <p class="mt-1 text-xs text-gray-600">PPh 23 dipotong saat bayar di Pembayaran Hutang.</p>
         </div>
         @accessRoute('pembelian.cost-bills.create')
-            <a href="{{ route('pembelian.cost-bills.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+            <a href="{{ route('pembelian.cost-bills.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
                 Buat tagihan
             </a>
@@ -33,9 +33,9 @@
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('pembelian.cost-bills.index', ['tab' => $key === 'semua' ? null : $key, 'q' => $search ?: null]) }}"
-               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $activeTab === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
+               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded-t {{ $activeTab === $key ? 'border-[#0f766e] text-[#134e4a] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($activeTab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">{{ formatNumber($counts[$key] ?? 0) }}</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#0f766e]' : 'text-gray-500' }}">{{ formatNumber($counts[$key] ?? 0) }}</span>
             </a>
         @endforeach
     </nav>
@@ -44,7 +44,7 @@
         @if ($tab)<input type="hidden" name="tab" value="{{ $tab }}">@endif
         <label for="cb-q" class="sr-only">Cari tagihan</label>
         <input id="cb-q" type="search" name="q" value="{{ $search }}" placeholder="No. tagihan, vendor, atau REF"
-               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
     </form>
 
@@ -53,7 +53,7 @@
             <div class="p-10 text-center text-sm text-gray-700 space-y-2">
                 @if ($search !== '')
                     <p>Tidak ada tagihan yang cocok dengan "{{ $search }}".</p>
-                    <a href="{{ route('pembelian.cost-bills.index', ['tab' => $tab]) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Hapus pencarian</a>
+                    <a href="{{ route('pembelian.cost-bills.index', ['tab' => $tab]) }}" class="font-bold text-[#0f766e] hover:underline underline-offset-2">Hapus pencarian</a>
                 @elseif ($activeTab !== 'semua')
                     <p>Tidak ada tagihan berstatus "{{ $tabs[$activeTab] }}". Coba tab lain.</p>
                 @else
@@ -79,7 +79,7 @@
                             @php $label = $b->statusLabel(); @endphp
                             <tr class="hover:bg-gray-50/70">
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <a href="{{ route('pembelian.cost-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">{{ $b->number }}</a>
+                                    <a href="{{ route('pembelian.cost-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">{{ $b->number }}</a>
                                     <span class="block text-xs text-gray-600">{{ $b->bill_date?->format('d/m/Y') }} · {{ $b->supplier_ref }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-800">{{ $b->supplier?->perusahaan ?? '-' }}</td>

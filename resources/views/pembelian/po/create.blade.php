@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Pesanan Pembelian (PO) Baru – Duta Tunggal ERP')
+@section('title', 'Buat Pesanan Pembelian (PO) Baru – Starmed ERP')
 
 @section('content')
 <div 
@@ -54,9 +54,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#15803d] transition">Pesanan Pembelian</a>
+                <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#0f766e] transition">Pesanan Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buat Baru</span>
+                <span class="text-[#0f766e] font-bold">Buat Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Pesanan Pembelian</h1>
         </div>
@@ -91,7 +91,7 @@
     @if (!empty($selectedOrderRequest))
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-sm">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-[#15803d] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
+                <div class="w-9 h-9 rounded-xl bg-[#0f766e] text-white flex items-center justify-center flex-shrink-0 shadow-xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -99,12 +99,12 @@
                 <div>
                     <div class="font-bold flex items-center gap-2">
                         <span>Menerbitkan PO dari Permintaan: {{ $selectedOrderRequest->request_number }}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#14532d] uppercase">Terkunci Sesuai OR</span>
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-[#134e4a] uppercase">Terkunci Sesuai OR</span>
                     </div>
                     <div class="text-xs text-emerald-700">Barang dan qty diisi dari sisa yang disetujui.</div>
                 </div>
             </div>
-            <a href="{{ route('pembelian.or.show', $selectedOrderRequest) }}" target="_blank" class="text-xs font-semibold text-[#15803d] hover:text-[#14532d] underline self-start sm:self-auto flex items-center gap-1">
+            <a href="{{ route('pembelian.or.show', $selectedOrderRequest) }}" target="_blank" class="text-xs font-semibold text-[#0f766e] hover:text-[#134e4a] underline self-start sm:self-auto flex items-center gap-1">
                 <span>Lihat Dokumen OR</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
             </a>
@@ -128,18 +128,18 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
                     <div class="border-b border-gray-100 pb-3 mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">1</span>
+                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#0f766e] inline-flex items-center justify-center font-extrabold text-sm">1</span>
                             <div>
                                 <h2 class="text-base font-bold text-gray-900">Informasi Supplier & Logistik</h2>
                             </div>
                         </div>
                         <div class="flex items-center gap-4 text-xs font-medium text-gray-700">
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="is_asset" value="1" {{ old('is_asset') ? 'checked' : '' }} class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                                <input type="checkbox" name="is_asset" value="1" {{ old('is_asset') ? 'checked' : '' }} class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]">
                                 <span>Pembelian Aset</span>
                             </label>
                             <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                                <input type="checkbox" name="is_import" value="1" {{ old('is_import') ? 'checked' : '' }} class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                                <input type="checkbox" name="is_import" value="1" {{ old('is_import') ? 'checked' : '' }} class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]">
                                 <span>Pengadaan Impor</span>
                             </label>
                         </div>
@@ -164,7 +164,7 @@
 
                             {{-- Supplier Quick Info Box --}}
                             <div x-show="selectedSupplierInfo" class="mt-2.5 p-3 rounded-xl bg-emerald-50/60 border border-emerald-100 text-xs text-gray-600 space-y-1">
-                                <div class="font-bold text-[#14532d] flex items-center justify-between">
+                                <div class="font-bold text-[#134e4a] flex items-center justify-between">
                                     <span x-text="selectedSupplierInfo ? selectedSupplierInfo.perusahaan : ''"></span>
                                     <span class="text-[10px] bg-emerald-200/70 text-emerald-900 px-1.5 py-0.2 rounded font-mono" x-text="selectedSupplierInfo ? selectedSupplierInfo.code : ''"></span>
                                 </div>
@@ -221,7 +221,7 @@
                                 name="po_number"
                                 value="{{ old('po_number', $defaultPoNumber) }}"
                                 required
-                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm bg-gray-50 font-mono font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm bg-gray-50 font-mono font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                             />
                         </div>
 
@@ -235,7 +235,7 @@
                                 name="order_date"
                                 value="{{ old('order_date', $defaultDate) }}"
                                 required
-                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                             />
                         </div>
 
@@ -246,7 +246,7 @@
                                 type="date"
                                 name="expected_date"
                                 value="{{ old('expected_date') }}"
-                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                             />
                         </div>
 
@@ -256,7 +256,7 @@
                             <select 
                                 name="top_type" 
                                 x-model="topType" 
-                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition font-medium text-gray-800"
+                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition font-medium text-gray-800"
                             >
                                 <option value="cod">COD (Cash on Delivery)</option>
                                 <option value="credit_days">Kredit (Tempo Hari)</option>
@@ -273,7 +273,7 @@
                                 name="tempo_hutang"
                                 x-model="tempoHutang"
                                 min="0"
-                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                                class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                             />
                         </div>
 
@@ -305,7 +305,7 @@
                                     min="0.0001"
                                     placeholder="16250"
                                     title="Kurs ke Rupiah"
-                                    class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm text-right font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                                    class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm text-right font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                                 />
                             </div>
                         </div>
@@ -316,7 +316,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-3 border-b border-gray-100 gap-2">
                         <div class="flex items-center gap-2.5">
-                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">2</span>
+                            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#0f766e] inline-flex items-center justify-center font-extrabold text-sm">2</span>
                             <div>
                                 <h2 class="text-base font-bold text-gray-900">Rincian Barang / Jasa yang Dipesan</h2>
                             </div>
@@ -344,7 +344,7 @@
                                 type="button"
                                 @click="addRow(true)"
                                 id="btnAddRow"
-                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#15803d] text-xs font-bold rounded-xl transition active:scale-[0.98] cursor-pointer shadow-xs border border-emerald-200"
+                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#0f766e] text-xs font-bold rounded-xl transition active:scale-[0.98] cursor-pointer shadow-xs border border-emerald-200"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -364,7 +364,7 @@
                             <span x-text="quickFeedback"
                                   :class="quickFeedback ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-1'"
                                   id="quickAddFeedback"
-                                  class="text-xs font-semibold text-[#15803d] transition-all duration-300"></span>
+                                  class="text-xs font-semibold text-[#0f766e] transition-all duration-300"></span>
                         </div>
 
                         <div class="relative" @click.outside="quickSearchResults = []">
@@ -383,7 +383,7 @@
                                    @keydown.escape.prevent="clearQuickSearch()"
                                    autocomplete="off"
                                    placeholder="SKU, nama, atau barcode"
-                                   class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
+                                   class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 focus:border-[#0f766e] placeholder:text-gray-400 shadow-xs transition">
                             
                             <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
                                 <button type="button"
@@ -433,7 +433,7 @@
                                         </div>
                                         <div class="flex items-center gap-3 shrink-0">
                                             <span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-gray-100 text-gray-700 border border-gray-200" x-text="p.uom || 'Pcs'"></span>
-                                            <span class="font-mono font-bold text-[#15803d]" x-text="formatRupiah(p.supplier_price || p.cost_price || 0)"></span>
+                                            <span class="font-mono font-bold text-[#0f766e]" x-text="formatRupiah(p.supplier_price || p.cost_price || 0)"></span>
                                         </div>
                                     </div>
                                 </template>
@@ -444,7 +444,7 @@
                     {{-- Repeater Items Container (Structured Collapsible Card Layout - Filament Style) --}}
                     <div class="space-y-3">
                         <template x-for="(item, index) in items" :key="index">
-                            <div class="border border-gray-200 rounded-2xl bg-white shadow-xs hover:border-emerald-300 transition overflow-hidden relative" :class="{'ring-1 ring-[#15803d]/30': item.isOpen}">
+                            <div class="border border-gray-200 rounded-2xl bg-white shadow-xs hover:border-emerald-300 transition overflow-hidden relative" :class="{'ring-1 ring-[#0f766e]/30': item.isOpen}">
                                 {{-- Row Top Header (Accordion Trigger & Summary) --}}
                                 <div
                                     class="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:px-5 cursor-pointer select-none transition"
@@ -474,7 +474,7 @@
 
                                         {{-- Supplier Linked Price Info Badge --}}
                                         <template x-if="item.isSupplierPriceLinked && item.isOpen">
-                                            <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#15803d] border border-emerald-200 text-xs font-semibold shrink-0">
+                                            <span class="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#0f766e] border border-emerald-200 text-xs font-semibold shrink-0">
                                                 <svg class="w-3 h-3 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                                                 <span>Harga Kontrak</span>
                                             </span>
@@ -486,7 +486,7 @@
                                         <button
                                             type="button"
                                             @click="item.isOpen = !item.isOpen"
-                                            class="p-1.5 rounded-lg text-gray-400 hover:text-[#15803d] hover:bg-emerald-50 transition cursor-pointer"
+                                            class="p-1.5 rounded-lg text-gray-400 hover:text-[#0f766e] hover:bg-emerald-50 transition cursor-pointer"
                                             :title="item.isOpen ? 'Tutup Rincian Item' : 'Buka Rincian Item'"
                                         >
                                             <svg class="w-4 h-4 transition-transform duration-200" :class="{'rotate-180': item.isOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -527,7 +527,7 @@
                                                 @focus="item.dropdownOpen = true"
                                                 @input="onSearchInput(item)"
                                                 placeholder="Nama produk atau SKU"
-                                                class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] bg-white transition"
+                                                class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] bg-white transition"
                                             />
                                             <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
                                                 <template x-if="item.isSearching">
@@ -570,7 +570,7 @@
                                                         <span>Satuan: <strong class="text-gray-700" x-text="p.uom"></strong></span>
                                                         <div class="flex items-center gap-1.5">
                                                             <template x-if="p.supplier_price !== null">
-                                                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-[#14532d] font-bold">Harga Rekanan: <span x-text="formatRupiah(p.supplier_price)"></span></span>
+                                                                <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-[#134e4a] font-bold">Harga Rekanan: <span x-text="formatRupiah(p.supplier_price)"></span></span>
                                                             </template>
                                                             <template x-if="p.supplier_price === null">
                                                                 <span class="text-gray-500 font-medium" :title="'HPP rata-rata: ' + formatRupiah(p.cost_price)">
@@ -613,7 +613,7 @@
                                         <select
                                             :name="'items[' + index + '][currency_id]'"
                                             x-model="item.currencyId"
-                                            class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                            class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e]"
                                         >
                                             <template x-for="c in currencies" :key="c.id">
                                                 <option :value="c.id" x-text="c.code" :selected="c.id == item.currencyId"></option>
@@ -638,7 +638,7 @@
                                             step="any"
                                             required
                                             class="w-full py-1.5 px-2.5 border rounded-lg text-sm font-bold text-gray-900 text-right focus:outline-none focus:ring-1 transition"
-                                            :class="item.maxQuantity && item.quantity > item.maxQuantity ? 'border-red-400 bg-red-50/50 text-red-900 focus:ring-red-400' : 'border-gray-300 bg-white focus:ring-[#15803d] focus:border-[#15803d]'"
+                                            :class="item.maxQuantity && item.quantity > item.maxQuantity ? 'border-red-400 bg-red-50/50 text-red-900 focus:ring-red-400' : 'border-gray-300 bg-white focus:ring-[#0f766e] focus:border-[#0f766e]'"
                                         />
                                         <template x-if="item.maxQuantity && item.quantity > item.maxQuantity">
                                             <p class="text-[10px] text-red-600 font-semibold mt-0.5">Melebihi sisa OR (<span x-text="item.maxQuantity"></span>)</p>
@@ -659,7 +659,7 @@
                                                 @blur="$event.target.value = (item.unitPrice ? formatRupiah(item.unitPrice, false) : (item.unitPrice === 0 ? '0' : ''))"
                                                 @focus="if($event.target.value === '0') $event.target.value = ''"
                                                 required
-                                                class="w-full py-1.5 pl-8 pr-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-900 text-right bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] font-mono"
+                                                class="w-full py-1.5 pl-8 pr-2.5 border border-gray-300 rounded-lg text-sm font-semibold text-gray-900 text-right bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] font-mono"
                                                 placeholder="0"
                                             />
                                             <input type="hidden" :name="'items[' + index + '][unit_price]'" :value="item.unitPrice" required>
@@ -682,7 +682,7 @@
                                             min="0"
                                             max="100"
                                             step="any"
-                                            class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 text-right bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                            class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 text-right bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                         />
                                     </div>
 
@@ -693,7 +693,7 @@
                                             :name="'items[' + index + '][tipe_pajak]'"
                                             x-model="item.taxType"
                                             @change="onTaxTypeChange(item)"
-                                            class="w-full py-1.5 px-2 border border-gray-300 rounded-lg text-xs font-medium bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                            class="w-full py-1.5 px-2 border border-gray-300 rounded-lg text-xs font-medium bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e]"
                                         >
                                             <option value="none">Non Pajak (0%)</option>
                                             <option value="inklusif">Inklusif (PPN Termasuk)</option>
@@ -705,7 +705,7 @@
                                     {{-- Subtotal Bersih --}}
                                     <div>
                                         <label class="block text-[11px] font-bold text-emerald-800 mb-1 text-right">Subtotal Bersih</label>
-                                        <div class="w-full py-1.5 px-2 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs font-extrabold text-[#15803d] text-right" x-text="formatCurrency(calcSubtotal(item), item)"></div>
+                                        <div class="w-full py-1.5 px-2 bg-emerald-50/80 border border-emerald-200 rounded-lg text-xs font-extrabold text-[#0f766e] text-right" x-text="formatCurrency(calcSubtotal(item), item)"></div>
                                     </div>
                                 </div>
                                     </div>
@@ -724,7 +724,7 @@
                         name="note"
                         rows="3"
                         placeholder="Cantumkan no. PO di surat jalan"
-                        class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full p-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >{{ old('note') }}</textarea>
                     <p class="text-xs text-gray-400">Tercetak di PO.</p>
                 </div>
@@ -759,7 +759,7 @@
                 <div class="pt-3 border-t border-gray-100 flex justify-between items-baseline">
                     <span class="text-sm font-bold text-gray-900">Grand Total:</span>
                     <div class="text-right">
-                        <div class="font-extrabold text-xl text-[#15803d]" x-text="formatHeaderCurrency(grandTotal())"></div>
+                        <div class="font-extrabold text-xl text-[#0f766e]" x-text="formatHeaderCurrency(grandTotal())"></div>
                         <div x-show="isForeignCurrency" class="text-xs text-gray-500 mt-0.5">
                             Setara IDR: <span class="font-semibold text-gray-800" x-text="formatRupiah(grandTotalIdr())"></span>
                         </div>
@@ -773,7 +773,7 @@
                         type="submit"
                         name="action"
                         value="save_and_approve"
-                        class="w-full py-3 px-4 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+                        class="w-full py-3 px-4 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />

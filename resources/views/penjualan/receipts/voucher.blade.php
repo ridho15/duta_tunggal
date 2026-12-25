@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -96,7 +96,7 @@
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #15803d;
+            color: #0f766e;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 3px;
             margin-bottom: 5px;
@@ -135,14 +135,14 @@
         }
 
         .items-table th {
-            background-color: #15803d;
+            background-color: #0f766e;
             color: #ffffff;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 8px;
             text-align: left;
-            border: 1px solid #15803d;
+            border: 1px solid #0f766e;
         }
 
         .items-table td {
@@ -178,7 +178,7 @@
             text-align: right;
             font-weight: bold;
             font-size: 12px;
-            color: #15803d;
+            color: #0f766e;
             background-color: #ecfdf5;
             border: 1px solid #a7f3d0;
             border-radius: 4px;
@@ -330,7 +330,7 @@
                     </td>
                     <td>{{ $receipt->payment_date ? \Carbon\Carbon::parse($receipt->payment_date)->format('d/m/Y') : '-' }}</td>
                     <td style="text-align: right;">-</td>
-                    <td style="text-align: right; font-weight: bold; color: #15803d;">{{ \App\Helpers\MoneyHelper::rupiah($deposit->amount) }}</td>
+                    <td style="text-align: right; font-weight: bold; color: #0f766e;">{{ \App\Helpers\MoneyHelper::rupiah($deposit->amount) }}</td>
                 </tr>
                 <tr>
                     <td></td>
@@ -356,7 +356,7 @@
                         <br><span style="color: #718096; font-size: 8.5px;">Due: {{ $inv?->due_date ? \Carbon\Carbon::parse($inv->due_date)->format('d/m/Y') : '-' }}</span>
                     </td>
                     <td style="text-align: right;">{{ \App\Helpers\MoneyHelper::rupiah($inv?->total ?? 0) }}</td>
-                    <td style="text-align: right; font-weight: bold; color: #15803d;">{{ \App\Helpers\MoneyHelper::rupiah($line->amount) }}</td>
+                    <td style="text-align: right; font-weight: bold; color: #0f766e;">{{ \App\Helpers\MoneyHelper::rupiah($line->amount) }}</td>
                 </tr>
             @empty
                 <tr><td colspan="5" style="text-align: center; color: #a0aec0; padding: 15px;">Tidak ada rincian faktur yang tercatat.</td></tr>
@@ -366,7 +366,7 @@
                 <tr>
                     <td></td>
                     <td colspan="3"><strong>Kelebihan bayar</strong> <span style="color: #718096; font-size: 8.5px;">(dicatat sebagai Deposit / Saldo Titip Customer)</span></td>
-                    <td style="text-align: right; font-weight: bold; color: #15803d;">{{ \App\Helpers\MoneyHelper::rupiah($receipt->overpayment_amount) }}</td>
+                    <td style="text-align: right; font-weight: bold; color: #0f766e;">{{ \App\Helpers\MoneyHelper::rupiah($receipt->overpayment_amount) }}</td>
                 </tr>
             @endif
         </tbody>
@@ -422,7 +422,7 @@
     </table>
 
     <div class="footer">
-        Dokumen ini diterbitkan secara otomatis oleh Duta Tunggal ERP pada {{ now()->format('d/m/Y H:i:s') }} WIB dan sah sebagai bukti penerimaan kas/bank perusahaan.
+        Dokumen ini diterbitkan secara otomatis oleh Starmed ERP pada {{ now()->format('d/m/Y H:i:s') }} WIB dan sah sebagai bukti penerimaan kas/bank perusahaan.
     </div>
 </body>
 </html>

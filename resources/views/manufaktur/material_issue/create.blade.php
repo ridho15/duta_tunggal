@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Pengeluaran / Retur Bahan – Duta Tunggal ERP')
+@section('title', 'Catat Pengeluaran / Retur Bahan – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto pb-16">
@@ -8,9 +8,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('manufaktur.material-issue.index') }}" class="hover:text-[#15803d]">Pengeluaran Bahan</a>
+                <a href="{{ route('manufaktur.material-issue.index') }}" class="hover:text-[#0f766e]">Pengeluaran Bahan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Catat Baru</span>
+                <span class="text-[#0f766e] font-bold">Catat Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Catat Pengeluaran / Retur Bahan</h1>
         </div>
@@ -49,7 +49,7 @@
         {{-- Section 1: Informasi Dokumen --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-5">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center text-xs font-extrabold">1</span>
+                <span class="w-6 h-6 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center text-xs font-extrabold">1</span>
                 Data Dokumen
             </h2>
 
@@ -98,7 +98,7 @@
                         id="issue_number"
                         value="{{ old('issue_number', $suggestedIssueNumber) }}"
                         required
-                        class="w-full py-2.5 px-3 text-sm font-mono border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                        class="w-full py-2.5 px-3 text-sm font-mono border border-gray-300 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -114,7 +114,7 @@
                         value="{{ old('issue_date', now()->format('Y-m-d')) }}"
                         required
                         max="{{ now()->format('Y-m-d') }}"
-                        class="w-full py-2.5 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                        class="w-full py-2.5 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -179,7 +179,7 @@
                         id="notes"
                         rows="2"
                         placeholder="Batch shift pagi"
-                        class="w-full py-2 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                        class="w-full py-2 px-3 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
                     >{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -189,7 +189,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center text-xs font-extrabold">2</span>
+                    <span class="w-6 h-6 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center text-xs font-extrabold">2</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Rincian Bahan Baku</h2>
                     </div>
@@ -245,7 +245,7 @@
                 <div class="h-8 w-px bg-gray-200"></div>
                 <div>
                     <span class="text-[11px] text-gray-400 block font-semibold">Total nilai BDP</span>
-                    <span id="displayTotalCost" class="text-xl font-extrabold text-[#15803d]">Rp 0</span>
+                    <span id="displayTotalCost" class="text-xl font-extrabold text-[#0f766e]">Rp 0</span>
                 </div>
             </div>
 
@@ -268,7 +268,7 @@
                     type="submit"
                     name="action"
                     value="submit_approval"
-                    class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-5 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Ajukan ke Gudang
                 </button>
@@ -331,7 +331,7 @@
                 <td class="py-2 px-3">
                     <select data-searchable
                         name="items[${idx}][product_id]"
-                        class="w-full py-1.5 px-2 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] product-select"
+                        class="w-full py-1.5 px-2 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] product-select"
                         required
                         onchange="handleProductSelect(${idx}, this)"
                     >
@@ -351,7 +351,7 @@
                         id="qty_${idx}"
                         value="${quantity}"
                         required
-                        class="w-full py-1.5 px-2 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] qty-input font-mono"
+                        class="w-full py-1.5 px-2 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] qty-input font-mono"
                         oninput="recalculateRow(${idx})"
                     >
                 </td>
@@ -363,7 +363,7 @@
                             id="display_cost_${idx}"
                             value="${costPerUnit > 0 ? Number(costPerUnit).toLocaleString('id-ID') : ''}"
                             placeholder="0"
-                            class="w-full pl-7 pr-2 py-1.5 text-xs text-right font-mono border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                            class="w-full pl-7 pr-2 py-1.5 text-xs text-right font-mono border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e]"
                             oninput="handleMaterialCostInput(${idx}, this.value)"
                         >
                         <input

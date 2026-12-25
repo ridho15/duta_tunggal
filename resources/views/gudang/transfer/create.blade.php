@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Transfer Stok – ERP Duta Tunggal')
+@section('title', 'Buat Transfer Stok – ERP Starmed')
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6">
@@ -11,7 +11,7 @@
             <span class="text-gray-300">/</span>
             <a href="{{ route('gudang.transfer.index') }}" class="hover:text-gray-700">Pindah Stok</a>
             <span class="text-gray-300">/</span>
-            <span class="text-[#15803d] font-bold">Transfer Baru</span>
+            <span class="text-[#0f766e] font-bold">Transfer Baru</span>
         </nav>
         <h1 class="text-xl font-semibold text-gray-900">Buat Transfer Stok Antar Gudang</h1>
     </div>
@@ -48,7 +48,7 @@
         {{-- Section 1: Informasi Dokumen & Lokasi --}}
         <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                 <span>1. Dokumen & Lokasi</span>
             </h2>
 
@@ -62,7 +62,7 @@
                            name="transfer_number"
                            value="{{ old('transfer_number', $suggestedNumber) }}"
                            placeholder="ST-..."
-                           class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                           class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                 </div>
 
                 {{-- Tanggal Transfer --}}
@@ -74,7 +74,7 @@
                            name="transfer_date"
                            value="{{ old('transfer_date', now()->format('Y-m-d')) }}"
                            required
-                           class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                           class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                 </div>
 
                 {{-- Gudang Asal --}}
@@ -102,7 +102,7 @@
                        maxlength="500"
                        value="{{ old('notes', $prefill['notes'] ?? '') }}"
                        placeholder="Supplier salah kirim gudang"
-                       class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                       class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                 @error('notes') <p class="text-[11px] text-rose-600 mt-1">{{ $message }}</p> @enderror
             </div>
         </div>
@@ -111,13 +111,13 @@
         <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                     <span>2. Barang</span>
                 </h2>
                 <button type="button"
                         onclick="addItemRow(null, true)"
                         id="btnAddRow"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#0f766e] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
                     </svg>
@@ -133,7 +133,7 @@
                         <span>Cari / scan barcode</span>
                     </label>
                     <span id="quickAddFeedback"
-                          class="text-xs font-semibold text-[#15803d] opacity-0 transition-all duration-300"></span>
+                          class="text-xs font-semibold text-[#0f766e] opacity-0 transition-all duration-300"></span>
                 </div>
 
                 <div class="relative">
@@ -148,7 +148,7 @@
                            onkeydown="handleQuickSearchKeydown(event)"
                            autocomplete="off"
                            placeholder="SKU, nama, atau barcode"
-                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
+                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 focus:border-[#0f766e] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
                         <button type="button"
@@ -211,7 +211,7 @@
                 <button type="submit"
                         name="action"
                         value="submit_request"
-                        class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm active:scale-[0.98]">
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -534,7 +534,7 @@
                         id="prod-select-${idx}"
                         required
                         onchange="onProductSelectChange(${idx})"
-                        class="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                        class="w-full px-2.5 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                     ${productOptions}
                 </select>
             </td>
@@ -545,14 +545,14 @@
             <td class="py-2.5 px-3">
                 <select data-searchable name="items[${idx}][from_rak_id]"
                         id="from-rak-${idx}"
-                        class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-700">
+                        class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-700">
                     ${fromRakOptions}
                 </select>
             </td>
             <td class="py-2.5 px-3">
                 <select data-searchable name="items[${idx}][to_rak_id]"
                         id="to-rak-${idx}"
-                        class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-700">
+                        class="w-full px-2 py-1.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-700">
                     ${toRakOptions}
                 </select>
             </td>
@@ -564,7 +564,7 @@
                        step="any"
                        value="${qtyVal}"
                        required
-                       class="w-24 px-2 py-1.5 text-xs text-right font-bold font-mono border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-[#15803d]">
+                       class="w-24 px-2 py-1.5 text-xs text-right font-bold font-mono border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-[#0f766e]">
             </td>
             <td class="py-2.5 px-2 text-center">
                 <button type="button"

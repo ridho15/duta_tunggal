@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buku Besar per Akun – Duta Tunggal ERP')
+@section('title', 'Buku Besar per Akun – Starmed ERP')
 
 @section('content')
 <div class="space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Jurnal Umum</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buku Besar per Akun</span>
+                <span class="text-[#0f766e] font-bold">Buku Besar per Akun</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buku Besar per Akun</h1>
         </div>
@@ -74,7 +74,7 @@
                 <div class="self-end pb-0.5">
                     <button
                         type="submit"
-                        class="px-5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         Tampilkan
                     </button>

@@ -13,7 +13,7 @@
             padding: 20px;
         }
         .header {
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 10px;
             margin-bottom: 15px;
         }
@@ -25,7 +25,7 @@
         .doc-title {
             font-size: 14px;
             font-weight: bold;
-            color: #15803d;
+            color: #0f766e;
             text-transform: uppercase;
             text-align: right;
         }
@@ -82,7 +82,7 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="company-name">DUTA TUNGGAL ERP</div>
+                    <div class="company-name">STARMED ERP</div>
                     <div style="font-size: 9px; color: #666;">Distributor & Manufaktur Bahan Bangunan • Cabang: {{ $materialIssue->warehouse?->cabang?->nama ?? 'Pusat' }}</div>
                 </td>
                 <td style="text-align: right;">
@@ -170,7 +170,7 @@
                 <td colspan="4" class="text-right">TOTAL BIAYA BAHAN:</td>
                 <td class="text-right">{{ number_format($materialIssue->items->sum('quantity'), 2, ',', '.') }}</td>
                 <td></td>
-                <td class="text-right" style="color: #15803d; font-size: 11px;">
+                <td class="text-right" style="color: #0f766e; font-size: 11px;">
                     Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}
                 </td>
             </tr>

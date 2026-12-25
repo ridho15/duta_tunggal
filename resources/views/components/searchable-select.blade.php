@@ -96,11 +96,11 @@
             type="button"
             @click="toggleDropdown()"
             :disabled="disabled"
-            class="w-full text-left bg-white rounded-lg border {{ $buttonSizeClass }} flex items-center justify-between gap-2 shadow-xs transition focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+            class="w-full text-left bg-white rounded-lg border {{ $buttonSizeClass }} flex items-center justify-between gap-2 shadow-xs transition focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
             :class="{
                 'border-red-400 bg-red-50/20': {{ $errors->has($errorField) ? 'true' : 'false' }},
                 'border-gray-300 hover:border-gray-400': !{{ $errors->has($errorField) ? 'true' : 'false' }} && !open,
-                'border-[#15803d] ring-2 ring-[#15803d]/20': open,
+                'border-[#0f766e] ring-2 ring-[#0f766e]/20': open,
                 'opacity-60 cursor-not-allowed bg-gray-50': disabled
             }"
             aria-haspopup="listbox"
@@ -114,7 +114,7 @@
                             <span class="text-xs text-gray-500 truncate" x-text="'(' + selectedOption.subtext + ')'"></span>
                         </template>
                         <template x-if="selectedOption.badge">
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]" x-text="selectedOption.badge"></span>
+                            <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4]" x-text="selectedOption.badge"></span>
                         </template>
                     </div>
                 </template>
@@ -141,7 +141,7 @@
                 <span class="p-0.5 pointer-events-none text-gray-400">
                     <svg
                         class="w-4 h-4 transition-transform duration-200"
-                        :class="{ 'rotate-180 text-[#15803d]': open }"
+                        :class="{ 'rotate-180 text-[#0f766e]': open }"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -180,7 +180,7 @@
                         @keydown.arrow-down.prevent="highlightNext()"
                         @keydown.arrow-up.prevent="highlightPrev()"
                         @keydown.enter.prevent="selectHighlighted()"
-                        class="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition placeholder-gray-400 font-medium"
+                        class="w-full pl-8 pr-7 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition placeholder-gray-400 font-medium"
                         placeholder="Ketik untuk mencari..."
                     >
                     <template x-if="searchQuery">
@@ -208,7 +208,7 @@
                         @mouseenter="highlightIndex = idx"
                         class="px-2.5 py-2 rounded-lg cursor-pointer flex items-center justify-between gap-2 transition"
                         :class="{
-                            'bg-[#f0fdf4] text-[#14532d] font-bold': selected === opt.id,
+                            'bg-[#f0fdfa] text-[#134e4a] font-bold': selected === opt.id,
                             'bg-gray-100 text-gray-900': highlightIndex === idx && selected !== opt.id,
                             'text-gray-700': selected !== opt.id && highlightIndex !== idx
                         }"
@@ -227,7 +227,7 @@
                                 <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-gray-100 text-gray-600" x-text="opt.badge"></span>
                             </template>
                             <template x-if="selected === opt.id">
-                                <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                                 </svg>
                             </template>

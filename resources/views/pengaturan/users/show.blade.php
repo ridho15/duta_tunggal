@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Pengguna: ' . $user->name . ' – Duta Tunggal ERP')
+@section('title', 'Profil Pengguna: ' . $user->name . ' – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto pb-12">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengguna & Peran</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Profil Pengguna</span>
+                <span class="text-[#0f766e] font-bold">Profil Pengguna</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Profil Pengguna</h1>
             <x-ui.created-at variant="line" class="mt-1" :model="$user" />
@@ -30,7 +30,7 @@
             @accessRoute('settings.users.edit')
             <a
                 href="{{ route('settings.users.edit', $user) }}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl transition shadow-xs active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl transition shadow-xs active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -54,7 +54,7 @@
     <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-gray-100">
             <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-[#15803d] flex items-center justify-center font-extrabold text-xl tracking-wider shadow-inner flex-shrink-0">
+                <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-[#0f766e] flex items-center justify-center font-extrabold text-xl tracking-wider shadow-inner flex-shrink-0">
                     {{ $user->initials() ?: strtoupper(substr($user->username, 0, 2)) }}
                 </div>
                 <div>
@@ -73,8 +73,8 @@
             </div>
 
             <div class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold {{ $user->status ? 'bg-emerald-50 text-[#15803d] border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
-                    <span class="w-2 h-2 rounded-full {{ $user->status ? 'bg-[#15803d]' : 'bg-gray-400' }}"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold {{ $user->status ? 'bg-emerald-50 text-[#0f766e] border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
+                    <span class="w-2 h-2 rounded-full {{ $user->status ? 'bg-[#0f766e]' : 'bg-gray-400' }}"></span>
                     {{ $user->status ? 'Akun Aktif' : 'Nonaktif' }}
                 </span>
 
@@ -253,7 +253,7 @@
                         required
                         minlength="6"
                         placeholder="Minimal 6 karakter"
-                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
 
@@ -265,7 +265,7 @@
                         required
                         minlength="6"
                         placeholder="Ulangi password baru"
-                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
             </div>
@@ -280,7 +280,7 @@
                 </button>
                 <button
                     type="submit"
-                    class="px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl transition shadow-xs"
+                    class="px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl transition shadow-xs"
                 >
                     Simpan Password
                 </button>

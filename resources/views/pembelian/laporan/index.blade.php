@@ -33,7 +33,7 @@
             @accessRoute('pembelian.laporan.excel')
             <a
                 href="{{ route('pembelian.laporan.excel', request()->query()) }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 title="Unduh Excel"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -52,7 +52,7 @@
                 <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Pembelian
                 </span>
-                <span class="text-base sm:text-lg font-black text-[#15803d] font-mono tracking-tight block">
+                <span class="text-base sm:text-lg font-black text-[#0f766e] font-mono tracking-tight block">
                     Rp {{ number_format($summary['total_amount'] ?? 0, 0, ',', '.') }}
                 </span>
             </div>
@@ -108,7 +108,7 @@
                         type="date"
                         name="start_date"
                         value="{{ $startDate }}"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition font-mono"
                     >
                 </div>
 
@@ -121,7 +121,7 @@
                         type="date"
                         name="end_date"
                         value="{{ $endDate }}"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition font-mono"
                     >
                 </div>
 
@@ -132,7 +132,7 @@
                     </label>
                     <select
                         name="supplier_id"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
                     >
                         <option value="">-- Semua Supplier --</option>
                         @foreach ($suppliers as $s)
@@ -150,7 +150,7 @@
                     </label>
                     <select
                         name="status"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
                     >
                         <option value="">-- Semua Status PO --</option>
                         @foreach ($statusOptions as $sKey => $sVal)
@@ -168,7 +168,7 @@
                     <label class="text-xs text-gray-500 font-medium">Urutkan Nilai:</label>
                     <select
                         name="sort_by_total"
-                        class="text-xs rounded-xl border border-gray-200 px-2.5 py-1.5 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] transition"
+                        class="text-xs rounded-xl border border-gray-200 px-2.5 py-1.5 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] transition"
                     >
                         <option value="">Default (Tanggal Terbaru)</option>
                         <option value="desc" {{ $sortByTotal === 'desc' ? 'selected' : '' }}>Nilai Tertinggi ke Terendah</option>
@@ -190,7 +190,7 @@
 
                     <button
                         type="submit"
-                        class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
+                        class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -222,7 +222,7 @@
                             $totalQty = (float) $po->purchaseOrderItem->sum('quantity');
                             $status = $po->status;
                             $badgeClass = match ($status) {
-                                'approved', 'completed' => 'bg-emerald-50 text-[#15803d] border-emerald-200',
+                                'approved', 'completed' => 'bg-emerald-50 text-[#0f766e] border-emerald-200',
                                 'processing', 'partial' => 'bg-blue-50 text-blue-800 border-blue-200',
                                 'pending' => 'bg-amber-50 text-amber-800 border-amber-200',
                                 'cancelled' => 'bg-red-50 text-red-800 border-red-200',
@@ -232,7 +232,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/80 transition">
                             <td class="px-3.5 py-2.5 font-mono font-bold text-gray-900">
-                                <a href="{{ route('pembelian.po.show', $po) }}" class="text-[#15803d] hover:underline">
+                                <a href="{{ route('pembelian.po.show', $po) }}" class="text-[#0f766e] hover:underline">
                                     {{ $po->po_number }}
                                 </a>
                             </td>

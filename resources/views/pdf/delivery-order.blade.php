@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Delivery Order - PT Duta Tunggal</title>
+    <title>Delivery Order - PT. Starmed Tunggal Indonesia</title>
     <style>
         body {
             font-family: Arial, sans-serif;

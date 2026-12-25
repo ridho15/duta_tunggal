@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Produk: ' . $product->name . ' – Duta Tunggal ERP')
+@section('title', 'Detail Produk: ' . $product->name . ' – Starmed ERP')
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6">
@@ -73,7 +73,7 @@
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <p class="text-xs font-semibold text-gray-500">Harga Jual Resmi</p>
-            <p class="text-2xl font-bold text-[#15803d] mt-1">Rp {{ number_format($product->sell_price, 0, ',', '.') }}</p>
+            <p class="text-2xl font-bold text-[#0f766e] mt-1">Rp {{ number_format($product->sell_price, 0, ',', '.') }}</p>
             <p class="text-[11px] text-gray-400 mt-1">Pajak: {{ $product->tipe_pajak }} ({{ $product->pajak }}%)</p>
         </div>
 
@@ -216,7 +216,7 @@
                                         <td class="py-2 px-3 font-medium text-gray-900">{{ $st->warehouse?->name ?? 'Gudang Utama' }}</td>
                                         <td class="py-2 px-3 text-right font-mono">{{ number_format($st->qty_on_hand, 0, ',', '.') }}</td>
                                         <td class="py-2 px-3 text-right font-mono text-amber-600">{{ number_format($st->qty_reserved, 0, ',', '.') }}</td>
-                                        <td class="py-2 px-3 text-right font-mono font-bold text-[#15803d]">{{ number_format($st->qty_available, 0, ',', '.') }}</td>
+                                        <td class="py-2 px-3 text-right font-mono font-bold text-[#0f766e]">{{ number_format($st->qty_available, 0, ',', '.') }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

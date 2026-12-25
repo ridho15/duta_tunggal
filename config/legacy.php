@@ -12,6 +12,9 @@
  */
 return [
     'v1' => [
+        // Prefiks nomor dokumen hasil migrasi agar tidak menampilkan kata "LEGACY" kepada pengguna.
+        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'MDL-'),
+        'archive_table' => 'transaction_archives',
         'sources' => [
             'inventory' => [
                 'label' => 'V1 pusat (inventory, knr_*)',
@@ -36,6 +39,14 @@ return [
                 'doc_tag' => 'DUA',
                 'cabang_id' => (int) env('LEGACY_V1_DUABELAS_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_DUABELAS_GUDANG_ID') ?: null,
+            ],
+            'medalin' => [
+                'label' => 'Starmed / Medalin V1 (starmed_v1, stm_*)',
+                'database' => env('LEGACY_V1_MEDALIN_DB', 'starmed_v1'),
+                'prefix' => 'stm',
+                'doc_tag' => 'MDL',
+                'cabang_id' => (int) env('LEGACY_V1_MEDALIN_CABANG_ID') ?: null,
+                'warehouse_id' => (int) env('LEGACY_V1_MEDALIN_GUDANG_ID') ?: null,
             ],
         ],
         // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:

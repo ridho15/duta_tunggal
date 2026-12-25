@@ -1,1 +1,1 @@
-<img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" {{ $attributes->merge(['class' => 'object-contain']) }}>
+<img src="{{ asset('logo_starmed.png') }}" alt="Starmed" {{ $attributes->merge(['class' => 'object-contain']) }}>

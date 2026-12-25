@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Penawaran Harga ' . $quotation->quotation_number . ' – ERP Duta Tunggal')
+@section('title', 'Edit Penawaran Harga ' . $quotation->quotation_number . ' – ERP Starmed')
 
 @section('content')
 <div class="max-w-[1100px] mx-auto space-y-6">
@@ -8,11 +8,11 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-200">
         <div>
             <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1">
-                <a href="{{ route('penjualan.quotations.index') }}" class="hover:text-[#15803d]">Penawaran Harga</a>
+                <a href="{{ route('penjualan.quotations.index') }}" class="hover:text-[#0f766e]">Penawaran Harga</a>
                 <span class="text-gray-300">/</span>
-                <a href="{{ route('penjualan.quotations.show', $quotation) }}" class="hover:text-[#15803d]">{{ $quotation->quotation_number }}</a>
+                <a href="{{ route('penjualan.quotations.show', $quotation) }}" class="hover:text-[#0f766e]">{{ $quotation->quotation_number }}</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit</span>
+                <span class="text-[#0f766e] font-bold">Edit</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Edit Penawaran: {{ $quotation->quotation_number }}</h1>
             <x-ui.created-at variant="line" class="mt-1" :model="$quotation" />
@@ -47,7 +47,7 @@
         {{-- Section 1: Informasi Pelanggan & Cabang --}}
         <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
-                <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
+                <div class="w-2 h-2 rounded-full bg-[#0f766e]"></div>
                 <h2 class="text-sm font-bold text-gray-900 tracking-tight">1. Customer & Cabang</h2>
             </div>
 
@@ -108,7 +108,7 @@
                         Tanggal Penawaran <span class="text-red-500">*</span>
                     </label>
                     <input type="date" name="date" id="date" value="{{ old('date', \Carbon\Carbon::parse($quotation->date)->format('Y-m-d')) }}" required
-                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                 </div>
 
                 {{-- Masa Berlaku / Valid Until --}}
@@ -118,7 +118,7 @@
                     </label>
                     <input type="date" name="valid_until" id="valid_until"
                            value="{{ old('valid_until', $quotation->valid_until ? \Carbon\Carbon::parse($quotation->valid_until)->format('Y-m-d') : '') }}" required
-                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                 </div>
             </div>
         </div>
@@ -126,7 +126,7 @@
         {{-- Section 2: Parameter Finansial & Pengiriman --}}
         <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex items-center gap-2 pb-3 border-b border-gray-100">
-                <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
+                <div class="w-2 h-2 rounded-full bg-[#0f766e]"></div>
                 <h2 class="text-sm font-bold text-gray-900 tracking-tight">2. Pembayaran & Alamat Kirim</h2>
             </div>
 
@@ -156,7 +156,7 @@
                     </label>
                     <input type="number" step="any" name="exchange_rate" id="exchange_rate"
                            value="{{ old('exchange_rate', $quotation->exchange_rate ?? 1) }}"
-                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-right font-mono">
+                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-right font-mono">
                 </div>
 
                 {{-- Tempo Pembayaran --}}
@@ -166,7 +166,7 @@
                     </label>
                     <input type="number" name="tempo_pembayaran" id="tempo_pembayaran"
                            value="{{ old('tempo_pembayaran', $quotation->tempo_pembayaran ?? 30) }}" min="0"
-                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-right font-mono">
+                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-right font-mono">
                 </div>
 
                 {{-- Alamat Kirim --}}
@@ -176,7 +176,7 @@
                     </label>
                     <input type="text" name="shipped_to" id="shipped_to" value="{{ old('shipped_to', $quotation->shipped_to) }}"
                            placeholder="Jl. Soekarno-Hatta No. 10, Bandung"
-                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                           class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                 </div>
 
                 {{-- Catatan Penawaran --}}
@@ -185,7 +185,7 @@
                         Catatan / Syarat Khusus
                     </label>
                     <textarea name="notes" rows="2"
-                              class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">{{ old('notes', $quotation->notes) }}</textarea>
+                              class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">{{ old('notes', $quotation->notes) }}</textarea>
                 </div>
             </div>
         </div>
@@ -194,7 +194,7 @@
         <div class="bg-white border border-gray-100 rounded-2xl p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-100">
                 <div class="flex items-center gap-2">
-                    <div class="w-2 h-2 rounded-full bg-[#15803d]"></div>
+                    <div class="w-2 h-2 rounded-full bg-[#0f766e]"></div>
                     <h2 class="text-sm font-bold text-gray-900 tracking-tight">3. Barang & Harga</h2>
                 </div>
                 <div class="flex items-center gap-2">
@@ -207,7 +207,7 @@
                         Buka Semua
                     </button>
                     <button type="button" id="btnAddRow"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         <span>Tambah Baris</span>
                     </button>
@@ -221,7 +221,7 @@
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>Cari / Scan Produk</span>
                     </label>
-                    <span id="quickAddFeedback" class="text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1"></span>
+                    <span id="quickAddFeedback" class="text-xs font-semibold text-[#0f766e] transition-all duration-300 opacity-0 translate-x-1"></span>
                 </div>
 
                 <div class="relative">
@@ -234,7 +234,7 @@
                            id="quickSearchInput"
                            autocomplete="off"
                            placeholder="SKU, nama barang, atau barcode"
-                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
+                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 focus:border-[#0f766e] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
                         <button type="button"
@@ -286,7 +286,7 @@
                     </div>
                     <div class="pt-2 border-t border-gray-200 flex justify-between text-sm font-black text-gray-900">
                         <span>Grand Total:</span>
-                        <span id="txtGrandTotal" class="text-[#15803d] font-mono">Rp 0</span>
+                        <span id="txtGrandTotal" class="text-[#0f766e] font-mono">Rp 0</span>
                     </div>
                 </div>
             </div>
@@ -304,7 +304,7 @@
                     Simpan Perubahan
                 </button>
                 <button type="submit" name="action" value="request_approve"
-                        class="px-5 py-2 text-xs font-bold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm flex items-center gap-1.5">
+                        class="px-5 py-2 text-xs font-bold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <span>Perbarui & Ajukan Persetujuan</span>
                 </button>
@@ -511,7 +511,7 @@
             {{-- Header Accordion --}}
             <div class="flex items-center justify-between px-4 py-3 bg-gray-50/80 cursor-pointer select-none border-b border-gray-100 hover:bg-gray-100/60 transition" onclick="toggleRow(${idx})">
                 <div class="flex items-center gap-3 min-w-0">
-                    <span class="item-badge-number inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#f0fdf4] text-[#15803d] font-bold text-[11px] border border-[#86efac] shrink-0">
+                    <span class="item-badge-number inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#f0fdfa] text-[#0f766e] font-bold text-[11px] border border-[#5eead4] shrink-0">
                         ${idx}
                     </span>
                     <div class="truncate">
@@ -521,7 +521,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <span id="badge_subtotal_${idx}" class="text-xs font-mono font-bold text-[#15803d] mr-1">
+                    <span id="badge_subtotal_${idx}" class="text-xs font-mono font-bold text-[#0f766e] mr-1">
                         Rp 0
                     </span>
                     <button type="button" onclick="event.stopPropagation(); removeRow(${idx})" class="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition" title="Hapus Baris">
@@ -546,7 +546,7 @@
                             <input type="text" id="product_search_${idx}" autocomplete="off" placeholder="SKU atau nama produk"
                                    value="${esc(productLabel(getProduct(data.product_id)))}"
                                    oninput="onRowProductInput(${idx}, this.value)" onkeydown="onRowProductKeydown(event, ${idx})"
-                                   class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                                   class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                             <div id="product_results_${idx}" role="listbox" class="hidden absolute left-0 right-0 top-full mt-1 max-h-60 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-lg z-40 divide-y divide-gray-100"></div>
                         </div>
                     </div>
@@ -555,7 +555,7 @@
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
                             Catatan / Spesifikasi Khusus
                         </label>
-                        <input type="text" name="items[${idx}][notes]" value="${data.notes || ''}" placeholder="Garansi 1 tahun" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        <input type="text" name="items[${idx}][notes]" value="${data.notes || ''}" placeholder="Garansi 1 tahun" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                     </div>
                 </div>
 
@@ -566,7 +566,7 @@
                             Qty <span class="text-red-500">*</span>
                         </label>
                         <input type="number" step="any" min="0.01" name="items[${idx}][quantity]" value="${data.quantity || 1}" required
-                               class="w-full py-2 px-3 text-xs text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] item-qty font-mono" oninput="calculateRow(${idx})">
+                               class="w-full py-2 px-3 text-xs text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] item-qty font-mono" oninput="calculateRow(${idx})">
                     </div>
 
                     {{-- Satuan --}}
@@ -585,7 +585,7 @@
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-xs font-semibold text-gray-400 pointer-events-none">Rp</span>
                             <input type="text" id="display_price_${idx}" value="${rawPrice > 0 ? formatNumber(rawPrice) : ''}"
-                                   class="w-full pl-9 pr-3 py-2 text-xs text-right font-mono font-semibold bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                   class="w-full pl-9 pr-3 py-2 text-xs text-right font-mono font-semibold bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                    oninput="handlePriceInput(${idx}, this.value)" placeholder="0">
                             <input type="hidden" name="items[${idx}][unit_price]" id="unit_price_${idx}" value="${rawPrice}" class="item-price">
                         </div>
@@ -595,13 +595,13 @@
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Diskon (%)</label>
                         <input type="number" step="any" min="0" max="100" name="items[${idx}][discount]" value="${data.discount || 0}"
-                               class="w-full py-2 px-3 text-xs text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] item-disc font-mono" oninput="calculateRow(${idx})">
+                               class="w-full py-2 px-3 text-xs text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] item-disc font-mono" oninput="calculateRow(${idx})">
                     </div>
 
                     {{-- PPN --}}
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Pajak (PPN)</label>
-                        <select name="items[${idx}][tax_type]" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] item-tax-type" onchange="calculateRow(${idx})">
+                        <select name="items[${idx}][tax_type]" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] item-tax-type" onchange="calculateRow(${idx})">
                             <option value="None" ${data.tax_type === 'None' ? 'selected' : ''}>0% (None)</option>
                             <option value="PPN Excluded" ${(data.tax_type === 'PPN Excluded' || data.tax_type === 'Eksklusif') ? 'selected' : ''}>11% Eksklusif</option>
                             <option value="PPN Included" ${(!data.tax_type || data.tax_type === 'PPN Included' || data.tax_type === 'Inklusif') ? 'selected' : ''}>11% Inklusif</option>
@@ -792,10 +792,10 @@
     function showQuickFeedback(message, isSuccess = true) {
         if (!quickAddFeedback) return;
         quickAddFeedback.innerText = message;
-        quickAddFeedback.className = `text-xs font-semibold ${isSuccess ? 'text-[#15803d]' : 'text-amber-700'} transition-all duration-300 opacity-100 translate-x-0`;
+        quickAddFeedback.className = `text-xs font-semibold ${isSuccess ? 'text-[#0f766e]' : 'text-amber-700'} transition-all duration-300 opacity-100 translate-x-0`;
         clearTimeout(quickAddFeedback._timeout);
         quickAddFeedback._timeout = setTimeout(() => {
-            quickAddFeedback.className = 'text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1';
+            quickAddFeedback.className = 'text-xs font-semibold text-[#0f766e] transition-all duration-300 opacity-0 translate-x-1';
         }, 3000);
     }
 
@@ -842,7 +842,7 @@
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
                         <span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-gray-100 text-gray-700 border border-gray-200">${p.uom || 'PCS'}</span>
-                        <span class="font-mono font-bold text-[#15803d]">Rp ${formatNumber(p.sell_price)}</span>
+                        <span class="font-mono font-bold text-[#0f766e]">Rp ${formatNumber(p.sell_price)}</span>
                     </div>
                 </div>
             `;

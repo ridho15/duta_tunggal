@@ -23,7 +23,7 @@
     $arLate30 = max(0, $ar['overdue'] - $ar['overdue_over_30']);
     $arOver30 = $ar['overdue_over_30'];
     $aging = [
-        ['label' => 'Belum jatuh tempo', 'value' => $arNotDue, 'bar' => 'bg-[#15803d]'],
+        ['label' => 'Belum jatuh tempo', 'value' => $arNotDue, 'bar' => 'bg-[#0f766e]'],
         ['label' => 'Telat 1-30 hari', 'value' => $arLate30, 'bar' => 'bg-amber-500'],
         ['label' => 'Telat lebih dari 30 hari', 'value' => $arOver30, 'bar' => 'bg-red-700'],
     ];
@@ -55,7 +55,7 @@
                             <span class="text-xs font-semibold text-gray-800 tabular-nums mb-1 whitespace-nowrap" aria-hidden="true">{{ $short($sales) }}</span>
                         @endif
                         <span tabindex="0" role="img" aria-label="{{ $monthName }}: {{ $full }}"
-                            class="block w-full max-w-10 rounded-t {{ $isNow ? 'bg-[#15803d]' : 'bg-[#15803d]/30' }} hover:bg-[#15803d]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-1 cursor-default"
+                            class="block w-full max-w-10 rounded-t {{ $isNow ? 'bg-[#0f766e]' : 'bg-[#0f766e]/30' }} hover:bg-[#0f766e]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-1 cursor-default"
                             style="height: {{ $h }}%"></span>
                         <span class="pointer-events-none absolute bottom-full mb-1 left-1/2 -translate-x-1/2 z-10 hidden group-hover:block group-focus-within:block whitespace-nowrap rounded bg-gray-900 px-2 py-1 text-xs text-white tabular-nums" aria-hidden="true">{{ $monthName }}: {{ $full }}</span>
                     </li>
@@ -110,7 +110,7 @@
             <p class="text-sm text-gray-700 m-0 mt-3">Belum ada kas masuk atau keluar bulan ini.</p>
         @else
             <dl class="m-0 mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-2 text-sm">
-                @foreach ([['Masuk', $cash['month_in'], 'bg-[#15803d]'], ['Keluar', $cash['month_out'], 'bg-gray-500']] as [$label, $value, $bar])
+                @foreach ([['Masuk', $cash['month_in'], 'bg-[#0f766e]'], ['Keluar', $cash['month_out'], 'bg-gray-500']] as [$label, $value, $bar])
                     <dt class="text-gray-800">{{ $label }}</dt>
                     <dd class="m-0 h-2.5 bg-gray-100 rounded" aria-hidden="true"><span class="block h-full rounded {{ $bar }}" style="width: {{ $value > 0 ? max(2, $value / $cashMax * 100) : 0 }}%"></span></dd>
                     <dd class="m-0 font-medium text-gray-900 tabular-nums text-right">{{ $rp($value) }}</dd>

@@ -18,7 +18,7 @@
         </div>
             @accessRoute('penjualan.piutang.excel')
             <a href="{{ route('penjualan.piutang.excel', request()->query()) }}"
-               class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
+               class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 <span>Ekspor Excel (saldo per hari ini)</span>
             </a>
@@ -47,12 +47,12 @@
     <form method="GET" action="{{ route('penjualan.piutang.index') }}" class="bg-white border border-gray-200 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center gap-2">
         <label for="piutang-q" class="sr-only">Cari customer</label>
         <input id="piutang-q" type="text" name="q" value="{{ $search }}" placeholder="Nama customer"
-            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]">
+            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
         <div class="w-full sm:w-52">
             <x-searchable-select name="cabang_id" :options="$cabangs->map(fn ($c) => ['id' => $c->id, 'label' => $c->nama])->values()" :value="$cabangId" placeholder="Semua Cabang" size="sm" :auto-submit="true" />
         </div>
         <label class="inline-flex items-center gap-2 text-sm text-gray-800 px-1">
-            <input type="checkbox" name="lewat" value="1" @checked($onlyOverdue) class="rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]">
+            <input type="checkbox" name="lewat" value="1" @checked($onlyOverdue) class="rounded border-gray-400 text-[#0f766e] focus:ring-[#0f766e]">
             Hanya yang lewat tempo
         </label>
         <div class="flex items-center gap-2">
@@ -81,7 +81,7 @@
                         @php $days = $row->oldest_due ? (int) \Carbon\Carbon::parse($row->oldest_due)->diffInDays(now()->startOfDay()) : null; @endphp
                         <tr class="hover:bg-gray-50">
                             <td class="py-3 px-4">
-                                <a href="{{ route('penjualan.piutang.show', $row->customer_id) }}" class="font-semibold text-gray-900 hover:text-[#15803d] underline-offset-2 hover:underline">{{ $row->customer_name }}</a>
+                                <a href="{{ route('penjualan.piutang.show', $row->customer_id) }}" class="font-semibold text-gray-900 hover:text-[#0f766e] underline-offset-2 hover:underline">{{ $row->customer_name }}</a>
                                 @if((int) $row->legacy_count > 0)
                                     <span class="block text-xs text-gray-600">{{ number_format((int) $row->legacy_count, 0, ',', '.') }} invoice dari V1</span>
                                 @endif
@@ -97,7 +97,7 @@
                             <td colspan="6" class="py-12 text-center text-sm text-gray-700">
                                 @if($search !== '' || $cabangId || $onlyOverdue)
                                     Tidak ada piutang terbuka untuk filter ini.
-                                    <a href="{{ route('penjualan.piutang.index') }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Tampilkan semua</a>
+                                    <a href="{{ route('penjualan.piutang.index') }}" class="ml-1 font-semibold text-[#0f766e] underline underline-offset-2">Tampilkan semua</a>
                                 @else
                                     Semua invoice customer sudah lunas.
                                 @endif

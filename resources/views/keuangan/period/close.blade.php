@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tutup Buku – Duta Tunggal ERP')
+@section('title', 'Tutup Buku – Starmed ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -32,7 +32,7 @@
         <form method="POST" action="{{ route('keuangan.period.close', $period) }}" class="space-y-5">
             @csrf
             <label class="flex items-start gap-2 text-xs sm:text-sm text-gray-700 cursor-pointer">
-                <input type="checkbox" name="generate_closing_entries" value="1" checked class="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                <input type="checkbox" name="generate_closing_entries" value="1" checked class="mt-0.5 w-4 h-4 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]">
                 <span class="font-semibold">Buat jurnal penutup</span>
             </label>
 

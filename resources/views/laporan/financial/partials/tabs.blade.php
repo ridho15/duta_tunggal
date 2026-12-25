@@ -35,13 +35,13 @@
             @php $isActive = $activeTab === $key; @endphp
             <a
                 href="{{ $tab['route'] }}"
-                class="flex items-center gap-3 px-4 py-3 rounded-lg text-left transition {{ $isActive ? 'bg-emerald-50/80 border border-emerald-200 text-[#15803d] shadow-xs' : 'hover:bg-gray-50 text-gray-700 border border-transparent' }}"
+                class="flex items-center gap-3 px-4 py-3 rounded-lg text-left transition {{ $isActive ? 'bg-emerald-50/80 border border-emerald-200 text-[#0f766e] shadow-xs' : 'hover:bg-gray-50 text-gray-700 border border-transparent' }}"
             >
-                <span class="p-2 rounded-lg {{ $isActive ? 'bg-[#15803d] text-white shadow-xs' : 'bg-gray-100 text-gray-500' }}">
+                <span class="p-2 rounded-lg {{ $isActive ? 'bg-[#0f766e] text-white shadow-xs' : 'bg-gray-100 text-gray-500' }}">
                     {!! $tab['icon'] !!}
                 </span>
                 <div>
-                    <div class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
+                    <div class="text-xs font-bold {{ $isActive ? 'text-[#0f766e]' : 'text-gray-900' }}">
                         {{ $tab['label'] }}
                     </div>
                     <div class="text-[11px] {{ $isActive ? 'text-emerald-700/80' : 'text-gray-400' }}">

@@ -50,9 +50,9 @@
             color: #fff;
             text-decoration: none;
         }
-        .btn-print { background: #15803d; color: #fff; }
+        .btn-print { background: #0f766e; color: #fff; }
         .btn-close { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
-        .btn-excel { background: #166534; color: #fff; }
+        .btn-excel { background: #115e59; color: #fff; }
         .btn-pdf { background: #dc2626; color: #fff; }
         .page {
             max-width: 1400px;
@@ -73,7 +73,7 @@
             font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 0.15em;
-            color: #15803d;
+            color: #0f766e;
             font-weight: 800;
             margin-bottom: 6px;
         }
@@ -117,7 +117,7 @@
             font-weight: 900;
         }
         .summary-value.indigo { color: #4338ca; }
-        .summary-value.green { color: #15803d; }
+        .summary-value.green { color: #0f766e; }
         .summary-value.red { color: #b91c1c; }
         .section,
         .detail-group {
@@ -193,10 +193,10 @@
             font-size: 11px;
             font-weight: 800;
         }
-        .badge.asset { background: #dcfce7; color: #15803d; }
+        .badge.asset { background: #dcfce7; color: #0f766e; }
         .badge.liability { background: #fef9c3; color: #a16207; }
         .badge.equity { background: #dbeafe; color: #1d4ed8; }
-        .badge.revenue { background: #f0fdf4; color: #16a34a; }
+        .badge.revenue { background: #f0fdfa; color: #0d9488; }
         .badge.expense { background: #fee2e2; color: #dc2626; }
         .total-row td {
             background: #eff6ff;
@@ -226,7 +226,7 @@
 
     <div class="page">
         <div class="hero">
-            <div class="hero-kicker">{{ config('app.name', 'PT Duta Tunggal') }}</div>
+            <div class="hero-kicker">{{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</div>
             <h1 class="hero-title">Drill Down Financial Report</h1>
             <div class="hero-subtitle">
                 Periode {{ $report['period'] }}

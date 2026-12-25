@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Pembayaran Hutang ' . $payment->payment_number . ' – Duta Tunggal ERP')
+@section('title', 'Edit Pembayaran Hutang ' . $payment->payment_number . ' – Starmed ERP')
 
 @section('content')
 @php
@@ -27,7 +27,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.payments.index') }}" class="hover:text-gray-700">Pembayaran Hutang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit Draft {{ $payment->payment_number }}</span>
+                <span class="text-[#0f766e] font-bold">Edit Draft {{ $payment->payment_number }}</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Draft Pembayaran Vendor</h1>
             <x-ui.created-at variant="line" :model="$payment" />
@@ -50,7 +50,7 @@
         {{-- Kartu 1: Data Vendor & Pembayaran --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
+                <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                     </svg>
@@ -83,7 +83,7 @@
                         name="payment_date"
                         value="{{ old('payment_date', $payment->payment_date ? \Carbon\Carbon::parse($payment->payment_date)->format('Y-m-d') : now()->format('Y-m-d')) }}"
                         required
-                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                     @error('payment_date')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -98,7 +98,7 @@
                     <select
                         name="payment_method"
                         required
-                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                         @foreach (['Bank Transfer', 'Cash', 'Giro', 'Cheque', 'Deposit'] as $m)
                             <option value="{{ $m }}" {{ old('payment_method', $payment->payment_method) === $m ? 'selected' : '' }}>
@@ -144,7 +144,7 @@
                         type="text"
                         name="target_bank_account"
                         value="{{ old('target_bank_account', $payment->target_bank_account) }}"
-                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                     @error('target_bank_account')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -160,7 +160,7 @@
                         type="text"
                         name="transfer_reference_number"
                         value="{{ old('transfer_reference_number', $payment->transfer_reference_number) }}"
-                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3.5 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                     @error('transfer_reference_number')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -185,7 +185,7 @@
             {{-- Loading State --}}
             <div x-show="loadingInvoices" class="py-10 text-center text-gray-500">
                 <div class="inline-flex items-center gap-2 text-xs font-medium">
-                    <svg class="animate-spin h-5 w-5 text-[#15803d]" fill="none" viewBox="0 0 24 24">
+                    <svg class="animate-spin h-5 w-5 text-[#0f766e]" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
@@ -221,7 +221,7 @@
                                         :value="inv.id"
                                         :checked="isSelected(inv.id)"
                                         @change="toggleSelect(inv.id)"
-                                        class="rounded text-[#15803d] focus:ring-[#15803d] h-4 w-4 border-gray-300"
+                                        class="rounded text-[#0f766e] focus:ring-[#0f766e] h-4 w-4 border-gray-300"
                                     >
                                 </td>
                                 <td class="px-3 py-3">
@@ -247,14 +247,14 @@
                                                 @blur="$event.target.value = (allocations[inv.id] ? formatRupiah(allocations[inv.id], false) : (allocations[inv.id] === 0 ? '0' : ''))"
                                                 :disabled="!isSelected(inv.id)"
                                                 placeholder="0"
-                                                class="w-full pl-7 pr-2.5 py-1 text-right text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400 font-semibold text-gray-900 font-mono"
+                                                class="w-full pl-7 pr-2.5 py-1 text-right text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] disabled:bg-gray-100 disabled:text-gray-400 font-semibold text-gray-900 font-mono"
                                             >
                                             <input type="hidden" :name="'allocations[' + inv.id + ']'" :value="allocations[inv.id] || 0">
                                         </div>
                                         <button
                                             type="button"
                                             @click="payFull(inv.id)"
-                                            class="px-2 py-1 bg-gray-100 hover:bg-emerald-100 text-[#15803d] text-[10px] font-bold rounded border border-gray-200 transition"
+                                            class="px-2 py-1 bg-gray-100 hover:bg-emerald-100 text-[#0f766e] text-[10px] font-bold rounded border border-gray-200 transition"
                                         >
                                             Penuh
                                         </button>
@@ -272,7 +272,7 @@
                                             @blur="$event.target.value = (pph23[inv.id] ? formatRupiah(pph23[inv.id], false) : '')"
                                             :disabled="!isSelected(inv.id)"
                                             placeholder="0"
-                                            class="w-full pl-6 pr-2 py-1 text-right text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400 font-semibold text-gray-900 font-mono"
+                                            class="w-full pl-6 pr-2 py-1 text-right text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] disabled:bg-gray-100 disabled:text-gray-400 font-semibold text-gray-900 font-mono"
                                         >
                                         <input type="hidden" :name="'pph23[' + inv.id + ']'" :value="pph23[inv.id] || 0" :disabled="!isSelected(inv.id)">
                                     </div>
@@ -280,7 +280,7 @@
 
                                 <td class="px-3 py-3 text-right whitespace-nowrap font-medium">
                                     <span
-                                        :class="getProjectedRemaining(inv.id) === 0 ? 'text-[#15803d] font-bold' : 'text-gray-500'"
+                                        :class="getProjectedRemaining(inv.id) === 0 ? 'text-[#0f766e] font-bold' : 'text-gray-500'"
                                         x-text="formatRupiah(getProjectedRemaining(inv.id))"
                                     ></span>
                                 </td>
@@ -319,7 +319,7 @@
                         <textarea
                             name="notes"
                             rows="2"
-                            class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
+                            class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
                         >{{ old('notes', $payment->notes) }}</textarea>
                     </div>
                 </div>
@@ -337,7 +337,7 @@
                         </div>
                         <div class="border-t border-gray-200 pt-2 flex justify-between items-center text-sm">
                             <span class="font-bold text-gray-900">Total Pembayaran</span>
-                            <span class="font-bold text-xl text-[#15803d]" x-text="formatRupiah(calculateTotalPayment())"></span>
+                            <span class="font-bold text-xl text-[#0f766e]" x-text="formatRupiah(calculateTotalPayment())"></span>
                         </div>
                         <div class="flex justify-between items-center text-gray-600" x-show="calculateTotalPph23() > 0">
                             <span>Dipotong PPh 23 (Utang PPh 23)</span>
@@ -356,7 +356,7 @@
                         name="action"
                         value="save_and_post"
                         :disabled="selectedInvoices.length === 0 || calculateTotalPayment() <= 0"
-                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition"
+                        class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition"
                     >
                         Simpan &amp; Posting
                     </button>

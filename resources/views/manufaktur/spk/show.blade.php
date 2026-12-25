@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'SPK ' . $manufacturingOrder->mo_number . ' – Duta Tunggal ERP')
+@section('title', 'SPK ' . $manufacturingOrder->mo_number . ' – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.spk.index') }}" class="hover:text-gray-700">Perintah Kerja (SPK)</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $manufacturingOrder->mo_number }}</span>
+                <span class="text-[#0f766e] font-bold">{{ $manufacturingOrder->mo_number }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $manufacturingOrder->mo_number }}</h1>
@@ -72,7 +72,7 @@
                 <button
                     type="button"
                     @click="$dispatch('open-modal-start-spk')"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -150,7 +150,7 @@
 
                     <div>
                         <span class="text-gray-400 block text-[11px]">Qty</span>
-                        <span class="font-extrabold text-[#15803d] text-base block mt-0.5">
+                        <span class="font-extrabold text-[#0f766e] text-base block mt-0.5">
                             {{ plainQty($manufacturingOrder->quantity) }} {{ $plan?->uom?->name ?? 'Pcs' }}
                         </span>
                     </div>
@@ -158,7 +158,7 @@
                     <div>
                         <span class="text-gray-400 block text-[11px]">BOM</span>
                         @if ($bom?->getKey())
-                            <a href="{{ route('manufaktur.bom.show', $bom) }}" class="font-bold text-[#15803d] hover:underline block mt-0.5">
+                            <a href="{{ route('manufaktur.bom.show', $bom) }}" class="font-bold text-[#0f766e] hover:underline block mt-0.5">
                                 {{ $bom->code }} · {{ $bom->nama_bom }}
                             </a>
                         @else
@@ -275,9 +275,9 @@
         {{-- Kolom Kanan: Panduan Tindakan & Kotak Langkah Berikutnya --}}
         <div class="space-y-6">
             {{-- Kotak Langkah Berikutnya --}}
-            <div class="bg-gradient-to-br from-[#f0fdf4] to-white rounded-2xl border border-[#bbf7d0] p-5 shadow-sm space-y-4">
-                <div class="flex items-center gap-2 text-xs font-extrabold text-[#14532d]">
-                    <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-gradient-to-br from-[#f0fdfa] to-white rounded-2xl border border-[#99f6e4] p-5 shadow-sm space-y-4">
+                <div class="flex items-center gap-2 text-xs font-extrabold text-[#134e4a]">
+                    <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                     Langkah Berikutnya
@@ -292,7 +292,7 @@
                         <button
                             type="button"
                             @click="$dispatch('open-modal-start-spk')"
-                            class="w-full py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
+                            class="w-full py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
                             Mulai Produksi
                         </button>
@@ -307,7 +307,7 @@
                         <a
                             href="{{ route('manufaktur.spk.pdf', $manufacturingOrder) }}"
                             target="_blank"
-                            class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
+                            class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
                             Cetak SPK
                         </a>

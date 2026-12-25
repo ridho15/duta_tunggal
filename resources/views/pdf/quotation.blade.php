@@ -206,7 +206,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+                <img src="{{ public_path('logo_starmed.png') }}" class="logo" alt="Logo">
             </td>
         </tr>
     </table>
@@ -356,7 +356,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $quotation->approveBy->name ?? 'PT DUTA TUNGGAL' }}
+                            {{ $quotation->approveBy->name ?? 'PT. STARMED TUNGGAL INDONESIA' }}
                         </div>
                     </div>
                 </td>

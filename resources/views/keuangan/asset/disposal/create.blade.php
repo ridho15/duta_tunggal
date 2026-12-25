@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pencatatan Pelepasan Aset Tetap – Duta Tunggal ERP')
+@section('title', 'Pencatatan Pelepasan Aset Tetap – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -288,7 +288,7 @@
                 if (gainLoss >= 0) {
                     gainLossLabel.textContent = 'Keuntungan Pelepasan';
                     gainLossValue.textContent = '+' + formatRupiah(gainLoss);
-                    gainLossValue.className = 'text-lg font-mono font-bold text-[#15803d]';
+                    gainLossValue.className = 'text-lg font-mono font-bold text-[#0f766e]';
                     gainLossCard.className = 'p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-xs space-y-1';
                     gainLossNote.textContent = 'Harga jual di atas nilai buku. Dicatat ke Pendapatan Pelepasan Aset.';
                 } else {

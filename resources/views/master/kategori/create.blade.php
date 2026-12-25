@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Kategori Produk – Duta Tunggal ERP')
+@section('title', 'Tambah Kategori Produk – Starmed ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.kategori.index') }}" class="hover:text-gray-700">Master Kategori</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Tambah Baru</span>
+                <span class="text-[#0f766e] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Kategori Produk</h1>
         </div>
@@ -52,7 +52,7 @@
                         value="{{ old('kode') }}"
                         required
                         placeholder="ELEKTRONIK"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('kode') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('kode') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('kode')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -72,7 +72,7 @@
                             name="kenaikan_harga"
                             value="{{ old('kenaikan_harga', '0') }}"
                             placeholder="0"
-                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('kenaikan_harga') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('kenaikan_harga') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <span class="absolute right-3.5 top-3 text-xs text-gray-400 font-bold">%</span>
                     </div>
@@ -95,7 +95,7 @@
                             name="diskon_tipe_2"
                             value="{{ old('diskon_tipe_2', '0') }}"
                             placeholder="0"
-                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('diskon_tipe_2') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('diskon_tipe_2') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <span class="absolute right-3.5 top-3 text-xs text-gray-400 font-bold">%</span>
                     </div>
@@ -115,7 +115,7 @@
                         value="{{ old('name') }}"
                         required
                         placeholder="Alat Listrik & Elektronik"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -134,7 +134,7 @@
                         maxlength="6"
                         inputmode="numeric"
                         placeholder="741100"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     <p class="text-[11px] text-gray-500 mt-1">6 angka kode barang Coretax. Produk baru di kategori ini otomatis mengikuti kode ini.</p>
                     @error('coretax_code')
@@ -152,7 +152,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Kategori
                 </button>

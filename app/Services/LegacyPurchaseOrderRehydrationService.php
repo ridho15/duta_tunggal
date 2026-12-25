@@ -391,12 +391,12 @@ class LegacyPurchaseOrderRehydrationService
     {
         $prefix = LegacyV1MigrationService::docTag($sourceName);
 
-        return sprintf('LEGACY-PO-%s-%08d', $prefix, $legacyId);
+        return sprintf('%s%08d', LegacyV1MigrationService::docNumberPrefix('PO', $sourceName), $legacyId);
     }
 
     public static function legacyReceiptNumber(string $sourceName, int $legacyId): string
     {
-        return sprintf('LEGACY-GRN-%s-%08d', LegacyV1MigrationService::docTag($sourceName), $legacyId);
+        return sprintf('%s%08d', LegacyV1MigrationService::docNumberPrefix('GRN', $sourceName), $legacyId);
     }
 
     /** Status PO dari qty terima per baris (kebenaran V1); status teks V1 hanya untuk batal. */

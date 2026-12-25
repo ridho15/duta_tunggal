@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Neraca (Balance Sheet) – Duta Tunggal ERP')
+@section('title', 'Laporan Neraca (Balance Sheet) – Starmed ERP')
 
 @section('content')
 <div class="space-y-6" x-data="balanceSheetFilter()">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Neraca</span>
+                <span class="text-[#0f766e] font-bold">Neraca</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Neraca</h1>
         </div>
@@ -71,7 +71,7 @@
                 <div class="lg:col-span-3 flex items-center gap-2">
                     <button
                         type="submit"
-                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                         Tampilkan Neraca
@@ -104,7 +104,7 @@
                             value="1"
                             {{ $showZero ? 'checked' : '' }}
                             onchange="this.form.submit()"
-                            class="rounded border-gray-300 text-[#15803d] focus:ring-emerald-500 text-xs"
+                            class="rounded border-gray-300 text-[#0f766e] focus:ring-emerald-500 text-xs"
                         >
                         <span>Tampilkan saldo nol</span>
                     </label>
@@ -128,7 +128,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Total Aset (Aktiva)</span>
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
+                <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                 </span>
             </div>
@@ -167,7 +167,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Keseimbangan</span>
-                <span class="p-1.5 {{ $isBalanced ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
+                <span class="p-1.5 {{ $isBalanced ? 'bg-emerald-50 text-[#0f766e]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isBalanced)
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                     @else
@@ -188,7 +188,7 @@
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden space-y-4">
             <div class="p-4 border-b border-gray-200 bg-emerald-50/60 flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-[#15803d]"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#0f766e]"></span>
                     <h3 class="text-sm font-bold text-emerald-950">ASET (AKTIVA)</h3>
                 </div>
                 <span class="text-xs font-mono font-bold text-emerald-800">Per {{ \Carbon\Carbon::parse($asOfDate)->format('d M Y') }}</span>
@@ -258,9 +258,9 @@
             </div>
 
             {{-- TOTAL ASET --}}
-            <div class="p-4 bg-emerald-100/75 border-t-2 border-[#15803d] flex items-center justify-between font-bold text-sm text-emerald-950">
+            <div class="p-4 bg-emerald-100/75 border-t-2 border-[#0f766e] flex items-center justify-between font-bold text-sm text-emerald-950">
                 <span class="">TOTAL ASET (AKTIVA)</span>
-                <span class="font-mono text-base font-extrabold text-[#15803d]">
+                <span class="font-mono text-base font-extrabold text-[#0f766e]">
                     Rp {{ number_format($totAssets, 2, ',', '.') }}
                 </span>
             </div>

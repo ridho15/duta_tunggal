@@ -154,7 +154,7 @@
 
 <div class="plmd">
     <div class="plmd-header">
-        <div class="plmd-company">PT. Duta Tunggal</div>
+        <div class="plmd-company">PT. Starmed Tunggal Indonesia</div>
         <div class="plmd-title">Profit Loss Multiple By Division</div>
         <div class="plmd-period">As Of : {{ $formatDate($startDate) }} to {{ $formatDate($endDate) }}</div>
     </div>

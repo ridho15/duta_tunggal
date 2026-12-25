@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pindah Stok Antar Gudang – ERP Duta Tunggal')
+@section('title', 'Pindah Stok Antar Gudang – ERP Starmed')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Pindah Stok</span>
+                <span class="text-[#0f766e] font-bold">Pindah Stok</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Pindah Stok Antar Gudang</h1>
         </div>
@@ -27,7 +27,7 @@
             </a>
             @accessRoute('gudang.transfer.create')
             <a href="{{ route('gudang.transfer.create') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm active:scale-[0.98]">
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
@@ -44,7 +44,7 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Total Dokumen</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M7 7h13l-3-3M17 17H4l3 3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -90,13 +90,13 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Disetujui / Selesai</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-[#15803d] tracking-tight">
+            <div class="text-2xl font-bold text-[#0f766e] tracking-tight">
                 {{ number_format($kpi['approved'], 0, ',', '.') }}
             </div>
         </div>
@@ -113,7 +113,7 @@
                            name="search"
                            value="{{ $search }}"
                            placeholder="No. transfer atau barang"
-                           class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                           class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"></path>
                     </svg>
@@ -136,7 +136,7 @@
             <div class="md:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
-                        class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                        class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="Draft" {{ $status === 'Draft' ? 'selected' : '' }}>Draft</option>
                     <option value="Request" {{ $status === 'Request' ? 'selected' : '' }}>Menunggu Approval (Request)</option>
@@ -151,12 +151,12 @@
             <div class="md:col-span-3">
                 <label for="tf-start" class="block text-[11px] font-semibold text-gray-500 mb-1">Tanggal dari</label>
                 <input id="tf-start" type="date" name="start_date" value="{{ $startDate }}"
-                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
             </div>
             <div class="md:col-span-3">
                 <label for="tf-end" class="block text-[11px] font-semibold text-gray-500 mb-1">Sampai</label>
                 <input id="tf-end" type="date" name="end_date" value="{{ $endDate }}"
-                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
+                       class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
             </div>
 
             {{-- Action Buttons --}}
@@ -202,7 +202,7 @@
                     @forelse ($transfers as $tf)
                         <tr class="hover:bg-gray-50/80 transition">
                             {{-- No. Dokumen --}}
-                            <td class="py-3 px-4 font-mono font-bold text-[#15803d]">
+                            <td class="py-3 px-4 font-mono font-bold text-[#0f766e]">
                                 <a href="{{ route('gudang.transfer.show', $tf) }}" class="hover:underline">
                                     {{ $tf->transfer_number }}
                                 </a>
@@ -220,7 +220,7 @@
 
                             {{-- Panah Arah --}}
                             <td class="py-3 px-4 text-center text-gray-400">
-                                <svg class="w-4 h-4 mx-auto text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 mx-auto text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M14 5l7 7m0 0l-7 7m7-7H3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </svg>
                             </td>
@@ -244,7 +244,7 @@
                                     $tfBadge = match ($tf->status) {
                                         'Approved' => 'bg-sky-50 text-sky-700 border-sky-200',
                                         'Shipped' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                        'Completed', 'completed' => 'bg-[#f0fdf4] text-[#15803d] border-[#86efac]',
+                                        'Completed', 'completed' => 'bg-[#f0fdfa] text-[#0f766e] border-[#5eead4]',
                                         'Request', 'Pending' => 'bg-amber-50 text-amber-700 border-amber-200',
                                         'Reject', 'Cancelled', 'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
                                         default => 'bg-gray-50 text-gray-700 border-gray-200',
@@ -269,7 +269,7 @@
                                     @if ($tf->status === 'Draft')
                                         @accessRoute('gudang.transfer.edit')
                                         <a href="{{ route('gudang.transfer.edit', $tf) }}"
-                                           class="px-2.5 py-1 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition"
+                                           class="px-2.5 py-1 text-xs font-semibold text-[#0f766e] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition"
                                            title="Ubah Draft">
                                             Edit
                                         </a>
@@ -280,7 +280,7 @@
                                         @accessRoute('gudang.transfer.pdf')
                                         <a href="{{ route('gudang.transfer.pdf', $tf) }}"
                                            target="_blank"
-                                           class="p-1 text-gray-500 hover:text-[#15803d] transition"
+                                           class="p-1 text-gray-500 hover:text-[#0f766e] transition"
                                            title="Cetak PDF">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>

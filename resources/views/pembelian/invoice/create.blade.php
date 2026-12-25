@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Faktur Pembelian – Duta Tunggal ERP')
+@section('title', 'Buat Faktur Pembelian – Starmed ERP')
 
 @section('content')
 <div
@@ -250,7 +250,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.invoices.index') }}" class="text-gray-500 hover:text-gray-900 transition">Faktur Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buat Faktur Baru</span>
+                <span class="text-[#0f766e] font-bold">Buat Faktur Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Faktur Pembelian</h1>
         </div>
@@ -274,7 +274,7 @@
         {{-- Kartu 1: Pilihan Pemasok & Informasi Header --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                 1. Pemasok &amp; Dokumen
             </h2>
 
@@ -317,7 +317,7 @@
                         name="supplier_invoice_number"
                         x-model="supplierInvoiceNumber"
                         placeholder="INV/2026/001"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('supplier_invoice_number')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -334,7 +334,7 @@
                         name="tax_invoice_number"
                         x-model="taxInvoiceNumber"
                         placeholder="010.000-26.12345678"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('tax_invoice_number')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -352,7 +352,7 @@
                         x-model="invoiceDate"
                         @change="updateDueDateFromInvoiceDate()"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('invoice_date')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -369,7 +369,7 @@
                         name="due_date"
                         x-model="dueDate"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('due_date')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -397,18 +397,18 @@
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                     2. Pilih Penerimaan Barang (GRN)
                     <span class="text-xs font-normal text-gray-500">(Wajib minimal 1 dokumen)</span>
                 </h2>
-                <span class="text-xs font-bold text-[#15803d]" x-show="selectedReceiptIds.length > 0">
+                <span class="text-xs font-bold text-[#0f766e]" x-show="selectedReceiptIds.length > 0">
                     <span x-text="Number(selectedReceiptIds.length).toLocaleString('id-ID')"></span> GRN dipilih
                 </span>
             </div>
 
             {{-- Loading State --}}
             <div x-show="loadingReceipts" class="py-8 text-center text-gray-400 text-xs">
-                <svg class="animate-spin h-5 w-5 mx-auto text-[#15803d] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin h-5 w-5 mx-auto text-[#0f766e] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
@@ -436,7 +436,7 @@
                 <template x-for="rcp in availableReceipts" :key="rcp.id">
                     <label
                         class="flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition select-none"
-                        :class="selectedReceiptIds.includes(rcp.id) ? 'border-[#15803d] bg-emerald-50/50 shadow-sm' : 'border-gray-200 hover:bg-gray-50'"
+                        :class="selectedReceiptIds.includes(rcp.id) ? 'border-[#0f766e] bg-emerald-50/50 shadow-sm' : 'border-gray-200 hover:bg-gray-50'"
                     >
                         <input
                             type="checkbox"
@@ -444,7 +444,7 @@
                             :value="rcp.id"
                             :checked="selectedReceiptIds.includes(rcp.id)"
                             @change="toggleReceipt(rcp.id)"
-                            class="mt-0.5 rounded text-[#15803d] focus:ring-[#15803d] border-gray-300"
+                            class="mt-0.5 rounded text-[#0f766e] focus:ring-[#0f766e] border-gray-300"
                         />
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-1">
@@ -474,7 +474,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-gray-100 pb-3">
                 <div>
                     <h2 class="text-base font-bold text-gray-900 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                         3. Rincian Barang &amp; Pemeriksaan 3-Way Matching
                     </h2>
                 </div>
@@ -482,7 +482,7 @@
 
             {{-- Loading Items --}}
             <div x-show="loadingItems" class="py-8 text-center text-gray-400 text-xs">
-                <svg class="animate-spin h-5 w-5 mx-auto text-[#15803d] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin h-5 w-5 mx-auto text-[#0f766e] mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
@@ -538,7 +538,7 @@
                                             @input="item.price = parseInputPrice($event.target.value)"
                                             @blur="$event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
                                             placeholder="0"
-                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                         />
                                         <input type="hidden" :name="`items[${idx}][price]`" :value="item.price">
                                     </div>
@@ -572,7 +572,7 @@
                     x-model="notes"
                     rows="4"
                     placeholder="Termin 30 hari"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                 ></textarea>
 
             </div>
@@ -619,7 +619,7 @@
                                 </p>
                                 <p x-show="taxDiffTooLarge()" class="text-red-700">Melebihi batas. Cocokkan harga satuan dengan PO.</p>
                                 <p x-show="!taxDiffTooLarge()" class="text-amber-700">Selisih masuk akun Selisih Pembelian. Info ke Finance Manager.</p>
-                                <button type="button" class="text-[#15803d] font-semibold underline" @click="fakturDpp = null; fakturPpn = null">Kembalikan ke hitungan sistem</button>
+                                <button type="button" class="text-[#0f766e] font-semibold underline" @click="fakturDpp = null; fakturPpn = null">Kembalikan ke hitungan sistem</button>
                             </div>
                         @else
                             <p class="text-[11px] text-gray-500">Bila beda dengan Faktur Pajak supplier, minta Finance yang menyimpan.</p>
@@ -637,7 +637,7 @@
                     </div>
                     <div class="flex items-center justify-between text-sm font-bold text-gray-900 border-t-2 border-gray-200 pt-3">
                         <span class="text-base">Total Tagihan (AP):</span>
-                        <span class="text-lg text-[#15803d] font-mono font-bold" x-text="formatMoney(calculateTotal())"></span>
+                        <span class="text-lg text-[#0f766e] font-mono font-bold" x-text="formatMoney(calculateTotal())"></span>
                     </div>
                 </div>
 
@@ -648,7 +648,7 @@
                         name="action"
                         value="save_and_post"
                         :disabled="items.length === 0"
-                        class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+                        class="w-full py-2.5 px-4 bg-[#0f766e] hover:bg-[#134e4a] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

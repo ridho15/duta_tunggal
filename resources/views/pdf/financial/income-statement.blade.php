@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 6px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 14px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -68,7 +68,7 @@
             padding: 5px 8px;
             margin-top: 10px;
             margin-bottom: 4px;
-            border-left: 3px solid #15803d;
+            border-left: 3px solid #0f766e;
         }
 
         .line-table {
@@ -90,8 +90,8 @@
         }
 
         .highlight-box {
-            border: 1.5px solid #15803d;
-            background-color: #f0fdf4;
+            border: 1.5px solid #0f766e;
+            background-color: #f0fdfa;
             padding: 6px 10px;
             margin: 8px 0;
             border-radius: 4px;
@@ -158,10 +158,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">CV. DUTA TUNGGAL</div>
+                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: accounting@dutatunggal.co.id
+                    Telp: (031) 8971234 &bull; Email: accounting@medalin.co.id
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -221,7 +221,7 @@
         <table style="width: 100%;">
             <tr>
                 <td style="font-weight: bold; text-transform: uppercase;">LABA KOTOR (GROSS PROFIT)</td>
-                <td style="text-align: right; font-family: monospace; font-weight: bold; font-size: 10.5px; color: #15803d;">
+                <td style="text-align: right; font-family: monospace; font-weight: bold; font-size: 10.5px; color: #0f766e;">
                     Rp {{ number_format($grossProf, 2, ',', '.') }}
                 </td>
             </tr>
@@ -287,10 +287,10 @@
     <div class="highlight-box {{ $isProfit ? '' : 'loss' }}" style="padding: 10px;">
         <table style="width: 100%;">
             <tr>
-                <td style="font-weight: bold; font-size: 11px; text-transform: uppercase; color: {{ $isProfit ? '#14532d' : '#881337' }};">
+                <td style="font-weight: bold; font-size: 11px; text-transform: uppercase; color: {{ $isProfit ? '#134e4a' : '#881337' }};">
                     {{ $isProfit ? 'LABA BERSIH TAHUN / PERIODE BERJALAN' : 'RUGI BERSIH TAHUN / PERIODE BERJALAN' }}
                 </td>
-                <td style="text-align: right; font-family: monospace; font-weight: 800; font-size: 13px; color: {{ $isProfit ? '#15803d' : '#e11d48' }};">
+                <td style="text-align: right; font-family: monospace; font-weight: 800; font-size: 13px; color: {{ $isProfit ? '#0f766e' : '#e11d48' }};">
                     Rp {{ number_format($netProf, 2, ',', '.') }}
                 </td>
             </tr>

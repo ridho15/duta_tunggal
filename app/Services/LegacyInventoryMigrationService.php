@@ -194,7 +194,7 @@ class LegacyInventoryMigrationService
         if (! collect($categoryRows)->contains(fn (array $row) => $row['kode'] === 'LEGACY-UNCAT')) {
             $categoryRows[] = [
                 'legacy_id' => '__fallback__',
-                'kode' => 'LEGACY-UNCAT',
+                'kode' => LegacyV1MigrationService::docPrefix() . 'UNCAT',
                 'name' => 'Legacy Uncategorized',
                 'kenaikan_harga' => 0,
             ];
@@ -1104,7 +1104,7 @@ class LegacyInventoryMigrationService
 
             $legacyIds = array_values(array_unique($entry['legacy_ids']));
             sort($legacyIds);
-            $reference = 'LEGACY-OPEN-' . $source['name'] . '-' . $legacyIds[0];
+            $reference = LegacyV1MigrationService::docPrefix() . 'OPEN-' . $source['name'] . '-' . $legacyIds[0];
             $quantity = abs($entry['qty']);
             $values = [
                 'type' => $entry['qty'] > 0 ? 'adjustment_in' : 'adjustment_out',
@@ -1328,7 +1328,7 @@ class LegacyInventoryMigrationService
 
     private function ensureFallbackCategory(bool $execute): int
     {
-        $existing = ProductCategory::withTrashed()->where('kode', 'LEGACY-UNCAT')->first();
+        $existing = ProductCategory::withTrashed()->where('kode', LegacyV1MigrationService::docPrefix() . 'UNCAT')->first();
         if (! $existing) {
             $existing = ProductCategory::withTrashed()->where('name', 'Legacy Uncategorized')->first();
         }
@@ -1337,7 +1337,7 @@ class LegacyInventoryMigrationService
             if ($execute && (! $this->keepExistingMaster || $existing->trashed())) {
                 $existing->forceFill([
                     'name' => 'Legacy Uncategorized',
-                    'kode' => 'LEGACY-UNCAT',
+                    'kode' => LegacyV1MigrationService::docPrefix() . 'UNCAT',
                     'kenaikan_harga' => 0,
                 ]);
                 if ($existing->trashed()) {
@@ -1355,7 +1355,7 @@ class LegacyInventoryMigrationService
 
         $category = ProductCategory::create([
             'name' => 'Legacy Uncategorized',
-            'kode' => 'LEGACY-UNCAT',
+            'kode' => LegacyV1MigrationService::docPrefix() . 'UNCAT',
             'kenaikan_harga' => 0,
         ]);
 

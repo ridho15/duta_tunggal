@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Pembayaran ' . $payment->payment_number . ' – Duta Tunggal ERP')
+@section('title', 'Pembayaran ' . $payment->payment_number . ' – Starmed ERP')
 
 @section('content')
 @php
@@ -26,7 +26,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.payments.index') }}" class="hover:text-gray-700">Pembayaran Hutang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $payment->payment_number }}</span>
+                <span class="text-[#0f766e] font-bold">{{ $payment->payment_number }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h1 class="text-xl font-semibold text-gray-900 break-all">{{ $payment->payment_number }}</h1>
@@ -92,7 +92,7 @@
                 <button
                     type="button"
                     @click="$dispatch('open-modal-post-payment', { action: '{{ route('pembelian.payments.post', $payment->id) }}' })"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -138,7 +138,7 @@
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 relative">
             {{-- Step 1: Draft --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-emerald-100 text-[#15803d]">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-emerald-100 text-[#0f766e]">
                     ✓
                 </div>
                 <div>
@@ -148,7 +148,7 @@
 
             {{-- Step 2: Posting GL --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ !$isDraft ? 'bg-emerald-100 text-[#15803d]' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ !$isDraft ? 'bg-emerald-100 text-[#0f766e]' : 'bg-gray-100 text-gray-400' }}">
                     {{ !$isDraft ? '✓' : '2' }}
                 </div>
                 <div>
@@ -158,7 +158,7 @@
 
             {{-- Step 3: Pelunasan AP --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ ($isPaid || $isPartial) ? 'bg-emerald-100 text-[#15803d]' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ ($isPaid || $isPartial) ? 'bg-emerald-100 text-[#0f766e]' : 'bg-gray-100 text-gray-400' }}">
                     {{ ($isPaid || $isPartial) ? '✓' : '3' }}
                 </div>
                 <div>
@@ -168,7 +168,7 @@
 
             {{-- Step 4: Status Akhir --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $isPaid ? 'bg-emerald-100 text-[#15803d]' : ($isCancelled ? 'bg-rose-100 text-rose-600' : 'bg-gray-100 text-gray-400') }}">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $isPaid ? 'bg-emerald-100 text-[#0f766e]' : ($isCancelled ? 'bg-rose-100 text-rose-600' : 'bg-gray-100 text-gray-400') }}">
                     {{ $isPaid ? '✓' : ($isCancelled ? '✕' : '4') }}
                 </div>
                 <div>
@@ -187,7 +187,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <span class="text-xs font-bold text-gray-500">Total Nominal Pembayaran</span>
             @php $pph23 = (float) $payment->vendorPaymentDetail->sum('pph23_amount'); @endphp
-            <div class="mt-2 text-xl font-bold text-[#15803d]">
+            <div class="mt-2 text-xl font-bold text-[#0f766e]">
                 {{ $fx($payment->total_payment - $pph23, $fxCode) }}
             </div>
             @if ($fxCode !== null)
@@ -235,7 +235,7 @@
                 <button
                     type="button"
                     @click="activeTab = 'invoices'"
-                    :class="activeTab === 'invoices' ? 'border-[#15803d] text-[#15803d] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
+                    :class="activeTab === 'invoices' ? 'border-[#0f766e] text-[#0f766e] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Faktur yang Dilunasi</span>
@@ -245,7 +245,7 @@
                 <button
                     type="button"
                     @click="activeTab = 'journals'"
-                    :class="activeTab === 'journals' ? 'border-[#15803d] text-[#15803d] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
+                    :class="activeTab === 'journals' ? 'border-[#0f766e] text-[#0f766e] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Jurnal Buku Besar (GL)</span>
@@ -255,7 +255,7 @@
                 <button
                     type="button"
                     @click="activeTab = 'documents'"
-                    :class="activeTab === 'documents' ? 'border-[#15803d] text-[#15803d] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
+                    :class="activeTab === 'documents' ? 'border-[#0f766e] text-[#0f766e] border-b-2 py-3.5' : 'text-gray-500 hover:text-gray-700 py-3.5 border-b-2 border-transparent'"
                     class="transition font-bold flex items-center gap-2"
                 >
                     <span>Berkas &amp; Catatan</span>
@@ -305,7 +305,7 @@
                                 <td class="px-4 py-3 text-right font-semibold text-gray-700 whitespace-nowrap">
                                     {{ $fx($inv?->total ?? 0, $invFx) }}
                                 </td>
-                                <td class="px-4 py-3 text-right font-bold text-[#15803d] whitespace-nowrap">
+                                <td class="px-4 py-3 text-right font-bold text-[#0f766e] whitespace-nowrap">
                                     {{ $fx($detail->amount, $detFx) }}
                                     @if ($detFx !== null && (float) $detail->amount_idr > 0)
                                         <span class="block text-[11px] font-medium text-gray-500">≈ {{ \App\Helpers\MoneyHelper::rupiah($detail->amount_idr) }}</span>
@@ -336,7 +336,7 @@
                                     @if ($inv && !empty($inv->id))
                                         <a
                                             href="{{ route('pembelian.invoices.show', $inv->id) }}"
-                                            class="inline-flex items-center gap-1 text-xs font-semibold text-[#15803d] hover:text-[#14532d] hover:underline"
+                                            class="inline-flex items-center gap-1 text-xs font-semibold text-[#0f766e] hover:text-[#134e4a] hover:underline"
                                         >
                                             <span>Lihat Faktur</span>
                                             <span>&rarr;</span>
@@ -393,10 +393,10 @@
                         <tfoot class="bg-gray-50 font-bold text-gray-900">
                             <tr>
                                 <td colspan="3" class="px-4 py-2.5 text-right text-xs">Total:</td>
-                                <td class="px-4 py-2.5 text-right text-xs text-[#15803d]">
+                                <td class="px-4 py-2.5 text-right text-xs text-[#0f766e]">
                                     {{ \App\Helpers\MoneyHelper::rupiah($payment->journalEntries->sum('debit')) }}
                                 </td>
-                                <td class="px-4 py-2.5 text-right text-xs text-[#15803d]">
+                                <td class="px-4 py-2.5 text-right text-xs text-[#0f766e]">
                                     {{ \App\Helpers\MoneyHelper::rupiah($payment->journalEntries->sum('credit')) }}
                                 </td>
                                 <td></td>
@@ -426,7 +426,7 @@
                     @if ($payment->proof_file)
                         <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3">
-                                <div class="p-2.5 bg-emerald-100 text-[#15803d] rounded-lg">
+                                <div class="p-2.5 bg-emerald-100 text-[#0f766e] rounded-lg">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
@@ -439,7 +439,7 @@
                             <a
                                 href="{{ Storage::url($payment->proof_file) }}"
                                 target="_blank"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition"
                             >
                                 Buka File
                             </a>

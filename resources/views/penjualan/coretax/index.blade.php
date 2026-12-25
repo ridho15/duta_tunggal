@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Ekspor Faktur Pajak (Coretax) · Duta Tunggal ERP')
+@section('title', 'Ekspor Faktur Pajak (Coretax) · Starmed ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format(round((float) $v), 0, ',', '.');
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
     $period = \Illuminate\Support\Carbon::parse($filters['date_from'])->translatedFormat('j M Y') . ' sampai ' . \Illuminate\Support\Carbon::parse($filters['date_to'])->translatedFormat('j M Y');
     $readyOnPage = collect($checks)->filter(fn ($c) => $c['faktur'] !== null)->keys()->values();
-    $btn = 'cursor-pointer min-h-11 px-4 py-2 rounded-xl text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 disabled:cursor-not-allowed disabled:opacity-50';
+    $btn = 'cursor-pointer min-h-11 px-4 py-2 rounded-xl text-sm font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 disabled:cursor-not-allowed disabled:opacity-50';
     $grid = 'md:grid md:grid-cols-[2rem_minmax(0,1.3fr)_minmax(0,1.2fr)_7.5rem_7rem_minmax(0,1.7fr)] md:gap-3';
 @endphp
 
@@ -17,7 +17,7 @@
         <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
             <span>Penjualan</span>
             <span aria-hidden="true">/</span>
-            <span class="text-[#15803d] font-bold">Ekspor Faktur Pajak</span>
+            <span class="text-[#0f766e] font-bold">Ekspor Faktur Pajak</span>
         </nav>
         <h1 class="mt-1 text-xl font-semibold text-gray-900">Ekspor Faktur Pajak (Coretax)</h1>
     </div>
@@ -43,14 +43,14 @@
             </label>
         @endif
         <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
-            <input type="checkbox" name="belum" value="1" @checked($filters['belum']) class="w-4 h-4 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]">
+            <input type="checkbox" name="belum" value="1" @checked($filters['belum']) class="w-4 h-4 rounded border-gray-400 text-[#0f766e] focus:ring-[#0f766e]">
             Hanya yang belum diekspor
         </label>
-        <button type="submit" class="{{ $btn }} bg-[#15803d] text-white hover:bg-[#166534] active:bg-[#14532d]">Tampilkan</button>
+        <button type="submit" class="{{ $btn }} bg-[#0f766e] text-white hover:bg-[#115e59] active:bg-[#134e4a]">Tampilkan</button>
     </form>
 
     <details class="bg-white rounded-2xl border border-gray-200 p-4 group" @if (! $ongkirUnit) open @endif>
-        <summary class="cursor-pointer text-sm font-semibold text-gray-900 min-h-11 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">
+        <summary class="cursor-pointer text-sm font-semibold text-gray-900 min-h-11 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">
             Kode satuan ongkir:
             @if ($ongkirUnit)
                 <span class="text-gray-800">{{ $ongkirUnit }} {{ config('coretax.units.' . $ongkirUnit) }}</span>
@@ -61,7 +61,7 @@
         <div class="mt-2 text-sm text-gray-700 space-y-2">
             <p class="text-gray-600">Wajib untuk invoice yang ada ongkirnya.
                 @if (\App\Support\Access::allowsRoute('master.satuan.index'))
-                    Kode satuan barang: <a href="{{ route('master.satuan.index') }}" class="font-medium text-[#15803d] hover:underline underline-offset-2">Master Satuan</a>.
+                    Kode satuan barang: <a href="{{ route('master.satuan.index') }}" class="font-medium text-[#0f766e] hover:underline underline-offset-2">Master Satuan</a>.
                 @endif
             </p>
             @if ($canSettings)
@@ -144,21 +144,21 @@
             <section class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3" aria-labelledby="ringkas">
                 <p id="ringkas" class="text-sm text-gray-800">
                     {{ $period }}: <b>{{ $total }}</b> invoice kena PPN,
-                    <b class="text-[#14532d]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif.
+                    <b class="text-[#134e4a]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif.
                 </p>
                 <fieldset class="flex flex-col sm:flex-row gap-2 sm:gap-6">
                     <legend class="sr-only">Jenis file</legend>
                     <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
-                        <input type="radio" name="mode" value="multi" x-model="mode" @checked($mode === 'multi') class="w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
+                        <input type="radio" name="mode" value="multi" x-model="mode" @checked($mode === 'multi') class="w-4 h-4 text-[#0f766e] focus:ring-[#0f766e]">
                         <span><b>Multi</b> <span class="text-gray-600">(1 file gabungan)</span></span>
                     </label>
                     <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer">
-                        <input type="radio" name="mode" value="single" x-model="mode" @checked($mode === 'single') class="w-4 h-4 text-[#15803d] focus:ring-[#15803d]">
+                        <input type="radio" name="mode" value="single" x-model="mode" @checked($mode === 'single') class="w-4 h-4 text-[#0f766e] focus:ring-[#0f766e]">
                         <span><b>Single</b> <span class="text-gray-600">(1 file per faktur, .zip)</span></span>
                     </label>
                 </fieldset>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                    <button type="submit" class="{{ $btn }} bg-[#15803d] text-white hover:bg-[#166534] active:bg-[#14532d]" :disabled="selected.length === 0">
+                    <button type="submit" class="{{ $btn }} bg-[#0f766e] text-white hover:bg-[#115e59] active:bg-[#134e4a]" :disabled="selected.length === 0">
                         Unduh yang dipilih <span x-show="selected.length > 0" x-text="'(' + Number(selected.length).toLocaleString('id-ID') + ')'"></span>
                     </button>
                     @if ($ready > 0)
@@ -172,7 +172,7 @@
             <section class="bg-white rounded-2xl border border-gray-200 overflow-hidden" aria-label="Daftar invoice kena PPN">
                 <div class="hidden {{ $grid }} px-4 py-2 bg-gray-50 text-xs font-semibold text-gray-700">
                     <label class="flex items-center cursor-pointer">
-                        <input type="checkbox" class="w-4 h-4 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]"
+                        <input type="checkbox" class="w-4 h-4 rounded border-gray-400 text-[#0f766e] focus:ring-[#0f766e]"
                                @change="togglePage($event.target.checked)" :checked="pageReady.length > 0 && selected.length === pageReady.length"
                                aria-label="Pilih semua faktur siap di halaman ini" @disabled($readyOnPage->isEmpty())>
                     </label>
@@ -189,13 +189,13 @@
                             <div class="row-span-4 md:row-span-1 pt-0.5">
                                 @if ($ok)
                                     <input type="checkbox" name="ids[]" value="{{ $invoice->id }}" x-model="selected" id="inv-{{ $invoice->id }}"
-                                           class="w-5 h-5 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d] cursor-pointer" aria-label="Pilih {{ $invoice->invoice_number }}">
+                                           class="w-5 h-5 rounded border-gray-400 text-[#0f766e] focus:ring-[#0f766e] cursor-pointer" aria-label="Pilih {{ $invoice->invoice_number }}">
                                 @else
                                     <input type="checkbox" disabled class="w-5 h-5 rounded border-gray-300 cursor-not-allowed" aria-label="{{ $invoice->invoice_number }} belum bisa diekspor">
                                 @endif
                             </div>
                             <div class="min-w-0">
-                                <a href="{{ route('penjualan.invoices.show', $invoice->id) }}" class="font-semibold text-gray-900 hover:text-[#15803d] hover:underline underline-offset-2 break-all">{{ $invoice->invoice_number }}</a>
+                                <a href="{{ route('penjualan.invoices.show', $invoice->id) }}" class="font-semibold text-gray-900 hover:text-[#0f766e] hover:underline underline-offset-2 break-all">{{ $invoice->invoice_number }}</a>
                                 <span class="block text-xs text-gray-600">{{ $invoice->invoice_date?->format('d/m/Y') }}@if ($branches->isNotEmpty() && ! $filters['cabang_id']) · {{ $invoice->cabang?->nama }}@endif</span>
                             </div>
                             <div class="min-w-0 text-sm text-gray-800 break-words">{{ $customer ? (trim((string) $customer->perusahaan) ?: $customer->name) : ($invoice->customer_name ?: '-') }}</div>
@@ -203,13 +203,13 @@
                             <div class="text-sm md:text-right tabular-nums text-gray-900 font-semibold"><span class="md:hidden text-xs font-normal text-gray-600">PPN </span>{{ $rp($invoice->tax) }}</div>
                             <div class="col-start-2 md:col-start-auto min-w-0 text-sm">
                                 @if ($ok)
-                                    <span class="inline-flex items-center gap-1 font-semibold text-[#14532d]">Siap</span>
+                                    <span class="inline-flex items-center gap-1 font-semibold text-[#134e4a]">Siap</span>
                                 @else
                                     <span class="font-semibold text-amber-800">Data kurang</span>
                                     <ul class="mt-1 space-y-1 text-xs text-gray-800">
                                         @foreach ($check['reasons'] as $r)
                                             <li>{{ $r['text'] }} {{ $r['fix'] }}
-                                                @if ($r['url'])<a href="{{ $r['url'] }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">{{ $r['label'] }}</a>@endif
+                                                @if ($r['url'])<a href="{{ $r['url'] }}" class="font-bold text-[#0f766e] hover:underline underline-offset-2">{{ $r['label'] }}</a>@endif
                                             </li>
                                         @endforeach
                                     </ul>

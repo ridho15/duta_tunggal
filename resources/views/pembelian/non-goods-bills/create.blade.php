@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Tagihan Non-Barang · Duta Tunggal ERP')
+@section('title', 'Buat Tagihan Non-Barang · Starmed ERP')
 
 @php
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
     $accountOptions = $accounts->map(fn ($a) => ['id' => (string) $a->id, 'label' => $a->code . ' · ' . $a->name . ($a->type === 'Expense' ? '' : ' (aset)')])->values();
     $initialLines = collect(old('lines', [['coa_id' => '', 'description' => '', 'amount' => '']]))
         ->map(fn ($l) => ['coa_id' => (string) ($l['coa_id'] ?? ''), 'description' => (string) ($l['description'] ?? ''), 'amount' => $l['amount'] ?? ''])->values();
@@ -14,7 +14,7 @@
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('pembelian.non-goods-bills.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Tagihan Non-Barang</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#15803d] font-bold">Buat baru</span>
+        <span class="text-[#0f766e] font-bold">Buat baru</span>
     </nav>
 
     <form id="ngb-form" method="POST" action="{{ route('pembelian.non-goods-bills.store') }}" x-data="nonGoodsBillForm(@js($kind), @js($initialLines), @js($accountOptions), {{ $ppnRate }}, @js(old('ppn_amount')))" class="space-y-5">
@@ -23,10 +23,10 @@
         <div>
             <h1 class="text-xl font-semibold text-gray-900" x-text="kind === 'opening' ? 'Saldo awal hutang non-barang' : 'Buat tagihan non-barang'"></h1>
             <fieldset class="mt-3 inline-flex rounded-xl border border-gray-300 bg-white p-1 text-sm" aria-label="Jenis">
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold" :class="kind === 'bill' ? 'bg-[#15803d] text-white' : 'text-gray-700 hover:bg-gray-50'">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold" :class="kind === 'bill' ? 'bg-[#0f766e] text-white' : 'text-gray-700 hover:bg-gray-50'">
                     <input type="radio" value="bill" x-model="kind" class="sr-only"> Tagihan baru
                 </label>
-                <label class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold" :class="kind === 'opening' ? 'bg-[#15803d] text-white' : 'text-gray-700 hover:bg-gray-50'">
+                <label class="cursor-pointer rounded-lg px-3 py-1.5 font-semibold" :class="kind === 'opening' ? 'bg-[#0f766e] text-white' : 'text-gray-700 hover:bg-gray-50'">
                     <input type="radio" value="opening" x-model="kind" class="sr-only"> Saldo awal
                 </label>
             </fieldset>
@@ -93,13 +93,13 @@
             <footer class="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 py-3 bg-gray-50 border-t border-gray-100 text-sm sm:items-end">
                 <div><span class="text-gray-700">Jumlah biaya</span> <b class="block tabular-nums" x-text="fmt(subtotal())"></b></div>
                 <div class="text-xs font-semibold text-gray-700">
-                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"> Kena PPN</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"> Kena PPN</label>
                     <label class="block mt-1">PPN Masukan
                         <input type="number" name="ppn_amount" min="0" step="0.01" x-model.number="ppn" :disabled="kind !== 'bill'" class="mt-1 {{ $field }} text-right tabular-nums">
                     </label>
                     @error('ppn_amount')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
                 </div>
-                <div class="sm:text-right"><span class="text-gray-700">Hutang vendor</span> <b class="block text-lg tabular-nums text-[#14532d]" x-text="fmt(subtotal() + (parseFloat(ppn) || 0))"></b></div>
+                <div class="sm:text-right"><span class="text-gray-700">Hutang vendor</span> <b class="block text-lg tabular-nums text-[#134e4a]" x-text="fmt(subtotal() + (parseFloat(ppn) || 0))"></b></div>
             </footer>
         </section>
 
@@ -110,7 +110,7 @@
         <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <a href="{{ route('pembelian.non-goods-bills.index') }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Batal</a>
             <button type="button" @click="$dispatch('open-modal-post-ngb')"
-                    class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40"
+                    class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40"
                     x-text="kind === 'opening' ? 'Simpan saldo awal' : 'Posting tagihan'"></button>
         </div>
     </form>
@@ -118,7 +118,7 @@
     <x-confirmation-modal name="post-ngb" title="Simpan tagihan non-barang?" variant="success" :has-form="false">
         <p class="text-sm text-gray-700">Hutang ke vendor tercatat dan bisa dibayar di Pembayaran Hutang. Tagihan baru juga langsung dijurnal.</p>
         <x-slot:footer>
-            <button type="submit" form="ngb-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#15803d] hover:bg-[#14532d] text-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">Ya, simpan</button>
+            <button type="submit" form="ngb-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#0f766e] hover:bg-[#134e4a] text-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30">Ya, simpan</button>
         </x-slot:footer>
     </x-confirmation-modal>
 </div>

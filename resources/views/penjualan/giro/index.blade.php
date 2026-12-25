@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Giro Masuk · Duta Tunggal ERP')
+@section('title', 'Giro Masuk · Starmed ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
     $tabs = ['pending' => 'Belum cair', 'cleared' => 'Sudah cair', 'bounced' => 'Ditolak', 'all' => 'Semua'];
     $badge = [
         'pending' => ['Belum cair', 'bg-amber-50 text-amber-800 border-amber-300'],
-        'cleared' => ['Cair', 'bg-[#f0fdf4] text-[#14532d] border-[#86efac]'],
+        'cleared' => ['Cair', 'bg-[#f0fdfa] text-[#134e4a] border-[#5eead4]'],
         'bounced' => ['Ditolak', 'bg-red-50 text-red-800 border-red-200'],
     ];
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
     $openId = old('giro_id');
     $openAction = old('giro_action');
 @endphp
@@ -26,7 +26,7 @@
         </div>
             @accessRoute('penjualan.receipts.giro.excel')
             <a href="{{ route('penjualan.receipts.giro.excel', array_merge(request()->query(), ['status' => $status])) }}"
-               class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
+               class="inline-flex shrink-0 items-center gap-2 px-3.5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
                 <span>Ekspor Excel</span>
             </a>
@@ -50,7 +50,7 @@
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status giro">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('penjualan.receipts.giro', ['status' => $key, 'q' => $search ?: null]) }}"
-               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $status === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
+               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded-t {{ $status === $key ? 'border-[#0f766e] text-[#134e4a] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($status === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>
@@ -89,7 +89,7 @@
                         @endphp
                         <tr>
                             <td class="px-4 py-3">
-                                <a href="{{ route('penjualan.receipts.show', $g) }}" class="font-bold text-[#14532d] hover:underline whitespace-nowrap">{{ $g->payment_reference ?: 'REC-' . $g->id }}</a>
+                                <a href="{{ route('penjualan.receipts.show', $g) }}" class="font-bold text-[#134e4a] hover:underline whitespace-nowrap">{{ $g->payment_reference ?: 'REC-' . $g->id }}</a>
                                 <p class="text-xs text-gray-600">{{ $g->payment_method === 'Cheque' ? 'Cek' : 'Giro' }}{{ $g->bank_name ? ' · ' . $g->bank_name : '' }} · diterima {{ \Illuminate\Support\Carbon::parse($g->payment_date)->format('d/m/Y') }}</p>
                             </td>
                             <td class="px-4 py-3 text-gray-800">{{ $g->customer?->name ?? '-' }}</td>
@@ -112,7 +112,7 @@
                             </td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 @if ($isPending && $canAct)
-                                    <button type="button" @click="act = 'clear'; id = {{ $g->id }}" class="cursor-pointer min-h-9 px-3 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Cairkan</button>
+                                    <button type="button" @click="act = 'clear'; id = {{ $g->id }}" class="cursor-pointer min-h-9 px-3 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-bold hover:bg-[#115e59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Cairkan</button>
                                     <button type="button" @click="act = 'bounce'; id = {{ $g->id }}" class="cursor-pointer min-h-9 px-3 py-1.5 rounded-lg border border-red-200 bg-white text-red-700 text-xs font-bold hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Tolak</button>
                                 @endif
                             </td>
@@ -148,7 +148,7 @@
                         <p class="text-xs text-gray-600">Jurnal: Debit Bank, Kredit 1122 Piutang Giro Mundur.</p>
                         <div class="flex justify-end gap-2">
                             <button type="button" @click="act = null" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-200 text-sm font-bold text-gray-700 hover:bg-gray-50">Kembali</button>
-                            <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534]">Cairkan</button>
+                            <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59]">Cairkan</button>
                         </div>
                     </form>
 

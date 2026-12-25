@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ageing Report – {{ config('app.name', 'PT Duta Tunggal') }}</title>
+    <title>Ageing Report – {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</title>
 
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
             'Current' => [
                 'label' => '0–30 hari',
                 'badge' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'text' => 'text-[#15803d]',
+                'text' => 'text-[#0f766e]',
                 'dot' => 'bg-emerald-500',
             ],
             '31–60' => [
@@ -68,7 +68,7 @@
     <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
@@ -80,7 +80,7 @@
 
             <div class="flex items-center gap-2">
                 <button onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -103,8 +103,8 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-[11px] font-bold text-[#15803d] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                            {{ config('app.name', 'PT Duta Tunggal') }}
+                        <span class="text-[11px] font-bold text-[#0f766e] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                            {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}
                         </span>
                         <span class="text-gray-300">•</span>
                         <span class="text-xs font-medium text-gray-500">Keuangan</span>
@@ -236,7 +236,7 @@
 
                 <div class="mt-4 pt-3 border-t border-blue-100 flex items-center justify-between">
                     <span class="text-xs font-bold text-gray-900">Proyeksi bersih</span>
-                    <span class="font-mono text-sm font-black {{ ($expectedInflow - $expectedOutflow) >= 0 ? 'text-[#15803d]' : 'text-rose-700' }}">
+                    <span class="font-mono text-sm font-black {{ ($expectedInflow - $expectedOutflow) >= 0 ? 'text-[#0f766e]' : 'text-rose-700' }}">
                         Rp {{ number_format($expectedInflow - $expectedOutflow, 0, ',', '.') }}
                     </span>
                 </div>
@@ -334,7 +334,7 @@
                         <tfoot>
                             <tr class="bg-gray-50/90 border-t-2 border-gray-200 text-xs font-black text-gray-900">
                                 <td colspan="7" class="py-3 px-4 text-right text-gray-600">Total Piutang Usaha</td>
-                                <td class="py-3 px-4 text-right font-mono text-sm text-[#15803d]">
+                                <td class="py-3 px-4 text-right font-mono text-sm text-[#0f766e]">
                                     {{ number_format($arRecords->sum('remaining'), 0, ',', '.') }}
                                 </td>
                             </tr>

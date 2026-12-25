@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Tagihan Biaya Vendor · Duta Tunggal ERP')
+@section('title', 'Buat Tagihan Biaya Vendor · Starmed ERP')
 
 @php
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
 @endphp
 
 @section('content')
@@ -11,7 +11,7 @@
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('pembelian.cost-bills.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Tagihan Biaya Vendor</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#15803d] font-bold">Buat baru</span>
+        <span class="text-[#0f766e] font-bold">Buat baru</span>
     </nav>
     <div>
         <h1 class="text-xl font-semibold text-gray-900">Buat tagihan biaya vendor</h1>
@@ -21,7 +21,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700 space-y-2">
             <p><b>Belum ada REF yang bisa ditagih.</b> Buat REF di Invoice Pembelian, bagian "Biaya pembelian".</p>
             @accessRoute('pembelian.invoices.index')
-                <a href="{{ route('pembelian.invoices.index') }}" class="inline-flex min-h-10 items-center font-bold text-[#15803d] hover:underline underline-offset-2">Buka Invoice Pembelian</a>
+                <a href="{{ route('pembelian.invoices.index') }}" class="inline-flex min-h-10 items-center font-bold text-[#0f766e] hover:underline underline-offset-2">Buka Invoice Pembelian</a>
             @endaccessRoute
         </div>
     @else
@@ -81,13 +81,13 @@
                 <footer class="grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 py-3 bg-gray-50 border-t border-gray-100 text-sm sm:items-end">
                     <div><span class="text-gray-700">Jumlah REF</span> <b class="block tabular-nums" x-text="fmt(subtotal())"></b></div>
                     <div class="text-xs font-semibold text-gray-700">
-                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"> Kena PPN</label>
+                        <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" x-model="kenaPpn" @change="syncPpn()" class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"> Kena PPN</label>
                         <label class="block mt-1">PPN Masukan
                             <input type="number" name="ppn_amount" min="0" step="0.01" x-model.number="ppn" class="mt-1 {{ $field }} text-right tabular-nums">
                         </label>
                         @error('ppn_amount')<span class="block mt-1 text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
                     </div>
-                    <div class="sm:text-right"><span class="text-gray-700">Hutang vendor</span> <b class="block text-lg tabular-nums text-[#14532d]" x-text="fmt(subtotal() + (parseFloat(ppn) || 0))"></b></div>
+                    <div class="sm:text-right"><span class="text-gray-700">Hutang vendor</span> <b class="block text-lg tabular-nums text-[#134e4a]" x-text="fmt(subtotal() + (parseFloat(ppn) || 0))"></b></div>
                 </footer>
             </section>
 
@@ -98,14 +98,14 @@
             <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <a href="{{ route('pembelian.cost-bills.index') }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Batal</a>
                 <button type="button" @click="$dispatch('open-modal-post-bill')" :disabled="refs.length === 0"
-                        class="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Posting tagihan</button>
+                        class="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Posting tagihan</button>
             </div>
         </form>
 
         <x-confirmation-modal name="post-bill" title="Posting tagihan biaya vendor?" variant="success" :has-form="false">
             <p class="text-sm text-gray-700">Hutang ke vendor tercatat sebesar REF + PPN.</p>
             <x-slot:footer>
-                <button type="submit" form="bill-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#15803d] hover:bg-[#14532d] text-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">Ya, posting</button>
+                <button type="submit" form="bill-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#0f766e] hover:bg-[#134e4a] text-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30">Ya, posting</button>
             </x-slot:footer>
         </x-confirmation-modal>
     @endif

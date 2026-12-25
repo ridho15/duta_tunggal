@@ -60,7 +60,7 @@
         {{-- Kartu 1: Pelanggan & Informasi Pembayaran --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">1</span>
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center text-xs font-black">1</span>
                 <span>Pilih Pelanggan & Parameter Pembayaran</span>
             </h2>
 
@@ -93,7 +93,7 @@
                         name="payment_date"
                         value="{{ old('payment_date', now()->toDateString()) }}"
                         required
-                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
             </div>
@@ -128,7 +128,7 @@
                         <button
                             type="button"
                             @click="setPaymentMethod(m)"
-                            :class="paymentMethod === m ? 'border-[#15803d] bg-emerald-50/75 text-[#15803d] ring-2 ring-[#15803d]/30 font-bold' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 font-medium'"
+                            :class="paymentMethod === m ? 'border-[#0f766e] bg-emerald-50/75 text-[#0f766e] ring-2 ring-[#0f766e]/30 font-bold' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 font-medium'"
                             class="p-3 border rounded-xl text-center text-xs transition flex flex-col items-center justify-center gap-1.5 shadow-xs"
                         >
                             <span x-text="methodLabel(m)"></span>
@@ -150,7 +150,7 @@
                         x-ref="coaSelect"
                         x-model="selectedCoaId"
                         required
-                        class="w-full text-xs py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] bg-white font-mono"
+                        class="w-full text-xs py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white font-mono"
                     >
                         @foreach(($coasByMethod['Cash'] ?? []) as $id => $label)
                             <option value="{{ $id }}" {{ (string)($defaultCoaByMethod['Cash'] ?? '') === (string)$id ? 'selected' : '' }}>
@@ -172,7 +172,7 @@
                         :required="requiresReference"
                         :disabled="!requiresReference"
                         placeholder="TRF-BCA-98124"
-                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -187,7 +187,7 @@
                         value="{{ old('bank_name') }}"
                         :disabled="!requiresReference"
                         placeholder="BCA"
-                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -203,7 +203,7 @@
                         value="{{ old('giro_due_date') }}"
                         :required="paymentMethod === 'Giro' || paymentMethod === 'Cheque'"
                         :disabled="!(paymentMethod === 'Giro' || paymentMethod === 'Cheque')"
-                        class="w-full text-xs py-2 px-3 border rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] {{ $errors->has('giro_due_date') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }}"
+                        class="w-full text-xs py-2 px-3 border rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] {{ $errors->has('giro_due_date') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }}"
                     >
                     @error('giro_due_date')<p class="text-[11px] font-semibold text-red-700">{{ $message }}</p>@enderror
                     <p class="text-[11px] text-gray-600">Tagihan langsung lunas, dana dicatat sebagai Piutang Giro sampai dicairkan di menu Giro Masuk. Akun bank di atas dipakai sebagai rencana bank setoran.</p>
@@ -218,7 +218,7 @@
                         type="file"
                         name="proof"
                         accept="image/jpeg,image/png,image/jpg,application/pdf"
-                        class="w-full text-xs py-1.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
+                        class="w-full text-xs py-1.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] file:mr-3 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
                     >
                     <span class="text-[11px] text-gray-400 block">JPG, PNG, atau PDF. Maks 5 MB.</span>
                 </div>
@@ -232,7 +232,7 @@
                         name="notes"
                         rows="2"
                         placeholder=""
-                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -242,7 +242,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">2</span>
+                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center text-xs font-black">2</span>
                     <span>Pilih Invoice Tagihan & Alokasi Nominal</span>
                 </h2>
 
@@ -250,7 +250,7 @@
                     <button
                         type="button"
                         @click="selectAllInvoices(true)"
-                        class="text-[11px] font-bold text-[#15803d] hover:underline"
+                        class="text-[11px] font-bold text-[#0f766e] hover:underline"
                     >
                         Bayar Penuh Semua
                     </button>
@@ -268,13 +268,13 @@
             {{-- Customer punya tagihan terbuka: pilih bayar invoice atau titip dana (uang masuk tanpa dialokasikan ke invoice) --}}
             <div x-show="customerId && invoices.length > 0 && !isLoading" x-cloak role="radiogroup" aria-label="Jenis penerimaan" class="flex flex-col sm:flex-row gap-2">
                 <button type="button" role="radio" :aria-checked="!depositMode" @click="depositMode = false"
-                        :class="!depositMode ? 'border-[#15803d] bg-emerald-50 text-[#14532d]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
-                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                        :class="!depositMode ? 'border-[#0f766e] bg-emerald-50 text-[#134e4a]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
                     Bayar invoice
                 </button>
                 <button type="button" role="radio" :aria-checked="depositMode" @click="depositMode = true; selectedInvoices = []"
-                        :class="depositMode ? 'border-[#15803d] bg-emerald-50 text-[#14532d]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
-                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]">
+                        :class="depositMode ? 'border-[#0f766e] bg-emerald-50 text-[#134e4a]' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                        class="flex-1 px-4 py-2.5 text-sm font-semibold border rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
                     Titip dana (tanpa invoice)
                 </button>
             </div>
@@ -310,7 +310,7 @@
                 <input type="text" id="deposit_amount_display" inputmode="numeric" placeholder="1.500.000"
                        :value="depositOnlyAmount > 0 ? depositOnlyAmount.toLocaleString('id-ID') : ''"
                        @input="depositOnlyAmount = parseFloat(String($event.target.value).replace(/\D/g, '')) || 0"
-                       class="w-full px-3 py-2 border border-blue-300 rounded-xl text-sm font-bold text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]">
+                       class="w-full px-3 py-2 border border-blue-300 rounded-xl text-sm font-bold text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]">
                 <input type="hidden" name="deposit_amount" :value="isDepositOnly ? depositOnlyAmount : 0">
                 <p x-show="paymentMethod === 'Deposit'" class="text-[11px] font-bold text-red-700">Metode Deposit tidak bisa menambah saldo deposit. Pilih Tunai, Transfer, Giro, atau Cek.</p>
             </div>
@@ -326,7 +326,7 @@
                                         type="checkbox"
                                         @change="toggleAll($event.target.checked)"
                                         :checked="isAllSelected"
-                                        class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"
+                                        class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
                                     >
                                 </th>
                                 <th class="py-2.5 px-3">No. Invoice & Cabang</th>
@@ -348,7 +348,7 @@
                                             name="selected_invoices[]"
                                             x-model="selectedInvoices"
                                             @change="onToggleInvoice(inv.id)"
-                                            class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]"
+                                            class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
                                         >
                                     </td>
 
@@ -380,7 +380,7 @@
                                                 @input="handleInvoiceAmountInput(inv.id, $event.target.value)"
                                                 :disabled="!selectedInvoices.includes(inv.id)"
                                                 placeholder="0"
-                                                class="w-full text-right text-xs py-1.5 pl-8 pr-2.5 border rounded-lg font-mono font-bold focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                                                class="w-full text-right text-xs py-1.5 pl-8 pr-2.5 border rounded-lg font-mono font-bold focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                                 :class="selectedInvoices.includes(inv.id) ? 'bg-white border-gray-300 text-gray-900' : 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'"
                                             >
                                             <input
@@ -417,7 +417,7 @@
                     <p class="text-xs text-gray-600 mt-0.5">Bila customer membayar dikurangi biaya admin bank, PPh, atau potongan. Potongan ikut melunasi invoice; nominal diterima di invoice otomatis dikurangi.</p>
                 </div>
                 <button type="button" @click="addAdjustment()"
-                        class="min-h-11 px-4 rounded-xl border border-[#15803d] text-[#15803d] text-xs font-bold hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+                        class="min-h-11 px-4 rounded-xl border border-[#0f766e] text-[#0f766e] text-xs font-bold hover:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
                     Tambah potongan
                 </button>
             </div>
@@ -477,7 +477,7 @@
         {{-- Kartu 3: Ringkasan Total & Submit --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">3</span>
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center text-xs font-black">3</span>
                 <span>Ringkasan Alokasi Pembayaran</span>
             </h2>
 
@@ -490,7 +490,7 @@
 
                 <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
                     <span class="text-emerald-700 block text-[11px] font-semibold">Dialokasikan</span>
-                    <div class="text-xl font-black text-[#15803d] mt-0.5" x-text="formatRupiah(totalAllocated)"></div>
+                    <div class="text-xl font-black text-[#0f766e] mt-0.5" x-text="formatRupiah(totalAllocated)"></div>
                 </div>
 
                 <div class="p-3 bg-amber-50 rounded-xl border border-amber-200" :class="totalOverpayment > 0 ? 'block' : 'opacity-60'">
@@ -503,7 +503,7 @@
             <div x-show="!isDepositOnly && hasDifference && !['Deposit', 'Giro', 'Cheque'].includes(paymentMethod)" x-cloak class="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
                 <label class="flex items-start gap-3 cursor-pointer min-h-11">
                     <input type="checkbox" name="settle_difference" value="1" x-model="settleDifference"
-                           class="w-5 h-5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d] mt-0.5">
+                           class="w-5 h-5 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e] mt-0.5">
                     <span class="text-xs">
                         <span class="font-bold text-gray-900 block">Selesaikan selisih ke Pembulatan</span>
                         <span class="text-gray-600 text-[11px]">Untuk transfer dibulatkan atau selisih ongkir. Maksimal <span x-text="formatRupiah(roundingLimit)"></span> per invoice; di atasnya kurang bayar tetap jadi sisa tagihan, lebih bayar jadi titip dana.</span>
@@ -524,7 +524,7 @@
                         name="overpayment_as_deposit"
                         value="1"
                         x-model="overpaymentAsDeposit"
-                        class="rounded border-amber-400 text-[#15803d] focus:ring-[#15803d] mt-0.5"
+                        class="rounded border-amber-400 text-[#0f766e] focus:ring-[#0f766e] mt-0.5"
                     >
                     <div class="text-xs">
                         <span class="font-bold text-amber-900 block">
@@ -550,7 +550,7 @@
                 <button
                     type="submit"
                     :disabled="isDepositOnly ? (depositOnlyAmount <= 0 || paymentMethod === 'Deposit') : (selectedInvoices.length === 0 || totalAllocated <= 0 || (totalOverpayment > 0 && !overpaymentAsDeposit))"
-                    class="px-6 py-3 rounded-xl bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-sm shadow-sm transition flex items-center justify-center gap-2 w-full sm:w-auto"
+                    class="px-6 py-3 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-black text-sm shadow-sm transition flex items-center justify-center gap-2 w-full sm:w-auto"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>

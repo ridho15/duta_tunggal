@@ -34,7 +34,7 @@
             <button
                 type="button"
                 onclick="window.print()"
-                class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#14532d] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#134e4a] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polyline points="6 9 6 2 18 2 18 9"></polyline>
@@ -52,10 +52,10 @@
 
             {{-- Store Header --}}
             <div class="text-center pb-3 border-b border-dashed border-gray-400 space-y-1">
-                <div class="font-extrabold text-base tracking-wider">DUTA TUNGGAL</div>
+                <div class="font-extrabold text-base tracking-wider">STARMED</div>
                 <div class="text-[11px] font-semibold text-gray-700">Distributor & Ritel Bahan Bangunan</div>
                 <div class="text-[10px] text-gray-500 leading-tight">
-                    {{ $order->cabang?->alamat ?? 'Jl. Raya Utama Duta Tunggal' }}<br>
+                    {{ $order->cabang?->alamat ?? 'Jl. Kramat Raya No. 95 Jakarta' }}<br>
                     Telp: {{ $order->cabang?->telepon ?? '(021) 555-0199' }}
                 </div>
             </div>
@@ -144,7 +144,7 @@
             <div class="pt-3 text-center text-[10px] text-gray-500 space-y-1">
                 <div class="font-bold text-gray-700">Terima kasih atas kunjungan Anda!</div>
                 <div>Barang yang sudah dibeli tidak dapat ditukar/dikembalikan tanpa nota asli.</div>
-                <div class="text-[9px] text-gray-400 pt-1">Duta Tunggal ERP • {{ date('Y') }}</div>
+                <div class="text-[9px] text-gray-400 pt-1">Starmed ERP • {{ date('Y') }}</div>
             </div>
 
         </div>

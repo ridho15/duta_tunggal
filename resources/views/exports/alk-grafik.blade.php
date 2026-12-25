@@ -22,7 +22,7 @@
         th, td { border: 1px solid #e2e8f0; padding: 8px 10px; }
         th { background: #f8fafc; font-size: 10px; text-transform: uppercase; text-align: left; }
         td.num, th.num { text-align: right; }
-        .note-ok { background: #dcfce7; color: #166534; padding: 8px 10px; border-radius: 8px; }
+        .note-ok { background: #dcfce7; color: #115e59; padding: 8px 10px; border-radius: 8px; }
         .note-warn { background: #fee2e2; color: #991b1b; padding: 8px 10px; border-radius: 8px; }
     </style>
 </head>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ajukan Mutasi Aset Antar Cabang – Duta Tunggal ERP')
+@section('title', 'Ajukan Mutasi Aset Antar Cabang – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -14,7 +14,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.transfer.index') }}" class="hover:underline">Mutasi Antar Cabang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Pengajuan Baru</span>
+                <span class="text-[#0f766e] font-bold">Pengajuan Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Ajukan Mutasi Aset</h1>
         </div>
@@ -65,7 +65,7 @@
                         id="assetSelect"
                         name="asset_id"
                         required
-                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#15803d] focus:ring focus:ring-emerald-200"
+                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200"
                     >
                         <option value="">Pilih aset aktif</option>
                         @foreach ($assets as $asset)
@@ -119,7 +119,7 @@
                         name="transfer_date"
                         value="{{ old('transfer_date', now()->toDateString()) }}"
                         required
-                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#15803d] focus:ring focus:ring-emerald-200"
+                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200"
                     >
                 </div>
             </div>
@@ -140,7 +140,7 @@
                         rows="4"
                         required
                         placeholder="Mesin dibutuhkan di Cabang Surabaya"
-                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#15803d] focus:ring focus:ring-emerald-200"
+                        class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200"
                     >{{ old('reason') }}</textarea>
                     <span class="text-[11px] text-gray-400 mt-1 block">Min. 5 karakter.</span>
                 </div>
@@ -154,7 +154,7 @@
                         type="file"
                         name="transfer_document"
                         accept=".pdf,.jpg,.jpeg,.png"
-                        class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#15803d] hover:file:bg-emerald-100"
+                        class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0f766e] hover:file:bg-emerald-100"
                     >
                     <span class="text-[11px] text-gray-400 mt-1 block">PDF, JPG, PNG (maks. 5 MB)</span>
                 </div>
@@ -172,7 +172,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 bg-[#15803d] hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                class="px-6 py-2.5 bg-[#0f766e] hover:bg-emerald-800 text-white text-xs font-semibold rounded-xl shadow-sm transition"
             >
                 Simpan &amp; Ajukan
             </button>

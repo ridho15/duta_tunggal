@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 6px;
             margin-bottom: 10px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 14px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -150,10 +150,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">CV. DUTA TUNGGAL</div>
+                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: accounting@dutatunggal.co.id
+                    Telp: (031) 8971234 &bull; Email: accounting@medalin.co.id
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -199,7 +199,7 @@
                     <td style="text-align: right; font-family: monospace;">
                         {{ number_format($row->beginning_balance, 2, ',', '.') }}
                     </td>
-                    <td style="text-align: right; font-family: monospace; {{ $row->period_debit > 0 ? 'color: #15803d;' : 'color: #94a3b8;' }}">
+                    <td style="text-align: right; font-family: monospace; {{ $row->period_debit > 0 ? 'color: #0f766e;' : 'color: #94a3b8;' }}">
                         {{ $row->period_debit > 0 ? number_format($row->period_debit, 2, ',', '.') : '-' }}
                     </td>
                     <td style="text-align: right; font-family: monospace; {{ $row->period_credit > 0 ? 'color: #1d4ed8;' : 'color: #94a3b8;' }}">
@@ -219,7 +219,7 @@
                 <td style="text-align: right; font-family: monospace;">
                     {{ number_format($totals['beginning_balance'], 2, ',', '.') }}
                 </td>
-                <td style="text-align: right; font-family: monospace; color: #15803d;">
+                <td style="text-align: right; font-family: monospace; color: #0f766e;">
                     {{ number_format($totals['period_debit'], 2, ',', '.') }}
                 </td>
                 <td style="text-align: right; font-family: monospace; color: #1d4ed8;">
@@ -234,7 +234,7 @@
 
     <div style="font-size: 8px; color: #475569; margin-bottom: 10px;">
         Status Keseimbangan Mutasi:
-        <strong style="color: {{ $isBalanced ? '#15803d' : '#b91c1c' }};">
+        <strong style="color: {{ $isBalanced ? '#0f766e' : '#b91c1c' }};">
             {{ $isBalanced ? 'SEIMBANG (DEBIT = KREDIT)' : 'SELISIH: Rp ' . number_format($diff, 2, ',', '.') }}
         </strong>
     </div>

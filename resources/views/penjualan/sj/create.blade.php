@@ -22,7 +22,7 @@
             </div>
             <p class="text-sm text-gray-700">Belum ada DO approved yang siap dibuatkan SJ.</p>
             <div class="pt-2">
-                <a href="{{ route('penjualan.so.index') }}" class="inline-flex items-center gap-2 bg-[#15803d] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#14532d] transition">
+                <a href="{{ route('penjualan.so.index') }}" class="inline-flex items-center gap-2 bg-[#0f766e] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#134e4a] transition">
                     Lihat SO
                 </a>
             </div>
@@ -36,7 +36,7 @@
             {{-- SECTION 1: Pilih SO & Customer --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">1</span>
+                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">1</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Pilih Pesanan Penjualan (SO)</h2>
                     </div>
@@ -49,7 +49,7 @@
                         </label>
                         <select data-searchable
                             id="soSelect"
-                            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-800 focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] bg-white"
+                            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-800 focus:outline-none focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] bg-white"
                             onchange="selectSO(this.value)"
                         >
                             <option value="">-- Pilih Pesanan Penjualan --</option>
@@ -76,20 +76,20 @@
                         <label for="shipToAddress" class="block text-xs font-semibold text-gray-700 mb-1.5">Dikirim ke (alamat)</label>
                         <textarea name="ship_to_address" id="shipToAddress" rows="2" maxlength="500" data-old="{{ old('ship_to_address') !== null ? '1' : '' }}"
                             placeholder="Kosongkan bila sama dengan alamat customer"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]">{{ old('ship_to_address') }}</textarea>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0f766e]">{{ old('ship_to_address') }}</textarea>
                         <p class="mt-1 text-[11px] text-gray-500">Terisi dari SO. Ubah bila customer memberi alamat kirim lain.</p>
                         @error('ship_to_address')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="shipToRecipient" class="block text-xs font-semibold text-gray-700 mb-1.5">Nama penerima</label>
                         <input type="text" name="ship_to_recipient" id="shipToRecipient" maxlength="150" value="{{ old('ship_to_recipient') }}" data-old="{{ old('ship_to_recipient') !== null ? '1' : '' }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]">
                         @error('ship_to_recipient')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="shipToPhone" class="block text-xs font-semibold text-gray-700 mb-1.5">Telepon penerima</label>
                         <input type="text" name="ship_to_phone" id="shipToPhone" maxlength="50" inputmode="tel" value="{{ old('ship_to_phone') }}" data-old="{{ old('ship_to_phone') !== null ? '1' : '' }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]">
                         @error('ship_to_phone')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                 </div>
@@ -99,7 +99,7 @@
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-gray-100">
                     <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">2</span>
+                        <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">2</span>
                         <div>
                             <h2 class="text-base font-bold text-gray-900">DO yang Dikirim</h2>
                             <p class="text-xs text-gray-400">Bisa pilih lebih dari 1 DO.</p>
@@ -122,7 +122,7 @@
                                         type="checkbox"
                                         name="delivery_order_ids[]"
                                         value="{{ $do->id }}"
-                                        class="do-checkbox w-5 h-5 mt-0.5 rounded text-[#15803d] focus:ring-[#15803d]"
+                                        class="do-checkbox w-5 h-5 mt-0.5 rounded text-[#0f766e] focus:ring-[#0f766e]"
                                         onchange="updateSelectedCount()"
                                     >
                                     <div class="flex-1 space-y-2">
@@ -164,7 +164,7 @@
             {{-- SECTION 3: Informasi Armada Logistik --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#15803d] font-black text-xs flex items-center justify-center">3</span>
+                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">3</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Armada & Kurir</h2>
                     </div>
@@ -181,7 +181,7 @@
                             name="issued_at"
                             value="{{ old('issued_at', date('Y-m-d')) }}"
                             required
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
                         >
                     </div>
 
@@ -194,7 +194,7 @@
                             type="date"
                             name="delivery_date"
                             value="{{ old('delivery_date', date('Y-m-d')) }}"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
                         >
                         <p class="text-[11px] text-gray-500 mt-1">Stok berkurang di tanggal ini. Kosong = tanggal SJ.</p>
                         @error('delivery_date') <p class="text-xs text-red-600 mt-1">{{ $message }}</p> @enderror
@@ -207,11 +207,11 @@
                         </label>
                         <div class="grid grid-cols-2 gap-2">
                             <label class="flex items-center gap-2 p-2 border border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 text-xs font-semibold">
-                                <input type="radio" name="delivery_method" value="internal" checked onchange="toggleDeliveryMethod('internal')" class="text-[#15803d] focus:ring-[#15803d]">
+                                <input type="radio" name="delivery_method" value="internal" checked onchange="toggleDeliveryMethod('internal')" class="text-[#0f766e] focus:ring-[#0f766e]">
                                 <span>Kurir Internal</span>
                             </label>
                             <label class="flex items-center gap-2 p-2 border border-gray-200 rounded-xl cursor-pointer has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 text-xs font-semibold">
-                                <input type="radio" name="delivery_method" value="ekspedisi" onchange="toggleDeliveryMethod('ekspedisi')" class="text-[#15803d] focus:ring-[#15803d]">
+                                <input type="radio" name="delivery_method" value="ekspedisi" onchange="toggleDeliveryMethod('ekspedisi')" class="text-[#0f766e] focus:ring-[#0f766e]">
                                 <span>Ekspedisi / Kargo</span>
                             </label>
                         </div>
@@ -238,7 +238,7 @@
                                 type="text"
                                 name="expedition_name"
                                 placeholder="JNE Trucking"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
                             >
                         </div>
 
@@ -248,7 +248,7 @@
                                 type="text"
                                 name="tracking_number"
                                 placeholder="JNE0012345678"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
                             >
                         </div>
                     </div>
@@ -256,12 +256,12 @@
                     {{-- Jumlah paket (tercetak di Surat Jalan; penerima mencocokkan saat terima) --}}
                     <div>
                         <label for="packageCount" class="block text-xs font-semibold text-gray-700 mb-1.5">Jumlah Paket (Koli)</label>
-                        <input type="number" min="1" max="9999" step="1" name="package_count" id="packageCount" value="{{ old('package_count') }}" placeholder="4" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        <input type="number" min="1" max="9999" step="1" name="package_count" id="packageCount" value="{{ old('package_count') }}" placeholder="4" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]">
                         @error('package_count')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
                     <div>
                         <label for="packageNote" class="block text-xs font-semibold text-gray-700 mb-1.5">Rincian Paket</label>
-                        <input type="text" maxlength="150" name="package_note" id="packageNote" value="{{ old('package_note') }}" placeholder="2 bundel, 2 dus" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]">
+                        <input type="text" maxlength="150" name="package_note" id="packageNote" value="{{ old('package_note') }}" placeholder="2 bundel, 2 dus" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]">
                         @error('package_note')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </div>
 
@@ -272,7 +272,7 @@
                             name="notes"
                             rows="2"
                             placeholder=""
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#15803d]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0f766e]"
                         ></textarea>
                     </div>
                 </div>
@@ -288,7 +288,7 @@
                     type="submit"
                     id="submitBtn"
                     disabled
-                    class="bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2"
+                    class="bg-[#0f766e] hover:bg-[#134e4a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Faktur Pembelian ' . $invoice->invoice_number . ' – Duta Tunggal ERP')
+@section('title', 'Faktur Pembelian ' . $invoice->invoice_number . ' – Starmed ERP')
 
 @section('content')
 @php
@@ -28,7 +28,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.invoices.index') }}" class="text-gray-500 hover:text-gray-900 transition">Faktur Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $invoice->invoice_number }}</span>
+                <span class="text-[#0f766e] font-bold">{{ $invoice->invoice_number }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $invoice->invoice_number }}</h1>
@@ -37,7 +37,7 @@
                         'draft' => 'bg-gray-100 text-gray-700 border-gray-200',
                         'sent' => 'bg-blue-50 text-blue-700 border-blue-200',
                         'partially_paid' => 'bg-amber-50 text-amber-700 border-amber-200',
-                        'paid' => 'bg-emerald-50 text-[#15803d] border-emerald-200',
+                        'paid' => 'bg-emerald-50 text-[#0f766e] border-emerald-200',
                         'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
                         default => 'bg-gray-100 text-gray-700 border-gray-200',
                     };
@@ -91,7 +91,7 @@
                 <button
                     type="button"
                     @click="postModalOpen = true"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -119,7 +119,7 @@
                 @accessRoute('pembelian.payments.create')
                 <a
                     href="{{ route('pembelian.payments.create', ['supplier_id' => $invoice->supplier_id ?: $invoice->purchaseOrder?->supplier_id, 'invoice_id' => $invoice->id]) }}"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <rect x="3" y="6" width="18" height="14" rx="2" stroke-width="2"></rect>
@@ -187,13 +187,13 @@
                 {{-- Connector Line --}}
                 <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-gray-200 -z-0"></div>
                 <div
-                    class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#15803d] -z-0 transition-all duration-500"
+                    class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#0f766e] -z-0 transition-all duration-500"
                     style="width: {{ $isPaid ? '100%' : ($isPartiallyPaid ? '66%' : ($isSent ? '33%' : '0%')) }}"
                 ></div>
 
                 {{-- Step 1: Draft --}}
                 <div class="flex flex-col items-center gap-2 bg-white px-3 relative z-10">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isDraft ? 'bg-[#15803d] text-white ring-4 ring-emerald-100' : 'bg-[#15803d] text-white' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isDraft ? 'bg-[#0f766e] text-white ring-4 ring-emerald-100' : 'bg-[#0f766e] text-white' }}">
                         ✓
                     </div>
                     <span class="text-xs font-bold text-gray-900">1. Draft</span>
@@ -201,7 +201,7 @@
 
                 {{-- Step 2: Menunggu Pembayaran (Posted) --}}
                 <div class="flex flex-col items-center gap-2 bg-white px-3 relative z-10">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isSent ? 'bg-[#15803d] text-white ring-4 ring-emerald-100' : ($isPartiallyPaid || $isPaid ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500') }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isSent ? 'bg-[#0f766e] text-white ring-4 ring-emerald-100' : ($isPartiallyPaid || $isPaid ? 'bg-[#0f766e] text-white' : 'bg-gray-200 text-gray-500') }}">
                         {{ $isPartiallyPaid || $isPaid ? '✓' : '2' }}
                     </div>
                     <span class="text-xs font-bold {{ $isSent || $isPartiallyPaid || $isPaid ? 'text-gray-900' : 'text-gray-400' }}">
@@ -211,7 +211,7 @@
 
                 {{-- Step 3: Dibayar Sebagian --}}
                 <div class="flex flex-col items-center gap-2 bg-white px-3 relative z-10">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isPartiallyPaid ? 'bg-amber-500 text-white ring-4 ring-amber-100' : ($isPaid ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500') }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isPartiallyPaid ? 'bg-amber-500 text-white ring-4 ring-amber-100' : ($isPaid ? 'bg-[#0f766e] text-white' : 'bg-gray-200 text-gray-500') }}">
                         {{ $isPaid ? '✓' : '3' }}
                     </div>
                     <span class="text-xs font-bold {{ $isPartiallyPaid || $isPaid ? 'text-gray-900' : 'text-gray-400' }}">
@@ -221,10 +221,10 @@
 
                 {{-- Step 4: Lunas (Paid) --}}
                 <div class="flex flex-col items-center gap-2 bg-white px-3 relative z-10">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isPaid ? 'bg-[#15803d] text-white ring-4 ring-emerald-100' : 'bg-gray-200 text-gray-500' }}">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {{ $isPaid ? 'bg-[#0f766e] text-white ring-4 ring-emerald-100' : 'bg-gray-200 text-gray-500' }}">
                         {{ $isPaid ? '✓' : '4' }}
                     </div>
-                    <span class="text-xs font-bold {{ $isPaid ? 'text-[#15803d]' : 'text-gray-400' }}">
+                    <span class="text-xs font-bold {{ $isPaid ? 'text-[#0f766e]' : 'text-gray-400' }}">
                         4. Lunas (Paid)
                     </span>
                 </div>
@@ -235,7 +235,7 @@
     {{-- Kartu Panel 3-Way Matching --}}
     <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
         <h2 class="text-xs font-bold text-gray-500 mb-4 flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
             Pemeriksaan 3-Way Matching (PO, GRN, Invoice)
@@ -247,7 +247,7 @@
                 <div class="text-[11px] font-bold text-gray-500">1. Pesanan Pembelian (PO)</div>
                 @forelse ($relatedPos as $po)
                     <div class="flex items-center justify-between">
-                        <a href="{{ route('pembelian.po.show', $po) }}" class="text-xs font-bold text-[#15803d] hover:underline">
+                        <a href="{{ route('pembelian.po.show', $po) }}" class="text-xs font-bold text-[#0f766e] hover:underline">
                             {{ $po->po_number }}
                         </a>
                         <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -267,7 +267,7 @@
                 <div class="text-[11px] font-bold text-gray-500">2. Penerimaan Barang (GRN)</div>
                 @forelse ($relatedReceipts as $rcp)
                     <div class="flex items-center justify-between">
-                        <a href="{{ route('gudang.penerimaan.show', $rcp) }}" class="text-xs font-bold text-[#15803d] hover:underline">
+                        <a href="{{ route('gudang.penerimaan.show', $rcp) }}" class="text-xs font-bold text-[#0f766e] hover:underline">
                             {{ $rcp->receipt_number }}
                         </a>
                         <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
@@ -308,7 +308,7 @@
                 type="button"
                 @click="activeTab = 'items'"
                 class="px-4 py-2 text-xs font-bold rounded-lg transition"
-                :class="activeTab === 'items' ? 'bg-white text-[#15803d] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
+                :class="activeTab === 'items' ? 'bg-white text-[#0f766e] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
             >
                 Rincian Barang ({{ formatNumber($invoice->invoiceItem->count()) }})
             </button>
@@ -316,7 +316,7 @@
                 type="button"
                 @click="activeTab = 'ap'"
                 class="px-4 py-2 text-xs font-bold rounded-lg transition"
-                :class="activeTab === 'ap' ? 'bg-white text-[#15803d] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
+                :class="activeTab === 'ap' ? 'bg-white text-[#0f766e] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
             >
                 Hutang Dagang (AP)
             </button>
@@ -324,7 +324,7 @@
                 type="button"
                 @click="activeTab = 'journals'"
                 class="px-4 py-2 text-xs font-bold rounded-lg transition"
-                :class="activeTab === 'journals' ? 'bg-white text-[#15803d] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
+                :class="activeTab === 'journals' ? 'bg-white text-[#0f766e] shadow-sm border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'"
             >
                 Jurnal Akuntansi (GL)
             </button>
@@ -446,7 +446,7 @@
                     @endif
                     <div class="flex justify-between text-sm font-bold text-gray-900 border-t border-gray-200 pt-2">
                         <span>Total Tagihan:</span>
-                        <span class="text-base text-[#15803d] font-mono">{{ $fmtInvMoney($invoice->total) }}</span>
+                        <span class="text-base text-[#0f766e] font-mono">{{ $fmtInvMoney($invoice->total) }}</span>
                     </div>
                 </div>
             </div>
@@ -464,7 +464,7 @@
                     </div>
                     <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
                         <span class="text-xs text-emerald-700 block font-semibold">Total Terbayar</span>
-                        <span class="text-lg font-bold text-[#15803d] font-mono mt-1 block">
+                        <span class="text-lg font-bold text-[#0f766e] font-mono mt-1 block">
                             Rp {{ number_format((float)($invoice->accountPayable->total - $invoice->accountPayable->remaining), 0, ',', '.') }}
                         </span>
                     </div>
@@ -488,7 +488,7 @@
                         @accessRoute('pembelian.payments.create')
                         <a
                             href="{{ route('pembelian.payments.create', ['supplier_id' => $invoice->supplier_id ?: $invoice->purchaseOrder?->supplier_id, 'invoice_id' => $invoice->id]) }}"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition self-start sm:self-auto"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition self-start sm:self-auto"
                         >
                             Catat Pembayaran
                         </a>

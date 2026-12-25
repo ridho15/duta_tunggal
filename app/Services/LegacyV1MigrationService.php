@@ -59,6 +59,24 @@ class LegacyV1MigrationService
         return self::sourceMeta($source)['doc_tag'] ?? ($source === 'inventory_cab' ? 'CAB' : 'INV');
     }
 
+    /** Prefiks nomor dokumen hasil migrasi dari config/legacy.php (default MDL-). */
+    public static function docPrefix(): string
+    {
+        return (string) config('legacy.v1.doc_prefix', 'MDL-');
+    }
+
+    /** Format prefiks dokumen tanpa pengulangan tag (mis. MDL-SO-00001234, bukan MDL-SO-MDL-00001234). */
+    public static function docNumberPrefix(string $type, string $source): string
+    {
+        $base = rtrim(self::docPrefix(), '-');
+        $tag = strtoupper(trim(self::docTag($source)));
+        if ($tag !== '' && $tag !== strtoupper($base)) {
+            return "{$base}-{$type}-{$tag}-";
+        }
+
+        return "{$base}-{$type}-";
+    }
+
     public static function isCabangSource(string $source): bool
     {
         return self::prefix($source) === 'dtm';
@@ -142,8 +160,8 @@ class LegacyV1MigrationService
             $checks[] = ['level' => $level, 'text' => $text, 'fix' => $fix];
         };
 
-        if (! Schema::hasTable('legacy_transaction_archives')) {
-            $add('error', 'Tabel legacy_transaction_archives belum ada di V2.', 'Jalankan php artisan migrate --force lalu ulangi.');
+        if (! Schema::hasTable('transaction_archives')) {
+            $add('error', 'Tabel transaction_archives belum ada di V2.', 'Jalankan php artisan migrate --force lalu ulangi.');
         }
 
         $labels = self::sources();
@@ -312,7 +330,7 @@ class LegacyV1MigrationService
 
             if ($execute && $rows > 0) {
                 $write = function (array $buffer): void {
-                    DB::table('legacy_transaction_archives')->upsert($buffer, ['source_name', 'table_name', 'legacy_id'], ['payload', 'updated_at']);
+                    DB::table('transaction_archives')->upsert($buffer, ['source_name', 'table_name', 'legacy_id'], ['payload', 'updated_at']);
                 };
                 $buffer = [];
                 $build = function (array $row, int $legacyId) use ($source, $archiveName): array {
@@ -381,7 +399,7 @@ class LegacyV1MigrationService
 
             // 1. Arsip: setiap tabel V1 → jumlah baris arsip sama (tidak ada data hilang)
             foreach ($this->sourceTableCounts($source) as $table => $count) {
-                $archived = (int) DB::table('legacy_transaction_archives')->where('source_name', $source)
+                $archived = (int) DB::table('transaction_archives')->where('source_name', $source)
                     ->where('table_name', $this->archiveName($source, $table))->count();
                 $add('Arsip lengkap', "{$label}.{$table}", $count, $archived);
             }
@@ -466,7 +484,7 @@ class LegacyV1MigrationService
             }
 
             // 4. Dokumen dibuat ulang di modul V2 (jumlah & nilai)
-            $docs = fn (string $table, string $kind = 'document') => DB::table('legacy_transaction_archives')
+            $docs = fn (string $table, string $kind = 'document') => DB::table('transaction_archives')
                 ->where('source_name', $source)->where('table_name', $table)->where('row_kind', $kind);
             $this->compareDocs($add, $label, 'Quotation', $docs('quotations')->count(),
                 DB::table('quotations')->where('legacy_source_name', $source)->count());
@@ -474,7 +492,7 @@ class LegacyV1MigrationService
             $v1Scalar = fn (string $sql) => (float) DB::scalar($sql);
             $salePaid = "EXISTS (SELECT 1 FROM {$t('sales_payment')} sp WHERE sp.sale_id = s.id AND sp.payment_value > 0)";
             $invoiced = "(s.invoice_date IS NOT NULL OR TRIM(COALESCE(s.invoice_no, '')) <> '' OR {$salePaid})";
-            $soInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', "LEGACY-INV-SO-{$source}-%");
+            $soInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', self::docPrefix() . "INV-SO-{$source}-%");
             $this->compareDocs($add, $label, 'Sales Order', (int) DB::scalar("SELECT COUNT(*) FROM {$t('sales')}"),
                 DB::table('sale_orders')->where('legacy_source_name', $source)->count());
             $this->compareDocs($add, $label, 'Invoice penjualan (penjualan yang difakturkan/dibayar di V1)',
@@ -483,11 +501,11 @@ class LegacyV1MigrationService
                 (float) (clone $soInv)->sum('total'));
             $add('Nilai', "Pembayaran customer ({$label})", $v1Scalar("SELECT COALESCE(SUM(sp.payment_value), 0) FROM {$t('sales_payment')} sp JOIN {$t('sales')} s ON s.id = sp.sale_id WHERE sp.payment_value > 0"),
                 (float) DB::table('customer_receipt_items as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')->whereNull('i.deleted_at')
-                    ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('i.amount'));
+                    ->where('v.invoice_number', 'like', self::docPrefix() . "INV-SO-{$source}-%")->sum('i.amount'));
             $v1ArRemaining = $v1Scalar("SELECT COALESCE(SUM(GREATEST(0, s.total_sales - COALESCE(p.paid, 0))), 0) FROM {$t('sales')} s LEFT JOIN (SELECT sale_id, SUM(payment_value) AS paid FROM {$t('sales_payment')} WHERE payment_value > 0 GROUP BY sale_id) p ON p.sale_id = s.id WHERE {$invoiced}");
             $add('Nilai', "Sisa piutang ({$label})", $v1ArRemaining,
                 (float) DB::table('account_receivables as r')->join('invoices as v', 'v.id', '=', 'r.invoice_id')
-                    ->where('v.invoice_number', 'like', "LEGACY-INV-SO-{$source}-%")->sum('r.remaining'));
+                    ->where('v.invoice_number', 'like', self::docPrefix() . "INV-SO-{$source}-%")->sum('r.remaining'));
 
             // Per cabang: penjualan V1 per toko (sales.store_id) dan pembelian per toko dokumen → SO/PO V2 di cabang toko itu.
             foreach ([['Sales Order', 'sales', 'sale_orders'], ['Purchase Order', 'purchases', 'purchase_orders']] as [$name, $suffix, $v2Table]) {
@@ -507,29 +525,38 @@ class LegacyV1MigrationService
             $fullyReceivedStatus = "LOWER(TRIM(COALESCE(p.purchase_status, ''))) LIKE '%diterima semua%' AND LOWER(TRIM(COALESCE(p.purchase_status, ''))) NOT LIKE '%belum%'";
             $receivedLineExpr = "LEAST(d.qty, CASE WHEN (d.receive_qty IS NULL OR d.receive_qty = '') AND {$fullyReceivedStatus} THEN d.qty ELSE COALESCE(d.receive_qty, 0) END)";
             $received = "EXISTS (SELECT 1 FROM {$t('purchases_detail')} d WHERE d.purchase_id = p.id AND d.qty > 0 AND ((d.receive_qty IS NOT NULL AND d.receive_qty <> '' AND d.receive_qty > 0) OR ((d.receive_qty IS NULL OR d.receive_qty = '') AND {$fullyReceivedStatus})))";
-            $poInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', "LEGACY-INV-PO-{$source}-%");
+            $poInv = DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', self::docPrefix() . "INV-PO-{$source}-%");
             $this->compareDocs($add, $label, 'Purchase Order', (int) DB::scalar("SELECT COUNT(*) FROM {$t('purchases')}"),
                 DB::table('purchase_orders')->where('legacy_source_name', $source)->count());
             $add('Nilai', "Qty diterima ({$label})", $v1Scalar("SELECT COALESCE(SUM({$receivedLineExpr}), 0) FROM {$t('purchases_detail')} d JOIN {$t('purchases')} p ON p.id = d.purchase_id WHERE d.qty > 0"),
                 (float) DB::table('purchase_receipt_items as i')->join('purchase_receipts as r', 'r.id', '=', 'i.purchase_receipt_id')
-                    ->whereNull('r.deleted_at')->where('r.receipt_number', 'like', 'LEGACY-GRN-' . self::docTag($source) . '-%')->sum('i.qty_accepted'));
+                    ->whereNull('r.deleted_at')->where('r.receipt_number', 'like', self::docNumberPrefix('GRN', $source) . '%')->sum('i.qty_accepted'));
             $this->compareDocs($add, $label, 'Invoice pembelian (pembelian yang sudah diterima di V1)',
                 (int) DB::scalar("SELECT COUNT(*) FROM {$t('purchases')} p WHERE {$received}"), (clone $poInv)->count());
             $add('Nilai', "Total invoice pembelian ({$label})", $v1Scalar("SELECT COALESCE(SUM(p.total_purchases), 0) FROM {$t('purchases')} p WHERE {$received}"),
                 (float) DB::table('account_payables as ap')->join('invoices as v', 'v.id', '=', 'ap.invoice_id')
                     ->whereNull('v.deleted_at')->whereNull('ap.deleted_at')
-                    ->where('v.invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->sum('ap.total'));
+                    ->where('v.invoice_number', 'like', self::docPrefix() . "INV-PO-{$source}-%")->sum('ap.total'));
             $add('Nilai', "Pembayaran supplier ({$label})", $v1Scalar("SELECT COALESCE(SUM(y.payment_value), 0) FROM {$t('purchases_payment')} y JOIN {$t('purchases')} p ON p.id = y.purchase_id WHERE y.payment_value > 0 AND {$received}"),
                 (float) DB::table('vendor_payment_details as i')->join('invoices as v', 'v.id', '=', 'i.invoice_id')
                     ->whereNull('i.deleted_at')->whereNull('v.deleted_at')
-                    ->where('v.invoice_number', 'like', "LEGACY-INV-PO-{$source}-%")->sum('i.amount_idr'));
+                    ->where('v.invoice_number', 'like', self::docPrefix() . "INV-PO-{$source}-%")->sum('i.amount_idr'));
             $this->compareDocs($add, $label, 'Mutasi stok', $docs('mutations')->count(),
-                DB::table('stock_transfers')->where('transfer_number', 'like', "LEGACY-MT-{$source}-%")->count());
+                DB::table('stock_transfers')->where('transfer_number', 'like', self::docPrefix() . "MT-{$source}-%")->count());
             $this->compareDocs($add, $label, 'Penyesuaian stok', $docs('stock_adjustment', 'adjustment')->count(),
-                DB::table('stock_adjustments')->where('adjustment_number', 'like', "LEGACY-SA-{$source}-%")->count());
+                DB::table('stock_adjustments')->where('adjustment_number', 'like', self::docPrefix() . "SA-{$source}-%")->count());
             if (isset($this->columns($source)['requests'])) {
                 $this->compareDocs($add, $label, 'Permintaan barang (OR)', (int) DB::scalar('SELECT COUNT(*) FROM ' . self::table($source, 'requests')),
-                    DB::table('order_requests')->where('request_number', 'like', "LEGACY-OR-{$source}-%")->count());
+                    DB::table('order_requests')->where('request_number', 'like', self::docPrefix() . "OR-{$source}-%")->count());
+            }
+            if (isset($this->columns($source)['users'])) {
+                $v1Users = (int) DB::scalar('SELECT COUNT(*) FROM ' . self::table($source, 'users'));
+                $v1UserNames = array_map(fn ($r) => strtolower(trim((string) $r->username)), DB::select('SELECT username FROM ' . self::table($source, 'users')));
+                $foundUsers = 0;
+                foreach (array_chunk(array_filter($v1UserNames), 500) as $chunk) {
+                    $foundUsers += (int) DB::table('users')->whereIn(DB::raw('LOWER(username)'), $chunk)->count();
+                }
+                $add('User', "Akun pengguna ({$label}): username V1 ada di V2", $v1Users, $foundUsers);
             }
         }
 

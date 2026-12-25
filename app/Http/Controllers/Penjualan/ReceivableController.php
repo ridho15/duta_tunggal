@@ -43,8 +43,8 @@ class ReceivableController extends Controller
                  SUM(account_receivables.remaining) AS sisa,
                  SUM(CASE WHEN invoices.due_date < ? THEN account_receivables.remaining ELSE 0 END) AS lewat,
                  MIN(CASE WHEN invoices.due_date < ? THEN invoices.due_date END) AS oldest_due,
-                 SUM(CASE WHEN invoices.invoice_number LIKE ? THEN 1 ELSE 0 END) AS legacy_count',
-                [$today, $today, 'LEGACY-%']
+                 SUM(CASE WHEN invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? THEN 1 ELSE 0 END) AS legacy_count',
+                [$today, $today, 'LEGACY-%', 'MDL-%']
             )
             ->groupBy('account_receivables.customer_id', 'customers.name', 'customers.kredit_limit')
             ->when($onlyOverdue, fn (Builder $q) => $q->havingRaw('lewat > 0'))
@@ -92,7 +92,7 @@ class ReceivableController extends Controller
                 $due?->format('d/m/Y') ?? '',
                 (float) $r->total, (float) $r->paid, (float) $r->remaining,
                 $due && $due->lt($now->copy()->startOfDay()) ? (int) $due->diffInDays($now->copy()->startOfDay()) : 0,
-                str_starts_with((string) $r->invoice_number, 'LEGACY-') ? 'V1' : 'V2',
+                \App\Models\Invoice::isMigratedNumber($r->invoice_number) ? 'V1' : 'V2',
             ];
         }
         $out[] = ['', 'TOTAL', '', '', '', (float) $rows->sum('total'), (float) $rows->sum('paid'), (float) $rows->sum('remaining'), '', ''];
@@ -122,7 +122,7 @@ class ReceivableController extends Controller
 
         $invoices = (clone $base)
             ->leftJoin('sale_orders', 'sale_orders.id', '=', 'invoices.sale_order_id')
-            ->leftJoin('legacy_transaction_archives as v1', function ($join) {
+            ->leftJoin('transaction_archives as v1', function ($join) {
                 $join->on('v1.source_name', '=', 'sale_orders.legacy_source_name')
                     ->on('v1.legacy_id', '=', 'sale_orders.legacy_legacy_id')
                     ->where('v1.table_name', 'sales')

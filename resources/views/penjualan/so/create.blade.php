@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Pesanan Penjualan – ERP Duta Tunggal')
+@section('title', 'Buat Pesanan Penjualan – ERP Starmed')
 
 @section('content')
 @php $editSaleOrder = $editSaleOrder ?? null; @endphp
@@ -8,7 +8,7 @@
     <!-- Header Page -->
     <div class="pb-5 border-b border-gray-200">
         <div class="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-1">
-            <a href="{{ route('penjualan.so.index') }}" class="hover:text-[#15803d] transition-colors">Pesanan Penjualan</a>
+            <a href="{{ route('penjualan.so.index') }}" class="hover:text-[#0f766e] transition-colors">Pesanan Penjualan</a>
             <span class="text-gray-300">/</span>
             <span class="font-semibold text-gray-800">{{ $editSaleOrder ? 'Ubah '.$editSaleOrder->so_number : 'Buat baru' }}</span>
         </div>
@@ -52,7 +52,7 @@
             <!-- Section 1: Customer -->
             <section class="bg-white border border-gray-100 rounded-2xl p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
                 <div class="flex items-center gap-3 pb-3.5 border-b border-gray-100">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] border border-[#15803d]/20 inline-flex items-center justify-center font-extrabold text-sm">1</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#0f766e] border border-[#0f766e]/20 inline-flex items-center justify-center font-extrabold text-sm">1</span>
                     <h2 class="m-0 text-base font-bold text-gray-900">Customer & Pengiriman</h2>
                 </div>
 
@@ -123,24 +123,24 @@
                         <div class="text-[11px] text-gray-500">Saldo Titip / Terpakai</div>
                         <div class="font-bold text-sm text-gray-800 mt-0.5" id="valDepositBalance">Rp 0</div>
                     </div>
-                    <div class="border border-[#15803d]/30 bg-emerald-50/60 rounded-xl p-3" id="boxSisaLimit">
-                        <div class="text-[11px] text-[#15803d] font-semibold">Tipe Pembayaran</div>
-                        <div class="font-bold text-sm text-[#15803d] mt-0.5" id="valTipePembayaran">-</div>
+                    <div class="border border-[#0f766e]/30 bg-emerald-50/60 rounded-xl p-3" id="boxSisaLimit">
+                        <div class="text-[11px] text-[#0f766e] font-semibold">Tipe Pembayaran</div>
+                        <div class="font-bold text-sm text-[#0f766e] mt-0.5" id="valTipePembayaran">-</div>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2 border-t border-gray-100">
                     <div class="flex flex-col gap-1.5">
                         <label class="text-xs font-semibold text-gray-700">Tanggal Order <span class="text-red-500">*</span></label>
-                        <input type="date" name="order_date" value="{{ old('order_date', now()->format('Y-m-d')) }}" required class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        <input type="date" name="order_date" value="{{ old('order_date', now()->format('Y-m-d')) }}" required class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-xs font-semibold text-gray-700">Estimasi Kirim</label>
-                        <input type="date" name="delivery_date" value="{{ old('delivery_date', now()->addDays(7)->format('Y-m-d')) }}" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        <input type="date" name="delivery_date" value="{{ old('delivery_date', now()->addDays(7)->format('Y-m-d')) }}" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                     </div>
                     <div class="flex flex-col gap-1.5">
                         <label class="text-xs font-semibold text-gray-700">Tipe Pengiriman <span class="text-red-500">*</span></label>
-                        <select name="tipe_pengiriman" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white">
+                        <select name="tipe_pengiriman" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white">
                             <option value="Kirim Langsung" {{ old('tipe_pengiriman', $copyFrom?->tipe_pengiriman) === 'Kirim Langsung' ? 'selected' : '' }}>Kirim Langsung</option>
                             <option value="Ambil Sendiri" {{ old('tipe_pengiriman', $copyFrom?->tipe_pengiriman) === 'Ambil Sendiri' ? 'selected' : '' }}>Ambil Sendiri</option>
                         </select>
@@ -157,7 +157,7 @@
                         <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                             <input type="checkbox" id="sameAsCustomer" name="same_as_customer" value="1"
                                    {{ old('same_as_customer', (old('shipping_recipient_name', ($selectedQuotation->shipping_recipient_name ?? $copyFrom?->shipping_recipient_name) ?? '') || old('shipped_to', ($selectedQuotation->shipped_to ?? $copyFrom?->shipped_to) ?? '')) ? '0' : '1') === '1' ? 'checked' : '' }}
-                                   class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d] w-4 h-4 cursor-pointer">
+                                   class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e] w-4 h-4 cursor-pointer">
                             <span class="text-xs font-semibold text-gray-700">Sama dengan alamat kantor pembeli</span>
                         </label>
                     </div>
@@ -167,7 +167,7 @@
                         <input type="text" name="customer_po_number" id="customerPoNumber" maxlength="100"
                                value="{{ old('customer_po_number', $editSaleOrder?->customer_po_number ?? '') }}"
                                placeholder="PO/CTM/XI/2026/118"
-                               class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                               class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                         @error('customer_po_number')<span class="text-xs font-semibold text-red-700">{{ $message }}</span>@enderror
                     </div>
 
@@ -177,14 +177,14 @@
                             <input type="text" name="shipping_recipient_name" id="shippingRecipientName"
                                    value="{{ old('shipping_recipient_name', ($selectedQuotation->shipping_recipient_name ?? $copyFrom?->shipping_recipient_name) ?? '') }}"
                                    placeholder="Proyek RSUD Hasan Sadikin"
-                                   class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                                   class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                         </div>
                         <div class="flex flex-col gap-1.5">
                             <label class="text-xs font-semibold text-gray-700">PIC Proyek & No. Telepon</label>
                             <input type="text" name="shipping_recipient_phone" id="shippingRecipientPhone"
                                    value="{{ old('shipping_recipient_phone', ($selectedQuotation->shipping_recipient_phone ?? $copyFrom?->shipping_recipient_phone) ?? '') }}"
                                    placeholder="Bpk. Hendra (0812-3456-7890)"
-                                   class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                                   class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                         </div>
                     </div>
 
@@ -193,7 +193,7 @@
                         <input type="text" name="shipped_to" id="shippedToInput"
                                value="{{ old('shipped_to', ($selectedQuotation->shipped_to ?? $copyFrom?->shipped_to) ?? '') }}"
                                placeholder="Jl. Soekarno-Hatta No. 10, Bandung"
-                               class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                               class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
                     </div>
                 </div>
             </section>
@@ -202,7 +202,7 @@
             <section class="bg-white border border-gray-100 rounded-2xl p-5 sm:p-6 flex flex-col gap-4 shadow-sm">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3.5 border-b border-gray-100">
                     <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] border border-[#15803d]/20 inline-flex items-center justify-center font-extrabold text-sm">2</span>
+                        <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#0f766e] border border-[#0f766e]/20 inline-flex items-center justify-center font-extrabold text-sm">2</span>
                         <h2 class="m-0 text-base font-bold text-gray-900">Barang</h2>
                         <span class="text-xs text-gray-500" id="itemCountLabel">0 item</span>
                     </div>
@@ -216,7 +216,7 @@
                             Buka Semua
                         </button>
                         <button type="button" id="addItemBtn"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                             <span>Tambah Baris</span>
                         </button>
@@ -230,7 +230,7 @@
                             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                             <span>Cari / Scan Produk</span>
                         </label>
-                        <span id="quickAddFeedback" class="text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1"></span>
+                        <span id="quickAddFeedback" class="text-xs font-semibold text-[#0f766e] transition-all duration-300 opacity-0 translate-x-1"></span>
                     </div>
 
                     <div class="relative">
@@ -243,7 +243,7 @@
                                id="quickSearchInput"
                                autocomplete="off"
                                placeholder="SKU, nama barang, atau barcode"
-                               class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
+                               class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 focus:border-[#0f766e] placeholder:text-gray-400 shadow-xs transition">
                         
                         <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
                             <button type="button"
@@ -296,7 +296,7 @@
                     </div>
                     <div class="flex flex-col gap-1.5 sm:col-span-2">
                         <label for="taxTypeSelect" class="text-xs font-semibold text-gray-700">Tipe Pajak <span class="text-red-500">*</span></label>
-                        <select name="tax_type" id="taxTypeSelect" onchange="calculateTotals()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white">
+                        <select name="tax_type" id="taxTypeSelect" onchange="calculateTotals()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white">
                             @php $taxSel = old('tax_type', $prefillTaxType ?? 'Inklusif'); @endphp
                             <option value="None" {{ $taxSel === 'None' ? 'selected' : '' }}>Non Pajak</option>
                             <option value="Eksklusif" {{ $taxSel === 'Eksklusif' ? 'selected' : '' }}>PPN Eksklusif (harga belum termasuk PPN)</option>
@@ -307,15 +307,15 @@
                 </div>
 
                 <div x-data="{ openNotes: false }" class="border border-gray-200 rounded-xl overflow-hidden bg-gray-50/50">
-                    <button type="button" @click="openNotes = !openNotes" class="w-full flex items-center justify-between p-3 text-xs font-semibold text-gray-700 hover:text-[#15803d] select-none">
+                    <button type="button" @click="openNotes = !openNotes" class="w-full flex items-center justify-between p-3 text-xs font-semibold text-gray-700 hover:text-[#0f766e] select-none">
                         <span class="flex items-center gap-2">
-                            <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                            <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             <span>Catatan Internal</span>
                         </span>
                         <svg class="w-4 h-4 transition-transform duration-200" :class="{ 'rotate-180': openNotes }" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                     </button>
                     <div x-show="openNotes" x-collapse class="p-3 pt-0">
-                        <textarea name="notes" rows="2" placeholder="" class="w-full border border-gray-300 rounded-xl p-2.5 text-xs text-gray-800 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">{{ old('notes') }}</textarea>
+                        <textarea name="notes" rows="2" placeholder="" class="w-full border border-gray-300 rounded-xl p-2.5 text-xs text-gray-800 bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">{{ old('notes') }}</textarea>
                     </div>
                 </div>
             </section>
@@ -340,7 +340,7 @@
 
             <div class="flex justify-between text-lg font-extrabold text-gray-900 border-t border-gray-100 pt-3">
                 <span>Total</span>
-                <span id="summaryTotal" class="font-mono text-[#15803d]">Rp 0</span>
+                <span id="summaryTotal" class="font-mono text-[#0f766e]">Rp 0</span>
             </div>
 
             <!-- Price Violation Warning Card -->
@@ -349,11 +349,11 @@
             </div>
 
             <!-- Credit Limit Status Card -->
-            <div id="creditStatusAlert" class="bg-emerald-50 border border-[#15803d]/30 rounded-xl p-3 text-xs text-[#15803d] font-medium">
+            <div id="creditStatusAlert" class="bg-emerald-50 border border-[#0f766e]/30 rounded-xl p-3 text-xs text-[#0f766e] font-medium">
                 Pilih customer untuk cek limit kredit.
             </div>
 
-            <button type="button" data-so-submit onclick="submitSo('request_approve')" class="disabled:opacity-60 disabled:cursor-wait w-full py-3 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
+            <button type="button" data-so-submit onclick="submitSo('request_approve')" class="disabled:opacity-60 disabled:cursor-wait w-full py-3 bg-[#0f766e] hover:bg-[#115e59] text-white font-bold text-sm rounded-xl min-h-[46px] shadow-sm transition-colors cursor-pointer mt-1">
                 Simpan & Ajukan Approve
             </button>
             <button type="button" data-so-submit onclick="submitSo('draft')" class="disabled:opacity-60 disabled:cursor-wait w-full py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-semibold text-sm rounded-xl min-h-[42px] shadow-sm transition-colors cursor-pointer">
@@ -468,7 +468,7 @@
                 }
                 renderRowResults(idx, list.map(p => `
                     <button type="button" role="option" onclick="pickRowProduct(${idx}, ${p.id})"
-                            class="w-full min-h-[44px] px-3 py-2 flex items-center justify-between gap-3 text-left text-xs hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#15803d]">
+                            class="w-full min-h-[44px] px-3 py-2 flex items-center justify-between gap-3 text-left text-xs hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f766e]">
                         <span class="min-w-0"><span class="font-mono font-bold text-emerald-800">[${esc(p.sku)}]</span> <span class="text-gray-900">${esc(p.name)}</span></span>
                         <span class="shrink-0 font-mono font-bold text-gray-800">${formatRupiah(p.sell_price)}</span>
                     </button>`).join(''));
@@ -924,10 +924,10 @@
     function showQuickFeedback(message, isSuccess = true) {
         if (!quickAddFeedback) return;
         quickAddFeedback.innerText = message;
-        quickAddFeedback.className = `text-xs font-semibold ${isSuccess ? 'text-[#15803d]' : 'text-amber-700'} transition-all duration-300 opacity-100 translate-x-0`;
+        quickAddFeedback.className = `text-xs font-semibold ${isSuccess ? 'text-[#0f766e]' : 'text-amber-700'} transition-all duration-300 opacity-100 translate-x-0`;
         clearTimeout(quickAddFeedback._timeout);
         quickAddFeedback._timeout = setTimeout(() => {
-            quickAddFeedback.className = 'text-xs font-semibold text-[#15803d] transition-all duration-300 opacity-0 translate-x-1';
+            quickAddFeedback.className = 'text-xs font-semibold text-[#0f766e] transition-all duration-300 opacity-0 translate-x-1';
         }, 3000);
     }
 

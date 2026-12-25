@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2.5px solid #15803d;
+            border-bottom: 2.5px solid #0f766e;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -38,9 +38,9 @@
             display: inline-block;
             font-size: 8.5px;
             font-weight: bold;
-            color: #15803d;
-            background-color: #f0fdf4;
-            border: 1px solid #86efac;
+            color: #0f766e;
+            background-color: #f0fdfa;
+            border: 1px solid #5eead4;
             padding: 1px 4px;
             border-radius: 3px;
             margin-left: 4px;
@@ -59,7 +59,7 @@
         .doc-title h1 {
             font-size: 14px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -142,7 +142,7 @@
         <tr>
             <td style="width: 55%;">
                 <div class="company-name">
-                    DUTA TUNGGAL <span class="company-tag">ERP</span>
+                    STARMED <span class="company-tag">ERP</span>
                 </div>
                 <div class="company-address">
                     Cabang: {{ $cabang->nama ?? 'Konsolidasian (Semua Cabang)' }}<br>
@@ -198,7 +198,7 @@
                         {{ $item->asset->accumulatedDepreciationCoa->code ?? '-' }} - {{ \Illuminate\Support\Str::limit($item->asset->accumulatedDepreciationCoa->name ?? '', 18) }}
                     </td>
                     <td class="text-right">{{ \App\Helpers\MoneyHelper::rupiah($item->asset->purchase_cost ?? 0) }}</td>
-                    <td class="text-right" style="font-weight: bold; color: #15803d;">{{ \App\Helpers\MoneyHelper::rupiah($item->amount) }}</td>
+                    <td class="text-right" style="font-weight: bold; color: #0f766e;">{{ \App\Helpers\MoneyHelper::rupiah($item->amount) }}</td>
                     <td class="text-right">{{ \App\Helpers\MoneyHelper::rupiah($item->book_value) }}</td>
                 </tr>
             @empty
@@ -214,7 +214,7 @@
                 <tr style="background-color: #f8fafc; font-weight: bold; border-top: 2px solid #cbd5e1;">
                     <td colspan="6" class="text-right" style="text-transform: uppercase;">Total Beban Penyusutan Periode Ini:</td>
                     <td class="text-right">{{ \App\Helpers\MoneyHelper::rupiah($totalCost) }}</td>
-                    <td class="text-right" style="color: #15803d; font-size: 10px;">{{ \App\Helpers\MoneyHelper::rupiah($totalDepreciation) }}</td>
+                    <td class="text-right" style="color: #0f766e; font-size: 10px;">{{ \App\Helpers\MoneyHelper::rupiah($totalDepreciation) }}</td>
                     <td class="text-right">{{ \App\Helpers\MoneyHelper::rupiah($totalBookValue) }}</td>
                 </tr>
             </tfoot>
@@ -250,7 +250,7 @@
 
     {{-- Footer --}}
     <div class="footer">
-        Dokumen Laporan Keuangan Sah — Duta Tunggal ERP | Dicetak dari Sistem Resmi
+        Dokumen Laporan Keuangan Sah — Starmed ERP | Dicetak dari Sistem Resmi
     </div>
 </body>
 </html>

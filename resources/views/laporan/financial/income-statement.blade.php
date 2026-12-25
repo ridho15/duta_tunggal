@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Laba Rugi (Income Statement) – Duta Tunggal ERP')
+@section('title', 'Laporan Laba Rugi (Income Statement) – Starmed ERP')
 
 @section('content')
 <div class="space-y-6" x-data="incomeStatementFilter()">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Laba Rugi</span>
+                <span class="text-[#0f766e] font-bold">Laba Rugi</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Laba Rugi</h1>
         </div>
@@ -86,7 +86,7 @@
                 <div class="lg:col-span-2 flex items-center gap-2">
                     <button
                         type="submit"
-                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                         Tampilkan
@@ -142,7 +142,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Laba Kotor (Gross Profit)</span>
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
+                <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
                 </span>
             </div>
@@ -169,7 +169,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Laba Bersih (Net Profit)</span>
-                <span class="p-1.5 {{ $isProfit ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
+                <span class="p-1.5 {{ $isProfit ? 'bg-emerald-50 text-[#0f766e]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isProfit)
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                     @else
@@ -373,17 +373,17 @@
             @endif
 
             {{-- GRAND FINALE: LABA BERSIH PERIODE BERJALAN --}}
-            <div class="p-5 rounded-xl border-2 {{ $isProfit ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-[#15803d]' : 'bg-gradient-to-r from-rose-50 to-amber-50 border-rose-500' }} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="p-5 rounded-xl border-2 {{ $isProfit ? 'bg-gradient-to-r from-emerald-50 to-teal-50 border-[#0f766e]' : 'bg-gradient-to-r from-rose-50 to-amber-50 border-rose-500' }} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="w-3 h-3 rounded-full {{ $isProfit ? 'bg-[#15803d]' : 'bg-rose-600' }}"></span>
+                        <span class="w-3 h-3 rounded-full {{ $isProfit ? 'bg-[#0f766e]' : 'bg-rose-600' }}"></span>
                         <h4 class="text-base font-extrabold {{ $isProfit ? 'text-emerald-950' : 'text-rose-950' }}">
                             {{ $isProfit ? 'LABA BERSIH PERIODE INI' : 'RUGI BERSIH PERIODE INI' }}
                         </h4>
                     </div>
                 </div>
                 <div class="text-right">
-                    <div class="text-2xl font-black font-mono {{ $isProfit ? 'text-[#15803d]' : 'text-rose-700' }}">
+                    <div class="text-2xl font-black font-mono {{ $isProfit ? 'text-[#0f766e]' : 'text-rose-700' }}">
                         Rp {{ number_format($netProf, 2, ',', '.') }}
                     </div>
                     <div class="text-xs font-bold {{ $isProfit ? 'text-emerald-700' : 'text-rose-600' }}">

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', ($role ? 'Akses Peran ' . $role->name : 'Tambah Peran') . ' · Duta Tunggal ERP')
+@section('title', ($role ? 'Akses Peran ' . $role->name : 'Tambah Peran') . ' · Starmed ERP')
 
 @section('content')
 <div class="space-y-5 max-w-6xl mx-auto">
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('settings.roles.index') }}" class="hover:text-gray-900 underline-offset-2 hover:underline">Peran &amp; Hak Akses</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#15803d] font-bold">{{ $role ? $role->name : 'Tambah peran' }}</span>
+        <span class="text-[#0f766e] font-bold">{{ $role ? $role->name : 'Tambah peran' }}</span>
     </nav>
 
     <div>
@@ -38,7 +38,7 @@
                     value="{{ old('name', $role?->name ?? request('name')) }}"
                     @disabled($nameLocked || $isSuperRole)
                     placeholder="Akuntan 2"
-                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
+                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
                 @if ($nameLocked)
                     <input type="hidden" name="name" value="{{ $role->name }}">
                     <p class="mt-1 text-xs text-gray-600">Nama peran bawaan tetap. Duplikat bila perlu nama lain.</p>
@@ -51,7 +51,7 @@
                     value="{{ old('description', $role?->description) }}"
                     @disabled($isSuperRole)
                     placeholder="Akuntan cabang, tanpa tutup buku"
-                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
+                    class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none disabled:bg-gray-100 disabled:cursor-not-allowed">
             </div>
 
             @unless ($role)
@@ -59,7 +59,7 @@
                     <label for="role-template" class="block text-xs font-semibold text-gray-700 mb-1">Mulai dari peran (template)</label>
                     <select id="role-template" name="template_id"
                         onchange="window.location = '{{ route('settings.roles.create') }}?template=' + this.value + '&name=' + encodeURIComponent(document.getElementById('role-name').value)"
-                        class="cursor-pointer w-full md:w-80 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+                        class="cursor-pointer w-full md:w-80 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
                         <option value="">Kosong</option>
                         @foreach ($templates as $t)
                             <option value="{{ $t->id }}" @selected($template?->id === $t->id)>{{ $t->name }}</option>
@@ -75,7 +75,7 @@
                 <p class="md:col-span-2 text-xs text-gray-700">
                     Dipakai <b>{{ formatNumber($usersCount) }}</b> user.
                     @if ($usersCount > 0)
-                        <a href="{{ route('settings.users.index', ['role' => $role->name]) }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Lihat user</a>
+                        <a href="{{ route('settings.users.index', ['role' => $role->name]) }}" class="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a]">Lihat user</a>
                     @endif
                 </p>
             @endif
@@ -92,7 +92,7 @@
                 Kembali
             </a>
             @unless ($isSuperRole)
-                <button type="submit" class="cursor-pointer min-h-11 inline-flex items-center justify-center px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+                <button type="submit" class="cursor-pointer min-h-11 inline-flex items-center justify-center px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
                     {{ $role ? 'Simpan akses peran' : 'Buat peran' }}
                 </button>
             @endunless

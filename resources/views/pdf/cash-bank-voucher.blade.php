@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -82,7 +82,7 @@
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #15803d;
+            color: #0f766e;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
             margin-bottom: 6px;
@@ -134,13 +134,13 @@
         }
 
         .items-table th {
-            background-color: #15803d;
+            background-color: #0f766e;
             color: #ffffff;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 8px;
-            border: 1px solid #15803d;
+            border: 1px solid #0f766e;
             text-align: left;
         }
 
@@ -220,10 +220,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">CV. DUTA TUNGGAL</div>
+                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: finance@dutatunggal.co.id
+                    Telp: (031) 8971234 &bull; Email: finance@medalin.co.id
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -324,7 +324,7 @@
         <tfoot>
             <tr class="total-row">
                 <td colspan="3" style="text-align: right; text-transform: uppercase;">Total Nominal:</td>
-                <td style="text-align: right; color: #15803d; font-size: 11px;">
+                <td style="text-align: right; color: #0f766e; font-size: 11px;">
                     Rp {{ number_format($transaction->amount, 2, ',', '.') }}
                 </td>
             </tr>
@@ -367,7 +367,7 @@
     </table>
 
     <div style="margin-top: 15px; font-size: 8px; color: #a0aec0; text-align: right;">
-        Dicetak secara otomatis oleh Duta Tunggal ERP pada {{ now()->translatedFormat('d F Y H:i:s') }}
+        Dicetak secara otomatis oleh Starmed ERP pada {{ now()->translatedFormat('d F Y H:i:s') }}
     </div>
 </body>
 </html>

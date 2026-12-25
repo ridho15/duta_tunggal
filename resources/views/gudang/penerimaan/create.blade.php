@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pencatatan Surat Jalan Masuk (Penerimaan Barang) – Duta Tunggal ERP')
+@section('title', 'Pencatatan Surat Jalan Masuk (Penerimaan Barang) – Starmed ERP')
 
 @section('content')
 <div class="space-y-6" x-data="goodsReceiptCreate({
@@ -13,7 +13,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.penerimaan.index') }}" class="hover:underline">Penerimaan Barang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Surat Jalan Masuk Baru</span>
+                <span class="text-[#0f766e] font-bold">Surat Jalan Masuk Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Terima Barang dari Supplier</h1>
         </div>
@@ -60,7 +60,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2">
-                    <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-xl">
+                    <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-xl">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -69,8 +69,8 @@
                         <h2 class="text-base font-bold text-gray-900">Purchase Order</h2>
                     </div>
                 </div>
-                <div x-show="loadingPo" class="flex items-center gap-2 text-xs text-[#15803d] font-semibold">
-                    <svg class="animate-spin w-4 h-4 text-[#15803d]" fill="none" viewBox="0 0 24 24">
+                <div x-show="loadingPo" class="flex items-center gap-2 text-xs text-[#0f766e] font-semibold">
+                    <svg class="animate-spin w-4 h-4 text-[#0f766e]" fill="none" viewBox="0 0 24 24">
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                     </svg>
@@ -111,7 +111,7 @@
         {{-- Card 2: Informasi Dokumen Pengiriman & Penerimaan Fisik --}}
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
             <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-xl">
+                <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-xl">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
@@ -131,7 +131,7 @@
                         type="date"
                         name="receipt_date"
                         value="{{ old('receipt_date', date('Y-m-d')) }}"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
                         required
                     />
                 </div>
@@ -146,7 +146,7 @@
                         name="supplier_delivery_note_number"
                         value="{{ old('supplier_delivery_note_number') }}"
                         placeholder="SJ-VENDOR-9988"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white font-mono"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white font-mono"
                     />
                 </div>
 
@@ -168,7 +168,7 @@
                         x-model="defaultWarehouseId"
                         @change="applyWarehouseToItems()"
                         required
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
                     >
                         <option value="">Pilih gudang terima</option>
                         @foreach ($warehouses as $wh)
@@ -194,7 +194,7 @@
                             :required="warehouseMismatch"
                             :disabled="!warehouseMismatch"
                             placeholder="Gudang tujuan penuh"
-                            class="w-full py-2 px-3 text-sm rounded-xl border border-amber-300 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                            class="w-full py-2 px-3 text-sm rounded-xl border border-amber-300 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         >{{ old('warehouse_override_reason') }}</textarea>
                         @error('warehouse_override_reason') <p class="text-xs font-semibold text-red-700">{{ $message }}</p> @enderror
                     </div>
@@ -209,7 +209,7 @@
                         name="notes"
                         rows="2"
                         placeholder="Kemasan penyok, truk B 1234 XY"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >{{ old('notes') }}</textarea>
                 </div>
 
@@ -223,7 +223,7 @@
                         name="photos[]"
                         multiple
                         accept="image/png,image/jpeg,image/webp"
-                        class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#15803d] hover:file:bg-emerald-100"
+                        class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0f766e] hover:file:bg-emerald-100"
                     />
                     <span class="text-[10px] text-gray-400 mt-1 block">JPG/PNG/WebP maks 2MB per foto.</span>
                 </div>
@@ -291,7 +291,7 @@
 
                                 {{-- Sisa PO --}}
                                 <td class="py-3 px-3 text-center whitespace-nowrap">
-                                    <span class="px-2 py-0.5 bg-emerald-100 text-[#14532d] rounded-md font-mono font-bold text-xs" x-text="item.remaining_received"></span>
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-[#134e4a] rounded-md font-mono font-bold text-xs" x-text="item.remaining_received"></span>
                                 </td>
 
                                 {{-- Input Qty Tiba Fisik --}}
@@ -303,7 +303,7 @@
                                         :name="'items[' + idx + '][qty_received]'"
                                         x-model.number="item.qty_received"
                                         @input="handleQtyReceivedChange(idx)"
-                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-gray-900 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-gray-900 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                         :class="{ 'border-red-500 bg-red-50': item.qty_received > item.remaining_received }"
                                         required
                                     />
@@ -324,7 +324,7 @@
                                         :name="'items[' + idx + '][qty_accepted]'"
                                         x-model.number="item.qty_accepted"
                                         @input="handleQtyAcceptedChange(idx)"
-                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-[#15803d] rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-emerald-50/20"
+                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-[#0f766e] rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-emerald-50/20"
                                         required
                                     />
                                 </td>
@@ -347,7 +347,7 @@
                                     <select data-searchable
                                         :name="'items[' + idx + '][warehouse_id]'"
                                         x-model="item.warehouse_id"
-                                        class="w-full py-1.5 px-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] bg-white"
+                                        class="w-full py-1.5 px-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
                                         required
                                     >
                                         <option value="">Pilih gudang</option>
@@ -399,7 +399,7 @@
                 <button
                     type="submit"
                     @click="formAction = 'save_and_confirm'"
-                    class="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

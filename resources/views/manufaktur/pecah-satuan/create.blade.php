@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Pecah Satuan – Duta Tunggal ERP')
+@section('title', 'Buat Pecah Satuan – Starmed ERP')
 
 @php
-    $inputClass = 'w-full px-3 py-2 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition border-gray-200';
+    $inputClass = 'w-full px-3 py-2 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition border-gray-200';
     $labelFor = fn ($id) => $id ? \App\Models\Product::query()->whereKey($id)->get(['id', 'sku', 'name', 'cost_price'])->map(fn ($p) => ['id' => $p->id, 'label' => trim(($p->sku ? "[{$p->sku}] " : '').$p->name), 'cost_price' => (float) $p->cost_price])->first() : null;
 @endphp
 
@@ -14,7 +14,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.pecah-satuan.index') }}" class="hover:text-gray-700">Pecah Satuan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Baru</span>
+                <span class="text-[#0f766e] font-bold">Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Pecah Satuan</h1>
         </div>
@@ -85,7 +85,7 @@
                         <input type="hidden" name="{{ $side }}_product_id" :value="{{ $side }}.id">
                         <ul x-show="{{ $side }}.results.length" x-cloak class="absolute z-20 mt-1 w-full max-h-56 overflow-auto bg-white border border-gray-200 rounded-xl shadow-lg text-xs">
                             <template x-for="r in {{ $side }}.results" :key="r.id">
-                                <li><button type="button" @click="pick('{{ $side }}', r)" class="w-full text-left px-3 py-2 hover:bg-[#f0fdf4]" x-text="r.label + (r.uom ? ' · ' + r.uom : '')"></button></li>
+                                <li><button type="button" @click="pick('{{ $side }}', r)" class="w-full text-left px-3 py-2 hover:bg-[#f0fdfa]" x-text="r.label + (r.uom ? ' · ' + r.uom : '')"></button></li>
                             </template>
                         </ul>
                         <p x-show="{{ $side }}.empty" x-cloak class="text-[11px] text-gray-500 mt-1">Barang tidak ditemukan. Cek ejaan atau SKU.</p>
@@ -154,12 +154,12 @@
             <div><dt class="text-gray-500">Nilai barang asal</dt><dd class="font-semibold text-gray-900 tabular-nums" x-text="'Rp ' + fmt(fromValue())"></dd></div>
             <div><dt class="text-gray-500">Biaya produksi</dt><dd class="font-semibold text-gray-900 tabular-nums" x-text="'Rp ' + fmt(cost())"></dd></div>
             <div><dt class="text-gray-500">Nilai barang hasil</dt><dd class="font-semibold text-gray-900 tabular-nums" x-text="'Rp ' + fmt(fromValue() + cost())"></dd></div>
-            <div><dt class="text-gray-500">HPP per unit hasil</dt><dd class="font-bold text-[#15803d] tabular-nums" x-text="to.qty > 0 ? 'Rp ' + fmt((fromValue() + cost()) / to.qty) : '-'"></dd></div>
+            <div><dt class="text-gray-500">HPP per unit hasil</dt><dd class="font-bold text-[#0f766e] tabular-nums" x-text="to.qty > 0 ? 'Rp ' + fmt((fromValue() + cost()) / to.qty) : '-'"></dd></div>
         </dl>
 
         <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-100">
             <a href="{{ route('manufaktur.pecah-satuan.index') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl transition">Batal</a>
-            <button type="submit" :disabled="submitting" class="px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">
+            <button type="submit" :disabled="submitting" class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">
                 <span x-text="submitting ? 'Menyimpan…' : 'Simpan & Pecah Stok'"></span>
             </button>
         </div>

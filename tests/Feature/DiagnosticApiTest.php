@@ -28,7 +28,7 @@ it('ringkasan, piutang V1, customer, laporan migrasi dan log bisa dibaca dengan 
     $so->forceFill(['legacy_source_name' => 'tidak_ada_db', 'legacy_legacy_id' => 9270])->saveQuietly();
     $inv = ctlInvoiceWithAr($ctx, $so, 5000000, 5000000, 'sent', now()->subDays(30)->toDateString());
     $inv->forceFill(['invoice_number' => 'LEGACY-INV-SO-tidak_ada_db-9270', 'sale_order_id' => $so->id])->saveQuietly();
-    DB::table('legacy_transaction_archives')->insert([
+    DB::table('transaction_archives')->insert([
         'source_name' => 'tidak_ada_db', 'table_name' => 'sales', 'legacy_id' => 9270, 'row_kind' => 'document',
         'payment_status' => 'Lunas', 'created_at' => now(), 'updated_at' => now(),
     ]);

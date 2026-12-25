@@ -290,8 +290,8 @@ class LegacyQuotationRehydrationService
         }
 
         $baseCode = sprintf(
-            'LEGACY-QC-%s-%05d',
-            LegacyV1MigrationService::docTag($sourceName),
+            '%s%05d',
+            LegacyV1MigrationService::docNumberPrefix('QC', $sourceName),
             (int) $document->legacy_id,
         );
 
@@ -418,7 +418,7 @@ class LegacyQuotationRehydrationService
     {
         $prefix = LegacyV1MigrationService::docTag($sourceName);
 
-        return sprintf('LEGACY-QO-%s-%08d', $prefix, $legacyId);
+        return sprintf('%s%08d', LegacyV1MigrationService::docNumberPrefix('QO', $sourceName), $legacyId);
     }
 
     private function buildNotes(LegacyTransactionArchive $document, array $payload): ?string

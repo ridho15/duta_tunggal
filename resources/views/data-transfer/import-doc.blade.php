@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Import ' . $def['label'] . ' · Duta Tunggal ERP')
+@section('title', 'Import ' . $def['label'] . ' · Starmed ERP')
 
 @section('content')
 @php
@@ -13,7 +13,7 @@
             <a href="{{ route($listRoute) }}" class="hover:text-gray-900 hover:underline underline-offset-2">{{ $def['label'] }}</a>
             <span aria-hidden="true">/</span>
         @endif
-        <span class="text-[#15803d] font-bold">Import Excel</span>
+        <span class="text-[#0f766e] font-bold">Import Excel</span>
     </nav>
 
     <div>
@@ -28,7 +28,7 @@
                 @foreach ($created as $doc)
                     <li class="py-2 flex flex-wrap justify-between gap-2">
                         <span class="text-gray-700">No. Ref {{ $doc['ref'] }}</span>
-                        <a href="{{ $doc['url'] }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">{{ $doc['number'] }}</a>
+                        <a href="{{ $doc['url'] }}" class="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a]">{{ $doc['number'] }}</a>
                     </li>
                 @endforeach
             </ul>
@@ -52,7 +52,7 @@
     <section class="bg-white rounded-2xl border border-gray-200 p-5 space-y-4" aria-labelledby="langkah">
         <h2 id="langkah" class="text-sm font-bold text-gray-900">Cara mengisi</h2>
         <ol class="text-sm text-gray-800 list-decimal pl-5 space-y-1">
-            <li><a href="{{ route('data-transfer.import-doc-template', $page) }}" class="font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Unduh template</a>. Jangan ubah baris judul.</li>
+            <li><a href="{{ route('data-transfer.import-doc-template', $page) }}" class="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a]">Unduh template</a>. Jangan ubah baris judul.</li>
             <li>Satu baris = satu barang. Barang dalam satu dokumen memakai <b>No. Ref</b> yang sama (kode bebas, mis. PNW-1).</li>
             <li>Data dokumen (customer, tanggal, catatan) cukup diisi di baris pertama tiap No. Ref.</li>
             <li>Wajib: {{ implode(', ', $def['required']) }}. Tanggal ditulis dd/mm/yyyy. Kode Cabang kosong = cabang Anda.</li>
@@ -67,7 +67,7 @@
                        class="mt-1 block w-full text-sm text-gray-800 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-gray-800 hover:file:bg-gray-200">
                 @error('file')<p class="mt-1 text-xs text-red-700">{{ $message }}</p>@enderror
             </div>
-            <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-lg bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+            <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-lg bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
                 Unggah &amp; buat Draft
             </button>
         </form>

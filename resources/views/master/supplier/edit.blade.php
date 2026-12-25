@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Supplier: ' . $supplier->perusahaan . ' – Duta Tunggal ERP')
+@section('title', 'Edit Supplier: ' . $supplier->perusahaan . ' – Starmed ERP')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $supplier->code }}</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit</span>
+                <span class="text-[#0f766e] font-bold">Edit</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Data Supplier</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$supplier" />
@@ -72,7 +72,7 @@
                         id="supplier_code"
                         value="{{ old('code', $supplier->code) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono uppercase bg-gray-50/50"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono uppercase bg-gray-50/50"
                     >
                 </div>
 
@@ -95,7 +95,7 @@
                         value="{{ old('perusahaan', $supplier->perusahaan) }}"
                         required
                         placeholder="PT Sumber Logam Perkasa"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -109,7 +109,7 @@
                         name="kontak_person"
                         value="{{ old('kontak_person', $supplier->kontak_person) }}"
                         placeholder="Ibu Rina (Sales Manager)"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -123,7 +123,7 @@
                         name="npwp"
                         value="{{ old('npwp', $supplier->npwp) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
                     >
                 </div>
             </div>
@@ -146,7 +146,7 @@
                         name="address"
                         value="{{ old('address', $supplier->address) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -160,7 +160,7 @@
                         name="phone"
                         value="{{ old('phone', $supplier->phone) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
                     >
                 </div>
 
@@ -173,7 +173,7 @@
                         type="text"
                         name="handphone"
                         value="{{ old('handphone', $supplier->handphone) }}"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
                     >
                 </div>
 
@@ -186,7 +186,7 @@
                         type="email"
                         name="email"
                         value="{{ old('email', $supplier->email) }}"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -199,7 +199,7 @@
                         type="text"
                         name="fax"
                         value="{{ old('fax', $supplier->fax) }}"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
                     >
                 </div>
             </div>
@@ -223,7 +223,7 @@
                         list="bank_suggestions"
                         value="{{ old('nama_bank', $supplier->nama_bank) }}"
                         placeholder="BCA"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                     <datalist id="bank_suggestions">
                         @foreach ($bankSuggestions as $bs)
@@ -242,7 +242,7 @@
                         name="nomor_rekening"
                         value="{{ old('nomor_rekening', $supplier->nomor_rekening) }}"
                         placeholder="1234567890"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
                     >
                 </div>
 
@@ -256,7 +256,7 @@
                         name="nama_rekening"
                         value="{{ old('nama_rekening', $supplier->nama_rekening) }}"
                         placeholder="PT Sumber Logam Perkasa"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
 
@@ -272,7 +272,7 @@
                             value="{{ old('tempo_hutang', $supplier->tempo_hutang) }}"
                             required
                             min="0"
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400">Hari</span>
                     </div>
@@ -286,7 +286,7 @@
             <textarea
                 name="keterangan"
                 rows="2"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
             >{{ old('keterangan', $supplier->keterangan) }}</textarea>
         </div>
 
@@ -300,7 +300,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
+                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 Simpan Perubahan
             </button>

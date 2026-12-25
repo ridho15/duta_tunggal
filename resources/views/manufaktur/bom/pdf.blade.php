@@ -13,7 +13,7 @@
             padding: 20px;
         }
         .header {
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 10px;
             margin-bottom: 15px;
         }
@@ -25,7 +25,7 @@
         .doc-title {
             font-size: 14px;
             font-weight: bold;
-            color: #15803d;
+            color: #0f766e;
             text-transform: uppercase;
             text-align: right;
         }
@@ -76,9 +76,9 @@
             font-size: 10.5px;
         }
         .grand-total {
-            border-top: 2px solid #15803d;
+            border-top: 2px solid #0f766e;
             font-weight: bold;
-            color: #15803d;
+            color: #0f766e;
         }
         .signature-table {
             width: 100%;
@@ -97,7 +97,7 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="company-name">DUTA TUNGGAL ERP</div>
+                    <div class="company-name">STARMED ERP</div>
                     <div style="font-size: 9px; color: #666;">Distributor & Manufaktur Bahan Bangunan • Pabrik / Cabang: {{ $billOfMaterial->cabang?->nama ?? 'Pusat' }}</div>
                 </td>
                 <td style="text-align: right;">
@@ -127,7 +127,7 @@
             <td class="label">Target Output:</td>
             <td><strong>{{ plainQty($billOfMaterial->quantity) }} {{ $billOfMaterial->uom?->name ?? 'Pcs' }}</strong></td>
             <td class="label" style="text-align: right;">Estimasi HPP/Unit:</td>
-            <td style="text-align: right; width: 120px; font-weight: bold; color: #15803d;">
+            <td style="text-align: right; width: 120px; font-weight: bold; color: #0f766e;">
                 Rp {{ number_format($billOfMaterial->quantity > 0 ? (float)$billOfMaterial->total_cost / (float)$billOfMaterial->quantity : (float)$billOfMaterial->total_cost, 0, ',', '.') }}
             </td>
         </tr>
@@ -139,7 +139,7 @@
         @endif
     </table>
 
-    <div style="font-size: 11px; font-weight: bold; color: #15803d; margin-top: 15px; margin-bottom: 5px;">
+    <div style="font-size: 11px; font-weight: bold; color: #0f766e; margin-top: 15px; margin-bottom: 5px;">
         KOMPONEN BAHAN BAKU YANG DIBUTUHKAN:
     </div>
 

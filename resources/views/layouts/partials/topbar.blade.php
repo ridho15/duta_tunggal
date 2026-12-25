@@ -27,9 +27,9 @@
                 @yield('breadcrumbs')
             @else
                 <div class="flex items-center gap-2 text-sm">
-                    <span class="text-gray-500">Duta Tunggal</span>
+                    <span class="text-gray-500">Starmed</span>
                     <span class="text-gray-300">/</span>
-                    <span class="font-bold text-gray-900">{{ $title ?? (trim(preg_replace('/\s*[–·|-]\s*(Duta Tunggal ERP|ERP Duta Tunggal)?\s*$/u', '', html_entity_decode($__env->yieldContent('title')))) ?: 'Beranda') }}</span>
+                    <span class="font-bold text-gray-900">{{ $title ?? (trim(preg_replace('/\s*[–·|-]\s*(Starmed ERP|ERP Starmed)?\s*$/u', '', html_entity_decode($__env->yieldContent('title')))) ?: 'Beranda') }}</span>
                 </div>
             @endif
         </nav>
@@ -69,7 +69,7 @@
                     <div class="font-bold text-gray-900 text-sm truncate">{{ $user->name ?? 'User' }}</div>
                     <div class="text-xs text-gray-500 truncate">{{ $user->email ?? '' }}</div>
                     <div class="mt-1.5">
-                        <span class="inline-block text-[10px] font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded px-1.5 py-0.2">
+                        <span class="inline-block text-[10px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded px-1.5 py-0.2">
                             {{ $roleName }}
                         </span>
                     </div>

@@ -386,13 +386,35 @@ class Invoice extends Model
         return $legacyTaxRate > 0 ? $legacyTaxRate : 0.0;
     }
 
+    /** Prefiks nomor dokumen hasil migrasi V1 (mendukung MDL- dan format lama LEGACY-). */
+    public static function migratedNumberPrefixes(): array
+    {
+        return array_values(array_unique([
+            (string) config('legacy.v1.doc_prefix', 'MDL-'),
+            'MDL-',
+            'LEGACY-',
+        ]));
+    }
+
+    public static function isMigratedNumber(?string $number): bool
+    {
+        $number = (string) $number;
+        foreach (self::migratedNumberPrefixes() as $prefix) {
+            if ($prefix !== '' && str_starts_with($number, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Computed PPN amount (nominal PPN in IDR) = DPP × ppn_rate / 100
      */
     public function getPpnAmountAttribute(): float
     {
         // Invoice migrasi V1: PPN apa adanya dari V1 (aturan pajak V1 berbeda), tersimpan per item.
-        if (str_starts_with((string) $this->invoice_number, 'LEGACY-')) {
+        if (self::isMigratedNumber($this->invoice_number)) {
             return round((float) $this->invoiceItem()->sum('tax_amount'), 2);
         }
 

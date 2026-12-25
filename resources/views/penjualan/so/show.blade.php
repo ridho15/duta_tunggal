@@ -43,7 +43,7 @@
                 · {{ $saleOrder->order_date ? $saleOrder->order_date->translatedFormat('d F Y') : '-' }}
                 · Cabang <span class="font-semibold text-gray-700">{{ $saleOrder->cabang?->nama ?? '-' }}</span>
                 @if($saleOrder->quotation_id && $saleOrder->quotation)
-                    · Penawaran <a href="{{ route('penjualan.quotations.show', $saleOrder->quotation_id) }}" class="font-semibold text-[#15803d] hover:underline">{{ $saleOrder->quotation->quotation_number }}</a>
+                    · Penawaran <a href="{{ route('penjualan.quotations.show', $saleOrder->quotation_id) }}" class="font-semibold text-[#0f766e] hover:underline">{{ $saleOrder->quotation->quotation_number }}</a>
                 @endif
             </div>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$saleOrder" />
@@ -61,7 +61,7 @@
 
             @if(in_array($saleOrder->status, ['reject', 'canceled'], true))
                 @accessRoute('penjualan.so.create')
-                <a href="{{ route('penjualan.so.create', ['copy_from' => $saleOrder->id]) }}" class="px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-semibold rounded-xl transition-colors">
+                <a href="{{ route('penjualan.so.create', ['copy_from' => $saleOrder->id]) }}" class="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-semibold rounded-xl transition-colors">
                     Salin ke SO Baru
                 </a>
                 @endaccessRoute
@@ -71,7 +71,7 @@
                 @accessRoute('penjualan.so.complete')
                 <button type="button"
                         @click="$dispatch('open-modal-complete-so', { action: '{{ route('penjualan.so.complete', $saleOrder->id) }}', number: '{{ $saleOrder->so_number }}' })"
-                        class="px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-semibold rounded-xl transition-colors">
+                        class="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-sm font-semibold rounded-xl transition-colors">
                     Selesai
                 </button>
                 @endaccessRoute

@@ -29,7 +29,7 @@
 
             <a
                 href="{{ route('penjualan.so.index', ['status' => 'approved']) }}"
-                class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#166534] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#115e59] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -61,7 +61,7 @@
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
             <div class="text-[11px] font-bold text-emerald-600">Terkirim / Ada SJ</div>
-            <div class="text-2xl font-extrabold text-[#15803d] mt-1">{{ number_format($counts['terkirim']) }}</div>
+            <div class="text-2xl font-extrabold text-[#0f766e] mt-1">{{ number_format($counts['terkirim']) }}</div>
             <div class="text-[11px] text-gray-500 mt-0.5">Surat Jalan telah terbit</div>
         </div>
     </div>
@@ -71,7 +71,7 @@
         @php
             $tabClass = function(bool $active) {
                 return $active
-                    ? 'px-3.5 py-1.5 rounded-full bg-[#15803d] text-white flex items-center gap-2 shadow-sm'
+                    ? 'px-3.5 py-1.5 rounded-full bg-[#0f766e] text-white flex items-center gap-2 shadow-sm'
                     : 'px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition';
             };
         @endphp
@@ -131,7 +131,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="No. DO, SO, customer, gudang"
-                    class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] placeholder-gray-400"
+                    class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] placeholder-gray-400"
                 >
             </div>
 
@@ -193,7 +193,7 @@
                             {{-- No DO & Tanggal --}}
                             <td class="py-3.5 px-4">
                                 <div class="font-bold text-gray-900 text-sm">
-                                    <a href="{{ route('penjualan.do.show', $do->id) }}" class="hover:text-[#15803d] transition">
+                                    <a href="{{ route('penjualan.do.show', $do->id) }}" class="hover:text-[#0f766e] transition">
                                         {{ $do->do_number }}
                                     </a>
                                 </div>
@@ -209,7 +209,7 @@
                                         {{ $primarySo->customer?->name ?? 'Customer Umum' }}
                                     </div>
                                     <div class="text-[11px] text-gray-500 mt-0.5 flex items-center gap-1">
-                                        <a href="{{ route('penjualan.so.show', $primarySo->id) }}" class="text-[#15803d] hover:underline">
+                                        <a href="{{ route('penjualan.so.show', $primarySo->id) }}" class="text-[#0f766e] hover:underline">
                                             {{ $primarySo->so_number }}
                                         </a>
                                         @if($do->salesOrders->count() > 1)
@@ -281,7 +281,7 @@
                             {{-- Surat Jalan --}}
                             <td class="py-3.5 px-4">
                                 @if($activeSj)
-                                    <a href="{{ route('penjualan.sj.show', $activeSj->id) }}" class="font-bold text-[#15803d] hover:underline flex items-center gap-1">
+                                    <a href="{{ route('penjualan.sj.show', $activeSj->id) }}" class="font-bold text-[#0f766e] hover:underline flex items-center gap-1">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="2"></path>
                                         </svg>
@@ -331,7 +331,7 @@
                                         @accessRoute('penjualan.sj.create')
                                         <a
                                             href="{{ route('penjualan.sj.create', ['so_id' => $primarySo?->id, 'do_id' => $do->id]) }}"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-[#15803d] hover:bg-[#14532d] text-white rounded-lg font-bold text-[11px] shadow-xs transition"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-lg font-bold text-[11px] shadow-xs transition"
                                             title="Buat Surat Jalan"
                                         >
                                             <span>Buat SJ</span>

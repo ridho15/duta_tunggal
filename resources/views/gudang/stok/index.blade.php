@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cek Stok Real-Time – ERP Duta Tunggal')
+@section('title', 'Cek Stok Real-Time – ERP Starmed')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Cek Stok</span>
+                <span class="text-[#0f766e] font-bold">Cek Stok</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Cek Stok</h1>
         </div>
@@ -42,7 +42,7 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Katalog Produk Aktif</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="m20.5 8.5-8.5-5-8.5 5 8.5 5 8.5-5Z" stroke-width="1.8" stroke-linecap="round"></path>
                         <path d="M3.5 8.5v7l8.5 5 8.5-5v-7" stroke-width="1.8" stroke-linecap="round"></path>
@@ -77,13 +77,13 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Stok Bebas (Siap Kirim)</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdf4] text-[#15803d] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-[#15803d] tracking-tight">
+            <div class="text-2xl font-bold text-[#0f766e] tracking-tight">
                 {{ number_format($kpi['total_free_qty'], 0, ',', '.') }}
             </div>
         </div>
@@ -123,7 +123,7 @@
                            name="search"
                            value="{{ $filters['search'] }}"
                            placeholder="Nama produk atau SKU"
-                           class="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition">
+                           class="w-full pl-9 pr-3 py-2 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition">
                 </div>
             </div>
 
@@ -142,7 +142,7 @@
             {{-- Status Stok --}}
             <div class="lg:col-span-2">
                 <label for="status" class="block text-xs font-medium text-gray-700 mb-1">Status Ketersediaan</label>
-                <select name="status" id="status" class="w-full py-2 px-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none bg-white text-gray-700 transition">
+                <select name="status" id="status" class="w-full py-2 px-2.5 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none bg-white text-gray-700 transition">
                     <option value="all" {{ $filters['status'] === 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="in_stock" {{ $filters['status'] === 'in_stock' ? 'selected' : '' }}>Tersedia (> 0)</option>
                     <option value="low_stock" {{ $filters['status'] === 'low_stock' ? 'selected' : '' }}>Menipis (&le; Min)</option>
@@ -217,8 +217,8 @@
                                 $statusDot = 'bg-amber-500';
                             } else {
                                 $statusLabel = 'Aman';
-                                $statusBadge = 'bg-[#f0fdf4] text-[#15803d] border-[#86efac]';
-                                $statusDot = 'bg-[#15803d]';
+                                $statusBadge = 'bg-[#f0fdfa] text-[#0f766e] border-[#5eead4]';
+                                $statusDot = 'bg-[#0f766e]';
                             }
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition-colors">
@@ -246,7 +246,7 @@
                             <td class="py-3.5 px-3 text-right font-mono text-gray-500">
                                 {{ number_format($totalReserved, 0, ',', '.') }}
                             </td>
-                            <td class="py-3.5 px-3 text-right font-mono font-bold text-[#15803d]">
+                            <td class="py-3.5 px-3 text-right font-mono font-bold text-[#0f766e]">
                                 {{ number_format($totalFree, 0, ',', '.') }}
                             </td>
                             <td class="py-3.5 px-3 text-right font-mono {{ ($transitByProduct[$product->id] ?? 0) > 0 ? 'font-semibold text-amber-700' : 'text-gray-400' }}">
@@ -272,7 +272,7 @@
                             <td class="py-3.5 px-4 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <a href="{{ route('gudang.stok.card', $product->id) }}"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#15803d] bg-[#f0fdf4] hover:bg-emerald-100 rounded-xl border border-[#86efac] transition"
+                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#0f766e] bg-[#f0fdfa] hover:bg-emerald-100 rounded-xl border border-[#5eead4] transition"
                                        title="Buka Kartu Persediaan">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" stroke-width="1.8"></path>
@@ -315,7 +315,7 @@
                                                 </div>
                                                 <div class="flex items-center justify-between text-xs font-mono pt-1 border-t border-gray-100">
                                                     <span class="text-gray-600">Fisik: <strong>{{ number_format($stock->qty_available, 0, ',', '.') }}</strong></span>
-                                                    <span class="text-[#15803d]">Bebas: <strong>{{ number_format($stock->free_qty, 0, ',', '.') }}</strong></span>
+                                                    <span class="text-[#0f766e]">Bebas: <strong>{{ number_format($stock->free_qty, 0, ',', '.') }}</strong></span>
                                                 </div>
                                             </div>
                                         @endforeach

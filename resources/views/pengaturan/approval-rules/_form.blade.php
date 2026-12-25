@@ -1,7 +1,7 @@
 @php
     // Nilai desimal dari database ("10000000.00") ditampilkan sebagai angka bulat agar topeng rupiah membacanya benar.
     $num = fn ($v) => ($v === null || $v === '') ? '' : (string) (float) $v;
-    $inputClass = 'w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition';
+    $inputClass = 'w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition';
     $selectedRoles = (array) old('roles', $rule->roles ?? []);
 @endphp
 
@@ -47,7 +47,7 @@
         @foreach ($roles as $role)
             <label class="flex items-center gap-2 text-xs sm:text-sm text-gray-700 py-1 cursor-pointer">
                 <input type="checkbox" name="roles[]" value="{{ $role }}" @checked(in_array($role, $selectedRoles, true))
-                       class="w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                       class="w-4 h-4 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]">
                 <span>{{ $role }}</span>
             </label>
         @endforeach
@@ -71,6 +71,6 @@
 <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-gray-700 cursor-pointer">
     <input type="hidden" name="is_active" value="0">
     <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $rule->is_active))
-           class="w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+           class="w-4 h-4 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]">
     Aturan aktif
 </label>

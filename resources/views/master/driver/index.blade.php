@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Pengemudi / Driver – Duta Tunggal ERP')
+@section('title', 'Master Pengemudi / Driver – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{
@@ -19,7 +19,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Driver Pengiriman</span>
+                <span class="text-[#0f766e] font-bold">Driver Pengiriman</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Daftar Supir / Pengemudi</h1>
         </div>
@@ -33,7 +33,7 @@
             @accessRoute('master.driver.create')
             <a
                 href="{{ route('master.driver.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -93,7 +93,7 @@
                     name="search"
                     value="{{ $search }}"
                     placeholder="Cari nama, telepon, SIM"
-                    class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] outline-none transition"
+                    class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] outline-none transition"
                 >
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -151,7 +151,7 @@
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3.5 px-4 font-bold text-gray-900">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-7 h-7 rounded-full bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-xs">
+                                    <div class="w-7 h-7 rounded-full bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-xs">
                                         {{ strtoupper(substr($drv->name, 0, 1)) }}
                                     </div>
                                     <span>{{ $drv->name }}</span>
@@ -181,7 +181,7 @@
                                     @accessRoute('master.driver.edit')
                                     <a
                                         href="{{ route('master.driver.edit', $drv) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
                                         title="Edit Driver"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

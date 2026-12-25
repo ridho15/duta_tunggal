@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Inspeksi QC ' . $qc->qc_number . ' – Duta Tunggal ERP')
+@section('title', 'Inspeksi QC ' . $qc->qc_number . ' – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -85,7 +85,7 @@
                             id="passed_quantity"
                             value="{{ old('passed_quantity', (float)($qc->passed_quantity ?? $targetQty)) }}"
                             required
-                            class="w-full px-3 py-2.5 bg-emerald-50/40 border border-emerald-300 rounded-lg text-base font-mono font-bold text-emerald-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                            class="w-full px-3 py-2.5 bg-emerald-50/40 border border-emerald-300 rounded-lg text-base font-mono font-bold text-emerald-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                         >
                         <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-emerald-700 font-bold">
                             {{ $product?->uom?->name ?? 'Pcs' }}
@@ -123,7 +123,7 @@
                         id="reason_reject"
                         rows="2"
                         placeholder="Fitting bodi retak"
-                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >{{ old('reason_reject', $qc->reason_reject) }}</textarea>
                 </div>
             </div>
@@ -155,7 +155,7 @@
                     <select data-searchable
                         name="rak_id"
                         id="rak_id"
-                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                         <option value="">Tanpa rak</option>
                         @foreach ($raks as $rak)
@@ -181,7 +181,7 @@
                         type="text"
                         name="notes"
                         value="{{ old('notes', $qc->notes) }}"
-                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full border border-gray-300 py-2.5 px-3 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
             </div>
@@ -196,7 +196,7 @@
                 @accessRoute('manufaktur.qc.process')
                 <button
                     type="submit"
-                    class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center gap-2"
+                    class="px-5 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

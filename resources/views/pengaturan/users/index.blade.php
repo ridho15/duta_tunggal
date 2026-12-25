@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Manajemen Pengguna & Peran – Duta Tunggal ERP')
+@section('title', 'Manajemen Pengguna & Peran – Starmed ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pengaturan</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Pengguna & Peran</span>
+                <span class="text-[#0f766e] font-bold">Pengguna & Peran</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Pengguna</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('settings.users.create')
             <a
                 href="{{ route('settings.users.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl shadow-xs transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl shadow-xs transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -50,7 +50,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold text-gray-500">Pengguna Aktif</p>
-                    <p class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($kpi['active_users'] ?? 0) }}</p>
+                    <p class="text-2xl font-bold text-[#0f766e] mt-1">{{ number_format($kpi['active_users'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@
                         name="search"
                         value="{{ $search }}"
                         placeholder="Cari nama, username, email"
-                        class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
             </div>
@@ -114,7 +114,7 @@
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Peran (Role)</label>
                 <select
                     name="role"
-                    class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                    class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                 >
                     <option value="all">Semua Peran</option>
                     @foreach ($roles as $r)
@@ -135,7 +135,7 @@
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
                     <select
                         name="status"
-                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                         <option value="all">Semua</option>
                         <option value="1" {{ $status === '1' ? 'selected' : '' }}>Aktif</option>
@@ -184,7 +184,7 @@
                             {{-- Pengguna & Info Akun --}}
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#15803d] flex items-center justify-center font-bold text-sm tracking-wider flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-[#0f766e] flex items-center justify-center font-bold text-sm tracking-wider flex-shrink-0">
                                         {{ $u->initials() ?: strtoupper(substr($u->username, 0, 2)) }}
                                     </div>
                                     <div>
@@ -265,15 +265,15 @@
                                         type="submit"
                                         title="{{ $u->id === auth()->id() ? 'Tidak dapat mengubah akun sendiri' : 'Klik untuk mengubah status' }}"
                                         {{ $u->id === auth()->id() ? 'disabled' : '' }}
-                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition {{ $u->status ? 'bg-emerald-50 text-[#15803d] border border-emerald-200 hover:bg-emerald-100' : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200' }} {{ $u->id === auth()->id() ? 'opacity-70 cursor-not-allowed' : '' }}"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition {{ $u->status ? 'bg-emerald-50 text-[#0f766e] border border-emerald-200 hover:bg-emerald-100' : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200' }} {{ $u->id === auth()->id() ? 'opacity-70 cursor-not-allowed' : '' }}"
                                     >
-                                        <span class="w-1.5 h-1.5 rounded-full {{ $u->status ? 'bg-[#15803d]' : 'bg-gray-400' }}"></span>
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $u->status ? 'bg-[#0f766e]' : 'bg-gray-400' }}"></span>
                                         {{ $u->status ? 'Aktif' : 'Nonaktif' }}
                                     </button>
                                 </form>
                                 @else
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $u->status ? 'bg-emerald-50 text-[#15803d] border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $u->status ? 'bg-[#15803d]' : 'bg-gray-400' }}" aria-hidden="true"></span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold {{ $u->status ? 'bg-emerald-50 text-[#0f766e] border border-emerald-200' : 'bg-gray-100 text-gray-600 border border-gray-200' }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $u->status ? 'bg-[#0f766e]' : 'bg-gray-400' }}" aria-hidden="true"></span>
                                     {{ $u->status ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                                 @endaccessRoute
@@ -310,7 +310,7 @@
                                     @if (\App\Support\Access::canManageRoles())
                                         <a
                                             href="{{ route('settings.users.access.edit', $u) }}"
-                                            class="p-1.5 text-[#15803d] hover:text-[#14532d] hover:bg-[#dcfce7] rounded-lg transition"
+                                            class="p-1.5 text-[#0f766e] hover:text-[#134e4a] hover:bg-[#dcfce7] rounded-lg transition"
                                             title="Atur akses {{ $u->name }}"
                                             aria-label="Atur akses {{ $u->name }}"
                                         >
@@ -402,7 +402,7 @@
                         required
                         minlength="6"
                         placeholder="Minimal 6 karakter"
-                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
 
@@ -414,7 +414,7 @@
                         required
                         minlength="6"
                         placeholder="Ulangi password baru"
-                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full px-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
                     >
                 </div>
             </div>
@@ -429,7 +429,7 @@
                 </button>
                 <button
                     type="submit"
-                    class="px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl transition shadow-xs"
+                    class="px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl transition shadow-xs"
                 >
                     Simpan Password
                 </button>

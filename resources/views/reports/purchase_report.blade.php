@@ -229,11 +229,11 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <img src="{{ asset('logo_starmed.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
         </div>
 
         <div class="company-info">
-            <h1>Duta Tunggal ERP</h1>
+            <h1>Starmed ERP</h1>
             <p>Sistem Informasi Manajemen Terpadu</p>
             <p>Jl. Contoh No. 123, Jakarta</p>
             <p>Telp: (021) 12345678 | Email: info@dutatrading.com</p>
@@ -350,7 +350,7 @@
 
     <div class="footer">
         <div>
-            <strong>Duta Tunggal ERP</strong><br>
+            <strong>Starmed ERP</strong><br>
             Sistem Informasi Manajemen Terpadu
         </div>
         <div style="text-align: right;">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Faktur Pembelian ' . $invoice->invoice_number . ' – Duta Tunggal ERP')
+@section('title', 'Edit Faktur Pembelian ' . $invoice->invoice_number . ' – Starmed ERP')
 
 @section('content')
 <div
@@ -123,7 +123,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('pembelian.invoices.show', $invoice) }}" class="text-gray-500 hover:text-gray-900 transition">{{ $invoice->invoice_number }}</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit Faktur Draft</span>
+                <span class="text-[#0f766e] font-bold">Edit Faktur Draft</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Faktur Pembelian (Draft)</h1>
             <x-ui.created-at variant="line" :model="$invoice" />
@@ -149,7 +149,7 @@
         {{-- Kartu 1: Informasi Header --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                 Dokumen &amp; Pemasok
             </h2>
 
@@ -177,7 +177,7 @@
                         name="supplier_invoice_number"
                         value="{{ old('supplier_invoice_number', $invoice->supplier_invoice_number) }}"
                         placeholder="INV/2026/001"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('supplier_invoice_number')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -194,7 +194,7 @@
                         name="tax_invoice_number"
                         value="{{ old('tax_invoice_number', $invoice->tax_invoice_number) }}"
                         placeholder="010.000-26.12345678"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('tax_invoice_number')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -211,7 +211,7 @@
                         name="invoice_date"
                         x-model="invoiceDate"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('invoice_date')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -228,7 +228,7 @@
                         name="due_date"
                         x-model="dueDate"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                     />
                     @error('due_date')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -255,7 +255,7 @@
         {{-- Kartu 2: Rincian Item Barang --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <h2 class="text-base font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
                 Rincian Barang &amp; Harga Satuan
             </h2>
 
@@ -296,7 +296,7 @@
                                             @input="item.price = parseInputPrice($event.target.value)"
                                             @blur="$event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
                                             placeholder="0"
-                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
                                         />
                                         <input type="hidden" :name="`items[${idx}][price]`" :value="item.price">
                                     </div>
@@ -322,7 +322,7 @@
                 <textarea
                     name="notes"
                     rows="4"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
                 >{{ old('notes', $invoice->notes) }}</textarea>
             </div>
 
@@ -364,7 +364,7 @@
                                 </p>
                                 <p x-show="taxDiffTooLarge()" class="text-red-700">Melebihi batas. Cocokkan harga satuan dengan PO.</p>
                                 <p x-show="!taxDiffTooLarge()" class="text-amber-700">Selisih masuk akun Selisih Pembelian. Info ke Finance Manager.</p>
-                                <button type="button" class="text-[#15803d] font-semibold underline" @click="fakturDpp = null; fakturPpn = null">Kembalikan ke hitungan sistem</button>
+                                <button type="button" class="text-[#0f766e] font-semibold underline" @click="fakturDpp = null; fakturPpn = null">Kembalikan ke hitungan sistem</button>
                             </div>
                         @else
                             <p class="text-[11px] text-gray-500">Bila beda dengan Faktur Pajak supplier, minta Finance yang menyimpan.</p>
@@ -382,7 +382,7 @@
                     </div>
                     <div class="flex items-center justify-between text-sm font-bold text-gray-900 border-t-2 border-gray-200 pt-3">
                         <span class="text-base">Total Tagihan (AP):</span>
-                        <span class="text-lg text-[#15803d] font-mono font-bold" x-text="formatMoney(calculateTotal())"></span>
+                        <span class="text-lg text-[#0f766e] font-mono font-bold" x-text="formatMoney(calculateTotal())"></span>
                     </div>
                 </div>
 
@@ -392,7 +392,7 @@
                         type="submit"
                         name="action"
                         value="update_and_post"
-                        class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+                        class="w-full py-2.5 px-4 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

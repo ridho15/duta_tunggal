@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Arus Kas – {{ config('app.name', 'PT Duta Tunggal') }}</title>
+    <title>Laporan Arus Kas – {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</title>
 
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,7 +42,7 @@
     <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
         <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
@@ -54,7 +54,7 @@
 
             <div class="flex items-center gap-2">
                 <button onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -74,8 +74,8 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
-                {{ config('app.name', 'PT Duta Tunggal') }}
+            <span class="text-xs font-bold text-[#0f766e] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN ARUS KAS</h2>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
@@ -98,7 +98,7 @@
                 @php $tot = $sec['total'] ?? 0; @endphp
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                     <span class="text-[11px] font-bold text-gray-500">{{ $sec['label'] ?? '-' }}</span>
-                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $tot >= 0 ? 'text-[#15803d]' : 'text-rose-600' }} mt-1">
+                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight {{ $tot >= 0 ? 'text-[#0f766e]' : 'text-rose-600' }} mt-1">
                         @if($tot < 0)
                             (Rp {{ number_format(abs($tot), 0, ',', '.') }})
                         @else
@@ -155,7 +155,7 @@
                                 @endif
                                 @if(!empty($item['metadata']['detail'] ?? []))
                                     <details class="mt-1 text-[11px]">
-                                        <summary class="cursor-pointer text-[#15803d] font-semibold hover:underline">Lihat Rincian</summary>
+                                        <summary class="cursor-pointer text-[#0f766e] font-semibold hover:underline">Lihat Rincian</summary>
                                         <div class="mt-1.5 pl-3 border-l-2 border-emerald-200 space-y-0.5 text-gray-600">
                                             @foreach($item['metadata']['detail'] as $det)
                                                 <div>{{ $det['customer'] ?? $det['customer_name'] ?? '-' }}: Rp {{ number_format($det['total'] ?? $det['amount'] ?? 0, 0, ',', '.') }}</div>
@@ -177,7 +177,7 @@
                     {{-- Section Subtotal --}}
                     <div class="flex items-center justify-between px-6 py-3 bg-gray-50/70 font-bold border-t border-gray-200">
                         <span class="text-[11px] text-gray-700">Arus Kas Bersih {{ $section['label'] ?? '' }}</span>
-                        <span class="font-mono text-sm {{ $secTotal < 0 ? 'text-rose-600' : 'text-[#15803d]' }}">
+                        <span class="font-mono text-sm {{ $secTotal < 0 ? 'text-rose-600' : 'text-[#0f766e]' }}">
                             @if($secTotal < 0)
                                 (Rp {{ number_format(abs($secTotal), 0, ',', '.') }})
                             @else

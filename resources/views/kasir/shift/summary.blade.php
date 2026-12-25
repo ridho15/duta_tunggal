@@ -36,7 +36,7 @@
             <button
                 type="button"
                 onclick="window.print()"
-                class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#14532d] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#134e4a] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <polyline points="6 9 6 2 18 2 18 9"></polyline>

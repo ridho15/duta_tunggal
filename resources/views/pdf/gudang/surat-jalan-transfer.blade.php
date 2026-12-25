@@ -160,7 +160,7 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-title">CV. DUTA TUNGGAL</div>
+                <div class="company-title">PT. STARMED TUNGGAL INDONESIA</div>
                 <div class="company-sub">
                     Distributor Perlengkapan Rumah Tangga & Bahan Bangunan<br>
                     Jl. Raya Industri No. 88, Sidoarjo – Jawa Timur | Telp: (031) 8988-888
@@ -271,7 +271,7 @@
 
     {{-- Footer Info --}}
     <div class="footer-note">
-        Dicetak otomatis dari Sistem ERP Duta Tunggal pada {{ now()->translatedFormat('d F Y H:i:s') }} | Dokumen resmi pemindahan fisik barang antar gudang
+        Dicetak otomatis dari Sistem ERP Starmed pada {{ now()->translatedFormat('d F Y H:i:s') }} | Dokumen resmi pemindahan fisik barang antar gudang
     </div>
 </body>
 </html>

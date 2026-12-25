@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #0f766e;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #0f766e;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -83,7 +83,7 @@
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #15803d;
+            color: #0f766e;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 4px;
             margin-bottom: 6px;
@@ -153,7 +153,7 @@
         }
 
         .amount-words-box strong {
-            color: #15803d;
+            color: #0f766e;
             text-transform: uppercase;
             font-size: 8.5px;
         }
@@ -229,10 +229,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">CV. DUTA TUNGGAL</div>
+                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: accounting@dutatunggal.co.id
+                    Telp: (031) 8971234 &bull; Email: accounting@medalin.co.id
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -265,7 +265,7 @@
                     </div>
                     <div class="info-row">
                         <span class="info-label">Status Keseimbangan:</span>
-                        <span class="info-val" style="color: {{ $diff < 0.01 ? '#15803d' : '#b91c1c' }};">
+                        <span class="info-val" style="color: {{ $diff < 0.01 ? '#0f766e' : '#b91c1c' }};">
                             {{ $diff < 0.01 ? 'SEIMBANG (DEBIT = KREDIT)' : 'TIDAK SEIMBANG' }}
                         </span>
                     </div>
@@ -322,7 +322,7 @@
                     <td style="color: #475569;">
                         {{ $line->description ?: '-' }}
                     </td>
-                    <td style="text-align: right; font-family: monospace; font-weight: 600; {{ $isDebit ? 'color: #15803d;' : 'color: #94a3b8;' }}">
+                    <td style="text-align: right; font-family: monospace; font-weight: 600; {{ $isDebit ? 'color: #0f766e;' : 'color: #94a3b8;' }}">
                         {{ $isDebit ? number_format((float) $line->debit, 2, ',', '.') : '-' }}
                     </td>
                     <td style="text-align: right; font-family: monospace; font-weight: 600; {{ $isCredit ? 'color: #1d4ed8;' : 'color: #94a3b8;' }}">
@@ -336,7 +336,7 @@
                 <td colspan="4" style="text-align: right; text-transform: uppercase; letter-spacing: 0.5px; padding-right: 12px;">
                     TOTAL MUTASI:
                 </td>
-                <td style="text-align: right; font-family: monospace; color: #15803d; font-size: 10px;">
+                <td style="text-align: right; font-family: monospace; color: #0f766e; font-size: 10px;">
                     {{ number_format((float) $header->total_debit, 2, ',', '.') }}
                 </td>
                 <td style="text-align: right; font-family: monospace; color: #1d4ed8; font-size: 10px;">

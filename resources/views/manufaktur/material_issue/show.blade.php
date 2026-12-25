@@ -8,7 +8,7 @@
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('manufaktur.material-issue.index') }}" class="hover:text-[#15803d]">Pengeluaran Bahan</a>
+                <a href="{{ route('manufaktur.material-issue.index') }}" class="hover:text-[#0f766e]">Pengeluaran Bahan</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-700 font-mono">{{ $materialIssue->issue_number }}</span>
             </div>
@@ -77,7 +77,7 @@
                 @accessRoute('manufaktur.material-issue.confirm-warehouse')
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                     @click="$dispatch('open-modal-confirm-warehouse')"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -106,7 +106,7 @@
                 @accessRoute('manufaktur.material-issue.complete')
                 <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                     @click="$dispatch('open-modal-complete-issue')"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,14 +181,14 @@
             <div class="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-1 bg-gray-200 -z-0"></div>
             @if ($materialIssue->status !== 'rejected')
                 <div
-                    class="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-[#15803d] transition-all duration-500 -z-0"
+                    class="absolute left-6 top-1/2 -translate-y-1/2 h-1 bg-[#0f766e] transition-all duration-500 -z-0"
                     style="width: {{ $currentLevel === 1 ? '0%' : ($currentLevel === 2 ? '33%' : ($currentLevel === 3 ? '66%' : '100%')) }};"
                 ></div>
             @endif
 
             {{-- Step 1: Draft --}}
             <div class="relative z-10 flex flex-col items-center bg-white px-2">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 1 ? 'bg-[#15803d] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 1 ? 'bg-[#0f766e] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
                     1
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Draft Dibuat</span>
@@ -196,7 +196,7 @@
 
             {{-- Step 2: Menunggu Gudang --}}
             <div class="relative z-10 flex flex-col items-center bg-white px-2">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 2 ? 'bg-[#15803d] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 2 ? 'bg-[#0f766e] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
                     2
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Menunggu Gudang</span>
@@ -204,7 +204,7 @@
 
             {{-- Step 3: Disetujui (Reservasi Stok) --}}
             <div class="relative z-10 flex flex-col items-center bg-white px-2">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 3 ? 'bg-[#15803d] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 3 ? 'bg-[#0f766e] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
                     3
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Disetujui</span>
@@ -212,7 +212,7 @@
 
             {{-- Step 4: Selesai (Mutasi Stok & Jurnal BDP) --}}
             <div class="relative z-10 flex flex-col items-center bg-white px-2">
-                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 4 ? 'bg-[#15803d] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs {{ $currentLevel >= 4 ? 'bg-[#0f766e] text-white ring-4 ring-emerald-50' : 'bg-gray-100 text-gray-400' }}">
                     4
                 </div>
                 <span class="text-xs font-bold text-gray-800 mt-2">Selesai</span>
@@ -239,7 +239,7 @@
                     <div class="flex items-center gap-2">
                         <a
                             href="{{ route('manufaktur.spk.show', $materialIssue->manufacturingOrder) }}"
-                            class="text-sm font-extrabold text-[#15803d] hover:underline"
+                            class="text-sm font-extrabold text-[#0f766e] hover:underline"
                         >
                             {{ $materialIssue->manufacturingOrder->mo_number }}
                         </a>
@@ -278,7 +278,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
             <h3 class="text-xs font-bold text-gray-400">Total Nilai Bahan</h3>
             <div>
-                <p class="text-2xl font-extrabold text-[#15803d]">Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</p>
+                <p class="text-2xl font-extrabold text-[#0f766e]">Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}</p>
                 <p class="text-xs text-gray-500 mt-1">{{ formatNumber($materialIssue->items->count()) }} bahan</p>
                 @if ($materialIssue->status === 'completed')
                     <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-1">
@@ -389,7 +389,7 @@
                         <td class="py-3 px-4 text-right text-[11px] text-gray-500">
                             Total biaya
                         </td>
-                        <td class="py-3 px-4 text-right font-mono text-[#15803d] text-base">
+                        <td class="py-3 px-4 text-right font-mono text-[#0f766e] text-base">
                             Rp {{ number_format($materialIssue->total_cost, 0, ',', '.') }}
                         </td>
                         <td></td>

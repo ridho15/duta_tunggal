@@ -120,13 +120,13 @@
             border: 1px solid;
         }
         .card-blue   { background: #eff6ff; border-color: #bfdbfe; }
-        .card-green  { background: #f0fdf4; border-color: #bbf7d0; }
+        .card-green  { background: #f0fdfa; border-color: #99f6e4; }
         .card-orange { background: #fff7ed; border-color: #fed7aa; }
         .card-purple { background: #faf5ff; border-color: #e9d5ff; }
         .card-label  { font-size: 11px; font-weight: 600; color: #64748b; }
         .card-value  { font-size: 18px; font-weight: 800; margin-top: 4px; }
         .card-blue   .card-value { color: #1d4ed8; }
-        .card-green  .card-value { color: #15803d; }
+        .card-green  .card-value { color: #0f766e; }
         .card-orange .card-value { color: #c2410c; }
         .card-purple .card-value { color: #7c3aed; }
         .card-sub    { font-size: 10px; color: #94a3b8; margin-top: 2px; }
@@ -183,7 +183,7 @@
             font-size: 10px;
             font-weight: 600;
         }
-        .badge-normal  { background: #dcfce7; color: #166534; }
+        .badge-normal  { background: #dcfce7; color: #115e59; }
         .badge-min     { background: #fef3c7; color: #92400e; }
         .badge-habis   { background: #fee2e2; color: #991b1b; }
 
@@ -192,7 +192,7 @@
             padding: 10px;
             font-weight: 800;
             font-size: 11px;
-            background: #f0fdf4;
+            background: #f0fdfa;
             border-top: 2px solid #0f766e;
         }
         tfoot td.right { text-align: right; }
@@ -231,7 +231,7 @@
 
     {{-- Report Header --}}
     <div class="report-header">
-        <div class="company-name">{{ config('app.name', 'DUTA TUNGGAL ERP') }}</div>
+        <div class="company-name">{{ config('app.name', 'STARMED ERP') }}</div>
         <div class="report-title">LAPORAN STOK PERSEDIAAN</div>
 
         <div class="report-meta">
@@ -332,7 +332,7 @@
                         <td class="right" style="color:#f97316">{{ number_format($row['qty_reserved'], 2, ',', '.') }}</td>
                         <td class="right" style="font-weight:700">{{ number_format($row['qty_on_hand'], 2, ',', '.') }}</td>
                         <td class="right" style="color:#94a3b8">{{ number_format($row['qty_min'], 2, ',', '.') }}</td>
-                        <td class="right" style="color:#16a34a">
+                        <td class="right" style="color:#0d9488">
                             {{ $row['total_in'] > 0 ? number_format($row['total_in'], 2, ',', '.') : '–' }}
                         </td>
                         <td class="right" style="color:#dc2626">
@@ -368,7 +368,7 @@
                     <td class="right">{{ number_format($totals['qty_reserved'], 2, ',', '.') }}</td>
                     <td class="right">{{ number_format($totals['qty_on_hand'], 2, ',', '.') }}</td>
                     <td></td>
-                    <td class="right" style="color:#16a34a">{{ number_format($totals['total_in'], 2, ',', '.') }}</td>
+                    <td class="right" style="color:#0d9488">{{ number_format($totals['total_in'], 2, ',', '.') }}</td>
                     <td class="right" style="color:#dc2626">{{ number_format($totals['total_out'], 2, ',', '.') }}</td>
                     <td></td>
                     <td class="right">{{ number_format($totals['total_value'], 0, ',', '.') }}</td>

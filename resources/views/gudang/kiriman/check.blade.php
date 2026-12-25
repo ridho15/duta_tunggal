@@ -26,7 +26,7 @@
 
     {{-- Warehouse Badge & DO Info --}}
     <div class="space-y-1">
-        <span class="inline-flex text-[11px] font-bold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] rounded-md px-2 py-0.5">
+        <span class="inline-flex text-[11px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-md px-2 py-0.5">
             {{ $deliveryOrder->warehouse->name ?? 'GUDANG' }}
         </span>
         <h1 class="text-xl font-semibold text-gray-900 mt-1">{{ $deliveryOrder->do_number }}</h1>
@@ -46,7 +46,7 @@
                     $isItemChecked = $item->itemCheck !== null;
                 @endphp
                 <label
-                    class="flex items-center gap-3.5 p-4 rounded-2xl border transition cursor-pointer select-none {{ $isItemChecked ? 'bg-[#f0fdf4] border-[#86efac]' : 'bg-white border-gray-200' }} hover:border-[#15803d]/40"
+                    class="flex items-center gap-3.5 p-4 rounded-2xl border transition cursor-pointer select-none {{ $isItemChecked ? 'bg-[#f0fdfa] border-[#5eead4]' : 'bg-white border-gray-200' }} hover:border-[#0f766e]/40"
                     id="label-item-{{ $item->id }}"
                 >
                     <input
@@ -55,7 +55,7 @@
                         value="{{ $item->id }}"
                         {{ $isItemChecked ? 'checked' : '' }}
                         onchange="toggleItemCheck(this, '{{ $item->id }}')"
-                        class="checker-box w-6 h-6 rounded-lg text-[#15803d] focus:ring-[#15803d] border-gray-300 transition"
+                        class="checker-box w-6 h-6 rounded-lg text-[#0f766e] focus:ring-[#0f766e] border-gray-300 transition"
                     >
                     <div class="flex-1 min-w-0">
                         <span class="block text-sm font-bold text-gray-900 truncate">
@@ -88,7 +88,7 @@
                 type="submit"
                 id="submitKirimBtn"
                 disabled
-                class="w-full min-h-[52px] font-bold text-base rounded-2xl transition flex items-center justify-center gap-2 shadow-sm disabled:border-dashed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed bg-[#15803d] hover:bg-[#14532d] text-white active:scale-[0.98]"
+                class="w-full min-h-[52px] font-bold text-base rounded-2xl transition flex items-center justify-center gap-2 shadow-sm disabled:border-dashed disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed bg-[#0f766e] hover:bg-[#134e4a] text-white active:scale-[0.98]"
             >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M5 13l4 4L19 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -115,7 +115,7 @@
     @if($canEditQty)
         @accessRoute('gudang.kiriman.editQty')
         <details class="bg-white border border-gray-200 rounded-2xl" @if($errors->any()) open @endif>
-            <summary class="min-h-[48px] flex items-center px-4 py-3 text-xs font-bold text-gray-800 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#15803d]">
+            <summary class="min-h-[48px] flex items-center px-4 py-3 text-xs font-bold text-gray-800 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0f766e]">
                 Barang kurang di rak? Ubah qty
             </summary>
             <form method="POST" action="{{ route('gudang.kiriman.editQty', $deliveryOrder->id) }}" class="px-4 pb-4 space-y-3">
@@ -138,7 +138,7 @@
                             max="{{ (float) $item->quantity + 0 }}"
                             step="any"
                             required
-                            class="w-24 h-11 text-right border border-gray-300 rounded-xl px-3 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                            class="w-24 h-11 text-right border border-gray-300 rounded-xl px-3 text-sm font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                         >
                     </div>
                 @endforeach
@@ -152,7 +152,7 @@
                         maxlength="500"
                         required
                         placeholder="Stok rak tinggal 8"
-                        class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >{{ old('notes') }}</textarea>
                     @error('notes') <p class="mt-1 text-[11px] font-semibold text-red-700">{{ $message }}</p> @enderror
                     @error('quantities.*') <p class="mt-1 text-[11px] font-semibold text-red-700">{{ $message }}</p> @enderror
@@ -175,7 +175,7 @@
     function toggleItemCheck(cb, itemId) {
         const label = document.getElementById(`label-item-${itemId}`);
         if (cb.checked) {
-            label.className = 'flex items-center gap-3.5 p-4 rounded-2xl border transition cursor-pointer select-none bg-[#f0fdf4] border-[#86efac]';
+            label.className = 'flex items-center gap-3.5 p-4 rounded-2xl border transition cursor-pointer select-none bg-[#f0fdfa] border-[#5eead4]';
         } else {
             label.className = 'flex items-center gap-3.5 p-4 rounded-2xl border transition cursor-pointer select-none bg-white border-gray-200';
         }
@@ -193,7 +193,7 @@
         if (checkedCount === totalItems && totalItems > 0) {
             submitBtn.disabled = false;
             hintText.innerText = 'Semua barang sudah dicek.';
-            hintText.className = 'text-[11px] text-[#15803d] text-center font-semibold';
+            hintText.className = 'text-[11px] text-[#0f766e] text-center font-semibold';
         } else {
             submitBtn.disabled = true;
             hintText.innerText = 'Centang semua barang untuk mengirim';

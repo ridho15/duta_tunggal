@@ -54,7 +54,7 @@
         {{-- Kartu 1: Informasi Pelanggan & Dokumen Retur --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">1</span>
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center text-xs font-black">1</span>
                 <span>Customer & Invoice</span>
             </h2>
 
@@ -89,7 +89,7 @@
                             @change="onInvoiceChange"
                             :disabled="isLoadingInvoices || invoices.length === 0"
                             required
-                            class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
+                            class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white disabled:bg-gray-100 disabled:cursor-not-allowed"
                         >
                             <option value="">-- <span x-text="invoicePlaceholder">Pilih Invoice</span> --</option>
                             <template x-for="inv in invoices" :key="inv.id">
@@ -97,7 +97,7 @@
                             </template>
                         </select>
                         <div x-show="isLoadingInvoices" class="absolute right-3 top-3 pointer-events-none">
-                            <svg class="animate-spin h-4 w-4 text-[#15803d]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <svg class="animate-spin h-4 w-4 text-[#0f766e]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
@@ -115,7 +115,7 @@
                         name="return_date"
                         x-model="returnDate"
                         required
-                        class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] bg-white"
+                        class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
                     >
                 </div>
 
@@ -127,7 +127,7 @@
                     <select data-searchable
                         name="warehouse_id"
                         x-model="warehouseId"
-                        class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] bg-white"
+                        class="w-full text-xs font-semibold py-2.5 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
                     >
                         <option value="">-- Pilih Gudang (Opsional saat pengajuan) --</option>
                         @foreach($warehouses as $wh)
@@ -149,7 +149,7 @@
                         rows="2"
                         required
                         placeholder="Kemasan rusak saat ekspedisi"
-                        class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     ></textarea>
                 </div>
 
@@ -163,7 +163,7 @@
                         name="notes"
                         x-model="notes"
                         placeholder=""
-                        class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full text-xs font-medium py-2 px-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
                     >
                 </div>
             </div>
@@ -173,7 +173,7 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center text-xs font-black">2</span>
+                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center text-xs font-black">2</span>
                     <span>Pilih Produk yang Dikembalikan</span>
                 </h2>
 
@@ -181,7 +181,7 @@
                     <button
                         type="button"
                         @click="selectAllItems(true)"
-                        class="text-[#15803d] hover:underline font-bold"
+                        class="text-[#0f766e] hover:underline font-bold"
                     >
                         Pilih Semua
                     </button>
@@ -246,7 +246,7 @@
                                         type="checkbox"
                                         x-model="item.selected"
                                         :disabled="item.max_returnable <= 0"
-                                        class="w-4 h-4 text-[#15803d] rounded border-gray-300 focus:ring-[#15803d] cursor-pointer disabled:cursor-not-allowed"
+                                        class="w-4 h-4 text-[#0f766e] rounded border-gray-300 focus:ring-[#0f766e] cursor-pointer disabled:cursor-not-allowed"
                                     >
                                     {{-- Hidden Form Inputs when Selected --}}
                                     <input type="hidden" :disabled="!item.selected" :name="'items[' + index + '][invoice_item_id]'" :value="item.invoice_item_id">
@@ -279,7 +279,7 @@
                                             x-model.number="item.quantity"
                                             :disabled="!item.selected"
                                             :name="'items[' + index + '][quantity]'"
-                                            class="w-full text-center py-1.5 px-2 font-bold text-xs border rounded-lg focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400 border-gray-300"
+                                            class="w-full text-center py-1.5 px-2 font-bold text-xs border rounded-lg focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] disabled:bg-gray-100 disabled:text-gray-400 border-gray-300"
                                             placeholder="0"
                                         >
                                     </div>
@@ -296,7 +296,7 @@
                                         :disabled="!item.selected"
                                         :name="'items[' + index + '][problem_description]'"
                                         placeholder="Kemasan sobek"
-                                        class="w-full text-xs py-1.5 px-2.5 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] disabled:bg-gray-100 disabled:text-gray-400"
+                                        class="w-full text-xs py-1.5 px-2.5 border border-gray-300 rounded-lg focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] disabled:bg-gray-100 disabled:text-gray-400"
                                     >
                                 </td>
                             </tr>
@@ -332,7 +332,7 @@
                 <button
                     type="submit"
                     :disabled="!canSubmit()"
-                    class="bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-2"
+                    class="bg-[#0f766e] hover:bg-[#134e4a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>

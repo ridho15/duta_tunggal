@@ -2,7 +2,7 @@
 @php
     $rp = fn ($v, $d = 0) => 'Rp ' . number_format((float) $v, $d, ',', '.');
     $num = fn ($v, $d = 2) => rtrim(rtrim(number_format((float) $v, $d, ',', '.'), '0'), ',');
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
     $costs = $landed['costs'];
     $hppCosts = $costs->where('status', 'posted')->where('masuk_hpp', true);
     $basis = $landed['basis'];
@@ -76,7 +76,7 @@
                                 @elseif ($c->bill)
                                     <span class="text-gray-900">Ditagih ke {{ $c->bill->supplier?->perusahaan ?? '-' }}</span>
                                     @accessRoute('pembelian.cost-bills.show')
-                                        <a href="{{ route('pembelian.cost-bills.show', $c->bill) }}" class="block text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">{{ $c->bill->number }}{{ $c->bill->supplier_ref ? ' · ' . $c->bill->supplier_ref : '' }}</a>
+                                        <a href="{{ route('pembelian.cost-bills.show', $c->bill) }}" class="block text-xs font-bold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">{{ $c->bill->number }}{{ $c->bill->supplier_ref ? ' · ' . $c->bill->supplier_ref : '' }}</a>
                                     @else
                                         <span class="block text-xs text-gray-600">{{ $c->bill->number }}</span>
                                     @endaccessRoute
@@ -194,8 +194,8 @@
                     <fieldset class="sm:col-span-2 text-xs font-semibold text-gray-700">
                         <legend>Masuk HPP?</legend>
                         <div class="mt-2 flex gap-4">
-                            <label class="inline-flex items-center gap-2 cursor-pointer min-h-10"><input type="radio" name="masuk_hpp" value="1" x-model="hpp" class="text-[#15803d] focus:ring-[#15803d]"> Ya, serap ke HPP</label>
-                            <label class="inline-flex items-center gap-2 cursor-pointer min-h-10"><input type="radio" name="masuk_hpp" value="0" x-model="hpp" class="text-[#15803d] focus:ring-[#15803d]"> Tidak (beban)</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer min-h-10"><input type="radio" name="masuk_hpp" value="1" x-model="hpp" class="text-[#0f766e] focus:ring-[#0f766e]"> Ya, serap ke HPP</label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer min-h-10"><input type="radio" name="masuk_hpp" value="0" x-model="hpp" class="text-[#0f766e] focus:ring-[#0f766e]"> Tidak (beban)</label>
                         </div>
                     </fieldset>
                     <label class="sm:col-span-2 text-xs font-semibold text-gray-700" x-show="hpp === '0'" x-cloak>Akun beban
@@ -230,14 +230,14 @@
 
                 <div class="flex justify-end">
                     <button type="button" @click="$dispatch('open-modal-post-ref')"
-                            class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Simpan &amp; posting REF</button>
+                            class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Simpan &amp; posting REF</button>
                 </div>
             </form>
 
             <x-confirmation-modal name="post-ref" title="Simpan biaya sebagai REF baru?" variant="success" :has-form="false">
                 <p class="text-sm text-gray-700">Biaya langsung diposting ke HPP barang {{ $invoice->invoice_number }} (atau ke beban) dan tercatat belum ditagih.</p>
                 <x-slot:footer>
-                    <button type="submit" form="ref-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#15803d] hover:bg-[#14532d] text-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">Ya, simpan &amp; posting</button>
+                    <button type="submit" form="ref-form" class="cursor-pointer w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#0f766e] hover:bg-[#134e4a] text-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30">Ya, simpan &amp; posting</button>
                 </x-slot:footer>
             </x-confirmation-modal>
         @endif

@@ -17,7 +17,7 @@ use InvalidArgumentException;
 class LegacyPurchaseInvoiceRehydrationService
 {
     /** Nomor invoice hasil migrasi V1; dipakai LedgerPostingService agar invoice historis tidak pernah diposting ke GL. */
-    public const NUMBER_PREFIX = 'LEGACY-INV-PO-';
+    public const NUMBER_PREFIX = 'MDL-INV-PO-';
 
     // Preloaded maps for fast in-memory lookup
     private array $purchaseOrderMap = []; // (sourceName:legacyId) => {id, supplier_id, total, status, cabang_id, created_at}
@@ -276,7 +276,7 @@ class LegacyPurchaseInvoiceRehydrationService
                 $paidSoFar += $payment['value_idr'];
                 $amount = round($payment['value_idr'] / $rate, 2);
                 $vpId = (int) DB::table('vendor_payments')->insertGetId([
-                    'payment_number'            => $this->nextNumber('vendor_payments', 'payment_number', 'LEGACY-VP-' . $payment['date']->format('Ym') . '-'),
+                    'payment_number'            => $this->nextNumber('vendor_payments', 'payment_number', LegacyV1MigrationService::docPrefix() . 'VP-' . $payment['date']->format('Ym') . '-'),
                     'cabang_id'                 => $cabangId,
                     'supplier_id'               => (int) $purchaseOrder->supplier_id,
                     'selected_invoices'         => json_encode([['invoice_id' => $invoiceId, 'amount' => $amount]]),
