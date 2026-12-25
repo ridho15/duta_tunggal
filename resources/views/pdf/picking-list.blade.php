@@ -24,7 +24,7 @@
     <table style="border:0" class="head">
         <tr>
             <td style="border:0;padding:0">
-                <div class="brand">STARMED</div>
+                <div class="brand">NEPELINDO</div>
                 <h1>PICKING LIST</h1>
                 <div class="muted">Gudang {{ $warehouse->kode ?: '' }} {{ $warehouse->name }} · Dicetak {{ $printedAt->translatedFormat('l, d M Y H.i') }} oleh {{ $printedBy }}</div>
             </td>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Satuan – Starmed ERP')
+@section('title', 'Edit Satuan – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.satuan.index') }}" class="hover:text-gray-700">Master Satuan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Edit Satuan</span>
+                <span class="text-[#c2410c] font-bold">Edit Satuan</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Satuan: {{ $satuan->name }}</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$satuan" />
@@ -52,7 +52,7 @@
                     name="name"
                     value="{{ old('name', $satuan->name) }}"
                     required
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                 >
                 @error('name')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -68,7 +68,7 @@
                     name="abbreviation"
                     value="{{ old('abbreviation', $satuan->abbreviation) }}"
                     required
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('abbreviation') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('abbreviation') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                 >
                 @error('abbreviation')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -80,7 +80,7 @@
                     Kode Satuan Coretax
                 </label>
                 <select data-searchable name="coretax_code" id="coretax_code"
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition cursor-pointer @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition cursor-pointer @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
                     <option value="">Pilih kode Coretax</option>
                     @foreach (config('coretax.units') as $code => $name)
                         <option value="{{ $code }}" @selected(old('coretax_code', $satuan->coretax_code) === $code)>{{ $code }} {{ $name }}</option>
@@ -101,7 +101,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Perubahan
                 </button>

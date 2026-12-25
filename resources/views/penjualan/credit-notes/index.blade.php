@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Nota Kredit (Credit Note) – Starmed ERP')
+@section('title', 'Nota Kredit (Credit Note) – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Penjualan</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e]">Nota Kredit</span>
+                <span class="text-[#c2410c]">Nota Kredit</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Nota Kredit (Credit Note)</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('penjualan.credit-notes.create')
             <a
                 href="{{ route('penjualan.credit-notes.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -117,7 +117,7 @@
         <div class="flex border-b border-gray-200 gap-6 overflow-x-auto text-sm font-semibold">
             <a
                 href="{{ route('penjualan.credit-notes.index', ['tab' => 'semua', 'q' => $search, 'type' => $type, 'cabang_id' => $cabangId, 'date_from' => $dateFrom, 'date_to' => $dateTo]) }}"
-                class="pb-3 border-b-2 {{ $tab === 'semua' ? 'border-[#0f766e] text-[#0f766e]' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
+                class="pb-3 border-b-2 {{ $tab === 'semua' ? 'border-[#c2410c] text-[#c2410c]' : 'border-transparent text-gray-500 hover:text-gray-700' }} transition whitespace-nowrap"
             >
                 Semua ({{ formatNumber($kpis['total_count']) }})
             </a>
@@ -149,7 +149,7 @@
                             name="q"
                             value="{{ $search }}"
                             placeholder="No. CN, customer, invoice"
-                            class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                            class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         >
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -159,7 +159,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Jenis Nota Kredit</label>
-                    <select name="type" class="w-full py-1.5 px-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                    <select name="type" class="w-full py-1.5 px-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]">
                         <option value="">Semua Jenis</option>
                         @foreach (\App\Models\CreditNote::TYPE_LABELS as $key => $label)
                             <option value="{{ $key }}" {{ $type === $key ? 'selected' : '' }}>{{ $label }}</option>
@@ -172,7 +172,7 @@
             <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0">
                 <div>
                     <label class="block text-xs font-semibold text-gray-600 mb-1">Periode Tanggal</label>
-                    <div class="inline-flex items-center bg-gray-50 border border-gray-300 rounded-lg px-2 py-0.5 focus-within:border-[#0f766e] focus-within:ring-2 focus-within:ring-[#0f766e] transition">
+                    <div class="inline-flex items-center bg-gray-50 border border-gray-300 rounded-lg px-2 py-0.5 focus-within:border-[#c2410c] focus-within:ring-2 focus-within:ring-[#c2410c] transition">
                         <input
                             type="date"
                             name="date_from"
@@ -247,7 +247,7 @@
                         <tr class="hover:bg-gray-50/60 transition">
                             {{-- Dokumen --}}
                             <td class="py-3 px-4 font-medium">
-                                <a href="{{ route('penjualan.credit-notes.show', $cn->id) }}" class="font-extrabold text-[#0f766e] hover:underline block text-[13px]">
+                                <a href="{{ route('penjualan.credit-notes.show', $cn->id) }}" class="font-extrabold text-[#c2410c] hover:underline block text-[13px]">
                                     {{ $cn->credit_note_number }}
                                 </a>
                                 <span class="text-xs text-gray-400 block mt-0.5">
@@ -332,7 +332,7 @@
                                 <div class="flex items-center justify-center gap-1.5">
                                     <a
                                         href="{{ route('penjualan.credit-notes.show', $cn->id) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Detail Nota Kredit"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -369,7 +369,7 @@
                                         @accessRoute('penjualan.credit-notes.create')
                                         <a
                                             href="{{ route('penjualan.credit-notes.create') }}"
-                                            class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#0f766e] text-white text-xs font-semibold rounded-lg hover:bg-[#115e59] transition"
+                                            class="inline-flex items-center gap-2 px-3 py-1.5 bg-[#c2410c] text-white text-xs font-semibold rounded-lg hover:bg-[#9a3412] transition"
                                         >
                                             Buat Nota Kredit
                                         </a>

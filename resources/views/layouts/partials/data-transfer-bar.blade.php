@@ -17,9 +17,9 @@
             && \App\Support\Access::allowsRoute(\App\Support\TransactionImport::definition($dtPage)['store_route']);
     @endphp
     <details class="group rounded-xl border border-gray-200 bg-white text-sm">
-        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+        <summary class="cursor-pointer list-none flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
             <span class="font-bold text-gray-800">Export / Import data</span>
-            <span class="text-xs font-semibold text-[#0f766e]">
+            <span class="text-xs font-semibold text-[#c2410c]">
                 <span class="group-open:hidden">Buka</span><span class="hidden group-open:inline">Tutup</span>
             </span>
         </summary>
@@ -29,14 +29,14 @@
                 @if ($dtHasDate)
                     <label class="text-xs font-semibold text-gray-700">
                         Dari tanggal
-                        <input type="date" name="from" value="{{ request('from', request('start_date', request('date_from'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
+                        <input type="date" name="from" value="{{ request('from', request('start_date', request('date_from'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none">
                     </label>
                     <label class="text-xs font-semibold text-gray-700">
                         Sampai
-                        <input type="date" name="to" value="{{ request('to', request('end_date', request('date_to'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
+                        <input type="date" name="to" value="{{ request('to', request('end_date', request('date_to'))) }}" class="mt-1 block rounded-lg border border-gray-300 px-2 py-1.5 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none">
                     </label>
                 @endif
-                <button type="submit" name="format" value="xlsx" class="cursor-pointer min-h-10 px-3 py-2 rounded-lg bg-[#0f766e] text-white text-xs font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+                <button type="submit" name="format" value="xlsx" class="cursor-pointer min-h-10 px-3 py-2 rounded-lg bg-[#c2410c] text-white text-xs font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                     Export Excel
                 </button>
                 <button type="submit" name="format" value="csv" class="cursor-pointer min-h-10 px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">

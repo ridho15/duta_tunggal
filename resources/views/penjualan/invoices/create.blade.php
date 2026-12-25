@@ -19,7 +19,7 @@
             <div class="flex-1 min-w-[220px]">
                 <label class="block text-xs font-semibold text-gray-700 mb-1.5">Customer</label>
                 <select name="customer_id" data-searchable onchange="this.form.submit()"
-                    class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white">
+                    class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-white">
                     <option value="">Semua customer</option>
                     @foreach($customerFilterOptions as $opt)
                         <option value="{{ $opt['id'] }}" {{ (string)($customerId ?? '') === (string)$opt['id'] ? 'selected' : '' }}>{{ $opt['name'] }}</option>
@@ -41,7 +41,7 @@
             </div>
             <p class="text-sm text-gray-700">Belum ada SJ terbit yang siap ditagih.</p>
             <div class="pt-2">
-                <a href="{{ route('penjualan.sj.index') }}" class="inline-flex items-center gap-2 bg-[#0f766e] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#134e4a] transition">
+                <a href="{{ route('penjualan.sj.index') }}" class="inline-flex items-center gap-2 bg-[#c2410c] text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-[#7c2d12] transition">
                     Lihat Surat Jalan
                 </a>
             </div>
@@ -55,7 +55,7 @@
             {{-- SECTION 1: Pilih SO & Customer --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">1</span>
+                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#c2410c] font-black text-xs flex items-center justify-center">1</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Pilih Pesanan Penjualan (SO)</h2>
                     </div>
@@ -68,7 +68,7 @@
                         </label>
                         <select data-searchable
                             id="soSelect"
-                            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-800 focus:outline-none focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] bg-white"
+                            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-800 focus:outline-none focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] bg-white"
                             onchange="selectSO(this.value)"
                         >
                             <option value="">-- Pilih Pesanan Penjualan --</option>
@@ -94,7 +94,7 @@
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-gray-100">
                     <div class="flex items-center gap-3">
-                        <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">2</span>
+                        <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#c2410c] font-black text-xs flex items-center justify-center">2</span>
                         <div>
                             <h2 class="text-base font-bold text-gray-900">SJ yang Ditagih</h2>
                             <p class="text-xs text-gray-400">Harga diambil dari SO.</p>
@@ -117,7 +117,7 @@
                                         type="checkbox"
                                         name="surat_jalan_ids[]"
                                         value="{{ $sj->id }}"
-                                        class="sj-checkbox w-5 h-5 mt-0.5 rounded text-[#0f766e] focus:ring-[#0f766e]"
+                                        class="sj-checkbox w-5 h-5 mt-0.5 rounded text-[#c2410c] focus:ring-[#c2410c]"
                                         onchange="updateSelectedCount()"
                                     >
                                     <div class="flex-1 space-y-2">
@@ -161,7 +161,7 @@
             {{-- SECTION 3: Ketentuan Pembayaran & Biaya --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
                 <div class="flex items-center gap-3 pb-3 border-b border-gray-100">
-                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#0f766e] font-black text-xs flex items-center justify-center">3</span>
+                    <span class="w-7 h-7 rounded-full bg-emerald-100 text-[#c2410c] font-black text-xs flex items-center justify-center">3</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Jatuh Tempo & Ongkir</h2>
                     </div>
@@ -177,7 +177,7 @@
                             name="invoice_date"
                             value="{{ date('Y-m-d') }}"
                             required
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#c2410c]"
                         >
                     </div>
 
@@ -191,7 +191,7 @@
                             id="dueDateInput"
                             value="{{ date('Y-m-d', strtotime('+30 days')) }}"
                             required
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#c2410c]"
                         >
                     </div>
 
@@ -207,7 +207,7 @@
                                 value="0"
                                 oninput="handleOtherFeeInput(this.value)"
                                 placeholder="0"
-                                class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-xl text-sm font-mono font-medium text-gray-800 text-right focus:outline-none focus:border-[#0f766e]"
+                                class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-xl text-sm font-mono font-medium text-gray-800 text-right focus:outline-none focus:border-[#c2410c]"
                             >
                             <input type="hidden" name="other_fee" id="otherFeeInput" value="{{ (float) old('other_fee', 0) }}">
                         </div>
@@ -219,7 +219,7 @@
                         <div>
                             <label for="ppnModeSelect" class="block text-xs font-semibold text-gray-700 mb-1.5">PPN</label>
                             <select name="ppn_mode" id="ppnModeSelect" onchange="togglePpnExempt()"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#0f766e]">
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#c2410c]">
                                 <option value="so" @selected(old('ppn_mode', 'so') === 'so')>Sesuai SO</option>
                                 <option value="zero" @selected(old('ppn_mode') === 'zero')>0% (customer bebas PPN)</option>
                             </select>
@@ -228,7 +228,7 @@
                             <div>
                                 <label for="ppnExemptReason" class="block text-xs font-semibold text-gray-700 mb-1.5">Alasan PPN 0% <span class="text-red-500">*</span></label>
                                 <select name="ppn_exempt_reason" id="ppnExemptReason" onchange="togglePpnExempt()"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#0f766e]">
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 bg-white focus:outline-none focus:border-[#c2410c]">
                                     <option value="">-- Pilih alasan --</option>
                                     @foreach($ppnExemptReasons as $reason)
                                         <option value="{{ $reason }}" @selected(old('ppn_exempt_reason') === $reason)>{{ $reason }}</option>
@@ -239,7 +239,7 @@
                             <div id="ppnExemptNoteBox" @if(old('ppn_exempt_reason') !== 'Lainnya') style="display: none;" @endif>
                                 <label for="ppnExemptNote" class="block text-xs font-semibold text-gray-700 mb-1.5">Keterangan <span class="text-red-500">*</span></label>
                                 <input type="text" name="ppn_exempt_note" id="ppnExemptNote" maxlength="200" value="{{ old('ppn_exempt_note') }}"
-                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0f766e]">
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c2410c]">
                                 @error('ppn_exempt_note')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                             </div>
                         </div>
@@ -251,7 +251,7 @@
                             name="notes"
                             rows="2"
                             placeholder=""
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#0f766e]"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm text-gray-800 focus:outline-none focus:border-[#c2410c]"
                         ></textarea>
                     </div>
                 </div>
@@ -267,7 +267,7 @@
                     type="submit"
                     id="submitBtn"
                     disabled
-                    class="bg-[#0f766e] hover:bg-[#134e4a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2"
+                    class="bg-[#c2410c] hover:bg-[#7c2d12] disabled:bg-gray-300 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-sm transition flex items-center gap-2"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>

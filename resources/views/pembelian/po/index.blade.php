@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pesanan Pembelian (PO) – Starmed ERP')
+@section('title', 'Pesanan Pembelian (PO) – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -27,7 +27,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Pesanan Pembelian (PO)</span>
+                <span class="text-[#c2410c] font-bold">Pesanan Pembelian (PO)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Pesanan Pembelian</h1>
         </div>
@@ -35,7 +35,7 @@
             @accessRoute('pembelian.po.create')
             <a
                 href="{{ route('pembelian.po.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -52,7 +52,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:border-gray-300 transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Total Nilai PO</span>
-                <span class="p-2 bg-emerald-50 text-[#0f766e] rounded-lg">
+                <span class="p-2 bg-emerald-50 text-[#c2410c] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -133,10 +133,10 @@
             @foreach ($tabs as $key => $tabInfo)
                 <a
                     href="{{ route('pembelian.po.index', array_merge(request()->query(), ['tab' => $key, 'page' => 1])) }}"
-                    class="flex items-center gap-2 py-3 px-3.5 border-b-2 font-medium transition whitespace-nowrap {{ $activeTab === $key ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+                    class="flex items-center gap-2 py-3 px-3.5 border-b-2 font-medium transition whitespace-nowrap {{ $activeTab === $key ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
                 >
                     <span>{{ $tabInfo['label'] }}</span>
-                    <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === $key ? 'bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] font-bold' : 'bg-gray-100 text-gray-600' }}">
+                    <span class="px-2 py-0.5 text-xs rounded-full {{ $activeTab === $key ? 'bg-[#fff7ed] text-[#c2410c] border border-[#fed7aa] font-bold' : 'bg-gray-100 text-gray-600' }}">
                         {{ formatNumber($tabInfo['count']) }}
                     </span>
                 </a>
@@ -157,7 +157,7 @@
                             name="search"
                             value="{{ $search }}"
                             placeholder="No. PO, supplier, atau catatan"
-                            class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                            class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         />
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -260,14 +260,14 @@
                             $fulfillPct = $totalQty > 0 ? min(100, round(($receivedQty / $totalQty) * 100)) : 0;
                             $barColor = match(true) {
                                 $fulfillPct >= 100 => 'bg-emerald-500',
-                                $fulfillPct > 0 => 'bg-[#0f766e]',
+                                $fulfillPct > 0 => 'bg-[#c2410c]',
                                 default => 'bg-gray-300',
                             };
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             {{-- Nomor PO --}}
                             <td class="py-3.5 px-4 font-semibold text-gray-900 whitespace-nowrap">
-                                <a href="{{ route('pembelian.po.show', $po) }}" class="text-[#0f766e] hover:text-[#134e4a] hover:underline">
+                                <a href="{{ route('pembelian.po.show', $po) }}" class="text-[#c2410c] hover:text-[#7c2d12] hover:underline">
                                     {{ $po->po_number }}
                                 </a>
                                 @if ($po->is_asset)
@@ -339,7 +339,7 @@
                                 <div class="inline-flex items-center gap-1">
                                     <a
                                         href="{{ route('pembelian.po.show', $po) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Lihat Detail PO"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -414,7 +414,7 @@
                         <tr>
                             <td colspan="9" class="py-12 text-center text-gray-400">
                                 <div class="flex flex-col items-center justify-center">
-                                    <div class="w-16 h-16 bg-emerald-50 text-[#0f766e] rounded-2xl flex items-center justify-center mb-3">
+                                    <div class="w-16 h-16 bg-emerald-50 text-[#c2410c] rounded-2xl flex items-center justify-center mb-3">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
                                         </svg>
@@ -423,7 +423,7 @@
                                     @accessRoute('pembelian.po.create')
                                     <a
                                         href="{{ route('pembelian.po.create') }}"
-                                        class="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-lg shadow-sm transition"
+                                        class="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-semibold rounded-lg shadow-sm transition"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -485,7 +485,7 @@
                 </button>
                 <button
                     type="submit"
-                    class="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-lg text-xs font-bold shadow-sm transition"
+                    class="px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white rounded-lg text-xs font-bold shadow-sm transition"
                 >
                     Ya, Setujui Sekarang
                 </button>

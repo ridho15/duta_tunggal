@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Modal Tertahan di Stok · Starmed ERP')
+@section('title', 'Modal Tertahan di Stok · Nepelindo ERP')
 
 @php
     use App\Services\Reports\Center\SlowStockReport as SSR;
     $rp = fn ($v) => 'Rp ' . number_format(round((float) $v), 0, ',', '.');
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none';
     $total = collect($summary)->sum('value');
     $slowValue = $summary['never']['value'] + $summary['gt180']['value'] + $summary['91_180']['value'];
     $slowProducts = $summary['never']['products'] + $summary['gt180']['products'] + $summary['91_180']['products'];
@@ -18,7 +18,7 @@
     };
     $seesBranches = in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user());
     // Batang kelompok lambat = amber, laku = hijau (warna berarti, bukan hiasan)
-    $tone = ['never' => 'bg-amber-600', 'gt180' => 'bg-amber-500', '91_180' => 'bg-amber-400', '31_90' => 'bg-[#5eead4]', 'le30' => 'bg-[#0f766e]'];
+    $tone = ['never' => 'bg-amber-600', 'gt180' => 'bg-amber-500', '91_180' => 'bg-amber-400', '31_90' => 'bg-[#fdba74]', 'le30' => 'bg-[#c2410c]'];
 @endphp
 
 @section('content')
@@ -60,7 +60,7 @@
                 @endforeach
             </select>
         </label>
-        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Tampilkan</button>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Tampilkan</button>
     </form>
 
     @if ($total < 1)
@@ -72,7 +72,7 @@
             <div>
                 <h2 id="inti" class="text-xs font-semibold text-gray-600">Nilai stok sekarang {{ $rp($total) }}</h2>
                 <p class="mt-2 text-lg text-gray-900 leading-relaxed">
-                    <b class="tabular-nums {{ $slowValue > 0 ? 'text-amber-800' : 'text-[#134e4a]' }}">{{ $rp($slowValue) }}</b>
+                    <b class="tabular-nums {{ $slowValue > 0 ? 'text-amber-800' : 'text-[#7c2d12]' }}">{{ $rp($slowValue) }}</b>
                     ({{ number_format($slowValue / $total * 100, 1, ',', '.') }}% dari nilai stok) tertahan di {{ $slowProducts }} produk yang belum pernah terjual atau tidak terjual lebih dari 90 hari.
                 </p>
             </div>
@@ -81,7 +81,7 @@
                 @foreach (SSR::BUCKETS as $key => $label)
                     @php $v = $summary[$key]['value']; $sel = $bucket === $key; @endphp
                     <li>
-                        <a href="{{ $q(['kelompok' => $key]) }}" class="grid grid-cols-[1fr_auto] sm:grid-cols-[18rem_1fr_9rem] gap-x-3 gap-y-1 items-center rounded-xl px-2 py-1.5 text-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 {{ $sel ? 'bg-gray-50 font-bold' : '' }}" @if ($sel) aria-current="true" @endif>
+                        <a href="{{ $q(['kelompok' => $key]) }}" class="grid grid-cols-[1fr_auto] sm:grid-cols-[18rem_1fr_9rem] gap-x-3 gap-y-1 items-center rounded-xl px-2 py-1.5 text-sm hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 {{ $sel ? 'bg-gray-50 font-bold' : '' }}" @if ($sel) aria-current="true" @endif>
                             <span class="text-gray-800">{{ $label }} <span class="text-xs font-normal text-gray-600">({{ formatNumber($summary[$key]['products']) }} produk)</span></span>
                             <span class="order-last col-span-2 sm:col-span-1 sm:order-none h-2.5 rounded bg-gray-100 overflow-hidden" aria-hidden="true">
                                 <span class="block h-full {{ $tone[$key] }}" style="width: {{ $v / $total * 100 }}%"></span>
@@ -93,7 +93,7 @@
             </ul>
             <p class="text-xs text-gray-600">Ketuk salah satu kelompok untuk melihat daftar produknya.
                 @if ($bucket !== 'slow')
-                    <a href="{{ $q(['kelompok' => 'slow']) }}" class="font-bold text-[#0f766e] hover:underline underline-offset-2">Semua yang lebih dari 90 hari</a>
+                    <a href="{{ $q(['kelompok' => 'slow']) }}" class="font-bold text-[#c2410c] hover:underline underline-offset-2">Semua yang lebih dari 90 hari</a>
                 @endif
             </p>
         </section>

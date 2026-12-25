@@ -17,7 +17,7 @@
         <div class="flex items-center gap-2">
             <a
                 href="{{ route('kasir.pos.index') }}"
-                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#134e4a] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.8"></rect>

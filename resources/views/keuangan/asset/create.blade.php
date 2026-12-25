@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Registrasi Aset Tetap Baru – Starmed ERP')
+@section('title', 'Registrasi Aset Tetap Baru – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Registrasi Baru</span>
+                <span class="text-[#c2410c] font-bold">Registrasi Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Daftarkan Aset Tetap</h1>
         </div>
@@ -68,7 +68,7 @@
                         id="code"
                         value="{{ old('code', $autoCode) }}"
                         required
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         placeholder="AST-0001"
                     >
                 </div>
@@ -84,7 +84,7 @@
                         id="name"
                         value="{{ old('name') }}"
                         required
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         placeholder="Mesin Bor Duduk 16mm"
                     >
                 </div>
@@ -105,7 +105,7 @@
                     <select data-searchable
                         name="product_id"
                         id="product_id"
-                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                     >
                         <option value="">Tidak ditautkan</option>
                         @foreach ($products as $prd)
@@ -128,7 +128,7 @@
                             id="purchase_date"
                             value="{{ old('purchase_date', now()->toDateString()) }}"
                             required
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         >
                     </div>
                     <div>
@@ -141,7 +141,7 @@
                             id="usage_date"
                             value="{{ old('usage_date', now()->toDateString()) }}"
                             required
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         >
                     </div>
                 </div>
@@ -155,7 +155,7 @@
                         name="notes"
                         id="notes"
                         rows="3"
-                        class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         placeholder="No. seri, plat nomor, kondisi"
                     >{{ old('notes') }}</textarea>
                 </div>
@@ -180,7 +180,7 @@
                             value="{{ old('purchase_cost') ? number_format(old('purchase_cost'), 0, ',', '.') : '' }}"
                             oninput="handlePurchaseCostInput(this.value)"
                             required
-                            class="w-full pl-11 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base font-bold text-gray-900 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition font-mono"
+                            class="w-full pl-11 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base font-bold text-gray-900 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition font-mono"
                             placeholder="0"
                         >
                         <input
@@ -207,7 +207,7 @@
                             min="1"
                             max="50"
                             required
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         >
                     </div>
 
@@ -219,7 +219,7 @@
                             name="depreciation_method"
                             id="depreciation_method"
                             required
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         >
                             <option value="straight_line" {{ old('depreciation_method') === 'straight_line' ? 'selected' : '' }}>Garis Lurus (Straight Line)</option>
                             <option value="declining_balance" {{ old('depreciation_method') === 'declining_balance' ? 'selected' : '' }}>Saldo Menurun Ganda (Declining Balance)</option>
@@ -238,7 +238,7 @@
                         <button
                             type="button"
                             id="btnAuto5Percent"
-                            class="text-[11px] font-bold text-[#0f766e] hover:underline"
+                            class="text-[11px] font-bold text-[#c2410c] hover:underline"
                         >
                             Isi 5%
                         </button>
@@ -251,7 +251,7 @@
                             value="{{ old('salvage_value') ? number_format(old('salvage_value'), 0, ',', '.') : '0' }}"
                             oninput="handleSalvageValueInput(this.value)"
                             required
-                            class="w-full pl-11 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition font-mono"
+                            class="w-full pl-11 pr-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition font-mono"
                             placeholder="0"
                         >
                         <input
@@ -288,7 +288,7 @@
                             name="asset_coa_id"
                             id="asset_coa_id"
                             required
-                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                         >
                             <option value="">Pilih akun aset tetap</option>
                             @foreach ($assetCoas as $coa)
@@ -309,7 +309,7 @@
                                 name="accumulated_depreciation_coa_id"
                                 id="accumulated_depreciation_coa_id"
                                 required
-                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                             >
                                 <option value="">Pilih akun</option>
                                 @foreach ($accumulatedCoas as $coa)
@@ -328,7 +328,7 @@
                                 name="depreciation_expense_coa_id"
                                 id="depreciation_expense_coa_id"
                                 required
-                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                                class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                             >
                                 <option value="">Pilih akun</option>
                                 @foreach ($expenseCoas as $coa)
@@ -366,7 +366,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

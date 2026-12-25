@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Detail Nota Kredit {$creditNote->credit_note_number} – Starmed ERP")
+@section('title', "Detail Nota Kredit {$creditNote->credit_note_number} – Nepelindo ERP")
 
 @section('content')
 @php
@@ -18,7 +18,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('penjualan.credit-notes.index') }}" class="hover:text-gray-700 transition">Nota Kredit</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-mono">{{ $creditNote->credit_note_number }}</span>
+                <span class="text-[#c2410c] font-mono">{{ $creditNote->credit_note_number }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $creditNote->credit_note_number }}</h1>
@@ -102,7 +102,7 @@
                 <button
                     type="button"
                     @click="showIssueModal = true"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -166,7 +166,7 @@
         <div class="flex items-center justify-between max-w-xl mx-auto">
             {{-- Step 1: Draf --}}
             <div class="flex flex-col items-center flex-1">
-                <div class="w-9 h-9 rounded-full bg-[#0f766e] text-white flex items-center justify-center font-bold text-sm shadow-sm ring-4 ring-emerald-50">
+                <div class="w-9 h-9 rounded-full bg-[#c2410c] text-white flex items-center justify-center font-bold text-sm shadow-sm ring-4 ring-emerald-50">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
@@ -176,11 +176,11 @@
             </div>
 
             {{-- Divider Bar --}}
-            <div class="h-1 flex-1 mx-4 {{ $creditNote->isIssued() ? 'bg-[#0f766e]' : 'bg-gray-200' }} rounded"></div>
+            <div class="h-1 flex-1 mx-4 {{ $creditNote->isIssued() ? 'bg-[#c2410c]' : 'bg-gray-200' }} rounded"></div>
 
             {{-- Step 2: Terbit (Issued) --}}
             <div class="flex flex-col items-center flex-1">
-                <div class="w-9 h-9 rounded-full {{ $creditNote->isIssued() ? 'bg-[#0f766e] text-white ring-4 ring-emerald-50' : 'bg-gray-200 text-gray-500' }} flex items-center justify-center font-bold text-sm shadow-sm">
+                <div class="w-9 h-9 rounded-full {{ $creditNote->isIssued() ? 'bg-[#c2410c] text-white ring-4 ring-emerald-50' : 'bg-gray-200 text-gray-500' }} flex items-center justify-center font-bold text-sm shadow-sm">
                     @if ($creditNote->isIssued())
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -301,7 +301,7 @@
                     <span class="text-gray-400 block font-semibold mb-0.5">Invoice:</span>
                     <a
                         href="{{ route('penjualan.invoices.show', $creditNote->invoice_id) }}"
-                        class="text-[#0f766e] font-bold text-sm font-mono hover:underline inline-flex items-center gap-1"
+                        class="text-[#c2410c] font-bold text-sm font-mono hover:underline inline-flex items-center gap-1"
                     >
                         {{ $creditNote->invoice->invoice_number ?? '-' }}
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -463,7 +463,7 @@
                         <td colspan="4" class="py-3 px-4 text-right text-xs text-gray-600">Total Nilai Kredit:</td>
                         <td class="py-3 px-4 text-right font-bold">Rp {{ number_format((float) $creditNote->subtotal, 0, ',', '.') }}</td>
                         <td class="py-3 px-4 text-right font-bold">Rp {{ number_format((float) $creditNote->tax_amount, 0, ',', '.') }}</td>
-                        <td class="py-3 px-4 text-right font-black text-base text-[#0f766e]">Rp {{ number_format((float) $creditNote->total, 0, ',', '.') }}</td>
+                        <td class="py-3 px-4 text-right font-black text-base text-[#c2410c]">Rp {{ number_format((float) $creditNote->total, 0, ',', '.') }}</td>
                     </tr>
                 </tfoot>
             </table>
@@ -537,8 +537,8 @@
                     <tfoot class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 text-sm">
                         <tr>
                             <td colspan="4" class="py-3 px-4 text-right text-xs text-gray-600">Total Debit & Kredit:</td>
-                            <td class="py-3 px-4 text-right font-mono font-black text-[#0f766e]">Rp {{ number_format($totalDebit, 0, ',', '.') }}</td>
-                            <td class="py-3 px-4 text-right font-mono font-black text-[#0f766e]">Rp {{ number_format($totalCredit, 0, ',', '.') }}</td>
+                            <td class="py-3 px-4 text-right font-mono font-black text-[#c2410c]">Rp {{ number_format($totalDebit, 0, ',', '.') }}</td>
+                            <td class="py-3 px-4 text-right font-mono font-black text-[#c2410c]">Rp {{ number_format($totalCredit, 0, ',', '.') }}</td>
                         </tr>
                     </tfoot>
                 </table>
@@ -609,8 +609,8 @@
                         <legend class="block text-xs font-semibold text-gray-700 mb-1">Kelebihan Rp {{ number_format((float) $impact['excess'], 0, ',', '.') }} <span class="text-red-500">*</span></legend>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             @foreach (\App\Models\CreditNote::SETTLEMENT_LABELS as $value => $label)
-                                <label class="flex items-center gap-2 p-3 border rounded-lg text-sm cursor-pointer" :class="settlement === '{{ $value }}' ? 'border-[#0f766e] bg-emerald-50' : 'border-gray-300'">
-                                    <input type="radio" name="excess_settlement" value="{{ $value }}" x-model="settlement" required class="text-[#0f766e] focus:ring-[#0f766e]">
+                                <label class="flex items-center gap-2 p-3 border rounded-lg text-sm cursor-pointer" :class="settlement === '{{ $value }}' ? 'border-[#c2410c] bg-emerald-50' : 'border-gray-300'">
+                                    <input type="radio" name="excess_settlement" value="{{ $value }}" x-model="settlement" required class="text-[#c2410c] focus:ring-[#c2410c]">
                                     <span class="font-semibold text-gray-800">{{ $label }}</span>
                                 </label>
                             @endforeach
@@ -622,7 +622,7 @@
                         <div>
                             <label for="refund_coa_id" class="block text-xs font-semibold text-gray-700 mb-1">Dibayar dari kas/bank <span class="text-red-500">*</span></label>
                             <select id="refund_coa_id" name="refund_coa_id" :required="settlement === 'refund'" :disabled="settlement !== 'refund'"
-                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]">
                                 <option value="">Pilih akun</option>
                                 @foreach ($cashBankAccounts as $coa)
                                     <option value="{{ $coa->id }}" @selected((int) old('refund_coa_id') === $coa->id)>{{ $coa->code }} {{ $coa->name }}</option>
@@ -636,7 +636,7 @@
                         <div>
                             <label for="refund_note" class="block text-xs font-semibold text-gray-700 mb-1">Catatan pengembalian (opsional)</label>
                             <input id="refund_note" type="text" name="refund_note" maxlength="255" value="{{ old('refund_note') }}" :disabled="settlement !== 'refund'" placeholder="Transfer BCA 05/12"
-                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                                class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]">
                         </div>
                     </div>
                 @endif
@@ -650,7 +650,7 @@
                         name="tax_document_number"
                         value="{{ $creditNote->tax_document_number }}"
                         placeholder="NR-2026-0001"
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                     <span class="text-[11px] text-gray-400 mt-0.5 block">Bisa diisi setelah terbit.</span>
                 </div>
@@ -663,7 +663,7 @@
                         name="override_reason"
                         rows="2"
                         placeholder=""
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     ></textarea>
                 </div>
 
@@ -677,7 +677,7 @@
                     </button>
                     <button
                         type="submit"
-                        class="px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         Ya, Terbitkan Sekarang
                     </button>
@@ -721,7 +721,7 @@
                         name="tax_document_number"
                         value="{{ $creditNote->tax_document_number }}"
                         placeholder="NR-2026-0001"
-                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full text-sm border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -735,7 +735,7 @@
                     </button>
                     <button
                         type="submit"
-                        class="px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-lg shadow-sm transition"
+                        class="px-4 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-lg shadow-sm transition"
                     >
                         Simpan
                     </button>

@@ -17,6 +17,7 @@ class LegacyMigrateV1 extends Command
     protected $signature = 'legacy:migrasi-v1
         {--execute : Jalankan migrasi. Tanpa ini hanya pengecekan & rencana (tidak menulis data)}
         {--sumber=* : Sumber V1 (bawaan: inventory_cab, inventory)}
+        {--arsip-saja=* : Sumber V1 yang hanya disimpan utuh ke transaction_archives tanpa mengisi tabel aktif}
         {--keep-existing-master : Jangan timpa data master V2 yang sudah ada (aman untuk migrasi tambahan per cabang)}
         {--pertahankan-v2 : Pertahankan delta mutasi stok V2 non-opening dan qty_reserved dari stock_reservations}';
 
@@ -38,11 +39,12 @@ class LegacyMigrateV1 extends Command
         $keepExistingMaster = (bool) $this->option('keep-existing-master');
         $preserveV2 = (bool) $this->option('pertahankan-v2');
         $sources = $this->option('sumber') ?: ['inventory_cab', 'inventory'];
+        $archiveOnly = array_values(array_unique(array_filter(array_map('trim', $this->option('arsip-saja') ?: []))));
         // Cabang dulu, pusat terakhir: kode produk/customer/supplier yang sama di keduanya memakai data pusat.
         $ordered = array_intersect(['inventory_cab', 'inventory'], $sources);
         $sources = array_values(array_unique(array_merge($ordered, $sources)));
 
-        $this->line('Migrasi V1 → V2 (' . ($execute ? 'EKSEKUSI' : 'cek saja, tidak menulis data') . '), sumber: ' . implode(', ', $sources));
+        $this->line('Migrasi V1 → V2 (' . ($execute ? 'EKSEKUSI' : 'cek saja, tidak menulis data') . '), sumber: ' . implode(', ', $sources) . ($archiveOnly ? ' | arsip-saja: ' . implode(', ', $archiveOnly) : ''));
         $this->section('1. Pengecekan awal');
         $checks = $service->preflight($sources, $preserveV2);
         foreach ($checks as $c) {
@@ -56,7 +58,12 @@ class LegacyMigrateV1 extends Command
         }
 
         $this->section('2. Isi database V1');
-        foreach ($sources as $source) {
+        foreach (array_merge($sources, $archiveOnly) as $source) {
+            if (! $service->databaseExists($source)) {
+                $this->out("[GAGAL] Database sumber `{$source}` belum ada.");
+
+                return $this->finish(self::FAILURE, $execute);
+            }
             foreach ($service->sourceTableCounts($source) as $table => $count) {
                 $this->out(sprintf('  %-14s %-40s %12s baris', $source, $table, number_format($count, 0, ',', '.')));
             }
@@ -139,6 +146,23 @@ class LegacyMigrateV1 extends Command
 
         $this->section('5. Pencocokan V1 vs V2');
         $rows = $service->reconcile($sources);
+        if ($archiveOnly) {
+            $this->out("\n--- Arsip-saja (tidak masuk tabel aktif)");
+            foreach ($archiveOnly as $archSource) {
+                if (! $this->runStep("Arsip transaksi {$archSource}", 'legacy:import-transaction-archive', ['--source' => [$archSource], '--execute' => true])) {
+                    return $this->finish(self::FAILURE, $execute);
+                }
+                $res = $service->archiveAllTables($archSource, true);
+                $this->out("[OK   ] Arsip lengkap {$archSource}: " . count($res) . ' tabel lain, ' . number_format(array_sum(array_column($res, 'written')), 0, ',', '.') . ' baris');
+                foreach ($service->sourceTableCounts($archSource) as $tbl => $cnt) {
+                    $got = (int) \Illuminate\Support\Facades\DB::table('transaction_archives')
+                        ->where('source_name', $archSource)
+                        ->where('table_name', $service->archiveName($archSource, $tbl))
+                        ->count();
+                    $rows[] = ['area' => 'Arsip-saja', 'item' => "{$archSource}.{$tbl}", 'v1' => (string) $cnt, 'v2' => (string) $got, 'ok' => $cnt === $got, 'note' => ''];
+                }
+            }
+        }
         $bad = 0;
         foreach ($rows as $r) {
             $bad += $r['ok'] ? 0 : 1;

@@ -27,7 +27,7 @@
                 type="search"
                 x-model.debounce.150ms="search"
                 placeholder="invoice, kirim, approve"
-                class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none"
+                class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none"
             >
         </label>
         <div class="text-sm text-gray-700 lg:px-3" aria-live="polite">
@@ -35,20 +35,20 @@
             dari <span x-text="Number(allKeys.length).toLocaleString('id-ID')"></span> akses diizinkan
             <template x-if="mode === 'user'">
                 <span class="block text-xs text-gray-600">
-                    <span class="font-semibold text-[#0f766e]" x-text="'+' + Number(addedCount()).toLocaleString('id-ID') + ' ditambah'"></span>,
+                    <span class="font-semibold text-[#c2410c]" x-text="'+' + Number(addedCount()).toLocaleString('id-ID') + ' ditambah'"></span>,
                     <span class="font-semibold text-red-700" x-text="'-' + Number(revokedCount()).toLocaleString('id-ID') + ' dicabut'"></span> khusus user ini
                 </span>
             </template>
         </div>
         <div class="flex flex-wrap gap-2" x-show="!readonly">
-            <button type="button" @click="setAll(true)" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+            <button type="button" @click="setAll(true)" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                 Centang semua
             </button>
-            <button type="button" @click="setAll(false)" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+            <button type="button" @click="setAll(false)" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                 Kosongkan semua
             </button>
             <template x-if="mode === 'user'">
-                <button type="button" @click="resetToRole()" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+                <button type="button" @click="resetToRole()" class="cursor-pointer min-h-11 px-3 py-2 rounded-xl border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                     Samakan dengan peran
                 </button>
             </template>
@@ -58,7 +58,7 @@
     @if ($mode === 'user')
         <p class="text-xs text-gray-700 flex flex-wrap gap-x-4 gap-y-1">
             <span><span class="inline-block px-1.5 rounded bg-gray-100 border border-gray-300 font-semibold">Peran</span> ikut peran</span>
-            <span><span class="inline-block px-1.5 rounded bg-[#dcfce7] border border-[#5eead4] text-[#134e4a] font-semibold">+ Ditambah</span> khusus user ini</span>
+            <span><span class="inline-block px-1.5 rounded bg-[#dcfce7] border border-[#fdba74] text-[#7c2d12] font-semibold">+ Ditambah</span> khusus user ini</span>
             <span><span class="inline-block px-1.5 rounded bg-red-50 border border-red-300 text-red-800 font-semibold line-through">Dicabut</span> peran punya, user ini tidak</span>
         </p>
     @endif
@@ -66,7 +66,7 @@
     {{-- Status kosong pencarian --}}
     <div x-show="visibleSections().length === 0" x-cloak class="bg-white rounded-2xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-700">
         Tidak ada halaman atau tombol yang cocok dengan "<span class="font-semibold" x-text="search"></span>".
-        <button type="button" @click="search = ''" class="cursor-pointer ml-1 font-bold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">Tampilkan semua</button>
+        <button type="button" @click="search = ''" class="cursor-pointer ml-1 font-bold text-[#c2410c] underline underline-offset-2 hover:text-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">Tampilkan semua</button>
     </div>
 
     <template x-for="section in visibleSections()" :key="section.key">
@@ -78,7 +78,7 @@
                     <span x-show="section.note" class="block text-xs font-semibold text-amber-800 mt-0.5" x-text="section.note"></span>
                 </h2>
                 <div class="flex gap-2" x-show="!readonly">
-                    <button type="button" @click="setSection(section, true)" class="cursor-pointer min-h-9 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#0f766e] hover:bg-[#dcfce7] active:bg-[#99f6e4] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40" :aria-label="'Centang semua di ' + section.label">Centang semua</button>
+                    <button type="button" @click="setSection(section, true)" class="cursor-pointer min-h-9 px-2.5 py-1.5 rounded-lg text-xs font-bold text-[#c2410c] hover:bg-[#dcfce7] active:bg-[#fed7aa] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40" :aria-label="'Centang semua di ' + section.label">Centang semua</button>
                     <button type="button" @click="setSection(section, false)" class="cursor-pointer min-h-9 px-2.5 py-1.5 rounded-lg text-xs font-bold text-gray-700 hover:bg-gray-200 active:bg-gray-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400" :aria-label="'Kosongkan semua di ' + section.label">Kosongkan</button>
                 </div>
             </header>
@@ -89,7 +89,7 @@
                         <div class="md:w-56 shrink-0 flex items-start justify-between md:block gap-2">
                             <p class="text-sm font-bold text-gray-900" x-text="page.label"></p>
                             <button type="button" x-show="!readonly" @click="setPage(page, !pageAll(page))"
-                                class="cursor-pointer text-xs font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded"
+                                class="cursor-pointer text-xs font-semibold text-[#c2410c] underline underline-offset-2 hover:text-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded"
                                 :aria-label="(pageAll(page) ? 'Kosongkan semua aksi ' : 'Centang semua aksi ') + page.label"
                                 x-text="pageAll(page) ? 'Kosongkan baris' : 'Centang baris'"></button>
                         </div>
@@ -100,7 +100,7 @@
                                     :class="[chipClass(act.key), readonly ? 'cursor-not-allowed' : 'cursor-pointer', act.action === 'view' ? 'md:min-w-32' : '']"
                                 >
                                     <input type="checkbox"
-                                        class="h-4 w-4 rounded border-gray-400 text-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/40 disabled:cursor-not-allowed"
+                                        class="h-4 w-4 rounded border-gray-400 text-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/40 disabled:cursor-not-allowed"
                                         :checked="isAllowed(act.key)"
                                         :disabled="readonly"
                                         @change="toggle(page, act.key, $event.target.checked)">
@@ -153,9 +153,9 @@
                     },
                     chipClass(k) {
                         return {
-                            on: 'bg-[#f0fdfa] border-[#5eead4] text-[#134e4a]',
+                            on: 'bg-[#fff7ed] border-[#fdba74] text-[#7c2d12]',
                             role: 'bg-gray-50 border-gray-300 text-gray-900',
-                            added: 'bg-[#dcfce7] border-[#0f766e] text-[#134e4a]',
+                            added: 'bg-[#dcfce7] border-[#c2410c] text-[#7c2d12]',
                             revoked: 'bg-red-50 border-red-300 text-red-800',
                             off: 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50',
                         }[this.state(k)];

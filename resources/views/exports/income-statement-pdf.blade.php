@@ -168,7 +168,7 @@
     </table>
 
     <div class="footer">
-        <p>Dokumen ini dihasilkan secara otomatis oleh sistem ERP Starmed</p>
+        <p>Dokumen ini dihasilkan secara otomatis oleh sistem ERP Nepelindo</p>
     </div>
 </body>
 </html>

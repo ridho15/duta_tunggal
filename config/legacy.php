@@ -13,7 +13,7 @@
 return [
     'v1' => [
         // Prefiks nomor dokumen hasil migrasi agar tidak menampilkan kata "LEGACY" kepada pengguna.
-        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'MDL-'),
+        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'NPL-'),
         'archive_table' => 'transaction_archives',
         'sources' => [
             'inventory' => [
@@ -47,6 +47,22 @@ return [
                 'doc_tag' => 'MDL',
                 'cabang_id' => (int) env('LEGACY_V1_MEDALIN_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_MEDALIN_GUDANG_ID') ?: null,
+            ],
+            'nepelindo' => [
+                'label' => 'Nepelindo Cabang V1 aktif (nepelindo_v1, dtm_* + bak_*)',
+                'database' => env('LEGACY_V1_NEPELINDO_DB', 'nepelindo_v1'),
+                'prefix' => 'dtm',
+                'doc_tag' => 'NPL',
+                'cabang_id' => (int) env('LEGACY_V1_NEPELINDO_CABANG_ID') ?: null,
+                'warehouse_id' => (int) env('LEGACY_V1_NEPELINDO_GUDANG_ID') ?: null,
+            ],
+            'nepelindo_old' => [
+                'label' => 'Nepelindo V1 awal arsip-saja (nepelindo_old_v1, knr_*)',
+                'database' => env('LEGACY_V1_NEPELINDO_OLD_DB', 'nepelindo_old_v1'),
+                'prefix' => 'knr',
+                'doc_tag' => 'NPO',
+                'cabang_id' => null,
+                'warehouse_id' => null,
             ],
         ],
         // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:

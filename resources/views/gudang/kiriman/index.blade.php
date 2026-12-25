@@ -17,7 +17,7 @@
                 <select data-searchable
                     name="warehouse_id"
                     onchange="document.getElementById('warehouseForm').submit()"
-                    class="text-xs font-bold text-gray-800 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                    class="text-xs font-bold text-gray-800 bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                 >
                     @foreach($warehouses as $wh)
                         <option value="{{ $wh->id }}" {{ $currentWarehouseId == $wh->id ? 'selected' : '' }}>
@@ -41,7 +41,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="Cari no. DO / customer..."
-                    class="w-full h-11 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
+                    class="w-full h-11 border border-gray-200 rounded-xl px-3.5 text-xs text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-white"
                 >
             </div>
             <button type="submit" class="h-11 px-4 bg-gray-900 text-white rounded-xl text-xs font-bold hover:bg-black transition shadow-sm">
@@ -53,28 +53,28 @@
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold scrollbar-none">
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_stok', 'warehouse_id' => $currentWarehouseId]) }}"
-                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_stok' ? 'bg-[#0f766e] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_stok' ? 'bg-[#c2410c] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
                 Menunggu konfirmasi stok ({{ formatNumber($counts['menunggu_stok']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'siap_dicek', 'warehouse_id' => $currentWarehouseId]) }}"
-                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'siap_dicek' ? 'bg-[#0f766e] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'siap_dicek' ? 'bg-[#c2410c] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
                 Siap dicek ({{ formatNumber($counts['siap_dicek']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'menunggu_sj', 'warehouse_id' => $currentWarehouseId]) }}"
-                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_sj' ? 'bg-[#0f766e] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'menunggu_sj' ? 'bg-[#c2410c] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
                 Menunggu SJ ({{ formatNumber($counts['menunggu_sj']) }})
             </a>
 
             <a
                 href="{{ route('gudang.kiriman.index', ['tab' => 'terkirim', 'warehouse_id' => $currentWarehouseId]) }}"
-                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'terkirim' ? 'bg-[#0f766e] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-full whitespace-nowrap {{ $tab === 'terkirim' ? 'bg-[#c2410c] text-white shadow-sm' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50' }}"
             >
                 Terkirim hari ini ({{ formatNumber($counts['terkirim']) }})
             </a>
@@ -83,7 +83,7 @@
 
     {{-- Active Warehouse Label Pill --}}
     <div>
-        <span class="inline-flex items-center text-[11px] font-bold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-md px-2.5 py-1">
+        <span class="inline-flex items-center text-[11px] font-bold text-[#c2410c] bg-[#fff7ed] border border-[#fdba74] rounded-md px-2.5 py-1">
             {{ $activeWarehouse->name ?? 'Gudang cabang' }}
         </span>
     </div>
@@ -126,7 +126,7 @@
                             @csrf
                             <button
                                 type="submit"
-                                class="min-h-[44px] bg-[#0f766e] hover:bg-[#115e59] text-white px-4 py-2 rounded-xl font-semibold text-xs shadow-sm transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e]"
+                                class="min-h-[44px] bg-[#c2410c] hover:bg-[#9a3412] text-white px-4 py-2 rounded-xl font-semibold text-xs shadow-sm transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c2410c]"
                             >
                                 Konfirmasi stok
                             </button>
@@ -174,7 +174,7 @@
                         @accessRoute('gudang.kiriman.check')
                         <a
                             href="{{ route('gudang.kiriman.check', $do->id) }}"
-                            class="bg-[#0f766e] hover:bg-[#115e59] text-white px-4 py-2 rounded-xl font-semibold text-xs shadow-sm transition active:scale-[0.98]"
+                            class="bg-[#c2410c] hover:bg-[#9a3412] text-white px-4 py-2 rounded-xl font-semibold text-xs shadow-sm transition active:scale-[0.98]"
                         >
                             Mulai cek
                         </a>
@@ -201,7 +201,7 @@
         <a
             href="{{ route('gudang.kiriman.pickingList', ['warehouse_id' => $currentWarehouseId]) }}"
             target="_blank"
-            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0f766e] hover:text-[#134e4a] hover:underline"
+            class="inline-flex items-center gap-1.5 text-xs font-bold text-[#c2410c] hover:text-[#7c2d12] hover:underline"
         >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" stroke-width="2"></path>

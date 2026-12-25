@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'QC Pabrik – Starmed ERP')
+@section('title', 'QC Pabrik – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">QC Pabrik</span>
+                <span class="text-[#c2410c] font-bold">QC Pabrik</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">QC Pabrik</h1>
         </div>
@@ -107,7 +107,7 @@
                         name="search"
                         value="{{ request('search') }}"
                         placeholder="Cari no. QC, produk, SPK"
-                        class="w-full pl-9 pr-3 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full pl-9 pr-3 py-2 bg-gray-50/70 border border-gray-200 rounded-xl text-xs text-gray-800 placeholder-gray-400 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                     >
                 </div>
 
@@ -118,7 +118,7 @@
 
             {{-- Grup Kanan: Rentang Tanggal Terpadu & Tombol Aksi (Anti-Overlap) --}}
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                <div class="inline-flex items-center bg-gray-50/70 border border-gray-200 rounded-xl px-2 py-0.5 focus-within:bg-white focus-within:border-[#0f766e] focus-within:ring-1 focus-within:ring-[#0f766e] transition">
+                <div class="inline-flex items-center bg-gray-50/70 border border-gray-200 rounded-xl px-2 py-0.5 focus-within:bg-white focus-within:border-[#c2410c] focus-within:ring-1 focus-within:ring-[#c2410c] transition">
                     <input
                         type="date"
                         name="date_from"
@@ -138,7 +138,7 @@
 
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl transition shadow-xs whitespace-nowrap"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-xl transition shadow-xs whitespace-nowrap"
                     title="Filter"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -188,7 +188,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3 px-4 font-mono font-bold text-gray-900">
-                                <a href="{{ route('manufaktur.qc.show', $item) }}" class="text-[#0f766e] hover:underline">
+                                <a href="{{ route('manufaktur.qc.show', $item) }}" class="text-[#c2410c] hover:underline">
                                     {{ $item->qc_number }}
                                 </a>
                             </td>
@@ -259,7 +259,7 @@
                                 <div class="inline-flex items-center gap-1">
                                     <a
                                         href="{{ route('manufaktur.qc.show', $item) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

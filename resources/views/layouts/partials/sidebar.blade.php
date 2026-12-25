@@ -24,7 +24,7 @@
 
     $itemClass = function (bool $isActive) {
         if ($isActive) {
-            return 'nav-active flex items-center gap-3 px-2.5 py-2 min-h-11 xl:min-h-0 rounded-xl bg-[#f0fdfa] border border-[#99f6e4] text-[#134e4a] font-bold text-sm tracking-tight transition';
+            return 'nav-active flex items-center gap-3 px-2.5 py-2 min-h-11 xl:min-h-0 rounded-xl bg-[#fff7ed] border border-[#fed7aa] text-[#7c2d12] font-bold text-sm tracking-tight transition';
         }
         return 'flex items-center gap-3 px-2.5 py-2 min-h-11 xl:min-h-0 rounded-xl border border-transparent text-gray-700 hover:text-gray-900 hover:bg-gray-100/80 font-medium text-sm tracking-tight transition';
     };
@@ -38,8 +38,8 @@
     {{-- Header Logo --}}
     <div class="h-[50px] flex items-center justify-between px-4 border-b border-[#eef0f2] flex-shrink-0">
         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 no-underline">
-            <img src="{{ asset('logo_starmed.png') }}" alt="Starmed" class="h-7 w-auto object-contain">
-            <span class="text-[9px] font-bold text-[#0f766e] border border-[#5eead4] bg-[#f0fdfa] rounded px-1.5 py-0.2">ERP</span>
+            <span class="text-[15px] font-extrabold tracking-tight text-gray-900">NEPELINDO</span>
+            <span class="text-[9px] font-bold text-[#c2410c] border border-[#fdba74] bg-[#fff7ed] rounded px-1.5 py-0.2">ERP</span>
         </a>
 
         {{-- Mobile Close Button --}}
@@ -88,7 +88,7 @@
                 aria-autocomplete="list"
                 aria-expanded="false"
                 aria-controls="menuSearchList"
-                class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-[#5eead4] focus:ring-2 focus:ring-[#99f6e4] focus:outline-none"
+                class="w-full rounded-lg border border-gray-200 bg-gray-50 pl-8 pr-12 py-1.5 text-sm text-gray-900 placeholder:text-gray-500 focus:bg-white focus:border-[#fdba74] focus:ring-2 focus:ring-[#fed7aa] focus:outline-none"
                 aria-describedby="menuSearchHint"
             >
             <kbd id="menuSearchHint" class="hidden lg:inline absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-gray-500 border border-gray-200 rounded px-1">Ctrl K</kbd>
@@ -123,7 +123,7 @@
                     <span class="flex-1">Beranda</span>
                 @endif
                 @if (isset($tugasCount) && $tugasCount > 0)
-                    <span class="text-[11px] font-bold bg-[#0f766e] text-white rounded-full px-2 py-0.2">
+                    <span class="text-[11px] font-bold bg-[#c2410c] text-white rounded-full px-2 py-0.2">
                         {{ number_format((int) $tugasCount, 0, ',', '.') }}
                     </span>
                 @endif
@@ -134,7 +134,7 @@
         @if ($canAny(['penjualan.quotations.index', 'penjualan.so.index', 'penjualan.do.index', 'penjualan.sj.index', 'penjualan.schedules.index', 'penjualan.invoices.index', 'penjualan.coretax.index', 'penjualan.piutang.index', 'penjualan.receipts.index', 'penjualan.returns.index', 'penjualan.credit-notes.index', 'penjualan.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="penjualan" aria-expanded="true" aria-controls="nav-group-penjualan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Penjualan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -284,7 +284,7 @@
         @if ($canAny(['gudang.kiriman.index', 'gudang.retur-do.index', 'gudang.penerimaan.index', 'gudang.stok.index', 'gudang.transfer.index', 'gudang.opname.index', 'gudang.adjustment.index', 'gudang.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="gudang-stok" aria-expanded="true" aria-controls="nav-group-gudang-stok"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Gudang & Stok</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -383,7 +383,7 @@
         @if ($canAny(['manufaktur.bom.index', 'manufaktur.spk.index', 'manufaktur.material-issue.index', 'manufaktur.production.index', 'manufaktur.qc.index', 'manufaktur.pecah-satuan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="produksi-manufaktur" aria-expanded="true" aria-controls="nav-group-produksi-manufaktur"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Produksi & Manufaktur</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -450,7 +450,7 @@
         @if ($canAny(['pembelian.or.index', 'pembelian.po.index', 'pembelian.invoices.index', 'pembelian.cost-bills.index', 'pembelian.non-goods-bills.index', 'pembelian.payments.index', 'pembelian.returns.index', 'pembelian.laporan.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="pembelian" aria-expanded="true" aria-controls="nav-group-pembelian"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Pembelian</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -541,7 +541,7 @@
         @if ($canAny(['keuangan.payment-requests.index', 'keuangan.cashbank.index', 'keuangan.journal.index', 'keuangan.period.index', 'master.coa.index', 'keuangan.asset.index', 'laporan.financial.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="keuangan" aria-expanded="true" aria-controls="nav-group-keuangan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Keuangan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -642,7 +642,7 @@
         @if ($canAny(['master.products.index', 'master.customers.index', 'master.suppliers.index', 'master.cabang.index', 'master.gudang.index', 'master.kategori.index', 'master.satuan.index', 'master.kendaraan.index', 'master.mata-uang.index', 'master.pajak.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="master-data" aria-expanded="true" aria-controls="nav-group-master-data"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Master Data</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -749,7 +749,7 @@
         @if ($canAny(['settings.users.index', 'settings.approval-rules.index']))
             <div class="space-y-0.5">
                 <button type="button" data-nav-group="pengaturan" aria-expanded="true" aria-controls="nav-group-pengaturan"
-                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">
+                    class="w-full flex items-center justify-between gap-2 px-2.5 min-h-11 xl:min-h-9 rounded-lg text-[13px] font-semibold text-gray-700 hover:text-gray-900 hover:bg-gray-100 active:bg-gray-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
                     <span>Pengaturan</span>
                     <svg class="w-4 h-4 shrink-0 text-gray-500 transition-transform motion-reduce:transition-none" data-nav-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.06l3.71-3.83a.75.75 0 1 1 1.08 1.04l-4.25 4.39a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
                 </button>
@@ -797,7 +797,7 @@
 
     {{-- Footer Info --}}
     <div class="p-3 border-t border-[#eef0f2] text-xs text-gray-600 flex items-center justify-between gap-2">
-        <span>&copy; {{ date('Y') }} PT. Starmed Tunggal Indonesia</span>
+        <span>&copy; {{ date('Y') }} Duta Nepelindo Abadi</span>
         <span>v2.0</span>
     </div>
 </aside>
@@ -954,7 +954,7 @@
             list.querySelectorAll('[role=option]').forEach(el => {
                 const on = Number(el.dataset.index) === i;
                 el.setAttribute('aria-selected', on ? 'true' : 'false');
-                el.classList.toggle('bg-[#f0fdfa]', on);
+                el.classList.toggle('bg-[#fff7ed]', on);
                 if (on) el.scrollIntoView({ block: 'nearest' });
             });
             active = i;

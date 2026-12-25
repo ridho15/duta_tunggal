@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Retur Pembelian & Debit Note – Starmed ERP')
+@section('title', 'Retur Pembelian & Debit Note – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data>
@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-100 text-[#0f766e]">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-emerald-100 text-[#c2410c]">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 14 4 9l5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                         <path d="M4 9h10a6 6 0 0 1 0 12h-3" stroke-width="2" stroke-linecap="round"></path>
@@ -21,7 +21,7 @@
         </div>
         <div class="flex items-center gap-2">
             @accessRoute('pembelian.returns.create')
-            <a href="{{ route('pembelian.returns.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
+            <a href="{{ route('pembelian.returns.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
                 </svg>
@@ -35,7 +35,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total Nilai Retur Disetujui --}}
         <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center flex-shrink-0">
+            <div class="w-11 h-11 rounded-lg bg-emerald-50 text-[#c2410c] flex items-center justify-center flex-shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -114,10 +114,10 @@
                 @foreach ($tabs as $key => $info)
                     <a
                         href="{{ route('pembelian.returns.index', array_merge(request()->query(), ['tab' => $key, 'page' => 1])) }}"
-                        class="pb-2.5 px-3 whitespace-nowrap border-b-2 flex items-center gap-1.5 transition {{ $tab === $key ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+                        class="pb-2.5 px-3 whitespace-nowrap border-b-2 flex items-center gap-1.5 transition {{ $tab === $key ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
                     >
                         <span>{{ $info['label'] }}</span>
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === $key ? 'bg-emerald-100 text-[#0f766e]' : 'bg-gray-200 text-gray-600' }}">
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] {{ $tab === $key ? 'bg-emerald-100 text-[#c2410c]' : 'bg-gray-200 text-gray-600' }}">
                             {{ formatNumber($info['count']) }}
                         </span>
                     </a>
@@ -140,7 +140,7 @@
                                 name="q"
                                 value="{{ $search }}"
                                 placeholder="No. retur, supplier, atau GRN"
-                                class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
+                                class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] transition"
                             />
                             <svg class="w-4 h-4 absolute left-2.5 top-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -158,7 +158,7 @@
                 <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0">
                     <div>
                         <label class="block text-[11px] font-medium text-gray-600 mb-1">Periode Tanggal Retur</label>
-                        <div class="inline-flex items-center bg-gray-50 border border-gray-200 rounded-lg px-2 py-0.5 focus-within:border-[#0f766e] focus-within:ring-1 focus-within:ring-[#0f766e] transition">
+                        <div class="inline-flex items-center bg-gray-50 border border-gray-200 rounded-lg px-2 py-0.5 focus-within:border-[#c2410c] focus-within:ring-1 focus-within:ring-[#c2410c] transition">
                             <input
                                 type="date"
                                 name="start_date"
@@ -216,7 +216,7 @@
                         <tr class="hover:bg-gray-50/60 transition group">
                             {{-- No. Nota Retur --}}
                             <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
-                                <a href="{{ route('pembelian.returns.show', $ret->id) }}" class="text-[#0f766e] hover:text-[#134e4a] hover:underline font-bold">
+                                <a href="{{ route('pembelian.returns.show', $ret->id) }}" class="text-[#c2410c] hover:text-[#7c2d12] hover:underline font-bold">
                                     {{ $ret->nota_retur }}
                                 </a>
                                 @if ($ret->credit_note_number)
@@ -329,7 +329,7 @@
                                         <button
                                             type="button"
                                             onclick="openApproveModal({{ $ret->id }}, '{{ $ret->nota_retur }}')"
-                                            class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-[#0f766e] font-semibold rounded text-[11px] transition"
+                                            class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-[#c2410c] font-semibold rounded text-[11px] transition"
                                             title="Setujui Retur"
                                         >
                                             Setujui
@@ -416,7 +416,7 @@
             @csrf
             <div class="p-5">
                 <div class="flex items-center gap-3 mb-3">
-                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-[#0f766e] flex items-center justify-center flex-shrink-0">
+                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-[#c2410c] flex items-center justify-center flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -432,7 +432,7 @@
                     <textarea
                         name="approval_notes"
                         rows="2"
-                        class="w-full text-xs p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full text-xs p-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:bg-white focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         placeholder="Barang cacat sudah dicek"
                     ></textarea>
                 </div>
@@ -441,7 +441,7 @@
                 <button type="button" onclick="closeApproveModal()" class="px-3 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-800 transition">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-lg shadow-sm transition">
+                <button type="submit" class="px-4 py-1.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-semibold rounded-lg shadow-sm transition">
                     Ya, Setujui
                 </button>
             </div>

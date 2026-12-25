@@ -7,7 +7,7 @@
 
 @php
     $variantClasses = match ($variant) {
-        'highlight' => 'border border-[#99f6e4] bg-[#f0fdfa]',
+        'highlight' => 'border border-[#fed7aa] bg-[#fff7ed]',
         'solid' => 'border border-gray-200 bg-white',
         'warning' => 'border border-[#fcd34d] bg-[#fffbeb]',
         'danger' => 'border border-[#fecaca] bg-[#fef2f2]',
@@ -15,14 +15,14 @@
     };
 
     $labelColor = match ($variant) {
-        'highlight' => 'text-[#0f766e]',
+        'highlight' => 'text-[#c2410c]',
         'warning' => 'text-[#92400e]',
         'danger' => 'text-[#b91c1c]',
         default => 'text-gray-500',
     };
 
     $valueColor = match ($variant) {
-        'highlight' => 'text-[#134e4a]',
+        'highlight' => 'text-[#7c2d12]',
         'warning' => 'text-[#92400e]',
         'danger' => 'text-[#b91c1c]',
         default => 'text-gray-900',

@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #0f766e;
+            border-bottom: 2px solid #c2410c;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #0f766e;
+            color: #c2410c;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -119,13 +119,13 @@
         }
 
         .details-table th {
-            background-color: #0f766e;
+            background-color: #c2410c;
             color: #ffffff;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 8px;
-            border: 1px solid #0f766e;
+            border: 1px solid #c2410c;
             text-align: left;
         }
 
@@ -194,10 +194,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
+                <div class="company-name">DUTA NEPELINDO ABADI</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: finance@medalin.co.id
+                    Telp: (031) 8971234 &bull; Email: DutaNepelKenari@gmail.com
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -228,15 +228,15 @@
                 </div>
             </td>
             <td style="width: 48%;">
-                <div class="flow-card" style="border-left: 3px solid #0f766e;">
-                    <div class="flow-card-title" style="color: #0f766e;">2. Penerima Dana (Rekening Tujuan)</div>
+                <div class="flow-card" style="border-left: 3px solid #c2410c;">
+                    <div class="flow-card-title" style="color: #c2410c;">2. Penerima Dana (Rekening Tujuan)</div>
                     <div style="font-size: 11px; font-weight: bold; color: #1e293b;">
                         {{ $transfer->toCoa?->name ?? '-' }}
                     </div>
                     <div style="font-size: 9px; color: #64748b; font-family: monospace;">
                         Kode Akun: {{ $transfer->toCoa?->code }}
                     </div>
-                    <div style="margin-top: 6px; font-size: 9.5px; color: #0f766e; font-weight: bold;">
+                    <div style="margin-top: 6px; font-size: 9.5px; color: #c2410c; font-weight: bold;">
                         Penambahan Saldo: Rp {{ number_format($transfer->amount, 2, ',', '.') }}
                     </div>
                 </div>
@@ -286,7 +286,7 @@
         <tfoot>
             <tr class="total-row">
                 <td colspan="2" style="text-align: right; text-transform: uppercase;">Total Kas/Bank yang Dikeluarkan:</td>
-                <td style="text-align: right; color: #0f766e; font-size: 11px;">
+                <td style="text-align: right; color: #c2410c; font-size: 11px;">
                     Rp {{ number_format($totalPengurangan, 2, ',', '.') }}
                 </td>
             </tr>
@@ -334,7 +334,7 @@
     </table>
 
     <div style="margin-top: 15px; font-size: 8px; color: #a0aec0; text-align: right;">
-        Dicetak secara otomatis oleh Starmed ERP pada {{ now()->translatedFormat('d F Y H:i:s') }}
+        Dicetak secara otomatis oleh Nepelindo ERP pada {{ now()->translatedFormat('d F Y H:i:s') }}
     </div>
 </body>
 </html>

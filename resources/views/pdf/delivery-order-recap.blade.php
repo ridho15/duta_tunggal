@@ -81,7 +81,7 @@
 
     <div class="header">
         <h1>REKAP DELIVERY ORDER</h1>
-        <p>PT. Starmed Tunggal Indonesia &mdash; Laporan Pengiriman per Driver</p>
+        <p>Duta Nepelindo Abadi &mdash; Laporan Pengiriman per Driver</p>
     </div>
 
     <div class="meta-info">
@@ -200,7 +200,7 @@
     </div>
 
     <div class="footer">
-        Dokumen ini dicetak secara otomatis oleh sistem ERP Starmed &mdash; {{ now()->format('d/m/Y H:i:s') }}
+        Dokumen ini dicetak secara otomatis oleh sistem ERP Nepelindo &mdash; {{ now()->format('d/m/Y H:i:s') }}
     </div>
 
 </body>

@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Bypass · Starmed ERP')
+@section('title', 'Laporan Bypass · Nepelindo ERP')
 
 @php
     use App\Services\Reports\Center\OverrideReport as OR_;
     $rp = fn ($v) => 'Rp ' . number_format(round((float) $v), 0, ',', '.');
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none';
     $seesBranches = in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user());
 @endphp
 
@@ -50,7 +50,7 @@
                 </select>
             </label>
         @endif
-        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Tampilkan</button>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Tampilkan</button>
     </form>
 
     @if ($errors->any())
@@ -76,7 +76,7 @@
                         <div class="text-gray-800">{{ OR_::kindLabel($r->kind) }}</div>
                         <div class="flex justify-between gap-3">
                             @if ($url)
-                                <a href="{{ $url }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2">{{ $doc }}</a>
+                                <a href="{{ $url }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2">{{ $doc }}</a>
                             @else
                                 <span class="font-semibold text-gray-900">{{ $doc }}</span>
                             @endif
@@ -108,7 +108,7 @@
                                 <td class="px-4 py-2.5 text-gray-800">{{ OR_::kindLabel($r->kind) }}</td>
                                 <td class="px-4 py-2.5 whitespace-nowrap">
                                     @if ($url)
-                                        <a href="{{ $url }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">{{ $doc }}</a>
+                                        <a href="{{ $url }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">{{ $doc }}</a>
                                     @else
                                         <span class="font-semibold text-gray-900">{{ $doc }}</span>
                                     @endif

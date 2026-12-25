@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Pengguna Baru – Starmed ERP')
+@section('title', 'Tambah Pengguna Baru – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto pb-12">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('settings.users.index') }}" class="hover:text-gray-700">Pengguna & Peran</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Tambah Baru</span>
+                <span class="text-[#c2410c] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Pengguna</h1>
         </div>
@@ -64,7 +64,7 @@
                         value="{{ old('first_name') }}"
                         required
                         placeholder="Budi"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('first_name') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('first_name') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('first_name')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -78,7 +78,7 @@
                         name="last_name"
                         value="{{ old('last_name') }}"
                         placeholder="Pratama"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                 </div>
 
@@ -90,7 +90,7 @@
                         value="{{ old('username') }}"
                         required
                         placeholder="budipratama"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('username') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('username') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('username')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -104,8 +104,8 @@
                         name="email"
                         value="{{ old('email') }}"
                         required
-                        placeholder="budi@medalin.co.id"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('email') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        placeholder="budi@nepelindov2.kenari12.com"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('email') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('email')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -119,7 +119,7 @@
                         name="telepon"
                         value="{{ old('telepon') }}"
                         placeholder="081234567890"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                 </div>
 
@@ -131,7 +131,7 @@
                         value="{{ old('posisi') }}"
                         required
                         placeholder="Kepala Gudang"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('posisi') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('posisi') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('posisi')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -146,7 +146,7 @@
                         required
                         minlength="6"
                         placeholder="Minimal 6 karakter"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('password') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('password') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('password')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -161,7 +161,7 @@
                         required
                         minlength="6"
                         placeholder="Ulangi password login"
-                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e] transition"
+                        class="w-full px-3.5 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                 </div>
             </div>
@@ -176,7 +176,7 @@
                 <div class="flex items-center gap-2">
                     <label class="relative inline-flex items-center cursor-pointer">
                         <input type="checkbox" name="status" value="1" class="sr-only peer" {{ old('status', '1') == '1' ? 'checked' : '' }}>
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0f766e]"></div>
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#c2410c]"></div>
                         <span class="ml-2 text-xs font-semibold text-gray-700">Akun Aktif</span>
                     </label>
                 </div>
@@ -194,13 +194,13 @@
                     $oldRoles = (array) old('roles', []);
                 @endphp
                 @foreach ($roles as $r)
-                    <label class="flex items-start gap-3 p-3 rounded-xl border border-gray-200 hover:bg-gray-50/80 cursor-pointer transition has-[:checked]:border-[#0f766e] has-[:checked]:bg-emerald-50/50">
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-gray-200 hover:bg-gray-50/80 cursor-pointer transition has-[:checked]:border-[#c2410c] has-[:checked]:bg-emerald-50/50">
                         <input
                             type="checkbox"
                             name="roles[]"
                             value="{{ $r->name }}"
                             @disabled(! \App\Support\Access::canManageRoles())
-                            class="mt-0.5 rounded text-[#0f766e] focus:ring-[#0f766e]"
+                            class="mt-0.5 rounded text-[#c2410c] focus:ring-[#c2410c]"
                             {{ in_array($r->name, $oldRoles) ? 'checked' : '' }}
                         >
                         <div class="text-xs">
@@ -226,15 +226,15 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-2">Akses Kelola <span class="text-rose-500">*</span></label>
                 <div class="flex flex-wrap gap-4">
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
-                        <input type="checkbox" name="manage_type[]" value="all" class="rounded text-[#0f766e] focus:ring-[#0f766e]" {{ in_array('all', $oldManage) ? 'checked' : '' }}>
+                        <input type="checkbox" name="manage_type[]" value="all" class="rounded text-[#c2410c] focus:ring-[#c2410c]" {{ in_array('all', $oldManage) ? 'checked' : '' }}>
                         <span>Semua cabang / gudang</span>
                     </label>
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
-                        <input type="checkbox" name="manage_type[]" value="cabang" class="rounded text-[#0f766e] focus:ring-[#0f766e]" {{ in_array('cabang', $oldManage) ? 'checked' : '' }}>
+                        <input type="checkbox" name="manage_type[]" value="cabang" class="rounded text-[#c2410c] focus:ring-[#c2410c]" {{ in_array('cabang', $oldManage) ? 'checked' : '' }}>
                         <span>Cabang Tertentu</span>
                     </label>
                     <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700">
-                        <input type="checkbox" name="manage_type[]" value="warehouse" class="rounded text-[#0f766e] focus:ring-[#0f766e]" {{ in_array('warehouse', $oldManage) ? 'checked' : '' }}>
+                        <input type="checkbox" name="manage_type[]" value="warehouse" class="rounded text-[#c2410c] focus:ring-[#c2410c]" {{ in_array('warehouse', $oldManage) ? 'checked' : '' }}>
                         <span>Gudang Tertentu</span>
                     </label>
                 </div>
@@ -280,7 +280,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl transition shadow-xs active:scale-[0.98]"
+                class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-xl transition shadow-xs active:scale-[0.98]"
             >
                 Simpan
             </button>

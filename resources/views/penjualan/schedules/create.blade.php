@@ -51,7 +51,7 @@
         {{-- Section 1: Informasi Jadwal & Cabang --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                 Jadwal & Cabang
             </h2>
 
@@ -63,7 +63,7 @@
                         type="text"
                         name="schedule_number"
                         value="{{ old('schedule_number', $defaultScheduleNumber) }}"
-                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-800 focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono font-semibold text-gray-800 focus:outline-none focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -75,7 +75,7 @@
                         name="scheduled_date"
                         value="{{ old('scheduled_date', now()->format('Y-m-d\TH:i')) }}"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -91,16 +91,16 @@
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                     Metode & Armada
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="openQuickDriverModal()" class="text-xs text-[#0f766e] hover:underline font-bold flex items-center gap-1">
+                    <button type="button" onclick="openQuickDriverModal()" class="text-xs text-[#c2410c] hover:underline font-bold flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         Tambah Driver
                     </button>
                     <span class="text-gray-300">|</span>
-                    <button type="button" onclick="openQuickVehicleModal()" class="text-xs text-[#0f766e] hover:underline font-bold flex items-center gap-1">
+                    <button type="button" onclick="openQuickVehicleModal()" class="text-xs text-[#c2410c] hover:underline font-bold flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
                         Tambah Kendaraan
                     </button>
@@ -112,7 +112,7 @@
                 <label class="block text-xs font-semibold text-gray-700 mb-2">Moda Pengiriman <span class="text-red-500">*</span></label>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <label class="relative flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition method-card" id="card_internal">
-                        <input type="radio" name="delivery_method" value="internal" {{ old('delivery_method', 'internal') === 'internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('internal')" class="text-[#0f766e] focus:ring-[#0f766e]">
+                        <input type="radio" name="delivery_method" value="internal" {{ old('delivery_method', 'internal') === 'internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('internal')" class="text-[#c2410c] focus:ring-[#c2410c]">
                         <div class="ml-3">
                             <span class="block text-xs font-bold text-gray-900">Internal (Armada PT)</span>
                             <span class="block text-[11px] text-gray-500">Driver & truk perusahaan</span>
@@ -120,7 +120,7 @@
                     </label>
 
                     <label class="relative flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition method-card" id="card_kurir_internal">
-                        <input type="radio" name="delivery_method" value="kurir_internal" {{ old('delivery_method') === 'kurir_internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('kurir_internal')" class="text-[#0f766e] focus:ring-[#0f766e]">
+                        <input type="radio" name="delivery_method" value="kurir_internal" {{ old('delivery_method') === 'kurir_internal' ? 'checked' : '' }} onchange="toggleDeliveryMethod('kurir_internal')" class="text-[#c2410c] focus:ring-[#c2410c]">
                         <div class="ml-3">
                             <span class="block text-xs font-bold text-gray-900">Kurir Internal</span>
                             <span class="block text-[11px] text-gray-500">Motor / kurir toko</span>
@@ -128,7 +128,7 @@
                     </label>
 
                     <label class="relative flex items-center p-3 border rounded-xl cursor-pointer hover:bg-gray-50 transition method-card" id="card_ekspedisi">
-                        <input type="radio" name="delivery_method" value="ekspedisi" {{ old('delivery_method') === 'ekspedisi' ? 'checked' : '' }} onchange="toggleDeliveryMethod('ekspedisi')" class="text-[#0f766e] focus:ring-[#0f766e]">
+                        <input type="radio" name="delivery_method" value="ekspedisi" {{ old('delivery_method') === 'ekspedisi' ? 'checked' : '' }} onchange="toggleDeliveryMethod('ekspedisi')" class="text-[#c2410c] focus:ring-[#c2410c]">
                         <div class="ml-3">
                             <span class="block text-xs font-bold text-gray-900">Ekspedisi Pihak Ketiga</span>
                             <span class="block text-[11px] text-gray-500">JNE, Dakota, Lalamove, Kargo</span>
@@ -165,7 +165,7 @@
                         name="driver_name"
                         value="{{ old('driver_name') }}"
                         placeholder="J&T Cargo"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -176,7 +176,7 @@
                         name="vehicle_info"
                         value="{{ old('vehicle_info') }}"
                         placeholder="GranMax Box B 9123 XYZ"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -187,7 +187,7 @@
                         name="tracking_number"
                         value="{{ old('tracking_number') }}"
                         placeholder="CGK88291024"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]"
                     >
                 </div>
             </div>
@@ -198,14 +198,14 @@
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <div>
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                         Muatan (SJ & DO)
                     </h2>
                     <p class="text-[11px] text-gray-500 mt-0.5">
                         Pilih SJ atau DO yang ikut jadwal ini.
                     </p>
                 </div>
-                <div class="text-xs font-bold text-[#0f766e]">
+                <div class="text-xs font-bold text-[#c2410c]">
                     <span id="selectedCountText">0</span> Dokumen Dipilih
                 </div>
             </div>
@@ -215,7 +215,7 @@
                 {{-- Daftar Surat Jalan Siap Kirim --}}
                 <div>
                     <h3 class="text-xs font-bold text-gray-800 mb-2 flex items-center gap-1.5">
-                        <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke-width="2"></path>
                             <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="2"></rect>
                             <path d="m9 14 2 2 4-4" stroke-width="2" stroke-linecap="round"></path>
@@ -238,7 +238,7 @@
                                             value="{{ $sj->id }}"
                                             {{ in_array($sj->id, old('surat_jalan_ids', [])) ? 'checked' : '' }}
                                             onchange="updateSelectedCount()"
-                                            class="doc-checkbox text-[#0f766e] focus:ring-[#0f766e] rounded"
+                                            class="doc-checkbox text-[#c2410c] focus:ring-[#c2410c] rounded"
                                         >
                                         <div>
                                             <div class="font-bold text-xs text-gray-900">{{ $sj->sj_number }}</div>
@@ -286,7 +286,7 @@
                                             value="{{ $do->id }}"
                                             {{ in_array($do->id, old('delivery_order_ids', [])) ? 'checked' : '' }}
                                             onchange="updateSelectedCount()"
-                                            class="doc-checkbox text-[#0f766e] focus:ring-[#0f766e] rounded"
+                                            class="doc-checkbox text-[#c2410c] focus:ring-[#c2410c] rounded"
                                         >
                                         <div>
                                             <div class="font-bold text-xs text-gray-900">{{ $do->do_number }}</div>
@@ -316,14 +316,14 @@
         {{-- Section 4: Catatan Pengiriman --}}
         <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
             <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                 Catatan untuk Driver
             </h2>
             <textarea
                 name="notes"
                 rows="3"
                 placeholder=""
-                class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]"
+                class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]"
             >{{ old('notes') }}</textarea>
         </div>
 
@@ -337,7 +337,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-2"
+                class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white rounded-xl text-xs font-bold shadow-md transition flex items-center gap-2"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M5 13l4 4L19 7" stroke-width="2.2" stroke-linecap="round"></path>
@@ -362,20 +362,20 @@
         <div class="space-y-3">
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Nama Driver <span class="text-red-500">*</span></label>
-                <input type="text" id="quick_driver_name" placeholder="Budi Santoso" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]">
+                <input type="text" id="quick_driver_name" placeholder="Budi Santoso" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Telepon / WhatsApp</label>
-                <input type="text" id="quick_driver_phone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]">
+                <input type="text" id="quick_driver_phone" placeholder="08xxxxxxxxxx" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">No. SIM / Lisensi</label>
-                <input type="text" id="quick_driver_license" placeholder="SIM B1 / B2 Umum" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]">
+                <input type="text" id="quick_driver_license" placeholder="SIM B1 / B2 Umum" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]">
             </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" onclick="closeQuickDriverModal()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition">Batal</button>
-            <button type="button" onclick="submitQuickDriver()" class="px-4 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-xs font-bold shadow-sm transition">Simpan Driver</button>
+            <button type="button" onclick="submitQuickDriver()" class="px-4 py-1.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white rounded-xl text-xs font-bold shadow-sm transition">Simpan Driver</button>
         </div>
     </div>
 </div>
@@ -394,11 +394,11 @@
         <div class="space-y-3">
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Nomor Plat Polisi <span class="text-red-500">*</span></label>
-                <input type="text" id="quick_vehicle_plate" placeholder="B 1234 ABC" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs uppercase focus:outline-none focus:border-[#0f766e]">
+                <input type="text" id="quick_vehicle_plate" placeholder="B 1234 ABC" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs uppercase focus:outline-none focus:border-[#c2410c]">
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Jenis Kendaraan</label>
-                <select id="quick_vehicle_type" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e] bg-white">
+                <select id="quick_vehicle_type" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c] bg-white">
                     <option value="Truck Engkel">Truck Engkel</option>
                     <option value="Truck CDD">Truck CDD (Double)</option>
                     <option value="Pickup">Pickup</option>
@@ -408,12 +408,12 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">Kapasitas Muatan</label>
-                <input type="text" id="quick_vehicle_capacity" placeholder="4 ton / 8 m3" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#0f766e]">
+                <input type="text" id="quick_vehicle_capacity" placeholder="4 ton / 8 m3" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#c2410c]">
             </div>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
             <button type="button" onclick="closeQuickVehicleModal()" class="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-xs font-bold transition">Batal</button>
-            <button type="button" onclick="submitQuickVehicle()" class="px-4 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-xs font-bold shadow-sm transition">Simpan Kendaraan</button>
+            <button type="button" onclick="submitQuickVehicle()" class="px-4 py-1.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white rounded-xl text-xs font-bold shadow-sm transition">Simpan Kendaraan</button>
         </div>
     </div>
 </div>

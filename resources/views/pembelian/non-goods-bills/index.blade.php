@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Tagihan Non-Barang · Starmed ERP')
+@section('title', 'Tagihan Non-Barang · Nepelindo ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
     $tone = ['Belum dibayar' => 'bg-amber-50 text-amber-900 border-amber-300', 'Dibayar sebagian' => 'bg-amber-50 text-amber-900 border-amber-300',
-        'Lunas' => 'bg-[#f0fdfa] text-[#134e4a] border-[#5eead4]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
+        'Lunas' => 'bg-[#fff7ed] text-[#7c2d12] border-[#fdba74]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
     $tabs = ['semua' => 'Semua'] + \App\Http\Controllers\Pembelian\NonGoodsBillController::TABS;
     $activeTab = $tab ?? 'semua';
     $canImport = \App\Support\Access::canImport() && \App\Support\Access::allowsRoute('pembelian.non-goods-bills.store');
@@ -22,7 +22,7 @@
         @accessRoute('pembelian.non-goods-bills.create')
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('pembelian.non-goods-bills.create', ['jenis' => 'opening']) }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Saldo awal hutang</a>
-                <a href="{{ route('pembelian.non-goods-bills.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+                <a href="{{ route('pembelian.non-goods-bills.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
                     Buat tagihan
                 </a>
@@ -34,9 +34,9 @@
 
     @if ($canImport)
         <details class="group rounded-xl border border-gray-200 bg-white text-sm" @if (session('import_errors')) open @endif>
-            <summary class="cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+            <summary class="cursor-pointer list-none flex items-center justify-between gap-2 px-4 py-2.5 rounded-xl hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                 <span class="font-bold text-gray-800">Import dari Excel (tagihan &amp; saldo awal)</span>
-                <span class="text-xs font-semibold text-[#0f766e]"><span class="group-open:hidden">Buka</span><span class="hidden group-open:inline">Tutup</span></span>
+                <span class="text-xs font-semibold text-[#c2410c]"><span class="group-open:hidden">Buka</span><span class="hidden group-open:inline">Tutup</span></span>
             </summary>
             <div class="px-4 pb-4 pt-2 border-t border-gray-100 space-y-3">
                 <p class="text-xs text-gray-700">Satu baris = satu tagihan. Kolom <b>Jenis</b> diisi <b>Tagihan</b> (dijurnal ke akun di Kode Akun) atau <b>Saldo Awal</b> (sisa hutang per vendor, tanpa jurnal, Kode Akun dikosongkan). Kalau ada baris yang salah, tidak ada yang disimpan.</p>
@@ -45,7 +45,7 @@
                     <label class="text-xs font-semibold text-gray-700 min-w-0">File Excel
                         <input type="file" name="file" required accept=".xlsx,.xls,.csv" class="mt-1 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-xs file:font-bold">
                     </label>
-                    <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-lg bg-[#0f766e] text-white text-xs font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Import</button>
+                    <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-lg bg-[#c2410c] text-white text-xs font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Import</button>
                     <a href="{{ route('pembelian.non-goods-bills.import-template') }}" class="min-h-10 inline-flex items-center px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Unduh template</a>
                 </form>
                 @error('file')<p class="text-xs font-semibold text-red-700" role="alert">{{ $message }}</p>@enderror
@@ -61,9 +61,9 @@
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('pembelian.non-goods-bills.index', ['tab' => $key === 'semua' ? null : $key, 'q' => $search ?: null]) }}"
-               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded-t {{ $activeTab === $key ? 'border-[#0f766e] text-[#134e4a] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
+               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded-t {{ $activeTab === $key ? 'border-[#c2410c] text-[#7c2d12] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($activeTab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#0f766e]' : 'text-gray-500' }}">{{ formatNumber($counts[$key] ?? 0) }}</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $activeTab === $key ? 'text-[#c2410c]' : 'text-gray-500' }}">{{ formatNumber($counts[$key] ?? 0) }}</span>
             </a>
         @endforeach
     </nav>
@@ -72,7 +72,7 @@
         @if ($tab)<input type="hidden" name="tab" value="{{ $tab }}">@endif
         <label for="ngb-q" class="sr-only">Cari tagihan</label>
         <input id="ngb-q" type="search" name="q" value="{{ $search }}" placeholder="No. tagihan, kode atau nama vendor"
-               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none">
+               class="flex-1 min-w-0 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
     </form>
 
@@ -81,7 +81,7 @@
             <div class="p-10 text-center text-sm text-gray-700 space-y-2">
                 @if ($search !== '')
                     <p>Tidak ada tagihan yang cocok dengan "{{ $search }}".</p>
-                    <a href="{{ route('pembelian.non-goods-bills.index', ['tab' => $tab]) }}" class="font-bold text-[#0f766e] hover:underline underline-offset-2">Hapus pencarian</a>
+                    <a href="{{ route('pembelian.non-goods-bills.index', ['tab' => $tab]) }}" class="font-bold text-[#c2410c] hover:underline underline-offset-2">Hapus pencarian</a>
                 @elseif ($activeTab !== 'semua')
                     <p>Tidak ada tagihan berstatus "{{ $tabs[$activeTab] }}". Coba tab lain.</p>
                 @else
@@ -94,7 +94,7 @@
                     @php $label = $b->statusLabel(); $overdue = ! $b->isCancelled() && $label !== 'Lunas' && $b->due_date?->isPast(); @endphp
                     <li class="p-4 space-y-1">
                         <div class="flex items-start justify-between gap-2">
-                            <a href="{{ route('pembelian.non-goods-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#0f766e] hover:underline underline-offset-2 break-all">{{ $b->number }}</a>
+                            <a href="{{ route('pembelian.non-goods-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#c2410c] hover:underline underline-offset-2 break-all">{{ $b->number }}</a>
                             <span class="shrink-0 inline-flex px-2 py-0.5 rounded-md border text-xs font-semibold {{ $tone[$label] ?? '' }}">{{ $label }}</span>
                         </div>
                         <p class="text-sm text-gray-800 break-words">{{ $b->supplier?->perusahaan ?? '-' }}</p>
@@ -121,7 +121,7 @@
                             @php $label = $b->statusLabel(); $overdue = ! $b->isCancelled() && $label !== 'Lunas' && $b->due_date?->isPast(); @endphp
                             <tr class="hover:bg-gray-50/70">
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <a href="{{ route('pembelian.non-goods-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">{{ $b->number }}</a>
+                                    <a href="{{ route('pembelian.non-goods-bills.show', $b) }}" class="font-bold text-gray-900 hover:text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">{{ $b->number }}</a>
                                     <span class="block text-xs text-gray-600">{{ $b->bill_date?->format('d/m/Y') }}{{ $b->supplier_ref ? ' · ' . $b->supplier_ref : '' }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-800">{{ $b->supplier?->perusahaan ?? '-' }}</td>

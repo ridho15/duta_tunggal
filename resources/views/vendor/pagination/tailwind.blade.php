@@ -54,7 +54,7 @@
                             </span>
                         </span>
                     @else
-                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-l-xl hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#0f766e] transition" aria-label="Halaman Sebelumnya">
+                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-l-xl hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#c2410c] transition" aria-label="Halaman Sebelumnya">
                             <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
                             </svg>
@@ -76,10 +76,10 @@
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page">
-                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-[#0f766e] border border-[#0f766e] z-10">{{ formatNumber($page) }}</span>
+                                        <span class="relative inline-flex items-center px-3.5 py-2 text-xs font-bold text-white bg-[#c2410c] border border-[#c2410c] z-10">{{ formatNumber($page) }}</span>
                                     </span>
                                 @else
-                                    <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#0f766e] transition" aria-label="Ke halaman {{ $page }}">
+                                    <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#c2410c] transition" aria-label="Ke halaman {{ $page }}">
                                         {{ formatNumber($page) }}
                                     </a>
                                 @endif
@@ -89,7 +89,7 @@
 
                     {{-- Tombol Selanjutnya --}}
                     @if ($paginator->hasMorePages())
-                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-r-xl hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#0f766e] transition" aria-label="Halaman Selanjutnya">
+                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-r-xl hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-[#c2410c] transition" aria-label="Halaman Selanjutnya">
                             Selanjutnya
                             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>

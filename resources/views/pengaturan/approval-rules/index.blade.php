@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Aturan Persetujuan – Starmed ERP')
+@section('title', 'Aturan Persetujuan – Nepelindo ERP')
 
 @section('content')
 @php
@@ -14,7 +14,7 @@
         </div>
         @accessRoute('settings.approval-rules.create')
         <a href="{{ route('settings.approval-rules.create') }}"
-           class="px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition whitespace-nowrap">Tambah Aturan</a>
+           class="px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition whitespace-nowrap">Tambah Aturan</a>
         @endaccessRoute
     </div>
 
@@ -30,13 +30,13 @@
                 <label for="auto_max" class="block text-xs font-bold text-gray-700 mb-2">Batas grand total SO (Rp)</label>
                 <input id="auto_max" type="text" inputmode="numeric" data-currency name="auto_max" value="{{ old('auto_max', $autoMax > 0 ? (int) round($autoMax) : '') }}"
                        placeholder="0 = nonaktif"
-                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 @error('auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 @error('auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
                 @error('auto_max') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 <p class="text-xs text-gray-600 mt-1">SO sampai nilai ini langsung Disetujui. Kosong atau 0 = semua SO tetap lewat approval.</p>
             </div>
             <label class="flex items-start gap-2 cursor-pointer min-h-11 md:pt-6">
                 <input type="checkbox" name="auto_from_quotation" value="1" @checked(old('auto_from_quotation', $autoFromQuotation))
-                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]/40">
+                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]/40">
                 <span class="text-sm text-gray-900"><b>SO dari Penawaran yang sudah di-approve langsung Disetujui</b><br>
                     <span class="text-gray-600">Berapa pun nilainya. Plafon kredit customer tetap dicek.</span></span>
             </label>
@@ -49,20 +49,20 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label class="flex items-start gap-2 cursor-pointer min-h-11">
                 <input type="checkbox" name="quote_auto" value="1" @checked(old('quote_auto', $quoteAutoEnabled))
-                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]/40">
+                       class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]/40">
                 <span class="text-sm text-gray-900"><b>Aktifkan approve otomatis Penawaran</b></span>
             </label>
             <div>
                 <label for="quote_auto_max" class="block text-xs font-bold text-gray-700 mb-2">Batas nilai penawaran (Rp)</label>
                 <input id="quote_auto_max" type="text" inputmode="numeric" data-currency name="quote_auto_max" value="{{ old('quote_auto_max', $quoteAutoMax > 0 ? (int) round($quoteAutoMax) : '') }}"
                        placeholder="Kosong = tanpa batas"
-                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 @error('quote_auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                       class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 @error('quote_auto_max') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
                 @error('quote_auto_max') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
                 <p class="text-xs text-gray-600 mt-1">Penawaran di atas nilai ini tetap lewat approval. Kosong atau 0 = tanpa batas nilai.</p>
             </div>
         </div>
         <div class="flex justify-end">
-            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Simpan approve otomatis</button>
+            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Simpan approve otomatis</button>
         </div>
     </form>
 
@@ -76,12 +76,12 @@
         <div class="max-w-sm">
             <label for="rounding_limit" class="block text-xs font-bold text-gray-700 mb-2">Batas selisih per invoice (Rp)</label>
             <input id="rounding_limit" type="text" inputmode="numeric" data-currency name="rounding_limit" value="{{ old('rounding_limit', (int) round($roundingLimit)) }}"
-                   class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 @error('rounding_limit') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                   class="w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 @error('rounding_limit') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
             @error('rounding_limit') <p class="text-xs text-rose-600 mt-1">{{ $message }}</p> @enderror
             <p class="text-xs text-gray-600 mt-1">Isi 0 untuk mematikan (hanya selisih Rp 1 yang otomatis dibulatkan).</p>
         </div>
         <div class="flex justify-end">
-            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Simpan batas selisih</button>
+            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Simpan batas selisih</button>
         </div>
     </form>
 
@@ -115,14 +115,14 @@
                                 <td class="px-4 py-3 text-gray-700">{{ implode(', ', $rule->roles ?? []) }}</td>
                                 <td class="px-4 py-3"><x-ui.created-at :model="$rule" /></td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $rule->is_active ? 'text-[#0f766e]' : 'text-gray-500' }}">
-                                        <span class="w-2 h-2 rounded-full {{ $rule->is_active ? 'bg-[#0f766e]' : 'bg-gray-300' }}" aria-hidden="true"></span>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $rule->is_active ? 'text-[#c2410c]' : 'text-gray-500' }}">
+                                        <span class="w-2 h-2 rounded-full {{ $rule->is_active ? 'bg-[#c2410c]' : 'bg-gray-300' }}" aria-hidden="true"></span>
                                         {{ $rule->is_active ? 'Aktif' : 'Nonaktif' }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     @accessRoute('settings.approval-rules.edit')
-                                    <a href="{{ route('settings.approval-rules.edit', $rule) }}" class="text-xs font-semibold text-[#0f766e] hover:text-[#115e59] underline-offset-2 hover:underline">Ubah<span class="sr-only"> {{ $rule->label }}</span></a>
+                                    <a href="{{ route('settings.approval-rules.edit', $rule) }}" class="text-xs font-semibold text-[#c2410c] hover:text-[#9a3412] underline-offset-2 hover:underline">Ubah<span class="sr-only"> {{ $rule->label }}</span></a>
                                     @endaccessRoute
                                 </td>
                             </tr>

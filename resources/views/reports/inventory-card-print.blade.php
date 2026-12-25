@@ -111,7 +111,7 @@
 
         .text-right { text-align: right; }
         .text-center { text-align: center; }
-        .text-green { color: #0f766e; }
+        .text-green { color: #c2410c; }
         .text-red   { color: #DC2626; }
         .text-muted { color: #6B7280; font-size: 9.5px; }
         .font-bold  { font-weight: bold; }
@@ -150,8 +150,8 @@
             font-weight: bold;
         }
 
-        .summary-card.green { border-color: #5eead4; background: #f0fdfa; }
-        .summary-card.green .value { color: #0f766e; }
+        .summary-card.green { border-color: #fdba74; background: #fff7ed; }
+        .summary-card.green .value { color: #c2410c; }
 
         .summary-card.red { border-color: #FCA5A5; background: #FEF2F2; }
         .summary-card.red .value { color: #DC2626; }
@@ -206,7 +206,7 @@
         }
 
         .btn-excel {
-            background: #0d9488;
+            background: #ea580c;
             color: #fff;
         }
 
@@ -339,7 +339,7 @@
 
     {{-- ---- Footer ---- --}}
     <div class="report-footer">
-        <div>Starmed ERP — Kartu Persediaan</div>
+        <div>Nepelindo ERP — Kartu Persediaan</div>
         <div>{{ now()->format('d/m/Y H:i:s') }}</div>
     </div>
 

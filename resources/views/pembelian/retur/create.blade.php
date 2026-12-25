@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Retur Pembelian – Starmed ERP')
+@section('title', 'Buat Retur Pembelian – Nepelindo ERP')
 
 @section('content')
 <div
@@ -175,10 +175,10 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.returns.index') }}" class="text-gray-500 hover:text-gray-900 transition">Retur Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Buat Retur Baru</span>
+                <span class="text-[#c2410c] font-bold">Buat Retur Baru</span>
             </div>
             <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-[#0f766e]">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-100 text-[#c2410c]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 14 4 9l5-5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                         <path d="M4 9h10a6 6 0 0 1 0 12h-3" stroke-width="2" stroke-linecap="round"></path>
@@ -226,7 +226,7 @@
         {{-- Kartu 1: Informasi Dokumen & Referensi Pengadaan --}}
         <div class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-5">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0f766e]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
                 1. Pemasok &amp; GRN
             </h2>
 
@@ -272,7 +272,7 @@
                             @change="onReceiptChange($event.target.value)"
                             :disabled="!supplierId || loadingReceipts"
                             required
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition disabled:bg-gray-50 disabled:text-gray-400"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition disabled:bg-gray-50 disabled:text-gray-400"
                         >
                             <option value="">Pilih GRN</option>
                             <template x-for="rcp in availableReceipts" :key="rcp.id">
@@ -280,7 +280,7 @@
                             </template>
                         </select>
                         <div x-show="loadingReceipts" class="absolute right-3 top-2.5">
-                            <svg class="animate-spin h-4 w-4 text-[#0f766e]" fill="none" viewBox="0 0 24 24">
+                            <svg class="animate-spin h-4 w-4 text-[#c2410c]" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
@@ -305,7 +305,7 @@
                             readonly
                             class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono font-semibold text-gray-800 cursor-not-allowed"
                         />
-                        <span class="absolute right-2.5 top-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-[#0f766e] border border-emerald-200">
+                        <span class="absolute right-2.5 top-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-[#c2410c] border border-emerald-200">
                             Otomatis
                         </span>
                     </div>
@@ -321,7 +321,7 @@
                         name="return_date"
                         x-model="returnDate"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     />
                     @error('return_date')
                         <p class="text-xs text-red-600 mt-1">{{ $message }}</p>
@@ -337,7 +337,7 @@
                         name="cabang_id"
                         x-model="cabangId"
                         required
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     >
                         <option value="">-- Pilih Cabang --</option>
                         @foreach ($cabangs as $cabang)
@@ -354,7 +354,7 @@
             <template x-if="receiptDetails">
                 <div class="p-3.5 bg-emerald-50/60 border border-emerald-100 rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div class="flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                         <span class="font-bold text-gray-800" x-text="receiptDetails.receipt_number"></span>
                         <span class="text-gray-400">|</span>
                         <span class="text-gray-600">Tgl Diterima: <strong x-text="receiptDetails.receipt_date"></strong></span>
@@ -387,7 +387,7 @@
                         name="delivery_note"
                         x-model="deliveryNote"
                         placeholder="SJ-RET-2026/004"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     />
                 </div>
 
@@ -400,7 +400,7 @@
                         type="date"
                         name="physical_return_date"
                         x-model="physicalReturnDate"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     />
                 </div>
 
@@ -414,7 +414,7 @@
                         name="shipping_details"
                         x-model="shippingDetails"
                         placeholder="B 9876 DT, Pak Joko"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     />
                 </div>
             </div>
@@ -431,13 +431,13 @@
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                     <span class="text-gray-500">Terpilih:</span>
-                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-[#0f766e]" x-text="Number(totalSelectedCount()).toLocaleString('id-ID') + ' Item'"></span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-[#c2410c]" x-text="Number(totalSelectedCount()).toLocaleString('id-ID') + ' Item'"></span>
                 </div>
             </div>
 
             {{-- Loading State --}}
             <div x-show="loadingItems" class="p-12 text-center text-gray-500">
-                <svg class="animate-spin h-8 w-8 text-[#0f766e] mx-auto mb-3" fill="none" viewBox="0 0 24 24">
+                <svg class="animate-spin h-8 w-8 text-[#c2410c] mx-auto mb-3" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                 </svg>
@@ -472,7 +472,7 @@
                                     type="checkbox"
                                     x-model="selectAll"
                                     @change="toggleSelectAll()"
-                                    class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
+                                    class="rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]"
                                     title="Pilih Semua Item"
                                 />
                             </th>
@@ -498,7 +498,7 @@
                                         type="checkbox"
                                         x-model="item.selected"
                                         @change="onItemToggle(item)"
-                                        class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
+                                        class="rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]"
                                     />
                                     {{-- Hidden Inputs untuk Form Submission --}}
                                     <template x-if="item.selected && item.qty_returned > 0">
@@ -549,7 +549,7 @@
                                             :max="item.max_returnable"
                                             x-model="item.qty_returned"
                                             @input="validateItemQty(item)"
-                                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-900 text-right focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                                            class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-semibold text-gray-900 text-right focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                                             :class="{'border-red-400 ring-1 ring-red-400': item.qty_returned > item.max_returnable}"
                                             placeholder="0"
                                         />
@@ -568,7 +568,7 @@
                                         type="text"
                                         x-model="item.reason"
                                         placeholder="Cacat fisik"
-                                        class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                                        class="w-full px-2.5 py-1.5 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                                     />
                                 </td>
                             </tr>
@@ -585,7 +585,7 @@
                 </div>
                 <div class="flex items-center justify-between sm:justify-end gap-3">
                     <span class="text-xs font-semibold text-gray-500">Subtotal Nilai Retur (DPP):</span>
-                    <span class="text-base font-extrabold text-[#0f766e]" x-text="formatRupiah(totalAmountSum())"></span>
+                    <span class="text-base font-extrabold text-[#c2410c]" x-text="formatRupiah(totalAmountSum())"></span>
                 </div>
             </div>
         </div>
@@ -602,7 +602,7 @@
                     x-model="notes"
                     rows="3"
                     placeholder="Disepakati potong hutang"
-                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                    class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                 ></textarea>
             </div>
         </div>
@@ -626,7 +626,7 @@
                     name="action"
                     value="save_draft"
                     :disabled="totalSelectedCount() === 0"
-                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-emerald-600 text-[#0f766e] hover:bg-emerald-50 text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-emerald-600 text-[#c2410c] hover:bg-emerald-50 text-xs font-semibold rounded-lg shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -640,7 +640,7 @@
                     name="action"
                     value="save_and_submit"
                     :disabled="totalSelectedCount() === 0"
-                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-lg shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />

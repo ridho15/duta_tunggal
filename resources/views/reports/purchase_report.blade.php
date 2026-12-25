@@ -229,14 +229,14 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('logo_starmed.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <span style="font-weight:800;font-size:18px;color:#c2410c;letter-spacing:-0.5px;">NEPELINDO ERP</span>
         </div>
 
         <div class="company-info">
-            <h1>Starmed ERP</h1>
+            <h1>Duta Nepelindo Abadi</h1>
             <p>Sistem Informasi Manajemen Terpadu</p>
-            <p>Jl. Contoh No. 123, Jakarta</p>
-            <p>Telp: (021) 12345678 | Email: info@dutatrading.com</p>
+            <p>Plaza Kenari Mas Lt. Ground Blok C no.019A, Jl. Kramat Raya No.101, Paseban, Senen, Jakarta Pusat</p>
+            <p>WA: +62 858-7900-5559 | Email: DutaNepelKenari@gmail.com</p>
         </div>
 
         <div class="report-info">
@@ -350,7 +350,7 @@
 
     <div class="footer">
         <div>
-            <strong>Starmed ERP</strong><br>
+            <strong>Nepelindo ERP</strong><br>
             Sistem Informasi Manajemen Terpadu
         </div>
         <div style="text-align: right;">

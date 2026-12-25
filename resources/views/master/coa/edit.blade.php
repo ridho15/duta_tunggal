@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Akun COA – Starmed ERP')
+@section('title', 'Edit Akun COA – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.coa.index') }}" class="hover:text-gray-700">Bagan Akun (COA)</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Edit Akun</span>
+                <span class="text-[#c2410c] font-bold">Edit Akun</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Akun: {{ $coa->name }}</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$coa" />
@@ -49,7 +49,7 @@
 
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5">
             <h2 class="text-base font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                <svg class="w-5 h-5 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                 </svg>
                 Data Akun
@@ -67,7 +67,7 @@
                         id="code"
                         value="{{ old('code', $coa->code) }}"
                         required
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition @error('code') border-rose-400 bg-rose-50/30 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition @error('code') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
@@ -80,7 +80,7 @@
                         name="type"
                         id="type"
                         required
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition @error('type') border-rose-400 bg-rose-50/30 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition @error('type') border-rose-400 bg-rose-50/30 @enderror"
                     >
                         @foreach($accountTypes as $at)
                             <option value="{{ $at }}" {{ old('type', $coa->type) === $at ? 'selected' : '' }}>{{ $at }}</option>
@@ -99,7 +99,7 @@
                         id="name"
                         value="{{ old('name', $coa->name) }}"
                         required
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition @error('name') border-rose-400 bg-rose-50/30 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition @error('name') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
@@ -111,7 +111,7 @@
                     <select data-searchable
                         name="parent_id"
                         id="parent_id"
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition"
                     >
                         <option value="">(Tidak ada - Jadikan Akun Utama / Header)</option>
                         @foreach($parentAccounts as $parent)
@@ -138,7 +138,7 @@
                             oninput="handleOpeningBalanceInput(this.value)"
                             onblur="formatOpeningBalance()"
                             placeholder="0,00"
-                            class="w-full pl-10 pr-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition"
+                            class="w-full pl-10 pr-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition"
                         />
                         <input
                             type="hidden"
@@ -158,7 +158,7 @@
                         name="description"
                         id="description"
                         rows="2"
-                        class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-transparent outline-none transition"
                     >{{ old('description', $coa->description) }}</textarea>
                 </div>
             </div>
@@ -184,7 +184,7 @@
                         name="is_active"
                         value="1"
                         {{ old('is_active', $coa->is_active) ? 'checked' : '' }}
-                        class="mt-1 w-4 h-4 text-[#0f766e] rounded border-gray-300 focus:ring-[#0f766e]"
+                        class="mt-1 w-4 h-4 text-[#c2410c] rounded border-gray-300 focus:ring-[#c2410c]"
                     />
                     <div>
                         <span class="block text-sm font-bold text-gray-900">Akun Aktif</span>
@@ -203,7 +203,7 @@
             </a>
             <button
                 type="submit"
-                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

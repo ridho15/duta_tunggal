@@ -59,13 +59,13 @@ class LegacyV1MigrationService
         return self::sourceMeta($source)['doc_tag'] ?? ($source === 'inventory_cab' ? 'CAB' : 'INV');
     }
 
-    /** Prefiks nomor dokumen hasil migrasi dari config/legacy.php (default MDL-). */
+    /** Prefiks nomor dokumen hasil migrasi dari config/legacy.php (default NPL-). */
     public static function docPrefix(): string
     {
-        return (string) config('legacy.v1.doc_prefix', 'MDL-');
+        return (string) config('legacy.v1.doc_prefix', 'NPL-');
     }
 
-    /** Format prefiks dokumen tanpa pengulangan tag (mis. MDL-SO-00001234, bukan MDL-SO-MDL-00001234). */
+    /** Format prefiks dokumen tanpa pengulangan tag (mis. NPL-SO-00001234, bukan NPL-SO-NPL-00001234). */
     public static function docNumberPrefix(string $type, string $source): string
     {
         $base = rtrim(self::docPrefix(), '-');

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Opname & Penyesuaian Fisik – ERP Starmed')
+@section('title', 'Stock Opname & Penyesuaian Fisik – ERP Nepelindo')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Stock Opname</span>
+                <span class="text-[#c2410c] font-bold">Stock Opname</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Stock Opname</h1>
         </div>
@@ -27,7 +27,7 @@
             </a>
             @accessRoute('gudang.opname.create')
             <a href="{{ route('gudang.opname.create') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm active:scale-[0.98]">
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl transition shadow-sm active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
                 </svg>
@@ -44,7 +44,7 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Total Sesi Opname</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#fff7ed] text-[#c2410c] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" stroke-width="1.8"></path>
                         <rect x="9" y="3" width="6" height="4" rx="1" stroke-width="1.8"></rect>
@@ -92,13 +92,13 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-2">
                 <span class="text-xs font-medium">Disetujui</span>
-                <div class="w-8 h-8 rounded-lg bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-[#fff7ed] text-[#c2410c] flex items-center justify-center">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                 </div>
             </div>
-            <div class="text-2xl font-bold text-[#0f766e] tracking-tight">
+            <div class="text-2xl font-bold text-[#c2410c] tracking-tight">
                 {{ number_format($kpi['approved'], 0, ',', '.') }}
             </div>
         </div>
@@ -115,7 +115,7 @@
                            name="search"
                            value="{{ $search }}"
                            placeholder="OPN-..."
-                           class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
+                           class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] text-gray-800">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-width="2" stroke-linecap="round"></path>
                     </svg>
@@ -132,7 +132,7 @@
             <div class="md:col-span-3">
                 <label class="block text-[11px] font-semibold text-gray-500 mb-1">Status</label>
                 <select name="status"
-                        class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
+                        class="w-full px-2.5 py-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] text-gray-800">
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="draft" {{ $status === 'draft' ? 'selected' : '' }}>Draft</option>
                     <option value="in_progress" {{ $status === 'in_progress' ? 'selected' : '' }}>Sedang Dihitung</option>
@@ -191,7 +191,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/80 transition">
                             {{-- No. Dokumen --}}
-                            <td class="py-3 px-4 font-mono font-bold text-[#0f766e]">
+                            <td class="py-3 px-4 font-mono font-bold text-[#c2410c]">
                                 <a href="{{ route('gudang.opname.show', $op) }}" class="hover:underline">
                                     {{ $op->opname_number }}
                                 </a>
@@ -208,7 +208,7 @@
                             {{-- Gudang --}}
                             <td class="py-3 px-4 font-medium text-gray-900">
                                 <div class="flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span>
+                                    <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span>
                                     <span>{{ $op->warehouse?->name ?? '-' }}</span>
                                 </div>
                             </td>
@@ -216,8 +216,8 @@
                             {{-- Status Badge --}}
                             <td class="py-3 px-4 text-center">
                                 @if ($op->status === 'approved')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f0fdfa] text-[#0f766e] border border-[#5eead4]">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#0f766e]"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#fff7ed] text-[#c2410c] border border-[#fdba74]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#c2410c]"></span>
                                         Disetujui
                                     </span>
                                 @elseif ($op->status === 'completed')
@@ -252,7 +252,7 @@
                             <td class="py-3 px-4 text-right font-mono font-bold">
                                 @if ($countedItems > 0)
                                     @if ($diffQty > 0)
-                                        <span class="text-[#0f766e]">+{{ number_format($diffQty, 0, ',', '.') }}</span>
+                                        <span class="text-[#c2410c]">+{{ number_format($diffQty, 0, ',', '.') }}</span>
                                     @elseif ($diffQty < 0)
                                         <span class="text-rose-600">{{ number_format($diffQty, 0, ',', '.') }}</span>
                                     @else
@@ -267,7 +267,7 @@
                             <td class="py-3 px-4 text-right font-mono font-bold">
                                 @if ($countedItems > 0)
                                     @if ($diffValue > 0)
-                                        <span class="text-[#0f766e]">+Rp {{ number_format($diffValue, 0, ',', '.') }}</span>
+                                        <span class="text-[#c2410c]">+Rp {{ number_format($diffValue, 0, ',', '.') }}</span>
                                     @elseif ($diffValue < 0)
                                         <span class="text-rose-600">-Rp {{ number_format(abs($diffValue), 0, ',', '.') }}</span>
                                     @else
@@ -283,14 +283,14 @@
                             <td class="py-3 px-4 text-right">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('gudang.opname.show', $op) }}"
-                                       class="px-2.5 py-1 text-xs font-semibold text-[#0f766e] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
+                                       class="px-2.5 py-1 text-xs font-semibold text-[#c2410c] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
                                         Workspace
                                     </a>
 
                                     @accessRoute('gudang.opname.pdf')
                                     <a href="{{ route('gudang.opname.pdf', $op) }}"
                                        target="_blank"
-                                       class="p-1 text-gray-500 hover:text-[#0f766e] transition"
+                                       class="p-1 text-gray-500 hover:text-[#c2410c] transition"
                                        title="Cetak PDF">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>

@@ -197,8 +197,8 @@ class CustomerController extends Controller
         $arSummary = \App\Http\Controllers\Penjualan\ReceivableController::openReceivables()
             ->where('account_receivables.customer_id', $customer->id)
             ->selectRaw('COALESCE(SUM(account_receivables.remaining), 0) AS sisa,
-                COALESCE(SUM(CASE WHEN invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? THEN account_receivables.remaining ELSE 0 END), 0) AS sisa_v1,
-                COUNT(*) AS jumlah', ['LEGACY-%', 'MDL-%'])
+                COALESCE(SUM(CASE WHEN invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? THEN account_receivables.remaining ELSE 0 END), 0) AS sisa_v1,
+                COUNT(*) AS jumlah', ['LEGACY-%', 'MDL-%', 'NPL-%'])
             ->first();
         $totalAR = (float) ($arSummary->sisa ?? 0);
         $legacyAR = (float) ($arSummary->sisa_v1 ?? 0);

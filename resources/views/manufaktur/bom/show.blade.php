@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'BOM ' . $billOfMaterial->code . ' – Starmed ERP')
+@section('title', 'BOM ' . $billOfMaterial->code . ' – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.bom.index') }}" class="hover:text-gray-700">Resep BOM</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">{{ $billOfMaterial->code }}</span>
+                <span class="text-[#c2410c] font-bold">{{ $billOfMaterial->code }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $billOfMaterial->nama_bom }}</h1>
@@ -65,7 +65,7 @@
             @accessRoute('manufaktur.spk.create')
             <a
                 href="{{ route('manufaktur.spk.create', ['bom_id' => $billOfMaterial->id]) }}"
-                class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
@@ -193,7 +193,7 @@
                                 <td colspan="3" class="py-2.5 px-3 text-right text-gray-700 text-[11px]">
                                     Total bahan
                                 </td>
-                                <td class="py-2.5 px-3 text-right font-mono text-[#0f766e]">
+                                <td class="py-2.5 px-3 text-right font-mono text-[#c2410c]">
                                     Rp {{ number_format($totalMaterialCost, 0, ',', '.') }}
                                 </td>
                                 <td></td>
@@ -228,7 +228,7 @@
                         <span class="font-mono font-bold text-gray-900">Rp {{ number_format((float) $billOfMaterial->overhead_cost, 0, ',', '.') }}</span>
                     </div>
 
-                    <div class="flex justify-between pt-3 pb-1 border-t-2 border-gray-200 text-sm font-extrabold text-[#0f766e]">
+                    <div class="flex justify-between pt-3 pb-1 border-t-2 border-gray-200 text-sm font-extrabold text-[#c2410c]">
                         <span>Total biaya BOM</span>
                         <span class="font-mono text-base">Rp {{ number_format((float) $billOfMaterial->total_cost, 0, ',', '.') }}</span>
                     </div>
@@ -243,7 +243,7 @@
                 <div class="pt-2">
                     <a
                         href="{{ route('manufaktur.spk.create', ['bom_id' => $billOfMaterial->id]) }}"
-                        class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                        class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                     >
                         Buat SPK
                     </a>

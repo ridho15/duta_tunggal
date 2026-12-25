@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALK Grafik - {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</title>
+    <title>ALK Grafik - {{ config('app.name', 'Duta Nepelindo Abadi') }}</title>
     
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -78,7 +78,7 @@
         <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                         </svg>
@@ -108,7 +108,7 @@
                     </a>
 
                     <button onclick="window.print()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#c2410c] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                         </svg>
@@ -132,8 +132,8 @@
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-[11px] font-bold text-[#0f766e] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
-                            {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}
+                        <span class="text-[11px] font-bold text-[#c2410c] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                            {{ config('app.name', 'Duta Nepelindo Abadi') }}
                         </span>
                         <span class="text-gray-300">•</span>
                         <span class="text-xs font-medium text-gray-500">
@@ -310,7 +310,7 @@
                                 <td class="py-3 px-5 font-semibold text-gray-900">{{ $row['month'] }}</td>
                                 <td class="py-3 px-5 text-right font-mono text-gray-700">Rp {{ number_format($row['revenue'], 0, ',', '.') }}</td>
                                 <td class="py-3 px-5 text-right font-mono text-gray-700">Rp {{ number_format($row['expense'], 0, ',', '.') }}</td>
-                                <td class="py-3 px-5 text-right font-mono font-bold {{ $row['profit'] >= 0 ? 'text-[#0f766e]' : 'text-rose-600' }}">
+                                <td class="py-3 px-5 text-right font-mono font-bold {{ $row['profit'] >= 0 ? 'text-[#c2410c]' : 'text-rose-600' }}">
                                     Rp {{ number_format($row['profit'], 0, ',', '.') }}
                                 </td>
                             </tr>
@@ -410,7 +410,7 @@
                         datasets: [{
                             data: [@json(data_get($report, 'summary.total_liabilities', 0)), @json(data_get($report, 'summary.total_equity', 0))],
                             backgroundColor: ['rgba(245, 158, 11, 0.85)', 'rgba(21, 128, 61, 0.85)'],
-                            borderColor: ['#f59e0b', '#0f766e'],
+                            borderColor: ['#f59e0b', '#c2410c'],
                             borderWidth: 2,
                         }],
                     },

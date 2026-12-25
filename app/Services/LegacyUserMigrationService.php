@@ -95,11 +95,11 @@ class LegacyUserMigrationService
                 $email = $rawEmail;
             } else {
                 $slug = preg_replace('/[^a-z0-9._-]+/', '.', $usernameKey) ?: ('user.' . (int) $row->id);
-                $email = trim($slug, '.') . '@medalin.local';
+                $email = trim($slug, '.') . '@nepelindo.local';
                 $n = 1;
                 while (isset($usedEmails[$email]) && $usedEmails[$email] !== $usernameKey) {
                     $n++;
-                    $email = trim($slug, '.') . '.' . $n . '@medalin.local';
+                    $email = trim($slug, '.') . '.' . $n . '@nepelindo.local';
                 }
                 $stats['synthetic_email']++;
             }
@@ -126,7 +126,7 @@ class LegacyUserMigrationService
             $position = trim((string) ($row->position ?? ''));
             $position = $position !== '' ? mb_substr($position, 0, 50) : null;
             $kodeUser = trim((string) ($row->user_code ?? ''));
-            $kodeUser = $kodeUser !== '' ? $kodeUser : sprintf('MDL-USR-%04d', (int) $row->id);
+            $kodeUser = $kodeUser !== '' ? $kodeUser : sprintf('NPL-USR-%04d', (int) $row->id);
 
             $manageType = strtolower(trim((string) ($row->manage_type ?? '')));
             $manageId = (int) ($row->manage_id ?? 0);

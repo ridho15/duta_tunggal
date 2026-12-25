@@ -49,7 +49,7 @@
             cursor: pointer;
             color: #fff;
         }
-        .btn-print { background: #0f766e; color: #fff; }
+        .btn-print { background: #c2410c; color: #fff; }
         .btn-close { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
         .page {
             max-width: 1400px;
@@ -70,7 +70,7 @@
             font-size: 11px;
             text-transform: uppercase;
             letter-spacing: 0.15em;
-            color: #0f766e;
+            color: #c2410c;
             font-weight: 800;
             margin-bottom: 6px;
         }
@@ -118,15 +118,15 @@
             font-weight: 900;
             color: #0f172a;
         }
-        .summary-card.teal { border-left: 4px solid #14b8a6; }
-        .summary-card.green { border-left: 4px solid #0d9488; }
+        .summary-card.teal { border-left: 4px solid #f97316; }
+        .summary-card.green { border-left: 4px solid #ea580c; }
         .summary-card.red { border-left: 4px solid #dc2626; }
         .summary-card.blue { border-left: 4px solid #2563eb; }
-        .summary-value.green { color: #0f766e; }
+        .summary-value.green { color: #c2410c; }
         .summary-value.red { color: #b91c1c; }
         .summary-value.blue { color: #1d4ed8; }
-        .summary-value.teal { color: #0f766e; }
-        .summary-status.ok { color: #0f766e; }
+        .summary-value.teal { color: #c2410c; }
+        .summary-status.ok { color: #c2410c; }
         .summary-status.fail { color: #b91c1c; }
         .section,
         .detail-group {
@@ -247,7 +247,7 @@
 
     <div class="page">
         <div class="hero">
-            <div class="hero-kicker">{{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</div>
+            <div class="hero-kicker">{{ config('app.name', 'Duta Nepelindo Abadi') }}</div>
             <h1 class="hero-title">Journal Consolidation</h1>
             <div class="hero-subtitle">
                 Periode {{ $report['period'] }}

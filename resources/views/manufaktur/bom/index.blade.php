@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Resep Produksi (BOM) – Starmed ERP')
+@section('title', 'Resep Produksi (BOM) – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Resep Produksi (BOM)</span>
+                <span class="text-[#c2410c] font-bold">Resep Produksi (BOM)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Resep Produksi (BOM)</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('manufaktur.bom.create')
             <a
                 href="{{ route('manufaktur.bom.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -97,19 +97,19 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-2">
                 <a
                     href="{{ route('manufaktur.bom.index', array_merge(request()->query(), ['tab' => 'semua'])) }}"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'semua' ? 'bg-[#0f766e] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'semua' ? 'bg-[#c2410c] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                 >
                     Semua ({{ $totalBoms }})
                 </a>
                 <a
                     href="{{ route('manufaktur.bom.index', array_merge(request()->query(), ['tab' => 'aktif'])) }}"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'aktif' ? 'bg-[#0f766e] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'aktif' ? 'bg-[#c2410c] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                 >
                     Aktif ({{ $activeBoms }})
                 </a>
                 <a
                     href="{{ route('manufaktur.bom.index', array_merge(request()->query(), ['tab' => 'nonaktif'])) }}"
-                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'nonaktif' ? 'bg-[#0f766e] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                    class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition {{ $tab === 'nonaktif' ? 'bg-[#c2410c] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                 >
                     Nonaktif ({{ $inactiveBoms }})
                 </a>
@@ -129,7 +129,7 @@
                         name="q"
                         value="{{ $search }}"
                         placeholder="Cari kode, nama, produk"
-                        class="w-48 sm:w-64 text-xs rounded-xl border-gray-300 py-1.5 pl-8 pr-3 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-48 sm:w-64 text-xs rounded-xl border-gray-300 py-1.5 pl-8 pr-3 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                     <svg class="w-3.5 h-3.5 text-gray-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -178,7 +178,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3 px-4">
-                                <a href="{{ route('manufaktur.bom.show', $bom) }}" class="font-bold text-gray-900 hover:text-[#0f766e]">
+                                <a href="{{ route('manufaktur.bom.show', $bom) }}" class="font-bold text-gray-900 hover:text-[#c2410c]">
                                     {{ $bom->code }}
                                 </a>
                                 <div class="text-[11px] text-gray-500 font-normal">{{ $bom->nama_bom }}</div>
@@ -202,7 +202,7 @@
                             <td class="py-3 px-4 text-right font-mono text-gray-700">
                                 Rp {{ number_format($materialCost, 0, ',', '.') }}
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-[#0f766e]">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-[#c2410c]">
                                 Rp {{ number_format($bom->total_cost, 0, ',', '.') }}
                             </td>
                             <td class="py-3 px-4 text-center">
@@ -223,7 +223,7 @@
                                 <div class="inline-flex items-center gap-1.5">
                                     <a
                                         href="{{ route('manufaktur.bom.show', $bom) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-gray-100 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-gray-100 rounded-lg transition"
                                         title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -287,7 +287,7 @@
                                     @accessRoute('manufaktur.bom.create')
                                     <a
                                         href="{{ route('manufaktur.bom.create') }}"
-                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold bg-[#0f766e] text-white rounded-xl shadow-sm hover:bg-[#115e59] transition"
+                                        class="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold bg-[#c2410c] text-white rounded-xl shadow-sm hover:bg-[#9a3412] transition"
                                     >
                                         Buat BOM
                                     </a>

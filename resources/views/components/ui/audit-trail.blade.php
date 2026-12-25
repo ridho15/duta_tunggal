@@ -10,7 +10,7 @@
     $history = AuditTrail::historyFor($model);
     $tz = config('app.timezone');
     $style = [
-        'created' => ['Dibuat', 'text-[#134e4a] bg-[#f0fdfa] border-[#99f6e4]'],
+        'created' => ['Dibuat', 'text-[#7c2d12] bg-[#fff7ed] border-[#fed7aa]'],
         'updated' => ['Diubah', 'text-amber-900 bg-amber-50 border-amber-200'],
         'deleted' => ['Dihapus', 'text-red-800 bg-red-50 border-red-200'],
         'login' => ['Akun', 'text-sky-900 bg-sky-50 border-sky-200'],
@@ -64,7 +64,7 @@
                             <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-gray-600">
                                 @if ($source)<span>{{ $source }}</span>@endif
                                 @if ($canOpenDetail)
-                                    <a href="{{ route('settings.audit-trail.show', $activity) }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">Detail lengkap<span class="sr-only"> catatan #{{ $activity->id }}</span></a>
+                                    <a href="{{ route('settings.audit-trail.show', $activity) }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">Detail lengkap<span class="sr-only"> catatan #{{ $activity->id }}</span></a>
                                 @endif
                             </p>
 
@@ -86,7 +86,7 @@
                                                     <th scope="row" class="px-3 py-1.5 text-left font-normal text-gray-700 whitespace-nowrap">{{ AuditTrail::fieldLabel($key) }}</th>
                                                     <td class="px-3 py-1.5 text-gray-700 tabular-nums break-words">{{ AuditTrail::reference($key, $before) ?? AuditTrail::displayValue($before, $key) }}</td>
                                                     <td class="px-3 py-1.5 text-gray-900 font-semibold tabular-nums break-words">{{ AuditTrail::reference($key, $after) ?? AuditTrail::displayValue($after, $key) }}</td>
-                                                    <td class="px-3 py-1.5 tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#134e4a]' : 'text-red-700') : 'text-gray-500' }}">{{ $diff['text'] ?? '-' }}</td>
+                                                    <td class="px-3 py-1.5 tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#7c2d12]' : 'text-red-700') : 'text-gray-500' }}">{{ $diff['text'] ?? '-' }}</td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -110,7 +110,7 @@
         </ol>
         @if ($history['total'] > $history['items']->count() && \Illuminate\Support\Facades\Route::has('settings.audit-trail.index'))
             <div class="px-4 py-3 border-t border-gray-100 text-sm">
-                <a href="{{ route('settings.audit-trail.index', ['subject_type' => $model->getMorphClass(), 'subject_id' => $model->getKey()]) }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">Tampilkan semua {{ number_format($history['total'], 0, ',', '.') }} catatan</a>
+                <a href="{{ route('settings.audit-trail.index', ['subject_type' => $model->getMorphClass(), 'subject_id' => $model->getKey()]) }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">Tampilkan semua {{ number_format($history['total'], 0, ',', '.') }} catatan</a>
             </div>
         @endif
     @endif

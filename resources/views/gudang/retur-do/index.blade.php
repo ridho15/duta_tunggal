@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Persetujuan Retur DO – ERP Starmed')
+@section('title', 'Persetujuan Retur DO – ERP Nepelindo')
 
 @section('content')
 <div class="space-y-5" x-data>
@@ -8,7 +8,7 @@
         <nav class="flex items-center gap-2 text-xs font-medium text-gray-500 mb-1.5">
             <span>Gudang & Stok</span>
             <span class="text-gray-300">/</span>
-            <span class="text-[#0f766e] font-bold">Persetujuan Retur DO</span>
+            <span class="text-[#c2410c] font-bold">Persetujuan Retur DO</span>
         </nav>
         <h1 class="text-xl font-semibold text-gray-900">Persetujuan Retur DO</h1>
     </div>
@@ -16,7 +16,7 @@
     <div class="flex items-center gap-2 border-b border-gray-200">
         @foreach (['menunggu' => 'Menunggu Persetujuan', 'riwayat' => 'Riwayat'] as $key => $label)
             <a href="{{ route('gudang.retur-do.index', ['tab' => $key]) }}"
-               class="px-3 py-2 text-sm font-semibold border-b-2 -mb-px {{ $tab === $key ? 'border-[#0f766e] text-[#134e4a]' : 'border-transparent text-gray-500 hover:text-gray-800' }}">
+               class="px-3 py-2 text-sm font-semibold border-b-2 -mb-px {{ $tab === $key ? 'border-[#c2410c] text-[#7c2d12]' : 'border-transparent text-gray-500 hover:text-gray-800' }}">
                 {{ $label }}
                 @if ($key === 'menunggu' && $pendingCount > 0)
                     <span class="font-normal">({{ formatNumber($pendingCount) }})</span>
@@ -53,7 +53,7 @@
                         <div class="text-xs text-gray-600 mt-1">
                             DO asal
                             @if ($do?->id)
-                                <a href="{{ route('penjualan.do.show', $do->id) }}" class="font-mono font-semibold text-[#0f766e] hover:underline">{{ $do->do_number }}</a>
+                                <a href="{{ route('penjualan.do.show', $do->id) }}" class="font-mono font-semibold text-[#c2410c] hover:underline">{{ $do->do_number }}</a>
                             @else
                                 <span class="font-mono">-</span>
                             @endif
@@ -75,7 +75,7 @@
                             @accessRoute('gudang.retur-do.approve')
                             <button type="button"
                                     @click="$dispatch('open-modal-approve-do-return', { action: '{{ route('gudang.retur-do.approve', $return) }}', number: '{{ $return->return_number }}' })"
-                                    class="px-4 py-2 text-xs font-bold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl">
+                                    class="px-4 py-2 text-xs font-bold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl">
                                 Setujui
                             </button>
                             @endaccessRoute
@@ -138,7 +138,7 @@
         <label class="block mt-3 text-xs font-bold text-gray-700">
             Alasan penolakan <span class="text-red-500">*</span>
             <textarea name="reason" rows="2" required minlength="5" maxlength="500"
-                      class="mt-1 w-full py-2 px-3 text-xs font-normal bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"></textarea>
+                      class="mt-1 w-full py-2 px-3 text-xs font-normal bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"></textarea>
         </label>
     </x-confirmation-modal>
     @endaccessRoute

@@ -106,14 +106,14 @@
     .fi-sidebar-group-button:hover span,
     .fi-sidebar-item-button.fi-active .fi-sidebar-item-label,
     .fi-sidebar-group-button.fi-active span {
-        color: #115e59 !important;
+        color: #9a3412 !important;
     }
 
     .fi-sidebar-item-button:hover svg,
     .fi-sidebar-item-button.fi-active svg,
     .fi-sidebar-group-button:hover svg,
     .fi-sidebar-group-button.fi-active svg {
-        color: #0f766e !important;
+        color: #c2410c !important;
     }
 
     *,
@@ -136,7 +136,7 @@
 input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
-    @apply outline-none ring-2 ring-teal-600 ring-offset-2;
+    @apply outline-none ring-2 ring-orange-700 ring-offset-2;
 }
 
 /* Ensure flatpickr calendar (date picker) is always on top of Filament select dropdowns */

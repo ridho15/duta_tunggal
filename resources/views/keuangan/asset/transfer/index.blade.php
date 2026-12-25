@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mutasi & Transfer Aset Antar Cabang – Starmed ERP')
+@section('title', 'Mutasi & Transfer Aset Antar Cabang – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Mutasi Antar Cabang</span>
+                <span class="text-[#c2410c] font-bold">Mutasi Antar Cabang</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Mutasi Aset Antar Cabang</h1>
         </div>
@@ -29,7 +29,7 @@
             @accessRoute('keuangan.asset.transfer.create')
             <a
                 href="{{ route('keuangan.asset.transfer.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -63,8 +63,8 @@
 
         {{-- Completed --}}
         <div class="p-5 rounded-2xl border border-emerald-100 bg-emerald-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-[#0f766e]">Mutasi Selesai</p>
-            <h3 class="text-2xl font-bold text-[#0f766e] mt-1">{{ number_format($kpis['completed_count']) }}</h3>
+            <p class="text-xs font-semibold text-[#c2410c]">Mutasi Selesai</p>
+            <h3 class="text-2xl font-bold text-[#c2410c] mt-1">{{ number_format($kpis['completed_count']) }}</h3>
         </div>
     </div>
 
@@ -74,7 +74,7 @@
             {{-- Status Filter --}}
             <div>
                 <label class="block text-[11px] font-bold text-gray-500 mb-1">Status Mutasi</label>
-                <select name="status" class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200">
+                <select name="status" class="w-full text-xs rounded-xl border-gray-200 focus:border-[#c2410c] focus:ring focus:ring-emerald-200">
                     <option value="all" {{ request('status', 'all') === 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Persetujuan</option>
                     <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
@@ -103,13 +103,13 @@
                     name="q"
                     value="{{ request('q') }}"
                     placeholder="AST-0001"
-                    class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200"
+                    class="w-full text-xs rounded-xl border-gray-200 focus:border-[#c2410c] focus:ring focus:ring-emerald-200"
                 >
             </div>
 
             {{-- Tombol Filter --}}
             <div class="flex items-end gap-2">
-                <button type="submit" class="w-full py-2 px-3 bg-[#0f766e] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+                <button type="submit" class="w-full py-2 px-3 bg-[#c2410c] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
                     Terapkan Filter
                 </button>
                 <a href="{{ route('keuangan.asset.transfer.index') }}" class="p-2 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition" title="Reset Filter">
@@ -148,7 +148,7 @@
                                 {{ $item->transfer_date ? $item->transfer_date->format('d/m/Y') : '-' }}
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-bold text-[#0f766e] hover:underline block">
+                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-bold text-[#c2410c] hover:underline block">
                                     {{ $item->asset->name ?? '-' }}
                                 </a>
                                 <span class="text-[11px] font-mono text-gray-400 block">{{ $item->asset->code ?? '-' }}</span>

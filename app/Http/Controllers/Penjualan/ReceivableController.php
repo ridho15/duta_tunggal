@@ -43,8 +43,8 @@ class ReceivableController extends Controller
                  SUM(account_receivables.remaining) AS sisa,
                  SUM(CASE WHEN invoices.due_date < ? THEN account_receivables.remaining ELSE 0 END) AS lewat,
                  MIN(CASE WHEN invoices.due_date < ? THEN invoices.due_date END) AS oldest_due,
-                 SUM(CASE WHEN invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? THEN 1 ELSE 0 END) AS legacy_count',
-                [$today, $today, 'LEGACY-%', 'MDL-%']
+                 SUM(CASE WHEN invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? OR invoices.invoice_number LIKE ? THEN 1 ELSE 0 END) AS legacy_count',
+                [$today, $today, 'LEGACY-%', 'MDL-%', 'NPL-%']
             )
             ->groupBy('account_receivables.customer_id', 'customers.name', 'customers.kredit_limit')
             ->when($onlyOverdue, fn (Builder $q) => $q->havingRaw('lewat > 0'))

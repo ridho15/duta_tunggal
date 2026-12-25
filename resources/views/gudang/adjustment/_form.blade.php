@@ -1,5 +1,5 @@
 @php
-    $inputClass = 'w-full px-3 py-2 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition border-gray-200';
+    $inputClass = 'w-full px-3 py-2 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition border-gray-200';
     $oldItems = old('items');
     $source = is_array($oldItems) ? array_values($oldItems) : $items;
     $labels = \App\Models\Product::query()->whereIn('id', collect($source)->pluck('product_id')->filter())->get(['id', 'sku', 'name'])
@@ -60,7 +60,7 @@
     <div>
         <div class="flex items-center justify-between mb-3">
             <h2 class="text-sm font-bold text-gray-900">Item penyesuaian</h2>
-            <button type="button" @click="addItem()" class="px-3 py-1.5 text-xs font-semibold text-[#0f766e] border border-[#0f766e]/40 hover:bg-[#f0fdfa] rounded-lg transition">Tambah item</button>
+            <button type="button" @click="addItem()" class="px-3 py-1.5 text-xs font-semibold text-[#c2410c] border border-[#c2410c]/40 hover:bg-[#fff7ed] rounded-lg transition">Tambah item</button>
         </div>
 
         <p x-show="!warehouseId" class="text-xs text-gray-500 mb-3">Pilih gudang dulu untuk memuat qty dan rak.</p>
@@ -78,7 +78,7 @@
                             <input type="hidden" :name="'items[' + i + '][product_id]'" :value="item.product_id">
                             <ul x-show="item.results.length" x-cloak class="absolute z-20 mt-1 w-full max-h-56 overflow-auto bg-white border border-gray-200 rounded-xl shadow-lg text-xs">
                                 <template x-for="r in item.results" :key="r.id">
-                                    <li><button type="button" @click="pick(item, r)" class="w-full text-left px-3 py-2 hover:bg-[#f0fdfa]" x-text="r.label"></button></li>
+                                    <li><button type="button" @click="pick(item, r)" class="w-full text-left px-3 py-2 hover:bg-[#fff7ed]" x-text="r.label"></button></li>
                                 </template>
                             </ul>
                             <p x-show="item.empty" x-cloak class="text-[11px] text-gray-500 mt-1">Produk tidak ditemukan.</p>
@@ -107,7 +107,7 @@
                         </div>
                         <div>
                             <span class="block text-[11px] font-bold text-gray-600 mb-1">Selisih</span>
-                            <div class="{{ $inputClass }} bg-gray-50 font-semibold" :class="diff(item) === 0 ? 'text-gray-500' : (signOk(item) ? 'text-[#0f766e]' : 'text-rose-600')">
+                            <div class="{{ $inputClass }} bg-gray-50 font-semibold" :class="diff(item) === 0 ? 'text-gray-500' : (signOk(item) ? 'text-[#c2410c]' : 'text-rose-600')">
                                 <span x-text="(diff(item) > 0 ? '+' : '') + fmt(diff(item))"></span>
                                 <span class="font-normal text-gray-500" x-text="' (Rp ' + fmt(diff(item) * (item.unit_cost || 0)) + ')'"></span>
                             </div>

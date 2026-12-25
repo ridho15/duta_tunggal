@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Draf Penerimaan ' . ($receipt->receipt_number ?: 'GRN-' . $receipt->id) . ' – Starmed ERP')
+@section('title', 'Edit Draf Penerimaan ' . ($receipt->receipt_number ?: 'GRN-' . $receipt->id) . ' – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{
@@ -95,7 +95,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h2 class="text-base font-bold text-gray-900">Pesanan Pembelian Terkait</h2>
-                <span class="px-2.5 py-0.5 bg-emerald-50 text-[#0f766e] border border-emerald-200 font-bold text-xs rounded-full">
+                <span class="px-2.5 py-0.5 bg-emerald-50 text-[#c2410c] border border-emerald-200 font-bold text-xs rounded-full">
                     No. Dokumen: {{ $receipt->receipt_number }}
                 </span>
             </div>
@@ -134,7 +134,7 @@
                         type="date"
                         name="receipt_date"
                         value="{{ old('receipt_date', optional($receipt->receipt_date)->format('Y-m-d')) }}"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-white"
                         required
                     />
                 </div>
@@ -148,7 +148,7 @@
                         type="text"
                         name="supplier_delivery_note_number"
                         value="{{ old('supplier_delivery_note_number', $receipt->supplier_delivery_note_number) }}"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white font-mono"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-white font-mono"
                     />
                 </div>
 
@@ -170,7 +170,7 @@
                         name="photos[]"
                         multiple
                         accept="image/png,image/jpeg,image/webp"
-                        class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#0f766e] hover:file:bg-emerald-100"
+                        class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#c2410c] hover:file:bg-emerald-100"
                     />
                 </div>
 
@@ -182,7 +182,7 @@
                     <textarea
                         name="notes"
                         rows="2"
-                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full py-2 px-3 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >{{ old('notes', $receipt->clean_notes) }}</textarea>
                 </div>
 
@@ -201,7 +201,7 @@
                             maxlength="500"
                             :required="warehouseMismatch"
                             :disabled="!warehouseMismatch"
-                            class="w-full py-2 px-3 text-sm rounded-xl border border-amber-300 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                            class="w-full py-2 px-3 text-sm rounded-xl border border-amber-300 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         >{{ old('warehouse_override_reason', $receipt->warehouse_override_reason) }}</textarea>
                         @error('warehouse_override_reason') <p class="text-xs font-semibold text-red-700">{{ $message }}</p> @enderror
                     </div>
@@ -257,7 +257,7 @@
                                         :name="'items[' + idx + '][qty_received]'"
                                         x-model.number="item.qty_received"
                                         @input="handleQtyReceivedChange(idx)"
-                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-gray-900 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-gray-900 rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                                         required
                                     />
                                 </td>
@@ -271,7 +271,7 @@
                                         :name="'items[' + idx + '][qty_accepted]'"
                                         x-model.number="item.qty_accepted"
                                         @input="handleQtyAcceptedChange(idx)"
-                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-[#0f766e] rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-emerald-50/30"
+                                        class="w-full py-1.5 px-2.5 text-sm font-mono font-bold text-[#c2410c] rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-emerald-50/30"
                                         required
                                     />
                                 </td>
@@ -294,7 +294,7 @@
                                     <select data-searchable
                                         :name="'items[' + idx + '][warehouse_id]'"
                                         x-model="item.warehouse_id"
-                                        class="w-full py-1.5 px-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] bg-white"
+                                        class="w-full py-1.5 px-2 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] bg-white"
                                         required
                                     >
                                         @foreach ($warehouses as $wh)
@@ -342,7 +342,7 @@
                 <button
                     type="submit"
                     @click="formAction = 'save_and_confirm'"
-                    class="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-5 py-2 text-sm font-bold text-white bg-[#c2410c] hover:bg-[#7c2d12] rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

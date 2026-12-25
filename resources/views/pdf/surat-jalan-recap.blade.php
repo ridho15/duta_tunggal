@@ -20,7 +20,7 @@
 </head>
 <body>
     <div class="header">
-        <h2>PT. STARMED TUNGGAL INDONESIA</h2>
+        <h2>DUTA NEPELINDO ABADI</h2>
         <div class="title">REKAP SURAT JALAN</div>
     </div>
 

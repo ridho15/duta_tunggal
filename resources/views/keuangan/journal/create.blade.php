@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Jurnal Penyesuaian Manual – Starmed ERP')
+@section('title', 'Buat Jurnal Penyesuaian Manual – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data="manualJournalForm({
@@ -16,7 +16,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Buku Besar &amp; Jurnal</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Jurnal Manual</span>
+                <span class="text-[#c2410c] font-bold">Jurnal Manual</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Jurnal Penyesuaian Manual</h1>
         </div>
@@ -37,7 +37,7 @@
         {{-- Kartu 1: Header Dokumen Jurnal --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-4">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
-                <span class="p-1.5 bg-emerald-50 text-[#0f766e] rounded-lg">
+                <span class="p-1.5 bg-emerald-50 text-[#c2410c] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
@@ -286,7 +286,7 @@
             <button
                 type="submit"
                 :disabled="!isBalanced || totalDebit <= 0 || submitting"
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

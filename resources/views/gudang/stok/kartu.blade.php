@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Kartu Persediaan: ' . $product->name . ' – ERP Starmed')
+@section('title', 'Kartu Persediaan: ' . $product->name . ' – ERP Nepelindo')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.stok.index') }}" class="hover:text-gray-700">Cek Stok</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Kartu Persediaan</span>
+                <span class="text-[#c2410c] font-bold">Kartu Persediaan</span>
             </nav>
             <div class="flex items-center gap-3">
                 <a href="{{ route('gudang.stok.index') }}"
@@ -42,7 +42,7 @@
             @accessRoute('gudang.stok.card.excel')
             <a href="{{ route('gudang.stok.card.excel', [$product->id] + request()->query()) }}"
                class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-300 rounded-xl hover:bg-emerald-100 transition shadow-sm">
-                <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.5L17 7.5V19a2 2 0 0 1-2 2z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 <span>Ekspor Excel</span>
@@ -80,7 +80,7 @@
             </div>
             <div>
                 <span class="text-[11px] text-gray-400 block">Harga Jual</span>
-                <span class="font-mono font-bold text-[#0f766e] block mt-0.5">
+                <span class="font-mono font-bold text-[#c2410c] block mt-0.5">
                     Rp {{ number_format($product->sell_price, 0, ',', '.') }}
                 </span>
             </div>
@@ -103,7 +103,7 @@
                        id="start_date"
                        name="start_date"
                        value="{{ $filters['start_date'] }}"
-                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none">
+                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none">
             </div>
 
             {{-- Sampai Tanggal --}}
@@ -113,7 +113,7 @@
                        id="end_date"
                        name="end_date"
                        value="{{ $filters['end_date'] }}"
-                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none">
+                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none">
             </div>
 
             {{-- Filter Gudang --}}
@@ -125,7 +125,7 @@
             {{-- Submit & Reset Buttons --}}
             <div class="flex items-end gap-2">
                 <button type="submit"
-                        class="flex-1 py-2 px-3 text-xs font-semibold text-white bg-[#0f766e] rounded-xl hover:bg-[#115e59] transition shadow-sm">
+                        class="flex-1 py-2 px-3 text-xs font-semibold text-white bg-[#c2410c] rounded-xl hover:bg-[#9a3412] transition shadow-sm">
                     Tampilkan Mutasi
                 </button>
                 <a href="{{ route('gudang.stok.card', $product->id) }}"
@@ -164,11 +164,11 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
                 <span class="text-xs font-medium">Total Masuk (+)</span>
-                <span class="w-6 h-6 rounded-full bg-[#f0fdfa] text-[#0f766e] flex items-center justify-center font-bold text-xs">
+                <span class="w-6 h-6 rounded-full bg-[#fff7ed] text-[#c2410c] flex items-center justify-center font-bold text-xs">
                     &darr;
                 </span>
             </div>
-            <div class="text-2xl font-mono font-bold text-[#0f766e] tracking-tight">
+            <div class="text-2xl font-mono font-bold text-[#c2410c] tracking-tight">
                 +{{ number_format($totalIn, 0, ',', '.') }}
             </div>
         </div>
@@ -258,10 +258,10 @@
                             <td class="py-3 px-4 font-mono">
                                 @if ($m['reference_url'])
                                     <a href="{{ $m['reference_url'] }}"
-                                       class="font-bold text-[#0f766e] hover:text-[#115e59] hover:underline flex items-center gap-1"
+                                       class="font-bold text-[#c2410c] hover:text-[#9a3412] hover:underline flex items-center gap-1"
                                        target="_blank">
                                         <span>{{ $m['reference_number'] }}</span>
-                                        <svg class="w-3 h-3 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-3 h-3 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M10 6H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                                         </svg>
                                     </a>
@@ -287,7 +287,7 @@
                                     <div class="text-[10px] text-gray-400">Rak: {{ $m['rak_name'] }}</div>
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold text-[#0f766e]">
+                            <td class="py-3 px-4 text-right font-mono font-bold text-[#c2410c]">
                                 {{ $m['qty_in'] > 0 ? '+' . number_format($m['qty_in'], 0, ',', '.') : '-' }}
                             </td>
                             <td class="py-3 px-4 text-right font-mono font-bold text-rose-700">
@@ -313,7 +313,7 @@
                         <td colspan="5" class="py-3.5 px-4 text-right text-xs text-gray-700">
                             Total periode & saldo akhir
                         </td>
-                        <td class="py-3.5 px-4 text-right font-mono font-bold text-[#0f766e]">
+                        <td class="py-3.5 px-4 text-right font-mono font-bold text-[#c2410c]">
                             +{{ number_format($totalIn, 0, ',', '.') }}
                         </td>
                         <td class="py-3.5 px-4 text-right font-mono font-bold text-rose-700">

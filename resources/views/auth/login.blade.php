@@ -5,8 +5,8 @@
     {{-- Header Logo & Brand --}}
     <div class="text-center space-y-2">
         <div class="inline-flex items-center gap-2">
-            <img src="{{ asset('logo_starmed.png') }}" alt="Starmed" class="h-9 w-auto object-contain">
-            <span class="text-[10px] font-bold text-[#0f766e] border border-[#5eead4] bg-[#f0fdfa] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
+            <span class="text-2xl font-extrabold tracking-tight text-gray-900">NEPELINDO</span>
+            <span class="text-[10px] font-bold text-[#c2410c] border border-[#fdba74] bg-[#fff7ed] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
         </div>
     </div>
 
@@ -57,7 +57,7 @@
                     value="{{ old('login', request()->cookie('dt_login_name')) }}"
                     required
                     @if (! request()->cookie('dt_login_name')) autofocus @endif
-                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/20 transition text-gray-900 bg-white placeholder-gray-400"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
 
@@ -71,7 +71,7 @@
                     @if (request()->cookie('dt_login_name')) autofocus @endif
                     required
                     placeholder="••••••••"
-                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/20 transition text-gray-900 bg-white placeholder-gray-400"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
 
@@ -82,7 +82,7 @@
                         type="checkbox"
                         name="remember"
                         @checked(old('remember', request()->cookie('dt_login_name') !== null))
-                        class="w-4 h-4 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e] focus:ring-offset-0"
+                        class="w-4 h-4 rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c] focus:ring-offset-0"
                     >
                     <span class="text-sm text-gray-600">Ingat saya</span>
                 </label>
@@ -92,7 +92,7 @@
             <div class="pt-2">
                 <button
                     type="submit"
-                    class="w-full py-3 px-4 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white font-bold text-sm tracking-wide shadow-sm hover:shadow transition flex items-center justify-center gap-2"
+                    class="w-full py-3 px-4 rounded-xl bg-[#c2410c] hover:bg-[#7c2d12] text-white font-bold text-sm tracking-wide shadow-sm hover:shadow transition flex items-center justify-center gap-2"
                 >
                     <span>Masuk</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@
 
     {{-- Footer Info --}}
     <div class="text-center text-xs text-gray-400">
-        &copy; {{ date('Y') }} PT. Starmed Tunggal Indonesia
+        &copy; {{ date('Y') }} Duta Nepelindo Abadi
     </div>
 </div>
 @endsection

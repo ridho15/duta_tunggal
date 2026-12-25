@@ -155,7 +155,7 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-title">PT. STARMED TUNGGAL INDONESIA</div>
+                <div class="company-title">DUTA NEPELINDO ABADI</div>
                 <div class="company-sub">
                     Distributor Perlengkapan Rumah Tangga & Bahan Bangunan<br>
                     Jl. Raya Industri No. 88, Sidoarjo – Jawa Timur | Telp: (031) 8988-888
@@ -296,7 +296,7 @@
     </table>
 
     <div class="footer-note">
-        Dokumen resmi audit fisik persediaan ERP PT. Starmed Tunggal Indonesia | Dicetak pada: {{ now()->translatedFormat('d F Y H:i:s') }}
+        Dokumen resmi audit fisik persediaan ERP Duta Nepelindo Abadi | Dicetak pada: {{ now()->translatedFormat('d F Y H:i:s') }}
     </div>
 </body>
 </html>

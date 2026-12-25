@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Harga Pokok Produksi (COGM) – {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</title>
+    <title>Laporan Harga Pokok Produksi (COGM) – {{ config('app.name', 'Duta Nepelindo Abadi') }}</title>
 
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,7 +39,7 @@
     <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
         <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                     </svg>
@@ -51,7 +51,7 @@
 
             <div class="flex items-center gap-2">
                 <button onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#c2410c] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -71,8 +71,8 @@
 
         {{-- Executive Header Card --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-            <span class="text-xs font-bold text-[#0f766e] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
-                {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}
+            <span class="text-xs font-bold text-[#c2410c] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                {{ config('app.name', 'Duta Nepelindo Abadi') }}
             </span>
             <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN HARGA POKOK PRODUKSI</h2>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
@@ -134,7 +134,7 @@
 
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                 <span class="text-[11px] font-bold text-gray-500">Nilai Akhir COGM</span>
-                <div class="text-base sm:text-lg font-black font-mono tracking-tight text-[#0f766e] mt-1">
+                <div class="text-base sm:text-lg font-black font-mono tracking-tight text-[#c2410c] mt-1">
                     Rp {{ number_format($report['cogm'], 0, ',', '.') }}
                 </div>
             </div>
@@ -261,7 +261,7 @@
         @endif
 
         <div class="flex items-center justify-between text-xs text-gray-400 no-print">
-            <span>Dicetak pada {{ now()->isoFormat('D MMMM YYYY, HH:mm') }} &bull; {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</span>
+            <span>Dicetak pada {{ now()->isoFormat('D MMMM YYYY, HH:mm') }} &bull; {{ config('app.name', 'Duta Nepelindo Abadi') }}</span>
         </div>
 
     </main>

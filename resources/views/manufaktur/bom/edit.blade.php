@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah BOM: ' . $billOfMaterial->code . ' – Starmed ERP')
+@section('title', 'Ubah BOM: ' . $billOfMaterial->code . ' – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12">
@@ -27,7 +27,7 @@
             <button
                 type="submit"
                 form="bomEditForm"
-                class="inline-flex items-center gap-2 px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -65,7 +65,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                     <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm">
                                 1
                             </div>
                             <h2 class="font-bold text-gray-900 text-base">Resep & Produk Jadi</h2>
@@ -76,7 +76,7 @@
                                 name="is_active"
                                 value="1"
                                 {{ old('is_active', $billOfMaterial->is_active ? '1' : '0') == '1' ? 'checked' : '' }}
-                                class="rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]"
+                                class="rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]"
                             >
                             <span>Aktif</span>
                         </label>
@@ -94,7 +94,7 @@
                                 id="bomCode"
                                 value="{{ old('code', $billOfMaterial->code) }}"
                                 required
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                             >
                         </div>
 
@@ -108,7 +108,7 @@
                                 name="nama_bom"
                                 value="{{ old('nama_bom', $billOfMaterial->nama_bom) }}"
                                 required
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                             >
                         </div>
 
@@ -152,7 +152,7 @@
                                 value="{{ old('quantity', plainQty($billOfMaterial->quantity)) }}"
                                 required
                                 oninput="recalculateTotals()"
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                             >
                         </div>
 
@@ -164,7 +164,7 @@
                                 name="uom_id"
                                 id="finishedUomSelect"
                                 required
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                             >
                                 @foreach ($uoms as $u)
                                     <option value="{{ $u->id }}" {{ old('uom_id', $billOfMaterial->uom_id) == $u->id ? 'selected' : '' }}>
@@ -182,7 +182,7 @@
                             <textarea
                                 name="note"
                                 rows="2"
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                             >{{ old('note', $billOfMaterial->note) }}</textarea>
                         </div>
                     </div>
@@ -192,7 +192,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                     <div class="border-b border-gray-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm">
                                 2
                             </div>
                             <div>
@@ -217,7 +217,7 @@
                             <button
                                 type="button"
                                 onclick="addMaterialRow()"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#f0fdfa] border border-[#5eead4] hover:bg-[#dcfce7] text-[#0f766e] text-xs font-bold rounded-xl transition shadow-sm"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#fff7ed] border border-[#fdba74] hover:bg-[#dcfce7] text-[#c2410c] text-xs font-bold rounded-xl transition shadow-sm"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -247,7 +247,7 @@
                 {{-- Kartu 3: Biaya Produksi Tambahan --}}
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                     <div class="border-b border-gray-100 pb-3 flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm">
                             3
                         </div>
                         <div>
@@ -267,7 +267,7 @@
                                     id="laborCostDisplay"
                                     value="{{ old('labor_cost', (float)$billOfMaterial->labor_cost) > 0 ? number_format(old('labor_cost', (float)$billOfMaterial->labor_cost), 0, ',', '.') : '0' }}"
                                     oninput="handleLaborCostInput(this.value)"
-                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 bg-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 bg-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                                     placeholder="0"
                                 >
                                 <input
@@ -290,7 +290,7 @@
                                     id="overheadCostDisplay"
                                     value="{{ old('overhead_cost', (float)$billOfMaterial->overhead_cost) > 0 ? number_format(old('overhead_cost', (float)$billOfMaterial->overhead_cost), 0, ',', '.') : '0' }}"
                                     oninput="handleOverheadCostInput(this.value)"
-                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 bg-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 pl-10 pr-3 bg-white font-mono text-right focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                                     placeholder="0"
                                 >
                                 <input
@@ -305,8 +305,8 @@
                 </div>
 
                 {{-- Kartu 4: Ringkasan Estimasi Biaya (Live Summary) --}}
-                <div class="bg-gradient-to-br from-[#f0fdfa] to-white rounded-2xl border border-[#99f6e4] p-5 shadow-sm space-y-4">
-                    <h3 class="text-xs font-extrabold text-[#134e4a]">
+                <div class="bg-gradient-to-br from-[#fff7ed] to-white rounded-2xl border border-[#fed7aa] p-5 shadow-sm space-y-4">
+                    <h3 class="text-xs font-extrabold text-[#7c2d12]">
                         Ringkasan HPP
                     </h3>
 
@@ -326,7 +326,7 @@
                             <span class="font-mono font-bold text-gray-900" id="summaryOverheadCost">Rp 0</span>
                         </div>
 
-                        <div class="flex justify-between pt-2.5 pb-1 text-sm font-extrabold text-[#0f766e] border-t border-emerald-200">
+                        <div class="flex justify-between pt-2.5 pb-1 text-sm font-extrabold text-[#c2410c] border-t border-emerald-200">
                             <span>Total biaya BOM</span>
                             <span class="font-mono text-base" id="summaryGrandTotal">Rp 0</span>
                         </div>
@@ -341,7 +341,7 @@
                         <button
                             type="submit"
                             form="bomEditForm"
-                            class="w-full py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
+                            class="w-full py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
                             Simpan
                         </button>
@@ -475,7 +475,7 @@
             {{-- Header Accordion --}}
             <div class="flex items-center justify-between px-4 py-3 bg-gray-50/80 cursor-pointer select-none border-b border-gray-100 hover:bg-gray-100/60 transition" onclick="toggleMaterialRow(${currentIdx})">
                 <div class="flex items-center gap-3 min-w-0 pr-2">
-                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#0f766e] flex items-center justify-center font-bold text-xs shrink-0">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#c2410c] flex items-center justify-center font-bold text-xs shrink-0">
                         ${currentIdx + 1}
                     </span>
                     <div class="truncate">
@@ -485,7 +485,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
-                    <span id="itemSubtotal_${currentIdx}" class="text-xs font-mono font-bold text-[#0f766e] mr-1">
+                    <span id="itemSubtotal_${currentIdx}" class="text-xs font-mono font-bold text-[#c2410c] mr-1">
                         Rp 0
                     </span>
                     <button type="button" onclick="event.stopPropagation(); removeMaterialRow(${currentIdx})" class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus">
@@ -504,26 +504,26 @@
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
                             Bahan Baku <span class="text-rose-500">*</span>
                         </label>
-                        <select data-searchable name="items[${currentIdx}][product_id]" required onchange="onMaterialProductChange(${currentIdx}, this)" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e] material-select">
+                        <select data-searchable name="items[${currentIdx}][product_id]" required onchange="onMaterialProductChange(${currentIdx}, this)" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#c2410c] material-select">
                             ${productOptions}
                         </select>
                     </div>
                     <div class="md:col-span-4">
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Catatan</label>
-                        <input type="text" name="items[${currentIdx}][note]" value="${note}" placeholder="Grade A" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e]">
+                        <input type="text" name="items[${currentIdx}][note]" value="${note}" placeholder="Grade A" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-1 focus:ring-[#c2410c]">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-gray-100">
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Satuan <span class="text-rose-500">*</span></label>
-                        <select data-searchable name="items[${currentIdx}][uom_id]" id="itemUom_${currentIdx}" required onchange="updateMaterialSummary(${currentIdx})" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#0f766e]">
+                        <select data-searchable name="items[${currentIdx}][uom_id]" id="itemUom_${currentIdx}" required onchange="updateMaterialSummary(${currentIdx})" class="w-full text-xs rounded-xl border border-gray-300 py-2 px-3 bg-white font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#c2410c]">
                             ${uomOptions}
                         </select>
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Qty <span class="text-rose-500">*</span></label>
-                        <input type="number" step="any" min="0.0001" name="items[${currentIdx}][quantity]" id="itemQty_${currentIdx}" value="${qty}" required oninput="calculateRowSubtotal(${currentIdx})" class="w-full text-xs text-right rounded-xl border border-gray-300 py-2 px-3 bg-white font-bold font-mono text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#0f766e]">
+                        <input type="number" step="any" min="0.0001" name="items[${currentIdx}][quantity]" id="itemQty_${currentIdx}" value="${qty}" required oninput="calculateRowSubtotal(${currentIdx})" class="w-full text-xs text-right rounded-xl border border-gray-300 py-2 px-3 bg-white font-bold font-mono text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#c2410c]">
                     </div>
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Biaya satuan</label>
@@ -532,7 +532,7 @@
                             <input type="text" id="display_itemPrice_${currentIdx}" value="${unitPrice > 0 ? Number(unitPrice).toLocaleString('id-ID') : ''}"
                                    oninput="handleMaterialPriceInput(${currentIdx}, this.value)"
                                    placeholder="0"
-                                   class="w-full pl-9 pr-3 py-2 text-xs font-bold font-mono text-right border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e]">
+                                   class="w-full pl-9 pr-3 py-2 text-xs font-bold font-mono text-right border border-gray-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c]">
                             <input type="hidden" name="items[${currentIdx}][unit_price]" id="itemPrice_${currentIdx}" value="${unitPrice}">
                         </div>
                     </div>

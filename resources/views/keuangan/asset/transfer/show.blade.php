@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Mutasi Aset Tetap – Starmed ERP')
+@section('title', 'Detail Mutasi Aset Tetap – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto" x-data="{}">
@@ -14,7 +14,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.transfer.index') }}" class="hover:underline">Mutasi Antar Cabang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Detail #{{ $transfer->id }}</span>
+                <span class="text-[#c2410c] font-bold">Detail #{{ $transfer->id }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">Mutasi #{{ $transfer->id }}</h1>
@@ -72,7 +72,7 @@
             {{-- Step 1: Pengajuan --}}
             <div class="p-4 rounded-xl border {{ in_array($transfer->status, ['pending', 'approved', 'completed']) ? 'bg-emerald-50/50 border-emerald-200' : 'bg-gray-50 border-gray-200' }}">
                 <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-[#0f766e] text-white">1</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold bg-[#c2410c] text-white">1</span>
                     <span class="font-bold text-xs text-gray-900">Pengajuan Mutasi</span>
                 </div>
                 <p class="text-[11px] text-gray-500 mt-2">
@@ -84,7 +84,7 @@
             {{-- Step 2: Persetujuan --}}
             <div class="p-4 rounded-xl border {{ in_array($transfer->status, ['approved', 'completed']) ? 'bg-emerald-50/50 border-emerald-200' : ($transfer->status === 'pending' ? 'bg-amber-50/50 border-amber-200' : 'bg-gray-50 border-gray-200') }}">
                 <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold {{ in_array($transfer->status, ['approved', 'completed']) ? 'bg-[#0f766e] text-white' : 'bg-gray-300 text-gray-700' }}">2</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold {{ in_array($transfer->status, ['approved', 'completed']) ? 'bg-[#c2410c] text-white' : 'bg-gray-300 text-gray-700' }}">2</span>
                     <span class="font-bold text-xs text-gray-900">Persetujuan</span>
                 </div>
                 <p class="text-[11px] text-gray-500 mt-2">
@@ -100,7 +100,7 @@
             {{-- Step 3: Penyelesaian --}}
             <div class="p-4 rounded-xl border {{ $transfer->status === 'completed' ? 'bg-emerald-50/50 border-emerald-200' : 'bg-gray-50 border-gray-200' }}">
                 <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold {{ $transfer->status === 'completed' ? 'bg-[#0f766e] text-white' : 'bg-gray-300 text-gray-700' }}">3</span>
+                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold {{ $transfer->status === 'completed' ? 'bg-[#c2410c] text-white' : 'bg-gray-300 text-gray-700' }}">3</span>
                     <span class="font-bold text-xs text-gray-900">Serah Terima Selesai</span>
                 </div>
                 <p class="text-[11px] text-gray-500 mt-2">
@@ -124,7 +124,7 @@
                         <button
                             type="button"
                             @click="$dispatch('open-modal-approve-transfer', { action: '{{ route('keuangan.asset.transfer.approve', $transfer) }}' })"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#c2410c] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -191,7 +191,7 @@
 
             <div>
                 <span class="text-[11px] font-bold text-gray-400 block">Aset Tetap Terkait</span>
-                <a href="{{ route('keuangan.asset.show', $transfer->asset_id) }}" class="text-base font-bold text-[#0f766e] hover:underline block mt-0.5">
+                <a href="{{ route('keuangan.asset.show', $transfer->asset_id) }}" class="text-base font-bold text-[#c2410c] hover:underline block mt-0.5">
                     {{ $transfer->asset->name ?? '-' }}
                 </a>
                 <span class="text-xs font-mono text-gray-500 block">{{ $transfer->asset->code ?? '-' }}</span>

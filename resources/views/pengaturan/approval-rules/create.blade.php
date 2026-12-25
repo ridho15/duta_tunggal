@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Aturan Persetujuan – Starmed ERP')
+@section('title', 'Tambah Aturan Persetujuan – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('settings.approval-rules.index') }}" class="hover:text-gray-700">Aturan Persetujuan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Tambah Baru</span>
+                <span class="text-[#c2410c] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Aturan Persetujuan</h1>
         </div>
@@ -38,7 +38,7 @@
                 <a href="{{ route('settings.approval-rules.index') }}"
                    class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl transition">Batal</a>
                 <button type="submit"
-                        class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">Simpan Aturan</button>
+                        class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">Simpan Aturan</button>
             </div>
         </form>
     </div>

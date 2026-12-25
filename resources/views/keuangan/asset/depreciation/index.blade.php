@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Pusat Depresiasi Bulanan Aset – Starmed ERP')
+@section('title', 'Pusat Depresiasi Bulanan Aset – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{}">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Penyusutan</span>
+                <span class="text-[#c2410c] font-bold">Penyusutan</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Penyusutan Aset</h1>
         </div>
@@ -129,7 +129,7 @@
                         name="period_month"
                         id="period_month_exec"
                         required
-                        class="py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e]"
+                        class="py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c]"
                     >
                         @for ($m = 1; $m <= 12; $m++)
                             @php
@@ -149,7 +149,7 @@
                         name="period_year"
                         id="period_year_exec"
                         required
-                        class="py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e]"
+                        class="py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-semibold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c]"
                     >
                         @for ($y = now()->year - 2; $y <= now()->year + 1; $y++)
                             <option value="{{ $y }}" {{ $selectedYear === $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -175,7 +175,7 @@
                             const yVal = document.getElementById('period_year_exec').value;
                             $dispatch('open-modal-batch-depreciation', { periodText: mText + ' ' + yVal });
                         "
-                        class="inline-flex items-center gap-2 px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="inline-flex items-center gap-2 px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -200,7 +200,7 @@
                         name="q"
                         value="{{ request('q') }}"
                         placeholder="AST-0001"
-                        class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition"
+                        class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -211,7 +211,7 @@
             {{-- Filter Bulan --}}
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Bulan</label>
-                <select name="period_month" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition">
+                <select name="period_month" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition">
                     <option value="">Semua Bulan</option>
                     @for ($m = 1; $m <= 12; $m++)
                         <option value="{{ $m }}" {{ request('period_month', $selectedMonth) == $m ? 'selected' : '' }}>
@@ -224,7 +224,7 @@
             {{-- Filter Tahun --}}
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Tahun</label>
-                <select name="period_year" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition">
+                <select name="period_year" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition">
                     <option value="">Semua Tahun</option>
                     @for ($y = now()->year - 3; $y <= now()->year + 1; $y++)
                         <option value="{{ $y }}" {{ request('period_year', $selectedYear) == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -235,7 +235,7 @@
             {{-- Filter Status --}}
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-                <select name="status" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] transition">
+                <select name="status" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] transition">
                     <option value="all">Semua Status</option>
                     <option value="recorded" {{ request('status') === 'recorded' ? 'selected' : '' }}>Tercatat</option>
                     <option value="reversed" {{ request('status') === 'reversed' ? 'selected' : '' }}>Dibatalkan</option>
@@ -294,7 +294,7 @@
 
                             {{-- Aset --}}
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-mono font-bold text-[#0f766e] hover:underline block">
+                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-mono font-bold text-[#c2410c] hover:underline block">
                                     {{ $item->asset->code ?? '-' }}
                                 </a>
                                 <span class="font-medium text-gray-900 block truncate max-w-xs">{{ $item->asset->name ?? '-' }}</span>
@@ -353,7 +353,7 @@
                                     {{-- Lihat Detail Aset --}}
                                     <a
                                         href="{{ route('keuangan.asset.show', $item->asset_id) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Lihat aset"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,7 +423,7 @@
             <button
                 type="button"
                 onclick="document.getElementById('batchDepreciationForm').submit()"
-                class="w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#0f766e] hover:bg-[#134e4a] text-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30 transition"
+                class="w-full sm:w-auto inline-flex justify-center rounded-xl px-4 py-2 text-xs font-bold shadow-sm bg-[#c2410c] hover:bg-[#7c2d12] text-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 transition"
             >
                 Ya, Proses
             </button>

@@ -15,14 +15,14 @@
             line-height: 1.4;
         }
         .header {
-            border-bottom: 2px solid #0f766e;
+            border-bottom: 2px solid #c2410c;
             padding-bottom: 12px;
             margin-bottom: 20px;
         }
         .company-name {
             font-size: 16pt;
             font-weight: bold;
-            color: #0f766e;
+            color: #c2410c;
             margin: 0;
         }
         .company-address {
@@ -43,7 +43,7 @@
             font-family: monospace;
             font-size: 11pt;
             font-weight: bold;
-            color: #0f766e;
+            color: #c2410c;
             margin-top: 4px;
         }
         .meta-table {
@@ -94,7 +94,7 @@
         }
         .status-finished {
             background-color: #dcfce7;
-            color: #0f766e;
+            color: #c2410c;
         }
         .status-draft {
             background-color: #fef3c7;
@@ -142,7 +142,7 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <h1 class="company-name">STARMED ERP</h1>
+                    <h1 class="company-name">NEPELINDO ERP</h1>
                     <p class="company-address">Divisi Manufaktur & Perakitan Produk Jadi<br>Jl. Raya Industri Bahan Bangunan No. 88</p>
                 </td>
                 <td class="doc-title">
@@ -216,7 +216,7 @@
                 <td style="text-align: right; font-family: monospace;">
                     {{ number_format((float)($plan?->quantity ?? 0), 2, ',', '.') }} {{ $product?->uom?->name ?? 'Pcs' }}
                 </td>
-                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #0f766e;">
+                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #c2410c;">
                     {{ number_format((float)($production->quantity_produced ?? $plan?->quantity ?? 0), 2, ',', '.') }} {{ $product?->uom?->name ?? 'Pcs' }}
                 </td>
             </tr>
@@ -244,7 +244,7 @@
     </table>
 
     <div class="footer">
-        Starmed ERP — Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
+        Nepelindo ERP — Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
     </div>
 </body>
 </html>

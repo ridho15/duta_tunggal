@@ -74,7 +74,7 @@
 <body>
     <div class="header">
         <div class="title">REKAPITULASI PENGIRIMAN DRIVER</div>
-        <div class="subtitle">PT. Starmed Tunggal Indonesia</div>
+        <div class="subtitle">Duta Nepelindo Abadi</div>
         <div class="subtitle">Tanggal Cetak: {{ now()->format('d M Y H:i') }}</div>
     </div>
 

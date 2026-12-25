@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Gudang Baru – Starmed ERP')
+@section('title', 'Tambah Gudang Baru – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.gudang.index') }}" class="hover:text-gray-700">Master Gudang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Tambah Baru</span>
+                <span class="text-[#c2410c] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Gudang Baru</h1>
         </div>
@@ -56,7 +56,7 @@
                         value="{{ old('kode', $suggestedCode ?? '') }}"
                         required
                         placeholder="GDG-001"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('kode') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('kode') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('kode')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -74,7 +74,7 @@
                         value="{{ old('name') }}"
                         required
                         placeholder="Gudang Utama Logistik"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -91,7 +91,7 @@
                         data-searchable
                         data-placeholder="-- Pilih Cabang --"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition text-gray-700 @error('cabang_id') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition text-gray-700 @error('cabang_id') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                         <option value="">-- Pilih Cabang --</option>
                         @foreach($cabangs as $cb)
@@ -112,7 +112,7 @@
                     </label>
                     <select
                         name="tipe"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition text-gray-700 border-gray-200"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition text-gray-700 border-gray-200"
                     >
                         <option value="Kecil" {{ old('tipe', 'Kecil') === 'Kecil' ? 'selected' : '' }}>Gudang Kecil / Transit</option>
                         <option value="Besar" {{ old('tipe') === 'Besar' ? 'selected' : '' }}>Gudang Besar / Induk</option>
@@ -129,7 +129,7 @@
                         name="telepon"
                         value="{{ old('telepon') }}"
                         placeholder="021-8910001"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition border-gray-200"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition border-gray-200"
                     >
                 </div>
 
@@ -158,7 +158,7 @@
                         rows="3"
                         required
                         placeholder="Pergudangan Margomulyo Blok C-12, Surabaya"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('location') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('location') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >{{ old('location') }}</textarea>
                     @error('location')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -182,7 +182,7 @@
                             {{ old('status', '1') == '1' ? 'checked' : '' }}
                             class="sr-only peer"
                         >
-                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#0f766e]"></div>
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#c2410c]"></div>
                     </label>
                 </div>
 
@@ -216,7 +216,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Gudang
                 </button>

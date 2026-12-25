@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Gudang & Rak – Starmed ERP')
+@section('title', 'Detail Gudang & Rak – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{
@@ -48,7 +48,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.gudang.index') }}" class="hover:text-gray-700">Master Gudang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Detail & Rak</span>
+                <span class="text-[#c2410c] font-bold">Detail & Rak</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $gudang->name }}</h1>
@@ -141,7 +141,7 @@
             <button
                 type="button"
                 @click="openAddRak()"
-                class="inline-flex items-center gap-2 px-4 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -184,7 +184,7 @@
                                         <button
                                             type="button"
                                             @click="openEditRak({{ $rak->id }}, '{{ addslashes($rak->code) }}', '{{ addslashes($rak->name) }}', '{{ addslashes($rak->description) }}')"
-                                            class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                            class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                             title="Edit Rak"
                                         >
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,7 +219,7 @@
                                         <button
                                             type="button"
                                             @click="openAddRak()"
-                                            class="mt-2 text-xs font-semibold text-[#0f766e] hover:underline"
+                                            class="mt-2 text-xs font-semibold text-[#c2410c] hover:underline"
                                         >
                                             Tambah Rak
                                         </button>
@@ -268,7 +268,7 @@
                             x-model="rakCode"
                             required
                             placeholder="RAK-A01"
-                            class="w-full px-3 py-2 text-xs sm:text-sm font-mono border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none"
+                            class="w-full px-3 py-2 text-xs sm:text-sm font-mono border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none"
                         >
                     </div>
 
@@ -282,7 +282,7 @@
                             x-model="rakName"
                             required
                             placeholder="Lorong A Tingkat 1"
-                            class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none"
+                            class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none"
                         >
                     </div>
 
@@ -294,7 +294,7 @@
                             name="description"
                             x-model="rakDesc"
                             rows="2"
-                            class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none"
+                            class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none"
                         ></textarea>
                     </div>
 
@@ -308,7 +308,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                            class="px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                             x-text="rakEditMode ? 'Simpan Perubahan' : 'Tambah Rak'"
                         ></button>
                     </div>

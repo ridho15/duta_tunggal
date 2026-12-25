@@ -124,7 +124,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
+        <div class="company-name">DUTA NEPELINDO ABADI</div>
         <div class="report-title">LAPORAN NERACA</div>
         <div class="report-info">
             Per Tanggal: {{ $asOf->format('d F Y') }}<br>
@@ -255,7 +255,7 @@
     </div>
 
     <div class="footer">
-        <p>Dokumen ini dihasilkan secara otomatis oleh Sistem ERP PT. Starmed Tunggal Indonesia pada {{ now()->format('d F Y H:i:s') }}</p>
+        <p>Dokumen ini dihasilkan secara otomatis oleh Sistem ERP Duta Nepelindo Abadi pada {{ now()->format('d F Y H:i:s') }}</p>
         <p>Halaman ini adalah laporan keuangan resmi dan dapat digunakan untuk keperluan audit serta pelaporan</p>
     </div>
 </body>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Mata Uang & Kurs – Starmed ERP')
+@section('title', 'Edit Mata Uang & Kurs – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.mata-uang.index') }}" class="hover:text-gray-700">Mata Uang & Kurs</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Edit Valuta</span>
+                <span class="text-[#c2410c] font-bold">Edit Valuta</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Mata Uang: {{ $mata_uang->code }}</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$mata_uang" />
@@ -53,7 +53,7 @@
                         name="code"
                         value="{{ old('code', $mata_uang->code) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('code')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -69,7 +69,7 @@
                         name="symbol"
                         value="{{ old('symbol', $mata_uang->symbol) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('symbol') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('symbol') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('symbol')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -85,7 +85,7 @@
                         name="name"
                         value="{{ old('name', $mata_uang->name) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -105,7 +105,7 @@
                             oninput="handleToRupiahInput(this.value)"
                             required
                             placeholder="16.000"
-                            class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] outline-none transition @error('to_rupiah') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                            class="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] outline-none transition @error('to_rupiah') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <input
                             type="hidden"
@@ -129,7 +129,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Perubahan
                 </button>

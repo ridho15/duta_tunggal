@@ -4,7 +4,7 @@
        Tiap baris = kalimat dengan jumlah nyata + satu tombol ke antreannya. Kosong = keterangan, bukan angka karangan.
     2. Uang & laba: hanya untuk Owner / Finance (ExecutiveDashboardService). Rincian rekening dan laba rugi dilipat.
     3. Selesai hari ini: satu baris kecil.
-    Arah visual: gaya aplikasi yang sudah ada (hijau #0f766e di atas putih). Aksen hijau hanya untuk tombol aksi utama.
+    Arah visual: gaya aplikasi yang sudah ada (hijau #c2410c di atas putih). Aksen hijau hanya untuk tombol aksi utama.
 --}}
 @php
     $groups = $approvals['groups'];
@@ -12,9 +12,9 @@
     $n = fn ($v) => number_format((int) $v, 0, ',', '.');
     $hasActions = collect($groups)->flatMap(fn ($g) => $g['rows'])->contains(fn ($r) => $r['approve_url'] !== null || $r['reject_url'] !== null);
     $todoCount = count($groups) + count($tasks);
-    $focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-1';
-    $link = 'font-medium text-[#0f766e] hover:text-[#134e4a] hover:underline underline-offset-2 rounded cursor-pointer ' . $focus;
-    $btnPrimary = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-[#0f766e] hover:bg-[#115e59] active:bg-[#134e4a] text-white text-sm font-semibold whitespace-nowrap cursor-pointer ' . $focus;
+    $focus = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-1';
+    $link = 'font-medium text-[#c2410c] hover:text-[#7c2d12] hover:underline underline-offset-2 rounded cursor-pointer ' . $focus;
+    $btnPrimary = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg bg-[#c2410c] hover:bg-[#9a3412] active:bg-[#7c2d12] text-white text-sm font-semibold whitespace-nowrap cursor-pointer ' . $focus;
     $btnQuiet = 'inline-flex items-center justify-center min-h-11 px-4 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 active:bg-gray-100 text-sm font-semibold text-gray-900 whitespace-nowrap cursor-pointer ' . $focus;
     $sectionHead = 'px-5 pt-4 pb-2 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-700';
     $cabangParam = $filterCabangId ? (string) $filterCabangId : '';
@@ -39,7 +39,7 @@
                 <form method="GET" action="{{ route('dashboard') }}">
                     <label for="dash-cabang" class="sr-only">Cabang</label>
                     <select id="dash-cabang" name="cabang_id" onchange="this.form.submit()"
-                        class="min-h-11 rounded-lg border-gray-300 text-sm text-gray-900 focus:border-[#0f766e] focus:ring-[#0f766e] cursor-pointer">
+                        class="min-h-11 rounded-lg border-gray-300 text-sm text-gray-900 focus:border-[#c2410c] focus:ring-[#c2410c] cursor-pointer">
                         @if ($canChooseAllCabang)
                             <option value="all" @selected(empty($filterCabangId))>Semua cabang</option>
                         @endif
@@ -125,7 +125,7 @@
                         @if ($cur['has_data'])
                             <span class="block text-xl font-semibold tabular-nums mt-0.5 {{ $cur['gross_profit'] < 0 ? 'text-red-700' : 'text-gray-900' }}">{{ $rp($cur['gross_profit']) }}</span>
                             <span class="block text-sm text-gray-600 tabular-nums mt-0.5">
-                                Margin {{ $pctText($cur['margin']) }}@if ($profit['sales_delta_pct'] !== null), jual <span class="{{ $profit['sales_delta_pct'] >= 0 ? 'text-[#0f766e]' : 'text-red-700' }}">{{ $profit['sales_delta_pct'] >= 0 ? 'naik' : 'turun' }} {{ number_format(abs($profit['sales_delta_pct']), 1, ',', '.') }}%</span>@endif
+                                Margin {{ $pctText($cur['margin']) }}@if ($profit['sales_delta_pct'] !== null), jual <span class="{{ $profit['sales_delta_pct'] >= 0 ? 'text-[#c2410c]' : 'text-red-700' }}">{{ $profit['sales_delta_pct'] >= 0 ? 'naik' : 'turun' }} {{ number_format(abs($profit['sales_delta_pct']), 1, ',', '.') }}%</span>@endif
                             </span>
                         @else
                             <span class="block text-sm text-gray-800 mt-1">Belum ada jurnal penjualan</span>
@@ -341,7 +341,7 @@
                     <div>
                         <label for="dash-approve-note" class="block text-sm font-semibold text-gray-800">Alasan menyetujui (min. 10 karakter)</label>
                         <textarea id="dash-approve-note" x-model="note" rows="2" required minlength="10" maxlength="500"
-                            class="mt-1 w-full rounded-lg border-gray-300 text-sm focus:border-[#0f766e] focus:ring-[#0f766e]"></textarea>
+                            class="mt-1 w-full rounded-lg border-gray-300 text-sm focus:border-[#c2410c] focus:ring-[#c2410c]"></textarea>
                         <input type="hidden" name="credit_override_reason" :value="note">
                         <input type="hidden" name="override_reason" :value="note">
                     </div>

@@ -6,13 +6,13 @@
     <style>
         @page { margin: 26px 30px; }
         body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5px; color: #111827; }
-        .head { width: 100%; border-collapse: collapse; border-bottom: 2px solid #0f766e; margin-bottom: 10px; }
+        .head { width: 100%; border-collapse: collapse; border-bottom: 2px solid #c2410c; margin-bottom: 10px; }
         .head td { vertical-align: top; padding-bottom: 8px; }
         .company { font-size: 12px; font-weight: bold; }
         .muted { color: #4b5563; }
         h1 { font-size: 15px; margin: 0; text-align: right; }
         .no { text-align: right; font-size: 10px; margin-top: 3px; }
-        .paid { display: inline-block; margin-top: 4px; padding: 2px 8px; border: 1px solid #0f766e; color: #134e4a; font-weight: bold; font-size: 8.5px; }
+        .paid { display: inline-block; margin-top: 4px; padding: 2px 8px; border: 1px solid #c2410c; color: #7c2d12; font-weight: bold; font-size: 8.5px; }
         .info { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         .info td { padding: 3px 0; vertical-align: top; }
         .info .l { width: 110px; color: #4b5563; }

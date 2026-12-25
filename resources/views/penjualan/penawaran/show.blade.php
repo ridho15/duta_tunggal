@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Penawaran ' . $quotation->quotation_number . ' – ERP Starmed')
+@section('title', 'Penawaran ' . $quotation->quotation_number . ' – ERP Nepelindo')
 
 @section('content')
 <div class="max-w-[1100px] mx-auto space-y-6" x-data>
@@ -54,7 +54,7 @@
             {{-- Cetak PDF --}}
             @accessRoute('penjualan.quotations.pdf')
             <a href="{{ route('penjualan.quotations.pdf', $quotation) }}" target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#c2410c] bg-[#fff7ed] border border-[#fdba74] rounded-xl hover:bg-[#dcfce7] transition shadow-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                 <span>Cetak PDF</span>
             </a>
@@ -104,7 +104,7 @@
                     @accessRoute('penjualan.quotations.approve')
                     <button type="button"
                             @click="$dispatch('open-modal-approve-quotation', { action: '{{ route('penjualan.quotations.approve', $quotation) }}' })"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm">
+                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl transition shadow-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                         <span>Setujui (Approve)</span>
                     </button>
@@ -128,7 +128,7 @@
             @if($canConvertToSo)
                 @accessRoute('penjualan.quotations.convertToSaleOrder')
                 <a href="{{ route('penjualan.quotations.convertToSaleOrder', $quotation) }}"
-                   class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm">
+                   class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-black text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl transition shadow-sm">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
                     <span>Buat Sales Order (SO)</span>
                 </a>
@@ -175,13 +175,13 @@
             </div>
         </div>
     @elseif($quotation->saleOrders->isNotEmpty())
-        <div class="p-4 bg-[#f0fdfa] border border-[#5eead4] rounded-2xl text-xs text-[#115e59] flex items-start gap-3 shadow-sm">
-            <svg class="w-5 h-5 text-[#0f766e] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="p-4 bg-[#fff7ed] border border-[#fdba74] rounded-2xl text-xs text-[#9a3412] flex items-start gap-3 shadow-sm">
+            <svg class="w-5 h-5 text-[#c2410c] shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
             <div>
                 <div class="font-bold">Sudah jadi SO</div>
-                <div class="mt-0.5 text-[#0f766e] flex flex-wrap gap-2 items-center">
+                <div class="mt-0.5 text-[#c2410c] flex flex-wrap gap-2 items-center">
                     @foreach($quotation->saleOrders as $so)
-                        <a href="{{ route('penjualan.so.show', $so) }}" class="inline-flex items-center gap-1 font-bold text-[#134e4a] underline hover:text-[#115e59]">
+                        <a href="{{ route('penjualan.so.show', $so) }}" class="inline-flex items-center gap-1 font-bold text-[#7c2d12] underline hover:text-[#9a3412]">
                             {{ $so->so_number }} ({{ $so->status }})
                         </a>
                     @endforeach
@@ -260,7 +260,7 @@
                 @if($quotation->approve_at)
                     <div class="flex justify-between">
                         <span class="text-gray-500">Disetujui Oleh:</span>
-                        <span class="font-bold text-[#0f766e]">{{ $quotation->approve_by ? ($quotation->approveBy->name ?? 'Manajer') : 'Sistem (otomatis)' }} (<span class="font-mono">{{ \Carbon\Carbon::parse($quotation->approve_at)->format('d/m/Y') }}</span>)</span>
+                        <span class="font-bold text-[#c2410c]">{{ $quotation->approve_by ? ($quotation->approveBy->name ?? 'Manajer') : 'Sistem (otomatis)' }} (<span class="font-mono">{{ \Carbon\Carbon::parse($quotation->approve_at)->format('d/m/Y') }}</span>)</span>
                     </div>
                 @endif
                 @if($quotation->reject_at)
@@ -441,7 +441,7 @@
                 </div>
                 <div class="pt-2.5 border-t border-gray-100 flex justify-between text-sm font-black text-gray-900">
                     <span>Nilai Penawaran:</span>
-                    <span class="text-[#0f766e] text-base font-mono">Rp {{ number_format($quotation->total_amount, 0, ',', '.') }}</span>
+                    <span class="text-[#c2410c] text-base font-mono">Rp {{ number_format($quotation->total_amount, 0, ',', '.') }}</span>
                 </div>
             </div>
         </div>
@@ -528,7 +528,7 @@
                 Alasan menyetujui buatan sendiri <span class="font-normal text-gray-500">(min. 10 karakter)</span>
                 <textarea name="override_reason" rows="2" maxlength="500"
                           placeholder=""
-                          class="mt-1 w-full py-2 px-3 text-xs font-normal bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"></textarea>
+                          class="mt-1 w-full py-2 px-3 text-xs font-normal bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"></textarea>
             </label>
         @endif
     </x-confirmation-modal>

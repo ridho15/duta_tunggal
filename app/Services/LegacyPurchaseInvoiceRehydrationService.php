@@ -17,7 +17,7 @@ use InvalidArgumentException;
 class LegacyPurchaseInvoiceRehydrationService
 {
     /** Nomor invoice hasil migrasi V1; dipakai LedgerPostingService agar invoice historis tidak pernah diposting ke GL. */
-    public const NUMBER_PREFIX = 'MDL-INV-PO-';
+    public const NUMBER_PREFIX = 'NPL-INV-PO-';
 
     // Preloaded maps for fast in-memory lookup
     private array $purchaseOrderMap = []; // (sourceName:legacyId) => {id, supplier_id, total, status, cabang_id, created_at}
@@ -28,7 +28,7 @@ class LegacyPurchaseInvoiceRehydrationService
 
     public static function isLegacyInvoiceNumber(?string $invoiceNumber): bool
     {
-        return str_starts_with((string) $invoiceNumber, self::NUMBER_PREFIX);
+        return Invoice::isMigratedNumber($invoiceNumber);
     }
 
     public function rehydrate(array $options = []): array

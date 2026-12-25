@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Posisi Keuangan – {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</title>
+    <title>Laporan Posisi Keuangan – {{ config('app.name', 'Duta Nepelindo Abadi') }}</title>
 
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,22 +18,22 @@
 
         /* ── Classic Balance Sheet ── */
         .bs-classic-wrapper { font-family: Arial, 'Helvetica Neue', sans-serif; font-size: 12px; color: #222; background: #fff; padding: 0; border-radius: 12px; border: 1px solid #e2e8f0; }
-        .bs-classic-header { text-align: center; padding: 16px 0 12px; border-bottom: 2px solid #0f766e; }
+        .bs-classic-header { text-align: center; padding: 16px 0 12px; border-bottom: 2px solid #c2410c; }
         .bs-classic-company { font-size: 15px; font-weight: 800; color: #0f172a; letter-spacing: .04em; text-transform: uppercase; }
         .bs-classic-title { font-size: 24px; font-weight: 900; color: #0f172a; letter-spacing: .06em; line-height: 1.2; margin: 4px 0 2px; }
         .bs-classic-date { font-size: 12px; font-weight: 700; color: #475569; margin-top: 2px; }
         .bs-outer-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        .bs-outer-table > thead > tr > th { background: #0f766e; color: #fff; font-size: 13px; font-weight: 800; text-align: center; padding: 8px 4px; letter-spacing: .05em; border: 1px solid #0d5f58; }
-        .bs-outer-table > thead > tr.bs-col-sub-header > th { background: #f0fdfa; font-size: 11px; font-weight: 700; color: #115e59; padding: 4px 6px; border: 1px solid #ccfbf1; }
-        .bs-outer-table > thead > tr.bs-col-sub-header > th:first-child { border-right: 2px solid #0f766e; }
-        .bs-col-left { width: 50%; vertical-align: top; border-right: 2px solid #0f766e; padding: 0; }
+        .bs-outer-table > thead > tr > th { background: #c2410c; color: #fff; font-size: 13px; font-weight: 800; text-align: center; padding: 8px 4px; letter-spacing: .05em; border: 1px solid #0d5f58; }
+        .bs-outer-table > thead > tr.bs-col-sub-header > th { background: #fff7ed; font-size: 11px; font-weight: 700; color: #9a3412; padding: 4px 6px; border: 1px solid #ffedd5; }
+        .bs-outer-table > thead > tr.bs-col-sub-header > th:first-child { border-right: 2px solid #c2410c; }
+        .bs-col-left { width: 50%; vertical-align: top; border-right: 2px solid #c2410c; padding: 0; }
         .bs-col-right { width: 50%; vertical-align: top; padding: 0; }
-        .bs-sub-header-row { display: flex; background: #f0fdfa; border-bottom: 1px solid #ccfbf1; font-size: 10px; font-weight: 700; color: #115e59; }
-        .bs-sub-header-row .bs-th-code { width: 90px; padding: 4px 6px; border-right: 1px solid #ccfbf1; }
-        .bs-sub-header-row .bs-th-name { flex: 1; padding: 4px 6px; border-right: 1px solid #ccfbf1; }
+        .bs-sub-header-row { display: flex; background: #fff7ed; border-bottom: 1px solid #ffedd5; font-size: 10px; font-weight: 700; color: #9a3412; }
+        .bs-sub-header-row .bs-th-code { width: 90px; padding: 4px 6px; border-right: 1px solid #ffedd5; }
+        .bs-sub-header-row .bs-th-name { flex: 1; padding: 4px 6px; border-right: 1px solid #ffedd5; }
         .bs-sub-header-row .bs-th-bal  { width: 110px; padding: 4px 6px; text-align: right; }
         .bs-inner-table { width: 100%; border-collapse: collapse; }
-        .bs-parent-row td { background: #f0fdfa; font-weight: 800; font-size: 11px; color: #115e59; padding: 4px 6px; border-bottom: 1px solid #99f6e4; }
+        .bs-parent-row td { background: #fff7ed; font-weight: 800; font-size: 11px; color: #9a3412; padding: 4px 6px; border-bottom: 1px solid #fed7aa; }
         .bs-parent-td-code { width: 90px; }
         .bs-child-row td { font-size: 11px; color: #333; padding: 3px 6px; border-bottom: 1px solid #f1f5f9; }
         .bs-child-row:hover td { background: #f8fafc; }
@@ -41,8 +41,8 @@
         .bs-td-child-name { padding-left: 4px; }
         .bs-td-amount { width: 110px; text-align: right; font-family: monospace; font-weight: 600; white-space: nowrap; }
         .bs-negative { color: #dc2626 !important; }
-        .bs-total-row td { font-weight: 800; font-size: 11px; color: #0f766e; padding: 4px 6px; background: #f0fdfa; border-top: 1px solid #99f6e4; border-bottom: 2px solid #0f766e; }
-        .bs-total-row .bs-td-amount { font-weight: 800; color: #0f766e; }
+        .bs-total-row td { font-weight: 800; font-size: 11px; color: #c2410c; padding: 4px 6px; background: #fff7ed; border-top: 1px solid #fed7aa; border-bottom: 2px solid #c2410c; }
+        .bs-total-row .bs-td-amount { font-weight: 800; color: #c2410c; }
         .bs-grand-total-row td { background: #0f172a; color: #fff; font-size: 12px; font-weight: 900; padding: 7px 8px; border-top: 3px solid #0f172a; }
         .bs-grand-total-row td:first-child { border-right: 2px solid #fff; }
         .bs-grand-total-amount { text-align: right; font-family: monospace; }
@@ -65,7 +65,7 @@
     <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#0f766e] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#c2410c] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -77,7 +77,7 @@
 
             <div class="flex items-center gap-2">
                 <button onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#0f766e] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#c2410c] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -110,7 +110,7 @@
 
         <div class="bs-classic-wrapper">
             <div class="bs-classic-header">
-                <div class="bs-classic-company">{{ config('app.name', 'PT. STARMED TUNGGAL INDONESIA') }}</div>
+                <div class="bs-classic-company">{{ config('app.name', 'DUTA NEPELINDO ABADI') }}</div>
                 <div class="bs-classic-title">BALANCE SHEET</div>
                 <div class="bs-classic-date">As Of : {{ $asOfFormatted }}</div>
             </div>
@@ -281,7 +281,7 @@
             </table>
 
             <div class="bs-classic-footer">
-                <span>{{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</span>
+                <span>{{ config('app.name', 'Duta Nepelindo Abadi') }}</span>
                 <span>Dicetak: {{ now()->translatedFormat('d-F-Y H:i') }}</span>
             </div>
         </div>
@@ -305,8 +305,8 @@
 
             {{-- Executive Header Card --}}
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-                <span class="text-xs font-bold text-[#0f766e] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
-                    {{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}
+                <span class="text-xs font-bold text-[#c2410c] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                    {{ config('app.name', 'Duta Nepelindo Abadi') }}
                 </span>
                 <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN POSISI KEUANGAN (NERACA)</h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
@@ -318,7 +318,7 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                     <span class="text-[11px] font-bold text-gray-500">Total Aset</span>
-                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#0f766e] mt-1">
+                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#c2410c] mt-1">
                         Rp {{ number_format($data['asset_total'], 0, ',', '.') }}
                     </div>
                 </div>
@@ -387,7 +387,7 @@
                 @endforeach
                 <div class="flex items-center justify-between px-6 py-3.5 bg-emerald-50/60 border-t-2 border-emerald-200 font-bold text-emerald-950">
                     <span class="text-[11px]">Total Aset</span>
-                    <span class="font-mono text-sm text-[#0f766e]">Rp {{ number_format($data['asset_total'], 0, ',', '.') }}</span>
+                    <span class="font-mono text-sm text-[#c2410c]">Rp {{ number_format($data['asset_total'], 0, ',', '.') }}</span>
                 </div>
 
                 {{-- 2. LIABILITAS --}}

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Produk Baru – Starmed ERP')
+@section('title', 'Tambah Produk Baru – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.products.index') }}" class="hover:text-gray-700">Master Produk</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Tambah Baru</span>
+                <span class="text-[#c2410c] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Produk Baru</h1>
         </div>
@@ -53,7 +53,7 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="w-4 h-4 text-[#0f766e] rounded border-gray-300 focus:ring-[#0f766e]">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', true) ? 'checked' : '' }} class="w-4 h-4 text-[#c2410c] rounded border-gray-300 focus:ring-[#c2410c]">
                         <span>Status Aktif</span>
                     </label>
                 </div>
@@ -72,7 +72,7 @@
                             id="product_sku"
                             value="{{ old('sku', $generatedSku) }}"
                             required
-                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono uppercase"
+                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c] font-mono uppercase"
                         >
                         <button
                             type="button"
@@ -99,7 +99,7 @@
                         value="{{ old('name') }}"
                         required
                         placeholder="Baut M8x25 Baja Hitam"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -130,7 +130,7 @@
                         value="{{ old('kode_merk', '-') }}"
                         required
                         placeholder="BOSCH"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -147,7 +147,7 @@
                         maxlength="6"
                         inputmode="numeric"
                         placeholder="741100"
-                        class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
+                        class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
                     >
                     @error('coretax_code')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -204,7 +204,7 @@
                             oninput="handleCostPriceInput(this.value)"
                             required
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-semibold text-gray-800 font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c] font-semibold text-gray-800 font-mono"
                         >
                         <input
                             type="hidden"
@@ -229,7 +229,7 @@
                             oninput="handleSellPriceInput(this.value)"
                             required
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-bold text-[#0f766e] font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c] font-bold text-[#c2410c] font-mono"
                         >
                         <input
                             type="hidden"
@@ -253,7 +253,7 @@
                             value="{{ old('biaya') > 0 ? number_format(old('biaya'), 0, ',', '.') : '' }}"
                             oninput="handleBiayaInput(this.value)"
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e] font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c] font-mono"
                         >
                         <input
                             type="hidden"
@@ -275,7 +275,7 @@
                         value="{{ old('harga_batas', 0) }}"
                         min="0"
                         step="0.01"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                     <p class="text-[11px] text-gray-500 mt-1"><code>0-100</code> = diskon maks (%), <code>&gt; 100</code> = harga jual minimum (Rp).</p>
                 </div>
@@ -290,7 +290,7 @@
                         name="jumlah_kelipatan_gudang_besar"
                         value="{{ old('jumlah_kelipatan_gudang_besar', 0) }}"
                         min="0"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                     >
                 </div>
             </div>
@@ -303,7 +303,7 @@
                     </label>
                     <div class="grid grid-cols-3 gap-2">
                         @foreach (['Inklusif', 'Eksklusif', 'Non Pajak'] as $tp)
-                            <label class="flex items-center justify-center p-2 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe_pajak', 'Inklusif') === $tp ? 'bg-emerald-50 border-[#0f766e] text-[#0f766e] font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                            <label class="flex items-center justify-center p-2 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe_pajak', 'Inklusif') === $tp ? 'bg-emerald-50 border-[#c2410c] text-[#c2410c] font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                                 <input type="radio" name="tipe_pajak" value="{{ $tp }}" {{ old('tipe_pajak', 'Inklusif') === $tp ? 'checked' : '' }} class="sr-only">
                                 <span>{{ $tp }}</span>
                             </label>
@@ -324,7 +324,7 @@
                             value="{{ old('pajak', $defaultTax) }}"
                             min="0"
                             max="100"
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400 font-bold">%</span>
                     </div>
@@ -342,7 +342,7 @@
                 <button
                     type="button"
                     onclick="addConversionRow()"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#0f766e] bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#c2410c] bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -393,7 +393,7 @@
             <textarea
                 name="description"
                 rows="3"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
             >{{ old('description') }}</textarea>
         </div>
 
@@ -407,7 +407,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-lg shadow-sm transition active:scale-[0.98]"
+                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 Simpan Produk
             </button>

@@ -351,8 +351,8 @@
             <p style="font-size: 11px; line-height: 1.5;">
                 • Invoice ini dibuat berdasarkan Purchase Order No: {{ $invoice->fromModel->po_number ?? 'N/A' }}<br>
                 • Pembayaran mohon ditransfer ke rekening:<br>
-                  &nbsp;&nbsp;&nbsp;BCA: 123-456-7890 a/n PT. STARMED TUNGGAL INDONESIA<br>
-                  &nbsp;&nbsp;&nbsp;BRI: 098-765-4321 a/n PT. STARMED TUNGGAL INDONESIA<br>
+                  &nbsp;&nbsp;&nbsp;BCA: 123-456-7890 a/n DUTA NEPELINDO ABADI<br>
+                  &nbsp;&nbsp;&nbsp;BRI: 098-765-4321 a/n DUTA NEPELINDO ABADI<br>
                 • Pembayaran dianggap sah setelah diterima konfirmasi dari pihak kami
             </p>
         </div>
@@ -361,7 +361,7 @@
             <p><strong>Terima kasih atas kepercayaan Anda berbisnis dengan kami!</strong></p>
             <p style="margin-top: 20px;">
                 Hormat kami,<br>
-                <strong>PT. STARMED TUNGGAL INDONESIA</strong>
+                <strong>DUTA NEPELINDO ABADI</strong>
             </p>
         </div>
         

@@ -113,7 +113,7 @@
                     {{-- Diterima Summary Bar --}}
                     <div class="pt-1 flex items-center justify-between text-xs">
                         <span class="text-gray-400">Diterima:</span>
-                        <span id="diterima-{{ $item->id }}" class="font-extrabold text-[#0f766e]">
+                        <span id="diterima-{{ $item->id }}" class="font-extrabold text-[#c2410c]">
                             {{ $maxQty }} pcs
                         </span>
                     </div>
@@ -124,7 +124,7 @@
         @accessRoute('gudang.kiriman.submitRetur')
         <button
             type="submit"
-            class="w-full min-h-[52px] bg-[#0f766e] hover:bg-[#134e4a] text-white font-bold text-base rounded-2xl shadow-sm transition flex items-center justify-center gap-2"
+            class="w-full min-h-[52px] bg-[#c2410c] hover:bg-[#7c2d12] text-white font-bold text-base rounded-2xl shadow-sm transition flex items-center justify-center gap-2"
         >
             <span>Simpan & ajukan retur</span>
         </button>

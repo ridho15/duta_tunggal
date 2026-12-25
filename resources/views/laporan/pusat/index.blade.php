@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pusat Laporan · Starmed ERP')
+@section('title', 'Pusat Laporan · Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
@@ -14,12 +14,12 @@
             <ul class="bg-white rounded-2xl border border-gray-200 divide-y divide-gray-100 overflow-hidden">
                 @foreach ($reports as [$reportRoute, $reportTitle, $reportQuestion])
                     <li>
-                        <a href="{{ route($reportRoute) }}" class="group flex items-center gap-4 px-4 py-3.5 hover:bg-[#f0fdfa] focus:outline-none focus-visible:bg-[#f0fdfa] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#0f766e]/40">
+                        <a href="{{ route($reportRoute) }}" class="group flex items-center gap-4 px-4 py-3.5 hover:bg-[#fff7ed] focus:outline-none focus-visible:bg-[#fff7ed] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#c2410c]/40">
                             <div class="flex-1 min-w-0">
-                                <p class="text-sm font-bold text-gray-900 group-hover:text-[#134e4a]">{{ $reportTitle }}</p>
+                                <p class="text-sm font-bold text-gray-900 group-hover:text-[#7c2d12]">{{ $reportTitle }}</p>
                                 <p class="text-xs text-gray-600 mt-0.5">{{ $reportQuestion }}</p>
                             </div>
-                            <span class="shrink-0 text-xs font-bold text-[#0f766e]">Buka</span>
+                            <span class="shrink-0 text-xs font-bold text-[#c2410c]">Buka</span>
                         </a>
                     </li>
                 @endforeach

@@ -161,10 +161,10 @@
     <table class="header-table" cellpadding="0" cellspacing="0">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">{{ $cabang->nama ?? 'PT. STARMED TUNGGAL INDONESIA' }}</div>
+                <div class="company-name">{{ $cabang->nama ?? 'DUTA NEPELINDO ABADI' }}</div>
                 <div class="company-address">
                     {{ $cabang->alamat ?? 'Kantor Pusat & Pergudangan' }}<br>
-                    Telp: {{ $cabang->telepon ?? '-' }} &bull; Email: {{ $cabang->email ?? 'info@medalin.co.id' }}
+                    Telp: {{ $cabang->telepon ?? '-' }} &bull; Email: {{ $cabang->email ?? 'info@nepelindov2.kenari12.com' }}
                 </div>
             </td>
             <td style="width: 45%;" class="doc-title">

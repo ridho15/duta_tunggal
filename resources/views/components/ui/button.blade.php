@@ -9,11 +9,11 @@
     $baseClasses = 'inline-flex items-center justify-center gap-1.5 font-bold transition rounded-xl disabled:opacity-60 disabled:cursor-not-allowed select-none';
 
     $variantClasses = match ($variant) {
-        'primary' => 'bg-[#0f766e] hover:bg-[#134e4a] text-white border border-transparent shadow-sm focus:ring-2 focus:ring-[#0f766e]/30',
+        'primary' => 'bg-[#c2410c] hover:bg-[#7c2d12] text-white border border-transparent shadow-sm focus:ring-2 focus:ring-[#c2410c]/30',
         'secondary', 'outline' => 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 shadow-sm focus:ring-2 focus:ring-gray-200',
         'danger' => 'bg-red-600 hover:bg-red-700 text-white border border-transparent shadow-sm focus:ring-2 focus:ring-red-500/30',
         'ghost' => 'bg-transparent hover:bg-gray-100 text-gray-700 border border-transparent',
-        'subtle' => 'bg-[#f0fdfa] hover:bg-[#dcfce7] text-[#0f766e] border border-[#99f6e4]',
+        'subtle' => 'bg-[#fff7ed] hover:bg-[#dcfce7] text-[#c2410c] border border-[#fed7aa]',
         default => 'bg-white hover:bg-gray-50 text-gray-700 border border-gray-300',
     };
 

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Penyesuaian Stok – Starmed ERP')
+@section('title', 'Buat Penyesuaian Stok – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.adjustment.index') }}" class="hover:text-gray-700">Penyesuaian Stok</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Baru</span>
+                <span class="text-[#c2410c] font-bold">Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Penyesuaian Stok</h1>
         </div>
@@ -35,7 +35,7 @@
 
             <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-100">
                 <a href="{{ route('gudang.adjustment.index') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-semibold rounded-xl transition">Batal</a>
-                <button type="submit" class="px-6 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">Simpan Draft</button>
+                <button type="submit" class="px-6 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]">Simpan Draft</button>
             </div>
         </form>
     </div>

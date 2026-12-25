@@ -17,17 +17,17 @@
                     <td class="py-2 pr-2 sm:pr-3">
                         <label class="inline-flex items-center gap-2 cursor-pointer min-h-11">
                             <input type="checkbox" name="days[{{ $d }}][open]" value="1" x-model="open" @checked($day['open'])
-                                class="w-5 h-5 rounded border-gray-300 text-[#0f766e] focus:ring-[#0f766e]/40">
-                            <span class="hidden sm:inline text-xs font-semibold" :class="open ? 'text-[#0f766e]' : 'text-red-700'" x-text="open ? 'Buka' : 'Libur'">{{ $day['open'] ? 'Buka' : 'Libur' }}</span>
+                                class="w-5 h-5 rounded border-gray-300 text-[#c2410c] focus:ring-[#c2410c]/40">
+                            <span class="hidden sm:inline text-xs font-semibold" :class="open ? 'text-[#c2410c]' : 'text-red-700'" x-text="open ? 'Buka' : 'Libur'">{{ $day['open'] ? 'Buka' : 'Libur' }}</span>
                         </label>
                     </td>
                     <td class="py-2 pr-2 sm:pr-3">
                         <input type="time" name="days[{{ $d }}][start]" value="{{ old("days.$d.start", $day['start']) }}" :disabled="!open" aria-label="Jam buka {{ $name }}"
-                            class="w-[6.5rem] sm:w-28 rounded-xl border border-gray-300 px-1.5 sm:px-2 py-2 text-sm tabular-nums focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
+                            class="w-[6.5rem] sm:w-28 rounded-xl border border-gray-300 px-1.5 sm:px-2 py-2 text-sm tabular-nums focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
                     </td>
                     <td class="py-2">
                         <input type="time" name="days[{{ $d }}][end]" value="{{ old("days.$d.end", $day['end']) }}" :disabled="!open" aria-label="Jam tutup {{ $name }}"
-                            class="w-[6.5rem] sm:w-28 rounded-xl border border-gray-300 px-1.5 sm:px-2 py-2 text-sm tabular-nums focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
+                            class="w-[6.5rem] sm:w-28 rounded-xl border border-gray-300 px-1.5 sm:px-2 py-2 text-sm tabular-nums focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none disabled:bg-gray-100 disabled:text-gray-400">
                         @error("days.$d.end")<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                     </td>
                 </tr>

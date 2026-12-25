@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Transfer Stok ' . $transfer->transfer_number . ' – ERP Starmed')
+@section('title', 'Detail Transfer Stok ' . $transfer->transfer_number . ' – ERP Nepelindo')
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.transfer.index') }}" class="hover:text-gray-700">Pindah Stok</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold font-mono">{{ $transfer->transfer_number }}</span>
+                <span class="text-[#c2410c] font-bold font-mono">{{ $transfer->transfer_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900 font-mono">
@@ -23,7 +23,7 @@
                     $badge = match ($transfer->status) {
                         'Approved' => 'bg-sky-50 text-sky-700 border-sky-200',
                         'Shipped' => 'bg-amber-50 text-amber-800 border-amber-200',
-                        'Completed', 'completed' => 'bg-[#f0fdfa] text-[#0f766e] border-[#5eead4]',
+                        'Completed', 'completed' => 'bg-[#fff7ed] text-[#c2410c] border-[#fdba74]',
                         'Request', 'Pending' => 'bg-amber-50 text-amber-700 border-amber-200',
                         'Reject', 'Cancelled', 'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200',
                         default => 'bg-gray-100 text-gray-700 border-gray-200',
@@ -84,7 +84,7 @@
                 @accessRoute('gudang.transfer.approve')
                 <button type="button"
                         @click="$dispatch('open-modal-approve-transfer')"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-xl transition shadow-sm active:scale-[0.98]">
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#c2410c] hover:bg-[#7c2d12] rounded-xl transition shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -116,7 +116,7 @@
             @if (in_array($transfer->status, ['Approved', 'Shipped']) && $transfer->hasRemainingToShip())
                 @accessRoute('gudang.transfer.ship')
                 <button type="button" @click="$dispatch('open-modal-ship-transfer')"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-xl transition shadow-sm active:scale-[0.98]">
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#c2410c] hover:bg-[#7c2d12] rounded-xl transition shadow-sm active:scale-[0.98]">
                     <span>Kirim Barang</span>
                 </button>
                 @endaccessRoute
@@ -133,7 +133,7 @@
                 <a href="{{ route('gudang.transfer.pdf', $transfer) }}"
                    target="_blank"
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm">
-                    <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>Cetak Surat Jalan (PDF)</span>
@@ -168,8 +168,8 @@
             <ol class="grid grid-cols-4 gap-2 text-[11px] font-semibold">
                 @foreach ($steps as $i => $label)
                     <li class="flex flex-col gap-1">
-                        <span class="h-1.5 rounded-full {{ $i < $stepNow ? 'bg-[#0f766e]' : 'bg-gray-200' }}"></span>
-                        <span class="{{ $i < $stepNow ? 'text-[#0f766e]' : 'text-gray-400' }}">{{ $label }}</span>
+                        <span class="h-1.5 rounded-full {{ $i < $stepNow ? 'bg-[#c2410c]' : 'bg-gray-200' }}"></span>
+                        <span class="{{ $i < $stepNow ? 'text-[#c2410c]' : 'text-gray-400' }}">{{ $label }}</span>
                     </li>
                 @endforeach
             </ol>
@@ -225,7 +225,7 @@
             {{-- Total Qty --}}
             <div>
                 <span class="text-gray-400 block mb-1">Total Kuantitas Pindah</span>
-                <span class="font-bold font-mono text-[#0f766e] text-sm">
+                <span class="font-bold font-mono text-[#c2410c] text-sm">
                     {{ number_format($transfer->stockTransferItem->sum('quantity'), 0, ',', '.') }} Unit
                 </span>
                 <span class="text-[11px] text-gray-400 block">({{ formatNumber($transfer->stockTransferItem->count()) }} Varian Barang)</span>
@@ -285,13 +285,13 @@
                                 {{ number_format($item->quantity, 0, ',', '.') }}
                             </td>
                             <td class="py-3 px-4 text-right font-mono">{{ number_format($item->shippedQuantity(), 0, ',', '.') }}</td>
-                            <td class="py-3 px-4 text-right font-mono text-[#0f766e] font-semibold">{{ number_format($item->receivedQuantity(), 0, ',', '.') }}</td>
+                            <td class="py-3 px-4 text-right font-mono text-[#c2410c] font-semibold">{{ number_format($item->receivedQuantity(), 0, ',', '.') }}</td>
                             <td class="py-3 px-4 text-right font-mono {{ $item->remainingToShip() > 0 ? 'text-amber-700 font-semibold' : 'text-gray-400' }}">{{ number_format($item->remainingToShip(), 0, ',', '.') }}</td>
                             <td class="py-3 px-4 text-center">
                                 @if ($item->product?->getKey())
                                     <a href="{{ route('gudang.stok.card', $item->product) }}"
                                        target="_blank"
-                                       class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0f766e] hover:text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 hover:bg-emerald-100 transition shadow-sm">
+                                       class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#c2410c] hover:text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200 hover:bg-emerald-100 transition shadow-sm">
                                         <span>Buku Mutasi</span>
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -313,7 +313,7 @@
                             {{ number_format($transfer->stockTransferItem->sum('quantity'), 0, ',', '.') }}
                         </td>
                         <td class="py-3 px-4 text-right font-mono">{{ number_format($transfer->stockTransferItem->sum(fn ($i) => $i->shippedQuantity()), 0, ',', '.') }}</td>
-                        <td class="py-3 px-4 text-right font-mono text-[#0f766e]">{{ number_format($transfer->stockTransferItem->sum(fn ($i) => $i->receivedQuantity()), 0, ',', '.') }}</td>
+                        <td class="py-3 px-4 text-right font-mono text-[#c2410c]">{{ number_format($transfer->stockTransferItem->sum(fn ($i) => $i->receivedQuantity()), 0, ',', '.') }}</td>
                         <td class="py-3 px-4 text-right font-mono">{{ number_format($transfer->stockTransferItem->sum(fn ($i) => $i->remainingToShip()), 0, ',', '.') }}</td>
                         <td></td>
                     </tr>
@@ -355,7 +355,7 @@
                                         @accessRoute('gudang.transfer.resolve-shortage')
                                         <button type="button"
                                                 @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'return', title: 'Kembalikan ke Gudang Asal', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
-                                                class="px-3 py-1.5 font-semibold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-lg">Kembalikan ke Gudang Asal</button>
+                                                class="px-3 py-1.5 font-semibold text-white bg-[#c2410c] hover:bg-[#7c2d12] rounded-lg">Kembalikan ke Gudang Asal</button>
                                         <button type="button"
                                                 @click="$dispatch('open-modal-resolve-shortage', { action: @js(route('gudang.transfer.resolve-shortage', $line)), resolution: 'loss', title: 'Catat sebagai Kerugian', product: @js($line->transferItem?->product?->name ?? '-'), qty: @js(number_format($line->shortageQty(), 0, ',', '.')) })"
                                                 class="px-3 py-1.5 font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Catat sebagai Kerugian</button>
@@ -372,14 +372,14 @@
                             @endforeach
                         </div>
                         @if ($shipment->received_at)
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f0fdfa] text-[#0f766e] border border-[#5eead4] font-semibold whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#fff7ed] text-[#c2410c] border border-[#fdba74] font-semibold whitespace-nowrap">
                                 Diterima {{ $shipment->received_at->translatedFormat('d M H:i') }} · {{ $shipment->receiver?->name ?? '-' }}
                             </span>
                         @else
                             @accessRoute('gudang.transfer.receive')
                             <button type="button"
                                     @click="$dispatch('open-modal-receive-shipment', { action: @js(route('gudang.transfer.receive', $shipment)), number: @js($shipment->shipment_number), lines: @js($shipment->items->map(fn ($l) => ['id' => $l->id, 'name' => $l->transferItem?->product?->name ?? '-', 'qty' => (float) $l->quantity])->values()) })"
-                                    class="px-3.5 py-2 text-xs font-semibold text-white bg-[#0f766e] hover:bg-[#134e4a] rounded-xl shadow-sm whitespace-nowrap">
+                                    class="px-3.5 py-2 text-xs font-semibold text-white bg-[#c2410c] hover:bg-[#7c2d12] rounded-xl shadow-sm whitespace-nowrap">
                                 Terima di Gudang Tujuan
                             </button>
                             @endaccessRoute
@@ -483,7 +483,7 @@
         <p class="text-sm text-gray-600">
             Setujui transfer stok <strong>{{ $transfer->transfer_number }}</strong>?
         </p>
-        <p class="text-xs text-[#0f766e] mt-2 font-medium">
+        <p class="text-xs text-[#c2410c] mt-2 font-medium">
             Stok gudang asal dicadangkan sampai barang dikirim.
         </p>
     </x-confirmation-modal>
@@ -525,12 +525,12 @@
                         <span class="flex-1"><span class="font-semibold text-gray-900">{{ $item->product?->name }}</span>
                             <span class="block text-[11px] text-gray-500">Sisa {{ number_format($item->remainingToShip(), 0, ',', '.') }} {{ $item->product?->uom?->name ?? '' }}</span></span>
                         <input type="number" name="quantities[{{ $item->id }}]" min="0" max="{{ $item->remainingToShip() }}" step="1" value="{{ (float) $item->remainingToShip() }}"
-                               class="w-24 text-right text-xs rounded-xl border border-gray-300 px-2 py-1.5 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                               class="w-24 text-right text-xs rounded-xl border border-gray-300 px-2 py-1.5 focus:ring-[#c2410c] focus:border-[#c2410c]">
                     </label>
                 @endif
             @endforeach
             <input type="text" name="notes" maxlength="500" placeholder="Truk B 1234 XY, sopir Budi"
-                   class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                   class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#c2410c] focus:border-[#c2410c]">
         </div>
     </x-confirmation-modal>
     @endaccessRoute
@@ -555,11 +555,11 @@
                 <label class="flex items-center justify-between gap-3 text-xs text-gray-700">
                     <span><span x-text="line.name"></span> <span class="text-gray-400">(dikirim <span x-text="line.qty"></span>)</span></span>
                     <input type="number" step="0.01" min="0" :max="line.qty" :name="'received[' + line.id + ']'" :value="line.qty" required
-                           class="w-24 text-right text-xs rounded-lg border border-gray-300 px-2 py-1.5 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                           class="w-24 text-right text-xs rounded-lg border border-gray-300 px-2 py-1.5 focus:ring-[#c2410c] focus:border-[#c2410c]">
                 </label>
             </template>
             <input type="text" name="receive_note" maxlength="500" placeholder="Alasan bila ada yang kurang (mis. 2 dus rusak di jalan)"
-                   class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                   class="w-full text-xs rounded-xl border border-gray-300 px-3 py-2 focus:ring-[#c2410c] focus:border-[#c2410c]">
         </div>
         <p class="text-xs text-gray-500 mt-2">Stok gudang tujuan bertambah sesuai qty diterima. Kekurangan tetap di gudang transit sampai diputuskan.</p>
     </x-confirmation-modal>

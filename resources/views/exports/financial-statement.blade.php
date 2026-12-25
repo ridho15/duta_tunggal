@@ -13,7 +13,7 @@
         .summary td { border: 1px solid #d1d5db; padding: 8px; }
         .summary-label { background: #f3f4f6; font-weight: 700; width: 22%; }
         .section { margin-top: 18px; }
-        .section-title { font-size: 15px; font-weight: 700; padding: 8px 10px; color: #fff; background: #0f766e; }
+        .section-title { font-size: 15px; font-weight: 700; padding: 8px 10px; color: #fff; background: #c2410c; }
         .sub-title { font-size: 12px; font-weight: 700; padding: 6px 10px; background: #ecfeff; border: 1px solid #bae6fd; border-top: 0; }
         table.report { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
         table.report td, table.report th { border: 1px solid #d1d5db; padding: 6px 8px; vertical-align: top; }
@@ -29,7 +29,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">{{ config('app.name', 'PT. Starmed Tunggal Indonesia') }}</div>
+        <div class="title">{{ config('app.name', 'Duta Nepelindo Abadi') }}</div>
         <div class="subtitle">Financial Statement</div>
         <div class="subtitle">Periode {{ \Carbon\Carbon::parse($report['start_date'])->format('d/m/Y') }} s/d {{ \Carbon\Carbon::parse($report['end_date'])->format('d/m/Y') }}</div>
         @if(!empty($report['branch_name']))

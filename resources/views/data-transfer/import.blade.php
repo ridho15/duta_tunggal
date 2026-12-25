@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Import ' . $label . ' · Starmed ERP')
+@section('title', 'Import ' . $label . ' · Nepelindo ERP')
 
 @section('content')
 <div class="space-y-5 max-w-4xl mx-auto w-full">
@@ -9,7 +9,7 @@
             <a href="{{ route($listRoute) }}" class="hover:text-gray-900 hover:underline underline-offset-2">{{ $label }}</a>
             <span aria-hidden="true">/</span>
         @endif
-        <span class="text-[#0f766e] font-bold">Import</span>
+        <span class="text-[#c2410c] font-bold">Import</span>
     </nav>
 
     <div>
@@ -22,7 +22,7 @@
             <h2 id="langkah-1" class="text-sm font-bold text-gray-900">1. Siapkan file</h2>
             <ol class="text-sm text-gray-800 list-decimal pl-5 space-y-1">
                 <li>
-                    <a href="{{ route('data-transfer.import-template', $page) }}" class="font-semibold text-[#0f766e] underline underline-offset-2 hover:text-[#134e4a]">Unduh template</a>
+                    <a href="{{ route('data-transfer.import-template', $page) }}" class="font-semibold text-[#c2410c] underline underline-offset-2 hover:text-[#7c2d12]">Unduh template</a>
                 </li>
                 <li>Jangan ubah baris judul. Kolom <b>{{ $key }}</b> wajib ada.</li>
                 <li>Wajib untuk data baru: {{ $required ? implode(', ', $required) : 'tidak ada selain ' . $key }}.</li>
@@ -40,10 +40,10 @@
                 <div class="flex-1">
                     <label for="import-file" class="block text-xs font-semibold text-gray-700 mb-1">2. Pilih file (.xlsx, .xls, .csv, maks. 10 MB)</label>
                     <input id="import-file" name="file" type="file" required accept=".xlsx,.xls,.csv"
-                        class="cursor-pointer block w-full text-sm text-gray-800 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded-lg">
+                        class="cursor-pointer block w-full text-sm text-gray-800 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold hover:file:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded-lg">
                     @error('file')<p class="mt-1 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                 </div>
-                <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+                <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                     Periksa file
                 </button>
             </form>
@@ -86,7 +86,7 @@
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}">
                     <a href="{{ route('data-transfer.import', $page) }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Batal</a>
-                    <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">
+                    <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">
                         Proses import ({{ $result['created'] }} baru, {{ $result['updated'] }} diperbarui)
                     </button>
                 </form>

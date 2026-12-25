@@ -5,7 +5,7 @@
 
 @php
     $variantClasses = match ($variant) {
-        'success', 'approved', 'selesai', 'aman' => 'bg-[#f0fdfa] text-[#0f766e] border-[#5eead4]',
+        'success', 'approved', 'selesai', 'aman' => 'bg-[#fff7ed] text-[#c2410c] border-[#fdba74]',
         'warning', 'perlu_tindakan', 'menipis', 'pending' => 'bg-[#fffbeb] text-[#92400e] border-[#fcd34d]',
         'danger', 'habis', 'ditolak', 'batal' => 'bg-[#fef2f2] text-[#b91c1c] border-[#fecaca]',
         'info', 'proses', 'sebagian' => 'bg-[#eff6ff] text-[#1d4ed8] border-[#bfdbfe]',

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Jurnal Umum & Buku Besar – Starmed ERP')
+@section('title', 'Jurnal Umum & Buku Besar – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -24,7 +24,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Buku Besar &amp; Jurnal</span>
+                <span class="text-[#c2410c] font-bold">Buku Besar &amp; Jurnal</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Jurnal Umum &amp; Buku Besar</h1>
         </div>
@@ -41,7 +41,7 @@
             @accessRoute('keuangan.journal.create')
             <a
                 href="{{ route('keuangan.journal.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/30"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -58,7 +58,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Total Debit (Bulan Ini)</span>
-                <span class="p-2 bg-emerald-50 text-[#0f766e] rounded-xl">
+                <span class="p-2 bg-emerald-50 text-[#c2410c] rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12" />
                     </svg>
@@ -104,7 +104,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-sm hover:shadow-md transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Integritas Jurnal</span>
-                <span class="p-2 {{ $balanceDifference < 0.01 ? 'bg-emerald-50 text-[#0f766e]' : 'bg-rose-50 text-rose-600' }} rounded-xl">
+                <span class="p-2 {{ $balanceDifference < 0.01 ? 'bg-emerald-50 text-[#c2410c]' : 'bg-rose-50 text-rose-600' }} rounded-xl">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -146,7 +146,7 @@
                     @endphp
                     <a
                         href="{{ route('keuangan.journal.index', array_merge(request()->except('page'), ['tab' => $key])) }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $isActive ? 'bg-[#0f766e] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition whitespace-nowrap {{ $isActive ? 'bg-[#c2410c] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                     >
                         <span>{{ $meta['label'] }}</span>
                         <span class="{{ $isActive ? 'text-white/80' : 'text-gray-500' }}">({{ number_format($meta['count']) }})</span>
@@ -227,7 +227,7 @@
         {{-- Header Baris Voucher & Tombol Buka/Tutup Semua --}}
         <div class="px-4 py-3 bg-gray-50/70 border-b border-gray-100 flex items-center justify-between text-xs">
             <span class="font-bold text-gray-700 text-[11px] flex items-center gap-2">
-                <svg class="w-4 h-4 text-[#0f766e]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#c2410c]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Voucher Jurnal
@@ -238,7 +238,7 @@
                 class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-gray-100 border border-gray-200 text-gray-700 text-xs font-semibold rounded-lg shadow-2xs transition active:scale-[0.98] cursor-pointer"
             >
                 <svg
-                    class="w-3.5 h-3.5 text-[#0f766e] transition-transform duration-200"
+                    class="w-3.5 h-3.5 text-[#c2410c] transition-transform duration-200"
                     :class="{ 'rotate-180': allExpanded }"
                     fill="none"
                     stroke="currentColor"

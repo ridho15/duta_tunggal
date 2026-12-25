@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah SPK: ' . $manufacturingOrder->mo_number . ' – Starmed ERP')
+@section('title', 'Ubah SPK: ' . $manufacturingOrder->mo_number . ' – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto pb-12">
@@ -27,7 +27,7 @@
             <button
                 type="submit"
                 form="spkEditForm"
-                class="inline-flex items-center gap-2 px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -73,7 +73,7 @@
                         name="mo_number"
                         value="{{ old('mo_number', $manufacturingOrder->mo_number) }}"
                         required
-                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -99,7 +99,7 @@
                         name="quantity"
                         value="{{ old('quantity', plainQty($manufacturingOrder->quantity)) }}"
                         required
-                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -123,7 +123,7 @@
                         type="date"
                         name="start_date"
                         value="{{ old('start_date', $manufacturingOrder->start_date ? $manufacturingOrder->start_date->format('Y-m-d') : '') }}"
-                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -135,7 +135,7 @@
                         type="date"
                         name="end_date"
                         value="{{ old('end_date', $manufacturingOrder->end_date ? $manufacturingOrder->end_date->format('Y-m-d') : '') }}"
-                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                        class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                     >
                 </div>
 
@@ -146,7 +146,7 @@
                     <textarea
                         name="notes"
                         rows="2"
-                        class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]"
+                        class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]"
                     >{{ old('notes', $manufacturingOrder->productionPlan?->notes) }}</textarea>
                 </div>
             </div>
@@ -160,7 +160,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-5 py-2 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                    class="px-5 py-2 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                 >
                     Simpan
                 </button>

@@ -206,7 +206,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_starmed.png') }}" class="logo" alt="Logo">
+                <span style="font-weight:800;font-size:16px;color:#c2410c;">NEPELINDO ERP</span>
             </td>
         </tr>
     </table>
@@ -356,7 +356,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $quotation->approveBy->name ?? 'PT. STARMED TUNGGAL INDONESIA' }}
+                            {{ $quotation->approveBy->name ?? 'DUTA NEPELINDO ABADI' }}
                         </div>
                     </div>
                 </td>

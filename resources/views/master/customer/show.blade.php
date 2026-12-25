@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Customer: ' . $customer->name . ' – Starmed ERP')
+@section('title', 'Profil Customer: ' . $customer->name . ' – Nepelindo ERP')
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6">
@@ -76,14 +76,14 @@
             @if($arCount > 0)
                 <p class="text-[11px] text-gray-500 mt-1">
                     {{ $arCount }} tagihan{{ $legacyAR > 0 ? ', Rp '.number_format($legacyAR, 0, ',', '.').' dari V1' : '' }} ·
-                    <a href="{{ route('penjualan.piutang.show', $customer->id) }}" class="font-semibold text-[#0f766e] hover:underline">Lihat rincian</a>
+                    <a href="{{ route('penjualan.piutang.show', $customer->id) }}" class="font-semibold text-[#c2410c] hover:underline">Lihat rincian</a>
                 </p>
             @endif
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <p class="text-xs font-semibold text-gray-500">Sisa Plafon Kredit</p>
-            <p class="text-2xl font-bold text-[#0f766e] mt-1">Rp {{ number_format($remainingLimit, 0, ',', '.') }}</p>
+            <p class="text-2xl font-bold text-[#c2410c] mt-1">Rp {{ number_format($remainingLimit, 0, ',', '.') }}</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">

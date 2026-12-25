@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pembayaran Hutang Vendor – Starmed ERP')
+@section('title', 'Pembayaran Hutang Vendor – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -19,7 +19,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Pembayaran Hutang</span>
+                <span class="text-[#c2410c] font-bold">Pembayaran Hutang</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Pembayaran Hutang Vendor</h1>
         </div>
@@ -27,7 +27,7 @@
             @accessRoute('pembelian.payments.create')
             <a
                 href="{{ route('pembelian.payments.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:ring-offset-2"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:ring-offset-2"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -44,7 +44,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Total Pembayaran (Aktif)</span>
-                <span class="p-2 bg-emerald-50 text-[#0f766e] rounded-lg">
+                <span class="p-2 bg-emerald-50 text-[#c2410c] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -124,7 +124,7 @@
                     @endphp
                     <a
                         href="{{ request()->fullUrlWithQuery(['tab' => $key, 'page' => 1]) }}"
-                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $isActive ? 'bg-[#0f766e] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                        class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition {{ $isActive ? 'bg-[#c2410c] text-white shadow-sm' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                     >
                         <span>{{ $tabInfo['label'] }}</span>
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $isActive ? 'bg-white/20 text-white' : 'bg-gray-200/80 text-gray-600' }}">
@@ -154,7 +154,7 @@
                             name="q"
                             value="{{ $search }}"
                             placeholder="No. VP, ref transfer, atau supplier"
-                            class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
+                            class="w-full pl-9 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] transition"
                         >
                     </div>
                 </div>
@@ -170,7 +170,7 @@
                     <label class="block text-xs font-semibold text-gray-700 mb-1">Metode Bayar</label>
                     <select
                         name="payment_method"
-                        class="w-full px-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] transition"
+                        class="w-full px-3 py-1.5 text-xs bg-gray-50 border border-gray-300 rounded-lg focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] transition"
                     >
                         <option value="">-- Semua Metode --</option>
                         @foreach (['Bank Transfer', 'Cash', 'Giro', 'Cheque', 'Deposit'] as $m)
@@ -185,7 +185,7 @@
                 <div class="flex items-end gap-2">
                     <button
                         type="submit"
-                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -224,7 +224,7 @@
                         <tr class="hover:bg-gray-50/60 transition group">
                             {{-- No. Pembayaran --}}
                             <td class="px-4 py-3 font-semibold text-gray-900 whitespace-nowrap">
-                                <a href="{{ route('pembelian.payments.show', $payment->id) }}" class="text-[#0f766e] hover:text-[#134e4a] hover:underline flex items-center gap-1.5 font-bold">
+                                <a href="{{ route('pembelian.payments.show', $payment->id) }}" class="text-[#c2410c] hover:text-[#7c2d12] hover:underline flex items-center gap-1.5 font-bold">
                                     <span>{{ $payment->payment_number }}</span>
                                 </a>
                                 @if ($payment->transfer_reference_number)
@@ -336,7 +336,7 @@
                                     {{-- Lihat Detail --}}
                                     <a
                                         href="{{ route('pembelian.payments.show', $payment->id) }}"
-                                        class="p-1.5 text-gray-600 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-600 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Lihat Detail Pembayaran"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -404,7 +404,7 @@
                                     @accessRoute('pembelian.payments.create')
                                     <a
                                         href="{{ route('pembelian.payments.create') }}"
-                                        class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-semibold rounded-lg shadow-sm transition"
+                                        class="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-semibold rounded-lg shadow-sm transition"
                                     >
                                         Catat Pembayaran Baru
                                     </a>

@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.pecah-satuan.index') }}" class="hover:text-gray-700">Pecah Satuan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">{{ $breakdown->breakdown_number }}</span>
+                <span class="text-[#c2410c] font-bold">{{ $breakdown->breakdown_number }}</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">{{ $breakdown->breakdown_number }}</h1>
             <p class="text-xs text-gray-500 mt-1">{{ $breakdown->date?->format('d/m/Y') }} · dibuat {{ $breakdown->creator->name }}</p>
@@ -29,7 +29,7 @@
                 <div class="text-[11px] font-bold text-gray-500 mb-1">Masuk (barang hasil)</div>
                 <div class="font-semibold text-gray-900">{{ $breakdown->toProduct->name }}</div>
                 <div class="text-xs text-gray-500">{{ $breakdown->toProduct->sku }} · {{ $breakdown->toWarehouse->name }}{{ $breakdown->to_rak_id ? ' · Rak '.$breakdown->toRak->name : '' }}</div>
-                <div class="mt-2 text-lg font-bold text-[#0f766e] tabular-nums">+{{ formatNumber($breakdown->to_qty) }}</div>
+                <div class="mt-2 text-lg font-bold text-[#c2410c] tabular-nums">+{{ formatNumber($breakdown->to_qty) }}</div>
             </div>
         </div>
 
@@ -43,7 +43,7 @@
                 @endif
             </div>
             <div><dt class="text-gray-500">Nilai barang hasil</dt><dd class="font-semibold text-gray-900 tabular-nums">Rp {{ formatNumber($breakdown->totalValue()) }}</dd></div>
-            <div><dt class="text-gray-500">HPP per unit hasil (transaksi ini)</dt><dd class="font-bold text-[#0f766e] tabular-nums">Rp {{ formatNumber($breakdown->totalValue() / max($breakdown->to_qty, 0.01)) }}</dd></div>
+            <div><dt class="text-gray-500">HPP per unit hasil (transaksi ini)</dt><dd class="font-bold text-[#c2410c] tabular-nums">Rp {{ formatNumber($breakdown->totalValue() / max($breakdown->to_qty, 0.01)) }}</dd></div>
         </dl>
 
         @if ($breakdown->notes)

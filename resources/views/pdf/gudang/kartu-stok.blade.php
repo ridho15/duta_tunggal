@@ -129,7 +129,7 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%; vertical-align: bottom;">
-                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
+                <div class="company-name">DUTA NEPELINDO ABADI</div>
                 <div style="font-size: 8pt; color: #4b5563;">
                     Distributor & Supplier Bahan Bangunan, Besi & Baja<br>
                     Sistem Informasi Manajemen Persediaan (ERP)
@@ -287,7 +287,7 @@
 
     {{-- Cetak info waktu --}}
     <div style="font-size: 7pt; color: #9ca3af; margin-top: 20px; text-align: right;">
-        Dicetak otomatis oleh Sistem ERP PT. Starmed Tunggal Indonesia pada {{ now()->format('d/m/Y H:i:s') }} WIB
+        Dicetak otomatis oleh Sistem ERP Duta Nepelindo Abadi pada {{ now()->format('d/m/Y H:i:s') }} WIB
     </div>
 
 </body>

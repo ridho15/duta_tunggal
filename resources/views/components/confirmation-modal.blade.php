@@ -16,8 +16,8 @@
     $iconConfig = match ($effectiveVariant) {
         'success' => [
             'bg' => 'bg-[#dcfce7]',
-            'text' => 'text-[#0f766e]',
-            'button' => 'bg-[#0f766e] hover:bg-[#134e4a] text-white focus:ring-[#0f766e]/30',
+            'text' => 'text-[#c2410c]',
+            'button' => 'bg-[#c2410c] hover:bg-[#7c2d12] text-white focus:ring-[#c2410c]/30',
             'icon' => '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>',
         ],
         'warning' => [

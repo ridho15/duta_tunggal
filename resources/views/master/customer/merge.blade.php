@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Gabung Customer Dobel: ' . $customer->name . ' – Starmed ERP')
+@section('title', 'Gabung Customer Dobel: ' . $customer->name . ' – Nepelindo ERP')
 
 @section('content')
 @php
@@ -95,13 +95,13 @@
                 @if ($docTotal($snapshots['merged']) > $docTotal($snapshots['survivor']))
                     <div class="bg-gray-50 border border-gray-300 rounded-2xl p-4 text-sm text-gray-800">
                         Customer dobel punya dokumen lebih banyak. Biasanya yang dipertahankan adalah yang paling banyak dipakai.
-                        <a href="{{ route('master.customers.merge.create', ['customer' => $duplicate->id, 'merged_id' => $customer->id]) }}" class="font-semibold text-[#0f766e] underline underline-offset-2">Tukar: pertahankan {{ $duplicate->name }} ({{ $duplicate->getDisplayCode() }})</a>
+                        <a href="{{ route('master.customers.merge.create', ['customer' => $duplicate->id, 'merged_id' => $customer->id]) }}" class="font-semibold text-[#c2410c] underline underline-offset-2">Tukar: pertahankan {{ $duplicate->name }} ({{ $duplicate->getDisplayCode() }})</a>
                     </div>
                 @endif
                 <div class="flex flex-col sm:flex-row sm:justify-end gap-2">
                     <a href="{{ route('master.customers.show', $customer) }}" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-gray-700 bg-white border border-gray-300 rounded-xl hover:bg-gray-50 min-h-[44px]">Batal</a>
                     <button type="button" @click="$dispatch('open-modal-merge-customer')"
-                        class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e] focus-visible:ring-offset-2">
+                        class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2">
                         Gabungkan
                     </button>
                 </div>
@@ -112,7 +112,7 @@
                     <input type="hidden" name="merged_id" value="{{ $duplicate->id }}">
                     <label for="merge-reason" class="block text-xs font-semibold text-gray-700 mt-3">Alasan (wajib, minimal 10 karakter)</label>
                     <textarea id="merge-reason" name="reason" rows="2" required minlength="10" maxlength="500"
-                        class="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                        class="mt-1 w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                         placeholder="Contoh: customer dobel, NPWP sama">{{ old('reason') }}</textarea>
                 </x-confirmation-modal>
             @endif

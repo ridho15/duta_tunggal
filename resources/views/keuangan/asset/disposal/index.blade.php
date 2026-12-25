@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pelepasan & Disposal Aset Tetap – Starmed ERP')
+@section('title', 'Pelepasan & Disposal Aset Tetap – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Pelepasan Aset</span>
+                <span class="text-[#c2410c] font-bold">Pelepasan Aset</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Pelepasan Aset</h1>
         </div>
@@ -59,18 +59,18 @@
 
         {{-- Kas Penjualan --}}
         <div class="p-5 rounded-2xl border border-emerald-100 bg-emerald-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-[#0f766e]">Total Kas Penjualan</p>
-            <h3 class="text-2xl font-bold text-[#0f766e] mt-1 font-mono">
+            <p class="text-xs font-semibold text-[#c2410c]">Total Kas Penjualan</p>
+            <h3 class="text-2xl font-bold text-[#c2410c] mt-1 font-mono">
                 {{ \App\Helpers\MoneyHelper::rupiah($kpis['total_sale_price']) }}
             </h3>
         </div>
 
         {{-- Net Gain / Loss --}}
         <div class="bg-white p-5 rounded-2xl border {{ $kpis['net_gain_loss'] >= 0 ? 'border-emerald-100 bg-emerald-50/20' : 'border-rose-100 bg-rose-50/20' }} shadow-sm">
-            <p class="text-xs font-semibold {{ $kpis['net_gain_loss'] >= 0 ? 'text-[#0f766e]' : 'text-rose-700' }}">
+            <p class="text-xs font-semibold {{ $kpis['net_gain_loss'] >= 0 ? 'text-[#c2410c]' : 'text-rose-700' }}">
                 Net Laba / Rugi Pelepasan
             </p>
-            <h3 class="text-2xl font-bold {{ $kpis['net_gain_loss'] >= 0 ? 'text-[#0f766e]' : 'text-rose-700' }} mt-1 font-mono">
+            <h3 class="text-2xl font-bold {{ $kpis['net_gain_loss'] >= 0 ? 'text-[#c2410c]' : 'text-rose-700' }} mt-1 font-mono">
                 {{ $kpis['net_gain_loss'] >= 0 ? '+' : '-' }}{{ \App\Helpers\MoneyHelper::rupiah(abs($kpis['net_gain_loss'])) }}
             </h3>
             <span class="text-[11px] {{ $kpis['net_gain_loss'] >= 0 ? 'text-emerald-600/75' : 'text-rose-600/75' }} mt-0.5 block">
@@ -85,7 +85,7 @@
             {{-- Jenis Pelepasan --}}
             <div>
                 <label class="block text-[11px] font-bold text-gray-500 mb-1">Jenis Pelepasan</label>
-                <select name="disposal_type" class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200">
+                <select name="disposal_type" class="w-full text-xs rounded-xl border-gray-200 focus:border-[#c2410c] focus:ring focus:ring-emerald-200">
                     <option value="all" {{ request('disposal_type', 'all') === 'all' ? 'selected' : '' }}>Semua Jenis</option>
                     <option value="sale" {{ request('disposal_type') === 'sale' ? 'selected' : '' }}>Penjualan</option>
                     <option value="scrap" {{ request('disposal_type') === 'scrap' ? 'selected' : '' }}>Scrap / Rusak Total</option>
@@ -109,13 +109,13 @@
                     name="q"
                     value="{{ request('q') }}"
                     placeholder="AST-0001"
-                    class="w-full text-xs rounded-xl border-gray-200 focus:border-[#0f766e] focus:ring focus:ring-emerald-200"
+                    class="w-full text-xs rounded-xl border-gray-200 focus:border-[#c2410c] focus:ring focus:ring-emerald-200"
                 >
             </div>
 
             {{-- Tombol Filter --}}
             <div class="flex items-end gap-2">
-                <button type="submit" class="w-full py-2 px-3 bg-[#0f766e] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
+                <button type="submit" class="w-full py-2 px-3 bg-[#c2410c] hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-sm transition">
                     Terapkan Filter
                 </button>
                 <a href="{{ route('keuangan.asset.disposal.index') }}" class="p-2 text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-xl transition" title="Reset Filter">
@@ -155,7 +155,7 @@
                                 {{ $item->disposal_date ? $item->disposal_date->format('d/m/Y') : '-' }}
                             </td>
                             <td class="py-3 px-4 whitespace-nowrap">
-                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-bold text-[#0f766e] hover:underline block">
+                                <a href="{{ route('keuangan.asset.show', $item->asset_id) }}" class="font-bold text-[#c2410c] hover:underline block">
                                     {{ $item->asset->name ?? '-' }}
                                 </a>
                                 <span class="text-[11px] font-mono text-gray-400 block">{{ $item->asset->code ?? '-' }}</span>
@@ -197,7 +197,7 @@
                             <td class="py-3 px-4 text-right font-mono font-semibold text-emerald-700 whitespace-nowrap">
                                 {{ $item->sale_price > 0 ? \App\Helpers\MoneyHelper::rupiah($item->sale_price) : '-' }}
                             </td>
-                            <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap {{ ($item->gain_loss_amount ?? 0) >= 0 ? 'text-[#0f766e]' : 'text-rose-700' }}">
+                            <td class="py-3 px-4 text-right font-mono font-bold whitespace-nowrap {{ ($item->gain_loss_amount ?? 0) >= 0 ? 'text-[#c2410c]' : 'text-rose-700' }}">
                                 @if ($item->gain_loss_amount !== null)
                                     {{ $item->gain_loss_amount >= 0 ? '+' : '-' }}{{ \App\Helpers\MoneyHelper::rupiah(abs($item->gain_loss_amount)) }}
                                 @else

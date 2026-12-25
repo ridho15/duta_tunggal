@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 class LegacyImportUsers extends Command
 {
     protected $signature = 'legacy:import-users
-        {source : Nama sumber di config/legacy.php (mis. medalin)}
+        {source : Nama sumber di config/legacy.php (mis. nepelindo)}
         {--execute : Tulis data ke tabel users V2. Tanpa opsi ini hanya simulasi}';
 
     protected $description = 'Impor akun pengguna dari database V1 (*_users + *_levels) ke tabel users V2 beserta peran';

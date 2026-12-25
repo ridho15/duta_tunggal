@@ -18,7 +18,7 @@
             @accessRoute('penjualan.invoices.create')
             <a
                 href="{{ route('penjualan.invoices.create') }}"
-                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#134e4a] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -58,7 +58,7 @@
         @php
             $tabClass = function(bool $active) {
                 return $active
-                    ? 'px-3.5 py-1.5 rounded-full bg-[#0f766e] text-white flex items-center gap-2 shadow-sm'
+                    ? 'px-3.5 py-1.5 rounded-full bg-[#c2410c] text-white flex items-center gap-2 shadow-sm'
                     : 'px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition';
             };
         @endphp
@@ -105,7 +105,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="No. invoice, customer"
-                    class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] placeholder-gray-400"
+                    class="w-full pl-10 pr-3.5 py-2 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] placeholder-gray-400"
                 >
             </div>
 
@@ -150,7 +150,7 @@
                         <tr class="hover:bg-gray-50/60 transition group">
                             {{-- No Faktur --}}
                             <td class="px-5 py-4">
-                                <a href="{{ route('penjualan.invoices.show', $inv->id) }}" class="font-extrabold text-gray-900 hover:text-[#0f766e] text-[15px] block">
+                                <a href="{{ route('penjualan.invoices.show', $inv->id) }}" class="font-extrabold text-gray-900 hover:text-[#c2410c] text-[15px] block">
                                     {{ $inv->invoice_number }}
                                 </a>
                                 <span class="text-xs text-gray-400 block mt-0.5">
@@ -245,7 +245,7 @@
 
                                     <a
                                         href="{{ route('penjualan.invoices.show', $inv->id) }}"
-                                        class="text-xs font-bold text-[#0f766e] hover:text-[#134e4a] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-3 py-1.5 transition"
+                                        class="text-xs font-bold text-[#c2410c] hover:text-[#7c2d12] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg px-3 py-1.5 transition"
                                     >
                                         Detail
                                     </a>
@@ -358,7 +358,7 @@
 
                     <a
                         href="{{ route('penjualan.invoices.show', $inv->id) }}"
-                        class="text-xs font-bold text-[#0f766e] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl px-4 py-2 transition"
+                        class="text-xs font-bold text-[#c2410c] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl px-4 py-2 transition"
                     >
                         Lihat Detail
                     </a>

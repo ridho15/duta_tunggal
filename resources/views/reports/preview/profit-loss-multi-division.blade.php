@@ -10,7 +10,7 @@
         .print-toolbar { display: flex; align-items: center; gap: .75rem; padding: .75rem 1.5rem; background: #0f172a; color: #fff; position: sticky; top: 0; z-index: 100; }
         .print-toolbar h1 { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; }
         .pt-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border-radius: 8px; border: none; font-size: .85rem; font-weight: 600; cursor: pointer; text-decoration: none; }
-        .pt-btn-print { background: #0f766e; color: #fff; }
+        .pt-btn-print { background: #c2410c; color: #fff; }
         .pt-btn-close { background: #475569; color: #fff; }
         .report-wrap { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
         @media print {

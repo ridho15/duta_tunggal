@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', ($req ? 'Ubah ' . $req->number : 'Buat Permintaan Bayar') . ' · Starmed ERP')
+@section('title', ($req ? 'Ubah ' . $req->number : 'Buat Permintaan Bayar') . ' · Nepelindo ERP')
 
 @php
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none';
     $initialLines = old('lines', $req ? $req->lines->map(fn ($l) => ['coa_id' => (string) $l->coa_id, 'description' => $l->description, 'amount' => (float) $l->amount])->all() : [['coa_id' => '', 'description' => '', 'amount' => '']]);
     $accountOptions = $accounts->map(fn ($a) => ['id' => (string) $a->id, 'label' => $a->code . ' · ' . $a->name . ($a->type === 'Expense' ? '' : ' (aset)'), 'type' => $a->type])->values();
 @endphp
@@ -13,7 +13,7 @@
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('keuangan.payment-requests.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Permintaan Bayar</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#0f766e] font-bold">{{ $req ? $req->number : 'Buat baru' }}</span>
+        <span class="text-[#c2410c] font-bold">{{ $req ? $req->number : 'Buat baru' }}</span>
     </nav>
     <div>
         <h1 class="text-xl font-semibold text-gray-900">{{ $req ? 'Ubah permintaan ' . $req->number : 'Buat permintaan bayar' }}</h1>
@@ -88,7 +88,7 @@
             </div>
             <footer class="flex items-center justify-between px-4 py-3 bg-gray-50 border-t border-gray-100">
                 <span class="text-sm font-semibold text-gray-700">Total permintaan</span>
-                <span class="text-xl font-bold tabular-nums text-[#134e4a]" x-text="'Rp ' + total().toLocaleString('id-ID')"></span>
+                <span class="text-xl font-bold tabular-nums text-[#7c2d12]" x-text="'Rp ' + total().toLocaleString('id-ID')"></span>
             </footer>
             @error('lines')<p class="px-4 pb-3 text-xs font-semibold text-red-700" role="alert">{{ $message }}</p>@enderror
         </section>
@@ -104,7 +104,7 @@
         <div class="sticky bottom-0 z-10 -mx-4 px-4 py-3 bg-white/95 border-t border-gray-200 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
             <a href="{{ $req ? route('keuangan.payment-requests.show', $req) : route('keuangan.payment-requests.index') }}" class="min-h-11 inline-flex items-center justify-center px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50">Batal</a>
             <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Simpan draf</button>
-            <button type="submit" name="submit_now" value="1" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Simpan &amp; ajukan</button>
+            <button type="submit" name="submit_now" value="1" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Simpan &amp; ajukan</button>
         </div>
     </form>
 </div>

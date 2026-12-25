@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Penawaran Harga (Quotation) – ERP Starmed')
+@section('title', 'Penawaran Harga (Quotation) – ERP Nepelindo')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500">Penjualan</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Penawaran Harga</span>
+                <span class="text-[#c2410c] font-bold">Penawaran Harga</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Penawaran Harga (Quotation)</h1>
         </div>
@@ -27,7 +27,7 @@
             @can('create', App\Models\Quotation::class)
             @accessRoute('penjualan.quotations.create')
             <a href="{{ route('penjualan.quotations.create') }}"
-               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm active:scale-[0.98]">
+               class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl transition shadow-sm active:scale-[0.98]">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"/>
                 </svg>
@@ -56,10 +56,10 @@
             <div class="text-2xl font-black text-amber-700 mt-1 font-mono">{{ number_format($kpi['menunggu']) }}</div>
             <div class="text-[11px] text-amber-600 mt-0.5">Perlu review atasan</div>
         </div>
-        <div class="p-4 border border-[#5eead4] rounded-2xl shadow-sm bg-[#f0fdfa]/50">
-            <div class="text-[11px] font-bold text-[#0f766e]">Disetujui</div>
-            <div class="text-2xl font-black text-[#0f766e] mt-1 font-mono">{{ number_format($kpi['disetujui']) }}</div>
-            <div class="text-[11px] text-[#0f766e] mt-0.5 font-medium font-mono">Rp {{ number_format($kpi['total_nilai_disetujui'], 0, ',', '.') }}</div>
+        <div class="p-4 border border-[#fdba74] rounded-2xl shadow-sm bg-[#fff7ed]/50">
+            <div class="text-[11px] font-bold text-[#c2410c]">Disetujui</div>
+            <div class="text-2xl font-black text-[#c2410c] mt-1 font-mono">{{ number_format($kpi['disetujui']) }}</div>
+            <div class="text-[11px] text-[#c2410c] mt-0.5 font-medium font-mono">Rp {{ number_format($kpi['total_nilai_disetujui'], 0, ',', '.') }}</div>
         </div>
         <div class="p-4 border border-red-200 rounded-2xl shadow-sm bg-red-50/20 col-span-2 md:col-span-1">
             <div class="text-[11px] font-bold text-red-700">Kedaluwarsa</div>
@@ -84,7 +84,7 @@
         @foreach($tabs as $tabKey => $tab)
             @php $isSelected = ($activeTab === $tabKey); @endphp
             <a href="{{ route('penjualan.quotations.index', array_merge(request()->query(), ['tab' => $tabKey, 'page' => 1])) }}"
-               class="text-xs rounded-full px-3.5 py-1.5 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#0f766e] text-white border border-[#0f766e] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
+               class="text-xs rounded-full px-3.5 py-1.5 whitespace-nowrap transition-all font-semibold flex items-center gap-1.5 {{ $isSelected ? 'bg-[#c2410c] text-white border border-[#c2410c] font-bold shadow-sm' : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if($tab['count'] > 0)
                     <span>({{ formatNumber($tab['count']) }})</span>
@@ -106,7 +106,7 @@
                     </span>
                     <input type="search" name="search" value="{{ $search }}"
                            placeholder="No. penawaran, customer"
-                           class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]">
+                           class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]">
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
 
             <div class="min-w-[130px]">
                 <input type="month" name="date" value="{{ $dateFilter }}" onchange="this.form.submit()"
-                       class="w-full py-2 px-2.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                       class="w-full py-2 px-2.5 text-xs font-medium text-gray-700 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c]"
                        title="Filter Bulan">
             </div>
 
@@ -177,7 +177,7 @@
                         <tr class="hover:bg-gray-50/80 transition-colors group">
                             {{-- No Penawaran & Revisi --}}
                             <td class="py-3 px-4 font-semibold text-gray-900">
-                                <a href="{{ route('penjualan.quotations.show', $qo) }}" class="text-[#0f766e] hover:text-[#115e59] hover:underline">
+                                <a href="{{ route('penjualan.quotations.show', $qo) }}" class="text-[#c2410c] hover:text-[#9a3412] hover:underline">
                                     {{ $qo->quotation_number }}
                                 </a>
                                 @if($qo->revision_no > 0)
@@ -249,7 +249,7 @@
                                     </a>
                                     @accessRoute('penjualan.quotations.pdf')
                                     <a href="{{ route('penjualan.quotations.pdf', $qo) }}" target="_blank"
-                                       class="px-2.5 py-1 text-[11px] font-medium text-[#0f766e] bg-[#f0fdfa] border border-[#5eead4] rounded-xl hover:bg-[#dcfce7] shadow-sm transition"
+                                       class="px-2.5 py-1 text-[11px] font-medium text-[#c2410c] bg-[#fff7ed] border border-[#fdba74] rounded-xl hover:bg-[#dcfce7] shadow-sm transition"
                                        title="Cetak PDF">
                                         PDF
                                     </a>
@@ -269,7 +269,7 @@
                                         @can('create', App\Models\SaleOrder::class)
                                         @accessRoute('penjualan.quotations.convertToSaleOrder')
                                         <a href="{{ route('penjualan.quotations.convertToSaleOrder', $qo) }}"
-                                           class="px-2.5 py-1 text-[11px] font-bold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl shadow-sm transition"
+                                           class="px-2.5 py-1 text-[11px] font-bold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl shadow-sm transition"
                                            title="Buat Sales Order dari Penawaran Ini">
                                             Buat SO
                                         </a>

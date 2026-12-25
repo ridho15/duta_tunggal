@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Audit Trail · Starmed ERP')
+@section('title', 'Audit Trail · Nepelindo ERP')
 
 @php
     use App\Http\Controllers\Pengaturan\AuditTrailController as Audit;
     use App\Support\AuditTrail;
 
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#0f766e] focus:ring-2 focus:ring-[#0f766e]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#c2410c] focus:ring-2 focus:ring-[#c2410c]/30 focus:outline-none';
     $actionStyle = [
-        'created' => ['Dibuat', 'text-[#134e4a] bg-[#f0fdfa] border-[#99f6e4]'],
+        'created' => ['Dibuat', 'text-[#7c2d12] bg-[#fff7ed] border-[#fed7aa]'],
         'updated' => ['Diubah', 'text-amber-900 bg-amber-50 border-amber-200'],
         'deleted' => ['Dihapus', 'text-red-800 bg-red-50 border-red-200'],
         'login' => ['Akun', 'text-sky-900 bg-sky-50 border-sky-200'],
@@ -24,7 +24,7 @@
         <p class="mt-1 text-sm text-gray-600">
             @if ($recordMode)
                 Seluruh riwayat <b>{{ $recordTitle }}</b>.
-                <a href="{{ route('settings.audit-trail.index') }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2">Lihat semua data</a>
+                <a href="{{ route('settings.audit-trail.index') }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2">Lihat semua data</a>
             @else
                 Siapa membuat, mengubah, atau menghapus data, kapan, dan nilai sebelum serta sesudahnya.
             @endif
@@ -62,8 +62,8 @@
             <div class="sm:col-span-2 lg:col-span-6 flex flex-wrap items-center justify-between gap-2">
                 <p class="text-xs text-gray-600">Bawaan: 30 hari terakhir. Riwayat sebelum fitur ini aktif hanya berisi data yang sudah tercatat sistem.</p>
                 <div class="flex gap-2">
-                    <a href="{{ route('settings.audit-trail.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Hapus saringan</a>
-                    <button type="submit" class="cursor-pointer min-h-11 px-5 rounded-xl bg-[#0f766e] text-white text-sm font-bold hover:bg-[#115e59] active:bg-[#134e4a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40">Tampilkan</button>
+                    <a href="{{ route('settings.audit-trail.index') }}" class="min-h-11 inline-flex items-center px-4 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Hapus saringan</a>
+                    <button type="submit" class="cursor-pointer min-h-11 px-5 rounded-xl bg-[#c2410c] text-white text-sm font-bold hover:bg-[#9a3412] active:bg-[#7c2d12] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40">Tampilkan</button>
                 </div>
             </div>
         </form>
@@ -110,7 +110,7 @@
                                         <span class="text-gray-700">{{ AuditTrail::moduleLabel($activity->subject_type) }}</span>
                                         @if ($label)<span class="font-semibold">{{ $label }}</span>@endif
                                         @unless ($recordMode)
-                                            <a href="{{ route('settings.audit-trail.index', ['subject_type' => $activity->subject_type, 'subject_id' => $activity->subject_id]) }}" class="ml-1 text-xs font-semibold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">#{{ $activity->subject_id }}</a>
+                                            <a href="{{ route('settings.audit-trail.index', ['subject_type' => $activity->subject_type, 'subject_id' => $activity->subject_id]) }}" class="ml-1 text-xs font-semibold text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">#{{ $activity->subject_id }}</a>
                                         @else
                                             <span class="text-xs text-gray-600">#{{ $activity->subject_id }}</span>
                                         @endunless
@@ -120,7 +120,7 @@
                                 <p class="mt-0.5 flex flex-wrap gap-x-3 text-xs text-gray-600">
                                     @if ($source)<span>{{ $source }}</span>@endif
                                     @if ($activity->description === 'Login gagal' && ! empty($props['login']))<span>mencoba akun {{ $props['login'] }}</span>@endif
-                                    <a href="{{ route('settings.audit-trail.show', $activity) }}" class="font-semibold text-[#0f766e] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 rounded">Detail<span class="sr-only"> catatan #{{ $activity->id }}</span></a>
+                                    <a href="{{ route('settings.audit-trail.show', $activity) }}" class="font-semibold text-[#c2410c] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]/40 rounded">Detail<span class="sr-only"> catatan #{{ $activity->id }}</span></a>
                                 </p>
 
                                 @if ($changes->isNotEmpty())
@@ -141,7 +141,7 @@
                                                         <th scope="row" class="px-3 py-1.5 text-left font-normal text-gray-700 whitespace-nowrap">{{ AuditTrail::fieldLabel($key) }}</th>
                                                         <td class="px-3 py-1.5 text-gray-700 tabular-nums break-words">{{ AuditTrail::reference($key, $before) ?? AuditTrail::displayValue($before, $key) }}</td>
                                                         <td class="px-3 py-1.5 text-gray-900 font-semibold tabular-nums break-words">{{ AuditTrail::reference($key, $after) ?? AuditTrail::displayValue($after, $key) }}</td>
-                                                        <td class="px-3 py-1.5 tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#134e4a]' : 'text-red-700') : 'text-gray-500' }}">{{ $diff['text'] ?? '-' }}</td>
+                                                        <td class="px-3 py-1.5 tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#7c2d12]' : 'text-red-700') : 'text-gray-500' }}">{{ $diff['text'] ?? '-' }}</td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>

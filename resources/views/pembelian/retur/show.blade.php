@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Detail Retur Pembelian ' . $return->nota_retur . ' – Starmed ERP')
+@section('title', 'Detail Retur Pembelian ' . $return->nota_retur . ' – Nepelindo ERP')
 
 @section('content')
 @php
@@ -15,7 +15,7 @@
     $statusClasses = [
         'draft' => 'bg-gray-100 text-gray-700 border-gray-300',
         'pending_approval' => 'bg-amber-50 text-amber-700 border-amber-300',
-        'approved' => 'bg-emerald-50 text-[#0f766e] border-emerald-300',
+        'approved' => 'bg-emerald-50 text-[#c2410c] border-emerald-300',
         'rejected' => 'bg-red-50 text-red-700 border-red-300',
     ];
     $statusLabels = [
@@ -41,12 +41,12 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('pembelian.returns.index') }}" class="text-gray-500 hover:text-gray-900 transition">Retur Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">{{ $return->nota_retur }}</span>
+                <span class="text-[#c2410c] font-bold">{{ $return->nota_retur }}</span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $return->nota_retur }}</h1>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border {{ $statusClasses[$return->status] ?? 'bg-gray-100 text-gray-700 border-gray-300' }}">
-                    <span class="w-2 h-2 rounded-full {{ $return->status === 'approved' ? 'bg-[#0f766e]' : ($return->status === 'pending_approval' ? 'bg-amber-500' : ($return->status === 'rejected' ? 'bg-red-500' : 'bg-gray-400')) }}"></span>
+                    <span class="w-2 h-2 rounded-full {{ $return->status === 'approved' ? 'bg-[#c2410c]' : ($return->status === 'pending_approval' ? 'bg-amber-500' : ($return->status === 'rejected' ? 'bg-red-500' : 'bg-gray-400')) }}"></span>
                     {{ $statusLabels[$return->status] ?? ucfirst($return->status) }}
                 </span>
             </div>
@@ -133,7 +133,7 @@
                 <button
                     type="button"
                     @click="showApproveModal = true"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-lg shadow-sm transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -166,7 +166,7 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             {{-- Step 1: Draft --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-emerald-100 text-[#0f766e]">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-emerald-100 text-[#c2410c]">
                     ✓
                 </div>
                 <div>
@@ -177,7 +177,7 @@
 
             {{-- Step 2: Pengajuan --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ in_array($return->status, ['pending_approval', 'approved', 'rejected']) ? 'bg-emerald-100 text-[#0f766e]' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ in_array($return->status, ['pending_approval', 'approved', 'rejected']) ? 'bg-emerald-100 text-[#c2410c]' : 'bg-gray-100 text-gray-400' }}">
                     {{ in_array($return->status, ['pending_approval', 'approved', 'rejected']) ? '✓' : '2' }}
                 </div>
                 <div>
@@ -192,7 +192,7 @@
 
             {{-- Step 3: Persetujuan / Penolakan --}}
             <div class="flex items-center gap-3">
-                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $return->status === 'approved' ? 'bg-emerald-100 text-[#0f766e]' : ($return->status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-400') }}">
+                <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs {{ $return->status === 'approved' ? 'bg-emerald-100 text-[#c2410c]' : ($return->status === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-gray-100 text-gray-400') }}">
                     {{ $return->status === 'approved' ? '✓' : ($return->status === 'rejected' ? '✗' : '3') }}
                 </div>
                 <div>
@@ -247,7 +247,7 @@
         {{-- Kolom 1 & 2: Informasi Dokumen & Vendor --}}
         <div class="lg:col-span-2 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0f766e]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#c2410c]"></span>
                 Dokumen &amp; Vendor
             </h2>
 
@@ -263,7 +263,7 @@
                 <div>
                     <span class="text-gray-500 block">GRN:</span>
                     @if ($receipt)
-                        <a href="{{ route('gudang.penerimaan.show', $receipt->id) }}" class="text-[#0f766e] font-bold hover:underline inline-flex items-center gap-1 mt-0.5">
+                        <a href="{{ route('gudang.penerimaan.show', $receipt->id) }}" class="text-[#c2410c] font-bold hover:underline inline-flex items-center gap-1 mt-0.5">
                             {{ $receipt->receipt_number }}
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -337,8 +337,8 @@
                 </div>
 
                 <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-100 space-y-1">
-                    <div class="text-[11px] font-bold text-[#0f766e]">Potongan Hutang Dagang (AP)</div>
-                    <div class="text-xl font-extrabold text-[#0f766e]">
+                    <div class="text-[11px] font-bold text-[#c2410c]">Potongan Hutang Dagang (AP)</div>
+                    <div class="text-xl font-extrabold text-[#c2410c]">
                         {{ \App\Helpers\MoneyHelper::rupiah($totalAmount) }}
                     </div>
                     <div class="text-[10px] text-gray-500">
@@ -370,7 +370,7 @@
                 type="button"
                 @click="activeTab = 'items'"
                 class="pb-3 border-b-2 transition"
-                :class="activeTab === 'items' ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                :class="activeTab === 'items' ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
                 Daftar Barang yang Diretur ({{ formatNumber($return->purchaseReturnItem->count()) }})
             </button>
@@ -379,7 +379,7 @@
                 type="button"
                 @click="activeTab = 'resolution'"
                 class="pb-3 border-b-2 transition"
-                :class="activeTab === 'resolution' ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                :class="activeTab === 'resolution' ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
                 Penyelesaian &amp; Debit Note Vendor
             </button>
@@ -388,7 +388,7 @@
                 type="button"
                 @click="activeTab = 'journal'"
                 class="pb-3 border-b-2 transition"
-                :class="activeTab === 'journal' ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                :class="activeTab === 'journal' ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
                 Jurnal Akuntansi (GL) ({{ formatNumber($journalEntries->count()) }})
             </button>
@@ -397,7 +397,7 @@
                 type="button"
                 @click="activeTab = 'audit'"
                 class="pb-3 border-b-2 transition"
-                :class="activeTab === 'audit' ? 'border-[#0f766e] text-[#0f766e] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                :class="activeTab === 'audit' ? 'border-[#c2410c] text-[#c2410c] font-bold' : 'border-transparent text-gray-500 hover:text-gray-700'"
             >
                 Riwayat &amp; Audit Trail
             </button>
@@ -464,7 +464,7 @@
                         <td colspan="3" class="py-3.5 px-4 text-right text-[11px]">Total:</td>
                         <td class="py-3.5 px-4 text-center text-sm font-extrabold text-amber-700">{{ number_format($totalQty, 2) }}</td>
                         <td></td>
-                        <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#0f766e]">
+                        <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#c2410c]">
                             {{ \App\Helpers\MoneyHelper::rupiah($totalAmount) }}
                         </td>
                         <td></td>
@@ -495,7 +495,7 @@
                         </label>
                         <select
                             name="supplier_response"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         >
                             <option value="">-- Pilih Bentuk Kompensasi --</option>
                             <option value="potong_hutang" {{ $return->supplier_response === 'potong_hutang' ? 'selected' : '' }}>Potong Tagihan Faktur</option>
@@ -514,7 +514,7 @@
                             name="credit_note_number"
                             value="{{ old('credit_note_number', $return->credit_note_number) }}"
                             placeholder="CN-VEND-2026/099"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
 
@@ -527,7 +527,7 @@
                             type="date"
                             name="credit_note_date"
                             value="{{ old('credit_note_date', $return->credit_note_date ? \Carbon\Carbon::parse($return->credit_note_date)->format('Y-m-d') : '') }}"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
 
@@ -544,7 +544,7 @@
                                 value="{{ old('credit_note_amount', $return->credit_note_amount) > 0 ? number_format(old('credit_note_amount', $return->credit_note_amount), 0, ',', '.') : '' }}"
                                 oninput="handleReturModalInput('credit_note_amount', this.value)"
                                 placeholder="0"
-                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                             />
                             <input
                                 type="hidden"
@@ -568,7 +568,7 @@
                                 value="{{ old('refund_amount', $return->refund_amount) > 0 ? number_format(old('refund_amount', $return->refund_amount), 0, ',', '.') : '' }}"
                                 oninput="handleReturModalInput('refund_amount', this.value)"
                                 placeholder="0"
-                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-xs font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                             />
                             <input
                                 type="hidden"
@@ -588,7 +588,7 @@
                             type="date"
                             name="refund_date"
                             value="{{ old('refund_date', $return->refund_date ? \Carbon\Carbon::parse($return->refund_date)->format('Y-m-d') : '') }}"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
 
@@ -601,7 +601,7 @@
                             type="text"
                             name="delivery_note"
                             value="{{ old('delivery_note', $return->delivery_note) }}"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
 
@@ -614,7 +614,7 @@
                             type="date"
                             name="physical_return_date"
                             value="{{ old('physical_return_date', $return->physical_return_date ? \Carbon\Carbon::parse($return->physical_return_date)->format('Y-m-d') : '') }}"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
 
@@ -627,7 +627,7 @@
                             type="text"
                             name="shipping_details"
                             value="{{ old('shipping_details', $return->shipping_details) }}"
-                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                            class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                         />
                     </div>
                 </div>
@@ -641,14 +641,14 @@
                         name="tracking_notes"
                         rows="3"
                         placeholder="CN dipotong di faktur INV-001"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     >{{ old('tracking_notes', $return->tracking_notes) }}</textarea>
                 </div>
 
                 <div class="flex justify-end">
                     <button
                         type="submit"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-lg shadow-sm transition"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -676,7 +676,7 @@
                 <h2 class="text-sm font-bold text-gray-900">Jurnal Buku Besar</h2>
             </div>
             @if ($journalEntries->isNotEmpty())
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-[#0f766e]">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-[#c2410c]">
                     Jurnal seimbang
                 </span>
             @endif
@@ -720,10 +720,10 @@
                     <tfoot>
                         <tr class="bg-gray-50 border-t-2 border-gray-200 font-bold text-gray-900 font-mono">
                             <td colspan="3" class="py-3.5 px-4 text-right font-sans text-[11px]">Total Jurnal:</td>
-                            <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#0f766e]">
+                            <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#c2410c]">
                                 {{ \App\Helpers\MoneyHelper::rupiah($totalDebit) }}
                             </td>
-                            <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#0f766e]">
+                            <td class="py-3.5 px-4 text-right text-sm font-extrabold text-[#c2410c]">
                                 {{ \App\Helpers\MoneyHelper::rupiah($totalCredit) }}
                             </td>
                         </tr>
@@ -795,7 +795,7 @@
             class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-gray-100"
         >
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-emerald-100 text-[#0f766e] flex items-center justify-center flex-shrink-0">
+                <div class="w-10 h-10 rounded-full bg-emerald-100 text-[#c2410c] flex items-center justify-center flex-shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
@@ -818,7 +818,7 @@
                         name="approval_notes"
                         rows="2"
                         placeholder="Sudah dicek QC"
-                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#0f766e] focus:border-transparent transition"
+                        class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#c2410c] focus:border-transparent transition"
                     ></textarea>
                 </div>
 
@@ -832,7 +832,7 @@
                     </button>
                     <button
                         type="submit"
-                        class="px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-lg shadow-sm transition"
+                        class="px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-lg shadow-sm transition"
                     >
                         Ya, Setujui Sekarang
                     </button>

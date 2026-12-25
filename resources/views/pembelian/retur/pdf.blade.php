@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #0f766e;
+            border-bottom: 2px solid #c2410c;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 14px;
             font-weight: 800;
-            color: #0f766e;
+            color: #c2410c;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -97,7 +97,7 @@
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #0f766e;
+            color: #c2410c;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 3px;
             margin-bottom: 5px;
@@ -136,14 +136,14 @@
         }
 
         .items-table th {
-            background-color: #0f766e;
+            background-color: #c2410c;
             color: #ffffff;
             font-size: 8.5px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 8px;
             text-align: left;
-            border: 1px solid #0f766e;
+            border: 1px solid #c2410c;
         }
 
         .items-table td {
@@ -179,7 +179,7 @@
             text-align: right;
             font-weight: bold;
             font-size: 11px;
-            color: #0f766e;
+            color: #c2410c;
             background-color: #ecfdf5;
             border: 1px solid #a7f3d0;
             border-radius: 4px;
@@ -272,10 +272,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">PT. STARMED TUNGGAL INDONESIA</div>
+                <div class="company-name">DUTA NEPELINDO ABADI</div>
                 <div class="company-address">
                     Jl. Industri Raya No. 88, Kawasan Industri<br>
-                    Telp: (021) 8989-1234 | Email: purchasing@medalin.co.id<br>
+                    Telp: (021) 8989-1234 | Email: purchasing@nepelindov2.kenari12.com<br>
                     NPWP: 01.234.567.8-012.000
                 </div>
             </td>
@@ -446,7 +446,7 @@
 
     {{-- Footer --}}
     <div class="footer">
-        Dokumen ini diterbitkan secara elektronik oleh Starmed ERP pada {{ now()->format('d/m/Y H:i:s') }} dan sah tanpa stempel basah jika telah disetujui dalam sistem.
+        Dokumen ini diterbitkan secara elektronik oleh Nepelindo ERP pada {{ now()->format('d/m/Y H:i:s') }} dan sah tanpa stempel basah jika telah disetujui dalam sistem.
     </div>
 </body>
 </html>

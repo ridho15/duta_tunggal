@@ -105,7 +105,7 @@
                 @accessRoute('penjualan.receipts.create')
                 <a
                     href="{{ route('penjualan.receipts.create', ['invoice_id' => $invoice->id]) }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0f766e] hover:bg-[#134e4a] text-white font-bold text-xs shadow-xs transition"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#c2410c] hover:bg-[#7c2d12] text-white font-bold text-xs shadow-xs transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" stroke-width="2"></path>
@@ -160,7 +160,7 @@
     <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
         <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
             <div class="space-y-1">
-                <div class="font-bold text-[#0f766e] flex items-center gap-1.5">
+                <div class="font-bold text-[#c2410c] flex items-center gap-1.5">
                     <span>✓</span> <span>1. SO Dibuat</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -169,7 +169,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#0f766e] flex items-center gap-1.5">
+                <div class="font-bold text-[#c2410c] flex items-center gap-1.5">
                     <span>✓</span> <span>2. Diapprove</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -178,7 +178,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#0f766e] flex items-center gap-1.5">
+                <div class="font-bold text-[#c2410c] flex items-center gap-1.5">
                     <span>✓</span> <span>3. DO Gudang</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -187,7 +187,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#0f766e] flex items-center gap-1.5">
+                <div class="font-bold text-[#c2410c] flex items-center gap-1.5">
                     <span>✓</span> <span>4. Surat Jalan</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -196,7 +196,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#0f766e] flex items-center gap-1.5">
+                <div class="font-bold text-[#c2410c] flex items-center gap-1.5">
                     <span>✓</span> <span>5. Terkirim</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -204,9 +204,9 @@
                 </div>
             </div>
 
-            <div class="space-y-1 border-l-2 md:border-l-0 pl-2 md:pl-0 border-[#0f766e]">
+            <div class="space-y-1 border-l-2 md:border-l-0 pl-2 md:pl-0 border-[#c2410c]">
                 <div class="font-black text-gray-900 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-[#0f766e]"></span> <span>6. Faktur</span>
+                    <span class="w-2 h-2 rounded-full bg-[#c2410c]"></span> <span>6. Faktur</span>
                 </div>
                 <div class="text-[11px] font-semibold text-emerald-700">
                     {{ $invoice->status_label ?? $invoice->status }}
@@ -255,7 +255,7 @@
                     <span class="text-gray-400 block text-[11px]">Surat Jalan Terkait:</span>
                     <div class="flex flex-wrap gap-1">
                         @foreach($suratJalans as $sj)
-                            <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="text-[#0f766e] font-bold hover:underline">
+                            <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="text-[#c2410c] font-bold hover:underline">
                                 {{ $sj->sj_number }}
                             </a>
                         @endforeach
@@ -441,7 +441,7 @@
                         id="tax_invoice_number"
                         value="{{ old('tax_invoice_number', $invoice->tax_invoice_number) }}"
                         placeholder="010.000-26.12345678"
-                        class="w-full px-3 py-2 border rounded-xl text-sm font-mono {{ $errors->has('tax_invoice_number') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }} focus:outline-none focus:border-[#0f766e]"
+                        class="w-full px-3 py-2 border rounded-xl text-sm font-mono {{ $errors->has('tax_invoice_number') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }} focus:outline-none focus:border-[#c2410c]"
                     >
                     @if($errors->has('tax_invoice_number'))
                         <p class="text-xs text-red-600 font-semibold mt-1">
@@ -463,7 +463,7 @@
                     </button>
                     <button
                         type="submit"
-                        class="px-5 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white rounded-xl text-xs font-bold shadow-xs transition"
+                        class="px-5 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white rounded-xl text-xs font-bold shadow-xs transition"
                     >
                         Simpan
                     </button>
@@ -506,7 +506,7 @@
                         <label for="cancel_reason" class="block text-xs font-semibold text-gray-700 mb-1">Alasan pembatalan</label>
                         <textarea id="cancel_reason" name="reason" rows="3" required minlength="10" maxlength="500"
                             placeholder="Mis. salah tanggal, seharusnya 12 Des"
-                            class="w-full px-3 py-2 border rounded-xl text-sm {{ $errors->cancelInvoice->has('reason') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }} focus:outline-none focus:border-[#0f766e]">{{ old('reason') }}</textarea>
+                            class="w-full px-3 py-2 border rounded-xl text-sm {{ $errors->cancelInvoice->has('reason') ? 'border-red-500 bg-red-50/50' : 'border-gray-300' }} focus:outline-none focus:border-[#c2410c]">{{ old('reason') }}</textarea>
                         @if($errors->cancelInvoice->has('reason'))
                             <p class="text-xs text-red-700 font-semibold mt-1" role="alert">{{ $errors->cancelInvoice->first('reason') }}</p>
                         @else

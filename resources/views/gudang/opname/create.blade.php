@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buka Sesi Stock Opname – ERP Starmed')
+@section('title', 'Buka Sesi Stock Opname – ERP Nepelindo')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -11,7 +11,7 @@
             <span class="text-gray-300">/</span>
             <a href="{{ route('gudang.opname.index') }}" class="hover:text-gray-700">Stock Opname</a>
             <span class="text-gray-300">/</span>
-            <span class="text-[#0f766e] font-bold">Buka Sesi Baru</span>
+            <span class="text-[#c2410c] font-bold">Buka Sesi Baru</span>
         </nav>
         <h1 class="text-xl font-semibold text-gray-900">Buka Sesi Stock Opname</h1>
     </div>
@@ -47,7 +47,7 @@
                    name="opname_number"
                    value="{{ old('opname_number', $suggestedNumber) }}"
                    placeholder="OPN-..."
-                   class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
+                   class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] text-gray-800">
         </div>
 
         {{-- Tanggal Opname --}}
@@ -59,7 +59,7 @@
                    name="opname_date"
                    value="{{ old('opname_date', now()->format('Y-m-d')) }}"
                    required
-                   class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">
+                   class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] text-gray-800">
         </div>
 
         {{-- Gudang --}}
@@ -78,7 +78,7 @@
             <textarea name="notes"
                       rows="3"
                       placeholder="Audit akhir bulan"
-                      class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] text-gray-800">{{ old('notes') }}</textarea>
+                      class="w-full px-3 py-2 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] text-gray-800">{{ old('notes') }}</textarea>
         </div>
 
         {{-- Action Buttons --}}
@@ -97,7 +97,7 @@
                 <button type="submit"
                         name="action"
                         value="start_immediately"
-                        class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl transition shadow-sm active:scale-[0.98]">
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#c2410c] hover:bg-[#9a3412] rounded-xl transition shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-width="2"></path>
                         <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path>

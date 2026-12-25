@@ -386,11 +386,12 @@ class Invoice extends Model
         return $legacyTaxRate > 0 ? $legacyTaxRate : 0.0;
     }
 
-    /** Prefiks nomor dokumen hasil migrasi V1 (mendukung MDL- dan format lama LEGACY-). */
+    /** Prefiks nomor dokumen hasil migrasi V1 (mendukung NPL-, MDL-, dan format lama LEGACY-). */
     public static function migratedNumberPrefixes(): array
     {
         return array_values(array_unique([
-            (string) config('legacy.v1.doc_prefix', 'MDL-'),
+            (string) config('legacy.v1.doc_prefix', 'NPL-'),
+            'NPL-',
             'MDL-',
             'LEGACY-',
         ]));

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Hasil Produksi – Starmed ERP')
+@section('title', 'Catat Hasil Produksi – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.production.index') }}" class="hover:text-gray-700">Hasil Produksi</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Catat Baru</span>
+                <span class="text-[#c2410c] font-bold">Catat Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Catat Hasil Produksi</h1>
         </div>
@@ -84,7 +84,7 @@
                                 id="production_number"
                                 value="{{ old('production_number', $defaultNumber) }}"
                                 required
-                                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 transition"
+                                class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 transition"
                             >
                             <p class="text-[11px] text-gray-400 mt-1">Otomatis</p>
                         </div>
@@ -99,7 +99,7 @@
                                 id="production_date"
                                 value="{{ old('production_date', now()->toDateString()) }}"
                                 required
-                                class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 transition"
+                                class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 transition"
                             >
                         </div>
                     </div>
@@ -153,7 +153,7 @@
                                     value="{{ old('quantity_produced') }}"
                                     required
                                     placeholder="0.00"
-                                    class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-900 focus:border-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 transition"
+                                    class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-900 focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 transition"
                                 >
                                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-gray-400 font-bold" id="inputUom">
                                     Pcs
@@ -169,7 +169,7 @@
                                 name="status"
                                 id="status"
                                 required
-                                class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-800 focus:border-[#0f766e] focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 transition"
+                                class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-800 focus:border-[#c2410c] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 transition"
                             >
                                 <option value="finished" {{ old('status', 'finished') === 'finished' ? 'selected' : '' }}>
                                     Selesai (Finished)
@@ -190,7 +190,7 @@
                     <div>
                         <button
                             type="submit"
-                            class="w-full py-3 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
+                            class="w-full py-3 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] flex items-center justify-center gap-2"
                         >
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

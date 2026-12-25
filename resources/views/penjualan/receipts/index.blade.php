@@ -18,7 +18,7 @@
             @accessRoute('penjualan.receipts.create')
             <a
                 href="{{ route('penjualan.receipts.create') }}"
-                class="inline-flex items-center gap-2 bg-[#0f766e] hover:bg-[#115e59] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 bg-[#c2410c] hover:bg-[#9a3412] text-white px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -42,7 +42,7 @@
 
         <div class="bg-white border border-gray-100 rounded-2xl p-4 shadow-sm">
             <span class="text-[11px] font-bold text-gray-400 block">Penerimaan Bulan Ini</span>
-            <div class="text-xl font-black text-[#0f766e] mt-1">
+            <div class="text-xl font-black text-[#c2410c] mt-1">
                 Rp {{ number_format($thisMonthReceived, 0, ',', '.') }}
             </div>
             <span class="text-[11px] text-gray-500 mt-0.5 block">Periode {{ now()->isoFormat('MMMM Y') }}</span>
@@ -70,7 +70,7 @@
         @php
             $tabClass = function(bool $active) {
                 return $active
-                    ? 'px-3.5 py-1.5 rounded-full bg-[#0f766e] text-white flex items-center gap-2 shadow-sm'
+                    ? 'px-3.5 py-1.5 rounded-full bg-[#c2410c] text-white flex items-center gap-2 shadow-sm'
                     : 'px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition';
             };
         @endphp
@@ -129,7 +129,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="No. kwitansi, customer, invoice"
-                    class="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e] focus:border-[#0f766e]"
+                    class="w-full pl-9 pr-3 py-2 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#c2410c] focus:border-[#c2410c]"
                 >
             </div>
 
@@ -138,7 +138,7 @@
             </div>
 
             <div class="w-full sm:w-44">
-                <select name="payment_method" class="w-full py-2 px-3 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#0f766e]">
+                <select name="payment_method" class="w-full py-2 px-3 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#c2410c]">
                     <option value="">Semua Metode</option>
                     <option value="Cash" {{ $paymentMethod === 'Cash' ? 'selected' : '' }}>Tunai (Cash)</option>
                     <option value="Transfer" {{ $paymentMethod === 'Transfer' ? 'selected' : '' }}>Transfer Bank</option>
@@ -193,11 +193,11 @@
                                 <div class="text-[11px] text-gray-500">{{ $dep->paymentCoa?->code ? $dep->paymentCoa->code . ' ' . $dep->paymentCoa->name : '' }}</div>
                             </td>
                             <td class="py-3 px-3 text-right font-semibold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
-                            <td class="py-3 px-3 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#0f766e] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
+                            <td class="py-3 px-3 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#c2410c] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
                             <td class="py-3 px-3"><x-ui.created-at :model="$dep" /></td>
                             <td class="py-3 px-3 text-right">
                                 @if ($dep->sourceReceipt)
-                                    <a href="{{ route('penjualan.receipts.show', $dep->sourceReceipt) }}" class="text-[11px] font-semibold text-[#0f766e] underline underline-offset-2" title="Kelebihan bayar: uangnya sudah tercantum di voucher penerimaan ini">
+                                    <a href="{{ route('penjualan.receipts.show', $dep->sourceReceipt) }}" class="text-[11px] font-semibold text-[#c2410c] underline underline-offset-2" title="Kelebihan bayar: uangnya sudah tercantum di voucher penerimaan ini">
                                         Ikut voucher KW-{{ str_pad((string) $dep->sourceReceipt->id, 6, '0', STR_PAD_LEFT) }}
                                     </a>
                                 @elseif ($dep->canPrintVoucher(auth()->user()))
@@ -241,7 +241,7 @@
                             <td colspan="8" class="py-12 text-center text-sm text-gray-700">
                                 Belum ada titip dana customer{{ $search ? ' yang cocok dengan "' . $search . '"' : '' }}.
                                 @accessRoute('penjualan.receipts.create')
-                                    <a href="{{ route('penjualan.receipts.create') }}" class="ml-1 font-semibold text-[#0f766e] underline underline-offset-2">Catat titip dana</a>
+                                    <a href="{{ route('penjualan.receipts.create') }}" class="ml-1 font-semibold text-[#c2410c] underline underline-offset-2">Catat titip dana</a>
                                 @endaccessRoute
                             </td>
                         </tr>
@@ -330,7 +330,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('penjualan.receipts.show', $receipt->id) }}" class="font-bold text-[#0f766e] hover:underline flex items-center gap-1.5">
+                                <a href="{{ route('penjualan.receipts.show', $receipt->id) }}" class="font-bold text-[#c2410c] hover:underline flex items-center gap-1.5">
                                     <span>{{ $kwNumber }}</span>
                                     @if($receipt->proof_path)
                                         <span title="Bukti transfer terunggah" class="inline-flex p-0.5 rounded text-blue-600 bg-blue-50">
@@ -450,7 +450,7 @@
                                     @accessRoute('penjualan.receipts.create')
                                     <a
                                         href="{{ route('penjualan.receipts.create') }}"
-                                        class="mt-4 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-xl transition shadow-xs"
+                                        class="mt-4 px-4 py-2 bg-[#c2410c] hover:bg-[#7c2d12] text-white text-xs font-bold rounded-xl transition shadow-xs"
                                     >
                                         Catat Penerimaan
                                     </a>

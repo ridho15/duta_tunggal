@@ -49,7 +49,7 @@
         this.btn.type = 'button';
         this.btn.setAttribute('aria-haspopup', 'listbox');
         this.btn.className = 'w-full text-left bg-white rounded-lg border border-gray-300 hover:border-gray-400 ' + this.btnSize +
-            ' flex items-center justify-between gap-2 transition focus:outline-none focus:ring-2 focus:ring-[#0f766e]/20 focus:border-[#0f766e]';
+            ' flex items-center justify-between gap-2 transition focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c]';
         this.label = document.createElement('span');
         this.label.className = 'flex-1 truncate min-w-0';
         this.tools = document.createElement('span');
@@ -162,7 +162,7 @@
         p.setAttribute('data-ss-panel', '');
         p.className = 'fixed z-[70] bg-white rounded-xl shadow-xl border border-gray-200 py-2 overflow-hidden';
         p.innerHTML = '<div class="px-2.5 pb-2 border-b border-gray-100"><input type="text" autocomplete="off" placeholder="Ketik untuk mencari..." ' +
-            'class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#0f766e] focus:border-[#0f766e] font-medium placeholder-gray-400"></div>' +
+            'class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#c2410c] focus:border-[#c2410c] font-medium placeholder-gray-400"></div>' +
             '<ul role="listbox" class="max-h-60 overflow-y-auto px-1 pt-1 space-y-0.5 text-xs"></ul>';
         document.body.appendChild(p);
         this.panel = p;
@@ -229,7 +229,7 @@
             var selected = o.value === cur && o.value !== '';
             li.className = 'px-2.5 py-2 rounded-lg flex items-center justify-between gap-2 transition ' +
                 (o.disabled ? 'opacity-50 cursor-not-allowed ' : 'cursor-pointer ') +
-                (selected ? 'bg-[#f0fdfa] text-[#134e4a] font-bold' : (i === self.highlight ? 'bg-gray-100 text-gray-900' : (o.value === '' ? 'text-gray-400 italic' : 'text-gray-700')));
+                (selected ? 'bg-[#fff7ed] text-[#7c2d12] font-bold' : (i === self.highlight ? 'bg-gray-100 text-gray-900' : (o.value === '' ? 'text-gray-400 italic' : 'text-gray-700')));
             var box = document.createElement('div');
             box.className = 'flex-1 truncate';
             var t = document.createElement('div');
@@ -238,7 +238,7 @@
             box.appendChild(t);
             if (o.sub) { var sb = document.createElement('div'); sb.className = 'text-[11px] text-gray-400 truncate mt-0.5'; sb.textContent = o.sub; box.appendChild(sb); }
             li.appendChild(box);
-            if (selected) { var ck = document.createElement('span'); ck.className = 'text-[#0f766e] font-bold'; ck.textContent = '✓'; li.appendChild(ck); }
+            if (selected) { var ck = document.createElement('span'); ck.className = 'text-[#c2410c] font-bold'; ck.textContent = '✓'; li.appendChild(ck); }
             if (!o.disabled) {
                 li.addEventListener('mouseenter', function () { self.highlight = i; self.paintHighlight(); });
                 li.addEventListener('click', function () { self.choose(o.value); });

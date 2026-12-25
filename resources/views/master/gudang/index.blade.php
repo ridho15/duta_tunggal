@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Gudang – Starmed ERP')
+@section('title', 'Master Gudang – Nepelindo ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{
@@ -19,7 +19,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#0f766e] font-bold">Gudang & Rak</span>
+                <span class="text-[#c2410c] font-bold">Gudang & Rak</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Daftar Gudang Logistik</h1>
         </div>
@@ -27,7 +27,7 @@
             @accessRoute('master.gudang.create')
             <a
                 href="{{ route('master.gudang.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f766e] hover:bg-[#115e59] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#c2410c] hover:bg-[#9a3412] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -100,7 +100,7 @@
                     name="search"
                     value="{{ $search }}"
                     placeholder="Cari kode, nama, lokasi"
-                    class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] outline-none transition"
+                    class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] outline-none transition"
                 >
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -124,7 +124,7 @@
                 <select
                     name="status"
                     onchange="this.form.submit()"
-                    class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#0f766e] focus:ring-1 focus:ring-[#0f766e] outline-none transition text-gray-700"
+                    class="w-full px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:border-[#c2410c] focus:ring-1 focus:ring-[#c2410c] outline-none transition text-gray-700"
                 >
                     <option value="all" {{ $status === 'all' ? 'selected' : '' }}>Semua Status</option>
                     <option value="1" {{ $status === '1' ? 'selected' : '' }}>Aktif</option>
@@ -180,7 +180,7 @@
                                         </svg>
                                     </div>
                                     <div>
-                                        <a href="{{ route('master.gudang.show', $wh) }}" class="font-bold text-gray-900 hover:text-[#0f766e] transition">
+                                        <a href="{{ route('master.gudang.show', $wh) }}" class="font-bold text-gray-900 hover:text-[#c2410c] transition">
                                             {{ $wh->name }}
                                         </a>
                                         <div class="text-[11px] text-gray-500 font-mono mt-0.5">
@@ -258,7 +258,7 @@
                                     @accessRoute('master.gudang.edit')
                                     <a
                                         href="{{ route('master.gudang.edit', $wh) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#0f766e] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#c2410c] hover:bg-emerald-50 rounded-lg transition"
                                         title="Edit Gudang"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
