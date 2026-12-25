@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Permintaan Bayar · Duta Tunggal ERP')
+@section('title', 'Permintaan Bayar · Lima5C ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
@@ -8,7 +8,7 @@
         'draft' => 'bg-gray-50 text-gray-700 border-gray-300',
         'submitted' => 'bg-amber-50 text-amber-800 border-amber-300',
         'approved' => 'bg-sky-50 text-sky-800 border-sky-300',
-        'paid' => 'bg-[#f0fdf4] text-[#14532d] border-[#86efac]',
+        'paid' => 'bg-[#f8fafc] text-[#0f172a] border-[#cbd5e1]',
         'rejected' => 'bg-red-50 text-red-800 border-red-200',
         'cancelled' => 'bg-gray-50 text-gray-600 border-gray-200',
     ];
@@ -27,7 +27,7 @@
             @unless ($reviewer)<p class="mt-1 text-sm text-gray-700">Hanya permintaan milik sendiri.</p>@endunless
         </div>
         @accessRoute('keuangan.payment-requests.create')
-            <a href="{{ route('keuangan.payment-requests.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+            <a href="{{ route('keuangan.payment-requests.create') }}" class="min-h-11 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="M12 5v14M5 12h14"/></svg>
                 Buat permintaan
             </a>
@@ -37,9 +37,9 @@
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('keuangan.payment-requests.index', ['tab' => $key, 'q' => $search ?: null]) }}"
-               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $tab === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
+               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded-t {{ $tab === $key ? 'border-[#334155] text-[#0f172a] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($tab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#15803d]' : 'text-gray-500' }}">({{ formatNumber($counts[$key] ?? 0) }})</span>
+                {{ $label }} <span class="ml-1 text-xs tabular-nums {{ $tab === $key ? 'text-[#334155]' : 'text-gray-500' }}">({{ formatNumber($counts[$key] ?? 0) }})</span>
             </a>
         @endforeach
     </nav>
@@ -48,7 +48,7 @@
         <input type="hidden" name="tab" value="{{ $tab }}">
         <label for="pr-q" class="sr-only">Cari permintaan</label>
         <input id="pr-q" type="search" name="q" value="{{ $search }}" placeholder="No., penerima, atau keperluan"
-               class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+               class="flex-1 rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
     </form>
 
@@ -75,7 +75,7 @@
                         @foreach ($list as $r)
                             <tr class="hover:bg-gray-50/70">
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <a href="{{ route('keuangan.payment-requests.show', $r) }}" class="font-bold text-gray-900 hover:text-[#15803d] hover:underline underline-offset-2">{{ $r->number }}</a>
+                                    <a href="{{ route('keuangan.payment-requests.show', $r) }}" class="font-bold text-gray-900 hover:text-[#334155] hover:underline underline-offset-2">{{ $r->number }}</a>
                                     <span class="block text-xs text-gray-600">{{ $r->request_date?->format('d/m/Y') }}</span>
                                 </td>
                                 <td class="px-4 py-3 text-gray-800 max-w-xs">{{ \Illuminate\Support\Str::limit($r->description, 80) }}</td>

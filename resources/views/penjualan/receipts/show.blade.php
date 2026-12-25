@@ -181,7 +181,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-gray-100">
             <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl md:col-span-1">
                 <span class="text-[10px] font-bold text-emerald-800 block">Total Nominal Diterima</span>
-                <div class="text-2xl font-black text-[#15803d] mt-1">
+                <div class="text-2xl font-black text-[#334155] mt-1">
                     Rp {{ number_format((float)$customerReceipt->total_payment, 0, ',', '.') }}
                 </div>
             </div>
@@ -219,7 +219,7 @@
     {{-- Kartu Tabel Alokasi Invoice Piutang --}}
     <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
         <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-            <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
             <span>Alokasi Invoice</span>
@@ -250,7 +250,7 @@
                             <tr class="hover:bg-gray-50/70 transition">
                                 <td class="py-3 px-4">
                                     @if($inv)
-                                        <a href="{{ route('penjualan.invoices.show', $inv->id) }}" class="font-bold text-[#15803d] hover:underline">
+                                        <a href="{{ route('penjualan.invoices.show', $inv->id) }}" class="font-bold text-[#334155] hover:underline">
                                             {{ $inv->invoice_number }}
                                         </a>
                                     @else
@@ -276,7 +276,7 @@
                                     Rp {{ number_format((float)($ar?->remaining ?? 0), 0, ',', '.') }}
                                 </td>
 
-                                <td class="py-3 px-4 text-right font-black text-[#15803d] text-sm">
+                                <td class="py-3 px-4 text-right font-black text-[#334155] text-sm">
                                     Rp {{ number_format((float)$item->amount, 0, ',', '.') }}
                                     @if ($item->method && $item->method !== $customerReceipt->payment_method)
                                         <span class="block text-[11px] font-semibold text-gray-600">{{ $item->method }}</span>
@@ -294,8 +294,8 @@
                                                 @method('PATCH')
                                                 <label for="ref-{{ $item->id }}" class="sr-only">No. Bukti Potong {{ $item->method }}</label>
                                                 <input id="ref-{{ $item->id }}" name="reference" value="{{ $item->reference }}" maxlength="100" placeholder="No. bukti potong"
-                                                       class="w-36 min-h-9 rounded-lg border border-gray-300 px-2 text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d]/30">
-                                                <button type="submit" class="min-h-9 px-2.5 rounded-lg border border-[#15803d] text-[#15803d] text-xs font-bold hover:bg-emerald-50">Simpan</button>
+                                                       class="w-36 min-h-9 rounded-lg border border-gray-300 px-2 text-xs font-medium text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#334155]/30">
+                                                <button type="submit" class="min-h-9 px-2.5 rounded-lg border border-[#334155] text-[#334155] text-xs font-bold hover:bg-emerald-50">Simpan</button>
                                             </form>
                                             @endaccessRoute
                                         @endif
@@ -315,7 +315,7 @@
                             <td colspan="5" class="py-3 px-4 text-right text-[11px] text-gray-500">
                                 Total Alokasi:
                             </td>
-                            <td class="py-3 px-4 text-right font-black text-[#15803d] text-sm">
+                            <td class="py-3 px-4 text-right font-black text-[#334155] text-sm">
                                 Rp {{ number_format((float)$customerReceipt->customerReceiptItem->sum('amount'), 0, ',', '.') }}
                             </td>
                         </tr>
@@ -329,7 +329,7 @@
     @if($customerReceipt->journalEntries->isNotEmpty())
         <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs space-y-4">
             <h2 class="text-sm font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-3">
-                <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                 </svg>
                 <span>Jurnal</span>

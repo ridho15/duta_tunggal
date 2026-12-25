@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Workspace Stock Opname ' . $opname->opname_number . ' – ERP Duta Tunggal')
+@section('title', 'Workspace Stock Opname ' . $opname->opname_number . ' – ERP Lima5C')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.opname.index') }}" class="hover:text-gray-700">Stock Opname</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold font-mono">{{ $opname->opname_number }}</span>
+                <span class="text-[#334155] font-bold font-mono">{{ $opname->opname_number }}</span>
             </nav>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900 font-mono">
@@ -20,8 +20,8 @@
                 </h1>
                 {{-- Status Badge --}}
                 @if ($opname->status === 'approved')
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#f0fdf4] text-[#15803d] border border-[#86efac]">
-                        <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#f8fafc] text-[#334155] border border-[#cbd5e1]">
+                        <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                         Disetujui
                     </span>
                 @elseif ($opname->status === 'completed')
@@ -62,7 +62,7 @@
                 <form action="{{ route('gudang.opname.start', $opname) }}" method="POST">
                     @csrf
                     <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm active:scale-[0.98]">
+                            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#334155] hover:bg-[#1e293b] rounded-xl transition shadow-sm active:scale-[0.98]">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-width="2"></path>
                             <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path>
@@ -101,7 +101,7 @@
                 @accessRoute('gudang.opname.approve')
                 <button type="button"
                         @click="$dispatch('open-modal-approve-opname')"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl transition shadow-sm active:scale-[0.98]">
+                        class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#334155] hover:bg-[#0f172a] rounded-xl transition shadow-sm active:scale-[0.98]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -116,7 +116,7 @@
                target="_blank"
                class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm"
                title="Cetak PDF">
-                <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 <span>PDF</span>
@@ -128,7 +128,7 @@
                 <a href="{{ route('gudang.opname.excel', $opname) }}"
                    class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition shadow-sm"
                    title="Unduh Excel">
-                    <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
                     <span>Excel</span>
@@ -143,7 +143,7 @@
     @if ($opname->status === 'approved')
         <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-lg bg-[#15803d] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
+                <div class="w-8 h-8 rounded-lg bg-[#334155] text-white flex items-center justify-center flex-shrink-0 mt-0.5">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                     </svg>
@@ -157,7 +157,7 @@
             </div>
             <a href="{{ route('keuangan.journal.index', ['search' => 'ADJ-' . $opname->opname_number]) }}"
                target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#15803d] text-white font-semibold text-xs hover:bg-[#166534] transition flex-shrink-0 shadow-sm active:scale-[0.98]">
+               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#334155] text-white font-semibold text-xs hover:bg-[#1e293b] transition flex-shrink-0 shadow-sm active:scale-[0.98]">
                 <span>Lihat Jurnal Penyesuaian</span>
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -178,7 +178,7 @@
             <div>
                 <span class="text-gray-400 block mb-1">Gudang</span>
                 <div class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                     <span>{{ $opname->warehouse?->name ?? '-' }}</span>
                 </div>
                 <span class="text-[11px] text-gray-400">Kode: {{ $opname->warehouse?->kode ?? '-' }}</span>
@@ -230,7 +230,7 @@
                 <form action="{{ route('gudang.opname.start', $opname) }}" method="POST">
                     @csrf
                     <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm active:scale-[0.98]">
+                            class="inline-flex items-center gap-1.5 px-5 py-2 text-xs font-semibold text-white bg-[#334155] hover:bg-[#1e293b] rounded-xl transition shadow-sm active:scale-[0.98]">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" stroke-width="2"></path>
                             <path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-width="2"></path>
@@ -273,7 +273,7 @@
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center shrink-0">
                     <a href="{{ route('gudang.opname.sheet', $opname) }}"
                        class="inline-flex items-center justify-center gap-1.5 min-h-10 px-3.5 py-2 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-xl hover:bg-gray-50">
-                        <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                        <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
                         Unduh Lembar Hitung
                     </a>
                     <form action="{{ route('gudang.opname.upload', $opname) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -281,7 +281,7 @@
                         <label for="opnameSheetFile" class="sr-only">File lembar hitung</label>
                         <input type="file" name="file" id="opnameSheetFile" accept=".xlsx,.xls,.csv" required
                                class="block w-full sm:w-56 text-xs text-gray-700 file:mr-2 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-gray-100 file:text-gray-800 file:font-semibold">
-                        <button type="submit" class="inline-flex items-center justify-center min-h-10 px-3.5 py-2 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl">
+                        <button type="submit" class="inline-flex items-center justify-center min-h-10 px-3.5 py-2 text-xs font-semibold text-white bg-[#334155] hover:bg-[#0f172a] rounded-xl">
                             Unggah Hasil
                         </button>
                     </form>
@@ -307,13 +307,13 @@
             {{-- Cocok --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-xs font-semibold text-gray-600 block mb-1">Stok Cocok</span>
-                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : $summary['matched_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-[#334155]">{{ $blind ? '-' : $summary['matched_items'] }}</span>
             </div>
 
             {{-- Surplus (+) --}}
             <div class="bg-white rounded-2xl p-3.5 border border-gray-100 text-center shadow-sm">
                 <span class="text-xs font-semibold text-gray-600 block mb-1">Surplus (+)</span>
-                <span class="text-xl font-bold font-mono text-[#15803d]">{{ $blind ? '-' : '+'.$summary['surplus_items'] }}</span>
+                <span class="text-xl font-bold font-mono text-[#334155]">{{ $blind ? '-' : '+'.$summary['surplus_items'] }}</span>
             </div>
 
             {{-- Defisit (-) --}}
@@ -328,7 +328,7 @@
                 @if ($blind)
                     <span class="text-sm font-bold font-mono text-gray-300 block mt-1">-</span>
                 @else
-                    <span class="text-sm font-bold font-mono {{ $summary['total_diff_value'] >= 0 ? 'text-[#15803d]' : 'text-rose-600' }} block mt-1">
+                    <span class="text-sm font-bold font-mono {{ $summary['total_diff_value'] >= 0 ? 'text-[#334155]' : 'text-rose-600' }} block mt-1">
                         {{ $summary['total_diff_value'] >= 0 ? '+' : '' }}Rp {{ number_format($summary['total_diff_value'], 0, ',', '.') }}
                     </span>
                 @endif
@@ -353,7 +353,7 @@
                                id="tableSearch"
                                onkeyup="filterTable()"
                                placeholder="Cari produk"
-                               class="px-2.5 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800 w-56">
+                               class="px-2.5 py-1.5 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] text-gray-800 w-56">
                     </div>
                 </div>
 
@@ -431,7 +431,7 @@
                                                    value="{{ $item->physical_qty !== null ? $item->physical_qty : '' }}"
                                                    placeholder="0"
                                                    @unless($blind) oninput="calculateRowVariance({{ $item->id }}, {{ $item->system_qty }}, {{ $item->unit_cost ?: ($item->average_cost ?: 0) }})" @endunless
-                                                   class="w-28 px-2 py-1.5 text-xs text-center font-bold font-mono border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-[#15803d]">
+                                                   class="w-28 px-2 py-1.5 text-xs text-center font-bold font-mono border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] text-[#334155]">
                                         @else
                                             <span class="font-mono font-bold text-gray-900 text-sm">
                                                 {{ $item->physical_qty !== null ? number_format($item->physical_qty, 0, ',', '.') : '-' }}
@@ -446,9 +446,9 @@
                                         @elseif ($isUncounted)
                                             <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-500">Belum</span>
                                         @elseif ($isMatched)
-                                            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#15803d]">Cocok</span>
+                                            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#334155]">Cocok</span>
                                         @elseif ($isSurplus)
-                                            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#15803d]">+{{ number_format($diff, 0, ',', '.') }}</span>
+                                            <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#334155]">+{{ number_format($diff, 0, ',', '.') }}</span>
                                         @else
                                             <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700">{{ number_format($diff, 0, ',', '.') }}</span>
                                         @endif
@@ -461,7 +461,7 @@
                                         @elseif ($isUncounted)
                                             <span class="text-gray-300">-</span>
                                         @elseif ($item->difference_value > 0)
-                                            <span class="text-[#15803d]">+Rp {{ number_format($item->difference_value, 0, ',', '.') }}</span>
+                                            <span class="text-[#334155]">+Rp {{ number_format($item->difference_value, 0, ',', '.') }}</span>
                                         @elseif ($item->difference_value < 0)
                                             <span class="text-rose-600">-Rp {{ number_format(abs($item->difference_value), 0, ',', '.') }}</span>
                                         @else
@@ -476,7 +476,7 @@
                                                    name="notes[{{ $item->id }}]"
                                                    value="{{ $item->notes }}"
                                                    placeholder="Keterangan"
-                                                   class="w-full px-2 py-1 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-700">
+                                                   class="w-full px-2 py-1 text-xs border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] text-gray-700">
                                         @else
                                             <span class="text-gray-500 text-[11px]">{{ $item->notes ?: '-' }}</span>
                                         @endif
@@ -495,7 +495,7 @@
                             <span class="block text-xs text-gray-500">Simpan berkala agar hasil hitung tidak hilang.</span>
                             @if ($summary['uncounted_items'] > 0)
                                 <label class="flex items-start gap-2 text-xs text-gray-800 cursor-pointer">
-                                    <input type="checkbox" name="skip_uncounted" value="1" class="mt-0.5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                                    <input type="checkbox" name="skip_uncounted" value="1" class="mt-0.5 rounded border-gray-300 text-[#334155] focus:ring-[#334155]">
                                     <span><strong>Opname sebagian:</strong> {{ number_format($summary['uncounted_items'], 0, ',', '.') }} barang yang Hasil Fisik-nya kosong tidak ikut dihitung dan stoknya tidak diubah.</span>
                                 </label>
                             @endif
@@ -510,7 +510,7 @@
                             <button type="submit"
                                     name="action"
                                     value="complete"
-                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-xl transition shadow-sm active:scale-[0.98]">
+                                    class="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-white bg-[#334155] hover:bg-[#1e293b] rounded-xl transition shadow-sm active:scale-[0.98]">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path d="M5 13l4 4L19 7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
                                 </svg>
@@ -560,11 +560,11 @@
         const diffVal = diff * unitCost;
 
         if (diff === 0) {
-            diffQtyElem.innerHTML = '<span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#15803d]">Cocok</span>';
+            diffQtyElem.innerHTML = '<span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#334155]">Cocok</span>';
             diffValElem.innerHTML = '<span class="text-gray-400">Rp 0</span>';
         } else if (diff > 0) {
-            diffQtyElem.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#15803d]">+${diff.toLocaleString('id-ID')}</span>`;
-            diffValElem.innerHTML = `<span class="text-[#15803d]">+Rp ${Math.abs(diffVal).toLocaleString('id-ID')}</span>`;
+            diffQtyElem.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-[#334155]">+${diff.toLocaleString('id-ID')}</span>`;
+            diffValElem.innerHTML = `<span class="text-[#334155]">+Rp ${Math.abs(diffVal).toLocaleString('id-ID')}</span>`;
         } else {
             diffQtyElem.innerHTML = `<span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700">${diff.toLocaleString('id-ID')}</span>`;
             diffValElem.innerHTML = `<span class="text-rose-600">-Rp ${Math.abs(diffVal).toLocaleString('id-ID')}</span>`;
@@ -651,7 +651,7 @@
         <p class="text-sm text-gray-600">
             Setujui hasil opname <strong>{{ $opname->opname_number }}</strong>?
         </p>
-        <p class="text-xs text-[#15803d] mt-2 font-medium">
+        <p class="text-xs text-[#334155] mt-2 font-medium">
             Stok disesuaikan ke hasil fisik dan jurnal langsung dibukukan. Tidak bisa dibatalkan.
         </p>
     </x-confirmation-modal>

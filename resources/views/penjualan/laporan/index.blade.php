@@ -35,7 +35,7 @@
 
                 @accessRoute('penjualan.laporan.excel')
                 <a href="{{ route('penjualan.laporan.excel', request()->query()) }}"
-                    class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                     title="Unduh Data ke Spreadsheet Excel (.xlsx)">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -82,20 +82,20 @@
                         );
                     @endphp
                     <a href="{{ $url }}"
-                        class="flex items-start gap-3 p-3.5 rounded-xl transition {{ $isActive ? 'bg-[#f0fdf4] border border-[#86efac] shadow-xs' : 'hover:bg-gray-50 border border-transparent text-gray-700' }}">
+                        class="flex items-start gap-3 p-3.5 rounded-xl transition {{ $isActive ? 'bg-[#f8fafc] border border-[#cbd5e1] shadow-xs' : 'hover:bg-gray-50 border border-transparent text-gray-700' }}">
                         <span
-                            class="p-2 rounded-xl {{ $isActive ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-500' }}">
+                            class="p-2 rounded-xl {{ $isActive ? 'bg-[#334155] text-white' : 'bg-gray-100 text-gray-500' }}">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 {!! $m['icon'] !!}
                             </svg>
                         </span>
                         <div class="flex-1 min-w-0">
                             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
+                                <span class="text-xs font-bold {{ $isActive ? 'text-[#334155]' : 'text-gray-900' }}">
                                     {{ $m['label'] }}
                                 </span>
                                 <span
-                                    class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $isActive ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-600' }}">
+                                    class="text-[10px] font-bold px-1.5 py-0.5 rounded {{ $isActive ? 'bg-[#334155] text-white' : 'bg-gray-100 text-gray-600' }}">
                                     {{ $m['badge'] }}
                                 </span>
                             </div>
@@ -130,7 +130,7 @@
                                 <span class="text-[11px] font-bold text-emerald-800">
                                     Total Penjualan (Bruto)
                                 </span>
-                                <span class="p-1.5 rounded-lg bg-emerald-50 text-[#15803d]">
+                                <span class="p-1.5 rounded-lg bg-emerald-50 text-[#334155]">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -174,7 +174,7 @@
                                 <span class="text-[11px] font-bold text-gray-500">
                                     Laba Kotor &amp; Margin
                                 </span>
-                                <span class="p-1.5 rounded-lg bg-emerald-50 text-[#15803d]">
+                                <span class="p-1.5 rounded-lg bg-emerald-50 text-[#334155]">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -182,7 +182,7 @@
                                 </span>
                             </div>
                             <div>
-                                <span class="text-xl font-black text-[#15803d] font-mono tracking-tight block">
+                                <span class="text-xl font-black text-[#334155] font-mono tracking-tight block">
                                     {{ $margin }}
                                 </span>
                                 <span class="text-[11px] text-emerald-800/80 font-medium mt-0.5 block">Laba kotor penjualan</span>
@@ -318,7 +318,7 @@
                                 {{ $label }}
                             </span>
                             <span
-                                class="text-base sm:text-lg font-black {{ $isHighlight ? 'text-[#15803d]' : 'text-gray-900' }} font-mono tracking-tight block">
+                                class="text-base sm:text-lg font-black {{ $isHighlight ? 'text-[#334155]' : 'text-gray-900' }} font-mono tracking-tight block">
                                 {{ $val }}
                             </span>
                         </div>
@@ -340,7 +340,7 @@
                             ({{ $mode === 'order' ? 'Tgl SO' : ($mode === 'delivery' ? 'Tgl Kirim' : 'Tgl Invoice') }})
                         </label>
                         <input type="date" name="start_date" value="{{ $startDate }}"
-                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono">
+                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition font-mono">
                     </div>
 
                     {{-- Tanggal Akhir --}}
@@ -349,7 +349,7 @@
                             Tanggal Akhir
                         </label>
                         <input type="date" name="end_date" value="{{ $endDate }}"
-                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono">
+                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition font-mono">
                     </div>
 
                     {{-- Customer Filter --}}
@@ -368,7 +368,7 @@
                         </label>
                         <input type="text" name="so_number" value="{{ $soNumber }}"
                             placeholder="{{ $mode === 'invoice' ? 'No. Invoice / No. SO' : ($mode === 'delivery' ? 'No. DO / No. SO' : 'No. SO') }}"
-                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition">
+                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition">
                     </div>
 
                     {{-- Status Filter --}}
@@ -377,7 +377,7 @@
                             {{ $statusLabel }}
                         </label>
                         <select name="status"
-                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition">
+                            class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition">
                             <option value="">
                                 {{ $mode === 'delivery' ? 'Semua (Terkirim & Selesai)' : '-- Semua Status --' }}</option>
                             @foreach ($statusOptions as $sKey => $sVal)
@@ -396,7 +396,7 @@
                     <div class="flex items-center gap-2">
                         <label class="text-xs text-gray-500 font-medium">Urutkan Nilai:</label>
                         <select name="sort_by_total"
-                            class="text-xs rounded-xl border border-gray-200 px-2.5 py-1.5 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] transition">
+                            class="text-xs rounded-xl border border-gray-200 px-2.5 py-1.5 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] transition">
                             <option value="">Default (Tanggal Terbaru)</option>
                             <option value="desc" {{ $sortByTotal === 'desc' ? 'selected' : '' }}>Tertinggi ke Terendah
                             </option>
@@ -417,7 +417,7 @@
                         </a>
 
                         <button type="submit"
-                            class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+                            class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -490,11 +490,11 @@
                                         @endif
                                     </td>
                                     <td
-                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
+                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#334155]' : 'text-red-600' }}">
                                         Rp {{ number_format($r['margin'], 0, ',', '.') }}
                                     </td>
                                     <td
-                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
+                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#334155]' : 'text-red-600' }}">
                                         {{ number_format($r['margin_pct'], 1, ',', '.') }}%
                                     </td>
                                     @endif
@@ -577,7 +577,7 @@
                                     </td>
                                     <td class="px-3.5 py-2.5 text-center">
                                         <span
-                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 text-[#15803d] border-emerald-200">
+                                            class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border bg-emerald-50 text-[#334155] border-emerald-200">
                                             {{ \App\Models\DeliveryOrder::statusLabel($r['status']) }}
                                         </span>
                                     </td>
@@ -592,11 +592,11 @@
                                         Rp {{ number_format($r['hpp'], 0, ',', '.') }}
                                     </td>
                                     <td
-                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
+                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#334155]' : 'text-red-600' }}">
                                         Rp {{ number_format($r['margin'], 0, ',', '.') }}
                                     </td>
                                     <td
-                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#15803d]' : 'text-red-600' }}">
+                                        class="px-3.5 py-2.5 text-right font-mono font-bold {{ $isPositiveMargin ? 'text-[#334155]' : 'text-red-600' }}">
                                         {{ number_format($r['margin_pct'], 1, ',', '.') }}%
                                     </td>
                                     @endif
@@ -633,7 +633,7 @@
                                 <tr class="hover:bg-gray-50/80 transition">
                                     <td class="px-3.5 py-2.5 font-mono font-bold text-gray-900">
                                         <a href="{{ route('penjualan.so.show', $so) }}"
-                                            class="text-[#15803d] hover:underline">
+                                            class="text-[#334155] hover:underline">
                                             {{ $so->so_number }}
                                         </a>
                                     </td>

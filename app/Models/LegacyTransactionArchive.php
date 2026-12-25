@@ -9,7 +9,9 @@ class LegacyTransactionArchive extends Model
 {
     use HasFactory;
 
-    protected $table = 'legacy_transaction_archives';
+    public const TABLE = 'transaction_archives';
+
+    protected $table = self::TABLE;
 
     protected $guarded = [];
 

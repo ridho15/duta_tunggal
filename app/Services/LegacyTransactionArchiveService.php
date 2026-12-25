@@ -124,7 +124,7 @@ class LegacyTransactionArchiveService
 
                 if ($execute) {
                     if ($truncate) {
-                        DB::table('legacy_transaction_archives')
+                        DB::table('transaction_archives')
                             ->where('source_name', $sourceName)
                             ->where('table_name', $config['table'])
                             ->delete();
@@ -246,7 +246,7 @@ class LegacyTransactionArchiveService
     private function writeArchiveRows(array $rows): void
     {
         try {
-            DB::table('legacy_transaction_archives')->upsert($rows, ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
+            DB::table('transaction_archives')->upsert($rows, ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
 
             return;
         } catch (QueryException) {
@@ -255,7 +255,7 @@ class LegacyTransactionArchiveService
 
         foreach ($rows as $row) {
             try {
-                DB::table('legacy_transaction_archives')->upsert([$row], ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
+                DB::table('transaction_archives')->upsert([$row], ['source_name', 'table_name', 'legacy_id'], $this->updatableColumns());
             } catch (QueryException $e) {
                 $reason = $e->getPrevious()?->getMessage() ?? 'query ditolak database';
                 throw new \RuntimeException(

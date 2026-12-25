@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Produk: ' . $product->name . ' – Duta Tunggal ERP')
+@section('title', 'Edit Produk: ' . $product->name . ' – Lima5C ERP')
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-500 font-mono">{{ $product->sku }}</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit</span>
+                <span class="text-[#334155] font-bold">Edit</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Data Produk</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$product" />
@@ -62,7 +62,7 @@
                 </div>
                 <div class="flex items-center gap-4">
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer">
-                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }} class="w-4 h-4 text-[#15803d] rounded border-gray-300 focus:ring-[#15803d]">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $product->is_active) ? 'checked' : '' }} class="w-4 h-4 text-[#334155] rounded border-gray-300 focus:ring-[#334155]">
                         <span>Status Aktif</span>
                     </label>
                 </div>
@@ -80,7 +80,7 @@
                         id="product_sku"
                         value="{{ old('sku', $product->sku) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono uppercase bg-gray-50/50"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono uppercase bg-gray-50/50"
                     >
                 </div>
 
@@ -95,7 +95,7 @@
                         value="{{ old('name', $product->name) }}"
                         required
                         placeholder="Baut M8x25 Baja Hitam"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                     >
                 </div>
 
@@ -125,7 +125,7 @@
                         name="kode_merk"
                         value="{{ old('kode_merk', $product->kode_merk) }}"
                         required
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                     >
                 </div>
 
@@ -142,7 +142,7 @@
                         maxlength="6"
                         inputmode="numeric"
                         placeholder="741100"
-                        class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
+                        class="w-full px-3 py-2 text-sm font-mono border rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] @error('coretax_code') border-rose-400 @else border-gray-300 @enderror"
                     >
                     @error('coretax_code')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -201,7 +201,7 @@
                             oninput="handleCostPriceInput(this.value)"
                             required
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-semibold text-gray-800 font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-semibold text-gray-800 font-mono"
                         >
                         <input
                             type="hidden"
@@ -226,7 +226,7 @@
                             oninput="handleSellPriceInput(this.value)"
                             required
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-bold text-[#15803d] font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-bold text-[#334155] font-mono"
                         >
                         <input
                             type="hidden"
@@ -250,7 +250,7 @@
                             value="{{ old('biaya', $product->biaya) > 0 ? number_format(old('biaya', $product->biaya), 0, ',', '.') : '' }}"
                             oninput="handleBiayaInput(this.value)"
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono"
                         >
                         <input
                             type="hidden"
@@ -272,7 +272,7 @@
                         value="{{ old('harga_batas', $product->harga_batas) }}"
                         min="0"
                         step="0.01"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                     >
                     <p class="text-[11px] text-gray-500 mt-1"><code>0-100</code> = diskon maks (%), <code>&gt; 100</code> = harga jual minimum (Rp).</p>
                 </div>
@@ -287,7 +287,7 @@
                         name="jumlah_kelipatan_gudang_besar"
                         value="{{ old('jumlah_kelipatan_gudang_besar', $product->jumlah_kelipatan_gudang_besar) }}"
                         min="0"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                     >
                 </div>
             </div>
@@ -300,7 +300,7 @@
                     </label>
                     <div class="grid grid-cols-3 gap-2">
                         @foreach (['Inklusif', 'Eksklusif', 'Non Pajak'] as $tp)
-                            <label class="flex items-center justify-center p-2 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe_pajak', $product->tipe_pajak) === $tp ? 'bg-emerald-50 border-[#15803d] text-[#15803d] font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
+                            <label class="flex items-center justify-center p-2 text-xs font-medium border rounded-lg cursor-pointer transition {{ old('tipe_pajak', $product->tipe_pajak) === $tp ? 'bg-emerald-50 border-[#334155] text-[#334155] font-bold' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50' }}">
                                 <input type="radio" name="tipe_pajak" value="{{ $tp }}" {{ old('tipe_pajak', $product->tipe_pajak) === $tp ? 'checked' : '' }} class="sr-only">
                                 <span>{{ $tp }}</span>
                             </label>
@@ -321,7 +321,7 @@
                             value="{{ old('pajak', $product->pajak) }}"
                             min="0"
                             max="100"
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400 font-bold">%</span>
                     </div>
@@ -338,7 +338,7 @@
                 <button
                     type="button"
                     onclick="addConversionRow()"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-[#334155] bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -389,7 +389,7 @@
             <textarea
                 name="description"
                 rows="3"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
             >{{ old('description', $product->description) }}</textarea>
         </div>
 
@@ -403,7 +403,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
+                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#334155] hover:bg-[#1e293b] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 Simpan Perubahan
             </button>

@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Pengeluaran Bahan – Duta Tunggal ERP')
+@section('title', 'Pengeluaran Bahan – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Manufaktur & Produksi</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Pengeluaran & Retur Bahan</span>
+                <span class="text-[#334155] font-bold">Pengeluaran & Retur Bahan</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Pengeluaran Bahan</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('manufaktur.material-issue.create')
             <a
                 href="{{ route('manufaktur.material-issue.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -113,7 +113,7 @@
             @foreach ($tabs as $key => $label)
                 <a
                     href="{{ route('manufaktur.material-issue.index', array_merge(request()->query(), ['tab' => $key, 'page' => 1])) }}"
-                    class="pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition {{ $tab === $key ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
+                    class="pb-3 px-3 text-xs sm:text-sm font-semibold border-b-2 transition {{ $tab === $key ? 'border-[#334155] text-[#334155]' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300' }}"
                 >
                     {{ $label }}
                 </a>
@@ -137,7 +137,7 @@
                         name="q"
                         value="{{ $search }}"
                         placeholder="Cari no. bukti, SPK, bahan"
-                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                     >
                 </div>
 
@@ -148,7 +148,7 @@
 
             {{-- Grup Kanan: Rentang Tanggal Terpadu & Aksi Filter (Anti-Overlap) --}}
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-                <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl px-2 py-0.5 focus-within:border-[#15803d] focus-within:ring-2 focus-within:ring-[#15803d]/20 transition">
+                <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl px-2 py-0.5 focus-within:border-[#334155] focus-within:ring-2 focus-within:ring-[#334155]/20 transition">
                     <input
                         type="date"
                         name="start_date"
@@ -211,7 +211,7 @@
                                 <div class="flex items-center gap-2">
                                     <a
                                         href="{{ route('manufaktur.material-issue.show', $issue) }}"
-                                        class="font-bold text-gray-900 hover:text-[#15803d] transition"
+                                        class="font-bold text-gray-900 hover:text-[#334155] transition"
                                     >
                                         {{ $issue->issue_number }}
                                     </a>
@@ -232,7 +232,7 @@
                                 @if ($issue->manufacturingOrder && $issue->manufacturingOrder->exists)
                                     <a
                                         href="{{ route('manufaktur.spk.show', $issue->manufacturingOrder) }}"
-                                        class="font-semibold text-gray-800 hover:text-[#15803d]"
+                                        class="font-semibold text-gray-800 hover:text-[#334155]"
                                     >
                                         {{ $issue->manufacturingOrder->mo_number }}
                                     </a>
@@ -281,7 +281,7 @@
                                 <div class="flex items-center justify-end gap-1.5">
                                     <a
                                         href="{{ route('manufaktur.material-issue.show', $issue) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-gray-100 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-gray-100 rounded-lg transition"
                                         title="Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

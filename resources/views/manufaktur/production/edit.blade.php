@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ubah Hasil Produksi – Duta Tunggal ERP')
+@section('title', 'Ubah Hasil Produksi – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -84,7 +84,7 @@
                         name="production_number"
                         value="{{ old('production_number', $production->production_number) }}"
                         required
-                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                 </div>
 
@@ -97,7 +97,7 @@
                         name="production_date"
                         value="{{ old('production_date', $production->production_date ? $production->production_date->toDateString() : now()->toDateString()) }}"
                         required
-                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                 </div>
 
@@ -113,7 +113,7 @@
                             name="quantity_produced"
                             value="{{ old('quantity_produced', $production->quantity_produced) }}"
                             required
-                            class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-900 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                            class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-900 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                         >
                         <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs text-gray-400 font-bold">
                             {{ $product?->uom?->name ?? 'Pcs' }}
@@ -131,7 +131,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-5 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan
                 </button>

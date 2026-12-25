@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', $adjustment->adjustment_number.' – Duta Tunggal ERP')
+@section('title', $adjustment->adjustment_number.' – Lima5C ERP')
 
 @section('content')
 @php
     $statusText = ['draft' => 'Draft', 'approved' => 'Disetujui', 'rejected' => 'Ditolak'][$adjustment->status] ?? $adjustment->status;
-    $statusClass = ['approved' => 'text-[#15803d]', 'rejected' => 'text-rose-600'][$adjustment->status] ?? 'text-gray-600';
+    $statusClass = ['approved' => 'text-[#334155]', 'rejected' => 'text-rose-600'][$adjustment->status] ?? 'text-gray-600';
     $isIncrease = $adjustment->adjustment_type === 'increase';
     $fmt = fn ($v) => number_format((float) $v, 2, ',', '.');
 @endphp
@@ -15,7 +15,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.adjustment.index') }}" class="hover:text-gray-700">Penyesuaian Stok</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Detail</span>
+                <span class="text-[#334155] font-bold">Detail</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">{{ $adjustment->adjustment_number }}</h1>
             <x-ui.created-at variant="line" :model="$adjustment" />
@@ -30,7 +30,7 @@
                 @accessRoute('gudang.adjustment.approve')
                 <form method="POST" action="{{ route('gudang.adjustment.approve', $adjustment) }}" onsubmit="return confirm('Setujui? Stok dan jurnal langsung berubah dan tidak bisa dibatalkan.')">
                     @csrf
-                    <button type="submit" class="px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Setujui</button>
+                    <button type="submit" class="px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">Setujui</button>
                 </form>
                 @endaccessRoute
                 @accessRoute('gudang.adjustment.reject')
@@ -63,7 +63,7 @@
     <dl class="grid grid-cols-2 sm:grid-cols-4 gap-4 bg-white rounded-2xl border border-gray-100 shadow-sm p-5 text-sm">
         <div><dt class="text-[11px] font-bold text-gray-500">Tanggal</dt><dd class="font-semibold text-gray-800">{{ $adjustment->adjustment_date?->format('d/m/Y') }}</dd></div>
         <div><dt class="text-[11px] font-bold text-gray-500">Gudang</dt><dd class="font-semibold text-gray-800">{{ $adjustment->warehouse->name }}</dd></div>
-        <div><dt class="text-[11px] font-bold text-gray-500">Tipe</dt><dd class="font-semibold {{ $isIncrease ? 'text-[#15803d]' : 'text-rose-600' }}">{{ $isIncrease ? 'Penambahan (+)' : 'Pengurangan (-)' }}</dd></div>
+        <div><dt class="text-[11px] font-bold text-gray-500">Tipe</dt><dd class="font-semibold {{ $isIncrease ? 'text-[#334155]' : 'text-rose-600' }}">{{ $isIncrease ? 'Penambahan (+)' : 'Pengurangan (-)' }}</dd></div>
         <div><dt class="text-[11px] font-bold text-gray-500">Dibuat oleh</dt><dd class="font-semibold text-gray-800">{{ $adjustment->creator->name ?? '-' }}</dd></div>
         <div class="col-span-2 sm:col-span-4"><dt class="text-[11px] font-bold text-gray-500">Alasan</dt><dd class="text-gray-800">{{ $adjustment->reason }}</dd></div>
         @if ($adjustment->notes)
@@ -95,7 +95,7 @@
                             <td class="px-4 py-3 text-gray-700">{{ $item->rak_id ? $item->rak->name : 'Seluruh gudang' }}</td>
                             <td class="px-4 py-3 text-right text-gray-700">{{ $fmt($item->current_qty) }}</td>
                             <td class="px-4 py-3 text-right text-gray-700">{{ $fmt($item->adjusted_qty) }}</td>
-                            <td class="px-4 py-3 text-right font-semibold {{ $item->difference_qty > 0 ? 'text-[#15803d]' : 'text-rose-600' }}">{{ $item->difference_qty > 0 ? '+' : '' }}{{ $fmt($item->difference_qty) }}</td>
+                            <td class="px-4 py-3 text-right font-semibold {{ $item->difference_qty > 0 ? 'text-[#334155]' : 'text-rose-600' }}">{{ $item->difference_qty > 0 ? '+' : '' }}{{ $fmt($item->difference_qty) }}</td>
                             <td class="px-4 py-3 text-right text-gray-700">{{ \App\Helpers\MoneyHelper::rupiah($item->unit_cost) }}</td>
                             <td class="px-4 py-3 text-right text-gray-700">{{ \App\Helpers\MoneyHelper::rupiah($item->difference_value) }}</td>
                         </tr>

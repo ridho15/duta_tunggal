@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Arus Kas – Duta Tunggal ERP')
+@section('title', 'Laporan Arus Kas – Lima5C ERP')
 
 @php
     $rp = function ($v) {
@@ -25,7 +25,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Arus Kas</span>
+                <span class="text-[#334155] font-bold">Arus Kas</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Arus Kas</h1>
             <p class="mt-1 text-sm text-gray-600">Kas &amp; bank masuk dan keluar dari buku besar, dikelompokkan per kegiatan operasi, investasi, dan pendanaan.</p>
@@ -62,7 +62,7 @@
                 <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($cb) => ['id' => $cb->id, 'label' => $cb->nama . ' (' . $cb->kode . ')'])->values()" :value="$cabangId" placeholder="Semua cabang" size="sm" id="cabang_id" />
             </div>
             <div class="lg:col-span-2 flex items-center gap-2">
-                <button type="submit" class="w-full px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-lg shadow-sm transition">Tampilkan</button>
+                <button type="submit" class="w-full px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-semibold rounded-lg shadow-sm transition">Tampilkan</button>
                 <a href="{{ route('laporan.financial.cash-flow') }}" class="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-xs font-semibold transition">Reset</a>
             </div>
         </form>
@@ -76,7 +76,7 @@
         </div>
         <div class="bg-white rounded-xl border border-gray-200 p-4">
             <p class="text-xs font-semibold text-gray-600">Kenaikan (penurunan) bersih</p>
-            <p class="mt-1 text-lg font-bold tabular-nums {{ $net < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($net) }}</p>
+            <p class="mt-1 text-lg font-bold tabular-nums {{ $net < 0 ? 'text-red-700' : 'text-[#0f172a]' }}">{{ $rp($net) }}</p>
             <p class="text-xs text-gray-500">{{ $method === 'indirect' ? 'Metode tidak langsung' : 'Metode langsung' }}</p>
         </div>
         <div class="bg-white rounded-xl border border-gray-200 p-4">
@@ -141,7 +141,7 @@
             @endforeach
             <div class="p-4 sm:p-5 flex justify-between gap-3 bg-gray-50 rounded-b-xl text-sm font-bold text-gray-900">
                 <span>Kenaikan (penurunan) bersih kas &amp; bank</span>
-                <span class="shrink-0 whitespace-nowrap tabular-nums {{ $net < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($net) }}</span>
+                <span class="shrink-0 whitespace-nowrap tabular-nums {{ $net < 0 ? 'text-red-700' : 'text-[#0f172a]' }}">{{ $rp($net) }}</span>
             </div>
         </div>
     @endif

@@ -80,7 +80,7 @@
                 <button
                     type="button"
                     onclick="openOpenShiftModal()"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition shadow-sm"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white rounded-xl text-xs font-bold transition shadow-sm"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M12 4v16m8-8H4" stroke-width="2" stroke-linecap="round"></path>
@@ -360,7 +360,7 @@
                         id="btnCheckout"
                         onclick="processCheckout()"
                         disabled
-                        class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+                        class="w-full py-3.5 px-4 rounded-xl font-extrabold text-sm text-white bg-[#334155] hover:bg-[#0f172a] disabled:bg-gray-300 disabled:cursor-not-allowed shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M5 13l4 4L19 7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
@@ -432,7 +432,7 @@
             <div class="pt-2 flex justify-end gap-2">
                 <button
                     type="submit"
-                    class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs rounded-xl shadow-sm transition"
+                    class="w-full py-2.5 px-4 bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-xs rounded-xl shadow-sm transition"
                 >
                     Buka Shift
                 </button>

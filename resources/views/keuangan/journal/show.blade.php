@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Voucher Jurnal ' . $header->reference . ' – Duta Tunggal ERP')
+@section('title', 'Voucher Jurnal ' . $header->reference . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{
@@ -15,7 +15,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.journal.index') }}" class="hover:text-gray-700">Jurnal Umum</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $header->reference }}</span>
+                <span class="text-[#334155] font-bold">{{ $header->reference }}</span>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
                 <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $header->reference }}</h1>
@@ -306,7 +306,7 @@
                             <span class="text-gray-500 font-normal">({{ $docNumber ?: '#' . $header->source_id }})</span>
                         </div>
                         @if ($sourceUrl)
-                            <a href="{{ $sourceUrl }}" class="inline-flex items-center gap-1 text-[#15803d] hover:underline font-semibold mt-1">
+                            <a href="{{ $sourceUrl }}" class="inline-flex items-center gap-1 text-[#334155] hover:underline font-semibold mt-1">
                                 Buka dokumen &rarr;
                             </a>
                         @endif
@@ -424,7 +424,7 @@
                                     <a
                                         href="{{ route('keuangan.journal.ledger', ['coa_id' => $line->coa_id]) }}"
                                         title="Buka Kartu Buku Besar untuk {{ $line->coa?->name }}"
-                                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803d] hover:text-[#166534] bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded border border-emerald-200 transition"
+                                        class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#334155] hover:text-[#1e293b] bg-emerald-50 hover:bg-emerald-100 px-2 py-1 rounded border border-emerald-200 transition"
                                     >
                                         <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                                         Ledger

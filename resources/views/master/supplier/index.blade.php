@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Master Supplier – Duta Tunggal ERP')
+@section('title', 'Master Supplier – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Supplier</span>
+                <span class="text-[#334155] font-bold">Supplier</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Data Pemasok (Supplier)</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('master.suppliers.create')
             <a
                 href="{{ route('master.suppliers.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -64,7 +64,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold text-gray-500">Rekening Terdaftar</p>
-                    <p class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($kpi['valid_bank_suppliers'] ?? 0) }}</p>
+                    <p class="text-2xl font-bold text-[#334155] mt-1">{{ number_format($kpi['valid_bank_suppliers'] ?? 0) }}</p>
                 </div>
                 <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@
                         name="search"
                         value="{{ $search }}"
                         placeholder="Cari kode, nama, kontak"
-                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -110,7 +110,7 @@
 
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Bank Pembayaran</label>
-                <select name="bank" class="w-full py-2 px-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]">
+                <select name="bank" class="w-full py-2 px-3 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]">
                     <option value="all" {{ $bank === 'all' ? 'selected' : '' }}>Semua Bank</option>
                     @foreach ($availableBanks as $b)
                         <option value="{{ $b }}" {{ $bank === $b ? 'selected' : '' }}>
@@ -162,7 +162,7 @@
                     @forelse ($suppliers as $s)
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3 px-4">
-                                <a href="{{ route('master.suppliers.show', $s) }}" class="font-bold text-gray-900 hover:text-[#15803d] transition">
+                                <a href="{{ route('master.suppliers.show', $s) }}" class="font-bold text-gray-900 hover:text-[#334155] transition">
                                     {{ $s->perusahaan }}
                                 </a>
                                 <div class="text-xs font-mono text-gray-500 mt-0.5">

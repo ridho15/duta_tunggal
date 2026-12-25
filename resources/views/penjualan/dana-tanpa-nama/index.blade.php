@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Dana Belum Teridentifikasi · Duta Tunggal ERP')
+@section('title', 'Dana Belum Teridentifikasi · Lima5C ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
     $tabs = ['open' => 'Belum dialihkan', 'assigned' => 'Sudah dialihkan', 'all' => 'Semua'];
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
     $openId = old('row_id');
     $formOpen = $errors->dana->any() && ! $openId;
 @endphp
@@ -19,7 +19,7 @@
             <p class="mt-1 text-sm text-gray-700 max-w-2xl">Dana masuk yang belum diketahui customernya. Dicatat dulu ke {{ config('coa.unidentified_deposit') }} Titipan Belum Teridentifikasi, lalu dialihkan ke customer sebagai titip dana setelah namanya diketahui.</p>
         </div>
         @if ($canAct)
-            <button type="button" @click="add = true" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Catat dana masuk</button>
+            <button type="button" @click="add = true" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Catat dana masuk</button>
         @endif
     </div>
 
@@ -34,7 +34,7 @@
     <nav class="flex gap-1 overflow-x-auto border-b border-gray-200" aria-label="Status dana">
         @foreach ($tabs as $key => $label)
             <a href="{{ route('penjualan.receipts.unidentified', ['status' => $key, 'q' => $search ?: null]) }}"
-               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded-t {{ $status === $key ? 'border-[#15803d] text-[#14532d] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
+               class="whitespace-nowrap px-3 py-2.5 text-sm border-b-2 -mb-px focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded-t {{ $status === $key ? 'border-[#334155] text-[#0f172a] font-bold' : 'border-transparent text-gray-700 hover:text-gray-900' }}"
                @if ($status === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </nav>
@@ -85,7 +85,7 @@
                             </td>
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 @if ($r->isOpen() && $canAct)
-                                    <button type="button" @click="id = {{ $r->id }}" class="cursor-pointer min-h-9 px-3 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-bold hover:bg-[#166534] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Alihkan ke customer</button>
+                                    <button type="button" @click="id = {{ $r->id }}" class="cursor-pointer min-h-9 px-3 py-1.5 rounded-lg bg-[#334155] text-white text-xs font-bold hover:bg-[#1e293b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Alihkan ke customer</button>
                                 @endif
                             </td>
                         </tr>
@@ -134,7 +134,7 @@
                 <p class="text-xs text-gray-600">Jurnal: Debit Kas/Bank, Kredit {{ config('coa.unidentified_deposit') }} Titipan Belum Teridentifikasi.</p>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="add = false" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-200 text-sm font-bold text-gray-700 hover:bg-gray-50">Kembali</button>
-                    <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534]">Simpan</button>
+                    <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b]">Simpan</button>
                 </div>
             </form>
         </div>
@@ -159,7 +159,7 @@
                     <p class="text-xs text-gray-600">Dana menjadi titip dana customer dan langsung bisa dipakai melunasi invoice. Jurnal: Debit {{ config('coa.unidentified_deposit') }}, Kredit {{ config('coa.customer_deposit') }} Deposit Pelanggan. Kas/Bank tidak berubah.</p>
                     <div class="flex justify-end gap-2">
                         <button type="button" @click="id = null" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-200 text-sm font-bold text-gray-700 hover:bg-gray-50">Kembali</button>
-                        <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534]">Alihkan</button>
+                        <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b]">Alihkan</button>
                     </div>
                 </form>
             </div>

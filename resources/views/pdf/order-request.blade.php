@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Order Request - PT DUTA TUNGGAL</title>
+    <title>Order Request - PT DAYA TEKNIK UNGGUL</title>
     <style>
         @page {
             size: A4 landscape;
@@ -186,7 +186,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+                <div class="logo" style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">Lima<span style="color:#64748b;">5C</span> <span style="font-size:9px;font-weight:700;color:#334155;border:1px solid #cbd5e1;padding:1px 4px;border-radius:3px;">ERP</span></div>
             </td>
         </tr>
     </table>
@@ -286,7 +286,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $orderRequest->createdBy->name ?? 'PT DUTA TUNGGAL' }}
+                            {{ $orderRequest->createdBy->name ?? 'PT DAYA TEKNIK UNGGUL' }}
                         </div>
                     </div>
                 </td>

@@ -4,7 +4,7 @@
         <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
             <a href="{{ route('laporan.pusat.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Pusat Laporan</a>
             <span aria-hidden="true">/</span>
-            <span class="text-[#15803d] font-bold">{{ $title }}</span>
+            <span class="text-[#334155] font-bold">{{ $title }}</span>
         </nav>
         <h1 class="mt-1 text-xl font-semibold text-gray-900">{{ $title }}</h1>
         @if (!empty($question))<p class="mt-1 text-xs text-gray-600">{{ $question }}</p>@endif
@@ -19,7 +19,7 @@
         @endaccessRoute
         @accessRoute($excelRoute)
             <a href="{{ route($excelRoute, request()->query()) }}"
-               class="min-h-10 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#15803d] text-sm font-bold text-white hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+               class="min-h-10 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#334155] text-sm font-bold text-white hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">
                 Unduh Excel
             </a>
         @endaccessRoute

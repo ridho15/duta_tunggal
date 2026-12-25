@@ -7,8 +7,8 @@
     <style>
         @page { margin: 22px 24px 30px; }
         body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9px; color: #111827; }
-        .head { border-bottom: 2px solid #15803d; padding-bottom: 6px; margin-bottom: 8px; }
-        .brand { font-size: 9px; font-weight: bold; color: #15803d; letter-spacing: .3px; }
+        .head { border-bottom: 2px solid #334155; padding-bottom: 6px; margin-bottom: 8px; }
+        .brand { font-size: 9px; font-weight: bold; color: #334155; letter-spacing: .3px; }
         h1 { font-size: 15px; margin: 2px 0 0; }
         .sub { color: #4b5563; margin-top: 2px; }
         .kpis { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
@@ -26,7 +26,7 @@
 </head>
 <body>
     <div class="head">
-        <div class="brand">DUTA TUNGGAL · PUSAT LAPORAN</div>
+        <div class="brand">LIMA5C · PUSAT LAPORAN</div>
         <h1>{{ $title }}</h1>
         <div class="sub">{{ $subtitle }}</div>
     </div>

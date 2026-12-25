@@ -6,7 +6,7 @@
     <style>
         @page { size: A4 landscape; margin: 1cm; }
         body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 9px; color: #333; }
-        h1 { font-size: 15px; margin: 0; color: #15803d; }
+        h1 { font-size: 15px; margin: 0; color: #334155; }
         .meta { font-size: 9px; color: #555; margin: 2px 0 12px 0; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; vertical-align: top; }
@@ -30,7 +30,7 @@
         <tr>
             <td>
                 <div class="kpi-label">Total Omzet Penjualan</div>
-                <div class="kpi-val" style="color: #15803d;">Rp {{ number_format($kpi['total_sales'] ?? 0, 0, ',', '.') }}</div>
+                <div class="kpi-val" style="color: #334155;">Rp {{ number_format($kpi['total_sales'] ?? 0, 0, ',', '.') }}</div>
             </td>
             <td>
                 <div class="kpi-label">Penjualan Tunai (Cash)</div>
@@ -50,7 +50,7 @@
             </td>
             <td>
                 <div class="kpi-label">Total Selisih Kas</div>
-                <div class="kpi-val" style="color: {{ ($kpi['total_difference'] ?? 0) < 0 ? '#b91c1c' : '#15803d' }};">
+                <div class="kpi-val" style="color: {{ ($kpi['total_difference'] ?? 0) < 0 ? '#b91c1c' : '#334155' }};">
                     Rp {{ number_format($kpi['total_difference'] ?? 0, 0, ',', '.') }}
                 </div>
             </td>
@@ -89,7 +89,7 @@
                     <td class="num" style="font-weight: bold;">Rp {{ number_format((float)$s->total_sales, 0, ',', '.') }}</td>
                     <td class="center">{{ $s->total_transactions }}</td>
                     <td class="num">{{ $s->cash_actual !== null ? 'Rp ' . number_format((float)$s->cash_actual, 0, ',', '.') : '-' }}</td>
-                    <td class="num" style="font-weight: bold; color: {{ ((float)$s->cash_difference) < 0 ? '#b91c1c' : (((float)$s->cash_difference) > 0 ? '#1d4ed8' : '#15803d') }};">
+                    <td class="num" style="font-weight: bold; color: {{ ((float)$s->cash_difference) < 0 ? '#b91c1c' : (((float)$s->cash_difference) > 0 ? '#1d4ed8' : '#334155') }};">
                         {{ $s->cash_difference !== null ? 'Rp ' . number_format((float)$s->cash_difference, 0, ',', '.') : '-' }}
                     </td>
                     <td class="center">{{ $s->status === 'closed' ? 'Selesai' : 'Aktif' }}</td>

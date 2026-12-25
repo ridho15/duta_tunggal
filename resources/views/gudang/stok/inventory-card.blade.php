@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Kartu Persediaan Konsolidasi – ERP Duta Tunggal')
+@section('title', 'Laporan Kartu Persediaan Konsolidasi – ERP Lima5C')
 
 @section('content')
 <div class="space-y-6">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('gudang.stok.index') }}" class="hover:text-gray-700">Gudang & Stok</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Laporan Kartu Persediaan</span>
+                <span class="text-[#334155] font-bold">Laporan Kartu Persediaan</span>
             </nav>
             <h1 class="text-xl font-semibold text-gray-900">Kartu Persediaan (Konsolidasi)</h1>
         </div>
@@ -30,8 +30,8 @@
             @endaccessRoute
             @accessRoute('inventory-card.excel')
             <a href="{{ route('inventory-card.excel', request()->query()) }}"
-               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
-                <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#334155] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
+                <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5.5L17 7.5V19a2 2 0 0 1-2 2z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
                 </svg>
                 <span>Ekspor Excel</span>
@@ -64,9 +64,9 @@
         <div class="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
             <div class="flex items-center justify-between text-gray-500 mb-1.5">
                 <span class="text-xs font-medium">Total Mutasi Masuk</span>
-                <span class="w-6 h-6 rounded-full bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-xs">&darr;</span>
+                <span class="w-6 h-6 rounded-full bg-emerald-50 text-[#334155] flex items-center justify-center font-bold text-xs">&darr;</span>
             </div>
-            <div class="text-2xl font-mono font-bold text-[#15803d] tracking-tight">
+            <div class="text-2xl font-mono font-bold text-[#334155] tracking-tight">
                 +{{ number_format($totals['qty_in'], 0, ',', '.') }} <span class="text-xs font-sans font-normal text-emerald-600">unit</span>
             </div>
             <p class="text-[11px] text-emerald-600 mt-1 font-mono">
@@ -112,7 +112,7 @@
                        id="start_date"
                        name="start_date"
                        value="{{ $filters['start_date'] }}"
-                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none">
+                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none">
             </div>
 
             <div>
@@ -121,7 +121,7 @@
                        id="end_date"
                        name="end_date"
                        value="{{ $filters['end_date'] }}"
-                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none">
+                       class="w-full py-2 px-3 text-xs border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none">
             </div>
 
             <div>
@@ -187,7 +187,7 @@
                             <td class="py-3 px-3 text-right font-mono text-gray-600">
                                 {{ number_format($row['opening_qty'], 0, ',', '.') }}
                             </td>
-                            <td class="py-3 px-3 text-right font-mono font-bold text-[#15803d]">
+                            <td class="py-3 px-3 text-right font-mono font-bold text-[#334155]">
                                 {{ $row['qty_in'] > 0 ? '+' . number_format($row['qty_in'], 0, ',', '.') : '-' }}
                             </td>
                             <td class="py-3 px-3 text-right font-mono font-bold text-rose-700">
@@ -216,7 +216,7 @@
                         <td class="py-3.5 px-3 text-right font-mono text-gray-700">
                             {{ number_format($totals['opening_qty'], 0, ',', '.') }}
                         </td>
-                        <td class="py-3.5 px-3 text-right font-mono text-[#15803d]">
+                        <td class="py-3.5 px-3 text-right font-mono text-[#334155]">
                             +{{ number_format($totals['qty_in'], 0, ',', '.') }}
                         </td>
                         <td class="py-3.5 px-3 text-right font-mono text-rose-700">

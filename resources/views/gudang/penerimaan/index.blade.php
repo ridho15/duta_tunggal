@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Penerimaan Barang (Goods Receipt) – Duta Tunggal ERP')
+@section('title', 'Penerimaan Barang (Goods Receipt) – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -19,7 +19,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Gudang & Stok</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Penerimaan Barang (GRN)</span>
+                <span class="text-[#334155] font-bold">Penerimaan Barang (GRN)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Penerimaan Barang Pembelian</h1>
         </div>
@@ -27,7 +27,7 @@
             @accessRoute('gudang.penerimaan.create')
             <a
                 href="{{ route('gudang.penerimaan.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -100,7 +100,7 @@
             </div>
             <div class="mt-2 flex items-baseline gap-2">
                 <span class="text-2xl font-bold text-gray-900">{{ number_format($counts['completed'] ?? 0) }}</span>
-                <span class="text-xs font-semibold text-[#15803d] bg-[#f0fdf4] border border-[#86efac] px-1.5 py-0.5 rounded">Selesai</span>
+                <span class="text-xs font-semibold text-[#334155] bg-[#f8fafc] border border-[#cbd5e1] px-1.5 py-0.5 rounded">Selesai</span>
             </div>
         </div>
     </div>
@@ -122,7 +122,7 @@
             @endphp
             <a
                 href="{{ $tabUrl('all') }}"
-                class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'all' ? 'bg-[#f0fdf4] text-[#15803d] font-bold border border-[#bbf7d0]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'all' ? 'bg-[#f8fafc] text-[#334155] font-bold border border-[#cbd5e1]' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Semua
                 <span class="font-normal">({{ formatNumber($counts['total'] ?? 0) }})</span>
@@ -143,7 +143,7 @@
             </a>
             <a
                 href="{{ $tabUrl('completed') }}"
-                class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'completed' ? 'bg-[#f0fdf4] text-[#15803d] font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
+                class="px-3.5 py-1.5 rounded-xl transition {{ $status === 'completed' ? 'bg-[#f8fafc] text-[#334155] font-bold' : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50' }}"
             >
                 Selesai
                 <span class="font-normal">({{ formatNumber($counts['completed'] ?? 0) }})</span>
@@ -165,7 +165,7 @@
                             name="q"
                             value="{{ $search }}"
                             placeholder="No. GRN, PO, supplier, SJ"
-                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                            class="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155]"
                         />
                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -184,7 +184,7 @@
             <div class="flex flex-wrap sm:flex-nowrap items-end gap-2 shrink-0">
                 <div>
                     <label class="block text-xs font-semibold text-gray-500 mb-1">Periode Penerimaan</label>
-                    <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl px-2 py-0.5 focus-within:border-[#15803d] focus-within:ring-1 focus-within:ring-[#15803d] transition">
+                    <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl px-2 py-0.5 focus-within:border-[#334155] focus-within:ring-1 focus-within:ring-[#334155] transition">
                         <input
                             type="date"
                             name="start_date"
@@ -256,7 +256,7 @@
                         <tr class="hover:bg-gray-50/60 transition">
                             {{-- No. Penerimaan --}}
                             <td class="py-3.5 px-4 font-bold text-gray-900 whitespace-nowrap">
-                                <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-[#15803d] hover:text-[#14532d] hover:underline">
+                                <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-[#334155] hover:text-[#0f172a] hover:underline">
                                     {{ $receipt->receipt_number ?? ('GRN-' . $receipt->id) }}
                                 </a>
                             </td>
@@ -269,7 +269,7 @@
                             {{-- PO Terkait --}}
                             <td class="py-3.5 px-4 whitespace-nowrap">
                                 @if ($po && $po->exists)
-                                    <a href="{{ route('pembelian.po.show', $po) }}" class="font-medium text-gray-900 hover:text-[#15803d]">
+                                    <a href="{{ route('pembelian.po.show', $po) }}" class="font-medium text-gray-900 hover:text-[#334155]">
                                         {{ $po->po_number }}
                                     </a>
                                 @else
@@ -313,8 +313,8 @@
                             {{-- Status Badge --}}
                             <td class="py-3.5 px-4 text-center whitespace-nowrap">
                                 @if ($receipt->status === 'completed')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#15803d] border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#334155] border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#334155]"></span>
                                         Selesai
                                     </span>
                                 @elseif ($receipt->status === 'partial')
@@ -337,7 +337,7 @@
                                     {{-- Detail --}}
                                     <a
                                         href="{{ route('gudang.penerimaan.show', $receipt) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-xl transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-emerald-50 rounded-xl transition"
                                         title="Lihat Detail Penerimaan"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -351,7 +351,7 @@
                                     <a
                                         href="{{ route('gudang.penerimaan.pdf', $receipt) }}"
                                         target="_blank"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-xl transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-emerald-50 rounded-xl transition"
                                         title="Cetak PDF"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -402,7 +402,7 @@
                                     @accessRoute('gudang.penerimaan.create')
                                     <a
                                         href="{{ route('gudang.penerimaan.create') }}"
-                                        class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                                     >
                                         Terima Barang Baru
                                     </a>

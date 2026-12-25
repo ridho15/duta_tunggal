@@ -4,9 +4,12 @@
 <div class="space-y-6">
     {{-- Header Logo & Brand --}}
     <div class="text-center space-y-2">
-        <div class="inline-flex items-center gap-2">
-            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" class="h-9 w-auto object-contain">
-            <span class="text-[10px] font-bold text-[#15803d] border border-[#86efac] bg-[#f0fdf4] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
+        <div class="inline-flex flex-col items-center gap-1">
+            <div class="inline-flex items-center gap-2">
+                <span class="text-2xl font-extrabold tracking-tight text-slate-900">Lima<span class="text-slate-500">5C</span></span>
+                <span class="text-[10px] font-bold text-[#334155] border border-[#cbd5e1] bg-[#f8fafc] rounded px-1.5 py-0.5 tracking-wider">ERP</span>
+            </div>
+            <span class="text-xs font-medium text-slate-500">PT Daya Teknik Unggul</span>
         </div>
     </div>
 
@@ -57,7 +60,7 @@
                     value="{{ old('login', request()->cookie('dt_login_name')) }}"
                     required
                     @if (! request()->cookie('dt_login_name')) autofocus @endif
-                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/20 transition text-gray-900 bg-white placeholder-gray-400"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
 
@@ -71,7 +74,7 @@
                     @if (request()->cookie('dt_login_name')) autofocus @endif
                     required
                     placeholder="••••••••"
-                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/20 transition text-gray-900 bg-white placeholder-gray-400"
+                    class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-gray-300 focus:outline-none focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/20 transition text-gray-900 bg-white placeholder-gray-400"
                 >
             </div>
 
@@ -82,7 +85,7 @@
                         type="checkbox"
                         name="remember"
                         @checked(old('remember', request()->cookie('dt_login_name') !== null))
-                        class="w-4 h-4 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d] focus:ring-offset-0"
+                        class="w-4 h-4 rounded border-gray-300 text-[#334155] focus:ring-[#334155] focus:ring-offset-0"
                     >
                     <span class="text-sm text-gray-600">Ingat saya</span>
                 </label>
@@ -92,7 +95,7 @@
             <div class="pt-2">
                 <button
                     type="submit"
-                    class="w-full py-3 px-4 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-sm tracking-wide shadow-sm hover:shadow transition flex items-center justify-center gap-2"
+                    class="w-full py-3 px-4 rounded-xl bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-sm tracking-wide shadow-sm hover:shadow transition flex items-center justify-center gap-2"
                 >
                     <span>Masuk</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +108,7 @@
 
     {{-- Footer Info --}}
     <div class="text-center text-xs text-gray-400">
-        &copy; {{ date('Y') }} PT. Duta Tunggal
+        &copy; {{ date('Y') }} PT. Daya Teknik Unggul
     </div>
 </div>
 @endsection

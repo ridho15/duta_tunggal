@@ -103,7 +103,7 @@ class LegacyOrderRequestRehydrationService
 
                         $processed++;
 
-                        $requestNumber = 'LEGACY-OR-' . $sourceName . '-' . (int) $request->id;
+                        $requestNumber = LegacyV1MigrationService::docPrefix() . 'OR-' . $sourceName . '-' . (int) $request->id;
                         $existingId = DB::table('order_requests')
                             ->where('request_number', $requestNumber)
                             ->value('id');

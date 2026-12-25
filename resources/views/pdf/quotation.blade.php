@@ -206,7 +206,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+                <div class="logo" style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">Lima<span style="color:#64748b;">5C</span> <span style="font-size:9px;font-weight:700;color:#334155;border:1px solid #cbd5e1;padding:1px 4px;border-radius:3px;">ERP</span></div>
             </td>
         </tr>
     </table>
@@ -356,7 +356,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $quotation->approveBy->name ?? 'PT DUTA TUNGGAL' }}
+                            {{ $quotation->approveBy->name ?? 'PT DAYA TEKNIK UNGGUL' }}
                         </div>
                     </div>
                 </td>

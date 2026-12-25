@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Transaksi ' . $transaction->number . ' – Duta Tunggal ERP')
+@section('title', 'Transaksi ' . $transaction->number . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{
@@ -12,7 +12,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.cashbank.index') }}" class="hover:text-gray-700">Kas &amp; Bank</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $transaction->number }}</span>
+                <span class="text-[#334155] font-bold">{{ $transaction->number }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900 font-mono">{{ $transaction->number }}</h1>

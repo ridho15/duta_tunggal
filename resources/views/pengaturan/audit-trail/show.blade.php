@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Audit Trail · Duta Tunggal ERP')
+@section('title', 'Detail Audit Trail · Lima5C ERP')
 
 @php
     use App\Http\Controllers\Pengaturan\AuditTrailController as Audit;
     use App\Support\AuditTrail;
 
     $actionStyle = [
-        'created' => ['Dibuat', 'text-[#14532d] bg-[#f0fdf4] border-[#bbf7d0]'],
+        'created' => ['Dibuat', 'text-[#0f172a] bg-[#f8fafc] border-[#cbd5e1]'],
         'updated' => ['Diubah', 'text-amber-900 bg-amber-50 border-amber-200'],
         'deleted' => ['Dihapus', 'text-red-800 bg-red-50 border-red-200'],
         'login' => [rtrim($activity->description, '.'), 'text-sky-900 bg-sky-50 border-sky-200'],
@@ -28,7 +28,7 @@
 @section('content')
 <div class="space-y-5 max-w-5xl">
     <div>
-        <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('settings.audit-trail.index') }}" class="text-xs font-semibold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Kembali ke Audit Trail</a>
+        <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('settings.audit-trail.index') }}" class="text-xs font-semibold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Kembali ke Audit Trail</a>
         <h1 class="mt-2 text-xl font-semibold text-gray-900">
             {{ $activity->subject_type ? AuditTrail::moduleLabel($activity->subject_type) : 'Aktivitas akun' }}
             @if ($label)<span class="text-gray-700">{{ $label }}</span>@endif
@@ -99,7 +99,7 @@
         </dl>
         @if ($activity->subject_type && $activity->subject_id)
             <div class="px-4 py-3 border-t border-gray-100">
-                <a href="{{ route('settings.audit-trail.index', ['subject_type' => $activity->subject_type, 'subject_id' => $activity->subject_id]) }}" class="text-sm font-semibold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Lihat seluruh riwayat data ini</a>
+                <a href="{{ route('settings.audit-trail.index', ['subject_type' => $activity->subject_type, 'subject_id' => $activity->subject_id]) }}" class="text-sm font-semibold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Lihat seluruh riwayat data ini</a>
             </div>
         @endif
     </section>
@@ -130,7 +130,7 @@
                             @if ($event === 'updated' && ! $f['changed'] && $loop->index === $changedCount)
                                 <tr>
                                     <td colspan="4" class="px-4 py-2 bg-gray-50">
-                                        <button type="button" class="cursor-pointer text-xs font-semibold text-gray-700 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded"
+                                        <button type="button" class="cursor-pointer text-xs font-semibold text-gray-700 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded"
                                             aria-expanded="false" aria-controls="audit-unchanged"
                                             onclick="const rows=document.querySelectorAll('[data-unchanged]');const open=this.getAttribute('aria-expanded')==='true';rows.forEach(r=>r.classList.toggle('hidden',open));this.setAttribute('aria-expanded',String(!open));this.querySelector('span').textContent=open?'Tampilkan':'Sembunyikan';">
                                             <span>Tampilkan</span> {{ $fields->count() - $changedCount }} field lain yang tidak berubah
@@ -158,7 +158,7 @@
                                 @endif
                                 @if ($event === 'updated')
                                     @php $diff = $f['changed'] ? AuditTrail::difference($f['key'], $f['before'], $f['after']) : null; @endphp
-                                    <td class="px-4 py-2 align-top tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#14532d] font-semibold' : 'text-red-700 font-semibold') : 'text-gray-500' }}">{{ $diff['text'] ?? ($f['changed'] ? 'berubah' : '') }}</td>
+                                    <td class="px-4 py-2 align-top tabular-nums whitespace-nowrap {{ $diff ? ($diff['up'] ? 'text-[#0f172a] font-semibold' : 'text-red-700 font-semibold') : 'text-gray-500' }}">{{ $diff['text'] ?? ($f['changed'] ? 'berubah' : '') }}</td>
                                 @endif
                             </tr>
                         @endforeach
@@ -194,7 +194,7 @@
                             @if ($rLabel)<b>{{ $rLabel }}</b>@endif
                             <span class="text-xs text-gray-600">#{{ $r->subject_id }}@if ($rChanges) · {{ $rChanges }} field berubah @endif</span>
                         </span>
-                        <a href="{{ route('settings.audit-trail.show', $r) }}" class="text-xs font-semibold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Detail<span class="sr-only"> catatan #{{ $r->id }}</span></a>
+                        <a href="{{ route('settings.audit-trail.show', $r) }}" class="text-xs font-semibold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Detail<span class="sr-only"> catatan #{{ $r->id }}</span></a>
                     </li>
                 @endforeach
             </ul>

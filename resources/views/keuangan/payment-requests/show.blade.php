@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $req->number . ' · Permintaan Bayar · Duta Tunggal ERP')
+@section('title', $req->number . ' · Permintaan Bayar · Lima5C ERP')
 
 @php
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
@@ -10,7 +10,7 @@
         ['paid', 'Dibayar', $req->payer?->name],
     ];
     $sig = fn ($role) => $req->signatures->firstWhere('role', $role);
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
 @endphp
 
 @section('content')
@@ -18,7 +18,7 @@
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('keuangan.payment-requests.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Permintaan Bayar</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#15803d] font-bold">{{ $req->number }}</span>
+        <span class="text-[#334155] font-bold">{{ $req->number }}</span>
     </nav>
 
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
@@ -33,7 +33,7 @@
         </div>
         <div class="text-left lg:text-right">
             <p class="text-xs font-semibold text-gray-600">Total</p>
-            <p class="text-3xl font-bold tabular-nums text-[#14532d]">{{ $rp($req->amount) }}</p>
+            <p class="text-3xl font-bold tabular-nums text-[#0f172a]">{{ $rp($req->amount) }}</p>
             <p class="text-sm font-semibold text-gray-800">{{ $req->statusLabel() }}</p>
         </div>
     </div>
@@ -50,8 +50,8 @@
     <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-label="Alur persetujuan">
         @foreach ($steps as [$role, $label, $name])
             @php $s = $sig($role); @endphp
-            <li class="rounded-2xl border p-4 {{ $s ? 'border-[#86efac] bg-[#f0fdf4]' : 'border-gray-200 bg-white' }}">
-                <p class="text-xs font-semibold {{ $s ? 'text-[#14532d]' : 'text-gray-600' }}">{{ $label }}</p>
+            <li class="rounded-2xl border p-4 {{ $s ? 'border-[#cbd5e1] bg-[#f8fafc]' : 'border-gray-200 bg-white' }}">
+                <p class="text-xs font-semibold {{ $s ? 'text-[#0f172a]' : 'text-gray-600' }}">{{ $label }}</p>
                 @if ($s)
                     @if ($s->signature_path)
                         <img src="{{ route('signature.image', $s) }}" alt="Tanda tangan {{ $s->signer_name }}" width="160" height="56" class="mt-2 h-14 w-auto max-w-full object-contain">
@@ -88,7 +88,7 @@
                 Dibayar dari <b>{{ $req->paymentCoa?->code }} {{ $req->paymentCoa?->name }}</b>{{ $req->paid_at ? ' pada ' . $req->paid_at->translatedFormat('d M Y') : '' }}.
                 @if ($req->cashBankTransaction)
                     @accessRoute('keuangan.cashbank.show')
-                        <a href="{{ route('keuangan.cashbank.show', $req->cashBankTransaction) }}" class="font-semibold text-[#15803d] underline underline-offset-2">Lihat transaksi {{ $req->cashBankTransaction->number }}</a>
+                        <a href="{{ route('keuangan.cashbank.show', $req->cashBankTransaction) }}" class="font-semibold text-[#334155] underline underline-offset-2">Lihat transaksi {{ $req->cashBankTransaction->number }}</a>
                     @endaccessRoute
                 @endif
             </p>
@@ -99,7 +99,7 @@
     <div class="flex flex-wrap gap-2">
         @if ($req->status === 'paid')
             @accessRoute('keuangan.payment-requests.pdf')
-                <a href="{{ route('keuangan.payment-requests.pdf', $req) }}" target="_blank" class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Cetak Voucher</a>
+                <a href="{{ route('keuangan.payment-requests.pdf', $req) }}" target="_blank" class="min-h-11 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Cetak Voucher</a>
             @endaccessRoute
         @endif
         @if ($mine && $req->isEditable())
@@ -110,7 +110,7 @@
         @if ($mine && $req->status === 'draft')
             @accessRoute('keuangan.payment-requests.submit')
                 <form method="POST" action="{{ route('keuangan.payment-requests.submit', $req) }}">@csrf
-                    <button class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Ajukan</button>
+                    <button class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Ajukan</button>
                 </form>
             @endaccessRoute
         @endif
@@ -131,7 +131,7 @@
                 </label>
                 @error('approval_notes')<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                 <div class="flex flex-wrap gap-2">
-                    <button formaction="{{ route('keuangan.payment-requests.approve', $req) }}" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Setujui &amp; tanda tangani</button>
+                    <button formaction="{{ route('keuangan.payment-requests.approve', $req) }}" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Setujui &amp; tanda tangani</button>
                     <button formaction="{{ route('keuangan.payment-requests.reject', $req) }}" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl border border-red-300 bg-white text-sm font-bold text-red-700 hover:bg-red-50 active:bg-red-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300">Tolak</button>
                 </div>
             </form>
@@ -139,7 +139,7 @@
     @endif
 
     @if ($canPay)
-        <section class="bg-white rounded-2xl border border-[#86efac] p-4" aria-labelledby="bayar">
+        <section class="bg-white rounded-2xl border border-[#cbd5e1] p-4" aria-labelledby="bayar">
             <h2 id="bayar" class="text-sm font-bold text-gray-900">Bayar</h2>
             <p class="mt-1 text-xs text-gray-700">Kas / Bank keluar {{ $rp($req->amount) }}.</p>
             <form method="POST" action="{{ route('keuangan.payment-requests.pay', $req) }}" class="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
@@ -162,7 +162,7 @@
                 <label class="text-xs font-semibold text-gray-700">Tanggal dana dikirim
                     <input type="date" name="paid_date" required value="{{ now()->toDateString() }}" max="{{ now()->toDateString() }}" class="mt-1 {{ $field }}">
                 </label>
-                <button class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Bayar &amp; tanda tangani</button>
+                <button class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Bayar &amp; tanda tangani</button>
                 @error('payment_method')<p class="sm:col-span-2 lg:col-span-4 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
                 @error('payment_coa_id')<p class="sm:col-span-2 lg:col-span-4 text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
             </form>

@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', "Detail Aset {$asset->code} – Duta Tunggal ERP")
+@section('title', "Detail Aset {$asset->code} – Lima5C ERP")
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data>
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('keuangan.asset.index') }}" class="hover:underline">Aset Tetap</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $asset->code }}</span>
+                <span class="text-[#334155] font-bold">{{ $asset->code }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $asset->name }}</h1>
@@ -224,7 +224,7 @@
                     </div>
                     <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
                         <div
-                            class="bg-[#15803d] h-3 rounded-full transition-all duration-500"
+                            class="bg-[#334155] h-3 rounded-full transition-all duration-500"
                             style="width: {{ $depreciationPercentage }}%"
                         ></div>
                     </div>

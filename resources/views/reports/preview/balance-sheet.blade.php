@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Posisi Keuangan – {{ config('app.name', 'PT Duta Tunggal') }}</title>
+    <title>Laporan Posisi Keuangan – {{ config('app.name', 'PT Daya Teknik Unggul') }}</title>
 
     {{-- Typography & Tailwind Assets --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,7 +65,7 @@
     <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-200 px-4 sm:px-6 py-3">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-[#334155] flex items-center justify-center font-bold text-sm border border-emerald-200 shadow-2xs">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                     </svg>
@@ -77,7 +77,7 @@
 
             <div class="flex items-center gap-2">
                 <button onclick="window.print()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#15803d] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
+                        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#334155] text-white text-xs font-semibold hover:bg-emerald-800 shadow-2xs transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
                     </svg>
@@ -110,7 +110,7 @@
 
         <div class="bs-classic-wrapper">
             <div class="bs-classic-header">
-                <div class="bs-classic-company">{{ config('app.name', 'PT. DUTA TUNGGAL') }}</div>
+                <div class="bs-classic-company">{{ config('app.name', 'PT. DAYA TEKNIK UNGGUL') }}</div>
                 <div class="bs-classic-title">BALANCE SHEET</div>
                 <div class="bs-classic-date">As Of : {{ $asOfFormatted }}</div>
             </div>
@@ -281,7 +281,7 @@
             </table>
 
             <div class="bs-classic-footer">
-                <span>{{ config('app.name', 'PT Duta Tunggal') }}</span>
+                <span>{{ config('app.name', 'PT Daya Teknik Unggul') }}</span>
                 <span>Dicetak: {{ now()->translatedFormat('d-F-Y H:i') }}</span>
             </div>
         </div>
@@ -305,8 +305,8 @@
 
             {{-- Executive Header Card --}}
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 text-center">
-                <span class="text-xs font-bold text-[#15803d] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
-                    {{ config('app.name', 'PT Duta Tunggal') }}
+                <span class="text-xs font-bold text-[#334155] bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200/60 inline-block mb-2">
+                    {{ config('app.name', 'PT Daya Teknik Unggul') }}
                 </span>
                 <h2 class="text-2xl font-black text-gray-900 tracking-tight">LAPORAN POSISI KEUANGAN (NERACA)</h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
@@ -318,7 +318,7 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
                 <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
                     <span class="text-[11px] font-bold text-gray-500">Total Aset</span>
-                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#15803d] mt-1">
+                    <div class="text-lg sm:text-xl font-black font-mono tracking-tight text-[#334155] mt-1">
                         Rp {{ number_format($data['asset_total'], 0, ',', '.') }}
                     </div>
                 </div>
@@ -387,7 +387,7 @@
                 @endforeach
                 <div class="flex items-center justify-between px-6 py-3.5 bg-emerald-50/60 border-t-2 border-emerald-200 font-bold text-emerald-950">
                     <span class="text-[11px]">Total Aset</span>
-                    <span class="font-mono text-sm text-[#15803d]">Rp {{ number_format($data['asset_total'], 0, ',', '.') }}</span>
+                    <span class="font-mono text-sm text-[#334155]">Rp {{ number_format($data['asset_total'], 0, ',', '.') }}</span>
                 </div>
 
                 {{-- 2. LIABILITAS --}}

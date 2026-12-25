@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Catat Transaksi Kas & Bank – Duta Tunggal ERP')
+@section('title', 'Catat Transaksi Kas & Bank – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="cashBankForm({
@@ -15,7 +15,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('keuangan.cashbank.index') }}" class="hover:text-gray-700">Kas &amp; Bank</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Catat Transaksi Baru</span>
+                <span class="text-[#334155] font-bold">Catat Transaksi Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Catat Transaksi Kas &amp; Bank</h1>
         </div>
@@ -36,7 +36,7 @@
         {{-- Kartu 1: Tipe Transaksi & Rekening Kas/Bank --}}
         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5 sm:p-6 space-y-5">
             <h2 class="text-sm font-bold text-gray-900 border-b border-gray-100 pb-2.5 flex items-center gap-2">
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-lg">
+                <span class="p-1.5 bg-emerald-50 text-[#334155] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
@@ -431,7 +431,7 @@
             </a>
             <button
                 type="submit"
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:ring-offset-2"
+                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-lg shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#334155] focus:ring-offset-2"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

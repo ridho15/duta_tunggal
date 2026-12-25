@@ -80,7 +80,7 @@ class LegacyStockAdjustmentRehydrationService
                         $processed++;
 
                         $payload = is_array($row->payload) ? $row->payload : [];
-                        $adjNumber = 'LEGACY-SA-' . $sourceName . '-' . (int) $row->legacy_id;
+                        $adjNumber = LegacyV1MigrationService::docPrefix() . 'SA-' . $sourceName . '-' . (int) $row->legacy_id;
 
                         // Idempotency
                         $existingId = DB::table('stock_adjustments')

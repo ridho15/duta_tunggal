@@ -35,7 +35,7 @@
             @accessRoute('gudang.laporan.excel')
             <a
                 href="{{ route('gudang.laporan.excel', request()->query()) }}"
-                class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-3.5 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 title="Unduh Excel"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -87,19 +87,19 @@
                 @endphp
                 <a
                     href="{{ $url }}"
-                    class="flex items-start gap-3 p-3.5 rounded-xl transition {{ $isActive ? 'bg-[#f0fdf4] border border-[#86efac] shadow-sm' : 'hover:bg-gray-50 border border-transparent text-gray-700' }}"
+                    class="flex items-start gap-3 p-3.5 rounded-xl transition {{ $isActive ? 'bg-[#f8fafc] border border-[#cbd5e1] shadow-sm' : 'hover:bg-gray-50 border border-transparent text-gray-700' }}"
                 >
-                    <span class="p-2 rounded-xl {{ $isActive ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-500' }}">
+                    <span class="p-2 rounded-xl {{ $isActive ? 'bg-[#334155] text-white' : 'bg-gray-100 text-gray-500' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             {!! $t['icon'] !!}
                         </svg>
                     </span>
                     <div class="flex-1 min-w-0">
-                        <span class="text-xs font-bold {{ $isActive ? 'text-[#15803d]' : 'text-gray-900' }}">
+                        <span class="text-xs font-bold {{ $isActive ? 'text-[#334155]' : 'text-gray-900' }}">
                             {{ $t['label'] }}
                         </span>
                         @if ($t['desc'])
-                            <p class="text-[11px] mt-0.5 {{ $isActive ? 'text-[#166534]' : 'text-gray-500' }} leading-tight">
+                            <p class="text-[11px] mt-0.5 {{ $isActive ? 'text-[#1e293b]' : 'text-gray-500' }} leading-tight">
                                 {{ $t['desc'] }}
                             </p>
                         @endif
@@ -125,7 +125,7 @@
                 <span class="text-[11px] font-bold text-gray-400 block mb-1">
                     Total Qty Fisik
                 </span>
-                <span class="text-base sm:text-lg font-black text-[#15803d] font-mono tracking-tight block">
+                <span class="text-base sm:text-lg font-black text-[#334155] font-mono tracking-tight block">
                     {{ number_format($kpi['total_qty'], 0, ',', '.') }} pcs
                 </span>
             </div>
@@ -172,7 +172,7 @@
                     </label>
                     <select
                         name="warehouse_id"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition"
                     >
                         <option value="">-- Semua Gudang --</option>
                         @foreach ($warehouses as $w)
@@ -196,14 +196,14 @@
                         @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
                         @keydown.enter="if (open && active >= 0) { $event.preventDefault(); pick(items[active]) }"
                         @keydown.escape="open = false"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition">
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition">
                     <ul id="product-filter-list" role="listbox" x-show="open" x-cloak
                         class="absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-gray-200 rounded-xl shadow-lg list-none p-1 m-0 text-xs">
                         <li role="option" id="product-opt-clear" @mousedown.prevent="clear()" class="px-3 py-2 rounded-lg cursor-pointer text-gray-700 hover:bg-gray-100">Semua produk</li>
                         <template x-for="(item, i) in items" :key="item.id">
                             <li role="option" :id="'product-opt-' + i" :aria-selected="active === i ? 'true' : 'false'"
                                 @mousedown.prevent="pick(item)" @mouseenter="active = i"
-                                :class="active === i ? 'bg-[#f0fdf4] text-gray-900' : 'text-gray-800'"
+                                :class="active === i ? 'bg-[#f8fafc] text-gray-900' : 'text-gray-800'"
                                 class="px-3 py-2 rounded-lg cursor-pointer" x-text="item.label"></li>
                         </template>
                         <li x-show="loading" class="px-3 py-2 text-gray-600">Mencari...</li>
@@ -221,7 +221,7 @@
                         type="date"
                         name="start_date"
                         value="{{ $startDate }}"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition font-mono"
                     >
                 </div>
 
@@ -234,7 +234,7 @@
                         type="date"
                         name="end_date"
                         value="{{ $endDate }}"
-                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] transition font-mono"
+                        class="w-full text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] transition font-mono"
                     >
                 </div>
             </div>
@@ -243,7 +243,7 @@
             <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-gray-100">
                 @if ($type === 'movement')
                     <label class="inline-flex items-center gap-2 text-xs font-bold text-gray-700">Jenis
-                        <select name="jenis" class="cursor-pointer text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] font-normal">
+                        <select name="jenis" class="cursor-pointer text-xs rounded-xl border border-gray-200 px-3 py-2 bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] font-normal">
                             <option value="">Semua jenis</option>
                             @foreach (\App\Models\StockMovement::TYPE_GROUPS as $key => $g)
                                 <option value="{{ $key }}" @selected(($filters['jenis'] ?? null) === $key)>{{ $g['label'] }}</option>
@@ -251,7 +251,7 @@
                         </select>
                     </label>
                     <label class="mr-auto inline-flex items-center gap-2 text-xs text-gray-700">
-                        <input type="checkbox" name="include_adjustment" value="1" @checked($filters['include_adjustment']) class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                        <input type="checkbox" name="include_adjustment" value="1" @checked($filters['include_adjustment']) class="rounded border-gray-300 text-[#334155] focus:ring-[#334155]">
                         Sertakan penyesuaian stok
                     </label>
                 @endif
@@ -268,7 +268,7 @@
 
                 <button
                     type="submit"
-                    class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
+                    class="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95"
                 >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
@@ -306,7 +306,7 @@
                                 $badgeClass = match ($status) {
                                     'Habis' => 'bg-red-50 text-red-800 border-red-200',
                                     'Minimum' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                    default => 'bg-emerald-50 text-[#15803d] border-emerald-200',
+                                    default => 'bg-emerald-50 text-[#334155] border-emerald-200',
                                 };
                             @endphp
                             <tr class="hover:bg-gray-50/80 transition">
@@ -394,7 +394,7 @@
                                         {{ $m->typeLabel() }}
                                     </span>
                                 </td>
-                                <td class="px-3.5 py-2.5 text-right font-mono font-extrabold {{ $isPositive ? 'text-[#15803d]' : 'text-red-600' }}">
+                                <td class="px-3.5 py-2.5 text-right font-mono font-extrabold {{ $isPositive ? 'text-[#334155]' : 'text-red-600' }}">
                                     {{ $isPositive ? '+' : '−' }}{{ number_format(abs($signed), 0, ',', '.') }}
                                 </td>
                                 <td class="px-3.5 py-2.5 font-mono text-[11px] text-gray-600">
@@ -417,7 +417,7 @@
             @elseif ($type === 'transfer')
                 @php
                     $tone = fn (string $st) => match (true) {
-                        str_starts_with($st, 'Diterima semua'), str_starts_with($st, 'Dikirim semua') => 'bg-[#f0fdf4] text-[#166534] border-[#86efac]',
+                        str_starts_with($st, 'Diterima semua'), str_starts_with($st, 'Dikirim semua') => 'bg-[#f8fafc] text-[#1e293b] border-[#cbd5e1]',
                         str_contains($st, 'sebagian'), $st === 'Dalam perjalanan' => 'bg-amber-50 text-amber-800 border-amber-200',
                         default => 'bg-gray-50 text-gray-700 border-gray-200',
                     };
@@ -485,13 +485,13 @@
                             <tr class="hover:bg-gray-50/50">
                                 <td class="px-3.5 py-2.5 text-gray-600 font-mono">{{ $adj->adjustment_date?->format('d/m/Y') }}</td>
                                 <td class="px-3.5 py-2.5 font-mono font-bold">
-                                    <a href="{{ route('gudang.adjustment.show', $adj->id) }}" class="text-[#15803d] hover:underline">{{ $adj->adjustment_number }}</a>
+                                    <a href="{{ route('gudang.adjustment.show', $adj->id) }}" class="text-[#334155] hover:underline">{{ $adj->adjustment_number }}</a>
                                 </td>
                                 <td class="px-3.5 py-2.5 text-gray-700">{{ $adj->warehouse->name ?? '-' }}</td>
                                 <td class="px-3.5 py-2.5 text-gray-900">{{ $a->product->name ?? '-' }}<span class="block text-[11px] text-gray-500">{{ $a->product->sku }}{{ $a->rak->name ? ' · ' . $a->rak->name : '' }}</span></td>
                                 <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">{{ formatNumber($a->current_qty) }}</td>
                                 <td class="px-3.5 py-2.5 text-right font-mono text-gray-600">{{ formatNumber($a->adjusted_qty) }}</td>
-                                <td class="px-3.5 py-2.5 text-right font-mono font-bold {{ $diff < 0 ? 'text-rose-700' : 'text-[#15803d]' }}">{{ $diff > 0 ? '+' : '' }}{{ formatNumber($diff) }}</td>
+                                <td class="px-3.5 py-2.5 text-right font-mono font-bold {{ $diff < 0 ? 'text-rose-700' : 'text-[#334155]' }}">{{ $diff > 0 ? '+' : '' }}{{ formatNumber($diff) }}</td>
                                 <td class="px-3.5 py-2.5 text-right font-mono text-gray-700">{{ \App\Helpers\MoneyHelper::rupiah($a->difference_value) }}</td>
                                 <td class="px-3.5 py-2.5 text-gray-700 min-w-40">{{ $adj->reason ?: '-' }}</td>
                                 <td class="px-3.5 py-2.5 text-gray-600 min-w-48 whitespace-pre-line">{{ trim(($adj->notes ?? '') . ($a->notes ? ' / ' . $a->notes : ''), ' /') ?: '-' }}</td>
@@ -533,7 +533,7 @@
                                 $days = $invService->agingDaysForRecord($item);
                                 $cat = $invService->agingCategoryForRecord($item);
                                 $badgeClass = match ($cat) {
-                                    'Aktif' => 'bg-emerald-50 text-[#15803d] border-emerald-200',
+                                    'Aktif' => 'bg-emerald-50 text-[#334155] border-emerald-200',
                                     'Slow Moving' => 'bg-amber-50 text-amber-800 border-amber-200',
                                     'Stagnan' => 'bg-orange-50 text-orange-800 border-orange-200',
                                     'Dead Stock' => 'bg-red-50 text-red-800 border-red-200',

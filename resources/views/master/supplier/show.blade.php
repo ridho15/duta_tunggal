@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Supplier: ' . $supplier->perusahaan . ' – Duta Tunggal ERP')
+@section('title', 'Detail Supplier: ' . $supplier->perusahaan . ' – Lima5C ERP')
 
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6">
@@ -66,7 +66,7 @@
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <p class="text-xs font-semibold text-gray-500">Total Purchase Order</p>
-            <p class="text-2xl font-bold text-[#15803d] mt-1">{{ number_format($totalPOs) }}</p>
+            <p class="text-2xl font-bold text-[#334155] mt-1">{{ number_format($totalPOs) }}</p>
         </div>
 
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">

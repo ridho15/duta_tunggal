@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Penerimaan Barang ' . ($receipt->receipt_number ?: 'GRN-' . $receipt->id) . ' – Duta Tunggal ERP')
+@section('title', 'Detail Penerimaan Barang ' . ($receipt->receipt_number ?: 'GRN-' . $receipt->id) . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -16,7 +16,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('gudang.penerimaan.index') }}" class="hover:underline">Penerimaan Barang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold font-mono">{{ $receipt->receipt_number ?: ('GRN-' . $receipt->id) }}</span>
+                <span class="text-[#334155] font-bold font-mono">{{ $receipt->receipt_number ?: ('GRN-' . $receipt->id) }}</span>
             </div>
             <div class="flex items-center gap-3">
                 <h1 class="text-xl font-semibold text-gray-900 font-mono">
@@ -55,7 +55,7 @@
                 target="_blank"
                 class="inline-flex items-center gap-2 px-4 py-2 bg-white hover:bg-gray-50 text-gray-700 text-sm font-semibold rounded-xl border border-gray-200 shadow-sm transition active:scale-[0.98]"
             >
-                <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 Cetak Surat Jalan Masuk
@@ -133,7 +133,7 @@
                 <button
                     type="button"
                     @click="confirmModalOpen = true"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -185,33 +185,33 @@
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
             {{-- Step 1: Draf Penerimaan Fisik --}}
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full bg-[#15803d] text-white font-bold flex items-center justify-center flex-shrink-0 text-sm shadow">
+                <div class="w-8 h-8 rounded-full bg-[#334155] text-white font-bold flex items-center justify-center flex-shrink-0 text-sm shadow">
                     ✓
                 </div>
                 <div>
-                    <span class="text-xs font-bold text-[#15803d]">Tahap 1</span>
+                    <span class="text-xs font-bold text-[#334155]">Tahap 1</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Draf Penerimaan Fisik</h4>
                 </div>
             </div>
 
             {{-- Step 2: Pemeriksaan & Verifikasi --}}
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full font-bold flex items-center justify-center flex-shrink-0 text-sm {{ $isCompleted ? 'bg-[#15803d] text-white shadow' : 'bg-emerald-100 text-[#15803d] ring-2 ring-[#15803d]/30' }}">
+                <div class="w-8 h-8 rounded-full font-bold flex items-center justify-center flex-shrink-0 text-sm {{ $isCompleted ? 'bg-[#334155] text-white shadow' : 'bg-emerald-100 text-[#334155] ring-2 ring-[#334155]/30' }}">
                     {{ $isCompleted ? '✓' : '2' }}
                 </div>
                 <div>
-                    <span class="text-xs font-bold text-[#15803d]">Tahap 2</span>
+                    <span class="text-xs font-bold text-[#334155]">Tahap 2</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Pemeriksaan Barang</h4>
                 </div>
             </div>
 
             {{-- Step 3: Masuk Stok Gudang & Jurnal --}}
             <div class="flex items-start gap-3">
-                <div class="w-8 h-8 rounded-full font-bold flex items-center justify-center flex-shrink-0 text-sm {{ $isCompleted ? 'bg-[#15803d] text-white shadow' : 'bg-gray-100 text-gray-400' }}">
+                <div class="w-8 h-8 rounded-full font-bold flex items-center justify-center flex-shrink-0 text-sm {{ $isCompleted ? 'bg-[#334155] text-white shadow' : 'bg-gray-100 text-gray-400' }}">
                     {{ $isCompleted ? '✓' : '3' }}
                 </div>
                 <div>
-                    <span class="text-xs font-bold {{ $isCompleted ? 'text-[#15803d]' : 'text-gray-400' }}">Tahap 3</span>
+                    <span class="text-xs font-bold {{ $isCompleted ? 'text-[#334155]' : 'text-gray-400' }}">Tahap 3</span>
                     <h4 class="text-sm font-bold text-gray-900 leading-tight">Masuk Stok Persediaan</h4>
                 </div>
             </div>
@@ -240,7 +240,7 @@
                     @if ($receipt->purchaseOrder && $receipt->purchaseOrder->exists && \App\Support\MenuAccess::canSeePurchasePrices(auth()->user()))
                         <a
                             href="{{ route('pembelian.po.show', $receipt->purchaseOrder) }}"
-                            class="text-xs font-bold text-[#15803d] hover:text-[#166534] hover:underline flex items-center gap-1 font-mono"
+                            class="text-xs font-bold text-[#334155] hover:text-[#1e293b] hover:underline flex items-center gap-1 font-mono"
                         >
                             <span>Buka PO {{ $receipt->purchaseOrder->po_number }}</span>
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -289,7 +289,7 @@
                                 @if ($receipt->status === 'completed')
                                     @accessRoute('gudang.transfer.create')
                                     <a href="{{ route('gudang.transfer.create', ['from_purchase_receipt' => $receipt->id]) }}"
-                                       class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#15803d] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#166534]">
+                                       class="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#334155] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1e293b]">
                                         Buat Mutasi Stok ke Gudang Lain
                                     </a>
                                     @endaccessRoute
@@ -326,7 +326,7 @@
                             {{ $receipt->currency->name ?? 'Indonesian Rupiah' }} ({{ $receipt->currency->symbol ?? 'Rp' }})
                         </span>
                         <span class="text-xs text-gray-500 block">
-                            Status Dokumen: <span class="font-semibold uppercase text-[#15803d]">{{ $receipt->status }}</span>
+                            Status Dokumen: <span class="font-semibold uppercase text-[#334155]">{{ $receipt->status }}</span>
                         </span>
                     </div>
 
@@ -358,7 +358,7 @@
                                 <th class="py-3 px-4">Gudang / Rak</th>
                                 <th class="py-3 px-4 text-center">Qty PO</th>
                                 <th class="py-3 px-4 text-center">Qty Tiba Fisik</th>
-                                <th class="py-3 px-4 text-center text-[#15803d]">Diterima Baik</th>
+                                <th class="py-3 px-4 text-center text-[#334155]">Diterima Baik</th>
                                 <th class="py-3 px-4 text-center text-red-600">Ditolak</th>
                                 <th class="py-3 px-4 text-center">Status Item</th>
                             </tr>
@@ -400,7 +400,7 @@
                                     </td>
 
                                     {{-- Qty Diterima Baik --}}
-                                    <td class="py-3 px-4 text-center whitespace-nowrap font-mono font-bold text-[#15803d] bg-emerald-50/20">
+                                    <td class="py-3 px-4 text-center whitespace-nowrap font-mono font-bold text-[#334155] bg-emerald-50/20">
                                         {{ number_format($item->qty_accepted) }}
                                     </td>
 
@@ -421,7 +421,7 @@
                                     {{-- Status Item --}}
                                     <td class="py-3 px-4 text-center whitespace-nowrap">
                                         @if ($item->status === 'completed')
-                                            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#15803d]">
+                                            <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-[#334155]">
                                                 Tercatat
                                             </span>
                                         @else
@@ -441,7 +441,7 @@
                                 <td class="py-3 px-4 text-center text-sm font-mono font-bold text-gray-900">
                                     {{ number_format($receipt->purchaseReceiptItem->sum('qty_received')) }}
                                 </td>
-                                <td class="py-3 px-4 text-center text-sm font-mono font-bold text-[#15803d] bg-emerald-50/30">
+                                <td class="py-3 px-4 text-center text-sm font-mono font-bold text-[#334155] bg-emerald-50/30">
                                     {{ number_format($receipt->purchaseReceiptItem->sum('qty_accepted')) }}
                                 </td>
                                 <td class="py-3 px-4 text-center text-sm font-mono font-bold text-red-600">
@@ -471,7 +471,7 @@
                             @endphp
                             <div
                                 @click="activePhotoUrl = '{{ $photoUrl }}'; previewPhotoModalOpen = true;"
-                                class="group relative rounded-xl border border-gray-200 overflow-hidden bg-gray-50 aspect-video cursor-pointer hover:border-[#15803d] transition shadow-sm"
+                                class="group relative rounded-xl border border-gray-200 overflow-hidden bg-gray-50 aspect-video cursor-pointer hover:border-[#334155] transition shadow-sm"
                             >
                                 <img
                                     src="{{ $photoUrl }}"
@@ -516,8 +516,8 @@
                     </div>
 
                     <div class="flex justify-between items-center py-1 border-t border-gray-100">
-                        <span class="text-[#15803d] font-semibold">Total Qty Diterima Baik</span>
-                        <span class="font-bold text-[#15803d] font-mono">{{ number_format($receipt->purchaseReceiptItem->sum('qty_accepted')) }}</span>
+                        <span class="text-[#334155] font-semibold">Total Qty Diterima Baik</span>
+                        <span class="font-bold text-[#334155] font-mono">{{ number_format($receipt->purchaseReceiptItem->sum('qty_accepted')) }}</span>
                     </div>
 
                     @if ($receipt->purchaseReceiptItem->sum('qty_rejected') > 0)
@@ -530,7 +530,7 @@
                     <div class="pt-3 border-t border-gray-200 flex justify-between items-center">
                         <span class="text-xs font-semibold text-gray-700">Status Masuk Stok</span>
                         @if ($receipt->status === 'completed')
-                            <span class="text-xs font-bold text-[#15803d] bg-emerald-100 px-2 py-0.5 rounded-md">
+                            <span class="text-xs font-bold text-[#334155] bg-emerald-100 px-2 py-0.5 rounded-md">
                                 SUDAH MASUK
                             </span>
                         @else
@@ -546,7 +546,7 @@
                         <button
                             type="button"
                             @click="confirmModalOpen = true"
-                            class="w-full py-2.5 px-4 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
+                            class="w-full py-2.5 px-4 bg-[#334155] hover:bg-[#0f172a] text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
                             Konfirmasi Masuk Stok
                         </button>
@@ -557,7 +557,7 @@
             {{-- Alur Terusan Pembelian --}}
             <div class="bg-gradient-to-br from-emerald-50/50 to-teal-50/50 rounded-2xl border border-emerald-100 p-5 space-y-3">
                 <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                    <svg class="w-4 h-4 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                     <span>Langkah Selanjutnya</span>
@@ -568,7 +568,7 @@
                         @accessRoute('pembelian.invoices.create')
                         <a
                             href="{{ route('pembelian.invoices.create', ['receipt_id' => $receipt->id, 'supplier_id' => $receipt->purchaseOrder?->supplier_id]) }}"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                         >
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
@@ -580,7 +580,7 @@
                     @if (\App\Support\MenuAccess::canSeePurchasePrices(auth()->user()))
                     <a
                         href="{{ route('pembelian.po.show', $receipt->purchase_order_id) }}"
-                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] hover:text-[#166534] hover:underline py-1.5"
+                        class="inline-flex items-center gap-1.5 text-xs font-bold text-[#334155] hover:text-[#1e293b] hover:underline py-1.5"
                     >
                         <span>Halaman Purchase Order</span>
                         <span>&rarr;</span>
@@ -625,7 +625,7 @@
             @click.away="confirmModalOpen = false"
             class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 transform transition-all"
         >
-            <div class="flex items-center gap-3 text-[#15803d] mb-3">
+            <div class="flex items-center gap-3 text-[#334155] mb-3">
                 <div class="p-2.5 bg-emerald-50 rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -652,7 +652,7 @@
                 </button>
                 <button
                     type="submit"
-                    class="px-4 py-2 text-sm font-bold text-white bg-[#15803d] hover:bg-[#14532d] rounded-xl shadow-sm transition"
+                    class="px-4 py-2 text-sm font-bold text-white bg-[#334155] hover:bg-[#0f172a] rounded-xl shadow-sm transition"
                 >
                     Ya, Konfirmasi & Masuk Stok
                 </button>

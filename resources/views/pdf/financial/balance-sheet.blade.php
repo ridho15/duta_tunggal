@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 6px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 14px;
             font-weight: 800;
-            color: #15803d;
+            color: #334155;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -161,10 +161,10 @@
     <table class="header-table">
         <tr>
             <td style="width: 55%;">
-                <div class="company-name">CV. DUTA TUNGGAL</div>
+                <div class="company-name">PT DAYA TEKNIK UNGGUL</div>
                 <div class="company-address">
                     Jl. Raya Bypass Krian KM 32, Sidoarjo, Jawa Timur<br>
-                    Telp: (031) 8971234 &bull; Email: accounting@dutatunggal.co.id
+                    Telp: (031) 8971234 &bull; Email: accounting@lima5c.com
                 </div>
             </td>
             <td class="doc-title" style="width: 45%;">
@@ -189,8 +189,8 @@
         </thead>
         <tbody>
             {{-- ASET (AKTIVA) --}}
-            <tr style="background-color: #f0fdf4;">
-                <td colspan="2" style="font-weight: bold; font-size: 9.5px; color: #166534; text-transform: uppercase;">
+            <tr style="background-color: #f8fafc;">
+                <td colspan="2" style="font-weight: bold; font-size: 9.5px; color: #1e293b; text-transform: uppercase;">
                     ASET (AKTIVA)
                 </td>
             </tr>
@@ -242,7 +242,7 @@
                 </td>
             </tr>
 
-            <tr class="grandtotal-row" style="background-color: #dcfce7; color: #14532d;">
+            <tr class="grandtotal-row" style="background-color: #dcfce7; color: #0f172a;">
                 <td style="text-transform: uppercase;">TOTAL ASET (AKTIVA)</td>
                 <td style="text-align: right; font-family: monospace; font-size: 10px;">
                     Rp {{ number_format($totAssets, 2, ',', '.') }}
@@ -342,7 +342,7 @@
 
     <div style="font-size: 8px; color: #475569; margin-bottom: 10px;">
         Status Persamaan Akuntansi:
-        <strong style="color: {{ $isBalanced ? '#15803d' : '#b91c1c' }};">
+        <strong style="color: {{ $isBalanced ? '#334155' : '#b91c1c' }};">
             {{ $isBalanced ? 'SEIMBANG (ASET = LIABILITAS + EKUITAS)' : 'SELISIH: Rp ' . number_format($diff, 2, ',', '.') }}
         </strong>
     </div>

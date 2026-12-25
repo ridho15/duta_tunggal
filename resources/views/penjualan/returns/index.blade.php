@@ -18,7 +18,7 @@
             @accessRoute('penjualan.returns.create')
             <a
                 href="{{ route('penjualan.returns.create') }}"
-                class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#14532d] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#334155] hover:bg-[#0f172a] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -58,7 +58,7 @@
 
         <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
             <span class="text-[11px] font-bold text-emerald-600 block">Nilai Retur Selesai</span>
-            <div class="text-xl font-black text-[#15803d] mt-1">
+            <div class="text-xl font-black text-[#334155] mt-1">
                 Rp {{ number_format($kpis['total_financial'], 0, ',', '.') }}
             </div>
             <span class="text-[11px] text-gray-500 mt-0.5 block">{{ formatNumber($kpis['completed_count']) }} retur tuntas & terjurnal</span>
@@ -70,7 +70,7 @@
         @php
             $tabClass = function(bool $active) {
                 return $active
-                    ? 'px-3.5 py-1.5 rounded-full bg-[#15803d] text-white flex items-center gap-2 shadow-sm shrink-0'
+                    ? 'px-3.5 py-1.5 rounded-full bg-[#334155] text-white flex items-center gap-2 shadow-sm shrink-0'
                     : 'px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition shrink-0';
             };
         @endphp
@@ -130,7 +130,7 @@
                     name="q"
                     value="{{ $search }}"
                     placeholder="No. retur, invoice, customer"
-                    class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-xl text-xs focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                    class="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-xl text-xs focus:ring-1 focus:ring-[#334155] focus:border-[#334155]"
                 >
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,7 +206,7 @@
                         <tr class="hover:bg-gray-50/60 transition group">
                             {{-- No Return & Tanggal --}}
                             <td class="py-3 px-4">
-                                <a href="{{ route('penjualan.returns.show', $item->id) }}" class="font-extrabold text-[#15803d] hover:underline block text-[13px]">
+                                <a href="{{ route('penjualan.returns.show', $item->id) }}" class="font-extrabold text-[#334155] hover:underline block text-[13px]">
                                     {{ $item->return_number }}
                                 </a>
                                 <span class="text-[11px] text-gray-400 mt-0.5 block">
@@ -273,7 +273,7 @@
                                 <div class="inline-flex items-center gap-1.5">
                                     <a
                                         href="{{ route('penjualan.returns.show', $item->id) }}"
-                                        class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-[#15803d] hover:text-white text-gray-700 font-semibold text-xs transition inline-flex items-center gap-1"
+                                        class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-[#334155] hover:text-white text-gray-700 font-semibold text-xs transition inline-flex items-center gap-1"
                                         title="Lihat Detail Retur"
                                     >
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -309,7 +309,7 @@
                                     @accessRoute('penjualan.returns.create')
                                     <a
                                         href="{{ route('penjualan.returns.create') }}"
-                                        class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#15803d] hover:underline"
+                                        class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#334155] hover:underline"
                                     >
                                         Ajukan Retur
                                     </a>

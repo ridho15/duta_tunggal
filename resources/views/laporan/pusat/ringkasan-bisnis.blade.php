@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ringkasan Bisnis · Duta Tunggal ERP')
+@section('title', 'Ringkasan Bisnis · Lima5C ERP')
 
 @php
     use App\Services\Reports\Center\BusinessSummaryReport as BSR;
@@ -14,7 +14,7 @@
 
         return ((float) $now - (float) $base) / abs((float) $base) * 100;
     };
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
     $monthLabel = BSR::monthLabel($month) . ($isCurrent ? ' (sampai hari ini)' : '');
     $hasData = abs($now['sales']) >= 1 || abs($now['cogs']) >= 1 || abs($now['opex']) >= 1;
     $salesDelta = $delta($now['sales'], $prev['sales']);
@@ -52,7 +52,7 @@
                 </select>
             </label>
         @endif
-        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Tampilkan</button>
     </form>
 
     {{-- Fokus utama: tiga angka "untung berapa" bulan ini --}}
@@ -60,7 +60,7 @@
         <header class="px-5 pt-4 flex flex-wrap items-center justify-between gap-2">
             <h2 id="hasil" class="text-xs font-semibold text-gray-600">{{ $monthLabel }}</h2>
             @if ($hasData && $salesDelta !== null)
-                <p class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $salesDelta >= 0 ? 'bg-[#f0fdf4] text-[#14532d]' : 'bg-red-50 text-red-700' }}">
+                <p class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $salesDelta >= 0 ? 'bg-[#f8fafc] text-[#0f172a]' : 'bg-red-50 text-red-700' }}">
                     <span aria-hidden="true">{{ $salesDelta >= 0 ? '▲' : '▼' }}</span>
                     <span>Penjualan {{ $salesDelta >= 0 ? 'naik' : 'turun' }} <span class="tabular-nums">{{ number_format(abs($salesDelta), 1, ',', '.') }}%</span> vs {{ $prevLabel }}</span>
                 </p>
@@ -79,7 +79,7 @@
                 @foreach ($stats as [$label, $value, $note, $main])
                     <div class="bg-white px-5 py-4">
                         <dt class="text-xs font-semibold text-gray-600">{{ $label }}</dt>
-                        <dd class="mt-1 text-2xl font-bold tabular-nums {{ $value < 0 ? 'text-red-700' : ($main ? 'text-[#14532d]' : 'text-gray-900') }}">{{ $rp($value) }}</dd>
+                        <dd class="mt-1 text-2xl font-bold tabular-nums {{ $value < 0 ? 'text-red-700' : ($main ? 'text-[#0f172a]' : 'text-gray-900') }}">{{ $rp($value) }}</dd>
                         @if ($note)<dd class="mt-0.5 text-xs text-gray-600 tabular-nums">{{ $note }}</dd>@endif
                     </div>
                 @endforeach
@@ -96,7 +96,7 @@
         <header class="px-4 py-3 border-b border-gray-100 flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="lr" class="text-sm font-bold text-gray-900">Laba rugi ringkas</h2>
             @accessRoute('laporan.financial.income-statement')
-                <a href="{{ route('laporan.financial.income-statement', ['start_date' => $month->startOfMonth()->toDateString(), 'end_date' => $month->endOfMonth()->toDateString()]) }}" class="text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Buka laba rugi lengkap</a>
+                <a href="{{ route('laporan.financial.income-statement', ['start_date' => $month->startOfMonth()->toDateString(), 'end_date' => $month->endOfMonth()->toDateString()]) }}" class="text-xs font-bold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Buka laba rugi lengkap</a>
             @endaccessRoute
         </header>
         <div class="overflow-x-auto">
@@ -138,11 +138,11 @@
         <h2 id="posisi" class="text-sm font-bold text-gray-900">Posisi uang usaha {{ $isCurrent ? 'hari ini' : '' }}</h2>
         @if ($position)
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                <div class="lg:row-span-2 bg-[#f0fdf4] rounded-2xl border border-[#86efac] p-5">
-                    <p class="text-xs font-semibold text-[#14532d]">Kas & bank</p>
-                    <p class="mt-1 text-3xl font-bold tabular-nums {{ $position['cash'] < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($position['cash']) }}</p>
+                <div class="lg:row-span-2 bg-[#f8fafc] rounded-2xl border border-[#cbd5e1] p-5">
+                    <p class="text-xs font-semibold text-[#0f172a]">Kas & bank</p>
+                    <p class="mt-1 text-3xl font-bold tabular-nums {{ $position['cash'] < 0 ? 'text-red-700' : 'text-[#0f172a]' }}">{{ $rp($position['cash']) }}</p>
                     @if ($position['ap_due30'] >= 1)
-                        <p class="mt-1 text-sm text-[#14532d]">
+                        <p class="mt-1 text-sm text-[#0f172a]">
                             Hutang jatuh tempo 30 hari: <b class="tabular-nums">{{ $rp($position['ap_due30']) }}</b>
                             ({{ $position['cash'] >= $position['ap_due30'] ? 'tertutup saldo kas' : 'lebih besar dari saldo kas' }}).
                         </p>
@@ -158,7 +158,7 @@
                     @endif
                     @if ($position['ar_days'] !== null)<p class="mt-1 text-xs text-gray-600">Rata-rata tertagih sekitar {{ $position['ar_days'] }} hari setelah penjualan.</p>@endif
                     @accessRoute('reports.ageing-report.preview')
-                        <a href="{{ route('reports.ageing-report.preview') }}" class="mt-2 inline-block text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Lihat umur piutang</a>
+                        <a href="{{ route('reports.ageing-report.preview') }}" class="mt-2 inline-block text-xs font-bold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Lihat umur piutang</a>
                     @endaccessRoute
                 </div>
                 <div class="bg-white rounded-2xl border border-gray-200 p-4">
@@ -166,7 +166,7 @@
                     <p class="mt-1 text-xl font-bold tabular-nums text-gray-900">{{ $rp($position['ap']) }}</p>
                     <p class="mt-1 text-sm text-gray-700"><b class="tabular-nums">{{ $rp($position['ap_due30']) }}</b> jatuh tempo dalam 30 hari (termasuk yang lewat).</p>
                     @accessRoute('pembelian.payments.index')
-                        <a href="{{ route('pembelian.payments.index') }}" class="mt-2 inline-block text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Buka pembayaran hutang</a>
+                        <a href="{{ route('pembelian.payments.index') }}" class="mt-2 inline-block text-xs font-bold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Buka pembayaran hutang</a>
                     @endaccessRoute
                 </div>
                 <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -176,14 +176,14 @@
                         @if ($position['stock_days'] !== null)<p class="mt-1 text-sm text-gray-700">Cukup untuk sekitar {{ $position['stock_days'] }} hari penjualan (dasar 90 hari terakhir).</p>@endif
                     </div>
                     @accessRoute('laporan.stok-lambat.index')
-                        <a href="{{ route('laporan.stok-lambat.index', ['cabang_id' => $cabangId]) }}" class="text-xs font-bold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Cek modal tertahan di stok</a>
+                        <a href="{{ route('laporan.stok-lambat.index', ['cabang_id' => $cabangId]) }}" class="text-xs font-bold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Cek modal tertahan di stok</a>
                     @endaccessRoute
                 </div>
             </div>
         @else
             <p class="bg-white rounded-2xl border border-gray-200 p-4 text-sm text-gray-700">
                 Posisi kas, piutang, hutang dan stok hanya tersedia untuk bulan berjalan.
-                <a href="{{ route('laporan.ringkasan-bisnis.index', ['cabang_id' => $cabangId]) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">Buka bulan ini</a>
+                <a href="{{ route('laporan.ringkasan-bisnis.index', ['cabang_id' => $cabangId]) }}" class="font-bold text-[#334155] hover:underline underline-offset-2">Buka bulan ini</a>
             </p>
         @endif
     </section>
@@ -200,13 +200,13 @@
         <ul class="divide-y divide-gray-100">
             @foreach (array_reverse($trend) as $t)
                 @php $isSel = $t['month']->isSameMonth($month); @endphp
-                <li class="px-4 py-2.5 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr_9rem_9rem_4.5rem] gap-x-3 gap-y-1 items-center text-sm {{ $isSel ? 'bg-[#f0fdf4]' : '' }}">
+                <li class="px-4 py-2.5 grid grid-cols-[6.5rem_1fr] sm:grid-cols-[8rem_1fr_9rem_9rem_4.5rem] gap-x-3 gap-y-1 items-center text-sm {{ $isSel ? 'bg-[#f8fafc]' : '' }}">
                     <a href="{{ route('laporan.ringkasan-bisnis.index', ['bulan' => $t['month']->format('Y-m'), 'cabang_id' => $cabangId]) }}"
-                       class="font-semibold {{ $isSel ? 'text-[#14532d]' : 'text-gray-800' }} hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded"
+                       class="font-semibold {{ $isSel ? 'text-[#0f172a]' : 'text-gray-800' }} hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded"
                        @if ($isSel) aria-current="page" @endif>{{ $t['month']->locale('id')->translatedFormat('M Y') }}</a>
                     <div class="h-3 rounded bg-gray-100 overflow-hidden" role="img" aria-label="Penjualan {{ $rp($t['sales']) }}, laba kotor {{ $rp($t['gross']) }}">
-                        <div class="h-full bg-[#86efac] relative" style="width: {{ max(0, min(100, $t['sales'] / $trendMax * 100)) }}%">
-                            <div class="absolute inset-y-0 left-0 bg-[#15803d]" style="width: {{ $t['sales'] > 0 ? max(0, min(100, $t['gross'] / $t['sales'] * 100)) : 0 }}%"></div>
+                        <div class="h-full bg-[#cbd5e1] relative" style="width: {{ max(0, min(100, $t['sales'] / $trendMax * 100)) }}%">
+                            <div class="absolute inset-y-0 left-0 bg-[#334155]" style="width: {{ $t['sales'] > 0 ? max(0, min(100, $t['gross'] / $t['sales'] * 100)) : 0 }}%"></div>
                         </div>
                     </div>
                     {{-- HP: satu baris berlabel; layar lebar: kolom sesuai judul di atas --}}

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Cetak Banyak Produk · Duta Tunggal ERP')
+@section('title', 'Cetak Banyak Produk · Lima5C ERP')
 
 @php
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
     $rp = fn ($v) => 'Rp ' . number_format((float) $v, 0, ',', '.');
     $withValue = $filters['with_value'];
     $layout = $filters['layout'];
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
 @endphp
 
 @section('content')
@@ -94,7 +94,7 @@
                 Tidak ada produk yang cocok.
                 @unless ($filters['include_zero'])
                     Produk dengan qty 0 tidak ditampilkan;
-                    <a href="{{ route('laporan.cetak-produk.index', array_merge(request()->query(), ['include_zero' => 1])) }}" class="font-semibold text-[#15803d] underline underline-offset-2">sertakan qty kosong</a>.
+                    <a href="{{ route('laporan.cetak-produk.index', array_merge(request()->query(), ['include_zero' => 1])) }}" class="font-semibold text-[#334155] underline underline-offset-2">sertakan qty kosong</a>.
                 @endunless
             </div>
         @else

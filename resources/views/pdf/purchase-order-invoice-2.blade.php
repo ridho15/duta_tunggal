@@ -351,8 +351,8 @@
             <p style="font-size: 11px; line-height: 1.5;">
                 • Invoice ini dibuat berdasarkan Purchase Order No: {{ $invoice->fromModel->po_number ?? 'N/A' }}<br>
                 • Pembayaran mohon ditransfer ke rekening:<br>
-                  &nbsp;&nbsp;&nbsp;BCA: 123-456-7890 a/n PT DUTA TUNGGAL<br>
-                  &nbsp;&nbsp;&nbsp;BRI: 098-765-4321 a/n PT DUTA TUNGGAL<br>
+                  &nbsp;&nbsp;&nbsp;BCA: 123-456-7890 a/n PT DAYA TEKNIK UNGGUL<br>
+                  &nbsp;&nbsp;&nbsp;BRI: 098-765-4321 a/n PT DAYA TEKNIK UNGGUL<br>
                 • Pembayaran dianggap sah setelah diterima konfirmasi dari pihak kami
             </p>
         </div>
@@ -361,7 +361,7 @@
             <p><strong>Terima kasih atas kepercayaan Anda berbisnis dengan kami!</strong></p>
             <p style="margin-top: 20px;">
                 Hormat kami,<br>
-                <strong>PT DUTA TUNGGAL</strong>
+                <strong>PT DAYA TEKNIK UNGGUL</strong>
             </p>
         </div>
         

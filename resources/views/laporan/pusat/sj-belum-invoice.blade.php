@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Surat Jalan Belum Diinvoice · Duta Tunggal ERP')
+@section('title', 'Surat Jalan Belum Diinvoice · Lima5C ERP')
 
 @php
     use App\Services\Reports\Center\UninvoicedDeliveryReport as UR;
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
     $seesBranches = in_array('all', (array) (auth()->user()->manage_type ?? []), true) || \App\Support\Access::isSuper(auth()->user());
 @endphp
 
@@ -33,7 +33,7 @@
                 </select>
             </label>
         @endif
-        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Tampilkan</button>
     </form>
 
     @if ($errors->any())
@@ -52,7 +52,7 @@
                     @php $d = UR::describe($sj); @endphp
                     <li class="px-4 py-3 text-sm space-y-1">
                         <div class="flex justify-between gap-3">
-                            <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-semibold text-[#15803d] hover:underline underline-offset-2 break-all">{{ $sj->sj_number }}</a>
+                            <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-semibold text-[#334155] hover:underline underline-offset-2 break-all">{{ $sj->sj_number }}</a>
                             <span class="tabular-nums text-gray-700 whitespace-nowrap">{{ $d['age'] !== null ? $d['age'] . ' hari' : '-' }}</span>
                         </div>
                         <div class="text-gray-900">{{ $d['customers'] ?: '-' }}</div>
@@ -77,7 +77,7 @@
                             @php $d = UR::describe($sj); @endphp
                             <tr>
                                 <td class="px-4 py-2.5 whitespace-nowrap">
-                                    <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-semibold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">{{ $sj->sj_number }}</a>
+                                    <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-semibold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">{{ $sj->sj_number }}</a>
                                     @if ($sj->cabang)<span class="block text-xs text-gray-600">{{ $sj->cabang->nama }}</span>@endif
                                 </td>
                                 <td class="px-4 py-2.5 whitespace-nowrap tabular-nums text-gray-800">{{ $sj->issued_at?->translatedFormat('j M Y') }}</td>

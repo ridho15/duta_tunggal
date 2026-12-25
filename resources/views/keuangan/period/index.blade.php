@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tutup Buku – Duta Tunggal ERP')
+@section('title', 'Tutup Buku – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6">
@@ -11,7 +11,7 @@
         </div>
         @can('create', \App\Models\AccountingPeriod::class)
             @accessRoute('keuangan.period.create')
-            <a href="{{ route('keuangan.period.create') }}" class="px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition whitespace-nowrap">Buat Periode</a>
+            <a href="{{ route('keuangan.period.create') }}" class="px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition whitespace-nowrap">Buat Periode</a>
             @endaccessRoute
         @endcan
     </div>
@@ -19,7 +19,7 @@
     <form method="GET" class="flex items-end gap-3">
         <div>
             <label for="status" class="block text-[11px] font-bold text-gray-600 mb-1">Status</label>
-            <select id="status" name="status" onchange="this.form.submit()" class="px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#15803d] outline-none">
+            <select id="status" name="status" onchange="this.form.submit()" class="px-3 py-2 text-xs sm:text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-[#334155] outline-none">
                 <option value="">Semua</option>
                 @foreach ($statuses as $value => $text)
                     <option value="{{ $value }}" @selected($status === $value)>{{ $text }}</option>
@@ -55,7 +55,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap text-gray-700">{{ $period->period_start->format('d/m/Y') }}</td>
                                 <td class="px-4 py-3 whitespace-nowrap text-gray-700">{{ $period->period_end->format('d/m/Y') }}</td>
                                 <td class="px-4 py-3"><x-ui.created-at :model="$period" /></td>
-                                <td class="px-4 py-3 whitespace-nowrap font-semibold {{ $period->status === 'closed' ? 'text-rose-600' : 'text-[#15803d]' }}">{{ $period->status === 'closed' ? 'Ditutup (terkunci)' : 'Terbuka' }}</td>
+                                <td class="px-4 py-3 whitespace-nowrap font-semibold {{ $period->status === 'closed' ? 'text-rose-600' : 'text-[#334155]' }}">{{ $period->status === 'closed' ? 'Ditutup (terkunci)' : 'Terbuka' }}</td>
                                 <td class="px-4 py-3 text-gray-700">@if ($period->closed_at){{ $period->closedBy->name ?? '-' }}, {{ $period->closed_at->format('d/m/Y H:i') }}@else - @endif</td>
                                 <td class="px-4 py-3 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-3">

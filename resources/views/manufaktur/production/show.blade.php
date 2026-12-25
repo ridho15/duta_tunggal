@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil Produksi ' . $production->production_number . ' – Duta Tunggal ERP')
+@section('title', 'Hasil Produksi ' . $production->production_number . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto" x-data>
@@ -60,7 +60,7 @@
                 <button
                     type="button"
                     @click="$dispatch('open-modal-finish-production', { action: '{{ route('manufaktur.production.finish', $production) }}' })"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -240,7 +240,7 @@
                         SPK & BOM
                     </h3>
                     @if ($spk)
-                        <a href="{{ route('manufaktur.spk.show', $spk) }}" class="text-xs text-[#15803d] hover:underline font-bold flex items-center gap-1">
+                        <a href="{{ route('manufaktur.spk.show', $spk) }}" class="text-xs text-[#334155] hover:underline font-bold flex items-center gap-1">
                             Lihat SPK
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Neraca Saldo (Trial Balance) – Duta Tunggal ERP')
+@section('title', 'Neraca Saldo (Trial Balance) – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data="trialBalanceFilter()">
@@ -12,7 +12,7 @@
                 <span class="text-gray-300">/</span>
                 <a href="{{ route('laporan.financial.index') }}" class="hover:text-gray-700">Keuangan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Neraca Saldo</span>
+                <span class="text-[#334155] font-bold">Neraca Saldo</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Neraca Saldo</h1>
         </div>
@@ -86,7 +86,7 @@
                 <div class="lg:col-span-2 flex items-center gap-2">
                     <button
                         type="submit"
-                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                        class="w-full inline-flex justify-center items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
                         Tampilkan
@@ -119,7 +119,7 @@
                             value="1"
                             {{ $showZero ? 'checked' : '' }}
                             onchange="this.form.submit()"
-                            class="rounded border-gray-300 text-[#15803d] focus:ring-emerald-500 text-xs"
+                            class="rounded border-gray-300 text-[#334155] focus:ring-emerald-500 text-xs"
                         >
                         <span>Tampilkan saldo nol</span>
                     </label>
@@ -154,7 +154,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Mutasi Debit</span>
-                <span class="p-1.5 bg-emerald-50 text-[#15803d] rounded-md">
+                <span class="p-1.5 bg-emerald-50 text-[#334155] rounded-md">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11l5-5m0 0l5 5m-5-5v12"/></svg>
                 </span>
             </div>
@@ -180,7 +180,7 @@
         <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-sm">
             <div class="flex items-center justify-between text-xs font-bold text-gray-500">
                 <span>Keseimbangan</span>
-                <span class="p-1.5 {{ $isMovementBalanced ? 'bg-emerald-50 text-[#15803d]' : 'bg-rose-50 text-rose-700' }} rounded-md">
+                <span class="p-1.5 {{ $isMovementBalanced ? 'bg-emerald-50 text-[#334155]' : 'bg-rose-50 text-rose-700' }} rounded-md">
                     @if ($isMovementBalanced)
                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
                     @else
@@ -272,7 +272,7 @@
                                 <a
                                     href="{{ route('keuangan.journal.ledger', ['coa_id' => $row->id, 'start_date' => $startDate, 'end_date' => $endDate, 'cabang_id' => $cabangId]) }}"
                                     title="Lihat Buku Besar {{ $row->name }}"
-                                    class="inline-flex items-center text-[10px] font-semibold text-[#15803d] hover:text-[#166534] bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition"
+                                    class="inline-flex items-center text-[10px] font-semibold text-[#334155] hover:text-[#1e293b] bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition"
                                 >
                                     Ledger
                                 </a>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'QC ' . $qc->qc_number . ' – Duta Tunggal ERP')
+@section('title', 'QC ' . $qc->qc_number . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto">
@@ -47,7 +47,7 @@
                 @accessRoute('manufaktur.qc.process-form')
                 <a
                     href="{{ route('manufaktur.qc.process-form', $qc) }}"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -293,7 +293,7 @@
                 @if ($prod)
                     <div class="p-3 bg-gray-50 rounded-xl space-y-1">
                         <span class="text-[10.5px] text-gray-400 block font-bold">Hasil produksi</span>
-                        <a href="{{ route('manufaktur.production.show', $prod) }}" class="font-mono font-bold text-[#15803d] hover:underline text-xs block">
+                        <a href="{{ route('manufaktur.production.show', $prod) }}" class="font-mono font-bold text-[#334155] hover:underline text-xs block">
                             {{ $prod->production_number }}
                         </a>
                         <span class="text-[11px] text-gray-500">Status: {{ strtoupper($prod->status) }}</span>
@@ -303,7 +303,7 @@
                 @if ($spk)
                     <div class="p-3 bg-gray-50 rounded-xl space-y-1">
                         <span class="text-[10.5px] text-gray-400 block font-bold">SPK</span>
-                        <a href="{{ route('manufaktur.spk.show', $spk) }}" class="font-mono font-bold text-[#15803d] hover:underline text-xs block">
+                        <a href="{{ route('manufaktur.spk.show', $spk) }}" class="font-mono font-bold text-[#334155] hover:underline text-xs block">
                             {{ $spk->mo_number }}
                         </a>
                         <span class="text-[11px] text-gray-500">Status: {{ strtoupper($spk->status) }}</span>

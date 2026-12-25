@@ -1,6 +1,6 @@
 ﻿@extends('layouts.app')
 
-@section('title', 'Permintaan Pembelian: ' . $orderRequest->request_number . ' – Duta Tunggal ERP')
+@section('title', 'Permintaan Pembelian: ' . $orderRequest->request_number . ' – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{ showRejectModal: false }">
@@ -8,7 +8,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#15803d] transition">Permintaan Barang (OR)</a>
+                <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#334155] transition">Permintaan Barang (OR)</a>
                 <span class="text-gray-300">/</span>
                 <span class="text-gray-900 font-bold">{{ $orderRequest->request_number }}</span>
             </div>
@@ -40,7 +40,7 @@
                 @accessRoute('pembelian.po.create')
                 <a
                     href="{{ route('pembelian.po.create', ['order_request_id' => $orderRequest->id]) }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-2 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-sm font-bold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -74,7 +74,7 @@
                 <button
                     type="button"
                     @click="$dispatch('open-modal-approve-or', { action: '{{ route('pembelian.or.approve', $orderRequest) }}' })"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-sm font-semibold rounded-lg shadow-sm transition active:scale-[0.98]"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -169,18 +169,18 @@
             <div class="flex items-center justify-between max-w-4xl mx-auto relative">
                 {{-- Step 1 --}}
                 <div class="flex flex-col items-center relative z-10">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-[#15803d] text-white">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-[#334155] text-white">
                         ✓
                     </div>
                     <span class="text-xs font-bold text-gray-900 mt-1.5">1. Draf</span>
                     <span class="text-[10px] text-gray-500">Diajukan</span>
                 </div>
 
-                <div class="flex-1 h-0.5 {{ $isReqApprove || $isApproved ? 'bg-[#15803d]' : 'bg-gray-200' }} mx-2"></div>
+                <div class="flex-1 h-0.5 {{ $isReqApprove || $isApproved ? 'bg-[#334155]' : 'bg-gray-200' }} mx-2"></div>
 
                 {{-- Step 2 --}}
                 <div class="flex flex-col items-center relative z-10">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs {{ $isReqApprove ? 'bg-amber-500 text-white animate-pulse' : ($isApproved ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-400 border border-gray-300') }}">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs {{ $isReqApprove ? 'bg-amber-500 text-white animate-pulse' : ($isApproved ? 'bg-[#334155] text-white' : 'bg-gray-100 text-gray-400 border border-gray-300') }}">
                         {{ $isApproved ? '✓' : '2' }}
                     </div>
                     <span class="text-xs font-bold {{ $isReqApprove ? 'text-amber-600' : ($isApproved ? 'text-gray-900' : 'text-gray-400') }} mt-1.5">
@@ -189,11 +189,11 @@
                     <span class="text-[10px] text-gray-500">Otorisasi</span>
                 </div>
 
-                <div class="flex-1 h-0.5 {{ $isApproved ? 'bg-[#15803d]' : 'bg-gray-200' }} mx-2"></div>
+                <div class="flex-1 h-0.5 {{ $isApproved ? 'bg-[#334155]' : 'bg-gray-200' }} mx-2"></div>
 
                 {{-- Step 3 --}}
                 <div class="flex flex-col items-center relative z-10">
-                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs {{ $isApproved ? 'bg-[#15803d] text-white' : 'bg-gray-100 text-gray-400 border border-gray-300' }}">
+                    <div class="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs {{ $isApproved ? 'bg-[#334155] text-white' : 'bg-gray-100 text-gray-400 border border-gray-300' }}">
                         {{ $isApproved ? '✓' : '3' }}
                     </div>
                     <span class="text-xs font-bold {{ $isApproved ? 'text-gray-900' : 'text-gray-400' }} mt-1.5">
@@ -202,7 +202,7 @@
                     <span class="text-[10px] text-gray-500">Siap Proses</span>
                 </div>
 
-                <div class="flex-1 h-0.5 {{ $isPO ? 'bg-[#15803d]' : 'bg-gray-200' }} mx-2"></div>
+                <div class="flex-1 h-0.5 {{ $isPO ? 'bg-[#334155]' : 'bg-gray-200' }} mx-2"></div>
 
                 {{-- Step 4 --}}
                 <div class="flex flex-col items-center relative z-10">
@@ -381,7 +381,7 @@
                         <td class="py-3 px-3 text-right text-emerald-700">{{ number_format($totalFulfilled, 0) }}</td>
                         <td class="py-3 px-3 text-right text-amber-700">{{ number_format(max(0, $totalQuantity - $totalFulfilled), 0) }}</td>
                         <td colspan="2" class="py-3 px-3 text-right">Total estimasi</td>
-                        <td class="py-3 px-3 text-right font-extrabold text-[#15803d] font-mono">
+                        <td class="py-3 px-3 text-right font-extrabold text-[#334155] font-mono">
                             Rp {{ number_format($estimatedSubtotal, 0, ',', '.') }}
                         </td>
                         <td></td>
