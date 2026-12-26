@@ -1,8 +1,8 @@
-# Delta-PRD: Nepelindo ERP v2 (`nepelindov2.kenari12.com`)
+# Delta-PRD: Nepelindo ERP v2 (`pusatnepel.com`)
 
 **Branch:** `nepelindo` (base: `medalin` `ea106a5c`, seluruh 4 berkas khusus Medalin telah dihapus pada `64762ffb`)  
 **Aplikasi:** `Nepelindo ERP` (`Duta Nepelindo Abadi`, kode cabang `DNA19A`)  
-**Domain target:** `https://nepelindov2.kenari12.com`  
+**Domain target:** `https://pusatnepel.com`  
 **Tema:** Deep Terracotta / Burnt Orange (`#c2410c` primary, `#9a3412` hover, `#7c2d12` dark, `#fff7ed` soft bg, `#fdba74`/`#fed7aa` border)  
 **Status warna semantik:** Dipertahankan standar (`emerald` sukses, `amber` peringatan, `red`/`rose` gagal/terlambat)
 

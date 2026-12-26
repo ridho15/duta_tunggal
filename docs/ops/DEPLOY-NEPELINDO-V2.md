@@ -1,8 +1,8 @@
-# Panduan Deploy Produksi — `nepelindov2.kenari12.com`
+# Panduan Deploy Produksi — `pusatnepel.com`
 
 ## 1. Prasyarat Server & Environment
 - Branch Git: `nepelindo`
-- Domain: `https://nepelindov2.kenari12.com` (DocumentRoot → `public/`)
+- Domain: `https://pusatnepel.com` (DocumentRoot → `public/`)
 - PHP `8.2+` / `8.4`, MySQL / MariaDB `10.11+` atau `12.x`, Composer, Node.js (atau upload hasil `public/build/`).
 - Berkas `.env` produksi (jangan pernah di-commit ke Git):
   ```env
@@ -10,7 +10,7 @@
   APP_ENV=production
   APP_DEBUG=false
   DEBUGBAR_ENABLED=false
-  APP_URL=https://nepelindov2.kenari12.com
+  APP_URL=https://pusatnepel.com
   APP_TIMEZONE=Asia/Jakarta
 
   DB_CONNECTION=mysql

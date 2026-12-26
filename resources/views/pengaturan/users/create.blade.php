@@ -104,7 +104,7 @@
                         name="email"
                         value="{{ old('email') }}"
                         required
-                        placeholder="budi@nepelindov2.kenari12.com"
+                        placeholder="budi@pusatnepel.com"
                         class="w-full px-3.5 py-2 text-sm rounded-xl border {{ $errors->has('email') ? 'border-rose-300 ring-1 ring-rose-300' : 'border-gray-200' }} focus:outline-none focus:ring-2 focus:ring-[#c2410c]/20 focus:border-[#c2410c] transition"
                     >
                     @error('email')

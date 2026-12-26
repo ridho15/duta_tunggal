@@ -275,7 +275,7 @@
                 <div class="company-name">DUTA NEPELINDO ABADI</div>
                 <div class="company-address">
                     Jl. Industri Raya No. 88, Kawasan Industri<br>
-                    Telp: (021) 8989-1234 | Email: purchasing@nepelindov2.kenari12.com<br>
+                    Telp: (021) 8989-1234 | Email: purchasing@pusatnepel.com<br>
                     NPWP: 01.234.567.8-012.000
                 </div>
             </td>
