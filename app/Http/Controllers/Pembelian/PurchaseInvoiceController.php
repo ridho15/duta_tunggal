@@ -493,7 +493,10 @@ class PurchaseInvoiceController extends Controller
                     $taxTotal = 0.0;
 
                     foreach ($validated['items'] as $itemData) {
-                        $item = $invoice->invoiceItem()->where('product_id', $itemData['product_id'])->first();
+                        // Per baris faktur (id); payload lama tanpa id dicocokkan per product_id.
+                        $item = ! empty($itemData['id'])
+                            ? $invoice->invoiceItem()->whereKey((int) $itemData['id'])->first()
+                            : $invoice->invoiceItem()->where('product_id', $itemData['product_id'])->first();
                         if ($item) {
                             $price = (float) $itemData['price'];
                             $poPrice = (float) ($item->po_price ?? $price);

@@ -17,7 +17,11 @@ use Illuminate\Support\Facades\Route;
 
 // Additional auth routes for testing and public access
 Route::middleware('guest')->group(function () {
-    Route::get('/register', Register::class)->name('register');
+    // Daftar sendiri hanya untuk pengembangan/tes. Di server, akun dibuat Owner/admin di Pengaturan User:
+    // pendaftar tanpa peran lolos checklist akses (audit keamanan 24 Des 2026).
+    if (app()->environment('local', 'testing')) {
+        Route::get('/register', Register::class)->name('register');
+    }
     Route::get('/forgot-password', ForgotPassword::class)->name('password.request');
     Route::get('/reset-password/{token}', ResetPassword::class)->name('password.reset');
 });

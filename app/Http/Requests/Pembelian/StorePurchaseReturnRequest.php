@@ -74,11 +74,7 @@ class StorePurchaseReturnRequest extends FormRequest
                 $maxAccepted = (float) ($receiptItem->qty_accepted ?? $receiptItem->qty_received ?? 0);
 
                 // Hitung kuantitas yang sudah pernah diretur pada retur aktif sebelumnya
-                $alreadyReturned = (float) PurchaseReturnItem::where('purchase_receipt_item_id', $receiptItemId)
-                    ->whereHas('purchaseReturn', function ($q) {
-                        $q->whereNotIn('status', ['rejected']);
-                    })
-                    ->sum('qty_returned');
+                $alreadyReturned = app(\App\Services\PurchaseReturnService::class)->returnedQuantityForReceiptItem((int) $receiptItemId);
 
                 $maxReturnable = max(0.0, round($maxAccepted - $alreadyReturned, 4));
 

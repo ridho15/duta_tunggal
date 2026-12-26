@@ -71,7 +71,8 @@ class StockOpname extends Model
         $prefix = 'OPN-' . $date . '-';
 
         // Find the latest opname number for today
-        $latest = self::where('opname_number', 'like', $prefix . '%')
+        // Termasuk sesi yang sudah dihapus: nomornya tetap terkunci di indeks unik (21 Des 2026)
+        $latest = self::withTrashed()->where('opname_number', 'like', $prefix . '%')
             ->orderBy('opname_number', 'desc')
             ->first();
 

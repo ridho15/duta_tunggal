@@ -404,12 +404,12 @@
                     html += `
                         <div class="p-2 bg-white/80 rounded border border-amber-200 flex items-center justify-between">
                             <div>
-                                <span class="font-bold text-gray-900">${d.perusahaan}</span>
-                                <span class="text-gray-500 font-mono text-[11px]">(${d.code})</span>
-                                <span class="text-gray-600 block text-[11px]">${d.kontak_person || '-'} • Rek: ${d.bank_info}</span>
+                                <span class="font-bold text-gray-900">${esc(d.perusahaan)}</span>
+                                <span class="text-gray-500 font-mono text-[11px]">(${esc(d.code)})</span>
+                                <span class="text-gray-600 block text-[11px]">${esc(d.kontak_person || '-')} • Rek: ${esc(d.bank_info)}</span>
                             </div>
                             <span class="inline-flex px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 border border-amber-300">
-                                ${d.reason}
+                                ${esc(d.reason)}
                             </span>
                         </div>
                     `;

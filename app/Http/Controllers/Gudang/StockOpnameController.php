@@ -101,7 +101,7 @@ class StockOpnameController extends Controller
     {
         $this->authorizeAccess('create inventory stock');
 
-        $warehouses = Warehouse::where('status', 1)->orderBy('name')->get();
+        $warehouses = Warehouse::where('status', 1)->orderBy('kode')->orderBy('name')->get();
         $suggestedNumber = StockOpname::generateOpnameNumber();
 
         return view('gudang.opname.create', compact('warehouses', 'suggestedNumber'));
@@ -121,7 +121,24 @@ class StockOpnameController extends Controller
             'notes' => 'nullable|string|max:500',
         ]);
 
+        // Satu gudang hanya boleh punya satu sesi opname yang belum selesai: dua sesi akan membukukan selisih dua kali (audit 24 Des 2026).
+        $running = StockOpname::query()->where('warehouse_id', $validated['warehouse_id'])
+            ->whereIn('status', ['draft', 'in_progress', 'completed'])->value('opname_number');
+        if ($running) {
+            return back()->withInput()->withErrors(['warehouse_id' => "Gudang ini masih punya sesi opname {$running} yang belum disetujui/dibatalkan. Lanjutkan sesi itu, atau batalkan dulu sebelum membuat sesi baru."]);
+        }
+
         $opnameNumber = $validated['opname_number'] ?: StockOpname::generateOpnameNumber();
+        if (StockOpname::withTrashed()->where('opname_number', $opnameNumber)->exists()) {
+            // Nomor saran bisa sudah terpakai bila dua orang membuka form bersamaan: ambil nomor berikutnya.
+            if ($opnameNumber === $request->input('suggested_number') || ! $request->filled('opname_number')) {
+                $opnameNumber = StockOpname::generateOpnameNumber();
+            } else {
+                return back()->withInput()->withErrors([
+                    'opname_number' => "Nomor {$opnameNumber} sudah dipakai sesi lain (termasuk yang sudah dihapus). Kosongkan untuk nomor otomatis atau pakai nomor lain.",
+                ]);
+            }
+        }
 
         $opname = StockOpname::create([
             'opname_number' => $opnameNumber,
@@ -206,17 +223,40 @@ class StockOpnameController extends Controller
                 ->with('error', 'Stock opname yang sudah disetujui tidak dapat diubah.');
         }
 
-        $inputCounts = $request->input('counts', []);
-        $inputNotes = $request->input('notes', []);
+        // PHP memotong isian form di atas max_input_vars (bawaan 1000 ≈ 500 barang): sisa angka dan tombol "Selesai"
+        // hilang tanpa pesan. Tolak sebelum menyimpan apa pun (audit 24 Des 2026).
+        // Form tabel mengirim semua angka sebagai satu isian JSON (payload_json), jadi batas ini tidak lagi berlaku untuk
+        // sesi besar (26 Des 2026: 2.727 barang di DUTA-S02). Penjagaan tetap ada untuk kiriman lama / tanpa JavaScript.
+        $payload = null;
+        if ($request->filled('payload_json')) {
+            $payload = json_decode((string) $request->input('payload_json'), true);
+            if (! is_array($payload) || ! is_array($payload['counts'] ?? null)) {
+                return redirect()->route('gudang.opname.show', $opname)->with('error',
+                    'Data hitung dari halaman tidak terbaca, jadi tidak ada yang disimpan. Solusi: muat ulang halaman (Ctrl+F5) lalu simpan lagi.');
+            }
+        }
+        $maxVars = (int) ini_get('max_input_vars');
+        if ($payload === null && $maxVars > 0 && count($request->request->all(), COUNT_RECURSIVE) >= $maxVars - 5) {
+            return redirect()->route('gudang.opname.show', $opname)->with('error',
+                'Jumlah barang di sesi ini terlalu banyak untuk disimpan lewat tabel (batas server sekitar '.intdiv($maxVars, 2).' baris), jadi tidak ada yang disimpan. '
+                .'Solusi: isi hasil hitung lewat Unduh Lembar Hitung lalu Unggah Hasil (Excel), atau minta developer menaikkan max_input_vars.');
+        }
+
+        $inputCounts = $payload['counts'] ?? $request->input('counts', []);
+        $inputNotes = $payload['notes'] ?? $request->input('notes', []);
+        if (! is_array($inputNotes)) {
+            $inputNotes = [];
+        }
 
         DB::transaction(function () use ($inputCounts, $inputNotes, $opname) {
+            $items = StockOpnameItem::where('stock_opname_id', $opname->id)->whereIn('id', array_keys($inputCounts))->get()->keyBy('id');
             foreach ($inputCounts as $itemId => $val) {
-                $item = StockOpnameItem::where('stock_opname_id', $opname->id)->find($itemId);
+                $item = $items->get($itemId);
                 if (! $item) {
                     continue;
                 }
 
-                $physicalQty = ($val === '' || $val === null) ? null : (float) $val;
+                $physicalQty = ($val === '' || $val === null) ? null : (float) str_replace(',', '.', (string) $val);
                 $note = $inputNotes[$itemId] ?? $item->notes;
 
                 $item->physical_qty = $physicalQty;
@@ -259,7 +299,7 @@ class StockOpnameController extends Controller
                 ->with('error', 'Hasil hitung hanya bisa diunggah saat sesi berstatus Sedang Dihitung. Solusi: klik "Hitung Ulang" bila sesi sudah selesai.');
         }
 
-        $result = $sheet->import($opname, $request->file('file')->getRealPath());
+        $result = $sheet->import($opname, $request->file('file'));   // bukan getRealPath(): file sementara tanpa ekstensi tidak bisa dibaca (26 Des 2026)
         if ($result['errors'] !== []) {
             $shown = array_slice($result['errors'], 0, 10);
             $more = count($result['errors']) - count($shown);

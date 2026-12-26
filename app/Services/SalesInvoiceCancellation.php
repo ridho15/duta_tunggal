@@ -22,13 +22,25 @@ use Illuminate\Validation\ValidationException;
  */
 class SalesInvoiceCancellation
 {
-    public const ROLES = ['Finance Manager', 'Owner', 'Super Admin'];
+    public const ACCESS_KEY = 'penjualan.invoices.cancel';
+
+    public const DENIED = 'Anda belum punya akses "Invoice Penjualan: Batalkan Faktur" (bawaan Finance Manager, Owner, Super Admin). '
+        . 'Solusi: minta Owner mencentang akses tersebut untuk peran Anda di Peran & Hak Akses.';
 
     public function __construct(private readonly JournalReversalService $reversal) {}
 
+    /**
+     * Aturan tunggal untuk route, tombol, dan service: centang checklist "Batalkan Faktur". User tanpa peran
+     * (tidak diatur checklist) tidak boleh, karena pembatalan membalik jurnal.
+     */
     public static function mayCancel(?User $user): bool
     {
-        return $user !== null && $user->hasAnyRole(self::ROLES);
+        if ($user === null) {
+            return false;
+        }
+
+        return \App\Support\Access::isSuper($user)
+            || (! \App\Support\Access::unmanaged($user) && \App\Support\Access::allows(self::ACCESS_KEY, $user));
     }
 
     /** Alasan faktur ini tidak boleh dibatalkan; null = boleh. */
@@ -76,7 +88,7 @@ class SalesInvoiceCancellation
             throw ValidationException::withMessages(['reason' => 'Alasan pembatalan minimal 10 karakter, mis. "Salah tanggal, seharusnya 12 Des".']);
         }
         if (! self::mayCancel($user)) {
-            throw ValidationException::withMessages(['reason' => 'Pembatalan faktur hanya untuk Finance Manager, Owner, atau Super Admin.']);
+            throw ValidationException::withMessages(['reason' => self::DENIED]);
         }
 
         return DB::transaction(function () use ($invoice, $reason, $user): Invoice {

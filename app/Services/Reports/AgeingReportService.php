@@ -6,6 +6,7 @@ use App\Models\AccountPayable;
 use App\Models\AccountReceivable;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class AgeingReportService
 {
@@ -60,44 +61,147 @@ class AgeingReportService
         ];
     }
 
+    /**
+     * Piutang per tanggal (point-in-time): faktur bertanggal sesudah as-of tidak ikut, dan pelunasan / Nota Kredit
+     * sesudah as-of ditambahkan kembali ke sisa. `remaining` & `paid` di record diganti nilai per as-of (tidak disimpan);
+     * sisa saat ini tetap ada di `remaining_current`.
+     */
     public function getReceivableRecords(array $filters = []): Collection
     {
         $asOf = $this->normalizeAsOfDate($filters['as_of_date'] ?? null);
         $cabangId = !empty($filters['cabang_id']) ? (int) $filters['cabang_id'] : null;
+        $addBack = $this->receivableSettlementsAfter($asOf);
 
         $records = AccountReceivable::with(['customer', 'invoice', 'ageingSchedule', 'cabang'])
-            ->where('remaining', '>', 0)
+            ->where(function ($query) use ($addBack) {
+                $query->where('remaining', '>', 0);
+                if ($addBack !== []) {
+                    $query->orWhereIn('invoice_id', array_keys($addBack));
+                }
+            })
             ->when($cabangId, fn ($query) => $query->where('cabang_id', $cabangId))
             ->orderBy('id')
             ->get();
 
-        return $records->map(function ($record) use ($asOf) {
-            $record->days_outstanding_computed = $this->resolveDaysOutstanding($record, $asOf);
-            $record->aging_bucket_computed = $this->resolveBucketLabel($record->days_outstanding_computed);
-
-            return $record;
-        });
+        return $this->asOfRecords($records, $addBack, $asOf);
     }
 
+    /** Hutang per tanggal (point-in-time), aturan sama dengan getReceivableRecords(). */
     public function getPayableRecords(array $filters = []): Collection
     {
         $asOf = $this->normalizeAsOfDate($filters['as_of_date'] ?? null);
         $cabangId = !empty($filters['cabang_id']) ? (int) $filters['cabang_id'] : null;
+        $addBack = $this->payableSettlementsAfter($asOf);
 
         $records = AccountPayable::with(['supplier', 'invoice', 'ageingSchedule'])
-            ->where('remaining', '>', 0)
+            ->where(function ($query) use ($addBack) {
+                $query->where('remaining', '>', 0);
+                if ($addBack !== []) {
+                    $query->orWhereIn('invoice_id', array_keys($addBack));
+                }
+            })
             ->when($cabangId, function ($query) use ($cabangId) {
                 $query->whereHas('invoice', fn ($invoiceQuery) => $invoiceQuery->where('cabang_id', $cabangId));
             })
             ->orderBy('id')
             ->get();
 
-        return $records->map(function ($record) use ($asOf) {
-            $record->days_outstanding_computed = $this->resolveDaysOutstanding($record, $asOf);
-            $record->aging_bucket_computed = $this->resolveBucketLabel($record->days_outstanding_computed);
+        return $this->asOfRecords($records, $addBack, $asOf);
+    }
 
-            return $record;
-        });
+    /** @param  array<int, float>  $addBack  invoice_id => pelunasan sesudah as-of */
+    private function asOfRecords(Collection $records, array $addBack, Carbon $asOf): Collection
+    {
+        return $records
+            ->reject(function ($record) use ($asOf) {
+                $documentDate = $record->invoice?->invoice_date ?? $record->created_at;
+
+                return $documentDate && Carbon::parse($documentDate)->startOfDay()->gt($asOf);
+            })
+            ->map(function ($record) use ($addBack, $asOf) {
+                $current = (float) $record->remaining;
+                $later = (float) ($addBack[(int) $record->invoice_id] ?? 0);
+                $record->remaining_current = $current;
+                $record->remaining = round(max(0.0, $current) + $later, 2);
+                $record->paid = round(max(0.0, (float) $record->paid - $later), 2);
+                $record->days_outstanding_computed = $this->resolveDaysOutstanding($record, $asOf);
+                $record->aging_bucket_computed = $this->resolveBucketLabel($record->days_outstanding_computed);
+
+                return $record;
+            })
+            ->filter(fn ($record) => (float) $record->remaining > 0.005)
+            ->values();
+    }
+
+    /**
+     * Pengurang piutang yang terjadi SESUDAH as-of: rincian penerimaan customer yang tidak dibatalkan (termasuk
+     * penghapusan selisih/pembulatan) dan Nota Kredit terbit (bagian yang mengurangi piutang).
+     *
+     * @return array<int, float> invoice_id => jumlah
+     */
+    private function receivableSettlementsAfter(Carbon $asOf): array
+    {
+        $date = $asOf->toDateString();
+        $sums = [];
+
+        $receipts = DB::table('customer_receipt_items')
+            ->join('customer_receipts', 'customer_receipts.id', '=', 'customer_receipt_items.customer_receipt_id')
+            ->whereNull('customer_receipt_items.deleted_at')
+            ->whereNull('customer_receipts.deleted_at')
+            ->whereIn(DB::raw('LOWER(customer_receipts.status)'), ['partial', 'paid'])
+            ->whereDate('customer_receipts.payment_date', '>', $date)
+            ->whereNotNull('customer_receipt_items.invoice_id')
+            ->groupBy('customer_receipt_items.invoice_id')
+            ->selectRaw('customer_receipt_items.invoice_id AS invoice_id, SUM(customer_receipt_items.amount) AS total')
+            ->pluck('total', 'invoice_id');
+        foreach ($receipts as $invoiceId => $total) {
+            $sums[(int) $invoiceId] = ($sums[(int) $invoiceId] ?? 0) + (float) $total;
+        }
+
+        $credits = DB::table('credit_notes')
+            ->whereNull('deleted_at')
+            ->where('status', \App\Models\CreditNote::STATUS_ISSUED)
+            ->whereDate('credit_date', '>', $date)
+            ->groupBy('invoice_id')
+            ->selectRaw('invoice_id, SUM(applied_to_ar) AS total')
+            ->pluck('total', 'invoice_id');
+        foreach ($credits as $invoiceId => $total) {
+            $sums[(int) $invoiceId] = ($sums[(int) $invoiceId] ?? 0) + (float) $total;
+        }
+
+        return array_filter($sums, fn ($v) => abs($v) > 0.005);
+    }
+
+    /**
+     * Pengurang hutang SESUDAH as-of: rincian pembayaran supplier berstatus partial/paid (nominal + penyesuaian,
+     * dalam mata uang faktur, dikonversi dengan kurs hutang seperti VendorPaymentObserver).
+     *
+     * @return array<int, float> invoice_id => jumlah (IDR)
+     */
+    private function payableSettlementsAfter(Carbon $asOf): array
+    {
+        $rows = DB::table('vendor_payment_details')
+            ->join('vendor_payments', 'vendor_payments.id', '=', 'vendor_payment_details.vendor_payment_id')
+            ->leftJoin('account_payables', function ($join) {
+                $join->on('account_payables.invoice_id', '=', 'vendor_payment_details.invoice_id')->whereNull('account_payables.deleted_at');
+            })
+            ->whereNull('vendor_payment_details.deleted_at')
+            ->whereNull('vendor_payments.deleted_at')
+            ->whereIn(DB::raw('LOWER(vendor_payments.status)'), ['partial', 'paid'])
+            ->whereDate('vendor_payments.payment_date', '>', $asOf->toDateString())
+            ->whereNotNull('vendor_payment_details.invoice_id')
+            ->groupBy('vendor_payment_details.invoice_id', 'account_payables.exchange_rate')
+            ->selectRaw('vendor_payment_details.invoice_id AS invoice_id, account_payables.exchange_rate AS rate, '
+                .'SUM(vendor_payment_details.amount + COALESCE(vendor_payment_details.adjustment_amount, 0)) AS total')
+            ->get();
+
+        $sums = [];
+        foreach ($rows as $row) {
+            $rate = (float) ($row->rate ?? 1);
+            $sums[(int) $row->invoice_id] = ($sums[(int) $row->invoice_id] ?? 0) + round((float) $row->total * ($rate > 0 ? $rate : 1.0), 2);
+        }
+
+        return array_filter($sums, fn ($v) => abs($v) > 0.005);
     }
 
     public function summarizeBuckets(Collection $records, bool $asciiKeys = false): array
@@ -145,56 +249,32 @@ class AgeingReportService
     public function projectCashFlow(array $filters = [], int $days = 30): array
     {
         $asOf = $this->normalizeAsOfDate($filters['as_of_date'] ?? null);
-        $cabangId = !empty($filters['cabang_id']) ? (int) $filters['cabang_id'] : null;
-        $futureDate = $asOf->copy()->addDays($days);
+        $from = $asOf->toDateString();
+        $to = $asOf->copy()->addDays($days)->toDateString();
+        $inWindow = function ($record) use ($from, $to) {
+            $due = $record->invoice?->due_date ? Carbon::parse($record->invoice->due_date)->toDateString() : null;
 
-        $receivables = AccountReceivable::query()
-            ->where('remaining', '>', 0)
-            ->whereHas('invoice', fn ($query) => $query->whereBetween('due_date', [$asOf->toDateString(), $futureDate->toDateString()]))
-            ->when($cabangId, fn ($query) => $query->where('cabang_id', $cabangId))
-            ->sum('remaining');
+            return $due !== null && $due >= $from && $due <= $to;
+        };
 
-        $payables = AccountPayable::query()
-            ->where('remaining', '>', 0)
-            ->whereHas('invoice', function ($query) use ($asOf, $futureDate, $cabangId) {
-                $query->whereBetween('due_date', [$asOf->toDateString(), $futureDate->toDateString()]);
-                if ($cabangId) {
-                    $query->where('cabang_id', $cabangId);
-                }
-            })
-            ->sum('remaining');
+        $receivables = (float) $this->getReceivableRecords($filters)->filter($inWindow)->sum('remaining');
+        $payables = (float) $this->getPayableRecords($filters)->filter($inWindow)->sum('remaining');
 
         return [
-            'receivables' => (float) $receivables,
-            'payables' => (float) $payables,
-            'net_cash_flow' => (float) $receivables - (float) $payables,
+            'receivables' => $receivables,
+            'payables' => $payables,
+            'net_cash_flow' => $receivables - $payables,
         ];
     }
 
     public function calculateOverdue(array $filters = []): array
     {
-        $asOf = $this->normalizeAsOfDate($filters['as_of_date'] ?? null);
-        $cabangId = !empty($filters['cabang_id']) ? (int) $filters['cabang_id'] : null;
-
-        $receivables = AccountReceivable::query()
-            ->where('remaining', '>', 0)
-            ->whereHas('invoice', fn ($query) => $query->where('due_date', '<', $asOf->toDateString()))
-            ->when($cabangId, fn ($query) => $query->where('cabang_id', $cabangId))
-            ->sum('remaining');
-
-        $payables = AccountPayable::query()
-            ->where('remaining', '>', 0)
-            ->whereHas('invoice', function ($query) use ($asOf, $cabangId) {
-                $query->where('due_date', '<', $asOf->toDateString());
-                if ($cabangId) {
-                    $query->where('cabang_id', $cabangId);
-                }
-            })
-            ->sum('remaining');
+        $asOf = $this->normalizeAsOfDate($filters['as_of_date'] ?? null)->toDateString();
+        $overdue = fn ($record) => $record->invoice?->due_date && Carbon::parse($record->invoice->due_date)->toDateString() < $asOf;
 
         return [
-            'receivables' => (float) $receivables,
-            'payables' => (float) $payables,
+            'receivables' => (float) $this->getReceivableRecords($filters)->filter($overdue)->sum('remaining'),
+            'payables' => (float) $this->getPayableRecords($filters)->filter($overdue)->sum('remaining'),
         ];
     }
 
