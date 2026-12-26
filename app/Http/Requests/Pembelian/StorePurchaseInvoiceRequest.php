@@ -40,6 +40,7 @@ class StorePurchaseInvoiceRequest extends FormRequest
             'notes' => 'nullable|string|max:1000',
             'action' => 'nullable|string|in:save_draft,save_and_post',
             'items' => 'nullable|array',
+            'items.*.purchase_receipt_item_id' => 'nullable|integer',
             'items.*.product_id' => 'required_with:items|exists:products,id',
             'items.*.quantity' => 'required_with:items|numeric|min:0.001',
             'items.*.price' => 'required_with:items|numeric|min:0',

@@ -27,7 +27,9 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -133,29 +135,23 @@ class CustomerReceiptController extends Controller
         $receipts = $query->orderBy('id', 'desc')->paginate(15)->withQueryString();
 
         // Tab Titip Dana: deposit customer (uang titipan sebelum ada invoice / kelebihan bayar), bisa dicetak vouchernya
-        $depositQuery = Deposit::query()->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
-            ->where('from_model_type', Customer::class);
-        $counts['titip'] = (clone $depositQuery)->count();
+        $counts['titip'] = Deposit::query()->where('from_model_type', Customer::class)->count();
         $deposits = null;
+        $sisa = (string) $request->query('sisa', '');
+        $depositRemainingTotal = null;
         if ($tab === 'titip') {
-            if (! empty($search)) {
-                $depositQuery->where(function ($q) use ($search) {
-                    $q->where('deposit_number', 'like', "%{$search}%")
-                        ->orWhere('payment_reference', 'like', "%{$search}%")
-                        ->orWhere('note', 'like', "%{$search}%")
-                        ->orWhereIn('from_model_id', Customer::query()->where('name', 'like', "%{$search}%")->select('id'));
-                });
-            }
-            if ($cabangId) {
-                $depositQuery->where('cabang_id', $cabangId);
-            }
-            $deposits = $depositQuery->orderByDesc('id')->paginate(15)->withQueryString();
+            $depositRemainingTotal = (float) $this->depositListQuery($request)->where('status', 'active')->sum('remaining_amount');
+            $deposits = $this->depositListQuery($request)
+                ->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
+                ->orderByDesc('id')->paginate(15)->withQueryString();
         }
         $cabangs = Cabang::where('status', true)->get();
 
         return view('penjualan.receipts.index', compact(
             'receipts',
             'deposits',
+            'sisa',
+            'depositRemainingTotal',
             'counts',
             'tab',
             'search',
@@ -214,6 +210,66 @@ class CustomerReceiptController extends Controller
             'initialInvoices',
             'customerDepositBalance'
         ));
+    }
+
+    /**
+     * Daftar Titip Dana dengan filter halaman: pencarian, cabang, dan sisa saldo
+     * (sisa=ada: masih ada saldo belum terpakai; sisa=habis: sudah terpakai semua / dibatalkan).
+     */
+    private function depositListQuery(Request $request)
+    {
+        $search = trim((string) $request->query('q', ''));
+        $cabangId = $request->query('cabang_id');
+        $sisa = (string) $request->query('sisa', '');
+
+        return Deposit::query()
+            ->where('from_model_type', Customer::class)
+            ->when($search !== '', fn ($query) => $query->where(function ($q) use ($search) {
+                $q->where('deposit_number', 'like', "%{$search}%")
+                    ->orWhere('payment_reference', 'like', "%{$search}%")
+                    ->orWhere('note', 'like', "%{$search}%")
+                    ->orWhereIn('from_model_id', Customer::query()->where('name', 'like', "%{$search}%")->select('id'));
+            }))
+            ->when($cabangId, fn ($q) => $q->where('cabang_id', $cabangId))
+            ->when($sisa === 'ada', fn ($q) => $q->where('status', 'active')->where('remaining_amount', '>', 0))
+            ->when($sisa === 'habis', fn ($q) => $q->where(fn ($w) => $w->where('status', '!=', 'active')->orWhere('remaining_amount', '<=', 0)));
+    }
+
+    /** Excel Titip Dana mengikuti filter yang sedang dipakai di tab Titip Dana. */
+    public function depositExcel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $deposits = $this->depositListQuery($request)->with(['fromModel', 'paymentCoa', 'cabang'])->orderBy('id')->get();
+        $statusLabel = ['active' => 'Aktif', 'closed' => 'Terpakai habis', 'cancelled' => 'Dibatalkan'];
+
+        $rows = [];
+        foreach ($deposits as $i => $d) {
+            $received = $d->receivedDate();
+            $rows[] = [
+                $i + 1,
+                (string) $d->deposit_number,
+                $received ? \Illuminate\Support\Carbon::parse($received)->format('d/m/Y') : '',
+                $d->fromModel?->code ?? '',
+                $d->fromModel?->name ?? '-',
+                (string) ($d->cabang?->nama ?? ''),
+                trim(($d->payment_method ?: 'Titip Dana').($d->payment_reference ? ' / '.$d->payment_reference : '')),
+                $d->paymentCoa ? $d->paymentCoa->code.' '.$d->paymentCoa->name : '',
+                (float) $d->amount,
+                (float) $d->used_amount,
+                (float) $d->remaining_amount,
+                $statusLabel[$d->status] ?? (string) $d->status,
+                (string) ($d->note ?? ''),
+            ];
+        }
+        $rows[] = ['', 'TOTAL', '', '', '', '', '', '',
+            (float) $deposits->sum('amount'),
+            (float) $deposits->sum('used_amount'),
+            (float) $deposits->sum('remaining_amount'), '', ''];
+        $headings = ['No', 'No. Titip', 'Tanggal Terima', 'Kode Customer', 'Customer', 'Cabang', 'Metode / Referensi', 'Akun Kas/Bank', 'Nominal', 'Sudah Terpakai', 'Sisa Saldo', 'Status', 'Catatan'];
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\ArrayReportExport($headings, $rows, 'Titip Dana'),
+            'titip-dana-'.now()->format('Y-m-d-Hi').'.xlsx'
+        );
     }
 
     /**
@@ -304,8 +360,47 @@ class CustomerReceiptController extends Controller
             'adjustments.*.amount' => ['nullable'],
             'adjustments.*.reference' => ['nullable', 'string', 'max:100'],
             'deposit_amount' => ['nullable', 'numeric', 'min:0'],
+            'submit_token' => ['nullable', 'string', 'max:64'],
         ]);
 
+        // Token per form: klik ganda / kirim ulang form yang sama tidak membuat penerimaan atau titip dana kedua.
+        // Kiriman kedua menunggu kiriman pertama selesai (kunci), lalu diarahkan ke dokumen yang sudah tersimpan.
+        $tokenKey = filled($validated['submit_token'] ?? null) ? 'receipt-submit:'.Auth::id().':'.$validated['submit_token'] : null;
+        if (! $tokenKey) {
+            return $this->storeValidated($request, $validated, null);
+        }
+
+        $lock = Cache::lock($tokenKey.':lock', 120);
+        try {
+            $lock->block(20);
+        } catch (LockTimeoutException) {
+            return back()->withInput()->with('error', 'Penyimpanan sebelumnya dari form ini masih diproses (tombol Simpan terkirim dua kali). '
+                .'Solusi: tunggu sebentar, lalu cek daftar Terima Pembayaran sebelum menyimpan ulang agar tidak tercatat dobel.');
+        }
+
+        try {
+            $done = Cache::get($tokenKey);
+            if (is_array($done) && filled($done['url'] ?? null)) {
+                return redirect()->to($done['url'])->with('success', ($done['label'] ?? 'Penerimaan ini')
+                    .' sudah tersimpan. Tombol Simpan terkirim dua kali, data kedua tidak dibuat.');
+            }
+
+            return $this->storeValidated($request, $validated, $tokenKey);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** Catat bahwa token form sudah menghasilkan dokumen, supaya kiriman ulang token yang sama diarahkan ke sana. */
+    private function rememberSubmit(?string $tokenKey, string $url, string $label): void
+    {
+        if ($tokenKey) {
+            Cache::put($tokenKey, ['url' => $url, 'label' => $label], now()->addHours(6));
+        }
+    }
+
+    private function storeValidated(Request $request, array $validated, ?string $tokenKey): RedirectResponse
+    {
         $paymentMethod = $validated['payment_method'];
         $depositOnly = empty($validated['selected_invoices']) && (float) ($validated['deposit_amount'] ?? 0) > 0;
 
@@ -333,7 +428,7 @@ class CustomerReceiptController extends Controller
         }
 
         if ($depositOnly) {
-            return $this->storeDepositOnly($request, $validated);
+            return $this->storeDepositOnly($request, $validated, $tokenKey);
         }
 
         // Giro / cek mundur: piutang pindah ke 1122 Piutang Giro Mundur sampai giro cair (Ko Handy 14 Des 2026).
@@ -362,7 +457,7 @@ class CustomerReceiptController extends Controller
         // Jalankan alokasi pembayaran resmi menggunakan CustomerReceiptAllocator
         $plan = $this->allocator->plan(
             (int) $validated['customer_id'],
-            $validated['invoice_receipts'],
+            $validated['invoice_receipts'] ?? [],
             $paymentMethod,
             $allowDepositOverpayment,
             null,
@@ -620,6 +715,8 @@ class CustomerReceiptController extends Controller
             return back()->withInput()->with('error', 'Gagal memproses penerimaan: ' . $e->getMessage());
         }
 
+        $this->rememberSubmit($tokenKey, route('penjualan.receipts.show', $receipt->id), 'Penerimaan Customer KW-'.str_pad((string) $receipt->id, 6, '0', STR_PAD_LEFT));
+
         $msg = "Penerimaan Customer KW-" . str_pad((string) $receipt->id, 6, '0', STR_PAD_LEFT) . " senilai " . MoneyHelper::rupiah($receipt->total_payment) . " berhasil diproses.";
         if ($receipt->deposit_id && $receipt->deposit) {
             $msg .= " Kelebihan " . MoneyHelper::rupiah($receipt->overpayment_amount) . " dicatat sebagai Deposit Customer ({$receipt->deposit->deposit_number}).";
@@ -645,7 +742,7 @@ class CustomerReceiptController extends Controller
      * Dicatat sebagai Deposit Customer — Dr Kas/Bank / Cr Deposit Pelanggan — dan menambah saldo titip yang dipakai
      * verifikasi kasir untuk SO COD serta pelunasan invoice berikutnya (metode Deposit Pelanggan).
      */
-    private function storeDepositOnly(Request $request, array $validated): RedirectResponse
+    private function storeDepositOnly(Request $request, array $validated, ?string $tokenKey = null): RedirectResponse
     {
         if ($validated['payment_method'] === 'Deposit') {
             throw ValidationException::withMessages([
@@ -696,6 +793,7 @@ class CustomerReceiptController extends Controller
             return $deposit;
         });
 
+        $this->rememberSubmit($tokenKey, route('penjualan.receipts.index', ['tab' => 'titip']), "Titip dana {$deposit->deposit_number}");
         $balance = Deposit::availableForCustomer($customer->id);
 
         return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',

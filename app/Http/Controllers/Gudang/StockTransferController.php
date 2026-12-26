@@ -18,6 +18,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -203,6 +204,23 @@ class StockTransferController extends Controller
             'items.*.quantity.min' => 'Kuantitas transfer minimal 0.01.',
         ]);
 
+        // Tombol Simpan terkirim dua kali (klik ganda / koneksi lambat) pernah membuat dua mutasi
+        // ST-20261222-0002 yang identik (22 Des 2026). Kunci ini membuat simpan berjalan satu per satu.
+        try {
+            return Cache::lock('stock-transfer-store', 20)->block(15, fn () => $this->storeTransfer($validated, $request));
+        } catch (\Illuminate\Contracts\Cache\LockTimeoutException) {
+            return back()->withInput()->with('error', 'Sistem sedang menyimpan mutasi lain. Tunggu beberapa detik lalu klik Simpan sekali lagi. Cek dulu daftar Pindah Stok supaya tidak tersimpan dua kali.');
+        }
+    }
+
+    private function storeTransfer(array $validated, Request $request)
+    {
+        $duplicate = $this->findDuplicateSubmit($validated);
+        if ($duplicate) {
+            return redirect()->route('gudang.transfer.show', $duplicate)
+                ->with('success', "Transfer {$duplicate->transfer_number} sudah tersimpan sebelumnya. Form yang terkirim dua kali tidak dibuat ulang.");
+        }
+
         return DB::transaction(function () use ($validated, $request) {
             $fromWarehouseId = $validated['from_warehouse_id'];
             $toWarehouseId = $validated['to_warehouse_id'];
@@ -236,6 +254,13 @@ class StockTransferController extends Controller
             }
 
             $transferNumber = ($validated['transfer_number'] ?? '') ?: $this->stockTransferService->generateTransferNumber();
+            if (StockTransfer::withTrashed()->where('transfer_number', $transferNumber)->exists()) {
+                // Nomor saran sudah dipakai mutasi lain (dua form dibuka bersamaan): pakai nomor berikutnya.
+                $transferNumber = StockTransfer::generateTransferNumber();
+                while (StockTransfer::withTrashed()->where('transfer_number', $transferNumber)->exists()) {
+                    $transferNumber = StockTransfer::generateTransferNumber();
+                }
+            }
 
             $transfer = StockTransfer::create([
                 'transfer_number' => $transferNumber,
@@ -268,6 +293,40 @@ class StockTransferController extends Controller
             return redirect()->route('gudang.transfer.show', $transfer)
                 ->with('success', "Draft transfer {$transfer->transfer_number} berhasil dibuat.");
         });
+    }
+
+    /**
+     * Mutasi yang sama persis (nomor, gudang asal-tujuan, barang & qty) dibuat < 10 menit lalu
+     * dianggap kiriman ganda dari form yang sama.
+     */
+    private function findDuplicateSubmit(array $validated): ?StockTransfer
+    {
+        $number = $validated['transfer_number'] ?? null;
+        if (! $number) {
+            return null;
+        }
+
+        $existing = StockTransfer::with('stockTransferItem')
+            ->where('transfer_number', $number)
+            ->where('from_warehouse_id', $validated['from_warehouse_id'])
+            ->where('to_warehouse_id', $validated['to_warehouse_id'])
+            ->where('created_at', '>=', now()->subMinutes(10))
+            ->latest('id')
+            ->first();
+        if (! $existing) {
+            return null;
+        }
+
+        $sig = fn ($rows) => collect($rows)
+            ->map(fn ($r) => (int) $r['product_id'].':'.round((float) $r['quantity'], 4).':'.(int) ($r['from_rak_id'] ?? 0).':'.(int) ($r['to_rak_id'] ?? 0))
+            ->sort()->values()->all();
+
+        $existingRows = $existing->stockTransferItem->map(fn ($i) => [
+            'product_id' => $i->product_id, 'quantity' => $i->quantity,
+            'from_rak_id' => $i->from_rak_id, 'to_rak_id' => $i->to_rak_id,
+        ]);
+
+        return $sig($existingRows) === $sig($validated['items']) ? $existing : null;
     }
 
     /**

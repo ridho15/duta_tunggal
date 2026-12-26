@@ -360,6 +360,9 @@ class QuotationApiController extends Controller
      */
     public function show(int $id): JsonResponse
     {
+        // Detail dokumen hanya untuk peran yang boleh membuka halamannya (audit keamanan 24 Des 2026)
+        abort_unless(\App\Support\Access::isSuper(auth()->user()) || \App\Support\Access::allowsAnyOnPage('penjualan.quotations', auth()->user()), 403,
+            'Anda tidak memiliki akses ke dokumen ini. Solusi: minta Owner mencentang halamannya di Peran & Hak Akses.');
         try {
             $quotation = Quotation::with([
                 'customer',

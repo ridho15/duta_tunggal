@@ -68,7 +68,7 @@ class TransactionImport
     /**
      * @return array{created: array<int, array{ref: string, number: string, url: string}>, errors: array<int, string>}
      */
-    public static function import(string $page, string $path): array
+    public static function import(string $page, string|\Illuminate\Http\UploadedFile $path): array
     {
         $def = self::definition($page);
         try {

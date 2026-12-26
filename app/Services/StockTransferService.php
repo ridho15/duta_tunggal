@@ -109,6 +109,25 @@ class StockTransferService
                 ->where('from_model_id', $lockedTransfer->id)
                 ->get();
 
+            // Barang yang sudah diterima lalu terjual/terpakai di gudang tujuan: void akan membuat stok minus (audit 24 Des 2026).
+            // Hitung bersih per gudang & barang (gudang transit menerima lalu mengeluarkan: bersih 0).
+            foreach ($movements->groupBy(fn ($m) => $m->warehouse_id.'|'.$m->product_id) as $group) {
+                $first = $group->first();
+                $needed = (float) $group->sum(fn ($m) => ($m->type === 'transfer_in' ? 1 : ($m->type === 'transfer_out' ? -1 : 0)) * abs((float) $m->quantity));
+                if ($needed <= 0.0001) {
+                    continue;
+                }
+                $stock = \App\Models\InventoryStock::query()->where('warehouse_id', $first->warehouse_id)->where('product_id', $first->product_id);
+                $free = (float) (clone $stock)->sum('qty_available') - (float) (clone $stock)->sum('qty_reserved');
+                if ($free + 0.0001 < $needed) {
+                    $wh = \App\Models\Warehouse::find($first->warehouse_id)?->name ?? 'gudang tujuan';
+                    $sku = \App\Models\Product::find($first->product_id)?->sku ?? '#'.$first->product_id;
+                    throw ValidationException::withMessages([
+                        'status' => "Void ditolak: stok bebas {$sku} di {$wh} tinggal {$free}, padahal mutasi ini memasukkan {$needed}. Barangnya sudah terpakai. Solusi: buat mutasi balik atau penyesuaian stok, bukan void.",
+                    ]);
+                }
+            }
+
             foreach ($movements as $movement) {
                 $movement->delete();
             }
