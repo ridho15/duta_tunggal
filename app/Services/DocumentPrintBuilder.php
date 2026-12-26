@@ -20,9 +20,9 @@ use Carbon\Carbon;
  */
 class DocumentPrintBuilder
 {
-    public const DEFAULT_COMPANY_NAME = 'PT DUTA TUNGGAL';
+    public const DEFAULT_COMPANY_NAME = 'Daya Teknik Medika';
 
-    public const DEFAULT_COMPANY_EMAIL = 'admdt123@gmail.com';
+    public const DEFAULT_COMPANY_EMAIL = '';
 
     public const WATERMARK_DRAFT = 'DRAFT';
 

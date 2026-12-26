@@ -455,7 +455,7 @@ class StockOpnameController extends Controller
             $handle = fopen('php://output', 'w');
             fprintf($handle, chr(0xEF).chr(0xBB).chr(0xBF)); // BOM UTF-8
 
-            fputcsv($handle, ['REKAPITULASI HASIL STOCK OPNAME - CV. DUTA TUNGGAL']);
+            fputcsv($handle, ['REKAPITULASI HASIL STOCK OPNAME - DAYA TEKNIK MEDIKA']);
             fputcsv($handle, ['Nomor Opname', $opname->opname_number]);
             fputcsv($handle, ['Tanggal', Carbon::parse($opname->opname_date)->format('d/m/Y')]);
             fputcsv($handle, ['Gudang', $opname->warehouse?->name ?? '-']);

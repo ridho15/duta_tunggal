@@ -41,7 +41,7 @@ class ConsolidateDuplicateMasterEntitiesCommand extends Command
         $apply = (bool) $this->option('apply');
 
         $this->info('================================================================');
-        $this->info('  KONSOLIDASI MASTER DATA GANDA (DUTA TUNGGAL ERP)');
+        $this->info('  KONSOLIDASI MASTER DATA GANDA (TOKO178 ERP)');
         $this->info('  Mode: ' . ($apply ? 'APPLY (Perubahan akan disimpan permanen)' : 'DRY-RUN (Tidak ada perubahan yang disimpan)'));
         $this->info('================================================================');
 
