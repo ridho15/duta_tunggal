@@ -24,6 +24,8 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 
     @stack('styles')
+    {{-- Escape teks dari server sebelum disisipkan lewat innerHTML (cegah XSS dari nama customer/produk, audit 24 Des 2026) --}}
+    <script>window.esc = v => v == null ? '' : String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));</script>
 </head>
 <body class="bg-[#f6f7f8] text-[#111827] min-h-full font-sans antialiased">
     <div class="min-h-screen flex flex-col">

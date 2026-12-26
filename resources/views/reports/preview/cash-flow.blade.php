@@ -85,6 +85,9 @@
             </p>
         </div>
 
+        @if (! empty($report['error']))
+            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800" role="alert">{{ $report['error'] }}</div>
+        @else
         {{-- Summary Cards --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3.5 no-print">
             <div class="bg-white rounded-xl border border-gray-200 p-4 shadow-2xs flex flex-col justify-between">
@@ -220,6 +223,7 @@
             </div>
         </div>
 
+        @endif
     </main>
 
 </body>

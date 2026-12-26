@@ -347,6 +347,19 @@ class DeliveryOrderController extends Controller
 
         try {
             $createdOrders = DB::transaction(function () use ($saleOrder, $itemsPayload) {
+                // Dua "Buat DO" bersamaan tidak boleh melebihi sisa qty SO: kunci SO lalu hitung ulang sisa (audit 24 Des 2026).
+                SaleOrder::whereKey($saleOrder->getKey())->lockForUpdate()->first();
+                $fresh = $this->deliveryProgressService->forSaleOrder($saleOrder->fresh());
+                foreach ($itemsPayload as $row) {
+                    $want = collect($row['warehouses'] ?? [])->sum(fn ($q) => (float) $q);
+                    $left = (float) ($fresh['items'][(int) $row['item_id']]['available'] ?? 0);
+                    if ($want > $left + 0.0001) {
+                        throw \Illuminate\Validation\ValidationException::withMessages([
+                            'items' => "Sisa kuantitas item SO #{$row['item_id']} tinggal {$left}, kemungkinan baru saja dipakai DO lain. Muat ulang halaman lalu buat DO dengan sisa yang ada.",
+                        ]);
+                    }
+                }
+
                 // Temukan gudang pertama yang memiliki alokasi
                 $firstWarehouseId = null;
                 foreach ($itemsPayload as $itemData) {
@@ -386,7 +399,8 @@ class DeliveryOrderController extends Controller
                     $doi = DeliveryOrderItem::create([
                         'delivery_order_id' => $deliveryOrder->id,
                         'sale_order_item_id' => $itemData['item_id'],
-                        'product_id' => $itemData['product_id'],
+                        // Barang selalu dari baris SO, bukan dari isian browser (audit 24 Des 2026)
+                        'product_id' => $saleOrder->saleOrderItem()->whereKey($itemData['item_id'])->value('product_id') ?? $itemData['product_id'],
                         'quantity' => $totalItemQty,
                     ]);
 
