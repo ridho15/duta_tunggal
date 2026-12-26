@@ -285,7 +285,7 @@ class StockOpnameController extends Controller
                 ->with('error', 'Hasil hitung hanya bisa diunggah saat sesi berstatus Sedang Dihitung. Solusi: klik "Hitung Ulang" bila sesi sudah selesai.');
         }
 
-        $result = $sheet->import($opname, $request->file('file')->getRealPath());
+        $result = $sheet->import($opname, $request->file('file'));   // bukan getRealPath(): file sementara tanpa ekstensi tidak bisa dibaca (26 Des 2026)
         if ($result['errors'] !== []) {
             $shown = array_slice($result['errors'], 0, 10);
             $more = count($result['errors']) - count($shown);

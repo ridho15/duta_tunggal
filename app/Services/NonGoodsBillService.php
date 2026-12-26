@@ -177,7 +177,7 @@ class NonGoodsBillService
      *
      * @return array{created: array<int, string>, errors: array<int, string>}
      */
-    public function import(string $path, User $user): array
+    public function import(string|\Illuminate\Http\UploadedFile $path, User $user): array
     {
         try {
             $rows = Excel::toArray(new class {}, $path)[0] ?? [];

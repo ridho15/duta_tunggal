@@ -143,7 +143,7 @@ class NonGoodsBillController extends Controller
             'file.required' => 'Pilih file Excel.',
             'file.mimes' => 'File harus .xlsx, .xls, atau .csv.',
         ]);
-        $result = $this->service->import($request->file('file')->getRealPath(), Auth::user());
+        $result = $this->service->import($request->file('file'), Auth::user());
         if ($result['errors'] !== []) {
             return back()->with('error', 'Import dibatalkan, tidak ada yang disimpan. Perbaiki baris berikut lalu unggah ulang.')
                 ->with('import_errors', array_slice($result['errors'], 0, 50));

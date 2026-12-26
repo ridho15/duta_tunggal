@@ -129,7 +129,7 @@ class DataTransferController extends Controller
             'file.max' => 'File lebih dari 10 MB. Solusi: pecah menjadi beberapa file.',
         ]);
 
-        $result = TransactionImport::import($page, $request->file('file')->getRealPath());
+        $result = TransactionImport::import($page, $request->file('file'));
         if ($result['errors'] !== []) {
             return redirect()->route('data-transfer.import-doc', $page)
                 ->with('import_errors', $result['errors'])
