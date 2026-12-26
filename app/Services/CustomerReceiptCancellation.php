@@ -40,6 +40,19 @@ class CustomerReceiptCancellation
             return 'Penerimaan tanpa rincian item tidak dapat dibatalkan otomatis; hubungi akuntansi.';
         }
 
+        // Faktur yang sudah dibatalkan / punya Nota Kredit terbit: membatalkan penerimaan akan menghidupkan lagi
+        // piutang faktur itu (audit 24 Des 2026). Batalkan Nota Kreditnya dulu.
+        $invoiceIds = $items->pluck('invoice_id')->filter()->unique();
+        if ($invoiceIds->isNotEmpty()) {
+            $locked = \App\Models\Invoice::query()->whereIn('id', $invoiceIds)
+                ->where(fn ($q) => $q->where('status', 'cancelled')
+                    ->orWhereHas('creditNotes', fn ($c) => $c->where('status', \App\Models\CreditNote::STATUS_ISSUED)))
+                ->pluck('invoice_number');
+            if ($locked->isNotEmpty()) {
+                return 'Faktur '.$locked->implode(', ').' sudah dibatalkan atau punya Nota Kredit terbit, jadi penerimaan ini tidak bisa dibatalkan otomatis. Solusi: batalkan Nota Kreditnya dulu, atau koreksi lewat akuntansi.';
+            }
+        }
+
         $hasDeposit = $items->contains(fn ($item) => strtolower((string) $item->method) === 'deposit')
             || strtolower((string) $receipt->payment_method) === 'deposit'
             || (float) $receipt->overpayment_amount > 0
@@ -302,7 +315,7 @@ class CustomerReceiptCancellation
             $ar->save();
 
             $invoice = $ar->invoice;
-            if ($invoice) {
+            if ($invoice && $invoice->status !== 'cancelled') {
                 $invoice->update(['status' => $ar->paid > 0 ? 'partially_paid' : 'unpaid']);
 
                 if ($ar->remaining > 0 && ! $ar->ageingSchedule()->exists()) {

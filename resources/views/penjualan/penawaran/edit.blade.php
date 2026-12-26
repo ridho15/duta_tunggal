@@ -329,6 +329,7 @@
 
 {{-- Product dataset in JSON for JavaScript --}}
 <script>
+    window.__itemSeq = window.__itemSeq || 0;
     // Katalog hanya berisi produk yang sudah dipakai di form; produk lain dicari lewat AJAX (±29 ribu SKU tidak dikirim ke halaman).
     const productsCatalog = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
@@ -555,7 +556,7 @@
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
                             Catatan / Spesifikasi Khusus
                         </label>
-                        <input type="text" name="items[${idx}][notes]" value="${data.notes || ''}" placeholder="Garansi 1 tahun" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
+                        <input type="text" name="items[${idx}][notes]" value="${esc(data.notes || '')}" placeholder="Garansi 1 tahun" class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]">
                     </div>
                 </div>
 
@@ -573,7 +574,7 @@
                     <div>
                         <label class="block text-[11px] font-bold text-gray-700 mb-1">Satuan</label>
                         <div class="py-2 px-3 text-xs text-center font-bold text-gray-600 bg-gray-50 border border-gray-200 rounded-xl">
-                            <span id="uom_${idx}">${data.uom || 'PCS'}</span>
+                            <span id="uom_${idx}">${esc(data.uom || 'PCS')}</span>
                         </div>
                     </div>
 
@@ -612,6 +613,8 @@
             </div>
         `;
 
+        // Urutan input dicatat; baris baru tampil di atas, tapi disimpan sesuai urutan input (24 Des 2026).
+        card.dataset.seq = String(++window.__itemSeq);
         if (atTop && container.firstChild) {
             container.prepend(card);
         } else {
@@ -836,12 +839,12 @@
                      onclick="selectQuickProduct(${p.id})">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <span class="font-mono font-bold text-emerald-700 shrink-0">[${p.sku}]</span>
-                            <span class="truncate font-medium text-gray-900">${p.name}</span>
+                            <span class="font-mono font-bold text-emerald-700 shrink-0">[${esc(p.sku)}]</span>
+                            <span class="truncate font-medium text-gray-900">${esc(p.name)}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
-                        <span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-gray-100 text-gray-700 border border-gray-200">${p.uom || 'PCS'}</span>
+                        <span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-gray-100 text-gray-700 border border-gray-200">${esc(p.uom || 'PCS')}</span>
                         <span class="font-mono font-bold text-[#15803d]">Rp ${formatNumber(p.sell_price)}</span>
                     </div>
                 </div>
@@ -1059,6 +1062,16 @@
             addRow({}, true, false);
         @endif
         renumberItemRows();
+    });
+
+    // Barang disimpan sesuai urutan input (a, b, c ...), bukan urutan tampil (baris terbaru di atas),
+    // supaya SO, DO, Surat Jalan dan Invoice tercetak dengan urutan yang sama seperti saat diinput.
+    document.getElementById('quotationForm').addEventListener('submit', (e) => {
+        if (e.defaultPrevented) return;
+        const box = document.getElementById('itemsContainer');
+        [...box.children].filter((el) => el.dataset.seq)
+            .sort((a, b) => Number(a.dataset.seq) - Number(b.dataset.seq))
+            .forEach((el) => box.appendChild(el));
     });
 </script>
 @endsection

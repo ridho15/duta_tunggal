@@ -204,13 +204,16 @@ class PenerimaanBarangController extends Controller
 
         try {
             return DB::transaction(function () use ($request, $validated, $action) {
-                $purchaseOrder = PurchaseOrder::findOrFail($validated['purchase_order_id']);
+                // PO dikunci supaya dua GRN bersamaan tidak sama-sama lolos cek sisa qty PO.
+                $purchaseOrder = PurchaseOrder::lockForUpdate()->findOrFail($validated['purchase_order_id']);
 
                 if (! in_array($purchaseOrder->status, ['approved', 'partially_received'], true)) {
                     throw ValidationException::withMessages([
                         'purchase_order_id' => "Penerimaan barang hanya dapat diproses untuk Purchase Order yang telah disetujui (Approved) atau diterima sebagian. Status PO {$purchaseOrder->po_number} saat ini: '{$purchaseOrder->status}'.",
                     ]);
                 }
+
+                $this->assertItemsMatchPurchaseOrder($purchaseOrder, $validated['items']);
 
                 // Generate Nomor Penerimaan Resmi (GRN-YYYYMMDD-XXXX)
                 $receiptNumber = $this->receiptService->generateReceiptNumber();
@@ -434,6 +437,13 @@ class PenerimaanBarangController extends Controller
                     $fullNotes = $fullNotes ? $fullNotes . "\n" . trim($validated['notes']) : trim($validated['notes']);
                 }
 
+                $purchaseOrder = $penerimaan->purchase_order_id
+                    ? PurchaseOrder::lockForUpdate()->find($penerimaan->purchase_order_id)
+                    : null;
+                if ($purchaseOrder) {
+                    $this->assertItemsMatchPurchaseOrder($purchaseOrder, $validated['items'], $penerimaan->id);
+                }
+
                 $isDirectConfirm = ($action === 'save_and_confirm');
                 $receiptStatus = $isDirectConfirm ? 'completed' : 'draft';
 
@@ -521,6 +531,11 @@ class PenerimaanBarangController extends Controller
         if ($penerimaan->status === 'completed') {
             return redirect()->route('gudang.penerimaan.show', $penerimaan)
                 ->with('info', "Penerimaan barang ini sudah berstatus selesai/terkonfirmasi.");
+        }
+        // GRN yang sudah di-void tidak boleh dikonfirmasi lagi: stok & jurnal akan masuk dua kali (audit 24 Des 2026).
+        if ($penerimaan->status === 'cancelled') {
+            return redirect()->route('gudang.penerimaan.show', $penerimaan)
+                ->with('error', "Penerimaan barang ini sudah dibatalkan (void). Buat penerimaan baru dari PO bila barang memang diterima.");
         }
 
         if ($penerimaan->purchaseOrder && ! in_array($penerimaan->purchaseOrder->status, ['approved', 'partially_received'], true)) {
@@ -667,6 +682,60 @@ class PenerimaanBarangController extends Controller
     }
 
     /** Alasan hanya disimpan bila gudang terima memang berbeda dari tujuan PO (wajib diisi oleh FormRequest). */
+    /**
+     * Setiap baris GRN harus milik PO yang dipilih (baris PO dan produknya sama), dan total qty per baris PO
+     * tidak boleh melebihi sisa PO. Draf GRN yang sedang diubah ($receiptId) tidak dihitung sebagai sudah diterima.
+     */
+    private function assertItemsMatchPurchaseOrder(PurchaseOrder $purchaseOrder, array $items, ?int $receiptId = null): void
+    {
+        $poItems = PurchaseOrderItem::withoutGlobalScopes()
+            ->with('product')
+            ->where('purchase_order_id', $purchaseOrder->id)
+            ->whereNull('deleted_at')
+            ->get()
+            ->keyBy('id');
+
+        $totals = [];
+        foreach ($items as $index => $item) {
+            $poItem = $poItems->get((int) ($item['purchase_order_item_id'] ?? 0));
+            if (! $poItem) {
+                throw ValidationException::withMessages([
+                    "items.{$index}.purchase_order_item_id" => "Baris barang ke-" . ($index + 1) . " bukan bagian dari PO {$purchaseOrder->po_number}. Muat ulang form penerimaan dan pilih barang dari daftar PO tersebut.",
+                ]);
+            }
+            if ((int) $poItem->product_id !== (int) ($item['product_id'] ?? 0)) {
+                $productName = $poItem->product?->name ?? "Produk #{$poItem->product_id}";
+                throw ValidationException::withMessages([
+                    "items.{$index}.product_id" => "Produk pada baris ke-" . ($index + 1) . " tidak sama dengan barang di PO {$purchaseOrder->po_number} ({$productName}). Muat ulang form penerimaan supaya produk mengikuti baris PO.",
+                ]);
+            }
+
+            $qtyReceived = (float) ($item['qty_received'] ?? 0);
+            $totals[$poItem->id]['received'] = ($totals[$poItem->id]['received'] ?? 0) + $qtyReceived;
+            $totals[$poItem->id]['accepted'] = ($totals[$poItem->id]['accepted'] ?? 0)
+                + (isset($item['qty_accepted']) ? (float) $item['qty_accepted'] : $qtyReceived);
+            $totals[$poItem->id]['index'] ??= $index;
+        }
+
+        foreach ($totals as $poItemId => $total) {
+            $poItem = $poItems->get($poItemId);
+            $limit = OrderRequestQuantityLock::purchaseOrderItemReceiptLimit((int) $poItemId);
+            $ownQty = $receiptId
+                ? (float) PurchaseReceiptItem::where('purchase_receipt_id', $receiptId)->where('purchase_order_item_id', $poItemId)->sum('qty_accepted')
+                : 0.0;
+            $remaining = round((float) $limit['remaining_received'] + $ownQty, 4);
+
+            if (round($total['received'], 4) > $remaining || round($total['accepted'], 4) > $remaining) {
+                $productName = $poItem->product?->name ?? "Produk #{$poItem->product_id}";
+                $qty = rtrim(rtrim(number_format(max($total['received'], $total['accepted']), 4, ',', '.'), '0'), ',');
+                $sisa = rtrim(rtrim(number_format($remaining, 4, ',', '.'), '0'), ',');
+                throw ValidationException::withMessages([
+                    "items.{$total['index']}.qty_received" => "Qty diterima {$productName} ({$qty}) melebihi sisa PO {$purchaseOrder->po_number} yang belum diterima ({$sisa}). Kurangi qty sesuai sisa PO, atau minta bagian pembelian merevisi PO bila supplier mengirim lebih.",
+                ]);
+            }
+        }
+    }
+
     private function warehouseOverrideReason(?int $poWarehouseId, array $validated): ?string
     {
         $differs = PurchaseReceipt::differsFromPoWarehouse($poWarehouseId, collect($validated['items'])->pluck('warehouse_id')->all());

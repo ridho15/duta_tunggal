@@ -18,7 +18,10 @@ class AssetDepreciationService
     {
         try {
             DB::beginTransaction();
-            
+
+            // Proses ganda (klik dua kali) tidak boleh menyusutkan bulan yang sama dua kali: kunci aset dulu (audit 24 Des 2026).
+            Asset::whereKey($asset->id)->lockForUpdate()->first();
+
             // Check if depreciation already exists for this month
             $existing = AssetDepreciation::where('asset_id', $asset->id)
                 ->where('period_month', $date->month)
@@ -196,9 +199,10 @@ class AssetDepreciationService
             $depreciation->save();
             
             // Delete related journal entries
+            // Per baris (bukan hapus massal) supaya kunci periode Tutup Buku tetap diperiksa (audit 24 Des 2026)
             JournalEntry::where('source_type', AssetDepreciation::class)
                 ->where('source_id', $depreciation->id)
-                ->delete();
+                ->get()->each->delete();
             
             // Update asset
             $depreciation->asset->updateAccumulatedDepreciation();

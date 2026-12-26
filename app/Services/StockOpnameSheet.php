@@ -66,7 +66,7 @@ class StockOpnameSheet
      *
      * @return array{filled: int, skipped: int, added: int, hanging: int, errors: array<int, string>}
      */
-    public function import(StockOpname $opname, string $path): array
+    public function import(StockOpname $opname, string|\Illuminate\Http\UploadedFile $path): array
     {
         try {
             $rows = Excel::toArray(new class {}, $path)[0] ?? [];

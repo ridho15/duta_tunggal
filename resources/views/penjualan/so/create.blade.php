@@ -365,6 +365,7 @@
 
 <!-- Template Script & Interaktivitas Form -->
 <script>
+    window.__itemSeq = window.__itemSeq || 0;
     // Cache produk yang pernah dimuat (prefill dari server + hasil pencarian). Master produk TIDAK dikirim di halaman ini.
     const productsData = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
@@ -667,6 +668,8 @@
         `;
 
         const container = document.getElementById('itemsContainer');
+        // Urutan input dicatat; baris baru tampil di atas, tapi disimpan sesuai urutan input (24 Des 2026).
+        row.dataset.seq = String(++window.__itemSeq);
         if (atTop && container.firstChild) {
             container.prepend(row);
         } else {
@@ -964,8 +967,8 @@
         matches.slice(0, 25).forEach((p, index) => {
             const isHighlighted = index === quickHighlightedIndex;
             const stockBadge = p.free_stock > 0
-                ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Stok: ${p.free_stock} ${p.uom}</span>`
-                : `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Stok: 0 ${p.uom}</span>`;
+                ? `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Stok: ${p.free_stock} ${esc(p.uom)}</span>`
+                : `<span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Stok: 0 ${esc(p.uom)}</span>`;
 
             html += `
                 <div class="px-4 py-2.5 cursor-pointer flex items-center justify-between gap-3 text-xs transition ${isHighlighted ? 'bg-emerald-50/90 text-emerald-950 font-semibold' : 'hover:bg-gray-50 text-gray-800'}"
@@ -1244,6 +1247,16 @@
             createItemRow({}, true, false);
         @endif
         renumberItemRows();
+    });
+
+    // Barang disimpan sesuai urutan input (a, b, c ...), bukan urutan tampil (baris terbaru di atas),
+    // supaya SO, DO, Surat Jalan dan Invoice tercetak dengan urutan yang sama seperti saat diinput.
+    document.getElementById('soForm').addEventListener('submit', (e) => {
+        if (e.defaultPrevented) return;
+        const box = document.getElementById('itemsContainer');
+        [...box.children].filter((el) => el.dataset.seq)
+            .sort((a, b) => Number(a.dataset.seq) - Number(b.dataset.seq))
+            .forEach((el) => box.appendChild(el));
     });
 </script>
 @endsection

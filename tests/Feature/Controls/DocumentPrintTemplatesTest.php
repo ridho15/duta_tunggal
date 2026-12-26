@@ -243,3 +243,34 @@ it('rute /pdf/credit-note dan /pdf/customer-receipt: PDF untuk yang berizin view
     test()->actingAs($outsider)->get(route('pdf-stream', ['type' => 'credit-note', 'id' => $cn->id]))->assertForbidden();
     test()->actingAs($outsider)->get(route('pdf-stream', ['type' => 'customer-receipt', 'id' => $receipt->id]))->assertForbidden();
 });
+
+it('Invoice (Ko Handy 18 Des 2026): nama perusahaan tidak dobel di samping logo, email kop admdt123@gmail.com, "NPWP: nomor" tidak terpotong, tempo = kredit term customer', function () {
+    $ctx = tpContext();
+    [$invoice] = ctlCreditInvoice($ctx);
+    $ctx['customer']->update(['tempo_kredit' => 45]);
+
+    $html = view('pdf.sale-order-invoice', ['invoice' => $invoice->fresh(['invoiceItem.product'])])->render();
+
+    expect($html)->toContain('logo_duta_tunggal.png')
+        ->not->toContain('<div class="company">')
+        ->toContain('<span class="nowrap">Email: admdt123@gmail.com</span>')
+        ->toContain('<span class="nowrap">NPWP: 01.234.567.8-201.000</span>')
+        ->toContain('(tempo 45 hari)')
+        ->not->toContain('admin@dutatunggal.co.id');
+
+    // Customer tanpa kredit term: tempo dari selisih tanggal invoice dan jatuh tempo.
+    $ctx['customer']->update(['tempo_kredit' => 0]);
+    $invoice->forceFill(['invoice_date' => '2026-12-01', 'due_date' => '2026-12-15'])->saveQuietly();
+    $doc = app(\App\Services\DocumentPrintBuilder::class)->invoice($invoice->fresh());
+    expect($doc['terms'][0])->toBe('Pembayaran paling lambat pada tanggal jatuh tempo (tempo 14 hari).');
+});
+
+it('pengaturan email kop lama diganti ke admdt123@gmail.com; email lain yang diatur admin tidak diubah', function () {
+    \App\Models\AppSetting::set('company_email', 'admin@dutatunggal.co.id');
+    (require database_path('migrations/2026_12_18_090000_update_company_email_admdt.php'))->up();
+    expect(\App\Models\AppSetting::get('company_email'))->toBe('admdt123@gmail.com');
+
+    \App\Models\AppSetting::set('company_email', 'keuangan@contoh.test');
+    (require database_path('migrations/2026_12_18_090000_update_company_email_admdt.php'))->up();
+    expect(\App\Models\AppSetting::get('company_email'))->toBe('keuangan@contoh.test');
+});

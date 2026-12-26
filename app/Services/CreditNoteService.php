@@ -561,16 +561,59 @@ class CreditNoteService
             ->sum("credit_note_items.{$column}");
     }
 
-    /** Biaya pengiriman invoice yang belum dikreditkan. */
+    /**
+     * Biaya pengiriman invoice yang belum dikreditkan: biaya lain lama (other_fee) + ongkir baru (shipping_dpp + shipping_tax).
+     * other_fee_amount Nota Kredit menyimpan gabungan ketiganya; pembagiannya ke akun ada di shippingComponents().
+     */
     public function creditableShipping(Invoice $invoice): float
     {
         $creditedFee = (float) CreditNote::query()->where('invoice_id', $invoice->id)->whereIn('status', [CreditNote::STATUS_DRAFT, CreditNote::STATUS_ISSUED])->sum('other_fee_amount');
-        $baseFee = (float) ($invoice->other_fee_total ?? 0);
-        if ($baseFee <= 0 && (float) ($invoice->shipping_cost ?? 0) > 0) {
-            $baseFee = (float) $invoice->shipping_cost;
-        }
+        $baseFee = array_sum($this->invoiceShippingParts($invoice));
 
         return max(0.0, round($baseFee - $creditedFee, 2));
+    }
+
+    /** @return array{other_fee: float, dpp: float, tax: float} */
+    private function invoiceShippingParts(Invoice $invoice): array
+    {
+        return [
+            'other_fee' => round(max(0.0, (float) ($invoice->other_fee_total ?? 0)), 2),
+            'dpp' => round(max(0.0, (float) ($invoice->shipping_dpp ?? 0)), 2),
+            'tax' => round(max(0.0, (float) ($invoice->shipping_tax ?? 0)), 2),
+        ];
+    }
+
+    /**
+     * Bagi biaya pengiriman Nota Kredit ke komponen invoice (biaya lain / DPP ongkir / PPN ongkir) secara proporsional;
+     * sisa pembulatan masuk komponen terakhir yang bernilai agar jumlahnya tepat sama dengan biaya Nota Kredit.
+     *
+     * @return array{other_fee: float, dpp: float, tax: float}
+     */
+    private function shippingComponents(Invoice $invoice, float $fee): array
+    {
+        $parts = $this->invoiceShippingParts($invoice);
+        $base = array_sum($parts);
+        if ($fee <= self::EPS) {
+            return ['other_fee' => 0.0, 'dpp' => 0.0, 'tax' => 0.0];
+        }
+        if ($base <= self::EPS) {
+            // Invoice tanpa komponen ongkir tercatat (data lama): perlakukan sebagai biaya lain seperti sebelumnya
+            return ['other_fee' => round($fee, 2), 'dpp' => 0.0, 'tax' => 0.0];
+        }
+
+        $out = [];
+        $allocated = 0.0;
+        $lastKey = null;
+        foreach ($parts as $key => $value) {
+            $out[$key] = round($fee * $value / $base, 2);
+            $allocated += $out[$key];
+            if ($value > 0) {
+                $lastKey = $key;
+            }
+        }
+        $out[$lastKey] = round($out[$lastKey] + round($fee, 2) - round($allocated, 2), 2);
+
+        return $out;
     }
 
     /**
@@ -623,8 +666,16 @@ class CreditNoteService
         foreach ($returnByAccount as $row) {
             $push($row['coa'], $netSales ? 'Nota Kredit - Retur mengurangi Penjualan (net sales)' : 'Nota Kredit - Retur/Koreksi Penjualan', $row['amount'], 0, $netSales ? 'Akun Penjualan' : 'Akun Retur Penjualan');
         }
-        $push($vatCoa, 'Nota Kredit - Pembalikan PPn Keluaran', (float) $creditNote->tax_amount, 0, 'Akun PPN Keluaran');
-        $push($shipCoa, 'Nota Kredit - Pembalikan Biaya Pengiriman', (float) $creditNote->other_fee_amount, 0, 'Akun Biaya Pengiriman');
+        // Ongkir dibalik ke akun yang dikredit saat invoice diposting (InvoiceObserver::postSalesInvoice):
+        // biaya lain lama → akun Biaya Pengiriman; DPP ongkir baru → akun penjualan barang pertama; PPN ongkir → PPN Keluaran.
+        $ship = $this->shippingComponents($invoice, (float) $creditNote->other_fee_amount);
+        if ($ship['dpp'] > 0) {
+            $firstProduct = $invoice->invoiceItem()->with('product.salesCoa')->orderBy('id')->first()?->product;
+            $shipRevenueCoa = ($firstProduct?->salesCoa?->exists ? $firstProduct->salesCoa : null) ?? $revenueDefault;
+            $push($shipRevenueCoa, 'Nota Kredit - Pembalikan Pendapatan Ongkos Kirim', $ship['dpp'], 0, 'Akun Penjualan untuk ongkos kirim');
+        }
+        $push($vatCoa, 'Nota Kredit - Pembalikan PPn Keluaran', round((float) $creditNote->tax_amount + $ship['tax'], 2), 0, 'Akun PPN Keluaran');
+        $push($shipCoa, 'Nota Kredit - Pembalikan Biaya Pengiriman', $ship['other_fee'], 0, 'Akun Biaya Pengiriman');
         $push($arCoa, 'Nota Kredit - Pengurangan Piutang', 0, $applyToAr, 'Akun Piutang Dagang');
         if ($toDeposit > self::EPS) {
             $push($this->depositCoa($invoice), 'Nota Kredit - Kelebihan Bayar ke Deposit Customer', 0, $toDeposit, 'Akun Deposit Customer');

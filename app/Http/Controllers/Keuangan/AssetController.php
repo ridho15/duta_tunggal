@@ -350,9 +350,10 @@ class AssetController extends Controller
             $code = $asset->code;
 
             // Bersihkan jurnal perolehan aset dari Buku Besar agar tidak tertinggal fiktif di GL
+            // Per baris (bukan hapus massal) supaya kunci periode Tutup Buku tetap diperiksa (audit 24 Des 2026)
             \App\Models\JournalEntry::where('source_type', 'App\Models\Asset')
                 ->where('source_id', $asset->id)
-                ->delete();
+                ->get()->each->delete();
 
             $asset->delete();
 

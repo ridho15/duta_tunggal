@@ -50,6 +50,9 @@
                    class="w-full px-3 py-2 text-xs font-mono font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] text-gray-800">
         </div>
 
+        <input type="hidden" name="suggested_number" value="{{ $suggestedNumber }}">
+        @error('opname_number')<p class="-mt-3 text-xs text-rose-600">{{ $message }}</p>@enderror
+
         {{-- Tanggal Opname --}}
         <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">
@@ -68,6 +71,7 @@
                 Gudang <span class="text-rose-500">*</span>
             </label>
             <x-searchable-select name="warehouse_id" :options="collect($warehouses)->map(fn ($wh) => ['id' => $wh->id, 'label' => $wh->name . ' (' . ($wh->kode ?? 'WH') . ')'])->values()" :value="old('warehouse_id')" placeholder="Pilih gudang" :required="true" size="sm" />
+            <p class="mt-1 text-[11px] text-gray-500">{{ $warehouses->count() }} gudang aktif. Geser daftar ke bawah atau ketik kode/nama untuk mencari. Gudang nonaktif tidak ditampilkan.</p>
         </div>
 
         {{-- Catatan --}}

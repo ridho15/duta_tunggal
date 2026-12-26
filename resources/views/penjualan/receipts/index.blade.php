@@ -137,6 +137,15 @@
                 <x-searchable-select name="cabang_id" :options="collect($cabangs)->map(fn ($c) => ['id' => $c->id, 'label' => $c->nama])->values()" :value="$cabangId" placeholder="Semua Cabang" size="sm" :auto-submit="true" />
             </div>
 
+            @if ($tab === 'titip')
+            <div class="w-full sm:w-52">
+                <select name="sisa" onchange="this.form.submit()" class="w-full py-2 px-3 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d]">
+                    <option value="">Semua titip dana</option>
+                    <option value="ada" {{ $sisa === 'ada' ? 'selected' : '' }}>Masih ada sisa (belum terpakai)</option>
+                    <option value="habis" {{ $sisa === 'habis' ? 'selected' : '' }}>Sudah terpakai habis / batal</option>
+                </select>
+            </div>
+            @else
             <div class="w-full sm:w-44">
                 <select name="payment_method" class="w-full py-2 px-3 text-xs border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#15803d]">
                     <option value="">Semua Metode</option>
@@ -147,11 +156,15 @@
                     <option value="Deposit" {{ $paymentMethod === 'Deposit' ? 'selected' : '' }}>Deposit Pelanggan</option>
                 </select>
             </div>
+            @endif
 
             <div class="flex items-center gap-2">
                 <button type="submit" class="px-4 py-2 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-xl transition">
                     Filter
                 </button>
+                @if ($tab === 'titip')
+                    @include('partials.excel-button', ['route' => 'penjualan.receipts.titip.excel'])
+                @endif
                 @if($search || $cabangId || $paymentMethod || $tab !== 'semua')
                     <a href="{{ route('penjualan.receipts.index') }}" class="px-3 py-2 text-gray-500 hover:text-gray-800 text-xs font-medium">
                         Reset
@@ -167,6 +180,7 @@
         $depositCancellation = app(\App\Services\DepositCancellation::class);
         $isDepositApprover = \App\Services\DepositCancellation::isApprover(auth()->user());
     @endphp
+    <p class="text-xs text-gray-600">Total sisa titip dana belum terpakai (sesuai filter): <span class="font-bold text-[#15803d]">{{ \App\Helpers\MoneyHelper::rupiah($depositRemainingTotal ?? 0) }}</span></p>
     <div x-data="{ cancelDep: null }" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">

@@ -15,12 +15,8 @@ class DeleteUserForm extends Component
      */
     public function deleteUser(Logout $logout): void
     {
-        $this->validate([
-            'password' => ['required', 'string', 'current_password'],
-        ]);
-
-        tap(Auth::user(), $logout(...))->delete();
-
-        $this->redirect('/', navigate: true);
+        // Akun ERP tidak boleh menghapus dirinya sendiri: jejak transaksi & audit menunjuk ke user, dan Owner terakhir bisa hilang.
+        // Penghapusan/penonaktifan lewat Pengaturan > Pengguna oleh Owner/admin (audit keamanan 24 Des 2026).
+        $this->addError('password', 'Akun tidak dapat dihapus sendiri. Solusi: minta Owner atau admin menonaktifkan akun Anda di Pengaturan > Pengguna.');
     }
 }
