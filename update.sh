@@ -201,7 +201,7 @@ echo -e "----------------------------------------------------------------"
 
 # Step 1: Maintenance Mode
 log_step "[1/8] Mengaktifkan Maintenance Mode"
-if run_artisan down --retry=60 --secret="dt-deploy-bypass-$(date +%s)" 2>/dev/null; then
+if run_artisan down --retry=60 --secret="dt-deploy-$(head -c 16 /dev/urandom | od -An -tx1 | tr -d ' \n')" 2>/dev/null; then
     IN_MAINTENANCE=true
     log_info "Aplikasi berada dalam mode pemeliharaan."
 else

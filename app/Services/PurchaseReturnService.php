@@ -600,6 +600,25 @@ class PurchaseReturnService
     }
 
     /**
+     * Qty yang sudah diretur dari satu baris GRN oleh retur gudang aktif (bukan ditolak).
+     * Retur QC tidak dihitung: qty ditolak QC sudah tidak termasuk qty_accepted, jadi tidak boleh mengurangi sisa retur lagi.
+     */
+    public function returnedQuantityForReceiptItem(int $receiptItemId, ?int $exceptReturnId = null): float
+    {
+        return (float) PurchaseReturnItem::query()
+            ->where('purchase_receipt_item_id', $receiptItemId)
+            ->when($exceptReturnId, fn ($q) => $q->where('purchase_return_id', '!=', $exceptReturnId))
+            ->whereHas('purchaseReturn', function ($q) {
+                $q->withoutGlobalScopes()
+                    ->whereNull('deleted_at')
+                    ->where('status', '!=', 'rejected')
+                    ->whereNull('quality_control_id')
+                    ->whereNull('failed_qc_action');
+            })
+            ->sum('qty_returned');
+    }
+
+    /**
      * Qty retur gudang yang disetujui SEBELUM GRN ditagih (jurnal ke 2100.10, bukan ke hutang) untuk satu baris GRN.
      * Qty ini tidak boleh ikut difakturkan.
      */
@@ -929,11 +948,15 @@ class PurchaseReturnService
      */
     public function approve(PurchaseReturn $purchaseReturn, array $data = []): bool
     {
-        if (!in_array($purchaseReturn->status, ['draft', 'pending_approval'])) {
-            throw new \Exception('Retur pembelian hanya bisa disetujui saat statusnya draft atau menunggu persetujuan.');
-        }
-
         DB::transaction(function () use ($purchaseReturn, $data) {
+            // Kunci baris & cek ulang status di dalam transaksi: klik ganda tidak boleh memotong stok dan hutang dua kali.
+            $lockedStatus = PurchaseReturn::withoutGlobalScopes()->whereKey($purchaseReturn->id)->lockForUpdate()->value('status');
+            if (! in_array($lockedStatus, ['draft', 'pending_approval'], true)) {
+                throw new \Exception('Retur pembelian hanya bisa disetujui saat statusnya draft atau menunggu persetujuan. '
+                    . 'Status saat ini: ' . ($lockedStatus ?? 'tidak ditemukan') . '. Muat ulang halaman untuk melihat status terbaru.');
+            }
+            $purchaseReturn->status = $lockedStatus;
+
             $purchaseReturn->update([
                 'status' => 'approved',
                 'approved_by' => Auth::id(),

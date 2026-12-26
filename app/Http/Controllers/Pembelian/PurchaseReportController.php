@@ -42,11 +42,9 @@ class PurchaseReportController extends Controller
 
         // Query data terpaginasi
         $query = $this->purchaseReportService->query($filters, Auth::user());
+        // Ringkasan KPI dihitung di SQL (tidak memuat semua PO ke memori)
+        $summary = $this->purchaseReportService->summaryFromQuery($query);
         $records = $query->paginate(20)->withQueryString();
-
-        // Ringkasan KPI dan data agregat
-        $payload = $this->purchaseReportService->pdfPayload($filters, Auth::user());
-        $summary = $payload['summary'] ?? [];
 
         $suppliers = Supplier::orderBy('perusahaan')->get(['id', 'code', 'perusahaan']);
 
