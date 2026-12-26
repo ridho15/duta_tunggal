@@ -13,6 +13,10 @@
         availableReceipts: [],
         selectedReceiptIds: {{ json_encode(array_map('intval', (array)old('purchase_receipts', ($receiptId ? [$receiptId] : [])))) }},
         items: [],
+        receiptError: '',
+        currencyCode: 'IDR',
+        currencySymbol: 'Rp',
+        exchangeRate: 1,
         // Biaya dari supplier per baris (landed cost v2 Step 1): masuk_hpp = diserap ke HPP barang invoice
         fees: {{ json_encode(collect(old('fees', []))->values()->map(fn ($f, $i) => ['key' => $i + 1, 'name' => (string) ($f['name'] ?? ''), 'amount' => (float) ($f['amount'] ?? 0) ?: '', 'masuk_hpp' => filter_var($f['masuk_hpp'] ?? true, FILTER_VALIDATE_BOOLEAN)])->all()) }},
         feeSeq: 100,
@@ -42,6 +46,10 @@
             this.selectedSupplierId = supplierId;
             this.selectedReceiptIds = [];
             this.items = [];
+            this.receiptError = '';
+            this.currencyCode = 'IDR';
+            this.currencySymbol = 'Rp';
+            this.exchangeRate = 1;
             if (supplierId) {
                 this.loadAvailableReceipts(supplierId);
             } else {
@@ -51,26 +59,35 @@
 
         async loadAvailableReceipts(supplierId) {
             this.loadingReceipts = true;
+            this.receiptError = '';
             try {
-                const res = await fetch(`{{ url('pembelian/invoice-available-receipts') }}/${supplierId}`);
-                const data = await res.json();
-                if (data.success) {
-                    this.availableReceipts = data.receipts;
-                    this.supplierDetails = data.supplier;
-                    if (data.supplier && data.supplier.tempo_hutang) {
-                        const days = parseInt(data.supplier.tempo_hutang) || 30;
-                        const d = new Date(this.invoiceDate);
-                        d.setDate(d.getDate() + days);
-                        this.dueDate = d.toISOString().split('T')[0];
-                    }
+                const res = await fetch(`{{ url('pembelian/invoice-available-receipts') }}/${supplierId}`, {
+                    headers: { 'Accept': 'application/json' },
+                });
+                const data = await res.json().catch(() => null);
+                if (!res.ok || !data?.success) {
+                    this.availableReceipts = [];
+                    this.items = [];
+                    this.receiptError = data?.message || 'Daftar GRN belum dapat dimuat saat ini. Coba muat ulang halaman atau hubungi admin bila berlanjut.';
+                    return;
+                }
+                this.availableReceipts = data.receipts || [];
+                this.supplierDetails = data.supplier;
+                if (data.supplier && data.supplier.tempo_hutang) {
+                    const days = parseInt(data.supplier.tempo_hutang) || 30;
+                    const d = new Date(this.invoiceDate);
+                    d.setDate(d.getDate() + days);
+                    this.dueDate = d.toISOString().split('T')[0];
+                }
 
-                    // Jika ada default receipt terpilih
-                    if (this.selectedReceiptIds.length > 0) {
-                        this.loadReceiptDetails();
-                    }
+                // Jika ada default receipt terpilih
+                if (this.selectedReceiptIds.length > 0) {
+                    this.loadReceiptDetails();
                 }
             } catch (err) {
-                console.error('Failed to load receipts:', err);
+                this.availableReceipts = [];
+                this.items = [];
+                this.receiptError = 'Daftar GRN gagal dimuat karena gangguan koneksi. Periksa koneksi Anda lalu pilih pemasok ulang.';
             } finally {
                 this.loadingReceipts = false;
             }
@@ -90,10 +107,15 @@
         async loadReceiptDetails() {
             if (this.selectedReceiptIds.length === 0) {
                 this.items = [];
+                this.receiptError = '';
+                this.currencyCode = 'IDR';
+                this.currencySymbol = 'Rp';
+                this.exchangeRate = 1;
                 return;
             }
 
             this.loadingItems = true;
+            this.receiptError = '';
             try {
                 const queryParams = this.selectedReceiptIds.map(id => `receipt_ids[]=${id}`).join('&');
                 const res = await fetch(`{{ route('pembelian.invoices.receipt-details') }}?${queryParams}`);
@@ -113,8 +135,24 @@
                         };
                     });
                 }
+                this.currencyCode = json.data.currency_code || 'IDR';
+                this.currencySymbol = json.data.currency_symbol || 'Rp';
+                this.exchangeRate = parseFloat(json.data.exchange_rate) || 1;
+                this.items = (json.data.invoice_items || []).map(item => {
+                    return {
+                        product_id: item.product_id,
+                        product_name: item.product_name,
+                        sku: item.sku,
+                        uom: item.uom,
+                        quantity: parseFloat(item.quantity) || 0,
+                        po_price: parseFloat(item.po_price) || 0,
+                        price: parseFloat(item.price) || parseFloat(item.po_price) || 0,
+                        tax_rate: parseFloat(item.tax_rate) || 0,
+                    };
+                });
             } catch (err) {
-                console.error('Failed to load receipt items:', err);
+                this.items = [];
+                this.receiptError = 'Rincian barang GRN gagal dimuat karena gangguan koneksi. Silakan centang ulang GRN atau muat ulang halaman.';
             } finally {
                 this.loadingItems = false;
             }
@@ -159,10 +197,31 @@
             return this.finalDpp() + this.finalPpn() + this.feeTotal();
         },
 
-        parseRupiah(val) {
-            if (!val) return 0;
-            const clean = String(val).replace(/[^0-9]/g, '');
-            return clean ? parseInt(clean, 10) : 0;
+        parseInputPrice(val) {
+            if (val === null || val === undefined) return 0;
+            const cleaned = String(val).replace(/[^0-9.,]/g, '').trim();
+            if (!cleaned) return 0;
+            const hasComma = cleaned.includes(',');
+            const hasDot = cleaned.includes('.');
+            let normalized = cleaned;
+            if (hasComma && hasDot) {
+                normalized = cleaned.lastIndexOf('.') > cleaned.lastIndexOf(',')
+                    ? cleaned.replace(/,/g, '')
+                    : cleaned.replace(/\./g, '').replace(',', '.');
+            } else if (hasComma) {
+                const parts = cleaned.split(',');
+                normalized = parts.length === 2 ? `${parts[0]}.${parts[1]}` : cleaned.replace(/,/g, '');
+            } else if (hasDot) {
+                const parts = cleaned.split('.');
+                if (this.currencyCode !== 'IDR') {
+                    normalized = parts.length === 2 ? cleaned : cleaned.replace(/\./g, '');
+                } else {
+                    const last = parts[parts.length - 1];
+                    normalized = (parts.length === 2 && last.length <= 2) ? cleaned : cleaned.replace(/\./g, '');
+                }
+            }
+            const n = parseFloat(normalized);
+            return Number.isFinite(n) && n >= 0 ? n : 0;
         },
 
         // Angka format Indonesia: titik = ribuan, koma = desimal (mis. 1.576.600,50 → 1576600.5)
@@ -178,16 +237,15 @@
 
         formatNumber(val) {
             if (!val) return '';
-            return Number(val).toLocaleString('id-ID');
+            return Number(val).toLocaleString('id-ID', { maximumFractionDigits: this.currencyCode === 'IDR' ? 2 : 4 });
         },
 
-        formatMoney(amount) {
-            return new Intl.NumberFormat('id-ID', {
-                style: 'currency',
-                currency: 'IDR',
+        formatMoney(amount, maxDecimals = 2) {
+            const prefix = this.currencyCode === 'IDR' ? 'Rp ' : `${this.currencyCode} `;
+            return prefix + Number(amount || 0).toLocaleString('id-ID', {
                 minimumFractionDigits: 0,
-                maximumFractionDigits: 2
-            }).format(amount || 0);
+                maximumFractionDigits: maxDecimals
+            });
         }
     }"
 >
@@ -436,6 +494,17 @@
                 Memuat barang...
             </div>
 
+            {{-- Alert Error Tarik GRN (Single Deduplicated Alert) --}}
+            <div x-show="receiptError && !loadingItems" x-cloak role="alert" class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 flex items-start gap-2.5">
+                <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z" />
+                </svg>
+                <div class="space-y-0.5">
+                    <p class="font-bold">Gagal memuat item dari GRN</p>
+                    <p x-text="receiptError"></p>
+                </div>
+            </div>
+
             {{-- Tabel Item Barang --}}
             <div x-show="items.length > 0 && !loadingItems" class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-xs">
@@ -444,8 +513,8 @@
                             <th class="py-2.5 px-3">Produk / Barang</th>
                             <th class="py-2.5 px-3 text-right">Qty Terima</th>
                             <th class="py-2.5 px-3">Satuan</th>
-                            <th class="py-2.5 px-3 text-right">Harga PO (Rp)</th>
-                            <th class="py-2.5 px-3 text-right w-36">Harga Vendor (Rp)</th>
+                            <th class="py-2.5 px-3 text-right">Harga PO (<span x-text="currencyCode"></span>)</th>
+                            <th class="py-2.5 px-3 text-right w-40">Harga Vendor (<span x-text="currencyCode"></span>)</th>
                             <th class="py-2.5 px-3 text-right">PPN %</th>
                             <th class="py-2.5 px-3 text-right">Subtotal</th>
                             <th class="py-2.5 px-3 text-right">Selisih (PPV)</th>
@@ -465,16 +534,17 @@
                                 </td>
                                 <td class="py-2.5 px-3 text-right font-semibold text-gray-900" x-text="item.quantity"></td>
                                 <td class="py-2.5 px-3 text-gray-500" x-text="item.uom"></td>
-                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono" x-text="formatMoney(item.po_price)"></td>
+                                <td class="py-2.5 px-3 text-right text-gray-500 font-mono" x-text="formatMoney(item.po_price, currencyCode === 'IDR' ? 2 : 4)"></td>
                                 <td class="py-2.5 px-3 text-right">
-                                    <div class="relative w-36 ml-auto">
-                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[10px] font-bold text-gray-400">Rp</span>
+                                    <div class="relative w-40 ml-auto">
+                                        <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-[10px] font-bold text-gray-400" x-text="currencyCode === 'IDR' ? 'Rp' : currencyCode"></span>
                                         <input
                                             type="text"
                                             :value="item.price > 0 ? formatNumber(item.price) : ''"
-                                            @input="item.price = parseRupiah($event.target.value); $event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
+                                            @input="item.price = parseInputPrice($event.target.value)"
+                                            @blur="$event.target.value = item.price > 0 ? formatNumber(item.price) : ''"
                                             placeholder="0"
-                                            class="w-full pl-7 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                                            class="w-full pl-10 pr-2 py-1 border border-gray-200 rounded text-right text-xs font-semibold font-mono text-gray-900 focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
                                         />
                                         <input type="hidden" :name="`items[${idx}][price]`" :value="item.price">
                                     </div>
@@ -491,7 +561,7 @@
             </div>
 
             {{-- Empty Items Placeholder --}}
-            <div x-show="items.length === 0 && !loadingItems" class="py-8 text-center text-gray-400 text-xs">
+            <div x-show="items.length === 0 && !loadingItems && !receiptError" class="py-8 text-center text-gray-400 text-xs">
                 Belum ada barang. Centang minimal satu GRN di atas.
             </div>
         </div>
@@ -515,8 +585,11 @@
 
             {{-- Ringkasan Finansial --}}
             <div class="lg:col-span-5 bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-3">
-                <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2">
-                    Ringkasan
+                <h3 class="text-xs font-bold text-gray-500 border-b border-gray-100 pb-2 flex items-center justify-between gap-2">
+                    <span>Ringkasan</span>
+                    <span x-show="currencyCode !== 'IDR'" x-cloak class="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
+                        Kurs: 1 <span x-text="currencyCode"></span> = Rp <span x-text="Number(exchangeRate || 1).toLocaleString('id-ID')"></span>
+                    </span>
                 </h3>
 
                 <div class="space-y-2 text-xs">

@@ -532,4 +532,140 @@ class BladePurchaseInvoiceWorkflowTest extends TestCase
         $response->assertOk();
         $this->assertEquals('application/pdf', $response->headers->get('Content-Type'));
     }
+
+    /** Kasus Hailiang (18 Des 2026): PO impor dengan 2 baris purchase_order_currencies (USD + IDR) namun semua item USD & harga 3 desimal harus bisa tarik GRN dan tersimpan akurat. */
+    public function test_import_grn_with_redundant_idr_po_currency_row_and_three_decimal_usd_price(): void
+    {
+        $usd = Currency::firstOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'to_rupiah' => 18407]);
+        ChartOfAccount::firstOrCreate(['code' => config('coa.unbilled_import', '2100.20')], [
+            'name' => 'Pembelian Import Belum Tertagih', 'type' => 'Liability', 'is_active' => true,
+        ]);
+
+        $importPo = PurchaseOrder::create([
+            'po_number' => 'PO-IMP-' . uniqid(),
+            'supplier_id' => $this->supplier->id,
+            'cabang_id' => $this->cabang->id,
+            'order_date' => now()->subDays(3),
+            'status' => 'completed',
+            'is_import' => true,
+            'total_amount' => 2752.50,
+        ]);
+        \App\Models\PurchaseOrderCurrency::create(['purchase_order_id' => $importPo->id, 'currency_id' => $usd->id, 'nominal' => 18407]);
+        \App\Models\PurchaseOrderCurrency::create(['purchase_order_id' => $importPo->id, 'currency_id' => $this->currency->id, 'nominal' => 1]);
+
+        $poItem = PurchaseOrderItem::create([
+            'purchase_order_id' => $importPo->id,
+            'product_id' => $this->product->id,
+            'currency_id' => $usd->id,
+            'quantity' => 500,
+            'unit_price' => 5.505,
+            'subtotal' => 2752.50,
+            'tax' => 0,
+            'total' => 2752.50,
+        ]);
+
+        $importGrn = PurchaseReceipt::create([
+            'receipt_number' => 'GRN-IMP-' . uniqid(),
+            'purchase_order_id' => $importPo->id,
+            'warehouse_id' => $this->warehouse->id,
+            'cabang_id' => $this->cabang->id,
+            'received_by' => $this->user->id,
+            'currency_id' => $usd->id,
+            'receipt_date' => now()->subDay(),
+            'status' => 'completed',
+        ]);
+        PurchaseReceiptItem::create([
+            'purchase_receipt_id' => $importGrn->id,
+            'purchase_order_item_id' => $poItem->id,
+            'product_id' => $this->product->id,
+            'qty_received' => 500,
+            'qty_accepted' => 500,
+            'qty_rejected' => 0,
+            'warehouse_id' => $this->warehouse->id,
+        ]);
+
+        // 1. Endpoint tarik GRN harus sukses 200 dengan 1 item & kurs USD
+        $res = $this->actingAs($this->user)->getJson(route('pembelian.invoices.receipt-details', ['receipt_ids' => [$importGrn->id]]));
+        $res->assertOk()->assertJsonPath('success', true);
+        $data = $res->json('data');
+        $this->assertCount(1, $data['invoice_items']);
+        $this->assertEquals($usd->id, $data['currency_id']);
+        $this->assertEquals('USD', $data['currency_code']);
+        $this->assertEqualsWithDelta(18407.0, (float) $data['exchange_rate'], 0.01);
+        $this->assertEqualsWithDelta(5.505, (float) $data['invoice_items'][0]['price'], 0.0001);
+
+        // 2. Simpan & terbitkan dengan harga string 3 desimal "5.505" tidak boleh terkorupsi menjadi 5505
+        $storeRes = $this->actingAs($this->user)->post(route('pembelian.invoices.store'), [
+            'supplier_id' => $this->supplier->id,
+            'purchase_receipts' => [$importGrn->id],
+            'supplier_invoice_number' => 'INV-IMP-5505',
+            'invoice_date' => now()->toDateString(),
+            'due_date' => now()->addDays(1)->toDateString(),
+            'action' => 'save_and_post',
+            'items' => [[
+                'product_id' => $this->product->id,
+                'quantity' => '500',
+                'po_price' => '5.505',
+                'price' => '5.505',
+                'tax_rate' => '0',
+            ]],
+        ]);
+        $storeRes->assertRedirect();
+
+        $invoice = Invoice::where('supplier_invoice_number', 'INV-IMP-5505')->firstOrFail();
+        $this->assertEquals($usd->id, (int) $invoice->currency_id);
+        $this->assertEqualsWithDelta(18407.0, (float) $invoice->exchange_rate, 0.01);
+        $this->assertEqualsWithDelta(2752.50, (float) $invoice->total, 0.01);
+        $itemRow = $invoice->invoiceItem()->firstOrFail();
+        // Subtotal & total dihitung pada presisi penuh (500 * 5.505 = 2752.50, bukan 500 * 5505 = 2.752.500)
+        $this->assertEqualsWithDelta(2752.50, (float) $itemRow->subtotal, 0.01);
+        $this->assertEqualsWithDelta(2752.50, (float) $itemRow->total, 0.01);
+
+        $ap = AccountPayable::where('invoice_id', $invoice->id)->firstOrFail();
+        $this->assertEqualsWithDelta(2752.50 * 18407.0, (float) $ap->total, 1.0);
+    }
+
+    /** Kontrol negatif: PO yang benar-benar berisi 2 item dengan mata uang berbeda (USD dan IDR) tetap harus ditolak 422. */
+    public function test_truly_mixed_currency_items_po_remains_rejected(): void
+    {
+        $usd = Currency::firstOrCreate(['code' => 'USD'], ['name' => 'US Dollar', 'symbol' => '$', 'to_rupiah' => 18407]);
+        $otherProduct = Product::factory()->create(['cabang_id' => $this->cabang->id, 'sku' => 'MIX-' . uniqid()]);
+
+        $mixedPo = PurchaseOrder::create([
+            'po_number' => 'PO-MIX-' . uniqid(),
+            'supplier_id' => $this->supplier->id,
+            'cabang_id' => $this->cabang->id,
+            'order_date' => now()->subDays(2),
+            'status' => 'completed',
+            'total_amount' => 100000,
+        ]);
+        \App\Models\PurchaseOrderCurrency::create(['purchase_order_id' => $mixedPo->id, 'currency_id' => $usd->id, 'nominal' => 18407]);
+        \App\Models\PurchaseOrderCurrency::create(['purchase_order_id' => $mixedPo->id, 'currency_id' => $this->currency->id, 'nominal' => 1]);
+
+        $itemUsd = PurchaseOrderItem::create([
+            'purchase_order_id' => $mixedPo->id, 'product_id' => $this->product->id, 'currency_id' => $usd->id,
+            'quantity' => 1, 'unit_price' => 10, 'subtotal' => 10, 'tax' => 0, 'total' => 10,
+        ]);
+        $itemIdr = PurchaseOrderItem::create([
+            'purchase_order_id' => $mixedPo->id, 'product_id' => $otherProduct->id, 'currency_id' => $this->currency->id,
+            'quantity' => 1, 'unit_price' => 50000, 'subtotal' => 50000, 'tax' => 0, 'total' => 50000,
+        ]);
+
+        $grn = PurchaseReceipt::create([
+            'receipt_number' => 'GRN-MIX-' . uniqid(),
+            'purchase_order_id' => $mixedPo->id, 'warehouse_id' => $this->warehouse->id, 'cabang_id' => $this->cabang->id,
+            'received_by' => $this->user->id, 'currency_id' => $usd->id, 'receipt_date' => now()->subDay(), 'status' => 'completed',
+        ]);
+        PurchaseReceiptItem::create([
+            'purchase_receipt_id' => $grn->id, 'purchase_order_item_id' => $itemUsd->id, 'product_id' => $this->product->id,
+            'qty_received' => 1, 'qty_accepted' => 1, 'qty_rejected' => 0, 'warehouse_id' => $this->warehouse->id,
+        ]);
+        PurchaseReceiptItem::create([
+            'purchase_receipt_id' => $grn->id, 'purchase_order_item_id' => $itemIdr->id, 'product_id' => $otherProduct->id,
+            'qty_received' => 1, 'qty_accepted' => 1, 'qty_rejected' => 0, 'warehouse_id' => $this->warehouse->id,
+        ]);
+
+        $res = $this->actingAs($this->user)->getJson(route('pembelian.invoices.receipt-details', ['receipt_ids' => [$grn->id]]));
+        $res->assertStatus(422)->assertJsonPath('success', false);
+    }
 }
