@@ -165,7 +165,7 @@ class LegacySaleInvoiceRehydrationService
         }
         $cabangId = $cabangId ?: (int) $saleOrder->cabang_id;
 
-        $invoiceNumber = 'LEGACY-INV-SO-' . $sourceName . '-' . (int) $document->legacy_id;
+        $invoiceNumber = LegacyV1MigrationService::docPrefix() . 'INV-SO-' . $sourceName . '-' . (int) $document->legacy_id;
         if (DB::table('invoices')->where('invoice_number', $invoiceNumber)->exists()) {
             // Jalankan ulang: retur yang sudah ada tetapi belum punya draf Nota Kredit (migrasi sebelum fitur ini) dilengkapi
             return ['duplicate' => 1, 'credit_notes' => $execute ? $this->draftCreditNote($this->returnNumber($sourceName, $document), $createdBy) : 0];
@@ -490,7 +490,7 @@ class LegacySaleInvoiceRehydrationService
 
     private function returnNumber(string $sourceName, LegacyTransactionArchive $document): string
     {
-        return 'LEGACY-CR-' . $sourceName . '-' . (int) $document->legacy_id;
+        return LegacyV1MigrationService::docPrefix() . 'CR-' . $sourceName . '-' . (int) $document->legacy_id;
     }
 
     // ─── Private Helpers ────────────────────────────────────────────────────────

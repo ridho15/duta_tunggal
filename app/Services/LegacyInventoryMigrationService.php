@@ -65,7 +65,7 @@ class LegacyInventoryMigrationService
             $notes[] = 'Stok per tempat V1 → gudang V2: ' . implode(', ', array_map(fn ($key, $t) => "{$key} → gudang " . ($t['warehouse_id'] ?: '(dibuat saat --execute)'),
                 array_keys($stockTargets), $stockTargets)) . '; kode produk ganda dijumlahkan per produk V2.';
             $notes[] = 'qty_reserved diisi 0: booking V1 (qty_booking_sale/qty_booking_mutation) tidak punya dokumen reservasi di V2. Booking yang masih berjalan perlu dibuat ulang di V2.';
-            $notes[] = 'Saldo awal tiap produk dicatat di kartu stok sebagai satu mutasi penyesuaian (catatan LEGACY-OPEN-...) bertanggal saat migrasi; diulang = diperbarui, tidak ganda.';
+            $notes[] = 'Saldo awal tiap produk dicatat di kartu stok sebagai satu mutasi penyesuaian (catatan ' . LegacyV1MigrationService::docPrefix() . 'OPEN-...) bertanggal saat migrasi; diulang = diperbarui, tidak ganda.';
         }
 
         $categoryResult = ['summary' => $this->emptyStepSummary(), 'map' => [], 'coretax' => []];
@@ -184,23 +184,24 @@ class LegacyInventoryMigrationService
             $categoryRows[] = [
                 'legacy_id' => (string) $row->id,
                 'kode' => $code,
-                'name' => $this->text($row->category_name) ?: 'Legacy Category ' . $row->id,
+                'name' => $this->text($row->category_name) ?: 'Kategori V1 ' . $row->id,
                 'kenaikan_harga' => $this->decimal($row->price_increment_percent),
             ];
 
             $categoryMap[(string) $row->id] = $code;
         }
 
-        if (! collect($categoryRows)->contains(fn (array $row) => $row['kode'] === 'LEGACY-UNCAT')) {
+        $uncatCode = LegacyV1MigrationService::docPrefix() . 'UNCAT';
+        if (! collect($categoryRows)->contains(fn (array $row) => $row['kode'] === $uncatCode)) {
             $categoryRows[] = [
                 'legacy_id' => '__fallback__',
-                'kode' => 'LEGACY-UNCAT',
-                'name' => 'Legacy Uncategorized',
+                'kode' => $uncatCode,
+                'name' => 'Kategori Belum Ditentukan',
                 'kenaikan_harga' => 0,
             ];
         }
 
-        $categoryMap['__fallback__'] = 'LEGACY-UNCAT';
+        $categoryMap['__fallback__'] = $uncatCode;
 
         $uomRows = [];
         $uomMap = [];
@@ -497,7 +498,7 @@ class LegacyInventoryMigrationService
         foreach (DB::cursor($sql) as $row) {
             $summary['source_rows']++;
 
-            $name = $this->text($row->category_name) ?: 'Legacy Category ' . $row->id;
+            $name = $this->text($row->category_name) ?: 'Kategori V1 ' . $row->id;
             $code = $this->resolveEntityKey($this->categoryCode($source, (object) (['id' => $canonical[(int) $row->id] ?? $row->id] + (array) $row), $useSourceCodes), $keyPrefix, $row->id, $sequenceByCode);
             $markup = $this->decimal($row->price_increment_percent);
             if ($this->isCoretaxCode($row->category_code)) {
@@ -876,7 +877,7 @@ class LegacyInventoryMigrationService
             $this->countMissing($summary, [
                 'merk kosong' => $payload['kode_merk'] === '',
                 'HPP 0' => $costPrice == 0.0,
-                'kategori V1 tidak ada (masuk Legacy Uncategorized)' => ! isset($categoryMap[(string) $row->product_category_id]),
+                'kategori V1 tidak ada (masuk Kategori Belum Ditentukan)' => ! isset($categoryMap[(string) $row->product_category_id]),
                 'satuan kosong (diisi PCS)' => ! isset($uomMap[$this->uomKey($row->satuan)]),
             ]);
 
@@ -1104,7 +1105,7 @@ class LegacyInventoryMigrationService
 
             $legacyIds = array_values(array_unique($entry['legacy_ids']));
             sort($legacyIds);
-            $reference = 'LEGACY-OPEN-' . $source['name'] . '-' . $legacyIds[0];
+            $reference = LegacyV1MigrationService::docPrefix() . 'OPEN-' . $source['name'] . '-' . $legacyIds[0];
             $quantity = abs($entry['qty']);
             $values = [
                 'type' => $entry['qty'] > 0 ? 'adjustment_in' : 'adjustment_out',
@@ -1328,16 +1329,16 @@ class LegacyInventoryMigrationService
 
     private function ensureFallbackCategory(bool $execute): int
     {
-        $existing = ProductCategory::withTrashed()->where('kode', 'LEGACY-UNCAT')->first();
+        $existing = ProductCategory::withTrashed()->where('kode', LegacyV1MigrationService::docPrefix() . 'UNCAT')->first();
         if (! $existing) {
-            $existing = ProductCategory::withTrashed()->where('name', 'Legacy Uncategorized')->first();
+            $existing = ProductCategory::withTrashed()->where('name', 'Kategori Belum Ditentukan')->first();
         }
 
         if ($existing) {
             if ($execute && (! $this->keepExistingMaster || $existing->trashed())) {
                 $existing->forceFill([
-                    'name' => 'Legacy Uncategorized',
-                    'kode' => 'LEGACY-UNCAT',
+                    'name' => 'Kategori Belum Ditentukan',
+                    'kode' => LegacyV1MigrationService::docPrefix() . 'UNCAT',
                     'kenaikan_harga' => 0,
                 ]);
                 if ($existing->trashed()) {
@@ -1354,8 +1355,8 @@ class LegacyInventoryMigrationService
         }
 
         $category = ProductCategory::create([
-            'name' => 'Legacy Uncategorized',
-            'kode' => 'LEGACY-UNCAT',
+            'name' => 'Kategori Belum Ditentukan',
+            'kode' => LegacyV1MigrationService::docPrefix() . 'UNCAT',
             'kenaikan_harga' => 0,
         ]);
 

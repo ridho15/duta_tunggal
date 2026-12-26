@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Order Request - PT DUTA TUNGGAL</title>
+    <title>Order Request - DAYA TEKNIK PUSAT</title>
     <style>
         @page {
             size: A4 landscape;
@@ -186,7 +186,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+                <span style="font-weight:800;font-size:16px;color:#be123c;">KENARI ERP</span>
             </td>
         </tr>
     </table>
@@ -286,7 +286,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $orderRequest->createdBy->name ?? 'PT DUTA TUNGGAL' }}
+                            {{ $orderRequest->createdBy->name ?? 'DAYA TEKNIK PUSAT' }}
                         </div>
                     </div>
                 </td>

@@ -12,30 +12,25 @@
  */
 return [
     'v1' => [
+        // Prefiks nomor dokumen hasil migrasi agar tidak menampilkan kata "LEGACY" kepada pengguna.
+        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'KNR-'),
+        'archive_table' => 'transaction_archives',
         'sources' => [
             'inventory' => [
-                'label' => 'V1 pusat (inventory, knr_*)',
-                'database' => env('LEGACY_V1_PUSAT_DB', 'inventory'),
+                'label' => 'V1 pusat Kenari (kenari12_v1_pusat, knr_*)',
+                'database' => env('LEGACY_V1_PUSAT_DB', 'kenari12_v1_pusat'),
                 'prefix' => 'knr',
-                'doc_tag' => 'INV',
+                'doc_tag' => 'KNP',
                 'cabang_id' => (int) env('LEGACY_V1_PUSAT_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_PUSAT_GUDANG_ID') ?: null,
             ],
             'inventory_cab' => [
-                'label' => 'V1 cabang (inventory_cab, dtm_*)',
-                'database' => env('LEGACY_V1_CABANG_DB', 'inventory_cab'),
+                'label' => 'V1 cabang Kenari (kenari12_v1_cab, dtm_*)',
+                'database' => env('LEGACY_V1_CABANG_DB', 'kenari12_v1_cab'),
                 'prefix' => 'dtm',
-                'doc_tag' => 'CAB',
+                'doc_tag' => 'KNC',
                 'cabang_id' => (int) env('LEGACY_V1_CABANG_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_CABANG_GUDANG_ID') ?: null,
-            ],
-            'duabelas' => [
-                'label' => 'V1 PT Duta Tunggal (duabelas, dtm_*)',
-                'database' => env('LEGACY_V1_DUABELAS_DB', 'duabelas'),
-                'prefix' => 'dtm',
-                'doc_tag' => 'DUA',
-                'cabang_id' => (int) env('LEGACY_V1_DUABELAS_CABANG_ID') ?: null,
-                'warehouse_id' => (int) env('LEGACY_V1_DUABELAS_GUDANG_ID') ?: null,
             ],
         ],
         // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:

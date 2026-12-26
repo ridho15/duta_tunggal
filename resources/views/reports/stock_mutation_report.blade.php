@@ -199,11 +199,11 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <span style="font-weight:800;font-size:18px;color:#be123c;letter-spacing:-0.5px;">KENARI ERP</span>
         </div>
 
         <div class="company-info">
-            <h1>Duta Tunggal ERP</h1>
+            <h1>Kenari ERP</h1>
             <p>Sistem Informasi Manajemen Terpadu</p>
             <p>Jl. Contoh No. 123, Jakarta</p>
             <p>Telp: (021) 12345678 | Email: info@dutatrading.com</p>
@@ -304,8 +304,8 @@
         </div>
         <div style="text-align: right;">
             <p>Halaman 1 dari 1</p>
-            <p>Duta Tunggal ERP v1.0</p>
-            <p>© {{ now()->format('Y') }} PT. Duta Tunggal</p>
+            <p>Kenari ERP v1.0</p>
+            <p>© {{ now()->format('Y') }} Daya Teknik Pusat</p>
         </div>
     </div>
 </body>
