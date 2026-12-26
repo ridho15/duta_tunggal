@@ -44,6 +44,7 @@
         <label for="dana-q" class="sr-only">Cari dana</label>
         <input id="dana-q" type="search" name="q" value="{{ $search }}" placeholder="No. dana, berita transfer, atau customer" class="flex-1 {{ $field }}">
         <button type="submit" class="cursor-pointer min-h-10 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-bold text-gray-800 hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-400">Cari</button>
+        @include('partials.excel-button', ['route' => 'penjualan.receipts.unidentified.excel', 'params' => ['status' => $status, 'q' => $search], 'label' => 'Ekspor Excel'])
     </form>
 
     @if ($errors->dana->any())

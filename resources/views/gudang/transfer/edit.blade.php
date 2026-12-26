@@ -310,8 +310,8 @@
                      onclick="selectQuickProductByIndex(${idx})">
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-2">
-                            <span class="font-mono font-bold text-emerald-700 shrink-0">[${p.sku || '-'}]</span>
-                            <span class="truncate font-medium text-gray-900">${p.name}</span>
+                            <span class="font-mono font-bold text-emerald-700 shrink-0">[${esc(p.sku || '-')}]</span>
+                            <span class="truncate font-medium text-gray-900">${esc(p.name)}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-3 shrink-0">
@@ -483,20 +483,20 @@
         availableProducts.forEach(p => {
             const sel = (initialData && initialData.product_id == p.product_id) ? 'selected' : '';
             productOptions += `<option value="${p.product_id}" data-stock="${p.qty_available}" data-uom="${p.uom_name}" data-rak="${p.rak_id || ''}" ${sel}>
-                ${p.name} (${p.sku}) – Stok bebas: ${p.qty_available} ${p.uom_name}
+                ${esc(p.name)} (${esc(p.sku)}) – Stok bebas: ${p.qty_available} ${p.uom_name}
             </option>`;
         });
 
         let fromRakOptions = '<option value="">Default / Tanpa Rak</option>';
         fromWarehouseRaks.forEach(r => {
             const sel = (initialData && initialData.from_rak_id == r.id) ? 'selected' : '';
-            fromRakOptions += `<option value="${r.id}" ${sel}>${r.name} (${r.code || ''})</option>`;
+            fromRakOptions += `<option value="${r.id}" ${sel}>${esc(r.name)} (${esc(r.code || '')})</option>`;
         });
 
         let toRakOptions = '<option value="">Default / Tanpa Rak</option>';
         toWarehouseRaks.forEach(r => {
             const sel = (initialData && initialData.to_rak_id == r.id) ? 'selected' : '';
-            toRakOptions += `<option value="${r.id}" ${sel}>${r.name} (${r.code || ''})</option>`;
+            toRakOptions += `<option value="${r.id}" ${sel}>${esc(r.name)} (${esc(r.code || '')})</option>`;
         });
 
         const qtyVal = initialData ? initialData.quantity : 1;
@@ -611,7 +611,7 @@
                 availableProducts.forEach(p => {
                     const sel = (p.product_id == currentVal) ? 'selected' : '';
                     productOptions += `<option value="${p.product_id}" data-stock="${p.qty_available}" data-uom="${p.uom_name}" data-rak="${p.rak_id || ''}" ${sel}>
-                        ${p.name} (${p.sku}) – Stok bebas: ${p.qty_available} ${p.uom_name}
+                        ${esc(p.name)} (${esc(p.sku)}) – Stok bebas: ${p.qty_available} ${p.uom_name}
                     </option>`;
                 });
                 select.innerHTML = productOptions;
@@ -630,7 +630,7 @@
                 let rOptions = '<option value="">Default / Tanpa Rak</option>';
                 toWarehouseRaks.forEach(r => {
                     const sel = (r.id == currentVal) ? 'selected' : '';
-                    rOptions += `<option value="${r.id}" ${sel}>${r.name} (${r.code || ''})</option>`;
+                    rOptions += `<option value="${r.id}" ${sel}>${esc(r.name)} (${esc(r.code || '')})</option>`;
                 });
                 toRak.innerHTML = rOptions;
             }

@@ -257,11 +257,13 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::get('/piutang/excel', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'excel'])->name('piutang.excel');
         Route::get('/piutang/{customer}', [\App\Http\Controllers\Penjualan\ReceivableController::class, 'show'])->name('piutang.show');
         Route::get('/terima-pembayaran', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'index'])->name('receipts.index');
+        Route::get('/terima-pembayaran/titip-dana/excel', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositExcel'])->name('receipts.titip.excel');
         Route::get('/giro-masuk', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'index'])->name('receipts.giro');
         Route::get('/giro-masuk/excel', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'excel'])->name('receipts.giro.excel');
         Route::post('/giro-masuk/{customerReceipt}/cair', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'clear'])->name('receipts.giro-clear');
         Route::post('/giro-masuk/{customerReceipt}/tolak', [\App\Http\Controllers\Penjualan\GiroReceiptController::class, 'bounce'])->name('receipts.giro-bounce');
         Route::get('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'index'])->name('receipts.unidentified');
+        Route::get('/dana-tanpa-nama/excel', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'excel'])->name('receipts.unidentified.excel');
         Route::post('/dana-tanpa-nama', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'store'])->name('receipts.unidentified-store');
         Route::post('/dana-tanpa-nama/{unidentifiedReceipt}/alihkan', [\App\Http\Controllers\Penjualan\UnidentifiedReceiptController::class, 'assign'])->name('receipts.unidentified-assign');
         Route::get('/terima-pembayaran/create', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'create'])->name('receipts.create');

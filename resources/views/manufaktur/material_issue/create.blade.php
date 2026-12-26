@@ -315,7 +315,7 @@
         let productOptions = '<option value="">Pilih bahan</option>';
         RAW_PRODUCTS.forEach(p => {
             const isSel = String(p.id) === String(productId) ? 'selected' : '';
-            productOptions += `<option value="${p.id}" data-uom-id="${p.uom_id}" data-uom-name="${p.uom_name}" data-cost="${p.cost_price}" ${isSel}>(${p.sku}) ${p.name}</option>`;
+            productOptions += `<option value="${p.id}" data-uom-id="${p.uom_id}" data-uom-name="${p.uom_name}" data-cost="${p.cost_price}" ${isSel}>(${esc(p.sku)}) ${esc(p.name)}</option>`;
         });
 
         let stockBadgeHtml = '<span class="text-gray-400 italic">Pilih gudang</span>';

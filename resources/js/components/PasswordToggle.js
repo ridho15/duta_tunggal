@@ -20,7 +20,7 @@ function enhancePasswordInputs(root = document) {
         btn.setAttribute('aria-label', 'Tampilkan password');
         btn.setAttribute('aria-pressed', 'false');
         btn.title = 'Tampilkan password';
-        btn.className = 'absolute inset-y-0 right-0 flex items-center justify-center w-10 text-gray-400 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-r-xl transition cursor-pointer';
+        btn.className = 'absolute inset-y-0 right-0 flex items-center justify-center w-10 text-gray-400 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-r-xl transition cursor-pointer';
         btn.innerHTML = EYE_OPEN;
 
         btn.addEventListener('click', () => {
