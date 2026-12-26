@@ -12,7 +12,7 @@ class ProfitLossMultiDivisionExportPresenter
         $divIds = array_column($divisions, 'id');
         $rows = [];
 
-        $rows[] = ['PT. DUTA TUNGGAL'];
+        $rows[] = ['DAYA TEKNIK PUSAT'];
         $rows[] = ['PROFIT LOSS MULTIPLE BY DIVISION'];
         $rows[] = [
             'As Of : ' . Carbon::parse($reportData['period']['start'] ?? now())->format('d-F-Y')

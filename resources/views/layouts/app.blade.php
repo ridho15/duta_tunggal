@@ -7,8 +7,7 @@
 
     <title>{{ $title ?? 'ERP' }} – Kenari ERP</title>
 
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <link rel="icon" href="data:,">
 
     {{-- Typography: Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

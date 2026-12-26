@@ -61,7 +61,7 @@ class AgeingReportPdfExport
             'asOfDate' => $this->asOfDate->format('d F Y'),
             'cabangName' => $cabangName,
             'generatedAt' => now()->format('d/m/Y H:i:s'),
-            'companyName' => config('app.name', 'Duta Tunggal ERP'),
+            'companyName' => config('app.name', 'Kenari ERP'),
             'type' => $this->type,
             'receivables' => [],
             'payables' => [],
