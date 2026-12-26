@@ -541,6 +541,28 @@ class BladeStockOpnameWorkflowTest extends TestCase
         $this->assertEquals(30.0, (float) $itemA->fresh()->physical_qty);
     }
 
+    public function test_simpan_tabel_lewat_payload_json_tidak_kena_batas_isian_server(): void
+    {
+        // 26 Des 2026: sesi 2.727 barang ditolak "terlalu banyak untuk disimpan lewat tabel". Form kini mengirim satu isian JSON.
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+        $counts = [$itemA->id => '33', $itemB->id => ''];
+        for ($i = 0; $i < 1200; $i++) {
+            $counts[900000 + $i] = '';   // id asing diabaikan; meniru sesi besar
+        }
+
+        $this->actingAs($this->authorizedUser)->post(route('gudang.opname.save-progress', $opname), [
+            'action' => 'save',
+            'payload_json' => json_encode(['counts' => $counts, 'notes' => [$itemA->id => 'rak depan']]),
+        ])->assertSessionHas('success');
+
+        $this->assertEquals(33.0, (float) $itemA->fresh()->physical_qty);
+        $this->assertSame('rak depan', $itemA->fresh()->notes);
+        $this->assertNull($itemB->fresh()->physical_qty);
+
+        $this->post(route('gudang.opname.save-progress', $opname), ['action' => 'save', 'payload_json' => '{rusak'])
+            ->assertSessionHas('error');
+    }
+
     private function counterUser(bool $withSystemQty): User
     {
         $keys = ['gudang.opname.view', 'gudang.opname.process'];

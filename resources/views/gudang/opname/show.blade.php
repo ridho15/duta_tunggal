@@ -526,6 +526,33 @@
 </div>
 
 <script>
+    // Sesi opname bisa berisi ribuan barang (2 isian per barang); PHP hanya menerima ±1000 isian per form.
+    // Semua angka & catatan dikirim sebagai satu isian JSON supaya tidak terpotong (26 Des 2026).
+    document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (form.id !== 'opnameForm' || e.defaultPrevented) return;
+        const payload = { counts: {}, notes: {} };
+        form.querySelectorAll('[name^="counts["], [name^="notes["]').forEach(function (el) {
+            const m = el.name.match(/^(counts|notes)\[(\d+)\]$/);
+            if (!m) return;
+            payload[m[1]][m[2]] = el.value;
+            el.dataset.origName = el.name;
+            el.removeAttribute('name');
+        });
+        let hidden = form.querySelector('input[name="payload_json"]');
+        if (!hidden) {
+            hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = 'payload_json';
+            form.appendChild(hidden);
+        }
+        hidden.value = JSON.stringify(payload);
+    });
+    // Kembali dari halaman (bfcache): pulihkan nama isian supaya simpan berikutnya tetap jalan
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('#opnameForm [data-orig-name]').forEach(function (el) { el.name = el.dataset.origName; });
+    });
+
     function filterTable() {
         const input = document.getElementById('tableSearch');
         const filter = input.value.toLowerCase();
