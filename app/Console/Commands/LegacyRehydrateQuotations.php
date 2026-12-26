@@ -14,8 +14,8 @@ class LegacyRehydrateQuotations extends Command
         {--to= : Tanggal akhir document_date (Y-m-d)}
         {--limit=0 : Batasi jumlah quotation document untuk validasi cepat}
         {--created-by= : User ID pembuat dokumen hasil rehidrasi}
-        {--inventory-cabang-id=2 : Target cabang untuk source inventory}
-        {--inventory-cab-cabang-id=3 : Target cabang untuk source inventory_cab}
+        {--inventory-cabang-id= : Target cabang untuk source inventory (kosong = per toko V1)}
+        {--inventory-cab-cabang-id= : Target cabang untuk source inventory_cab (kosong = per toko V1)}
         {--duabelas-cabang-id= : Target cabang untuk source duabelas (kosong = per toko V1)}
         {--execute : Tulis hasil rehidrasi ke quotations dan quotation_items}';
 

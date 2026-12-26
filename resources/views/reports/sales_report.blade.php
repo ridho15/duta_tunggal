@@ -199,14 +199,14 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <strong style="font-size:14px;color:#0369a1;">TOKO178 ERP</strong>
         </div>
 
         <div class="company-info">
-            <h1>Duta Tunggal ERP</h1>
-            <p>Sistem Informasi Manajemen Terpadu</p>
-            <p>Jl. Contoh No. 123, Jakarta</p>
-            <p>Telp: (021) 12345678 | Email: info@dutatrading.com</p>
+            <h1>Toko178 ERP</h1>
+            <p>Daya Teknik Medika</p>
+            <p>Jl. Kenari 2 No.178e, Kenari, Jakarta Pusat</p>
+            <p>WA: +62 8953-9153-5098 | Email: dtmedika@gmail.com</p>
         </div>
 
         <div class="report-info">
@@ -324,8 +324,8 @@
         </div>
         <div style="text-align: right;">
             <p>Halaman 1 dari 1</p>
-            <p>Duta Tunggal ERP v1.0</p>
-            <p>© {{ now()->format('Y') }} PT. Duta Tunggal</p>
+            <p>Toko178 ERP v1.0</p>
+            <p>© {{ now()->format('Y') }} Daya Teknik Medika</p>
         </div>
     </div>
 </body>

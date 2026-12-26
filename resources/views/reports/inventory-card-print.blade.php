@@ -111,7 +111,7 @@
 
         .text-right { text-align: right; }
         .text-center { text-align: center; }
-        .text-green { color: #15803D; }
+        .text-green { color: #0369a1; }
         .text-red   { color: #DC2626; }
         .text-muted { color: #6B7280; font-size: 9.5px; }
         .font-bold  { font-weight: bold; }
@@ -150,8 +150,8 @@
             font-weight: bold;
         }
 
-        .summary-card.green { border-color: #86EFAC; background: #F0FDF4; }
-        .summary-card.green .value { color: #15803D; }
+        .summary-card.green { border-color: #7dd3fc; background: #f0f9ff; }
+        .summary-card.green .value { color: #0369a1; }
 
         .summary-card.red { border-color: #FCA5A5; background: #FEF2F2; }
         .summary-card.red .value { color: #DC2626; }
@@ -206,7 +206,7 @@
         }
 
         .btn-excel {
-            background: #16A34A;
+            background: #0284c7;
             color: #fff;
         }
 
@@ -339,7 +339,7 @@
 
     {{-- ---- Footer ---- --}}
     <div class="report-footer">
-        <div>Duta Tunggal ERP — Kartu Persediaan</div>
+        <div>Toko178 ERP — Kartu Persediaan</div>
         <div>{{ now()->format('d/m/Y H:i:s') }}</div>
     </div>
 

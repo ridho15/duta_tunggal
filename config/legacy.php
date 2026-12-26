@@ -12,30 +12,25 @@
  */
 return [
     'v1' => [
+        // Prefiks nomor dokumen hasil migrasi agar tidak menampilkan kata "LEGACY" kepada pengguna.
+        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'T178-'),
+        'archive_table' => 'transaction_archives',
         'sources' => [
-            'inventory' => [
-                'label' => 'V1 pusat (inventory, knr_*)',
-                'database' => env('LEGACY_V1_PUSAT_DB', 'inventory'),
-                'prefix' => 'knr',
-                'doc_tag' => 'INV',
-                'cabang_id' => (int) env('LEGACY_V1_PUSAT_CABANG_ID') ?: null,
-                'warehouse_id' => (int) env('LEGACY_V1_PUSAT_GUDANG_ID') ?: null,
-            ],
             'inventory_cab' => [
-                'label' => 'V1 cabang (inventory_cab, dtm_*)',
-                'database' => env('LEGACY_V1_CABANG_DB', 'inventory_cab'),
+                'label' => 'V1 Toko178 (toko178_v1, dtm_*)',
+                'database' => env('LEGACY_V1_CABANG_DB', 'toko178_v1'),
                 'prefix' => 'dtm',
-                'doc_tag' => 'CAB',
+                'doc_tag' => 'T178',
                 'cabang_id' => (int) env('LEGACY_V1_CABANG_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_CABANG_GUDANG_ID') ?: null,
             ],
-            'duabelas' => [
-                'label' => 'V1 PT Duta Tunggal (duabelas, dtm_*)',
-                'database' => env('LEGACY_V1_DUABELAS_DB', 'duabelas'),
-                'prefix' => 'dtm',
-                'doc_tag' => 'DUA',
-                'cabang_id' => (int) env('LEGACY_V1_DUABELAS_CABANG_ID') ?: null,
-                'warehouse_id' => (int) env('LEGACY_V1_DUABELAS_GUDANG_ID') ?: null,
+            'inventory' => [
+                'label' => 'V1 pusat (tidak dipakai pada Toko178)',
+                'database' => env('LEGACY_V1_PUSAT_DB', 'toko178_v1_pusat_unused'),
+                'prefix' => 'knr',
+                'doc_tag' => 'T178',
+                'cabang_id' => (int) env('LEGACY_V1_PUSAT_CABANG_ID') ?: null,
+                'warehouse_id' => (int) env('LEGACY_V1_PUSAT_GUDANG_ID') ?: null,
             ],
         ],
         // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:

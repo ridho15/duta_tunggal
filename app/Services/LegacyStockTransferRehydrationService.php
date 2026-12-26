@@ -89,7 +89,7 @@ class LegacyStockTransferRehydrationService
                         $processed++;
 
                         $payload = is_array($document->payload) ? $document->payload : [];
-                        $transferNumber = 'LEGACY-MT-' . $sourceName . '-' . (int) $document->legacy_id;
+                        $transferNumber = LegacyV1MigrationService::docPrefix() . 'MT-' . $sourceName . '-' . (int) $document->legacy_id;
 
                         // Idempotency
                         $existingId = DB::table('stock_transfers')

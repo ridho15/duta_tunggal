@@ -189,7 +189,7 @@
                 </div>
             </td>
             <td class="right">
-                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
+                <span style="font-size:15px;font-weight:800;color:#0369a1;letter-spacing:0.5px;">TOKO178 ERP</span>
             </td>
         </tr>
     </table>
@@ -317,7 +317,7 @@
                         </p>
                         <div style="height: 70px; margin: 10px 0;"></div>
                         <div class="signature-name">
-                            {{ $saleOrder->approveBy->name ?? 'PT DUTA TUNGGAL' }}
+                            {{ $saleOrder->approveBy->name ?? 'DAYA TEKNIK MEDIKA' }}
                         </div>
                     </div>
                 </td>
