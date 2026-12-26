@@ -525,6 +525,22 @@ class BladeStockOpnameWorkflowTest extends TestCase
         return new \Illuminate\Http\UploadedFile($path, 'lembar.xlsx', null, null, true);
     }
 
+    public function test_unggah_lembar_hitung_dari_file_sementara_tanpa_ekstensi(): void
+    {
+        // 26 Des 2026: di server file unggahan disimpan sementara sebagai /tmp/phpXXXX (tanpa .xlsx), dan unggah ditolak
+        // "File tidak bisa dibaca". Tes lama memakai path ber-ekstensi sehingga tidak tertangkap.
+        [$opname, $itemA, $itemB] = $this->startedOpnameForSheet();
+        $withExt = $this->sheetFile([[$itemA->id, 'OPN-XL-01', 'Barang Excel 1', 'Pcs', '', 30, ''], [$itemB->id, '000777', 'Barang Excel 2', 'Pcs', '', 12, '']])->getRealPath();
+        $tmp = tempnam(sys_get_temp_dir(), 'php');
+        copy($withExt, $tmp);
+
+        $this->actingAs($this->authorizedUser)
+            ->post(route('gudang.opname.upload', $opname), ['file' => new \Illuminate\Http\UploadedFile($tmp, 'Lembar-Hitung.xlsx', null, null, true)])
+            ->assertSessionHas('success');
+
+        $this->assertEquals(30.0, (float) $itemA->fresh()->physical_qty);
+    }
+
     private function counterUser(bool $withSystemQty): User
     {
         $keys = ['gudang.opname.view', 'gudang.opname.process'];
