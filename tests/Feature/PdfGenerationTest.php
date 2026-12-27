@@ -98,7 +98,9 @@ class PdfGenerationTest extends TestCase
 
         // Verify paper and orientation
         $this->assertEquals('a4', $config['quotation']['paper']);
-        $this->assertEquals('landscape', $config['quotation']['orientation']);
+        // 27 Des 2026: kertas adaptif (A5 landscape bila muat, A4 portrait bila panjang)
+        $this->assertEquals('portrait', $config['quotation']['orientation']);
+        $this->assertTrue($config['quotation']['adaptive']);
 
         // Verify relations include createdBy and approveBy
         $relations = $config['quotation']['relations'];
@@ -143,7 +145,8 @@ class PdfGenerationTest extends TestCase
         $bladeContent = file_get_contents(resource_path('views/pdf/quotation.blade.php'));
 
         // Verify header section exists
-        $this->assertStringContainsString('PT DUTA TUNGGAL', $bladeContent);
+        // Nama perusahaan dari kop cabang; tanda tangan "Hormat kami" juga nama perusahaan (27 Des 2026)
+        $this->assertStringContainsString("{{ \$kop['name'] }}", $bladeContent);
 
         // Verify info table has new fields
         $this->assertStringContainsString('Alamat', $bladeContent);

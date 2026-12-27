@@ -118,3 +118,27 @@ it('Cetak Tanpa PPN: DPP, DPP Nilai Lain dan PPN tidak dicetak, harga & total su
         ->and($plain)->toContain($total);
     $this->get(route('penjualan.invoices.show', $this->inv->id))->assertSee('Cetak Tanpa PPN');
 });
+
+it('Sales Order & Penawaran (Ko Handy 27 Des 2026): pendek A5, panjang A4 rapat 1 halaman, tanda tangan atas nama perusahaan', function () {
+    $ctx = $this->ctx;
+    [$so, $soItem] = stkSaleOrder($ctx, 2, [], ['tipe_pajak' => 'inklusif', 'tax' => 11]);
+    $short = apPages($this->get(route('pdf-stream', ['type' => 'sale-order', 'id' => $so->id]))->assertOk()->getContent());
+    expect($short)->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
+
+    for ($i = 1; $i < 15; $i++) {
+        $soItem->replicate()->save();
+    }
+    $res = $this->get(route('pdf-stream', ['type' => 'sale-order', 'id' => $so->id]))->assertOk()->getContent();
+    @file_put_contents(sys_get_temp_dir().'/so-15.pdf', $res);
+    expect(apPages($res))->toBe(['pages' => 1, 'sizes' => [AP_A4]]);
+
+    $kop = app(\App\Services\DocumentPrintBuilder::class)->company($so->cabang, true);
+    $html = view('pdf.sales-order', ['saleOrder' => $so->fresh(['customer', 'saleOrderItem.product.uom', 'cabang']), 'paper' => 'a4', 'inklusif' => false])->render();
+    expect(substr_count($html, e($kop['name'])))->toBeGreaterThanOrEqual(2);   // kop + tanda tangan "Hormat kami"
+
+    $q = \App\Models\Quotation::factory()->create(['customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id, 'status' => 'draft', 'created_by' => $ctx['user']->id]);
+    \App\Models\QuotationItem::factory()->count(15)->create(['quotation_id' => $q->id, 'product_id' => $ctx['product']->id]);
+    $qres = $this->get(route('pdf-stream', ['type' => 'quotation', 'id' => $q->id]))->assertOk()->getContent();
+    @file_put_contents(sys_get_temp_dir().'/qo-15.pdf', $qres);
+    expect(apPages($qres))->toBe(['pages' => 1, 'sizes' => [AP_A4]]);
+});
