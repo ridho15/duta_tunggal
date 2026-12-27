@@ -175,6 +175,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="hidden" name="status" value="0">
                         <input type="checkbox" name="status" value="1" class="sr-only peer" {{ old('status', '1') == '1' ? 'checked' : '' }}>
                         <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#be123c]"></div>
                         <span class="ml-2 text-xs font-semibold text-gray-700">Akun Aktif</span>
