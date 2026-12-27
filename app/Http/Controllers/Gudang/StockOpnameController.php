@@ -190,7 +190,10 @@ class StockOpnameController extends Controller
             'total_diff_value' => $items->whereNotNull('physical_qty')->sum('difference_value'),
         ];
 
-        return view('gudang.opname.show', compact('opname', 'summary'));
+        $hasAdjustmentJournal = $opname->status === 'approved'
+            && $opname->journalEntries()->where('journal_type', 'stock_opname')->exists();
+
+        return view('gudang.opname.show', compact('opname', 'summary', 'hasAdjustmentJournal'));
     }
 
     /**
