@@ -217,6 +217,78 @@ class BladeUserWorkflowTest extends TestCase
         $this->assertFalse($this->cashierUser->hasRole('Kasir'));
     }
 
+    public function test_can_deactivate_user_from_edit_form_when_status_unchecked(): void
+    {
+        $this->assertEquals(1, $this->cashierUser->status);
+
+        // Unchecked HTML checkbox omits `status` from the PUT payload
+        $payload = [
+            'first_name' => $this->cashierUser->first_name,
+            'last_name' => $this->cashierUser->last_name,
+            'username' => $this->cashierUser->username,
+            'email' => $this->cashierUser->email,
+            'telepon' => $this->cashierUser->telepon,
+            'posisi' => $this->cashierUser->posisi ?: 'Kasir',
+            'roles' => ['Kasir'],
+            'manage_type' => ['all'],
+        ];
+
+        $response = $this->actingAs($this->adminUser)
+            ->put(route('settings.users.update', $this->cashierUser), $payload);
+
+        $response->assertRedirect(route('settings.users.index'));
+        $response->assertSessionHas('success');
+
+        $this->cashierUser->refresh();
+        $this->assertEquals(0, $this->cashierUser->status);
+    }
+
+    public function test_cannot_deactivate_self_from_edit_form(): void
+    {
+        $payload = [
+            'first_name' => $this->adminUser->first_name,
+            'last_name' => $this->adminUser->last_name,
+            'username' => $this->adminUser->username,
+            'email' => $this->adminUser->email,
+            'telepon' => $this->adminUser->telepon,
+            'posisi' => $this->adminUser->posisi ?: 'Super Admin',
+            'roles' => ['Super Admin'],
+            'manage_type' => ['all'],
+            'status' => 0,
+        ];
+
+        $response = $this->actingAs($this->adminUser)
+            ->put(route('settings.users.update', $this->adminUser), $payload);
+
+        $response->assertRedirect(route('settings.users.index'));
+        $this->adminUser->refresh();
+        $this->assertEquals(1, $this->adminUser->status);
+    }
+
+    public function test_can_create_inactive_user_when_status_unchecked(): void
+    {
+        $unique = uniqid();
+        $payload = [
+            'first_name' => 'Nonaktif',
+            'last_name' => 'Test',
+            'username' => "nonaktif_{$unique}",
+            'email' => "nonaktif_{$unique}@example.com",
+            'posisi' => 'Staff',
+            'password' => 'secret123',
+            'password_confirmation' => 'secret123',
+            'roles' => ['Kasir'],
+            'manage_type' => ['all'],
+        ];
+
+        $response = $this->actingAs($this->adminUser)
+            ->post(route('settings.users.store'), $payload);
+
+        $response->assertRedirect(route('settings.users.index'));
+        $created = User::where('username', "nonaktif_{$unique}")->first();
+        $this->assertNotNull($created);
+        $this->assertEquals(0, $created->status);
+    }
+
     public function test_can_toggle_active_status(): void
     {
         $this->assertEquals(1, $this->cashierUser->status);

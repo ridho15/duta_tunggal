@@ -152,7 +152,7 @@ class UserController extends Controller
             $user->telepon = $validated['telepon'] ?? null;
             $user->posisi = $validated['posisi'];
             $user->password = Hash::make($validated['password']);
-            $user->status = $request->boolean('status', true) ? 1 : 0;
+            $user->status = $request->boolean('status') ? 1 : 0;
             $user->manage_type = $validated['manage_type'];
             $user->cabang_id = $validated['cabang_id'] ?? null;
             $user->warehouse_id = $validated['warehouse_id'] ?? null;
@@ -227,7 +227,10 @@ class UserController extends Controller
             $user->email = $validated['email'];
             $user->telepon = $validated['telepon'] ?? null;
             $user->posisi = $validated['posisi'];
-            $user->status = $request->boolean('status', true) ? 1 : 0;
+            // Akun sendiri tidak boleh dinonaktifkan lewat form edit; untuk user lain, checkbox tidak dicentang = 0.
+            if ($user->id !== Auth::id()) {
+                $user->status = $request->boolean('status') ? 1 : 0;
+            }
             // Lingkup cabang diri sendiri hanya bisa diubah Owner/Super Admin (audit keamanan 24 Des 2026)
             if ($user->id !== Auth::id() || \App\Support\Access::isSuper(Auth::user())) {
                 $user->manage_type = $validated['manage_type'];
