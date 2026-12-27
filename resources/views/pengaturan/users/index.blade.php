@@ -334,21 +334,7 @@
                                     </button>
                                     @endaccessRoute
 
-                                    {{-- Hapus (Protected) --}}
-                                    @if ($u->id !== auth()->id())
-                                        @accessRoute('settings.users.destroy')
-                                        <button
-                                            type="button"
-                                            @click="$dispatch('open-modal-delete-user', { action: '{{ route('settings.users.destroy', $u) }}', name: '{{ addslashes($u->name) }}' })"
-                                            class="p-1.5 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition"
-                                            title="Hapus Pengguna"
-                                        >
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                            </svg>
-                                        </button>
-                                        @endaccessRoute
-                                    @endif
+                                    {{-- Hapus permanen dinonaktifkan (gunakan toggle Nonaktifkan untuk menjaga integritas data & audit) --}}
                                 </div>
                             </td>
                         </tr>
@@ -456,19 +442,4 @@
     }
 </script>
 
-    {{-- Modal Konfirmasi Hapus User --}}
-    @accessRoute('settings.users.destroy')
-    <x-confirmation-modal
-        name="delete-user"
-        title="Hapus pengguna?"
-        variant="danger"
-        confirm-text="Hapus"
-        cancel-text="Batal"
-        method="DELETE"
-    >
-        <p class="text-sm text-gray-600">
-            Akun <strong class="text-gray-900" x-text="data.name"></strong> akan dihapus permanen dan tidak bisa login lagi.
-        </p>
-    </x-confirmation-modal>
-    @endaccessRoute
 @endsection
