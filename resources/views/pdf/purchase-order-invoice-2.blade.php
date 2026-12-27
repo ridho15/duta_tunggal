@@ -361,7 +361,7 @@
             <p><strong>Terima kasih atas kepercayaan Anda berbisnis dengan kami!</strong></p>
             <p style="margin-top: 20px;">
                 Hormat kami,<br>
-                <strong>PT DUTA TUNGGAL</strong>
+                <strong>{{ $kop['name'] }}</strong>
             </p>
         </div>
         
