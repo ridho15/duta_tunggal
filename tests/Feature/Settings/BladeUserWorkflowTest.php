@@ -268,7 +268,7 @@ class BladeUserWorkflowTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $this->adminUser->id]);
     }
 
-    public function test_can_delete_other_user(): void
+    public function test_cannot_permanently_delete_user(): void
     {
         $unique = uniqid();
         $tempUser = User::factory()->create([
@@ -281,9 +281,8 @@ class BladeUserWorkflowTest extends TestCase
         $response = $this->actingAs($this->adminUser)
             ->delete(route('settings.users.destroy', $tempUser));
 
-        $response->assertRedirect(route('settings.users.index'));
-        $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('users', ['id' => $tempUser->id]);
+        $response->assertSessionHas('error');
+        $this->assertDatabaseHas('users', ['id' => $tempUser->id]);
     }
 
     public function test_filter_and_search_works(): void
