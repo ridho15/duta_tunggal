@@ -18,7 +18,6 @@
     @endphp
     <style>
         @page {
-            size: A4 landscape;
             margin: 15mm 20mm;
             @bottom-right {
                 content: "Hal. " counter(page) " dari " counter(pages);
@@ -147,6 +146,7 @@
         .signature-section {
             margin-top: 40px;
             width: 100%;
+            page-break-inside: avoid;
         }
 
         .signature-table {
@@ -174,6 +174,7 @@
             width: 80%;
             margin: 0 auto;
         }
+        @include('pdf.partials.compact-sales-doc')
     </style>
 </head>
 
@@ -302,7 +303,7 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 15px; font-size: 11px;">
+    <div style="margin-top: {{ ($paper ?? 'a4') === 'a5' ? '4px; font-size: 8.5px' : '6px; font-size: 9.5px' }};">
         <strong>Terbilang:</strong> <em>{{ \App\Http\Controllers\HelperController::terbilang($grandTotal) }} Rupiah</em>
     </div>
 
@@ -315,16 +316,16 @@
                             Jakarta, {{ \Carbon\Carbon::parse($saleOrder->approve_at ?? now())->locale('id')->format('d M Y') }}<br>
                             Hormat kami,
                         </p>
-                        <div style="height: 70px; margin: 10px 0;"></div>
+                        <div style="height: {{ ($paper ?? 'a4') === 'a5' ? '36px; margin: 4px 0' : '48px; margin: 6px 0' }};"></div>
                         <div class="signature-name">
-                            {{ $saleOrder->approveBy->name ?? 'PT. STARMED TUNGGAL INDONESIA' }}
+                            {{ $kop['name'] }}
                         </div>
                     </div>
                 </td>
                 <td>
                     <div class="signature-box">
                         <p style="margin-bottom: 10px;">Disetujui Oleh,</p>
-                        <div style="height: 70px; margin: 10px 0;"></div>
+                        <div style="height: {{ ($paper ?? 'a4') === 'a5' ? '36px; margin: 4px 0' : '48px; margin: 6px 0' }};"></div>
                         <div class="signature-name">
                             {{ $saleOrder->customer->name ?? 'Customer' }}
                         </div>
