@@ -155,14 +155,20 @@
                     </p>
                 </div>
             </div>
-            <a href="{{ route('keuangan.journal.index', ['search' => 'ADJ-' . $opname->opname_number]) }}"
-               target="_blank"
-               class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#c2410c] text-white font-semibold text-xs hover:bg-[#9a3412] transition flex-shrink-0 shadow-sm active:scale-[0.98]">
-                <span>Lihat Jurnal Penyesuaian</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-                </svg>
-            </a>
+            @if ($hasAdjustmentJournal)
+                <a href="{{ route('keuangan.journal.index', ['search' => 'ADJ-' . $opname->opname_number]) }}"
+                   target="_blank"
+                   class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#c2410c] text-white font-semibold text-xs hover:bg-[#9a3412] transition flex-shrink-0 shadow-sm active:scale-[0.98]">
+                    <span>Lihat Jurnal Penyesuaian</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                </a>
+            @else
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 text-gray-700 border border-gray-200 font-medium text-xs flex-shrink-0">
+                    Tanpa jurnal penyesuaian (selisih nilai Rp 0)
+                </span>
+            @endif
         </div>
     @endif
 
