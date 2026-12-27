@@ -182,6 +182,9 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label class="relative inline-flex items-center cursor-pointer">
+                        @if ($user->id !== auth()->id())
+                            <input type="hidden" name="status" value="0">
+                        @endif
                         <input
                             type="checkbox"
                             name="status"
