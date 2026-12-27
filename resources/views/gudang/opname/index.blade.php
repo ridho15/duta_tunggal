@@ -170,15 +170,15 @@
             <table class="w-full text-left text-xs border-collapse">
                 <thead>
                     <tr class="bg-gray-50/80 border-b border-gray-100 text-gray-500 text-[11px] font-semibold">
-                        <th class="py-3 px-4">No. Opname</th>
-                        <th class="py-3 px-4">Tanggal Opname</th>
-                        <th class="py-3 px-4">Gudang</th>
-                        <th class="py-3 px-4 text-center">Status</th>
-                        <th class="py-3 px-4 text-center">Progres Hitung</th>
-                        <th class="py-3 px-4 text-right">Selisih Unit</th>
-                        <th class="py-3 px-4 text-right">Nilai Selisih</th>
-                        <th class="py-3 px-4">Dibuat / Diedit</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
+                        <th class="py-3 pl-4 pr-2">No. Opname</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Tanggal</th>
+                        <th class="py-3 px-2">Gudang</th>
+                        <th class="py-3 px-2 text-center whitespace-nowrap">Status</th>
+                        <th class="py-3 px-2 text-center whitespace-nowrap">Progres</th>
+                        <th class="py-3 px-2 text-right whitespace-nowrap">Selisih Unit</th>
+                        <th class="py-3 px-2 text-right whitespace-nowrap">Nilai Selisih</th>
+                        <th class="py-3 px-2 whitespace-nowrap">Dibuat / Diedit</th>
+                        <th class="py-3 pl-2 pr-4 text-right whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 text-gray-700">
@@ -191,55 +191,55 @@
                         @endphp
                         <tr class="hover:bg-gray-50/80 transition">
                             {{-- No. Dokumen --}}
-                            <td class="py-3 px-4 font-mono font-bold text-[#15803d]">
+                            <td class="py-3 pl-4 pr-2 font-mono font-bold text-[#15803d] whitespace-nowrap">
                                 <a href="{{ route('gudang.opname.show', $op) }}" class="hover:underline">
                                     {{ $op->opname_number }}
                                 </a>
                                 @if ($op->notes)
-                                    <span class="text-[10px] text-gray-400 block font-normal truncate max-w-xs">{{ $op->notes }}</span>
+                                    <span class="text-[10px] text-gray-400 block font-normal truncate max-w-[175px]" title="{{ $op->notes }}">{{ $op->notes }}</span>
                                 @endif
                             </td>
 
                             {{-- Tanggal --}}
-                            <td class="py-3 px-4 text-gray-600">
+                            <td class="py-3 px-2 text-gray-600 whitespace-nowrap">
                                 {{ \Carbon\Carbon::parse($op->opname_date)->translatedFormat('d M Y') }}
                             </td>
 
                             {{-- Gudang --}}
-                            <td class="py-3 px-4 font-medium text-gray-900">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-                                    <span>{{ $op->warehouse?->name ?? '-' }}</span>
+                            <td class="py-3 px-2 font-medium text-gray-900">
+                                <div class="flex items-center gap-1.5 max-w-[155px]">
+                                    <span class="w-2 h-2 rounded-full bg-[#15803d] shrink-0"></span>
+                                    <span class="truncate" title="{{ $op->warehouse?->name ?? '-' }}">{{ $op->warehouse?->name ?? '-' }}</span>
                                 </div>
                             </td>
 
                             {{-- Status Badge --}}
-                            <td class="py-3 px-4 text-center">
+                            <td class="py-3 px-2 text-center whitespace-nowrap">
                                 @if ($op->status === 'approved')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f0fdf4] text-[#15803d] border border-[#86efac]">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#15803d]"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f0fdf4] text-[#15803d] border border-[#86efac] whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0"></span>
                                         Disetujui
                                     </span>
                                 @elseif ($op->status === 'completed')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
                                         Selesai Hitung
                                     </span>
                                 @elseif ($op->status === 'in_progress')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse shrink-0"></span>
                                         Sedang Dihitung
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-50 text-gray-700 border border-gray-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>
                                         Draft
                                     </span>
                                 @endif
                             </td>
 
                             {{-- Progres Hitung --}}
-                            <td class="py-3 px-4 text-center font-medium">
+                            <td class="py-3 px-2 text-center font-medium whitespace-nowrap">
                                 @if ($totalItems > 0)
                                     <span>{{ formatNumber($countedItems) }} / {{ formatNumber($totalItems) }}</span>
                                     <span class="text-[10px] text-gray-400 block font-mono">({{ round(($countedItems / $totalItems) * 100) }}%)</span>
@@ -249,7 +249,7 @@
                             </td>
 
                             {{-- Selisih Unit --}}
-                            <td class="py-3 px-4 text-right font-mono font-bold">
+                            <td class="py-3 px-2 text-right font-mono font-bold whitespace-nowrap">
                                 @if ($countedItems > 0)
                                     @if ($diffQty > 0)
                                         <span class="text-[#15803d]">+{{ number_format($diffQty, 0, ',', '.') }}</span>
@@ -264,7 +264,7 @@
                             </td>
 
                             {{-- Nilai Selisih --}}
-                            <td class="py-3 px-4 text-right font-mono font-bold">
+                            <td class="py-3 px-2 text-right font-mono font-bold whitespace-nowrap">
                                 @if ($countedItems > 0)
                                     @if ($diffValue > 0)
                                         <span class="text-[#15803d]">+Rp {{ number_format($diffValue, 0, ',', '.') }}</span>
@@ -278,19 +278,19 @@
                                 @endif
                             </td>
 
-                            <td class="py-3 px-4"><x-ui.created-at :model="$op" /></td>
+                            <td class="py-3 px-2 whitespace-nowrap"><x-ui.created-at :model="$op" /></td>
                             {{-- Tombol Aksi --}}
-                            <td class="py-3 px-4 text-right">
+                            <td class="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('gudang.opname.show', $op) }}"
-                                       class="px-2.5 py-1 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm">
+                                       class="px-2.5 py-1 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm whitespace-nowrap shrink-0">
                                         Workspace
                                     </a>
 
                                     @accessRoute('gudang.opname.pdf')
                                     <a href="{{ route('gudang.opname.pdf', $op) }}"
                                        target="_blank"
-                                       class="p-1 text-gray-500 hover:text-[#15803d] transition"
+                                       class="p-1 text-gray-500 hover:text-[#15803d] transition shrink-0"
                                        title="Cetak PDF">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
