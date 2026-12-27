@@ -55,7 +55,8 @@ class PdfPreviewController extends Controller
                 'blade'       => 'pdf.quotation',
                 'bladeVar'    => 'quotation',
                 'paper'       => 'a4',
-                'orientation' => 'landscape',
+                'orientation' => 'portrait',
+                'adaptive'    => true,          // Penawaran pendek A5, panjang A4 rapat (Ko Handy 27 Des 2026)
                 'filename'    => fn($r) => "Quotation_{$r->quotation_number}.pdf",
                 'relations'   => ['customer', 'quotationItem.product.uom', 'cabang', 'createdBy', 'approveBy'],
             ],
@@ -65,6 +66,7 @@ class PdfPreviewController extends Controller
                 'bladeVar'    => 'saleOrder',
                 'paper'       => 'a4',
                 'orientation' => 'portrait',
+                'adaptive'    => true,          // SO pendek A5, panjang A4 berlanjut (Ko Handy 27 Des 2026)
                 'filename'    => fn($r) => "Sales_Order_{$r->so_number}.pdf",
                 'relations'   => ['customer', 'saleOrderItem.product.uom', 'cabang'],
             ],
