@@ -283,17 +283,8 @@ class UserController extends Controller
             }
         }
 
-        try {
-            $userName = $user->name;
-            $user->delete();
-
-            return redirect()->route('settings.users.index')
-                ->with('success', "Pengguna '{$userName}' berhasil dihapus.");
-        } catch (Throwable $e) {
-            Log::error('Gagal menghapus pengguna: ' . $e->getMessage());
-
-            return back()->with('error', 'Gagal menghapus pengguna: ' . $e->getMessage());
-        }
+        // 3. Blokir hapus permanen untuk mencegah kehilangan data transaksi (ON DELETE CASCADE/SET NULL) dan riwayat audit
+        return back()->with('error', 'Penghapusan permanen akun pengguna dinonaktifkan untuk melindungi data transaksi dan riwayat audit. Silakan nonaktifkan akun ini.');
     }
 
     /**
