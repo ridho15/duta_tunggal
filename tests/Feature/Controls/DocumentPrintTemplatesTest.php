@@ -244,17 +244,17 @@ it('rute /pdf/credit-note dan /pdf/customer-receipt: PDF untuk yang berizin view
     test()->actingAs($outsider)->get(route('pdf-stream', ['type' => 'customer-receipt', 'id' => $receipt->id]))->assertForbidden();
 });
 
-it('Invoice (Ko Handy 18 Des 2026): nama perusahaan tidak dobel di samping logo, email kop admdt123@gmail.com, "NPWP: nomor" tidak terpotong, tempo = kredit term customer', function () {
+it('Invoice (Ko Handy 18 Des 2026): kop memakai nama PT tertulis saja tanpa logo, email kop admdt123@gmail.com, "NPWP: nomor" tidak terpotong, tempo = kredit term customer', function () {
     $ctx = tpContext();
     [$invoice] = ctlCreditInvoice($ctx);
     $ctx['customer']->update(['tempo_kredit' => 45]);
 
     $html = view('pdf.sale-order-invoice', ['invoice' => $invoice->fresh(['invoiceItem.product'])])->render();
 
-    expect($html)->toContain('logo_duta_tunggal.png')
-        ->not->toContain('<div class="company">')
-        ->toContain('<span class="nowrap">Email: admdt123@gmail.com</span>')
-        ->toContain('<span class="nowrap">NPWP: 01.234.567.8-201.000</span>')
+    expect($html)->not->toContain('logo_duta_tunggal.png')
+        ->toContain('<div class="company">')
+        ->toContain('<span style="white-space: nowrap;">Email: admdt123@gmail.com</span>')
+        ->toContain('<span style="white-space: nowrap;">NPWP: 01.234.567.8-201.000</span>')
         ->toContain('(tempo 45 hari)')
         ->not->toContain('admin@dutatunggal.co.id');
 
