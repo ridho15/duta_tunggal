@@ -171,6 +171,8 @@ class PdfPreviewController extends Controller
         // Versi "tanpa PPN" (customer old-fashion) untuk Sales Order / Quotation: DPP & PPN disembunyikan,
         // harga satuan & subtotal ditampilkan inklusif. Blade lain mengabaikan flag ini.
         $viewData['inklusif'] = request()->boolean('inklusif');
+        // Versi "tanpa diskon": kolom Disc disembunyikan, harga satuan sudah dipotong diskon.
+        $viewData['hideDisc'] = request()->boolean('tanpa_diskon');
 
         $pdf = ! empty($config['adaptive'])
             ? \App\Support\AdaptivePaper::render($config['blade'], $viewData)
