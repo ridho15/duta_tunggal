@@ -142,3 +142,27 @@ it('Sales Order & Penawaran (Ko Handy 27 Des 2026): pendek A5, panjang A4 rapat 
     @file_put_contents(sys_get_temp_dir().'/qo-15.pdf', $qres);
     expect(apPages($qres))->toBe(['pages' => 1, 'sizes' => [AP_A4]]);
 });
+
+it('Opsi cetak "tanpa diskon" (Ko Handy 28 Des 2026): kolom Disc hilang, harga satuan sudah dipotong diskon, total tetap', function () {
+    $ctx = $this->ctx;
+    [$so] = stkSaleOrder($ctx, 4, [], ['unit_price' => 10000, 'discount' => 10, 'tipe_pajak' => 'none', 'tax' => 0]);
+    $so = $so->fresh(['customer', 'saleOrderItem.product.uom', 'cabang']);
+    $full = view('pdf.sales-order', ['saleOrder' => $so, 'paper' => 'a4'])->render();
+    $hidden = view('pdf.sales-order', ['saleOrder' => $so, 'paper' => 'a4', 'hideDisc' => true])->render();
+    expect($full)->toContain('Disc (%)')->toContain('10.000,00')
+        ->and($hidden)->not->toContain('Disc (%)')->toContain('9.000,00')->toContain('36.000,00');
+
+    $q = \App\Models\Quotation::factory()->create(['customer_id' => $ctx['customer']->id, 'cabang_id' => $ctx['cabang']->id, 'status' => 'draft', 'created_by' => $ctx['user']->id]);
+    \App\Models\QuotationItem::factory()->create(['quotation_id' => $q->id, 'product_id' => $ctx['product']->id, 'quantity' => 4, 'unit_price' => 10000, 'discount' => 10, 'tax' => 0, 'tax_type' => 'None']);
+    $qv = fn (array $o) => view('pdf.quotation', ['quotation' => $q->fresh(['customer', 'cabang', 'quotationItem.product.uom']), 'paper' => 'a4'] + $o)->render();
+    expect($qv([]))->toContain('Disc (%)')
+        ->and($qv(['hideDisc' => true]))->not->toContain('Disc (%)')->toContain('9.000,00')->toContain('36.000,00');
+
+    // Kedua tombol cetak menerima pilihan itu; halaman detail menampilkan menunya.
+    $pdf = $this->get(route('penjualan.quotations.pdf', [$q, 'tanpa_diskon' => 1, 'inklusif' => 1]))->assertOk()->getContent();
+    @file_put_contents(sys_get_temp_dir().'/qo-nodisc.pdf', $pdf);
+    expect(apPages($pdf))->toBe(['pages' => 1, 'sizes' => [AP_A5]]);
+    $this->get(route('pdf-stream', ['type' => 'sale-order', 'id' => $so->id, 'tanpa_diskon' => 1]))->assertOk();
+    $this->get(route('penjualan.so.show', $so))->assertOk()->assertSee('Tanpa kolom diskon');
+    $this->get(route('penjualan.quotations.show', $q))->assertOk()->assertSee('Tanpa kolom diskon');
+});
