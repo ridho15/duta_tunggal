@@ -265,6 +265,15 @@ class SaleOrder extends Model
         return $this->belongsTo(Customer::class, 'customer_id')->withDefault();
     }
 
+    /**
+     * Tempo (hari) untuk faktur: tempo khusus yang disetujui lewat Penawaran, selain itu Master Customer saat ini
+     * (Ko Handy 29 Des 2026: SO langsung selalu mengikuti master).
+     */
+    public function tempoBerlaku(): int
+    {
+        return \App\Services\SalesOrderService::tempoFor($this->customer, $this->quotation_id ? $this->quotation : null);
+    }
+
     public function quotation()
     {
         return $this->belongsTo(Quotation::class, 'quotation_id')->withDefault();

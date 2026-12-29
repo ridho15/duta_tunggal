@@ -228,6 +228,11 @@
                     <span class="text-gray-500">Tempo Pembayaran:</span>
                     <span class="font-bold text-gray-800">{{ $quotation->tempo_pembayaran ? $quotation->tempo_pembayaran . ' Hari' : 'Cash / Tunai' }}</span>
                 </div>
+                @if ($quotation->status === 'approve' ? $quotation->tempo_khusus : $quotation->hasCustomTempo())
+                    <p class="text-xs font-semibold {{ $quotation->status === 'approve' ? 'text-gray-600' : 'text-red-700' }}">
+                        {{ $quotation->status === 'approve' ? 'Tempo khusus, sudah disetujui.' : "Berbeda dari Master Customer ({$quotation->customer->tempoBerlaku()} hari). Hanya Owner/Super Admin atau penyetuju yang ditunjuk yang dapat menyetujui." }}
+                    </p>
+                @endif
                 <div class="flex justify-between">
                     <span class="text-gray-500">Status Pembayaran:</span>
                     <span class="font-medium text-gray-700 capitalize">{{ $quotation->status_payment ?? 'Belum Dibayar' }}</span>

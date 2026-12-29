@@ -41,6 +41,16 @@ class SalesOrderService
         return self::DEFAULT_TEMPO_PEMBAYARAN;
     }
 
+    /** Tempo SO: tempo khusus Penawaran yang sudah disetujui, selain itu Master Customer. Isian form tidak dipakai. */
+    public static function tempoFor(?Customer $customer, ?Quotation $quotation = null): int
+    {
+        if ($quotation?->tempo_khusus && $quotation->tempo_pembayaran !== null && (int) $quotation->customer_id === (int) $customer?->getKey()) {
+            return (int) $quotation->tempo_pembayaran;
+        }
+
+        return $customer?->exists ? $customer->tempoBerlaku() : self::DEFAULT_TEMPO_PEMBAYARAN;
+    }
+
     /**
      * ID mata uang default (IDR; fallback mata uang pertama).
      */
@@ -99,7 +109,7 @@ class SalesOrderService
             'cabang_id' => $quotation->cabang_id,
             'currency_id' => $currencyId,
             'exchange_rate' => $exchangeRate,
-            'tempo_pembayaran' => $this->resolveTempoPembayaran(null, $customer, $quotation),
+            'tempo_pembayaran' => self::tempoFor($customer, $quotation),
             'shipped_to' => $shippedTo,
             'shipping_recipient_name' => $quotation->shipping_recipient_name ?? null,
             'shipping_recipient_phone' => $quotation->shipping_recipient_phone ?? null,
