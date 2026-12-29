@@ -85,7 +85,7 @@ return [
                         'update' => ['Ubah', ['edit', 'update', 'revision'], ['update quotation']],
                         'request_approve' => ['Ajukan Approve', ['requestApprove'], ['request quotation']],
                         'approve' => ['Approve / Tolak', ['approve', 'reject'], ['response quotation']],
-                        // Harga efektif di bawah batas (customer biasa: harga batas; Tipe 2: harga Tipe 2). Ko Handy 17 Des 2026.
+                        // Harga efektif di bawah batas (customer biasa: harga batas; Tipe 2 / Tipe 3: harga tipenya). Ko Handy 17 Des 2026.
                         'approve-below-floor' => ['Setujui harga di bawah batas', [], ['approve below-floor quotation']],
                         'convert' => ['Jadikan SO', ['convertToSaleOrder'], ['create sales order']],
                         'print' => ['Cetak', ['pdf'], ['view quotation']],

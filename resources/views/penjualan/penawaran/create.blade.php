@@ -88,6 +88,7 @@
                         :required="true"
                     />
                     <p id="tipe2Badge" class="hidden text-[11px] font-semibold text-purple-700">Customer Tipe 2: diskon kategori produk terisi otomatis di kolom Diskon (bisa diubah).</p>
+                    <p id="tipe3Badge" class="hidden text-[11px] font-semibold text-sky-700">Customer Tipe 3: diskon kategori produk terisi otomatis di kolom Diskon (bisa diubah).</p>
                 </div>
 
                 {{-- Nomor Penawaran --}}
@@ -325,19 +326,7 @@
     // Katalog hanya berisi produk yang sudah dipakai di form; produk lain dicari lewat AJAX (±29 ribu SKU tidak dikirim ke halaman).
     const productsCatalog = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
-    // Harga khusus Tipe 2: diskon % kategori produk otomatis untuk customer yang dicentang Tipe 2 (sales masih bisa ubah).
-    const tipe2CustomerIds = new Set(@json(\App\Models\Customer::query()->where('is_tipe_2', true)->pluck('id')));
-    function refreshTipe2Badge() {
-        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
-        document.getElementById('tipe2Badge')?.classList.toggle('hidden', !(cid && tipe2CustomerIds.has(cid)));
-    }
-    document.addEventListener('change', (e) => { if (e.target?.name === 'customer_id') refreshTipe2Badge(); });
-    document.addEventListener('DOMContentLoaded', refreshTipe2Badge);
-    document.addEventListener('alpine:initialized', refreshTipe2Badge);
-    function tipe2Discount(prod) {
-        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
-        return cid && tipe2CustomerIds.has(cid) ? (parseFloat(prod?.tipe2_discount) || 0) : 0;
-    }
+    @include('penjualan.partials.tipe-harga-js')
 
     function esc(v) {
         return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -658,8 +647,8 @@
                 priceHidden.value = p;
                 priceDisplay.value = p > 0 ? formatNumber(p) : '';
                 const discInput = tr.querySelector(`[name="items[${idx}][discount]"]`);
-                if (discInput && !(parseFloat(discInput.value) > 0) && tipe2Discount(product) > 0) {
-                    discInput.value = tipe2Discount(product);
+                if (discInput && !(parseFloat(discInput.value) > 0) && tipeHargaDiscount(product) > 0) {
+                    discInput.value = tipeHargaDiscount(product);
                 }
             }
         } else {

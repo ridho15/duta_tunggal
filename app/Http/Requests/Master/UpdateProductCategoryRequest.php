@@ -41,6 +41,7 @@ class UpdateProductCategoryRequest extends FormRequest
             'coretax_code' => ['nullable', 'regex:/^\d{6}$/'],
             'kenaikan_harga' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'diskon_tipe_2' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'diskon_tipe_3' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 

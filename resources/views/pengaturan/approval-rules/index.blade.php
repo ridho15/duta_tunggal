@@ -43,7 +43,7 @@
         </div>
         <div class="border-t border-gray-100 pt-4">
             <h3 class="text-sm font-semibold text-gray-900">Approve otomatis Penawaran</h3>
-            <p class="mt-1 text-sm text-gray-700">Penawaran yang diajukan langsung Disetujui bila semua harga tidak di bawah batas (customer Tipe 2: harga Tipe 2). Penawaran dengan harga di bawah batas tetap menunggu approval.</p>
+            <p class="mt-1 text-sm text-gray-700">Penawaran yang diajukan langsung Disetujui bila semua harga tidak di bawah batas (customer Tipe 2 / Tipe 3: harga tipenya). Penawaran dengan harga di bawah batas tetap menunggu approval.</p>
         </div>
         <input type="hidden" name="quote_auto_present" value="1">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
