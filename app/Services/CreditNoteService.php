@@ -477,7 +477,7 @@ class CreditNoteService
      * Baris Invoice Pengganti (netto): setiap baris invoice dikurangi kuantitas & nilai yang dikreditkan oleh Nota Kredit
      * net sales yang terbit s.d. Nota Kredit ini. Nilai diambil dari selisih nilai tersimpan, jadi total = piutang setelah retur.
      *
-     * @return array{items: \Illuminate\Support\Collection<int, InvoiceItem>, shipping_credited: bool, total: float}
+     * @return array{items: \Illuminate\Support\Collection<int, InvoiceItem>, shipping_credited: bool, shipping_dpp: float, shipping_tax: float, tax: float, total: float}
      */
     public function replacementInvoiceData(CreditNote $creditNote): array
     {
@@ -487,7 +487,7 @@ class CreditNoteService
             ->where('status', CreditNote::STATUS_ISSUED)
             ->where('net_sales', true)
             ->where('id', '<=', $creditNote->id)
-            ->get(['id', 'total', 'other_fee_amount']);
+            ->get(['id', 'total', 'tax_amount', 'other_fee_amount']);
         $noteIds = $netNotes->pluck('id');
 
         $credited = CreditNoteItem::query()
@@ -524,9 +524,15 @@ class CreditNoteService
             $items->push($line);
         }
 
+        $shipping = $netNotes->map(fn (CreditNote $note) => $this->shippingComponents($invoice, (float) $note->other_fee_amount));
+
         return [
             'items' => $items,
             'shipping_credited' => (float) $netNotes->sum('other_fee_amount') > self::EPS,
+            // Ongkir dan PPN faktur setelah retur, untuk Faktur Pajak (ekspor Coretax)
+            'shipping_dpp' => max(0.0, round((float) $invoice->shipping_dpp - $shipping->sum('dpp'), 2)),
+            'shipping_tax' => max(0.0, round((float) $invoice->shipping_tax - $shipping->sum('tax'), 2)),
+            'tax' => round((float) $invoice->tax - (float) $netNotes->sum('tax_amount') - $shipping->sum('tax'), 2),
             'total' => round((float) $invoice->total - (float) $netNotes->sum('total'), 2),
         ];
     }

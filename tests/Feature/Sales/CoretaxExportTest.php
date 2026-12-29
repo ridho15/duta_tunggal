@@ -520,3 +520,81 @@ it('pengecualian customer/marketplace: validasi input, normalisasi, kosongkan da
         ->assertSessionHasNoErrors();
     expect(CoretaxFakturExport::excludedCustomers())->toBe([]);
 });
+
+/** Nota Kredit retur terbit atas baris invoice: [index baris => [qty, dpp, ppn]]. */
+function ctaxReturn(Invoice $inv, array $lines, array $extra = []): \App\Models\CreditNote
+{
+    $items = $inv->invoiceItem()->orderBy('id')->get();
+    $dpp = array_sum(array_column($lines, 1));
+    $ppn = array_sum(array_column($lines, 2));
+    $fee = $extra['other_fee_amount'] ?? 0;
+    $cn = \App\Models\CreditNote::withoutEvents(fn () => \App\Models\CreditNote::forceCreate(array_merge([
+        'credit_note_number' => 'CN-UJI-' . uniqid(), 'invoice_id' => $inv->id, 'customer_id' => $inv->saleOrder->customer_id, 'cabang_id' => $inv->cabang_id,
+        'type' => \App\Models\CreditNote::TYPE_RETURN, 'status' => \App\Models\CreditNote::STATUS_ISSUED, 'credit_date' => '2026-11-30', 'issued_at' => '2026-11-30 15:00:00',
+        'reason' => 'Retur uji', 'subtotal' => $dpp, 'tax_amount' => $ppn, 'other_fee_amount' => $fee, 'total' => $dpp + $ppn + $fee,
+        'net_sales' => true, 'replacement_number' => $inv->invoice_number . '-01',
+    ], $extra)));
+    foreach ($lines as $i => [$qty, $d, $t]) {
+        $cn->items()->create(['invoice_item_id' => $items[$i]->id, 'product_id' => $items[$i]->product_id, 'description' => 'Uji', 'quantity' => $qty,
+            'unit_price' => $d / $qty, 'subtotal' => $d, 'tax_amount' => $t, 'total' => $d + $t]);
+    }
+
+    return $cn;
+}
+
+function ctaxDetail($test, Invoice $inv): array
+{
+    $res = $test->actingAs($test->owner)->post(route('penjualan.coretax.download'), $test->filter + ['mode' => 'multi', 'ids' => [$inv->id]])->assertOk();
+    [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+    $rows = [];
+    for ($r = 2; $det->getCell("A{$r}")->getValue() !== 'END'; $r++) {
+        $rows[] = ['qty' => (float) $det->getCell("G{$r}")->getValue(), 'dpp' => (float) $det->getCell("I{$r}")->getValue(), 'ppn' => (float) $det->getCell("L{$r}")->getValue()];
+    }
+
+    return $rows;
+}
+
+it('retur sebulan sebelum Faktur Pajak terbit: ekspor memakai nilai netto (kasus INV-20261229-0018)', function () {
+    $inv = ctaxInvoice($this->ctx, 'INV/UJI/0018', $this->so, 'Inklusif', [
+        ['quantity' => 34, 'price' => 70500, 'subtotal' => 2159459, 'tax_amount' => 237541, 'total' => 2397000],
+        ['quantity' => 3, 'price' => 70500, 'subtotal' => 190541, 'tax_amount' => 20959, 'total' => 211500],
+    ]);
+    ctaxReturn($inv, [1 => [3, 190541, 20959]]);
+
+    $html = $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
+        ->assertSee('Nilai setelah retur.')->assertSee('Rp 2.159.459')->assertSee('Rp 237.541')->assertDontSee('Rp 2.350.000')->assertDontSee('Pernah diekspor sebelum retur');
+    if ($dump = getenv('DUMP_HTML')) {
+        DB::table('invoices')->where('id', $inv->id)->update(['coretax_exported_at' => '2026-11-30 10:00:00']);
+        file_put_contents("$dump/c.html", $this->get(route('penjualan.coretax.index', $this->filter))->getContent());
+    }
+    expect(ctaxDetail($this, $inv))->toBe([['qty' => 34.0, 'dpp' => 2159459.0, 'ppn' => 237541.0]]);
+
+    // Nilai faktur sendiri tidak berubah
+    expect((float) $inv->fresh()->tax)->toBe(258500.0);
+});
+
+it('retur sebagian qty dan ongkir ikut dikurangi di ekspor', function () {
+    ctaxReturn($this->b, [0 => [2, 310000, 34100]], ['other_fee_amount' => 55500]);
+    expect(ctaxDetail($this, $this->b))->toBe([['qty' => 4.0, 'dpp' => 620000.0, 'ppn' => 68200.0]]);
+});
+
+it('nomor Faktur Pajak sudah diisi, retur beda bulan, atau Nota Kredit draf/void: ekspor tetap nilai asal', function (array $invoice, array $note) {
+    ctaxReturn($this->a, [1 => [3, 100000, 11000]], $note);
+    if ($invoice) {
+        DB::table('invoices')->where('id', $this->a->id)->update($invoice);
+    }
+    expect(array_sum(array_column(ctaxDetail($this, $this->a), 'dpp')))->toBe(1386486.0);
+})->with([
+    'FP terbit' => [['tax_invoice_number' => '04002600000000001'], []],
+    'beda bulan' => [[], ['net_sales' => false, 'replacement_number' => null]],
+    'draf' => [[], ['status' => 'draft']],
+    'void' => [[], ['status' => 'void']],
+]);
+
+it('semua barang diretur: faktur diblokir dengan alasan; pernah diekspor sebelum retur: ada peringatan', function () {
+    DB::table('invoices')->where('id', $this->a->id)->update(['coretax_exported_at' => '2026-11-30 10:00:00']);
+    ctaxReturn($this->a, [1 => [3, 100000, 11000]]);
+    ctaxReturn($this->c, [0 => [1, 100000, 11000]]);
+    $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
+        ->assertSee('Pernah diekspor sebelum retur')->assertSee('Semua barang di faktur ini sudah diretur.');
+});
