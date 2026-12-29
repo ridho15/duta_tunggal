@@ -55,14 +55,14 @@ class QuotationService
             ]);
         }
 
-        // Tercatat di Laporan Bypass: penawaran disetujui walau harga di bawah batas (Tipe 2: di bawah harga Tipe 2)
+        // Tercatat di Laporan Bypass: penawaran disetujui walau harga di bawah batas (Tipe 2 / Tipe 3: di bawah harga tipenya)
         if ($quotation->hasBelowFloorPrice()) {
             \App\Models\ApprovalOverride::create([
                 'document_type' => 'quotation',
                 'document_id' => $quotation->getKey(),
                 'user_id' => Auth::id(),
                 'amount' => (float) $quotation->total_amount,
-                'reason' => trim((string) ($options['override_reason'] ?? '')) ?: 'Disetujui dengan harga di bawah batas' . ($quotation->customer?->is_tipe_2 ? ' (customer Tipe 2: di bawah harga Tipe 2)' : '') . '.',
+                'reason' => trim((string) ($options['override_reason'] ?? '')) ?: 'Disetujui dengan harga di bawah batas' . (($tipe = $quotation->customer?->tipeHarga()) ? " (customer Tipe {$tipe}: di bawah harga Tipe {$tipe})" : '') . '.',
                 'context' => ['kind' => 'below_floor_price', 'document_number' => $quotation->quotation_number],
             ]);
         }

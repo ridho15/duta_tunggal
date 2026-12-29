@@ -51,11 +51,12 @@ class ProductPriceLimitation
             $floorPrice = $sellPrice > 0 ? $sellPrice : $costPrice;
         }
 
-        // Level 3 (Ko Handy 17 Des 2026): customer Tipe 2 boleh turun sampai harga Tipe 2 (harga jual - diskon kategori Tipe 2),
-        // walau di bawah harga batas. Bila harga Tipe 2 lebih tinggi dari harga batas, harga batas yang dipakai.
-        $tipe2Price = $customer?->is_tipe_2 ? self::tipe2Price($product) : null;
-        if ($tipe2Price !== null) {
-            $floorPrice = min($floorPrice, $tipe2Price);
+        // Level 3 (Ko Handy 17 Des 2026): customer Tipe 2 / Tipe 3 boleh turun sampai harga tipenya (harga jual - diskon kategori tipe itu),
+        // walau di bawah harga batas. Bila harga tipe lebih tinggi dari harga batas, harga batas yang dipakai.
+        $tipe = $customer?->tipeHarga();
+        $tipePrice = $tipe !== null ? self::tipePrice($product, $tipe) : null;
+        if ($tipePrice !== null) {
+            $floorPrice = min($floorPrice, $tipePrice);
         }
 
         // Harga minimum tidak boleh di bawah modal jika modal terdefinisi
@@ -66,10 +67,10 @@ class ProductPriceLimitation
         return round($floorPrice, 2);
     }
 
-    /** Harga Tipe 2 = harga jual dikurangi % diskon Tipe 2 kategori produk; null bila kategori tidak punya diskon Tipe 2. */
-    public static function tipe2Price(Product $product): ?float
+    /** Harga Tipe 2 / Tipe 3 = harga jual dikurangi % diskon tipe itu di kategori produk; null bila kategori tidak punya diskonnya. */
+    public static function tipePrice(Product $product, int $tipe): ?float
     {
-        $discount = (float) ($product->productCategory?->diskon_tipe_2 ?? 0);
+        $discount = (float) ($product->productCategory?->{"diskon_tipe_{$tipe}"} ?? 0);
         $sellPrice = (float) ($product->sell_price ?? 0);
         if ($discount <= 0 || $sellPrice <= 0) {
             return null;
@@ -103,7 +104,7 @@ class ProductPriceLimitation
             $formattedInput = number_format($effectivePrice, 2, ',', '.');
             $formattedMin = number_format($minPrice, 2, ',', '.');
             $afterDiscount = $discountPercent > 0 ? ' setelah diskon ' . rtrim(rtrim(number_format($discountPercent, 2, ',', '.'), '0'), ',') . '%' : '';
-            return "Harga satuan untuk '{$productName}' (Rp {$formattedInput}{$afterDiscount}) di bawah batas harga minimum yang diizinkan (Rp {$formattedMin})" . ($customer?->is_tipe_2 ? ' untuk customer Tipe 2.' : '.');
+            return "Harga satuan untuk '{$productName}' (Rp {$formattedInput}{$afterDiscount}) di bawah batas harga minimum yang diizinkan (Rp {$formattedMin})" . (($tipe = $customer?->tipeHarga()) ? " untuk customer Tipe {$tipe}." : '.');
         }
 
         return null;

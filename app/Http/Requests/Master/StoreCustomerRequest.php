@@ -31,6 +31,11 @@ class StoreCustomerRequest extends FormRequest
             'kredit_limit' => 'required|numeric|min:1',
             'isSpecial' => 'nullable|boolean',
             'is_tipe_2' => 'nullable|boolean',
+            'is_tipe_3' => ['nullable', 'boolean', function (string $attribute, mixed $value, \Closure $fail) {
+                if ($this->boolean('is_tipe_3') && $this->boolean('is_tipe_2')) {
+                    $fail(\App\Models\Customer::PESAN_SATU_TIPE);
+                }
+            }],
             'keterangan' => 'nullable|string|max:1000',
             'allow_duplicate_reason' => 'nullable|string|max:1000',
         ];
