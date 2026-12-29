@@ -219,7 +219,10 @@ class ApprovalControlService
             default => 'response sales order',
         };
 
-        if (! $user->hasPermissionTo($permission)) {
+        // Penyetuju yang ditunjuk Owner lewat centang "Setujui harga / tempo di luar batas" tidak perlu ada di daftar peran aturan
+        $designated = $type === ApprovalRule::TYPE_QUOTATION && app(\App\Policies\QuotationPolicy::class)->mayApproveBelowFloor($user);
+
+        if (! $designated && ! $user->hasPermissionTo($permission)) {
             return $deny("Anda tidak memiliki hak akses persetujuan {$label}.");
         }
 
@@ -255,7 +258,7 @@ class ApprovalControlService
             }
         }
 
-        if (! $user->hasRole($roles)) {
+        if (! $designated && ! $user->hasRole($roles)) {
             return $deny($above !== null
                 ? sprintf('Persetujuan bertingkat: Nilai %s di atas Rp %s wajib disetujui oleh %s.', $label, number_format($above, 0, ',', '.'), $approverLabel)
                 : "Persetujuan {$label} membutuhkan wewenang {$approverLabel}.");

@@ -167,6 +167,7 @@
                     <input type="number" name="tempo_pembayaran" id="tempo_pembayaran"
                            value="{{ old('tempo_pembayaran', $quotation->tempo_pembayaran ?? 30) }}" min="0"
                            class="w-full py-2 px-3 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#334155] focus:border-[#334155] text-right font-mono">
+                    <p id="tempoHint" class="text-xs font-semibold text-amber-800 mt-1" aria-live="polite" hidden></p>
                 </div>
 
                 {{-- Alamat Kirim --}}
@@ -750,16 +751,36 @@
         @endforeach
     };
 
+    // Tempo berbeda dari Master Customer perlu approval, seperti harga di bawah batas (Ko Handy 29 Des 2026).
+    let masterTempo = null;
+    function showTempoHint() {
+        const hint = document.getElementById('tempoHint');
+        const input = document.getElementById('tempo_pembayaran');
+        const differs = masterTempo !== null && input.value !== '' && Number(input.value) !== masterTempo;
+        hint.hidden = !differs;
+        hint.innerText = differs ? `Berbeda dari Master Customer (${masterTempo} hari), perlu approval.` : '';
+    }
+    document.getElementById('tempo_pembayaran').addEventListener('input', showTempoHint);
+    document.addEventListener('DOMContentLoaded', function () {
+        const c = customersData[document.getElementById('customer_id')?.value];
+        if (c) {
+            masterTempo = c.tempo || {{ \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN }};
+            showTempoHint();
+        }
+    });
+
     function handleCustomerChange(custId) {
         const c = customersData[custId];
         if (c) {
+            masterTempo = c.tempo || {{ \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN }};
             const shippedTo = document.getElementById('shipped_to');
             if (shippedTo && c.address) {
                 shippedTo.value = c.address;
             }
             const tempoEl = document.getElementById('tempo_pembayaran');
-            if (tempoEl && c.tempo) {
-                tempoEl.value = c.tempo;
+            if (tempoEl) {
+                tempoEl.value = masterTempo;
+                showTempoHint();
             }
         }
     }

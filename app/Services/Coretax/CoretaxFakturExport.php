@@ -3,13 +3,16 @@
 namespace App\Services\Coretax;
 
 use App\Models\AppSetting;
+use App\Models\CreditNote;
 use App\Models\Currency;
 use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\SaleOrder;
+use App\Services\CreditNoteService;
 use App\Services\Reports\SalesReportService;
 use App\Support\Access;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -19,6 +22,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
  *
  * Nilai per baris diambil apa adanya dari faktur penjualan (DPP = invoice_items.subtotal, PPN = invoice_items.tax_amount,
  * ongkir baru = invoices.shipping_dpp / shipping_tax), sehingga total file = total faktur = jurnal. Hanya membaca data:
+ * Bila ada retur sebulan (net sales) dan nomor Faktur Pajak belum diisi, dipakai nilai setelah retur (Ko Handy 29 Des 2026).
  * tidak ada jurnal atau nilai faktur yang berubah (satu-satunya tulisan: invoices.coretax_exported_at oleh controller).
  *
  * Data yang tidak boleh dikarang (NPWP penjual/pembeli, kode satuan Coretax) wajib ada; bila kurang, faktur diblokir
@@ -149,7 +153,7 @@ class CoretaxFakturExport
             ->whereDate('invoice_date', '<=', $filters['date_to'])
             ->when($filters['cabang_id'] ?? null, fn ($q, $id) => $q->where('cabang_id', $id))
             ->when(! empty($filters['belum']), fn ($q) => $q->whereNull('coretax_exported_at'))
-            ->with(['cabang', 'saleOrder.customer', 'invoiceItem.product.uom'])
+            ->with(['cabang', 'saleOrder.customer', 'invoiceItem.product.uom', 'creditNotes'])
             ->orderBy('invoice_date')->orderBy('id');
 
         if (empty($filters['tampilkan_dikecualikan'])) {
@@ -223,9 +227,30 @@ class CoretaxFakturExport
     }
 
     /**
-     * Susun satu faktur atau alasan pemblokirannya.
+     * Nilai faktur setelah retur sebulan. Null = pakai nilai asal: tidak ada retur, atau nomor Faktur Pajak sudah diisi
+     * (Faktur Pajak sudah terbit, koreksinya lewat Faktur Pajak Pengganti).
+     */
+    private function netAfterReturn(Invoice $invoice): ?array
+    {
+        if (filled($invoice->tax_invoice_number)) {
+            return null;
+        }
+        $last = $invoice->creditNotes->filter(fn (CreditNote $note) => $note->isIssued() && $note->net_sales)->sortBy('id')->last();
+        if (! $last) {
+            return null;
+        }
+
+        return app(CreditNoteService::class)->replacementInvoiceData($last) + [
+            // Pernah diunduh sebelum retur terbit: bisa jadi nilai asalnya sudah diunggah ke Coretax
+            'exported_before' => $invoice->coretax_exported_at !== null && $last->issued_at !== null
+                && Carbon::parse($invoice->coretax_exported_at)->lt($last->issued_at),
+        ];
+    }
+
+    /**
+     * Susun satu faktur atau alasan pemblokirannya. `net` = nilai setelah retur bila itu yang diekspor.
      *
-     * @return array{faktur: ?array, reasons: list<array{text: string, fix: string, url: ?string, label: ?string}>}
+     * @return array{faktur: ?array, reasons: list<array{text: string, fix: string, url: ?string, label: ?string}>, net: ?array{dpp: float, ppn: float, exported_before: bool}}
      */
     public function build(Invoice $invoice): array
     {
@@ -310,11 +335,14 @@ class CoretaxFakturExport
         }
         $facilityPpn = fn (float $dpp): float => round((abs($rate - 12.0) < 0.0001 ? round($dpp * 11 / 12) : $dpp) * $rate / 100);
 
+        $net = $this->netAfterReturn($invoice);
+        $invoiceTax = $net['tax'] ?? (float) $invoice->tax;
+
         $lines = [];
         $missingUnits = [];
         $sumDpp = 0.0;
         $sumPpn = 0.0;
-        foreach ($invoice->invoiceItem as $item) {
+        foreach ($net['items'] ?? $invoice->invoiceItem as $item) {
             $product = $item->product;
             $qty = (float) $item->quantity;
             $bd = $item->breakdown();
@@ -374,31 +402,34 @@ class CoretaxFakturExport
         }
 
         // Ongkir faktur baru (masuk DPP + PPN) = baris jasa
-        $shippingDpp = (float) ($invoice->shipping_dpp ?? 0);
+        $shippingDpp = (float) ($net['shipping_dpp'] ?? $invoice->shipping_dpp ?? 0);
         if ($shippingDpp > 0) {
             $unit = self::ongkirUnitCode();
             if ($unit === null) {
                 $reason('Faktur memuat ongkos kirim, tetapi kode satuan Coretax untuk ongkir belum diatur.', 'Isi "Kode satuan ongkir" di bagian pengaturan halaman ini.');
             }
-            $shippingPpn = $facility ? $facilityPpn($shippingDpp) : (float) $invoice->shipping_tax;
+            $shippingPpn = $facility ? $facilityPpn($shippingDpp) : (float) ($net['shipping_tax'] ?? $invoice->shipping_tax);
             $lines[] = $this->line('B', '000000', 'Ongkos Kirim', (string) $unit, 1, $shippingDpp, $shippingPpn, $rate);
             $sumDpp += $shippingDpp;
             $sumPpn += $shippingPpn;
         }
 
-        if ($lines === [] && $reasons === []) {
+        if ($net && $lines === [] && $reasons === []) {
+            $reason('Semua barang di faktur ini sudah diretur.', 'Faktur Pajak tidak perlu dibuat.');
+        } elseif ($lines === [] && $reasons === []) {
             $reason('Faktur tidak memiliki baris barang.', 'Periksa faktur penjualan.');
         }
         // Total baris harus sama dengan PPN faktur (yang dijurnal); selisih = data faktur tidak konsisten
-        if (! $facility && $lines !== [] && abs($sumPpn - (float) $invoice->tax) > 1) {
+        if (! $facility && $lines !== [] && abs($sumPpn - $invoiceTax) > 1) {
             $reason(
-                'Jumlah PPN baris (' . number_format($sumPpn, 0, ',', '.') . ') berbeda dengan PPN faktur (' . number_format((float) $invoice->tax, 0, ',', '.') . ').',
+                'Jumlah PPN baris (' . number_format($sumPpn, 0, ',', '.') . ') berbeda dengan PPN faktur (' . number_format($invoiceTax, 0, ',', '.') . ').',
                 'Faktur lama/tidak konsisten: buat Faktur Pajak ini manual di Coretax dan laporkan ke admin sistem.'
             );
         }
 
+        $netInfo = $net ? ['dpp' => $sumDpp, 'ppn' => $sumPpn, 'exported_before' => $net['exported_before']] : null;
         if ($reasons !== []) {
-            return ['faktur' => null, 'reasons' => $reasons];
+            return ['faktur' => null, 'reasons' => $reasons, 'net' => $netInfo];
         }
 
         $name = trim((string) $customer->perusahaan) !== '' ? trim((string) $customer->perusahaan) : trim((string) $customer->name);
@@ -418,7 +449,7 @@ class CoretaxFakturExport
             'buyer_address' => trim((string) $customer->address),
             'buyer_email' => trim((string) $customer->email),
             'lines' => $lines,
-        ], 'reasons' => []];
+        ], 'reasons' => [], 'net' => $netInfo];
     }
 
     /** Baris DetailFaktur dari nilai faktur: DPP Nilai Lain = 11/12 DPP (tarif 12%), PPN = PPN faktur dibulatkan ke rupiah. */

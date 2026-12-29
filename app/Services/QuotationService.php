@@ -67,7 +67,21 @@ class QuotationService
             ]);
         }
 
+        // Tempo di luar Master Customer: tercatat, lalu dipakai SO dan faktur dari penawaran ini
+        $tempoKhusus = $quotation->hasCustomTempo();
+        if ($tempoKhusus) {
+            \App\Models\ApprovalOverride::create([
+                'document_type' => 'quotation',
+                'document_id' => $quotation->getKey(),
+                'user_id' => Auth::id(),
+                'amount' => (float) $quotation->total_amount,
+                'reason' => trim((string) ($options['override_reason'] ?? '')) ?: "Disetujui dengan tempo {$quotation->tempo_pembayaran} hari (Master Customer: {$quotation->customer->tempoBerlaku()} hari).",
+                'context' => ['kind' => 'custom_tempo', 'document_number' => $quotation->quotation_number],
+            ]);
+        }
+
         return $quotation->update([
+            'tempo_khusus' => $tempoKhusus,
             'status' => 'approve',
             'approve_by' => Auth::user()->id,
             'approve_at' => Carbon::now()
