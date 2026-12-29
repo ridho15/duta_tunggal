@@ -83,10 +83,11 @@ return [
                     'label' => 'Penawaran Harga', 'prefix' => 'penjualan.quotations', 'subject' => 'quotation',
                     'actions' => array_merge($crud('quotation'), [
                         'update' => ['Ubah', ['edit', 'update', 'revision'], ['update quotation']],
-                        'request_approve' => ['Ajukan Approve', ['requestApprove'], ['request quotation']],
-                        'approve' => ['Approve / Tolak', ['approve', 'reject'], ['response quotation']],
-                        // Harga efektif di bawah batas (customer biasa: harga batas; Tipe 2 / Tipe 3: harga tipenya). Ko Handy 17 Des 2026.
-                        'approve-below-floor' => ['Setujui harga di bawah batas', [], ['approve below-floor quotation']],
+                        'request_approve' => ['Ajukan Approve', ['requestApprove'], ['request-approve quotation']],
+                        'approve' => ['Approve / Tolak', ['approve', 'reject'], ['approve quotation', 'reject quotation']],
+                        // Harga efektif di bawah batas (customer biasa: harga batas; Tipe 2 / Tipe 3: harga tipenya; 17 Des 2026)
+                        // atau tempo berbeda dari Master Customer (29 Des 2026). Mencentang ini otomatis memberi "Approve / Tolak".
+                        'approve-below-floor' => ['Setujui harga / tempo di luar batas', [], ['approve below-floor quotation']],
                         'convert' => ['Jadikan SO', ['convertToSaleOrder'], ['create sales order']],
                         'print' => ['Cetak', ['pdf'], ['view quotation']],
                     ]),

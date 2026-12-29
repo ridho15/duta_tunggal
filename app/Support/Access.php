@@ -351,6 +351,12 @@ class Access
             }
         }
 
+        // Penyetuju khusus harga / tempo pasti boleh menyetujui: tanpa ini tombolnya tidak muncul bila hanya centang khusus
+        // yang diberikan (Lima5C, 29 Des 2026). Pencabutan khusus user tetap dihormati.
+        if (isset($keys['penjualan.quotations.approve-below-floor']) && ($overrides['penjualan.quotations.approve'] ?? null) !== false) {
+            $keys['penjualan.quotations.approve'] = true;
+        }
+
         // Pusat Laporan hanya daftar laporan: siapa pun yang boleh membuka salah satu laporannya boleh membuka daftarnya
         // (isinya tetap disaring per laporan). Dulu laporan yang dicentang tidak bisa dijangkau bila "Pusat Laporan > Lihat"
         // tidak ikut dicentang (Admin Inventory V2 2, 15 Des 2026). Pencabutan khusus user tetap dihormati.
