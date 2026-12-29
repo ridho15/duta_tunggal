@@ -153,7 +153,7 @@
                                 @endif
                             </td>
                             <td class="py-3 px-3 font-medium text-gray-800">
-                                {{ $so->customer?->name ?? '-' }} <x-tipe2-badge :customer="$so->customer" />
+                                {{ $so->customer?->name ?? '-' }} <x-tipe-harga-badge :customer="$so->customer" />
                             </td>
                             <td class="py-3 px-3 text-right font-semibold font-mono text-gray-900">
                                 Rp {{ number_format($so->grandTotal(), 0, ',', '.') }}
@@ -286,7 +286,7 @@
                         </span>
                     </div>
                     <div class="text-xs text-gray-600 mt-1">
-                        {{ $so->customer?->name ?? '-' }} <x-tipe2-badge :customer="$so->customer" />
+                        {{ $so->customer?->name ?? '-' }} <x-tipe-harga-badge :customer="$so->customer" />
                     </div>
                     <x-ui.created-at variant="line" class="mt-0.5" :model="$so" />
 
