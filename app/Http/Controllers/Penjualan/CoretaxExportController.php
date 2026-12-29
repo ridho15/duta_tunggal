@@ -49,6 +49,7 @@ class CoretaxExportController extends Controller
             'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
             'cabang_id' => ['nullable', 'integer'],
             'belum' => ['nullable', 'boolean'],
+            'tampilkan_dikecualikan' => ['nullable', 'boolean'],
         ], [
             'date_to.after_or_equal' => 'Tanggal "sampai" harus sama atau setelah tanggal "dari". Ubah salah satu tanggal lalu tampilkan lagi.',
             'date_from.date' => 'Tanggal "dari" tidak valid. Pilih tanggal dari kalender.',
@@ -61,6 +62,7 @@ class CoretaxExportController extends Controller
             'cabang_id' => self::seesAllBranches() ? ($data['cabang_id'] ?? null)
                 : (in_array((int) ($data['cabang_id'] ?? 0), Auth::user()->cabangIds(), true) ? (int) $data['cabang_id'] : (int) Auth::user()->cabang_id),
             'belum' => (bool) ($data['belum'] ?? false),
+            'tampilkan_dikecualikan' => (bool) ($data['tampilkan_dikecualikan'] ?? false),
         ];
     }
 
@@ -83,6 +85,13 @@ class CoretaxExportController extends Controller
             }
         });
 
+        $excludedKeywords = CoretaxFakturExport::excludedCustomers();
+        $excludedCount = 0;
+        if ($excludedKeywords !== []) {
+            $excludedQuery = $this->export->query(array_merge($filters, ['tampilkan_dikecualikan' => true]));
+            $excludedCount = CoretaxFakturExport::applyExclusions($excludedQuery, $excludedKeywords, onlyExcluded: true)->count();
+        }
+
         return view('penjualan.coretax.index', [
             'title' => 'Ekspor Faktur Pajak',
             'filters' => $filters,
@@ -97,6 +106,8 @@ class CoretaxExportController extends Controller
             'ongkirUnit' => CoretaxFakturExport::ongkirUnitCode(),
             'canSettings' => Access::allows('penjualan.coretax.settings'),
             'facilityCodes' => CoretaxFakturExport::facilityCodes(),
+            'excludedKeywords' => $excludedKeywords,
+            'excludedCount' => $excludedCount,
         ]);
     }
 
@@ -114,7 +125,9 @@ class CoretaxExportController extends Controller
         $ids = array_values(array_unique(array_map('intval', $data['ids'] ?? [])));
         $back = fn (string $message) => redirect()->route('penjualan.coretax.index', array_filter([
             'date_from' => $filters['date_from'], 'date_to' => $filters['date_to'], 'cabang_id' => $filters['cabang_id'],
-            'belum' => $filters['belum'] ? 1 : null, 'mode' => $data['mode'],
+            'belum' => $filters['belum'] ? 1 : null,
+            'tampilkan_dikecualikan' => $filters['tampilkan_dikecualikan'] ? 1 : null,
+            'mode' => $data['mode'],
         ]))->with('error', $message);
 
         if (! $all && $ids === []) {
@@ -253,5 +266,50 @@ class CoretaxExportController extends Controller
         AppSetting::set(CoretaxFakturExport::FACILITY_SETTING, json_encode($codes), 'Kode Coretax per alasan PPN 0% (kode transaksi, keterangan tambahan, cap fasilitas)');
 
         return back()->with('success', 'Kode Coretax untuk invoice PPN 0% disimpan.');
+    }
+
+    /** Daftar kata kunci customer/marketplace yang dikecualikan dari ekspor Coretax. */
+    public function exclusions(Request $request): RedirectResponse
+    {
+        self::requireView();
+        $raw = (string) $request->input('excluded_customers', '');
+        $parts = preg_split('/[\r\n,;]+/', $raw) ?: [];
+        $list = CoretaxFakturExport::normalizeExcludedList($parts);
+
+        if (count($list) > 50) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'excluded_customers' => 'Maksimal 50 kata kunci pengecualian.',
+            ]);
+        }
+
+        foreach ($list as $kw) {
+            if (mb_strlen($kw) < 3) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'excluded_customers' => "Kata kunci \"{$kw}\" terlalu pendek (minimal 3 karakter) agar tidak menyembunyikan faktur lain secara tidak sengaja.",
+                ]);
+            }
+            if (mb_strlen($kw) > 100) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'excluded_customers' => "Kata kunci \"{$kw}\" terlalu panjang (maksimal 100 karakter).",
+                ]);
+            }
+            if (preg_match('/[%_\\\\]/', $kw)) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'excluded_customers' => "Kata kunci \"{$kw}\" tidak boleh mengandung karakter %, _, atau \\.",
+                ]);
+            }
+        }
+
+        AppSetting::set(
+            CoretaxFakturExport::EXCLUDED_CUSTOMERS_SETTING,
+            json_encode($list),
+            'Daftar kata kunci customer/marketplace yang dikecualikan dari Ekspor Faktur Pajak Coretax'
+        );
+
+        $msg = $list === []
+            ? 'Pengecualian customer / marketplace dikosongkan. Semua faktur kena PPN akan tampil.'
+            : 'Pengecualian Ekspor Faktur Pajak disimpan: ' . implode(', ', $list) . '.';
+
+        return back()->with('success', $msg);
     }
 }
