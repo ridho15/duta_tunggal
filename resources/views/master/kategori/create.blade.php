@@ -119,7 +119,7 @@
                             name="diskon_tipe_3"
                             value="{{ old('diskon_tipe_3', '0') }}"
                             placeholder="0"
-                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('diskon_tipe_3') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                            class="w-full pl-4 pr-8 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('diskon_tipe_3') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <span class="absolute right-3.5 top-3 text-xs text-gray-400 font-bold">%</span>
                     </div>
