@@ -350,9 +350,11 @@ class SaleOrderController extends Controller
             'sell_price' => (float) $p->sell_price,
             'bottom_price' => ProductPriceLimitation::getMinimumAllowedPrice($p),
             'bottom_price_tipe2' => ProductPriceLimitation::getMinimumAllowedPrice($p, new Customer(['is_tipe_2' => true])),
+            'bottom_price_tipe3' => ProductPriceLimitation::getMinimumAllowedPrice($p, new Customer(['is_tipe_3' => true])),
             'free_stock' => max(0.0, (float) ($freeStock[$p->id] ?? 0)),
             'uom' => $p->uom?->abbreviation ?? 'PCS',
             'tipe2_discount' => (float) ($p->productCategory?->diskon_tipe_2 ?? 0),
+            'tipe3_discount' => (float) ($p->productCategory?->diskon_tipe_3 ?? 0),
         ])->values();
     }
 

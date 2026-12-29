@@ -17,6 +17,7 @@ class ProductCategory extends Model
         'coretax_code',
         'kenaikan_harga',
         'diskon_tipe_2',
+        'diskon_tipe_3',
     ];
 
     public function product()
