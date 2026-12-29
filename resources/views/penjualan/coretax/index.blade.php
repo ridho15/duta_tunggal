@@ -237,8 +237,8 @@
                                 <span class="block text-xs text-gray-600">{{ $invoice->invoice_date?->format('d/m/Y') }}@if ($branches->isNotEmpty() && ! $filters['cabang_id']) · {{ $invoice->cabang?->nama }}@endif</span>
                             </div>
                             <div class="min-w-0 text-sm text-gray-800 break-words">{{ $customer ? (trim((string) $customer->perusahaan) ?: $customer->name) : ($invoice->customer_name ?: '-') }}</div>
-                            <div class="text-sm md:text-right tabular-nums text-gray-800"><span class="md:hidden text-xs text-gray-600">DPP </span>{{ $rp((float) $invoice->subtotal + (float) $invoice->shipping_dpp) }}</div>
-                            <div class="text-sm md:text-right tabular-nums text-gray-900 font-semibold"><span class="md:hidden text-xs font-normal text-gray-600">PPN </span>{{ $rp($invoice->tax) }}</div>
+                            <div class="text-sm md:text-right tabular-nums text-gray-800"><span class="md:hidden text-xs text-gray-600">DPP </span>{{ $rp($check['net']['dpp'] ?? (float) $invoice->subtotal + (float) $invoice->shipping_dpp) }}</div>
+                            <div class="text-sm md:text-right tabular-nums text-gray-900 font-semibold"><span class="md:hidden text-xs font-normal text-gray-600">PPN </span>{{ $rp($check['net']['ppn'] ?? $invoice->tax) }}</div>
                             <div class="col-start-2 md:col-start-auto min-w-0 text-sm">
                                 @if ($ok)
                                     <span class="inline-flex items-center gap-1 font-semibold text-[#9a3412]">Siap</span>
@@ -251,6 +251,12 @@
                                             </li>
                                         @endforeach
                                     </ul>
+                                @endif
+                                @if ($check['net'])
+                                    <span class="block text-xs text-gray-800 mt-0.5">Nilai setelah retur.</span>
+                                    @if ($check['net']['exported_before'])
+                                        <span class="block text-xs font-semibold text-amber-800 mt-0.5">Pernah diekspor sebelum retur. Kalau sudah diunggah ke Coretax, jangan unggah lagi: isi No. Faktur Pajak di invoice, lalu buat FP pengganti.</span>
+                                    @endif
                                 @endif
                                 <span class="block text-xs text-gray-600 mt-0.5">
                                     {{ $invoice->coretax_exported_at ? 'Diekspor ' . \Illuminate\Support\Carbon::parse($invoice->coretax_exported_at)->format('d/m/Y H:i') : 'Belum diekspor' }}

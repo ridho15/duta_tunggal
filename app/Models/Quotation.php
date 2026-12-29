@@ -166,6 +166,7 @@ class Quotation extends Model
         'superseded_at' => 'datetime',
         'expired_at' => 'datetime',
         'exchange_rate' => 'decimal:8',
+        'tempo_khusus' => 'boolean',
     ];
 
     protected $fillable = [
@@ -176,6 +177,7 @@ class Quotation extends Model
         'currency_id',
         'exchange_rate',
         'tempo_pembayaran',
+        'tempo_khusus',
         'shipped_to',
         'shipping_recipient_name',
         'shipping_recipient_phone',
@@ -242,6 +244,20 @@ class Quotation extends Model
         }
 
         return false;
+    }
+
+    /** Tempo penawaran berbeda dari Tempo Kredit Master Customer: perlu disetujui seperti harga di bawah batas. */
+    public function hasCustomTempo(): bool
+    {
+        $this->loadMissing('customer');
+
+        return $this->tempo_pembayaran !== null && $this->customer?->exists
+            && (int) $this->tempo_pembayaran !== $this->customer->tempoBerlaku();
+    }
+
+    public function needsSpecialApproval(): bool
+    {
+        return $this->hasCustomTempo() || $this->hasBelowFloorPrice();
     }
 
     public function createdBy()
