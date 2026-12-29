@@ -94,8 +94,10 @@ class ProductCategoryController extends Controller
 
         try {
             $data = $request->validated();
-            if (array_key_exists('diskon_tipe_2', $data)) {
-                $data['diskon_tipe_2'] = (float) ($data['diskon_tipe_2'] ?? 0);
+            foreach (['diskon_tipe_2', 'diskon_tipe_3'] as $kolom) {
+                if (array_key_exists($kolom, $data)) {
+                    $data[$kolom] = (float) ($data[$kolom] ?? 0);
+                }
             }
             $category = ProductCategory::create($data);
 
@@ -127,8 +129,10 @@ class ProductCategoryController extends Controller
 
         try {
             $data = $request->validated();
-            if (array_key_exists('diskon_tipe_2', $data)) {
-                $data['diskon_tipe_2'] = (float) ($data['diskon_tipe_2'] ?? 0);
+            foreach (['diskon_tipe_2', 'diskon_tipe_3'] as $kolom) {
+                if (array_key_exists($kolom, $data)) {
+                    $data[$kolom] = (float) ($data[$kolom] ?? 0);
+                }
             }
             $kategori->update($data);
 
