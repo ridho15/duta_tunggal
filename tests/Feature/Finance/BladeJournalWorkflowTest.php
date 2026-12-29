@@ -573,4 +573,153 @@ class BladeJournalWorkflowTest extends TestCase
         $response->assertStatus(200);
         $this->assertEquals('application/pdf', $response->headers->get('content-type'));
     }
+
+    /**
+     * 13. Regresi: filter coa_id pada voucher multi-baris seimbang tidak boleh memunculkan badge Unbalanced palsu.
+     */
+    public function test_filtering_by_coa_keeps_full_voucher_totals_and_balanced_badge(): void
+    {
+        $ref = 'INV-FILTER-COA-' . uniqid();
+        $date = now()->toDateString();
+
+        // Voucher 3 baris seimbang: total Debit = Kredit = 350.000
+        JournalEntry::create([
+            'coa_id' => $this->bankCoa->id,
+            'date' => $date,
+            'reference' => $ref,
+            'description' => 'Sales Invoice - Accounts Receivable',
+            'debit' => 350000,
+            'credit' => 0,
+            'journal_type' => 'sales',
+            'cabang_id' => $this->cabang->id,
+        ]);
+        JournalEntry::create([
+            'coa_id' => $this->revenueCoa->id,
+            'date' => $date,
+            'reference' => $ref,
+            'description' => 'Sales Invoice - Revenue',
+            'debit' => 0,
+            'credit' => 315315,
+            'journal_type' => 'sales',
+            'cabang_id' => $this->cabang->id,
+        ]);
+        JournalEntry::create([
+            'coa_id' => $this->payableCoa->id,
+            'date' => $date,
+            'reference' => $ref,
+            'description' => 'Sales Invoice - PPN Keluaran',
+            'debit' => 0,
+            'credit' => 34685,
+            'journal_type' => 'sales',
+            'cabang_id' => $this->cabang->id,
+        ]);
+
+        // Tambah 1 voucher lain (2 baris) pada akun berbeda untuk memastikan filter tetap menyaring reference
+        $otherRef = 'INV-OTHER-' . uniqid();
+        JournalEntry::create([
+            'coa_id' => $this->expenseCoa->id,
+            'date' => $date,
+            'reference' => $otherRef,
+            'description' => 'Biaya Operasional Lain',
+            'debit' => 90000,
+            'credit' => 0,
+            'journal_type' => 'manual',
+            'cabang_id' => $this->cabang->id,
+        ]);
+        JournalEntry::create([
+            'coa_id' => $this->cashCoa->id,
+            'date' => $date,
+            'reference' => $otherRef,
+            'description' => 'Biaya Operasional Lain',
+            'debit' => 0,
+            'credit' => 90000,
+            'journal_type' => 'manual',
+            'cabang_id' => $this->cabang->id,
+        ]);
+
+        // 1. Filter coa_id hanya cocok 1 baris (debit 350.000), tapi total voucher harus tetap penuh & Balanced
+        $resCoa = $this->actingAs($this->user)
+            ->get(route('keuangan.journal.index', ['coa_id' => $this->bankCoa->id]));
+
+        $resCoa->assertStatus(200);
+        $resCoa->assertSee($ref);
+        $resCoa->assertDontSee($otherRef);
+        $resCoa->assertSee('Balanced');
+        $resCoa->assertDontSee('Unbalanced');
+        $voucher = $resCoa->viewData('groupedVouchers')->firstWhere('reference', $ref);
+        $this->assertNotNull($voucher);
+        $this->assertEqualsWithDelta(350000.0, (float) $voucher->total_debit, 0.01);
+        $this->assertEqualsWithDelta(350000.0, (float) $voucher->total_credit, 0.01);
+        $this->assertSame(3, (int) $voucher->lines_count);
+
+        // 2. Filter teks q yang hanya cocok deskripsi 1 baris juga harus tetap Balanced dengan total penuh
+        $resSearch = $this->actingAs($this->user)
+            ->get(route('keuangan.journal.index', ['q' => 'PPN Keluaran']));
+
+        $resSearch->assertStatus(200);
+        $resSearch->assertSee($ref);
+        $resSearch->assertDontSee($otherRef);
+        $resSearch->assertSee('Balanced');
+        $resSearch->assertDontSee('Unbalanced');
+        $voucherBySearch = $resSearch->viewData('groupedVouchers')->firstWhere('reference', $ref);
+        $this->assertNotNull($voucherBySearch);
+        $this->assertEqualsWithDelta(350000.0, (float) $voucherBySearch->total_debit, 0.01);
+        $this->assertEqualsWithDelta(350000.0, (float) $voucherBySearch->total_credit, 0.01);
+
+        // 3. Kombinasi filter coa_id (baris 1) + teks q (baris 3) tetap menemukan voucher penuh yang seimbang
+        $resCombo = $this->actingAs($this->user)
+            ->get(route('keuangan.journal.index', ['coa_id' => $this->bankCoa->id, 'q' => 'PPN Keluaran']));
+
+        $resCombo->assertStatus(200);
+        $resCombo->assertSee($ref);
+        $resCombo->assertSee('Balanced');
+        $resCombo->assertDontSee('Unbalanced');
+    }
+
+    /**
+     * 14. Negative control: voucher yang benar-benar tidak seimbang harus tetap tampil dengan badge Unbalanced.
+     */
+    public function test_truly_unbalanced_voucher_still_shows_unbalanced_badge_when_filtered(): void
+    {
+        $ref = 'JV-REAL-UNBAL-' . uniqid();
+        $date = now()->toDateString();
+
+        \Illuminate\Support\Facades\DB::table('journal_entries')->insert([
+            [
+                'coa_id' => $this->bankCoa->id,
+                'date' => $date,
+                'reference' => $ref,
+                'description' => 'Voucher uji tidak seimbang',
+                'debit' => 500000,
+                'credit' => 0,
+                'journal_type' => 'manual',
+                'cabang_id' => $this->cabang->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+            [
+                'coa_id' => $this->revenueCoa->id,
+                'date' => $date,
+                'reference' => $ref,
+                'description' => 'Voucher uji tidak seimbang',
+                'debit' => 0,
+                'credit' => 450000,
+                'journal_type' => 'manual',
+                'cabang_id' => $this->cabang->id,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ],
+        ]);
+
+        $res = $this->actingAs($this->user)
+            ->get(route('keuangan.journal.index', ['coa_id' => $this->bankCoa->id]));
+
+        $res->assertStatus(200);
+        $res->assertSee($ref);
+        $res->assertSee('Unbalanced');
+        $voucher = $res->viewData('groupedVouchers')->firstWhere('reference', $ref);
+        $this->assertNotNull($voucher);
+        $this->assertEqualsWithDelta(500000.0, (float) $voucher->total_debit, 0.01);
+        $this->assertEqualsWithDelta(450000.0, (float) $voucher->total_credit, 0.01);
+    }
 }
