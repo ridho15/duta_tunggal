@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Log;
 /**
  * Approve otomatis Penawaran (Ko Handy 17 Des 2026): penawaran yang diajukan langsung Disetujui bila semua harga item
  * tidak di bawah batas (customer biasa: harga batas; Tipe 2 / Tipe 3: harga tipenya) dan nilainya tidak melebihi batas nominal
- * pengaturan (0 = tanpa batas). Penawaran dengan harga di bawah batas tetap menunggu approval.
+ * pengaturan (0 = tanpa batas). Penawaran dengan harga di bawah batas, atau tempo berbeda dari Master Customer (29 Des 2026),
+ * tetap menunggu approval.
  */
 class QuotationAutoApproval
 {
@@ -36,7 +37,7 @@ class QuotationAutoApproval
         if ($quotation->valid_until !== null && $quotation->valid_until->copy()->startOfDay()->lt(now()->startOfDay())) {
             return null;
         }
-        if (! $quotation->quotationItem()->exists() || $quotation->hasBelowFloorPrice()) {
+        if (! $quotation->quotationItem()->exists() || $quotation->needsSpecialApproval()) {
             return null;
         }
 

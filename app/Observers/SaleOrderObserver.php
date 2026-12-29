@@ -243,11 +243,7 @@ class SaleOrderObserver
             'customer_name' => $saleOrder->customer?->name,
             'customer_phone' => $saleOrder->customer?->phone,
             'invoice_date' => now()->toDateString(),
-            'due_date' => now()->addDays(
-                $saleOrder->tempo_pembayaran
-                    ?? $saleOrder->customer?->tempo_kredit
-                    ?? 30
-            )->toDateString(), // Gunakan tempo_pembayaran SO jika ada, lalu default customer, lalu 30 hari
+            'due_date' => now()->addDays($saleOrder->tempoBerlaku())->toDateString(),
             'subtotal' => $subtotal,
             'tax' => $ppnRate,         // FIX #1a: store rate (int, e.g. 11), not monetary amount
             'ppn_rate' => $ppnRate,    // FIX #1a: also populate dedicated ppn_rate field

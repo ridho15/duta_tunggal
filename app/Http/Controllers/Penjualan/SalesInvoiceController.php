@@ -118,6 +118,7 @@ class SalesInvoiceController extends Controller
         // Cari Surat Jalan yang Terbit (STATUS_ISSUED = 1) dan belum pernah difakturkan
         $availableSJs = SuratJalan::with([
             'deliveryOrder.salesOrders.customer',
+            'deliveryOrder.salesOrders.quotation',
             'deliveryOrder.salesOrders.cabang',
             'deliveryOrder.deliveryOrderItem.product.uom',
             'cabang',
@@ -146,6 +147,9 @@ class SalesInvoiceController extends Controller
                         'tipe_pajak' => $primarySO->tipe_pajak ?? 'None',
                         'ppn_rate' => $primarySO->ppn_rate ?? 0,
                         'shipping_cost' => (float)$primarySO->shipping_cost,
+                        'tempo' => $primarySO->tempoBerlaku(),
+                        'tempo_khusus' => (bool) ($primarySO->quotation_id && $primarySO->quotation?->tempo_khusus),
+                        'tempo_master_kosong' => (int) ($customer?->tempo_kredit ?? 0) <= 0,
                         'surat_jalans' => [],
                     ];
                 }
@@ -207,7 +211,6 @@ class SalesInvoiceController extends Controller
             'surat_jalan_ids' => 'required|array|min:1',
             'surat_jalan_ids.*' => 'exists:surat_jalans,id',
             'invoice_date' => 'required|date',
-            'due_date' => 'required|date|after_or_equal:invoice_date',
             'cabang_id' => 'nullable|exists:cabangs,id',
             'other_fee' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string|max:500',
@@ -358,7 +361,8 @@ class SalesInvoiceController extends Controller
                 'surat_jalan_ids' => $sjs->pluck('id')->values()->all(),
                 'delivery_orders' => $allDoIds,
                 'invoice_date' => Carbon::parse($validated['invoice_date']),
-                'due_date' => Carbon::parse($validated['due_date']),
+                // Dihitung server: tempo lain hanya lewat Penawaran yang disetujui (Ko Handy 29 Des 2026)
+                'due_date' => Carbon::parse($validated['invoice_date'])->addDays($primarySo?->tempoBerlaku() ?? \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN),
                 'cabang_id' => $cabangId,
                 'currency_id' => $primarySo->currency_id ?? \App\Support\CurrencyConversionResolver::resolveCurrencyIdByCode('IDR') ?? \App\Models\Currency::first()?->id,
                 'exchange_rate' => (float)($primarySo->exchange_rate ?? 1.0),

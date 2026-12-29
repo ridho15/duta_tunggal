@@ -117,7 +117,9 @@ class QuotationPolicy
         // Leveling harga (Ko Handy, 14 Des): penawaran dengan harga di bawah harga batas hanya boleh di-approve
         // Owner/Super Admin atau penyetuju yang ditunjuk (permission "approve below-floor quotation"). Sales Manager
         // biasa (hanya punya "approve quotation") boleh menyetujui penawaran harga normal, tapi tidak yang di bawah batas.
-        if ($quotation->hasBelowFloorPrice() && ! $this->mayApproveBelowFloor($user)) {
+        // Tempo berbeda dari Master Customer diperlakukan sama (29 Des 2026).
+        $designated = $this->mayApproveBelowFloor($user);
+        if (! $designated && $quotation->needsSpecialApproval()) {
             return false;
         }
 
@@ -126,11 +128,11 @@ class QuotationPolicy
             return app(\App\Services\ApprovalControlService::class)->canApprove($user, $quotation)['allowed'];
         }
 
-        return $user->hasPermissionTo('approve quotation');
+        return $designated || $user->hasPermissionTo('approve quotation');
     }
 
     /**
-     * Siapa yang boleh menyetujui penawaran di bawah harga batas: Owner/Super Admin/Admin (super),
+     * Siapa yang boleh menyetujui penawaran di bawah harga batas atau dengan tempo di luar Master Customer: Owner/Super Admin/Admin (super),
      * atau user yang diberi izin khusus "approve below-floor quotation" lewat Peran & Hak Akses.
      */
     public function mayApproveBelowFloor(User $user): bool
@@ -138,7 +140,7 @@ class QuotationPolicy
         if (\App\Support\MenuAccess::isSuper($user)) {
             return true;
         }
-        // Centang "Penawaran Harga > Setujui harga di bawah batas" di Peran & Hak Akses
+        // Centang "Penawaran Harga > Setujui harga / tempo di luar batas" di Peran & Hak Akses
         if (! \App\Support\Access::unmanaged($user) && \App\Support\Access::allows('penjualan.quotations.approve-below-floor', $user)) {
             return true;
         }
@@ -157,6 +159,6 @@ class QuotationPolicy
             return false;
         }
 
-        return $user->hasPermissionTo('reject quotation');
+        return $user->hasPermissionTo('reject quotation') || $this->mayApproveBelowFloor($user);
     }
 }

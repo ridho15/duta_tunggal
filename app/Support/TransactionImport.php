@@ -218,7 +218,7 @@ class TransactionImport
             'cabang_id' => $cabangId,
             'currency_id' => $currency->id,
             'exchange_rate' => (float) ($currency->to_rupiah ?: 1),
-            'tempo_pembayaran' => (int) (self::number($first('Tempo (hari)')) ?? $customer->tempo_kredit ?? 30),
+            'tempo_pembayaran' => (int) (self::number($first('Tempo (hari)')) ?? $customer->tempoBerlaku()),
             'shipped_to' => trim((string) $first('Dikirim Ke')) ?: ($customer->address ?? null),
             'notes' => trim(trim((string) $first('Catatan')) . "\n[Import Excel, No. Ref {$ref}]"),
             'action' => 'draft',

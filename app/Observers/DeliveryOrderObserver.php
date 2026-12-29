@@ -617,11 +617,7 @@ class DeliveryOrderObserver
             'customer_name' => $primarySo->customer?->name,
             'customer_phone' => $primarySo->customer?->phone,
             'invoice_date' => now()->toDateString(),
-            'due_date' => now()->addDays(
-                $primarySo->tempo_pembayaran
-                    ?? $primarySo->customer?->tempo_kredit
-                    ?? 30
-            )->toDateString(),
+            'due_date' => now()->addDays($primarySo->tempoBerlaku())->toDateString(),
             'subtotal' => $subtotal,
             'tax' => $ppnRate,
             'ppn_rate' => $ppnRate,
