@@ -29,7 +29,7 @@
 </head>
 <body>
     <div class="header">
-        <div class="title">{{ config('app.name', 'PT Duta Tunggal') }}</div>
+        <div class="title">{{ config('app.name', 'PT Daya Teknik Unggul') }}</div>
         <div class="subtitle">Financial Statement</div>
         <div class="subtitle">Periode {{ \Carbon\Carbon::parse($report['start_date'])->format('d/m/Y') }} s/d {{ \Carbon\Carbon::parse($report['end_date'])->format('d/m/Y') }}</div>
         @if(!empty($report['branch_name']))

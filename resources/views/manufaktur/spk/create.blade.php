@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat SPK – Duta Tunggal ERP')
+@section('title', 'Buat SPK – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-6xl mx-auto pb-12">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.spk.index') }}" class="hover:text-gray-700">Perintah Kerja (SPK)</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buat SPK</span>
+                <span class="text-[#334155] font-bold">Buat SPK</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat SPK</h1>
         </div>
@@ -24,7 +24,7 @@
             <button
                 type="submit"
                 form="spkForm"
-                class="inline-flex items-center gap-2 px-5 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-5 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -60,7 +60,7 @@
                 {{-- Kartu 1: Parameter Perintah Kerja --}}
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                     <div class="border-b border-gray-100 pb-3 flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm">
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#334155] flex items-center justify-center font-bold text-sm">
                             1
                         </div>
                         <h2 class="font-bold text-gray-900 text-base">Data SPK</h2>
@@ -78,7 +78,7 @@
                                 id="moNumberInput"
                                 value="{{ old('mo_number', $defaultMoNumber) }}"
                                 required
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                             >
                         </div>
 
@@ -131,7 +131,7 @@
                                     value="{{ old('quantity', '1.00') }}"
                                     required
                                     oninput="recalculateMaterialNeeds()"
-                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 pr-16 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                                    class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 pr-16 bg-white font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                                 >
                                 <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 text-xs font-semibold" id="targetUomLabel">
                                     Pcs
@@ -161,7 +161,7 @@
                                 type="date"
                                 name="start_date"
                                 value="{{ old('start_date', date('Y-m-d')) }}"
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                             >
                         </div>
 
@@ -173,7 +173,7 @@
                                 type="date"
                                 name="end_date"
                                 value="{{ old('end_date', date('Y-m-d', strtotime('+3 days'))) }}"
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2.5 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                             >
                         </div>
 
@@ -185,7 +185,7 @@
                             <textarea
                                 name="notes"
                                 rows="2"
-                                class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]"
+                                class="w-full text-sm rounded-lg border border-gray-300 py-2 px-3 bg-white focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]"
                                 placeholder="Shift pagi, Line 2"
                             >{{ old('notes') }}</textarea>
                         </div>
@@ -196,7 +196,7 @@
                 <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-4">
                     <div class="border-b border-gray-100 pb-3 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#15803d] flex items-center justify-center font-bold text-sm">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-[#334155] flex items-center justify-center font-bold text-sm">
                                 2
                             </div>
                             <div>
@@ -233,8 +233,8 @@
             {{-- Kolom Kanan: Ringkasan SPK & Panduan Operator --}}
             <div class="space-y-6">
                 {{-- Kartu Ringkasan SPK --}}
-                <div class="bg-gradient-to-br from-[#f0fdf4] to-white rounded-2xl border border-[#bbf7d0] p-5 shadow-sm space-y-4">
-                    <h3 class="text-xs font-extrabold text-[#14532d]">
+                <div class="bg-gradient-to-br from-[#f8fafc] to-white rounded-2xl border border-[#cbd5e1] p-5 shadow-sm space-y-4">
+                    <h3 class="text-xs font-extrabold text-[#0f172a]">
                         Ringkasan
                     </h3>
 
@@ -264,7 +264,7 @@
                         <button
                             type="submit"
                             form="spkForm"
-                            class="w-full py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
+                            class="w-full py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] text-center"
                         >
                             Terbitkan SPK
                         </button>

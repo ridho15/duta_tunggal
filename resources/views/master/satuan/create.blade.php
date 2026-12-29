@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Satuan – Duta Tunggal ERP')
+@section('title', 'Tambah Satuan – Lima5C ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.satuan.index') }}" class="hover:text-gray-700">Master Satuan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Tambah Baru</span>
+                <span class="text-[#334155] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Satuan Ukuran</h1>
         </div>
@@ -51,7 +51,7 @@
                     value="{{ old('name') }}"
                     required
                     placeholder="Pieces"
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                 >
                 @error('name')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -68,7 +68,7 @@
                     value="{{ old('abbreviation') }}"
                     required
                     placeholder="PCS"
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('abbreviation') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('abbreviation') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                 >
                 @error('abbreviation')
                     <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -80,7 +80,7 @@
                     Kode Satuan Coretax
                 </label>
                 <select data-searchable name="coretax_code" id="coretax_code"
-                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition cursor-pointer @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
+                    class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition cursor-pointer @error('coretax_code') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror">
                     <option value="">Pilih kode Coretax</option>
                     @foreach (config('coretax.units') as $code => $name)
                         <option value="{{ $code }}" @selected(old('coretax_code') === $code)>{{ $code }} {{ $name }}</option>
@@ -101,7 +101,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Satuan
                 </button>

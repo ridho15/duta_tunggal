@@ -18,7 +18,7 @@
             @accessRoute('penjualan.schedules.create')
             <a
                 href="{{ route('penjualan.schedules.create') }}"
-                class="inline-flex items-center gap-2 bg-[#15803d] hover:bg-[#14532d] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
+                class="inline-flex items-center gap-2 bg-[#334155] hover:bg-[#0f172a] text-white px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -106,7 +106,7 @@
         @php
             $tabClass = function(bool $active) {
                 return $active
-                    ? 'px-3.5 py-1.5 rounded-full bg-[#15803d] text-white flex items-center gap-2 shadow-sm'
+                    ? 'px-3.5 py-1.5 rounded-full bg-[#334155] text-white flex items-center gap-2 shadow-sm'
                     : 'px-3.5 py-1.5 rounded-full bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 flex items-center gap-2 transition';
             };
         @endphp
@@ -168,7 +168,7 @@
                         name="q"
                         value="{{ $search }}"
                         placeholder="No. jadwal, driver, plat, resi"
-                        class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d]"
+                        class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#334155] focus:ring-1 focus:ring-[#334155]"
                     >
                 </div>
             </div>
@@ -182,7 +182,7 @@
             {{-- Metode Filter --}}
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Metode</label>
-                <select name="method" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#15803d] bg-white">
+                <select name="method" class="w-full px-3 py-2 border border-gray-200 rounded-xl text-xs focus:outline-none focus:border-[#334155] bg-white">
                     <option value="">Semua Metode</option>
                     <option value="internal" {{ $method === 'internal' ? 'selected' : '' }}>Internal</option>
                     <option value="kurir_internal" {{ $method === 'kurir_internal' ? 'selected' : '' }}>Kurir Internal</option>
@@ -246,7 +246,7 @@
                         <tr class="hover:bg-gray-50/60 transition">
                             {{-- Nomor & Cabang --}}
                             <td class="px-4 py-3">
-                                <a href="{{ route('penjualan.schedules.show', $schedule->id) }}" class="font-bold text-gray-900 hover:text-[#15803d]">
+                                <a href="{{ route('penjualan.schedules.show', $schedule->id) }}" class="font-bold text-gray-900 hover:text-[#334155]">
                                     {{ $schedule->schedule_number }}
                                 </a>
                                 <div class="text-[11px] text-gray-400 mt-0.5 flex items-center gap-1">
@@ -336,7 +336,7 @@
                                     <a
                                         href="{{ route('penjualan.schedules.pdf', $schedule->id) }}"
                                         target="_blank"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-emerald-50 rounded-lg transition"
                                         title="Cetak Surat Kerja Driver"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -434,7 +434,7 @@
                                     </svg>
                                     <p class="text-sm text-gray-600">Tidak ada jadwal yang cocok. Coba ubah filter.</p>
                                     @accessRoute('penjualan.schedules.create')
-                                    <a href="{{ route('penjualan.schedules.create') }}" class="mt-4 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold transition">
+                                    <a href="{{ route('penjualan.schedules.create') }}" class="mt-4 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white rounded-xl text-xs font-bold transition">
                                         Buat Jadwal
                                     </a>
                                     @endaccessRoute

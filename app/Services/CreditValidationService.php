@@ -117,7 +117,7 @@ class CreditValidationService
             $remainingOverdue = (float) $overdueInvoices->sum('ar_remaining');
             $oldestOverdue = $overdueInvoices->first();
             $daysPastDue = (int) Carbon::parse($oldestOverdue->due_date)->startOfDay()->diffInDays(Carbon::today());
-            $legacyCount = $overdueInvoices->filter(fn ($invoice) => str_starts_with((string) $invoice->invoice_number, 'LEGACY-'))->count();
+            $legacyCount = $overdueInvoices->filter(fn ($invoice) => \App\Models\Invoice::isMigratedNumber($invoice->invoice_number))->count();
 
             return [
                 'is_valid' => false,

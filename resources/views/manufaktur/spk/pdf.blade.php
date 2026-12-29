@@ -13,7 +13,7 @@
             padding: 20px;
         }
         .header {
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 10px;
             margin-bottom: 15px;
         }
@@ -25,7 +25,7 @@
         .doc-title {
             font-size: 14px;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             text-transform: uppercase;
             text-align: right;
         }
@@ -88,7 +88,7 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <div class="company-name">DUTA TUNGGAL ERP</div>
+                    <div class="company-name">LIMA5C ERP</div>
                     <div style="font-size: 9px; color: #666;">Distributor & Manufaktur Bahan Bangunan • Cabang / Pabrik: {{ $manufacturingOrder->cabang?->nama ?? 'Pusat' }}</div>
                 </td>
                 <td style="text-align: right;">
@@ -108,7 +108,7 @@
         </tr>
         <tr>
             <td class="label">Target Output:</td>
-            <td><strong style="font-size: 12px; color: #15803d;">{{ plainQty($manufacturingOrder->quantity) }} {{ $plan?->uom?->name ?? 'Pcs' }}</strong></td>
+            <td><strong style="font-size: 12px; color: #334155;">{{ plainQty($manufacturingOrder->quantity) }} {{ $plan?->uom?->name ?? 'Pcs' }}</strong></td>
             <td class="label" style="text-align: right;">Status Dokumen:</td>
             <td style="text-align: right; width: 130px;"><strong>{{ strtoupper($manufacturingOrder->status) }}</strong></td>
         </tr>
@@ -132,7 +132,7 @@
         @endif
     </table>
 
-    <div style="font-size: 11px; font-weight: bold; color: #15803d; margin-top: 15px; margin-bottom: 5px;">
+    <div style="font-size: 11px; font-weight: bold; color: #334155; margin-top: 15px; margin-bottom: 5px;">
         DAFTAR BAHAN BAKU YANG HARUS DIKELUARKAN GUDANG:
     </div>
 

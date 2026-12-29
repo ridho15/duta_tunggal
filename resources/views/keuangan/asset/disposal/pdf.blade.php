@@ -20,7 +20,7 @@
         .company-name {
             font-size: 18px;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             letter-spacing: 0.5px;
         }
         .company-subtitle {
@@ -125,7 +125,7 @@
     <table style="width: 100%;" class="header">
         <tr>
             <td style="width: 50%; vertical-align: middle;">
-                <div class="company-name">PT DUTA TUNGGAL</div>
+                <div class="company-name">PT DAYA TEKNIK UNGGUL</div>
                 <div class="company-subtitle">Enterprise Resource Planning System</div>
             </td>
             <td style="width: 50%; vertical-align: middle;">
@@ -210,16 +210,16 @@
             </tr>
             <tr>
                 <td>Penerimaan Kas Penjualan</td>
-                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #15803d;">
+                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #334155;">
                     {{ $disposal->sale_price > 0 ? \App\Helpers\MoneyHelper::rupiah($disposal->sale_price) : '-' }}
                 </td>
                 <td>Dicatat ke Akun Kas/Bank (Debit)</td>
             </tr>
             <tr style="background-color: #fef2f2; font-weight: bold;">
-                <td style="color: {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '#15803d' : '#b91c1c' }};">
+                <td style="color: {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '#334155' : '#b91c1c' }};">
                     {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'Laba Pelepasan Aset Tetap (Gain)' : 'Rugi Pelepasan Aset Tetap (Loss)' }}
                 </td>
-                <td style="text-align: right; font-family: monospace; color: {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '#15803d' : '#b91c1c' }};">
+                <td style="text-align: right; font-family: monospace; color: {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '#334155' : '#b91c1c' }};">
                     {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '+' : '-' }}{{ \App\Helpers\MoneyHelper::rupiah(abs($disposal->gain_loss_amount ?? 0)) }}
                 </td>
                 <td style="font-size: 9px; color: #4b5563;">

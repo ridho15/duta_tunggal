@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Kendaraan Armada – Duta Tunggal ERP')
+@section('title', 'Edit Kendaraan Armada – Lima5C ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.kendaraan.index') }}" class="hover:text-gray-700">Master Kendaraan</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Edit Kendaraan</span>
+                <span class="text-[#334155] font-bold">Edit Kendaraan</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Edit Armada: {{ $kendaraan->plate }}</h1>
             <x-ui.created-at variant="line" class="mt-0.5" :model="$kendaraan" />
@@ -53,7 +53,7 @@
                         name="plate"
                         value="{{ old('plate', $kendaraan->plate) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('plate') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm font-mono uppercase border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('plate') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('plate')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -69,7 +69,7 @@
                         data-searchable
                         data-placeholder="-- Pilih Cabang --"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition text-gray-700 @error('cabang_id') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition text-gray-700 @error('cabang_id') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                         <option value="">-- Pilih Cabang --</option>
                         @foreach($cabangs as $cb)
@@ -92,7 +92,7 @@
                         name="type"
                         value="{{ old('type', $kendaraan->type) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('type') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('type') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('type')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -108,7 +108,7 @@
                         name="capacity"
                         value="{{ old('capacity', $kendaraan->capacity) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('capacity') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('capacity') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('capacity')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -125,7 +125,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Perubahan
                 </button>

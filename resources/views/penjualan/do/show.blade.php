@@ -68,7 +68,7 @@
                     @csrf
                     <button
                         type="submit"
-                        class="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs shadow-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d]"
+                        class="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-xs shadow-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#334155]"
                     >
                         Konfirmasi Stok
                     </button>
@@ -82,7 +82,7 @@
                     @csrf
                     <button
                         type="submit"
-                        class="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs shadow-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803d]"
+                        class="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-xs shadow-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#334155]"
                     >
                         Kirim
                     </button>
@@ -97,7 +97,7 @@
                 @accessRoute('penjualan.sj.create')
                 <a
                     href="{{ route('penjualan.sj.create', ['so_id' => $primarySo?->id, 'do_id' => $deliveryOrder->id]) }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs shadow-xs transition"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-xs shadow-xs transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M12 4v16m8-8H4" stroke-width="2.2" stroke-linecap="round"></path>
@@ -194,7 +194,7 @@
             {{-- Langkah 1: SO --}}
             @php $primarySo = $deliveryOrder->salesOrders->first(); @endphp
             <div class="space-y-1">
-                <div class="font-bold text-[#15803d] flex items-center gap-1.5">
+                <div class="font-bold text-[#334155] flex items-center gap-1.5">
                     <span>✓</span> <span>1. Pesanan (SO)</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
@@ -204,7 +204,7 @@
 
             {{-- Langkah 2: Alokasi DO --}}
             <div class="space-y-1">
-                <div class="font-bold text-[#15803d] flex items-center gap-1.5">
+                <div class="font-bold text-[#334155] flex items-center gap-1.5">
                     <span>✓</span> <span>2. Alokasi DO</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
@@ -217,7 +217,7 @@
                 $isCheckComplete = in_array($deliveryOrder->status, ['confirmed', 'sent', 'received', 'completed']) || $deliveryOrder->hasIssuedSuratJalan();
             @endphp
             <div class="space-y-1">
-                <div class="font-bold {{ $isCheckComplete ? 'text-[#15803d]' : ($deliveryOrder->status === 'approved' ? 'text-blue-600' : 'text-gray-400') }} flex items-center gap-1.5">
+                <div class="font-bold {{ $isCheckComplete ? 'text-[#334155]' : ($deliveryOrder->status === 'approved' ? 'text-blue-600' : 'text-gray-400') }} flex items-center gap-1.5">
                     <span>{{ $isCheckComplete ? '✓' : '•' }}</span> <span>3. Cek Checker</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
@@ -231,7 +231,7 @@
                 $firstSj = $deliveryOrder->suratJalan->first();
             @endphp
             <div class="space-y-1">
-                <div class="font-bold {{ $hasSj ? 'text-[#15803d]' : ($deliveryOrder->status === 'confirmed' ? 'text-amber-600' : 'text-gray-400') }} flex items-center gap-1.5">
+                <div class="font-bold {{ $hasSj ? 'text-[#334155]' : ($deliveryOrder->status === 'confirmed' ? 'text-amber-600' : 'text-gray-400') }} flex items-center gap-1.5">
                     <span>{{ $hasSj ? '✓' : '•' }}</span> <span>4. Surat Jalan</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
@@ -244,7 +244,7 @@
                 $isDone = in_array($deliveryOrder->status, ['sent', 'received', 'completed']);
             @endphp
             <div class="space-y-1">
-                <div class="font-bold {{ $isDone ? 'text-[#15803d]' : 'text-gray-400' }} flex items-center gap-1.5">
+                <div class="font-bold {{ $isDone ? 'text-[#334155]' : 'text-gray-400' }} flex items-center gap-1.5">
                     <span>{{ $isDone ? '✓' : '•' }}</span> <span>5. Terkirim</span>
                 </div>
                 <div class="text-[11px] text-gray-500">
@@ -301,7 +301,7 @@
                 @if($primarySo)
                     <div class="flex justify-between py-1 border-b border-gray-100">
                         <span class="text-gray-500">Nomor SO</span>
-                        <a href="{{ route('penjualan.so.show', $primarySo->id) }}" class="font-bold text-[#15803d] hover:underline">
+                        <a href="{{ route('penjualan.so.show', $primarySo->id) }}" class="font-bold text-[#334155] hover:underline">
                             {{ $primarySo->so_number }}
                         </a>
                     </div>
@@ -350,7 +350,7 @@
                             @foreach($deliveryOrder->suratJalan as $sj)
                                 <div class="flex items-center justify-between bg-gray-50 p-2 rounded-xl border border-gray-200">
                                     <div>
-                                        <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-bold text-[#15803d] hover:underline">
+                                        <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-bold text-[#334155] hover:underline">
                                             {{ $sj->sj_number }}
                                         </a>
                                         <div class="text-[10px] text-gray-400">
@@ -382,7 +382,7 @@
                     <div class="py-1">
                         <span class="text-gray-500 block mb-0.5">DO Pengganti Hasil Retur</span>
                         @foreach($deliveryOrder->replacements as $rep)
-                            <a href="{{ route('penjualan.do.show', $rep->id) }}" class="font-bold text-[#15803d] hover:underline block">
+                            <a href="{{ route('penjualan.do.show', $rep->id) }}" class="font-bold text-[#334155] hover:underline block">
                                 {{ $rep->do_number }}
                             </a>
                         @endforeach

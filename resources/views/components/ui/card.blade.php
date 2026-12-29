@@ -9,7 +9,7 @@
         <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-[#eef0f2]">
             <div class="flex items-center gap-3">
                 @if (isset($icon))
-                    <span class="w-9 h-9 rounded-xl bg-[#ecfdf3] text-[#15803d] inline-flex items-center justify-center flex-shrink-0">
+                    <span class="w-9 h-9 rounded-xl bg-[#f1f5f9] text-[#334155] inline-flex items-center justify-center flex-shrink-0">
                         {{ $icon }}
                     </span>
                 @endif

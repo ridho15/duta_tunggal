@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Bagan Akun (Chart of Accounts) – Duta Tunggal ERP')
+@section('title', 'Bagan Akun (Chart of Accounts) – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto" x-data="{
@@ -19,7 +19,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Master Data</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Bagan Akun (COA)</span>
+                <span class="text-[#334155] font-bold">Bagan Akun (COA)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Bagan Akun & Buku Besar</h1>
         </div>
@@ -27,7 +27,7 @@
             @accessRoute('master.coa.create')
             <a
                 href="{{ route('master.coa.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -115,7 +115,7 @@
                         id="search"
                         value="{{ $search }}"
                         placeholder="Cari kode atau nama akun"
-                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
             </div>
@@ -126,7 +126,7 @@
                 <select
                     name="type"
                     id="type"
-                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                 >
                     <option value="all">Semua Tipe</option>
                     @foreach($accountTypes as $at)
@@ -141,7 +141,7 @@
                 <select
                     name="cash_bank"
                     id="cash_bank"
-                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                    class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                 >
                     <option value="all">Semua</option>
                     <option value="1" {{ $cashBank === '1' ? 'selected' : '' }}>Kas & Bank Saja</option>
@@ -156,7 +156,7 @@
                     <select
                         name="status"
                         id="status"
-                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     >
                         <option value="all">Semua</option>
                         <option value="1" {{ $status === '1' ? 'selected' : '' }}>Aktif</option>
@@ -286,7 +286,7 @@
                                     @accessRoute('master.coa.edit')
                                     <a
                                         href="{{ route('master.coa.edit', $acc) }}"
-                                        class="p-1.5 text-gray-600 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-600 hover:text-[#334155] hover:bg-emerald-50 rounded-lg transition"
                                         title="Edit Akun"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

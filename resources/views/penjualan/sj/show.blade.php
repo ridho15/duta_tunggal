@@ -58,7 +58,7 @@
                 @accessRoute('penjualan.invoices.create')
                 <a
                     href="{{ route('penjualan.invoices.create', ['so_id' => $primarySO->id, 'sj_id' => $suratJalan->id]) }}"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#15803d] hover:bg-[#14532d] text-white font-bold text-xs shadow-xs transition"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#334155] hover:bg-[#0f172a] text-white font-bold text-xs shadow-xs transition"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" stroke-width="2"></path>
@@ -84,7 +84,7 @@
     <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs">
         <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
             <div class="space-y-1">
-                <div class="font-bold text-[#15803d] flex items-center gap-1.5">
+                <div class="font-bold text-[#334155] flex items-center gap-1.5">
                     <span>✓</span> <span>1. SO Dibuat</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -93,7 +93,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#15803d] flex items-center gap-1.5">
+                <div class="font-bold text-[#334155] flex items-center gap-1.5">
                     <span>✓</span> <span>2. Diapprove</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -102,7 +102,7 @@
             </div>
 
             <div class="space-y-1">
-                <div class="font-bold text-[#15803d] flex items-center gap-1.5">
+                <div class="font-bold text-[#334155] flex items-center gap-1.5">
                     <span>✓</span> <span>3. DO Multi-Gudang</span>
                 </div>
                 <div class="text-[11px] text-gray-400">
@@ -110,9 +110,9 @@
                 </div>
             </div>
 
-            <div class="space-y-1 border-l-2 md:border-l-0 pl-2 md:pl-0 border-[#15803d]">
+            <div class="space-y-1 border-l-2 md:border-l-0 pl-2 md:pl-0 border-[#334155]">
                 <div class="font-black text-gray-900 flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span> <span>4. Surat Jalan</span>
+                    <span class="w-2 h-2 rounded-full bg-[#334155]"></span> <span>4. Surat Jalan</span>
                 </div>
                 <div class="text-[11px] font-semibold text-emerald-700">
                     {{ $suratJalan->status_label }}
@@ -195,7 +195,7 @@
                             <span class="text-[10px] text-gray-400 block font-bold">Pesanan Penjualan</span>
                             <span class="font-bold text-gray-800">{{ $primarySO->so_number }}</span>
                         </div>
-                        <a href="{{ route('penjualan.so.show', $primarySO->id) }}" class="text-[#15803d] font-bold hover:underline">
+                        <a href="{{ route('penjualan.so.show', $primarySO->id) }}" class="text-[#334155] font-bold hover:underline">
                             Lihat SO
                         </a>
                     </div>

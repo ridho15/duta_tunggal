@@ -74,7 +74,7 @@
 <body>
     <div class="header">
         <div class="title">REKAPITULASI PENGIRIMAN DRIVER</div>
-        <div class="subtitle">PT Duta Tunggal</div>
+        <div class="subtitle">PT Daya Teknik Unggul</div>
         <div class="subtitle">Tanggal Cetak: {{ now()->format('d M Y H:i') }}</div>
     </div>
 

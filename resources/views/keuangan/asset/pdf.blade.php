@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2.5px solid #15803d;
+            border-bottom: 2.5px solid #334155;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
@@ -38,9 +38,9 @@
             display: inline-block;
             font-size: 9px;
             font-weight: bold;
-            color: #15803d;
-            background-color: #f0fdf4;
-            border: 1px solid #86efac;
+            color: #334155;
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
             padding: 1px 5px;
             border-radius: 3px;
             margin-left: 4px;
@@ -59,7 +59,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #334155;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -106,7 +106,7 @@
         .section-title {
             font-size: 11px;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             border-bottom: 1px solid #cbd5e1;
             padding-bottom: 4px;
             margin-top: 14px;
@@ -209,7 +209,7 @@
         <tr>
             <td style="width: 60%;">
                 <div class="company-name">
-                    DUTA TUNGGAL <span class="company-tag">ERP</span>
+                    LIMA5C <span class="company-tag">ERP</span>
                 </div>
                 <div class="company-address">
                     Cabang: {{ $asset->cabang->nama ?? 'Semua Cabang' }} ({{ $asset->cabang->kode ?? 'HO' }})<br>
@@ -325,9 +325,9 @@
                 <td class="text-right" style="color: #d97706;">{{ \App\Helpers\MoneyHelper::rupiah($asset->accumulated_depreciation) }}</td>
             </tr>
             <tr style="background-color: #f8fafc; font-weight: bold;">
-                <td style="color: #15803d;">NILAI BUKU SAAT INI (NET BOOK VALUE)</td>
+                <td style="color: #334155;">NILAI BUKU SAAT INI (NET BOOK VALUE)</td>
                 <td>Biaya Perolehan dikurangi Akumulasi Penyusutan</td>
-                <td class="text-right" style="color: #15803d; font-size: 11px;">
+                <td class="text-right" style="color: #334155; font-size: 11px;">
                     {{ \App\Helpers\MoneyHelper::rupiah($asset->book_value) }}
                 </td>
             </tr>
@@ -360,7 +360,7 @@
 
     {{-- Footer --}}
     <div class="footer">
-        Dokumen Resmi ERP Duta Tunggal — Lembar Kartu Aset Sah | Halaman 1 dari 1
+        Dokumen Resmi ERP Lima5C — Lembar Kartu Aset Sah | Halaman 1 dari 1
     </div>
 </body>
 </html>

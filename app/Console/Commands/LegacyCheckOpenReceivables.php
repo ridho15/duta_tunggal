@@ -23,7 +23,7 @@ class LegacyCheckOpenReceivables extends Command
             ->join('account_receivables as ar', 'ar.invoice_id', '=', 'i.id')
             ->join('customers as c', 'c.id', '=', 'ar.customer_id')
             ->join('sale_orders as so', 'so.id', '=', 'i.sale_order_id')
-            ->leftJoin('legacy_transaction_archives as a', function ($join) {
+            ->leftJoin('transaction_archives as a', function ($join) {
                 $join->on('a.source_name', '=', 'so.legacy_source_name')
                     ->on('a.legacy_id', '=', 'so.legacy_legacy_id')
                     ->where('a.table_name', 'sales')

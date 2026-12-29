@@ -58,8 +58,8 @@
         .no-print {
             margin-bottom: 20px;
             padding: 10px 16px;
-            background: #f0fdf4;
-            border: 1px solid #86efac;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
             border-radius: 8px;
             display: flex;
             justify-content: space-between;
@@ -76,8 +76,8 @@
 <div class="container">
 
     <div class="no-print">
-        <span style="font-weight: 700; color: #15803d;">Pratinjau Cetak Picking List Gudang</span>
-        <button onclick="window.print()" style="background: #15803d; color: #fff; border: 0; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer;">
+        <span style="font-weight: 700; color: #334155;">Pratinjau Cetak Picking List Gudang</span>
+        <button onclick="window.print()" style="background: #334155; color: #fff; border: 0; padding: 6px 14px; border-radius: 6px; font-weight: 700; cursor: pointer;">
             ⎙ Cetak Sekarang (A4)
         </button>
     </div>
@@ -85,7 +85,7 @@
     {{-- Header --}}
     <div class="header">
         <div>
-            <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.5px;">DUTA TUNGGAL ERP</div>
+            <div style="font-size: 13px; font-weight: 800; letter-spacing: 0.5px;">LIMA5C ERP</div>
             <h1>PICKING LIST GUDANG</h1>
             <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">
                 Gudang <b>{{ $warehouse->name }}</b> · Dicetak {{ now()->translatedFormat('l, d M Y H:i') }} oleh {{ auth()->user()->name ?? 'Checker' }}

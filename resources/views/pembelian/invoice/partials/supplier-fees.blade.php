@@ -14,15 +14,15 @@
             <label class="sm:col-span-5">
                 <span class="sr-only" x-text="`Keterangan biaya ${i + 1}`"></span>
                 <input type="text" :name="`fees[${i}][name]`" x-model="fee.name" maxlength="100" placeholder="Handling"
-                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent">
+                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#334155] focus:border-transparent">
             </label>
             <label class="sm:col-span-3">
                 <span class="sr-only" x-text="`Nominal biaya ${i + 1}`"></span>
                 <input type="number" min="0" step="0.01" :name="`fees[${i}][amount]`" x-model.number="fee.amount" placeholder="0"
-                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-right font-mono focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent">
+                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-xs text-right font-mono focus:outline-none focus:ring-2 focus:ring-[#334155] focus:border-transparent">
             </label>
             <label class="sm:col-span-3 inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer min-h-10">
-                <input type="checkbox" x-model="fee.masuk_hpp" class="rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]">
+                <input type="checkbox" x-model="fee.masuk_hpp" class="rounded border-gray-300 text-[#334155] focus:ring-[#334155]">
                 Masuk HPP
             </label>
             <input type="hidden" :name="`fees[${i}][masuk_hpp]`" :value="fee.masuk_hpp ? 1 : 0">
@@ -34,7 +34,7 @@
     <label x-show="fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)" x-cloak class="block pt-1">
         <span class="text-xs font-semibold text-gray-700">Akun beban biaya (untuk biaya tanpa Masuk HPP)</span>
         <select name="expense_coa_id" :required="fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)" :disabled="! fees.some(f => ! f.masuk_hpp && Number(f.amount) > 0)"
-                class="cursor-pointer mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent">
+                class="cursor-pointer mt-1 w-full px-3 py-2 border border-gray-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#334155] focus:border-transparent">
             <option value="">Pilih akun beban</option>
             @foreach ($expenseAccounts ?? [] as $a)
                 <option value="{{ $a->id }}" @selected($feeExpenseValue === (string) $a->id)>{{ $a->code }} · {{ $a->name }}</option>

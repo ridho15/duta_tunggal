@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Cabang Baru – Duta Tunggal ERP')
+@section('title', 'Tambah Cabang Baru – Lima5C ERP')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.cabang.index') }}" class="hover:text-gray-700">Master Cabang</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Tambah Cabang Baru</span>
+                <span class="text-[#334155] font-bold">Tambah Cabang Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Cabang Baru</h1>
         </div>
@@ -48,7 +48,7 @@
         {{-- Form Card: Identitas Cabang --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5">
             <h2 class="text-base font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                <svg class="w-5 h-5 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
                 Profil Cabang
@@ -67,7 +67,7 @@
                         value="{{ old('kode') }}"
                         required
                         placeholder="CB-001"
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('kode') border-rose-400 bg-rose-50/30 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition @error('kode') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
@@ -83,7 +83,7 @@
                         value="{{ old('nama') }}"
                         required
                         placeholder="Cabang Surabaya"
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('nama') border-rose-400 bg-rose-50/30 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition @error('nama') border-rose-400 bg-rose-50/30 @enderror"
                     />
                 </div>
 
@@ -98,7 +98,7 @@
                         id="telepon"
                         value="{{ old('telepon') }}"
                         placeholder="021-1234567"
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
 
@@ -114,7 +114,7 @@
                         id="kenaikan_harga"
                         value="{{ old('kenaikan_harga', 0) }}"
                         placeholder="0"
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
 
@@ -127,7 +127,7 @@
                         name="alamat"
                         id="alamat"
                         rows="2"
-                        class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     >{{ old('alamat') }}</textarea>
                 </div>
             </div>
@@ -136,7 +136,7 @@
         {{-- Form Card: Konfigurasi Invoice & Pajak --}}
         <div class="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-5">
             <h2 class="text-base font-bold text-gray-900 pb-2 border-b border-gray-100 flex items-center gap-2">
-                <svg class="w-5 h-5 text-[#15803d]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 text-[#334155]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
                 Faktur &amp; Legalitas
@@ -153,7 +153,7 @@
                         id="kode_invoice_pajak"
                         value="{{ old('kode_invoice_pajak', 'INV-P') }}"
                         placeholder="INV-P"
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
 
@@ -167,7 +167,7 @@
                         id="kode_invoice_non_pajak"
                         value="{{ old('kode_invoice_non_pajak', 'INV-NP') }}"
                         placeholder="INV-NP"
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
 
@@ -179,8 +179,8 @@
                         type="text"
                         name="nama_kwitansi"
                         id="nama_kwitansi"
-                        value="{{ old('nama_kwitansi', 'PT DUTA TUNGGAL') }}"
-                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition"
+                        value="{{ old('nama_kwitansi', 'PT DAYA TEKNIK UNGGUL') }}"
+                        class="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition"
                     />
                 </div>
 
@@ -195,7 +195,7 @@
                         value="{{ old('npwp') }}"
                         maxlength="50"
                         inputmode="numeric"
-                        class="w-full px-3.5 py-2.5 text-sm font-mono border rounded-xl focus:ring-2 focus:ring-[#15803d] focus:border-transparent outline-none transition @error('npwp') border-rose-400 @else border-gray-200 @enderror"
+                        class="w-full px-3.5 py-2.5 text-sm font-mono border rounded-xl focus:ring-2 focus:ring-[#334155] focus:border-transparent outline-none transition @error('npwp') border-rose-400 @else border-gray-200 @enderror"
                     />
                     @error('npwp')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -211,7 +211,7 @@
                             name="status"
                             value="1"
                             {{ old('status', true) ? 'checked' : '' }}
-                            class="mt-1 w-4 h-4 text-[#15803d] rounded border-gray-300 focus:ring-[#15803d]"
+                            class="mt-1 w-4 h-4 text-[#334155] rounded border-gray-300 focus:ring-[#334155]"
                         />
                         <div>
                             <span class="block text-sm font-bold text-gray-900">Cabang aktif</span>
@@ -231,7 +231,7 @@
             </a>
             <button
                 type="submit"
-                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-6 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />

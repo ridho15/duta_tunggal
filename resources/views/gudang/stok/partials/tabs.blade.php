@@ -20,14 +20,14 @@
     @foreach ($tabs as $key => $tab)
         @php $isActive = ($currentTab === $key); @endphp
         <a href="{{ $tab['route'] }}"
-           class="group relative flex items-center gap-3.5 p-3.5 rounded-xl border transition-all duration-200 {{ $isActive ? 'bg-[#f0fdf4] border-[#15803d]/40 text-emerald-950 shadow-sm' : 'bg-white border-gray-200 hover:border-[#15803d]/30 hover:bg-gray-50/80 text-gray-700 shadow-sm' }}">
-            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors {{ $isActive ? 'bg-[#15803d] text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-[#f0fdf4] group-hover:text-[#15803d]' }}">
+           class="group relative flex items-center gap-3.5 p-3.5 rounded-xl border transition-all duration-200 {{ $isActive ? 'bg-[#f8fafc] border-[#334155]/40 text-emerald-950 shadow-sm' : 'bg-white border-gray-200 hover:border-[#334155]/30 hover:bg-gray-50/80 text-gray-700 shadow-sm' }}">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors {{ $isActive ? 'bg-[#334155] text-white shadow-sm' : 'bg-gray-100 text-gray-500 group-hover:bg-[#f8fafc] group-hover:text-[#334155]' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     {!! $tab['icon'] !!}
                 </svg>
             </div>
             <div class="min-w-0 flex-1">
-                <div class="text-xs font-semibold {{ $isActive ? 'text-emerald-900' : 'text-gray-900 group-hover:text-[#15803d]' }}">
+                <div class="text-xs font-semibold {{ $isActive ? 'text-emerald-900' : 'text-gray-900 group-hover:text-[#334155]' }}">
                     {{ $tab['label'] }}
                 </div>
             </div>

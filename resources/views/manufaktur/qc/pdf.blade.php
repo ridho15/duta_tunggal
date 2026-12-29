@@ -15,14 +15,14 @@
             line-height: 1.4;
         }
         .header {
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 12px;
             margin-bottom: 20px;
         }
         .company-name {
             font-size: 16pt;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             margin: 0;
         }
         .company-address {
@@ -43,7 +43,7 @@
             font-family: monospace;
             font-size: 11pt;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             margin-top: 4px;
         }
         .meta-table {
@@ -94,7 +94,7 @@
         }
         .badge-success {
             background-color: #dcfce7;
-            color: #15803d;
+            color: #334155;
         }
         .badge-pending {
             background-color: #dbeafe;
@@ -143,7 +143,7 @@
         <table style="width: 100%;">
             <tr>
                 <td>
-                    <h1 class="company-name">DUTA TUNGGAL ERP</h1>
+                    <h1 class="company-name">LIMA5C ERP</h1>
                     <p class="company-address">Divisi Penjamin Mutu & Kontrol Kualitas Produk (Quality Assurance)<br>Jl. Raya Industri Bahan Bangunan No. 88</p>
                 </td>
                 <td class="doc-title">
@@ -221,7 +221,7 @@
                 <td style="text-align: right; font-family: monospace;">
                     {{ number_format($totalTested, 2, ',', '.') }} {{ $product?->uom?->name ?? 'Pcs' }}
                 </td>
-                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #15803d;">
+                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #334155;">
                     {{ number_format((float)$qc->passed_quantity, 2, ',', '.') }} {{ $product?->uom?->name ?? 'Pcs' }}
                 </td>
                 <td style="text-align: right; font-family: monospace; font-weight: bold; color: #b91c1c;">
@@ -266,7 +266,7 @@
     </table>
 
     <div class="footer">
-        Duta Tunggal ERP — Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
+        Lima5C ERP — Dicetak pada: {{ now()->format('d/m/Y H:i:s') }}
     </div>
 </body>
 </html>

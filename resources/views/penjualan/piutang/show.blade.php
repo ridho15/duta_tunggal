@@ -25,7 +25,7 @@
         </div>
         @accessRoute('penjualan.receipts.create')
         <a href="{{ route('penjualan.receipts.create', ['customer_id' => $customer->id]) }}"
-           class="inline-flex items-center justify-center bg-[#15803d] hover:bg-[#166534] text-white px-4 py-2.5 rounded-xl font-semibold text-sm min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2">
+           class="inline-flex items-center justify-center bg-[#334155] hover:bg-[#1e293b] text-white px-4 py-2.5 rounded-xl font-semibold text-sm min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155] focus-visible:ring-offset-2">
             Catat Penerimaan
         </a>
         @endaccessRoute
@@ -79,7 +79,7 @@
                         <tr class="hover:bg-gray-50">
                             <td class="py-3 px-4">
                                 @accessRoute('penjualan.invoices.show')
-                                    <a href="{{ route('penjualan.invoices.show', $inv->invoice_id) }}" class="font-semibold text-gray-900 hover:text-[#15803d] underline-offset-2 hover:underline">{{ $inv->invoice_number }}</a>
+                                    <a href="{{ route('penjualan.invoices.show', $inv->invoice_id) }}" class="font-semibold text-gray-900 hover:text-[#334155] underline-offset-2 hover:underline">{{ $inv->invoice_number }}</a>
                                 @else
                                     <span class="font-semibold text-gray-900">{{ $inv->invoice_number }}</span>
                                 @endaccessRoute
@@ -106,7 +106,7 @@
                         <tr>
                             <td colspan="7" class="py-12 text-center text-sm text-gray-700">
                                 Tidak ada piutang terbuka untuk customer ini.
-                                <a href="{{ route('penjualan.piutang.index') }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Kembali ke daftar</a>
+                                <a href="{{ route('penjualan.piutang.index') }}" class="ml-1 font-semibold text-[#334155] underline underline-offset-2">Kembali ke daftar</a>
                             </td>
                         </tr>
                     @endforelse

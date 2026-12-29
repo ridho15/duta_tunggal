@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pesanan Pembelian ' . $purchaseOrder->po_number . ' – Duta Tunggal ERP')
+@section('title', 'Detail Pesanan Pembelian ' . $purchaseOrder->po_number . ' – Lima5C ERP')
 
 @section('content')
 <div 
@@ -18,9 +18,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#15803d] transition">Pesanan Pembelian</a>
+                <a href="{{ route('pembelian.po.index') }}" class="hover:text-[#334155] transition">Pesanan Pembelian</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">{{ $purchaseOrder->po_number }}</span>
+                <span class="text-[#334155] font-bold">{{ $purchaseOrder->po_number }}</span>
             </div>
             <div class="flex items-center gap-3 flex-wrap">
                 <h1 class="text-xl font-semibold text-gray-900">{{ $purchaseOrder->po_number }}</h1>
@@ -76,7 +76,7 @@
                     <button
                         type="button"
                         @click="approveModalOpen = true"
-                        class="px-3.5 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
+                        class="px-3.5 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -103,7 +103,7 @@
                     <button
                         type="button"
                         @click="approveModalOpen = true"
-                        class="px-3.5 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
+                        class="px-3.5 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
@@ -125,7 +125,7 @@
                 @accessRoute('gudang.penerimaan.create')
                 <a
                     href="{{ route('gudang.penerimaan.create', ['purchase_order_id' => $purchaseOrder->id]) }}"
-                    class="px-3.5 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5"
+                    class="px-3.5 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-[0.98] inline-flex items-center gap-1.5"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -204,7 +204,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
             {{-- Step 1 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ $currentStep >= 1 ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 1 ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500' }}">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 1 ? 'bg-[#334155] text-white' : 'bg-gray-200 text-gray-500' }}">
                     1
                 </div>
                 <div class="text-xs min-w-0">
@@ -215,7 +215,7 @@
 
             {{-- Step 2 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ $currentStep >= 2 ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 2 ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500' }}">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 2 ? 'bg-[#334155] text-white' : 'bg-gray-200 text-gray-500' }}">
                     2
                 </div>
                 <div class="text-xs min-w-0">
@@ -228,7 +228,7 @@
 
             {{-- Step 3 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ $currentStep >= 3 ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 3 ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500' }}">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $currentStep >= 3 ? 'bg-[#334155] text-white' : 'bg-gray-200 text-gray-500' }}">
                     3
                 </div>
                 <div class="text-xs min-w-0">
@@ -239,7 +239,7 @@
 
             {{-- Step 4 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ $purchaseOrder->invoice->count() > 0 ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $purchaseOrder->invoice->count() > 0 ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500' }}">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ $purchaseOrder->invoice->count() > 0 ? 'bg-[#334155] text-white' : 'bg-gray-200 text-gray-500' }}">
                     4
                 </div>
                 <div class="text-xs min-w-0">
@@ -250,7 +250,7 @@
 
             {{-- Step 5 --}}
             <div class="flex items-center gap-2.5 p-2.5 rounded-xl transition {{ in_array($purchaseOrder->status, ['completed', 'closed']) ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-gray-50 text-gray-400' }}">
-                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ in_array($purchaseOrder->status, ['completed', 'closed']) ? 'bg-[#15803d] text-white' : 'bg-gray-200 text-gray-500' }}">
+                <div class="w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 {{ in_array($purchaseOrder->status, ['completed', 'closed']) ? 'bg-[#334155] text-white' : 'bg-gray-200 text-gray-500' }}">
                     5
                 </div>
                 <div class="text-xs min-w-0">
@@ -320,7 +320,7 @@
                     @php $linkedOr = \App\Models\OrderRequest::find($purchaseOrder->refer_model_id); @endphp
                     <div class="flex justify-between items-center pt-1 border-t border-gray-100">
                         <span class="text-gray-400">Ref. Order Request:</span>
-                        <a href="{{ route('pembelian.or.show', $purchaseOrder->refer_model_id) }}" class="font-bold text-[#15803d] hover:underline flex items-center gap-1">
+                        <a href="{{ route('pembelian.or.show', $purchaseOrder->refer_model_id) }}" class="font-bold text-[#334155] hover:underline flex items-center gap-1">
                             <span>{{ $linkedOr?->request_number ?? ('OR #' . $purchaseOrder->refer_model_id) }}</span>
                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -338,7 +338,7 @@
                 <div class="flex justify-between items-baseline">
                     <span class="text-gray-400 text-xs">Grand Total PO:</span>
                     <div class="text-right">
-                        <span class="font-extrabold text-xl text-[#15803d]">
+                        <span class="font-extrabold text-xl text-[#334155]">
                             Rp {{ number_format((float)$purchaseOrder->total_amount, 2, ',', '.') }}
                         </span>
                         @if ($purchaseOrder->purchaseOrderCurrency->count() > 0 && $purchaseOrder->purchaseOrderCurrency->first()->currency->code !== 'IDR')
@@ -363,7 +363,7 @@
                             : 0;
                     @endphp
                     <div class="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                        <div class="bg-[#15803d] h-2.5 rounded-full transition-all duration-300" style="width: {{ $pct }}%"></div>
+                        <div class="bg-[#334155] h-2.5 rounded-full transition-all duration-300" style="width: {{ $pct }}%"></div>
                     </div>
                     <div class="flex justify-between text-[11px] text-gray-400 mt-1">
                         <span>{{ $pct }}% Diterima Lengkap</span>
@@ -380,7 +380,7 @@
             <button
                 type="button"
                 @click="activeTab = 'items'"
-                :class="activeTab === 'items' ? 'border-[#15803d] text-[#15803d] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
+                :class="activeTab === 'items' ? 'border-[#334155] text-[#334155] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
                 class="py-3 px-4 border-b-2 transition cursor-pointer whitespace-nowrap"
             >
                 Rincian Barang Pesanan ({{ formatNumber($purchaseOrder->purchaseOrderItem->count()) }})
@@ -388,7 +388,7 @@
             <button
                 type="button"
                 @click="activeTab = 'receipts'"
-                :class="activeTab === 'receipts' ? 'border-[#15803d] text-[#15803d] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
+                :class="activeTab === 'receipts' ? 'border-[#334155] text-[#334155] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Penerimaan Gudang</span>
@@ -397,7 +397,7 @@
             <button
                 type="button"
                 @click="activeTab = 'qc'"
-                :class="activeTab === 'qc' ? 'border-[#15803d] text-[#15803d] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
+                :class="activeTab === 'qc' ? 'border-[#334155] text-[#334155] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Inspeksi QC</span>
@@ -406,7 +406,7 @@
             <button
                 type="button"
                 @click="activeTab = 'invoices'"
-                :class="activeTab === 'invoices' ? 'border-[#15803d] text-[#15803d] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
+                :class="activeTab === 'invoices' ? 'border-[#334155] text-[#334155] font-bold border-b-2' : 'border-transparent hover:text-gray-700'"
                 class="py-3 px-4 border-b-2 transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
                 <span>Tagihan Supplier</span>
@@ -475,7 +475,7 @@
                                         {{ ucfirst($item->tipe_pajak ?? 'none') }}@if ((float) $item->tax > 0 && \App\Services\TaxService::normalizeType($item->tipe_pajak) !== 'Non Pajak') · {{ rtrim(rtrim(number_format($rateShown, 2, ',', '.'), '0'), ',') }}%@endif
                                     </span>
                                 </td>
-                                <td class="py-3 px-4 text-right font-extrabold text-[#15803d] whitespace-nowrap">
+                                <td class="py-3 px-4 text-right font-extrabold text-[#334155] whitespace-nowrap">
                                     {{ $item->currency?->symbol ?? 'Rp' }} {{ number_format((float)$sub, 2, ',', '.') }}
                                 </td>
                             </tr>
@@ -513,7 +513,7 @@
                             </div>
                             <div>
                                 <span class="text-gray-400">Qty Diterima:</span>
-                                <div class="font-bold {{ $received > 0 ? 'text-[#15803d]' : 'text-gray-400' }}">{{ number_format($received, 2, ',', '.') }}</div>
+                                <div class="font-bold {{ $received > 0 ? 'text-[#334155]' : 'text-gray-400' }}">{{ number_format($received, 2, ',', '.') }}</div>
                             </div>
                             <div>
                                 <span class="text-gray-400">Harga Satuan:</span>
@@ -526,7 +526,7 @@
                         </div>
                         <div class="flex justify-between items-center pt-2 border-t border-gray-100 text-xs">
                             <span class="text-gray-500">Subtotal:</span>
-                            <span class="font-extrabold text-sm text-[#15803d]">{{ $item->currency?->symbol ?? 'Rp' }} {{ number_format((float)$sub, 2, ',', '.') }}</span>
+                            <span class="font-extrabold text-sm text-[#334155]">{{ $item->currency?->symbol ?? 'Rp' }} {{ number_format((float)$sub, 2, ',', '.') }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -554,7 +554,7 @@
                             <div class="flex justify-between"><dt class="text-gray-500">DPP Nilai Lain (11/12)</dt><dd class="font-mono font-semibold">{{ $cur }} {{ number_format($taxSum['dppNl'], 0, ',', '.') }}</dd></div>
                         @endif
                         <div class="flex justify-between"><dt class="text-gray-500">{{ $taxSum['nl'] && ! $taxSum['other'] ? 'PPN 12% × DPP Nilai Lain' : 'PPN' }}</dt><dd class="font-mono font-semibold">{{ $cur }} {{ number_format($taxSum['ppn'], 0, ',', '.') }}</dd></div>
-                        <div class="flex justify-between border-t border-gray-200 pt-1.5"><dt class="font-bold text-gray-900">Total</dt><dd class="font-mono font-extrabold text-[#15803d]">{{ $cur }} {{ number_format($taxSum['total'], 0, ',', '.') }}</dd></div>
+                        <div class="flex justify-between border-t border-gray-200 pt-1.5"><dt class="font-bold text-gray-900">Total</dt><dd class="font-mono font-extrabold text-[#334155]">{{ $cur }} {{ number_format($taxSum['total'], 0, ',', '.') }}</dd></div>
                     </dl>
                 </div>
             @endif
@@ -568,7 +568,7 @@
                     @accessRoute('gudang.penerimaan.create')
                     <a
                         href="{{ route('gudang.penerimaan.create', ['purchase_order_id' => $purchaseOrder->id]) }}"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#15803d] text-xs font-bold rounded-xl transition"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-[#334155] text-xs font-bold rounded-xl transition"
                     >
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -596,7 +596,7 @@
                             @foreach ($purchaseOrder->purchaseReceipt as $receipt)
                                 <tr class="hover:bg-emerald-50/20 transition">
                                     <td class="py-2.5 px-3 font-semibold text-gray-900">
-                                        <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-[#15803d] hover:underline font-bold">
+                                        <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-[#334155] hover:underline font-bold">
                                             {{ $receipt->receipt_number ?? ('GRN-' . $receipt->id) }}
                                         </a>
                                     </td>
@@ -619,7 +619,7 @@
                                         @endif
                                     </td>
                                     <td class="py-2.5 px-3 text-right">
-                                        <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-xs text-[#15803d] hover:underline font-bold">
+                                        <a href="{{ route('gudang.penerimaan.show', $receipt) }}" class="text-xs text-[#334155] hover:underline font-bold">
                                             Detail &rarr;
                                         </a>
                                     </td>
@@ -639,7 +639,7 @@
                             @accessRoute('gudang.penerimaan.create')
                             <a
                                 href="{{ route('gudang.penerimaan.create', ['purchase_order_id' => $purchaseOrder->id]) }}"
-                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl shadow-xs transition"
+                                class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-bold rounded-xl shadow-xs transition"
                             >
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -673,7 +673,7 @@
                                     <td class="py-2.5 px-3">{{ optional($qc->inspection_date)->format('d/m/Y') ?? '-' }}</td>
                                     <td class="py-2.5 px-3">{{ $qc->inspector->name ?? '-' }}</td>
                                     <td class="py-2.5 px-3 text-center">
-                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-[#15803d]">
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-[#334155]">
                                             {{ ucfirst($qc->status ?? 'Completed') }}
                                         </span>
                                     </td>
@@ -765,7 +765,7 @@
     >
         <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4 border border-gray-100" @click.away="approveModalOpen = false">
             <div class="flex items-center gap-3">
-                <div class="p-2.5 bg-emerald-50 text-[#15803d] rounded-xl">
+                <div class="p-2.5 bg-emerald-50 text-[#334155] rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -783,7 +783,7 @@
                 <button type="button" @click="approveModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 transition cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
+                <button type="submit" class="px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white rounded-xl text-xs font-bold shadow-xs transition cursor-pointer">
                     Ya, Setujui Sekarang
                 </button>
             </form>
@@ -807,7 +807,7 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Pengajuan <span class="text-red-500">*</span></label>
-                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d]" placeholder="Barang discontinue"></textarea>
+                    <textarea name="reason" rows="3" required class="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155]" placeholder="Barang discontinue"></textarea>
                 </div>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="requestCloseModalOpen = false" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer">

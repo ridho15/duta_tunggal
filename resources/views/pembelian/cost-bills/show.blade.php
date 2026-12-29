@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', $bill->number . ' · Tagihan Biaya Vendor · Duta Tunggal ERP')
+@section('title', $bill->number . ' · Tagihan Biaya Vendor · Lima5C ERP')
 
 @php
-    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
     $rp = fn ($v, $d = 0) => 'Rp ' . number_format((float) $v, $d, ',', '.');
     $label = $bill->statusLabel();
     $tone = ['Belum dibayar' => 'bg-amber-50 text-amber-900 border-amber-300', 'Dibayar sebagian' => 'bg-amber-50 text-amber-900 border-amber-300',
-        'Lunas' => 'bg-[#f0fdf4] text-[#14532d] border-[#86efac]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
+        'Lunas' => 'bg-[#f8fafc] text-[#0f172a] border-[#cbd5e1]', 'Dibatalkan' => 'bg-red-50 text-red-800 border-red-200'];
     $ap = $bill->invoice?->accountPayable;
     $paid = $bill->paidAmount() > 0.01;
 @endphp
@@ -17,7 +17,7 @@
     <nav class="flex items-center gap-2 text-xs font-semibold text-gray-600" aria-label="Breadcrumb">
         <a href="{{ route('pembelian.cost-bills.index') }}" class="hover:text-gray-900 hover:underline underline-offset-2">Tagihan Biaya Vendor</a>
         <span aria-hidden="true">/</span>
-        <span class="text-[#15803d] font-bold">{{ $bill->number }}</span>
+        <span class="text-[#334155] font-bold">{{ $bill->number }}</span>
     </nav>
 
     <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
@@ -38,7 +38,7 @@
         <div class="flex flex-wrap gap-2">
             @if (! $bill->isCancelled() && $ap && (float) $ap->remaining > 0.01)
                 @accessRoute('pembelian.payments.create')
-                    <a href="{{ route('pembelian.payments.create', ['supplier_id' => $bill->supplier_id, 'invoice_id' => $bill->invoice_id]) }}" class="min-h-11 inline-flex items-center px-4 py-2 rounded-xl bg-[#15803d] text-sm font-bold text-white hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Bayar hutang</a>
+                    <a href="{{ route('pembelian.payments.create', ['supplier_id' => $bill->supplier_id, 'invoice_id' => $bill->invoice_id]) }}" class="min-h-11 inline-flex items-center px-4 py-2 rounded-xl bg-[#334155] text-sm font-bold text-white hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Bayar hutang</a>
                 @endaccessRoute
             @endif
             @if (! $bill->isCancelled())
@@ -56,9 +56,9 @@
     <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="bg-white rounded-2xl border border-gray-200 p-4"><dt class="text-xs font-semibold text-gray-600">Jumlah REF</dt><dd class="mt-1 text-lg font-bold tabular-nums text-gray-900">{{ $rp($bill->subtotal) }}</dd></div>
         <div class="bg-white rounded-2xl border border-gray-200 p-4"><dt class="text-xs font-semibold text-gray-600">PPN Masukan</dt><dd class="mt-1 text-lg font-bold tabular-nums text-gray-900">{{ $rp($bill->ppn_amount) }}</dd></div>
-        <div class="col-span-2 bg-[#f0fdf4] rounded-2xl border border-[#86efac] p-4"><dt class="text-xs font-semibold text-[#14532d]">Hutang vendor</dt>
-            <dd class="mt-1 text-xl font-bold tabular-nums text-[#14532d]">{{ $rp($bill->total) }}</dd>
-            @if ($ap && ! $bill->isCancelled())<dd class="text-xs text-[#14532d]">Dibayar {{ $rp($ap->paid) }} · sisa {{ $rp($ap->remaining) }}. PPh 23 dipotong saat bayar.</dd>@endif
+        <div class="col-span-2 bg-[#f8fafc] rounded-2xl border border-[#cbd5e1] p-4"><dt class="text-xs font-semibold text-[#0f172a]">Hutang vendor</dt>
+            <dd class="mt-1 text-xl font-bold tabular-nums text-[#0f172a]">{{ $rp($bill->total) }}</dd>
+            @if ($ap && ! $bill->isCancelled())<dd class="text-xs text-[#0f172a]">Dibayar {{ $rp($ap->paid) }} · sisa {{ $rp($ap->remaining) }}. PPh 23 dipotong saat bayar.</dd>@endif
         </div>
     </dl>
 
@@ -79,7 +79,7 @@
                                 <td class="px-4 py-2 whitespace-nowrap">
                                     @if ($c->invoice)
                                         @accessRoute('pembelian.invoices.show')
-                                            <a href="{{ route('pembelian.invoices.show', $c->invoice_id) }}#biaya-pembelian" class="font-semibold text-[#15803d] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">{{ $c->invoice->invoice_number }}</a>
+                                            <a href="{{ route('pembelian.invoices.show', $c->invoice_id) }}#biaya-pembelian" class="font-semibold text-[#334155] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">{{ $c->invoice->invoice_number }}</a>
                                         @else
                                             {{ $c->invoice->invoice_number }}
                                         @endaccessRoute

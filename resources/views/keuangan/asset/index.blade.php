@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Aset Tetap – Duta Tunggal ERP')
+@section('title', 'Master Aset Tetap – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Keuangan & Akuntansi</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Aset Tetap</span>
+                <span class="text-[#334155] font-bold">Aset Tetap</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Aset Tetap</h1>
         </div>
@@ -45,7 +45,7 @@
             @accessRoute('keuangan.asset.create')
             <a
                 href="{{ route('keuangan.asset.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -137,7 +137,7 @@
                         name="q"
                         value="{{ request('q') }}"
                         placeholder="AST-0001"
-                        class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition"
+                        class="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#334155] focus:ring-1 focus:ring-[#334155] transition"
                     >
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -156,7 +156,7 @@
             {{-- Filter Status --}}
             <div>
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Status</label>
-                <select name="status" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] transition">
+                <select name="status" class="w-full py-2 px-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:border-[#334155] focus:ring-1 focus:ring-[#334155] transition">
                     <option value="all">Semua Status</option>
                     <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
                     <option value="fully_depreciated" {{ request('status') === 'fully_depreciated' ? 'selected' : '' }}>Disusutkan Penuh</option>
@@ -212,7 +212,7 @@
                         <tr class="hover:bg-gray-50/60 transition-colors">
                             {{-- Kode & Nama --}}
                             <td class="py-3.5 px-4">
-                                <a href="{{ route('keuangan.asset.show', $asset) }}" class="font-bold text-[#15803d] hover:underline block">
+                                <a href="{{ route('keuangan.asset.show', $asset) }}" class="font-bold text-[#334155] hover:underline block">
                                     {{ $asset->code }}
                                 </a>
                                 <span class="font-medium text-gray-900 block truncate max-w-xs">{{ $asset->name }}</span>
@@ -285,7 +285,7 @@
                                     {{-- Detail --}}
                                     <a
                                         href="{{ route('keuangan.asset.show', $asset) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded-lg transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-emerald-50 rounded-lg transition"
                                         title="Lihat detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -336,7 +336,7 @@
                                     @accessRoute('keuangan.asset.create')
                                     <a
                                         href="{{ route('keuangan.asset.create') }}"
-                                        class="inline-flex items-center gap-2 px-4 py-2 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-semibold rounded-xl shadow-sm transition"
+                                        class="inline-flex items-center gap-2 px-4 py-2 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-semibold rounded-xl shadow-sm transition"
                                     >
                                         Daftarkan Aset
                                     </a>

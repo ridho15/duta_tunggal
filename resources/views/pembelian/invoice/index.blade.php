@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Faktur Pembelian (Purchase Invoice) – Duta Tunggal ERP')
+@section('title', 'Faktur Pembelian (Purchase Invoice) – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6" x-data>
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Faktur Pembelian (AP)</span>
+                <span class="text-[#334155] font-bold">Faktur Pembelian (AP)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Faktur Pembelian</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('pembelian.invoices.create')
             <a
                 href="{{ route('pembelian.invoices.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:ring-offset-2"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#334155] focus:ring-offset-2"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -35,7 +35,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Total Tagihan (Aktif)</span>
-                <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
+                <span class="p-2 bg-emerald-50 text-[#334155] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
                     </svg>
@@ -82,7 +82,7 @@
         <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm hover:border-gray-200 transition">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-gray-500">Faktur Lunas (Paid)</span>
-                <span class="p-2 bg-emerald-50 text-[#15803d] rounded-lg">
+                <span class="p-2 bg-emerald-50 text-[#334155] rounded-lg">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                     </svg>
@@ -113,10 +113,10 @@
             @foreach ($tabs as $key => $tab)
                 <a
                     href="{{ request()->fullUrlWithQuery(['tab' => $key, 'page' => 1]) }}"
-                    class="px-3.5 py-2 text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5 {{ $activeTab === $key ? 'bg-white text-[#15803d] shadow-sm font-bold border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
+                    class="px-3.5 py-2 text-xs font-semibold rounded-lg transition whitespace-nowrap flex items-center gap-1.5 {{ $activeTab === $key ? 'bg-white text-[#334155] shadow-sm font-bold border border-gray-200' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100' }}"
                 >
                     <span>{{ $tab['label'] }}</span>
-                    <span class="text-[11px] px-1.5 py-0.5 rounded-full {{ $activeTab === $key ? 'bg-[#15803d]/10 text-[#15803d] font-bold' : 'bg-gray-200 text-gray-600' }}">
+                    <span class="text-[11px] px-1.5 py-0.5 rounded-full {{ $activeTab === $key ? 'bg-[#334155]/10 text-[#334155] font-bold' : 'bg-gray-200 text-gray-600' }}">
                         {{ formatNumber($tab['count']) }}
                     </span>
                 </a>
@@ -134,7 +134,7 @@
                     name="search"
                     value="{{ $search }}"
                     placeholder="No. faktur, surat jalan, atau supplier"
-                    class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-xs placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition"
+                    class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-xs placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#334155] focus:border-transparent transition"
                 />
                 <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -153,7 +153,7 @@
                 </div>
             @else
                 <div>
-                    <input type="date" name="date_from" value="{{ $dateFrom }}" placeholder="Dari Tgl" class="w-full py-2 px-3 border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#15803d] focus:border-transparent transition" />
+                    <input type="date" name="date_from" value="{{ $dateFrom }}" placeholder="Dari Tgl" class="w-full py-2 px-3 border border-gray-200 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-[#334155] focus:border-transparent transition" />
                 </div>
             @endif
 
@@ -161,7 +161,7 @@
             <div class="flex items-center gap-2">
                 <button
                     type="submit"
-                    class="flex-1 px-4 py-2 bg-[#15803d] hover:bg-[#14532d] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98] text-center"
+                    class="flex-1 px-4 py-2 bg-[#334155] hover:bg-[#0f172a] text-white text-xs font-semibold rounded-lg shadow-sm transition active:scale-[0.98] text-center"
                 >
                     Terapkan
                 </button>
@@ -220,7 +220,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/60 transition">
                             <td class="py-3 px-4 font-semibold">
-                                <a href="{{ route('pembelian.invoices.show', $inv) }}" class="text-[#15803d] hover:underline font-bold">
+                                <a href="{{ route('pembelian.invoices.show', $inv) }}" class="text-[#334155] hover:underline font-bold">
                                     {{ $inv->invoice_number }}
                                 </a>
                                 @if (!empty($inv->purchase_order_ids) && count($inv->purchase_order_ids) > 0)
@@ -260,7 +260,7 @@
                                     Rp {{ number_format((float)$inv->total, 0, ',', '.') }}
                                 @endif
                             </td>
-                            <td class="py-3 px-4 text-right font-bold {{ $remaining > 0 ? 'text-amber-700' : 'text-[#15803d]' }}">
+                            <td class="py-3 px-4 text-right font-bold {{ $remaining > 0 ? 'text-amber-700' : 'text-[#334155]' }}">
                                 Rp {{ number_format((float)$remaining, 0, ',', '.') }}
                             </td>
                             <td class="py-3 px-4 text-center">
@@ -275,7 +275,7 @@
                                     {{-- Lihat Detail --}}
                                     <a
                                         href="{{ route('pembelian.invoices.show', $inv) }}"
-                                        class="p-1.5 text-gray-500 hover:text-[#15803d] hover:bg-emerald-50 rounded transition"
+                                        class="p-1.5 text-gray-500 hover:text-[#334155] hover:bg-emerald-50 rounded transition"
                                         title="Lihat Detail"
                                     >
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -338,7 +338,7 @@
                                     </svg>
                                     <div class="text-sm font-semibold text-gray-500">Tidak ada faktur yang cocok. Ubah filter atau buat faktur baru.</div>
                                     @accessRoute('pembelian.invoices.create')
-                                    <a href="{{ route('pembelian.invoices.create') }}" class="mt-2 inline-flex items-center gap-1.5 text-xs text-white bg-[#15803d] hover:bg-[#14532d] px-3.5 py-1.5 rounded-lg font-semibold transition">
+                                    <a href="{{ route('pembelian.invoices.create') }}" class="mt-2 inline-flex items-center gap-1.5 text-xs text-white bg-[#334155] hover:bg-[#0f172a] px-3.5 py-1.5 rounded-lg font-semibold transition">
                                         Buat Faktur
                                     </a>
                                     @endaccessRoute

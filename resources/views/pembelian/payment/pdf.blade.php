@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #334155;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -96,7 +96,7 @@
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
-            color: #15803d;
+            color: #334155;
             border-bottom: 1px solid #e2e8f0;
             padding-bottom: 3px;
             margin-bottom: 5px;
@@ -135,14 +135,14 @@
         }
 
         .items-table th {
-            background-color: #15803d;
+            background-color: #334155;
             color: #ffffff;
             font-size: 9px;
             font-weight: bold;
             text-transform: uppercase;
             padding: 6px 8px;
             text-align: left;
-            border: 1px solid #15803d;
+            border: 1px solid #334155;
         }
 
         .items-table td {
@@ -178,7 +178,7 @@
             text-align: right;
             font-weight: bold;
             font-size: 12px;
-            color: #15803d;
+            color: #334155;
             background-color: #ecfdf5;
             border: 1px solid #a7f3d0;
             border-radius: 4px;
@@ -379,7 +379,7 @@
                     <td style="text-align: right;">
                         {{ $fx($inv?->total ?? 0) }}
                     </td>
-                    <td style="text-align: right; font-weight: bold; color: #15803d;">
+                    <td style="text-align: right; font-weight: bold; color: #334155;">
                         {{ $fx($detail->amount) }}
                     </td>
                 </tr>
@@ -460,7 +460,7 @@
 
     {{-- Footer --}}
     <div class="footer">
-        Dokumen ini diterbitkan secara otomatis oleh Duta Tunggal ERP pada {{ now()->format('d/m/Y H:i:s') }} WIB dan sah sebagai bukti pengeluaran kas/bank perusahaan.
+        Dokumen ini diterbitkan secara otomatis oleh Lima5C ERP pada {{ now()->format('d/m/Y H:i:s') }} WIB dan sah sebagai bukti pengeluaran kas/bank perusahaan.
     </div>
 </body>
 </html>

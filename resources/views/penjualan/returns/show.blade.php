@@ -103,7 +103,7 @@
                     type="button"
                     {{ !$allQcDone ? 'disabled' : '' }}
                     @click="$dispatch('open-modal-approve-return', { action: '{{ route('penjualan.returns.approve', $customerReturn->id) }}' })"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#15803d] hover:bg-[#14532d] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold text-xs shadow-xs transition"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#334155] hover:bg-[#0f172a] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold text-xs shadow-xs transition"
                     title="{{ !$allQcDone ? 'Lengkapi hasil QC semua item terlebih dahulu' : 'Setujui Customer Return' }}"
                 >
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,8 +227,8 @@
                     $isPassed = $currentStepIndex > $stepNum;
                     $isCurrent = $currentStepIndex === $stepNum;
                 @endphp
-                <div class="flex items-center gap-3 p-3 rounded-xl border {{ $isCurrent ? 'bg-emerald-50/70 border-[#86efac]' : ($isPassed ? 'bg-gray-50 border-gray-200' : 'bg-white border-dashed border-gray-200 opacity-60') }}">
-                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ $isPassed ? 'bg-[#15803d] text-white' : ($isCurrent ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500') }}">
+                <div class="flex items-center gap-3 p-3 rounded-xl border {{ $isCurrent ? 'bg-emerald-50/70 border-[#cbd5e1]' : ($isPassed ? 'bg-gray-50 border-gray-200' : 'bg-white border-dashed border-gray-200 opacity-60') }}">
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 {{ $isPassed ? 'bg-[#334155] text-white' : ($isCurrent ? 'bg-emerald-600 text-white' : 'bg-gray-200 text-gray-500') }}">
                         @if($isPassed)
                             ✓
                         @else
@@ -236,7 +236,7 @@
                         @endif
                     </div>
                     <div class="min-w-0">
-                        <span class="block text-xs font-bold {{ $isCurrent ? 'text-[#15803d]' : 'text-gray-900' }} truncate">{{ $step['label'] }}</span>
+                        <span class="block text-xs font-bold {{ $isCurrent ? 'text-[#334155]' : 'text-gray-900' }} truncate">{{ $step['label'] }}</span>
                         <span class="block text-[10px] text-gray-400 truncate">{{ $step['desc'] }}</span>
                     </div>
                 </div>
@@ -315,7 +315,7 @@
             <button
                 type="button"
                 @click="activeTab = 'items'"
-                :class="activeTab === 'items' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
+                :class="activeTab === 'items' ? 'text-[#334155] border-b-2 border-[#334155] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                 class="px-3 transition flex items-center gap-1.5"
             >
                 <span>Barang & QC</span>
@@ -326,7 +326,7 @@
                 <button
                     type="button"
                     @click="activeTab = 'journals'"
-                    :class="activeTab === 'journals' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
+                    :class="activeTab === 'journals' ? 'text-[#334155] border-b-2 border-[#334155] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
                     <span>Jurnal ({{ formatNumber($journals->count()) }})</span>
@@ -337,7 +337,7 @@
                 <button
                     type="button"
                     @click="activeTab = 'stock'"
-                    :class="activeTab === 'stock' ? 'text-[#15803d] border-b-2 border-[#15803d] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
+                    :class="activeTab === 'stock' ? 'text-[#334155] border-b-2 border-[#334155] pb-2 -mb-2.5 font-extrabold' : 'text-gray-500 hover:text-gray-800'"
                     class="px-3 transition flex items-center gap-1.5"
                 >
                     <span>Mutasi Stok ({{ formatNumber($customerReturn->stockMovements->count()) }})</span>

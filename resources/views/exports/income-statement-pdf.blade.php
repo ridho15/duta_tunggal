@@ -168,7 +168,7 @@
     </table>
 
     <div class="footer">
-        <p>Dokumen ini dihasilkan secara otomatis oleh sistem ERP Duta Tunggal</p>
+        <p>Dokumen ini dihasilkan secara otomatis oleh sistem ERP Lima5C</p>
     </div>
 </body>
 </html>

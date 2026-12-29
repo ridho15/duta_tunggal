@@ -34,14 +34,14 @@
         </div>
         <div class="p-2">
             <input id="{{ $fieldId }}" type="search" x-model="q" placeholder="{{ $placeholder }}"
-                class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-1 focus:ring-[#15803d] focus:outline-none">
+                class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-[#334155] focus:ring-1 focus:ring-[#334155] focus:outline-none">
         </div>
         <ul class="max-h-48 overflow-y-auto px-2 pb-2 space-y-0.5" role="listbox" aria-multiselectable="true">
             @foreach ($items as $item)
                 <li x-show="shown.some(i => i.id === @js($item['id']))">
                     <label class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-800 hover:bg-gray-50 cursor-pointer">
                         <input type="checkbox" name="{{ $name }}[]" value="{{ $item['id'] }}"
-                            class="rounded text-[#15803d] focus:ring-[#15803d]"
+                            class="rounded text-[#334155] focus:ring-[#334155]"
                             x-model="selected" @checked(in_array($item['id'], $selected, true))>
                         <span>{{ $item['label'] }}</span>
                     </label>

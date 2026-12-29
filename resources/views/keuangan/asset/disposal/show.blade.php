@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Pelepasan Aset Tetap – Duta Tunggal ERP')
+@section('title', 'Detail Pelepasan Aset Tetap – Lima5C ERP')
 
 @section('content')
 <div x-data="{ voidModalOpen: false }" class="space-y-6 max-w-5xl mx-auto">
@@ -92,8 +92,8 @@
 
         {{-- Kas Diterima --}}
         <div class="p-5 rounded-2xl border border-emerald-100 bg-emerald-50/20 shadow-sm">
-            <p class="text-xs font-semibold text-[#15803d]">Kas Penjualan</p>
-            <h3 class="text-2xl font-bold text-[#15803d] mt-1 font-mono">
+            <p class="text-xs font-semibold text-[#334155]">Kas Penjualan</p>
+            <h3 class="text-2xl font-bold text-[#334155] mt-1 font-mono">
                 {{ $disposal->sale_price > 0 ? \App\Helpers\MoneyHelper::rupiah($disposal->sale_price) : '-' }}
             </h3>
             <span class="text-[11px] text-emerald-600/75 mt-0.5 block">Penerimaan kas masuk</span>
@@ -101,10 +101,10 @@
 
         {{-- Laba / Rugi Pelepasan --}}
         <div class="bg-white p-5 rounded-2xl border {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'border-emerald-100 bg-emerald-50/20' : 'border-rose-100 bg-rose-50/20' }} shadow-sm">
-            <p class="text-xs font-semibold {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'text-[#15803d]' : 'text-rose-700' }}">
+            <p class="text-xs font-semibold {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'text-[#334155]' : 'text-rose-700' }}">
                 {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'Keuntungan (Gain)' : 'Kerugian (Loss)' }}
             </p>
-            <h3 class="text-2xl font-bold {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'text-[#15803d]' : 'text-rose-700' }} mt-1 font-mono">
+            <h3 class="text-2xl font-bold {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'text-[#334155]' : 'text-rose-700' }} mt-1 font-mono">
                 {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? '+' : '-' }}{{ \App\Helpers\MoneyHelper::rupiah(abs($disposal->gain_loss_amount ?? 0)) }}
             </h3>
             <span class="text-[11px] {{ ($disposal->gain_loss_amount ?? 0) >= 0 ? 'text-emerald-600/75' : 'text-rose-600/75' }} mt-0.5 block">
@@ -122,7 +122,7 @@
 
             <div>
                 <span class="text-[11px] font-bold text-gray-400 block">Nama & Kode Aset</span>
-                <a href="{{ route('keuangan.asset.show', $disposal->asset_id) }}" class="text-base font-bold text-[#15803d] hover:underline block mt-0.5">
+                <a href="{{ route('keuangan.asset.show', $disposal->asset_id) }}" class="text-base font-bold text-[#334155] hover:underline block mt-0.5">
                     {{ $disposal->asset->name ?? '-' }}
                 </a>
                 <span class="text-xs font-mono text-gray-500 block">{{ $disposal->asset->code ?? '-' }}</span>

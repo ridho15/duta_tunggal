@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Permintaan Pembelian (Order Request) – Duta Tunggal ERP')
+@section('title', 'Buat Permintaan Pembelian (Order Request) – Lima5C ERP')
 
 @section('content')
 <div 
@@ -19,9 +19,9 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
-                <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#15803d] transition">Permintaan Barang (OR)</a>
+                <a href="{{ route('pembelian.or.index') }}" class="hover:text-[#334155] transition">Permintaan Barang (OR)</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buat Baru</span>
+                <span class="text-[#334155] font-bold">Buat Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat Permintaan Pembelian</h1>
         </div>
@@ -59,7 +59,7 @@
         {{-- Card 1: Informasi Header Permintaan --}}
         <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
             <div class="border-b border-gray-100 pb-3 mb-5 flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">1</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#334155] inline-flex items-center justify-center font-extrabold text-sm">1</span>
                 <div>
                     <h2 class="text-base font-bold text-gray-900">Informasi Permintaan</h2>
                 </div>
@@ -90,7 +90,7 @@
                         name="request_date"
                         value="{{ old('request_date', $defaultDate) }}"
                         required
-                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] transition"
                     />
                 </div>
 
@@ -103,7 +103,7 @@
                         type="date"
                         name="required_date"
                         value="{{ old('required_date') }}"
-                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] transition"
                         placeholder="Perkiraan barang tiba"
                     />
                 </div>
@@ -151,7 +151,7 @@
                         name="purpose"
                         value="{{ old('purpose') }}"
                         placeholder="Stok menipis"
-                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full py-2.5 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] transition"
                     />
                 </div>
 
@@ -164,7 +164,7 @@
                         name="note"
                         rows="2"
                         placeholder="Kirim minggu ini"
-                        class="w-full py-2.5 px-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] transition"
+                        class="w-full py-2.5 px-3 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] transition"
                     >{{ old('note') }}</textarea>
                 </div>
             </div>
@@ -174,7 +174,7 @@
         <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-5">
             <div class="border-b border-gray-100 pb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div class="flex items-center gap-2.5">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#15803d] inline-flex items-center justify-center font-extrabold text-sm">2</span>
+                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-[#334155] inline-flex items-center justify-center font-extrabold text-sm">2</span>
                     <div>
                         <h2 class="text-base font-bold text-gray-900">Rincian Barang yang Diminta</h2>
                     </div>
@@ -202,7 +202,7 @@
                         type="button"
                         @click="addRow(true)"
                         id="btnAddRow"
-                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#15803d] text-xs font-bold rounded-xl transition active:scale-[0.98] cursor-pointer shadow-xs border border-emerald-200"
+                        class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-50 hover:bg-emerald-100 text-[#334155] text-xs font-bold rounded-xl transition active:scale-[0.98] cursor-pointer shadow-xs border border-emerald-200"
                     >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
@@ -222,7 +222,7 @@
                     <span x-text="quickFeedback"
                           :class="quickFeedback ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-1'"
                           id="quickAddFeedback"
-                          class="text-xs font-semibold text-[#15803d] transition-all duration-300"></span>
+                          class="text-xs font-semibold text-[#334155] transition-all duration-300"></span>
                 </div>
 
                 <div class="relative" @click.outside="quickSearchResults = []">
@@ -241,7 +241,7 @@
                            @keydown.escape.prevent="clearQuickSearch()"
                            autocomplete="off"
                            placeholder="SKU, nama, atau barcode"
-                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#15803d]/30 focus:border-[#15803d] placeholder:text-gray-400 shadow-xs transition">
+                           class="w-full pl-10 pr-28 py-2.5 text-xs font-medium text-gray-900 bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#334155]/30 focus:border-[#334155] placeholder:text-gray-400 shadow-xs transition">
                     
                     <div class="absolute inset-y-0 right-0 pr-2.5 flex items-center gap-1.5">
                         <button type="button"
@@ -291,7 +291,7 @@
                                 </div>
                                 <div class="flex items-center gap-3 shrink-0">
                                     <span class="px-2 py-0.5 rounded text-[10.5px] font-bold bg-gray-100 text-gray-700 border border-gray-200" x-text="p.uom || 'Pcs'"></span>
-                                    <span class="font-mono font-bold text-[#15803d]" x-text="formatRupiah(p.cost_price || (p.recommended_supplier ? p.recommended_supplier.price : 0))"></span>
+                                    <span class="font-mono font-bold text-[#334155]" x-text="formatRupiah(p.cost_price || (p.recommended_supplier ? p.recommended_supplier.price : 0))"></span>
                                 </div>
                             </div>
                         </template>
@@ -302,7 +302,7 @@
             {{-- Repeater Items Container (Structured Collapsible Card Layout - Filament Style) --}}
             <div class="space-y-3">
                 <template x-for="(item, index) in items" :key="index">
-                    <div class="border border-gray-200 rounded-2xl bg-white shadow-xs hover:border-emerald-300 transition overflow-hidden relative" :class="{'ring-1 ring-[#15803d]/30': item.isOpen}">
+                    <div class="border border-gray-200 rounded-2xl bg-white shadow-xs hover:border-emerald-300 transition overflow-hidden relative" :class="{'ring-1 ring-[#334155]/30': item.isOpen}">
                         {{-- Row Header (Accordion Trigger & Summary) --}}
                         <div
                             class="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:px-5 cursor-pointer select-none transition"
@@ -321,7 +321,7 @@
 
                                 {{-- Rekomendasi Supplier Badge --}}
                                 <template x-if="item.recommendedSupplierText && item.isOpen">
-                                    <div class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#15803d] border border-emerald-200 text-[11px] font-semibold shrink-0">
+                                    <div class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-50 text-[#334155] border border-emerald-200 text-[11px] font-semibold shrink-0">
                                         <svg class="w-3 h-3 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                         </svg>
@@ -338,10 +338,10 @@
                                         <button
                                             type="button"
                                             @click="item.cabangDropdownOpen = !item.cabangDropdownOpen; item.cabangSearchQuery = '';"
-                                            class="py-1 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-700 flex items-center justify-between gap-1.5 hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#15803d] transition"
+                                            class="py-1 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-700 flex items-center justify-between gap-1.5 hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#334155] transition"
                                         >
                                             <span x-text="getCabangLabel(item)" class="truncate max-w-[120px]"></span>
-                                            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-150" :class="{'rotate-180 text-[#15803d]': item.cabangDropdownOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-3.5 h-3.5 text-gray-400 shrink-0 transition-transform duration-150" :class="{'rotate-180 text-[#334155]': item.cabangDropdownOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                                             </svg>
                                         </button>
@@ -356,7 +356,7 @@
                                                 type="text"
                                                 x-model="item.cabangSearchQuery"
                                                 placeholder="Cari cabang"
-                                                class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                                class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                                 @click.stop
                                             >
                                             <div class="max-h-44 overflow-y-auto space-y-0.5 custom-scrollbar">
@@ -382,7 +382,7 @@
                                 <button
                                     type="button"
                                     @click="item.isOpen = !item.isOpen"
-                                    class="p-1.5 rounded-lg text-gray-400 hover:text-[#15803d] hover:bg-emerald-50 transition cursor-pointer"
+                                    class="p-1.5 rounded-lg text-gray-400 hover:text-[#334155] hover:bg-emerald-50 transition cursor-pointer"
                                     :title="item.isOpen ? 'Tutup Rincian Item' : 'Buka Rincian Item'"
                                 >
                                     <svg class="w-4 h-4 transition-transform duration-200" :class="{'rotate-180': item.isOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,7 +423,7 @@
                                         @focus="item.dropdownOpen = true"
                                         @input="onSearchInput(item)"
                                         placeholder="Nama produk atau SKU"
-                                        class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 focus:border-[#15803d] bg-white transition"
+                                        class="w-full py-2 pl-3 pr-8 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#334155]/20 focus:border-[#334155] bg-white transition"
                                     />
                                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
                                         <template x-if="item.isSearching">
@@ -464,7 +464,7 @@
                                             </div>
                                             <div class="text-[11px] text-gray-500 flex items-center justify-between">
                                                 <span>Satuan: <strong class="text-gray-700" x-text="p.uom"></strong></span>
-                                                <span class="text-[#15803d] font-semibold" x-text="formatRupiah(p.cost_price)"></span>
+                                                <span class="text-[#334155] font-semibold" x-text="formatRupiah(p.cost_price)"></span>
                                             </div>
                                         </div>
                                     </template>
@@ -495,7 +495,7 @@
                                     <button
                                         type="button"
                                         @click="item.supplierDropdownOpen = !item.supplierDropdownOpen; item.supplierSearchQuery = ''; if (item.supplierDropdownOpen) fetchSuppliersForItem(item);"
-                                        class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-800 flex items-center justify-between gap-1 text-left hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#15803d] transition"
+                                        class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-800 flex items-center justify-between gap-1 text-left hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-[#334155] transition"
                                     >
                                         <span class="truncate" x-text="getSupplierLabel(item)"></span>
                                         <div class="flex items-center gap-1 flex-shrink-0 text-gray-400">
@@ -510,7 +510,7 @@
                                                 </span>
                                             </template>
                                             <span class="p-0.5 pointer-events-none text-gray-400">
-                                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-150" :class="{'rotate-180 text-[#15803d]': item.supplierDropdownOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg class="w-3.5 h-3.5 shrink-0 transition-transform duration-150" :class="{'rotate-180 text-[#334155]': item.supplierDropdownOpen}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                                 </svg>
                                             </span>
@@ -529,7 +529,7 @@
                                             x-model="item.supplierSearchQuery"
                                             @input.debounce.300ms="fetchSuppliersForItem(item)"
                                             placeholder="Cari supplier"
-                                            class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                            class="w-full px-2.5 py-1.5 mb-1 text-xs border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                             @click.stop
                                         >
                                         <div class="max-h-48 overflow-y-auto space-y-0.5 custom-scrollbar">
@@ -548,7 +548,7 @@
                                                 >
                                                     <span x-text="s.label" class="truncate"></span>
                                                     <template x-if="s.price">
-                                                        <span class="text-[10px] font-mono font-semibold text-[#15803d] shrink-0" x-text="formatRupiah(s.price)"></span>
+                                                        <span class="text-[10px] font-mono font-semibold text-[#334155] shrink-0" x-text="formatRupiah(s.price)"></span>
                                                     </template>
                                                 </div>
                                             </template>
@@ -572,7 +572,7 @@
                                     :name="'items[' + index + '][note]'"
                                     x-model="item.note"
                                     placeholder="Merk X, 1/2 inch"
-                                    class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                    class="w-full py-2 px-2.5 border border-gray-300 rounded-lg text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                 />
                             </div>
                         </div>
@@ -591,7 +591,7 @@
                                     min="0.01"
                                     step="any"
                                     required
-                                    class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                    class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                 />
                             </div>
 
@@ -618,7 +618,7 @@
                                         @blur="$event.target.value = (item.unitPrice ? formatRupiah(item.unitPrice, false) : (item.unitPrice === 0 ? '0' : ''))"
                                         @focus="if($event.target.value === '0') $event.target.value = ''"
                                         required
-                                        class="w-full py-1.5 pl-8 pr-2.5 border border-gray-300 rounded-lg text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d] font-mono text-right"
+                                        class="w-full py-1.5 pl-8 pr-2.5 border border-gray-300 rounded-lg text-xs font-bold text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#334155] font-mono text-right"
                                         placeholder="0"
                                     />
                                     <input type="hidden" :name="'items[' + index + '][unit_price]'" :value="item.unitPrice" required>
@@ -637,7 +637,7 @@
                                     min="0"
                                     max="100"
                                     step="any"
-                                    class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                    class="w-full py-1.5 px-2.5 border border-gray-300 rounded-lg text-xs font-medium text-gray-900 bg-white focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                     placeholder="0"
                                 />
                             </div>
@@ -660,7 +660,7 @@
                                         type="button" 
                                         @click="onTipePajakChange(item, 'inklusif')"
                                         class="flex-1 py-1 rounded-md text-center transition cursor-pointer"
-                                        :class="item.tipePajak === 'inklusif' ? 'bg-[#15803d] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
+                                        :class="item.tipePajak === 'inklusif' ? 'bg-[#334155] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
                                     >
                                         Inklusif
                                     </button>
@@ -668,7 +668,7 @@
                                         type="button" 
                                         @click="onTipePajakChange(item, 'eklusif')"
                                         class="flex-1 py-1 rounded-md text-center transition cursor-pointer"
-                                        :class="item.tipePajak === 'eklusif' ? 'bg-[#15803d] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
+                                        :class="item.tipePajak === 'eklusif' ? 'bg-[#334155] text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'"
                                     >
                                         Eklusif
                                     </button>
@@ -685,7 +685,7 @@
                                 <select
                                     :name="'items[' + index + '][currency_id]'"
                                     x-model="item.currencyId"
-                                    class="w-full py-1.5 px-2 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#15803d]"
+                                    class="w-full py-1.5 px-2 border border-gray-300 rounded-lg text-xs bg-white font-medium text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#334155]"
                                 >
                                     <template x-for="curr in currencies" :key="curr.id">
                                         <option :value="curr.id" :selected="String(curr.id) === String(item.currencyId)" x-text="curr.code + ' (' + curr.symbol + ')'"></option>
@@ -706,7 +706,7 @@
 
                             <div class="flex items-center gap-2">
                                 <span class="text-gray-500 font-semibold">Subtotal Bersih:</span>
-                                <span class="text-base font-extrabold text-[#15803d]" x-text="formatRupiah(calculateItem(item).subtotal)"></span>
+                                <span class="text-base font-extrabold text-[#334155]" x-text="formatRupiah(calculateItem(item).subtotal)"></span>
                             </div>
                         </div>
                             </div>
@@ -724,7 +724,7 @@
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="text-xs font-bold text-gray-500">Estimasi Total Pengadaan:</span>
-                    <span class="text-xl font-extrabold text-[#15803d]" x-text="formatRupiah(totalEstimatedAmount())"></span>
+                    <span class="text-xl font-extrabold text-[#334155]" x-text="formatRupiah(totalEstimatedAmount())"></span>
                 </div>
             </div>
         </div>
@@ -751,7 +751,7 @@
                 type="submit"
                 name="action"
                 value="request_approve"
-                class="px-5 py-2.5 bg-[#15803d] hover:bg-[#14532d] text-white text-sm font-bold rounded-xl shadow-xs transition active:scale-[0.98] cursor-pointer"
+                class="px-5 py-2.5 bg-[#334155] hover:bg-[#0f172a] text-white text-sm font-bold rounded-xl shadow-xs transition active:scale-[0.98] cursor-pointer"
             >
                 Simpan & Ajukan Persetujuan
             </button>

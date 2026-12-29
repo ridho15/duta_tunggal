@@ -1,4 +1,4 @@
-﻿@extends('layouts.app', ['title' => 'Detail Manifes Jadwal ' . $deliverySchedule->schedule_number])
+@extends('layouts.app', ['title' => 'Detail Manifes Jadwal ' . $deliverySchedule->schedule_number])
 
 @section('content')
 <div class="space-y-6" x-data="{}">
@@ -137,7 +137,7 @@
                 <div class="p-4 border-b border-gray-100 flex items-center justify-between">
                     <div>
                         <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                            <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                             Muatan ({{ formatNumber($relatedDOs->count()) }} DO, {{ formatNumber($relatedSJs->count()) }} SJ)
                         </h2>
                     </div>
@@ -156,7 +156,7 @@
                                         {{ $index + 1 }}
                                     </span>
                                     <div>
-                                        <a href="{{ route('penjualan.do.show', $do->id) }}" class="text-xs font-bold text-gray-900 hover:text-[#15803d]">
+                                        <a href="{{ route('penjualan.do.show', $do->id) }}" class="text-xs font-bold text-gray-900 hover:text-[#334155]">
                                             DO: {{ $do->do_number }}
                                         </a>
                                         @if($so)
@@ -233,14 +233,14 @@
             @if($relatedSJs->count() > 0)
                 <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-3">
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                         Surat Jalan
                     </h2>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach($relatedSJs as $sj)
                             <div class="p-3 border border-gray-200 rounded-xl flex items-center justify-between hover:bg-gray-50 transition">
                                 <div>
-                                    <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-bold text-xs text-[#15803d] hover:underline">
+                                    <a href="{{ route('penjualan.sj.show', $sj->id) }}" class="font-bold text-xs text-[#334155] hover:underline">
                                         {{ $sj->sj_number }}
                                     </a>
                                     <div class="text-[11px] text-gray-400 mt-0.5">
@@ -270,7 +270,7 @@
             @if($deliverySchedule->notes)
                 <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-2">
                     <h2 class="text-sm font-extrabold text-gray-900 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                        <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                         Catatan & Riwayat
                     </h2>
                     <div class="text-xs text-gray-700 bg-gray-50 p-3 rounded-xl border border-gray-100 whitespace-pre-line font-mono">
@@ -286,7 +286,7 @@
             {{-- Alokasi Driver & Armada --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
                 <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                     Armada & Driver
                 </h2>
 
@@ -324,7 +324,7 @@
             {{-- Metadata Dokumen --}}
             <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs space-y-4">
                 <h2 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+                    <span class="w-2 h-2 rounded-full bg-[#334155]"></span>
                     Dokumen
                 </h2>
 

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stok Barang Terjual · Duta Tunggal ERP')
+@section('title', 'Stok Barang Terjual · Lima5C ERP')
 
 @php
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
@@ -23,13 +23,13 @@
 
     <form method="GET" class="bg-white rounded-2xl border border-gray-200 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end" role="search">
         <label class="text-xs font-semibold text-gray-700">Tanggal jual dari
-            <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <input type="date" name="date_from" value="{{ $filters['date_from'] }}" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
         </label>
         <label class="text-xs font-semibold text-gray-700">Sampai
-            <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <input type="date" name="date_to" value="{{ $filters['date_to'] }}" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
         </label>
         <label class="text-xs font-semibold text-gray-700">Cabang
-            <select name="cabang_id" class="cursor-pointer mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <select name="cabang_id" class="cursor-pointer mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
                 <option value="">Semua cabang</option>
                 @foreach ($branches as $b)
                     <option value="{{ $b->id }}" @selected((string) $filters['cabang_id'] === (string) $b->id)>{{ $b->nama }}</option>
@@ -37,7 +37,7 @@
             </select>
         </label>
         <label class="text-xs font-semibold text-gray-700">Gudang
-            <select name="warehouse_id" class="cursor-pointer mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <select name="warehouse_id" class="cursor-pointer mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
                 <option value="">Semua gudang</option>
                 @foreach ($warehouses as $w)
                     <option value="{{ $w->id }}" @selected((string) $filters['warehouse_id'] === (string) $w->id)>{{ $w->kode }} · {{ $w->name }}</option>
@@ -45,7 +45,7 @@
             </select>
         </label>
         <label class="text-xs font-semibold text-gray-700">Produk
-            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Kode / nama produk" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none">
+            <input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Kode / nama produk" class="mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none">
         </label>
         <div class="flex gap-2">
             <button type="submit" class="cursor-pointer flex-1 min-h-10 px-4 py-2 rounded-xl bg-gray-900 text-white text-sm font-bold hover:bg-black active:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-500">Tampilkan</button>
@@ -66,7 +66,7 @@
         @if (empty($rows))
             <div class="p-10 text-center text-sm text-gray-700">
                 Tidak ada barang terjual {{ $sameDay ? 'pada tanggal ini' : 'pada periode ini' }}.
-                <a href="{{ route('laporan.stok-terjual.index', ['date_from' => now()->subDays(6)->toDateString(), 'date_to' => now()->toDateString()]) }}" class="ml-1 font-semibold text-[#15803d] underline underline-offset-2">Lihat 7 hari terakhir</a>
+                <a href="{{ route('laporan.stok-terjual.index', ['date_from' => now()->subDays(6)->toDateString(), 'date_to' => now()->toDateString()]) }}" class="ml-1 font-semibold text-[#334155] underline underline-offset-2">Lihat 7 hari terakhir</a>
             </div>
         @else
             <div class="overflow-x-auto">

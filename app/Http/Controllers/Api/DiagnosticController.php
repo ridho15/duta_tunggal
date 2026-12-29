@@ -24,7 +24,11 @@ class DiagnosticController extends Controller
         $legacyOpen = DB::table('account_receivables as ar')
             ->join('invoices as i', 'i.id', '=', 'ar.invoice_id')
             ->whereNull('ar.deleted_at')->whereNull('i.deleted_at')->where('ar.remaining', '>', 0)
-            ->where('i.invoice_number', 'like', 'LEGACY-%')
+            ->where(function ($q) {
+                foreach (\App\Models\Invoice::migratedNumberPrefixes() as $prefix) {
+                    $q->orWhere('i.invoice_number', 'like', $prefix . '%');
+                }
+            })
             ->selectRaw('COUNT(*) n, COALESCE(SUM(ar.remaining),0) sisa, COALESCE(SUM(CASE WHEN i.due_date < ? THEN ar.remaining END),0) lewat', [$today])
             ->first();
 
@@ -39,10 +43,14 @@ class DiagnosticController extends Controller
                 'products' => DB::table('products')->whereNull('deleted_at')->count(),
                 'sale_orders' => DB::table('sale_orders')->whereNull('deleted_at')->count(),
                 'invoices' => DB::table('invoices')->whereNull('deleted_at')->count(),
-                'invoice_v1' => DB::table('invoices')->whereNull('deleted_at')->where('invoice_number', 'like', 'LEGACY-%')->count(),
+                'invoice_v1' => DB::table('invoices')->whereNull('deleted_at')->where(function ($q) {
+                    foreach (\App\Models\Invoice::migratedNumberPrefixes() as $prefix) {
+                        $q->orWhere('invoice_number', 'like', $prefix . '%');
+                    }
+                })->count(),
             ],
             'piutang_terbuka_v1' => ['invoice' => (int) $legacyOpen->n, 'sisa' => (float) $legacyOpen->sisa, 'lewat_tempo' => (float) $legacyOpen->lewat],
-            'arsip_v1' => DB::table('legacy_transaction_archives')
+            'arsip_v1' => DB::table('transaction_archives')
                 ->selectRaw('source_name, table_name, COUNT(*) n, MAX(updated_at) terakhir')
                 ->groupBy('source_name', 'table_name')->orderBy('source_name')->orderBy('table_name')->get(),
             'database_v1' => collect(self::V1)->map(fn ($prefix, $db) => $this->v1Exists($db, $prefix)
@@ -66,11 +74,15 @@ class DiagnosticController extends Controller
             ->join('account_receivables as ar', 'ar.invoice_id', '=', 'i.id')
             ->join('customers as c', 'c.id', '=', 'ar.customer_id')
             ->leftJoin('sale_orders as so', 'so.id', '=', 'i.sale_order_id')
-            ->leftJoin('legacy_transaction_archives as a', function ($join) {
+            ->leftJoin('transaction_archives as a', function ($join) {
                 $join->on('a.source_name', '=', 'so.legacy_source_name')->on('a.legacy_id', '=', 'so.legacy_legacy_id')
                     ->where('a.table_name', 'sales')->where('a.row_kind', 'document');
             })
-            ->where('i.invoice_number', 'like', 'LEGACY-INV-SO-%')
+            ->where(function ($q) {
+                foreach (\App\Models\Invoice::migratedNumberPrefixes() as $prefix) {
+                    $q->orWhere('i.invoice_number', 'like', $prefix . 'INV-SO-%');
+                }
+            })
             ->whereNull('i.deleted_at')->whereNull('ar.deleted_at')->where('ar.remaining', '>', 0)
             ->when($validated['customer'] ?? null, fn ($q, $v) => $q->where('c.name', 'like', '%' . $v . '%'))
             ->when($validated['invoice'] ?? null, fn ($q, $v) => $q->where('i.invoice_number', 'like', '%' . $v . '%'))
@@ -113,11 +125,15 @@ class DiagnosticController extends Controller
             ->join('account_receivables as ar', 'ar.invoice_id', '=', 'i.id')
             ->join('customers as c', 'c.id', '=', 'ar.customer_id')
             ->leftJoin('sale_orders as so', 'so.id', '=', 'i.sale_order_id')
-            ->leftJoin('legacy_transaction_archives as a', function ($join) {
+            ->leftJoin('transaction_archives as a', function ($join) {
                 $join->on('a.source_name', '=', 'so.legacy_source_name')->on('a.legacy_id', '=', 'so.legacy_legacy_id')
                     ->where('a.table_name', 'sales')->where('a.row_kind', 'document');
             })
-            ->where('i.invoice_number', 'like', 'LEGACY-INV-SO-%')
+            ->where(function ($q) {
+                foreach (\App\Models\Invoice::migratedNumberPrefixes() as $prefix) {
+                    $q->orWhere('i.invoice_number', 'like', $prefix . 'INV-SO-%');
+                }
+            })
             ->whereNull('i.deleted_at')->whereNull('ar.deleted_at')->where('ar.remaining', '>', 0);
 
         return response()->json([
@@ -334,7 +350,7 @@ class DiagnosticController extends Controller
     {
         $out = [];
         foreach ($rows->whereNotNull('v1_id')->groupBy('v1_db') as $db => $group) {
-            DB::table('legacy_transaction_archives')
+            DB::table('transaction_archives')
                 ->where('source_name', $db)->where('table_name', 'sales_payment')
                 ->whereIn('parent_legacy_id', $group->pluck('v1_id'))
                 ->get(['parent_legacy_id', 'payload'])

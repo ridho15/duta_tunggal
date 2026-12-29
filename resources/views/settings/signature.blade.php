@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tanda Tangan Saya · Duta Tunggal ERP')
+@section('title', 'Tanda Tangan Saya · Lima5C ERP')
 
 @section('content')
 <div class="max-w-3xl mx-auto space-y-5">
@@ -42,7 +42,7 @@
         <p x-show="empty && !hasFile" x-cloak class="text-xs font-semibold text-amber-800" role="status">Gambar di kotak atau pilih file dulu.</p>
 
         <div class="flex justify-end">
-            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+            <button type="submit" class="cursor-pointer min-h-11 px-5 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">
                 Simpan tanda tangan
             </button>
         </div>

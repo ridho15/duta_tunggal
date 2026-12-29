@@ -18,7 +18,7 @@
 
         .header-table {
             width: 100%;
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 8px;
             margin-bottom: 12px;
         }
@@ -47,7 +47,7 @@
         .doc-title h1 {
             font-size: 15px;
             font-weight: 800;
-            color: #15803d;
+            color: #334155;
             margin: 0;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -97,8 +97,8 @@
         }
 
         .items-table th {
-            background-color: #f0fdf4;
-            color: #166534;
+            background-color: #f8fafc;
+            color: #1e293b;
             font-size: 9px;
             font-weight: 700;
             text-transform: uppercase;
@@ -135,10 +135,10 @@
         }
 
         .summary-table .total-row td {
-            border-top: 2px solid #15803d;
+            border-top: 2px solid #334155;
             font-size: 11px;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             padding-top: 6px;
         }
 
@@ -181,7 +181,7 @@
             font-weight: bold;
             text-transform: uppercase;
             background-color: #dcfce7;
-            color: #15803d;
+            color: #334155;
         }
     </style>
 </head>
@@ -190,11 +190,11 @@
     <table class="header-table">
         <tr>
             <td style="width: 60%;">
-                <div class="company-name">PT DUTA TUNGGAL JAYA</div>
+                <div class="company-name">PT DAYA TEKNIK UNGGUL JAYA</div>
                 <div class="company-address">
                     Jl. Industri Raya Blok B No. 12-14, Kawasan Industri Jababeka<br>
                     Cikarang, Bekasi, Jawa Barat 17530<br>
-                    Telp: (021) 8934567 | Email: finance@dutatunggal.co.id
+                    Telp: (021) 8934567 | Email: finance@lima5c.com
                 </div>
             </td>
             <td style="width: 40%;" class="doc-title">
@@ -261,7 +261,7 @@
 
     {{-- Referensi 3-Way Matching --}}
     @if (!empty($invoice->purchase_order_ids) || !empty($invoice->purchase_receipts))
-        <div style="background-color: #f0fdf4; border: 1px dashed #86efac; border-radius: 4px; padding: 5px 10px; margin-bottom: 12px; font-size: 8.5px; color: #166534;">
+        <div style="background-color: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 4px; padding: 5px 10px; margin-bottom: 12px; font-size: 8.5px; color: #1e293b;">
             <strong>Referensi 3-Way Matching:</strong>
             @if (!empty($invoice->purchase_order_ids))
                 PO Terkait: [ #{{ implode(', #', (array)$invoice->purchase_order_ids) }} ]
@@ -315,7 +315,7 @@
                 <div style="font-size: 8.5px; color: #718096; line-height: 1.4;">
                     <strong>Ketentuan Pembayaran:</strong><br>
                     1. Pembayaran ditransfer ke rekening resmi rekanan sesuai invoice pemasok.<br>
-                    2. Bukti pembayaran resmi diterbitkan melalui voucher pembayaran Duta Tunggal ERP.<br>
+                    2. Bukti pembayaran resmi diterbitkan melalui voucher pembayaran Lima5C ERP.<br>
                     3. Dokumen ini adalah bukti penagihan sah yang telah diverifikasi terhadap fisik penerimaan gudang.
                 </div>
             </td>
@@ -342,7 +342,7 @@
                     @if ($invoice->accountPayable && $invoice->accountPayable->exists)
                         <tr>
                             <td style="color: #718096; font-size: 8.5px; padding-top: 4px;">Sisa Saldo Hutang:</td>
-                            <td class="text-right font-mono font-bold" style="font-size: 9px; padding-top: 4px; color: {{ $invoice->accountPayable->remaining > 0 ? '#b45309' : '#15803d' }};">
+                            <td class="text-right font-mono font-bold" style="font-size: 9px; padding-top: 4px; color: {{ $invoice->accountPayable->remaining > 0 ? '#b45309' : '#334155' }};">
                                 Rp {{ number_format((float)$invoice->accountPayable->remaining, 0, ',', '.') }}
                             </td>
                         </tr>

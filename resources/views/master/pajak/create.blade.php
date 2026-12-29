@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Tarif Pajak – Duta Tunggal ERP')
+@section('title', 'Tambah Tarif Pajak – Lima5C ERP')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -9,7 +9,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.pajak.index') }}" class="hover:text-gray-700">Pengaturan Pajak</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Tambah Baru</span>
+                <span class="text-[#334155] font-bold">Tambah Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Tarif Pajak Baru</h1>
         </div>
@@ -52,7 +52,7 @@
                         value="{{ old('name') }}"
                         required
                         placeholder="PPN 12%"
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('name') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('name')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -66,7 +66,7 @@
                     <select
                         name="type"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('type') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl bg-white focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('type') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                         <option value="">-- Pilih Tipe Pajak --</option>
                         <option value="PPN" {{ old('type') == 'PPN' ? 'selected' : '' }}>PPN (Pajak Pertambahan Nilai)</option>
@@ -92,7 +92,7 @@
                             value="{{ old('rate') }}"
                             required
                             placeholder="12.00"
-                            class="w-full pl-4 pr-10 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('rate') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                            class="w-full pl-4 pr-10 py-2.5 text-xs sm:text-sm font-mono border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('rate') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                         >
                         <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-xs font-bold text-gray-400">
                             %
@@ -112,7 +112,7 @@
                         name="effective_date"
                         value="{{ old('effective_date', date('Y-m-d')) }}"
                         required
-                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d] outline-none transition @error('effective_date') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
+                        class="w-full px-4 py-2.5 text-xs sm:text-sm border rounded-xl focus:ring-1 focus:ring-[#334155] focus:border-[#334155] outline-none transition @error('effective_date') border-rose-300 bg-rose-50/30 @else border-gray-200 @enderror"
                     >
                     @error('effective_date')
                         <p class="text-xs text-rose-600 mt-1">{{ $message }}</p>
@@ -130,7 +130,7 @@
                                 name="status"
                                 value="1"
                                 {{ old('status', '1') == '1' ? 'checked' : '' }}
-                                class="w-4 h-4 text-[#15803d] focus:ring-[#15803d]"
+                                class="w-4 h-4 text-[#334155] focus:ring-[#334155]"
                             >
                             <span class="text-xs font-bold text-gray-700">Aktif</span>
                         </label>
@@ -160,7 +160,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-6 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                    class="px-6 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
                 >
                     Simpan Tarif Pajak
                 </button>

@@ -10,11 +10,11 @@
         .print-toolbar { display: flex; align-items: center; gap: .75rem; padding: .75rem 1.5rem; background: #fff; color: #0f172a; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; }
         .print-toolbar h1 { flex: 1; margin: 0; font-size: 1rem; font-weight: 700; }
         .pt-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem 1rem; border-radius: 8px; border: none; font-size: .85rem; font-weight: 600; cursor: pointer; text-decoration: none; }
-        .pt-btn-print { background: #15803d; color: #fff; }
+        .pt-btn-print { background: #334155; color: #fff; }
         .pt-btn-close { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
         .report-wrap { max-width: 1160px; margin: 0 auto; padding: 1.5rem; }
         .fs-header { background: #fff; color: #0f172a; border-radius: 16px; border: 1px solid #e2e8f0; padding: 1.75rem 2rem; margin-bottom: 1.5rem; text-align: center; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); }
-        .fs-company { font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #15803d; }
+        .fs-company { font-size: .85rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: #334155; }
         .fs-title { margin-top: .35rem; font-size: 1.4rem; font-weight: 900; }
         .fs-period { margin-top: .35rem; font-size: .9rem; color: #64748b; }
         .fs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
@@ -28,7 +28,7 @@
         .fs-card-value.slate { color: #0f172a; }
         .fs-section { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 16px rgba(15, 23, 42, .04); margin-bottom: 1.5rem; }
         .fs-section-header { padding: 1rem 1.5rem; color: #fff; font-size: 1rem; font-weight: 800; letter-spacing: .03em; }
-        .fs-section-header.pl { background: #15803d; }
+        .fs-section-header.pl { background: #334155; }
         .fs-section-header.bs { background: #0f766e; }
         .fs-subheader { padding: .75rem 1.5rem; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; color: #334155; font-size: .82rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
         .fs-row { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .65rem 1.5rem; border-bottom: 1px solid #f1f5f9; font-size: .92rem; }
@@ -40,7 +40,7 @@
         .fs-total { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .85rem 1.5rem; font-weight: 800; }
         .fs-total.soft { background: #eff6ff; color: #1e3a8a; border-top: 1px solid #bfdbfe; }
         .fs-total.strong { background: #0f172a; color: #fff; }
-        .fs-total.success { background: #dcfce7; color: #166534; border-top: 1px solid #86efac; }
+        .fs-total.success { background: #dcfce7; color: #1e293b; border-top: 1px solid #cbd5e1; }
         .fs-total.warn { background: #fee2e2; color: #991b1b; border-top: 1px solid #fca5a5; }
         .fs-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .fs-panel { border-right: 1px solid #e2e8f0; }
@@ -73,7 +73,7 @@
 
     <div class="report-wrap">
         <div class="fs-header">
-            <div class="fs-company">{{ config('app.name', 'PT Duta Tunggal') }}</div>
+            <div class="fs-company">{{ config('app.name', 'PT Daya Teknik Unggul') }}</div>
             <div class="fs-title">LAPORAN FINANCIAL STATEMENT</div>
             <div class="fs-period">
                 Periode {{ \Carbon\Carbon::parse($report['start_date'])->isoFormat('D MMMM GGGG') }}

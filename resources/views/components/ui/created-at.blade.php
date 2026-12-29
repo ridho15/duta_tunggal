@@ -43,7 +43,7 @@
             <span>Diedit <time datetime="{{ $updated->toIso8601String() }}" class="tabular-nums">{{ $updated->translatedFormat('d M Y, H:i') }}</time>@if ($editor) oleh <span class="font-semibold text-gray-800">{{ $editor }}</span>@endif</span>
         @endif
         @if ($historyUrl)
-            <a href="{{ $historyUrl }}" class="font-semibold text-[#15803d] hover:text-[#166534] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">Lihat audit trail</a>
+            <a href="{{ $historyUrl }}" class="font-semibold text-[#334155] hover:text-[#1e293b] hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">Lihat audit trail</a>
         @endif
     </p>
     @if ($showAudit)

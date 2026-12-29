@@ -489,7 +489,7 @@ class LegacySalesOrderRehydrationService
     {
         $prefix = LegacyV1MigrationService::docTag($sourceName);
 
-        return sprintf('LEGACY-SO-%s-%08d', $prefix, $legacyId);
+        return sprintf(LegacyV1MigrationService::docPrefix() . 'SO-%s-%08d', $prefix, $legacyId);
     }
 
     /** Status SO V2 dari sale_status V1 (cocok persis); status tak dikenal / "Diterima Di Cabang" diturunkan dari qty terkirim. */

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat QC Pabrik – Duta Tunggal ERP')
+@section('title', 'Buat QC Pabrik – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('manufaktur.qc.index') }}" class="hover:text-gray-700">QC Pabrik</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Buat Manual</span>
+                <span class="text-[#334155] font-bold">Buat Manual</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Buat QC Pabrik</h1>
         </div>
@@ -67,7 +67,7 @@
                         name="qc_number"
                         value="{{ old('qc_number', $defaultNumber) }}"
                         required
-                        class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono font-bold text-gray-800 focus:bg-white focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                     <p class="text-[11px] text-gray-400 mt-1">Otomatis</p>
                 </div>
@@ -127,7 +127,7 @@
                     <select
                         name="rak_id"
                         id="rak_id"
-                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm text-gray-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                         <option value="">Tanpa rak</option>
                     </select>
@@ -147,7 +147,7 @@
                         id="passed_quantity"
                         value="{{ old('passed_quantity', 0) }}"
                         required
-                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-emerald-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-emerald-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                 </div>
 
@@ -163,7 +163,7 @@
                         id="rejected_quantity"
                         value="{{ old('rejected_quantity', 0) }}"
                         required
-                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-rose-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2.5 bg-white border border-gray-300 rounded-lg text-sm font-mono font-bold text-rose-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >
                 </div>
 
@@ -175,7 +175,7 @@
                         name="reason_reject"
                         rows="2"
                         placeholder="Bodi retak"
-                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >{{ old('reason_reject') }}</textarea>
                 </div>
 
@@ -186,7 +186,7 @@
                     <textarea
                         name="notes"
                         rows="2"
-                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#15803d] focus:outline-none focus:ring-2 focus:ring-[#15803d]/20 transition"
+                        class="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg text-gray-800 focus:border-[#334155] focus:outline-none focus:ring-2 focus:ring-[#334155]/20 transition"
                     >{{ old('notes') }}</textarea>
                 </div>
             </div>
@@ -200,7 +200,7 @@
                 </a>
                 <button
                     type="submit"
-                    class="px-5 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
+                    class="px-5 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
                 >
                     Simpan QC
                 </button>

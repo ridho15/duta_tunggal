@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Laba per Produk & Customer · Duta Tunggal ERP')
+@section('title', 'Laba per Produk & Customer · Lima5C ERP')
 
 @php
     $rp = fn ($v) => ($v < 0 ? '-' : '') . 'Rp ' . number_format(abs(round((float) $v)), 0, ',', '.');
     $num = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, ',', '.'), '0'), ',');
-    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#15803d] focus:ring-2 focus:ring-[#15803d]/30 focus:outline-none';
+    $field = 'mt-1 w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#334155] focus:ring-2 focus:ring-[#334155]/30 focus:outline-none';
     $byCustomer = $filters['by'] === 'customer';
     $unit = $byCustomer ? 'customer' : 'produk';
     $q = fn (array $extra) => route('laporan.laba-produk-customer.index', array_merge(request()->except('page'), $extra));
-    $tab = 'min-h-11 inline-flex items-center px-4 text-sm rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40';
+    $tab = 'min-h-11 inline-flex items-center px-4 text-sm rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40';
     $period = \Illuminate\Support\Carbon::parse($filters['date_from'])->translatedFormat('j M Y') . ' sampai ' . \Illuminate\Support\Carbon::parse($filters['date_to'])->translatedFormat('j M Y');
 @endphp
 
@@ -41,7 +41,7 @@
                 </select>
             </label>
         @endif
-        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">Tampilkan</button>
+        <button type="submit" class="cursor-pointer min-h-11 px-4 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">Tampilkan</button>
     </form>
 
     @if ($totals['invoices'] === 0)
@@ -52,7 +52,7 @@
         <section aria-labelledby="inti" class="bg-white rounded-2xl border border-gray-200 p-5">
             <h2 id="inti" class="text-xs font-semibold text-gray-600">{{ $period }} · {{ formatNumber($totals['invoices']) }} faktur</h2>
             <p class="mt-2 text-lg text-gray-900 leading-relaxed">
-                Laba kotor <b class="tabular-nums {{ $totals['gross'] < 0 ? 'text-red-700' : 'text-[#14532d]' }}">{{ $rp($totals['gross']) }}</b>
+                Laba kotor <b class="tabular-nums {{ $totals['gross'] < 0 ? 'text-red-700' : 'text-[#0f172a]' }}">{{ $rp($totals['gross']) }}</b>
                 dari penjualan <b class="tabular-nums">{{ $rp($totals['sales']) }}</b>
                 (margin {{ $totals['margin'] === null ? '-' : number_format($totals['margin'], 1, ',', '.') . '%' }}).
             </p>
@@ -62,7 +62,7 @@
                 @endif
                 @if ($pareto['losing'] > 0)
                     <b class="text-red-700">{{ $pareto['losing'] }} {{ $unit }} rugi</b> (jual di bawah HPP);
-                    <a href="{{ $q(['urut' => 'terendah']) }}" class="font-bold text-[#15803d] hover:underline underline-offset-2">lihat yang rugi dulu</a>.
+                    <a href="{{ $q(['urut' => 'terendah']) }}" class="font-bold text-[#334155] hover:underline underline-offset-2">lihat yang rugi dulu</a>.
                 @endif
             </p>
             @if ($totals['estimated'] > 0)
@@ -72,12 +72,12 @@
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <nav class="flex gap-2" aria-label="Kelompokkan per">
-                <a href="{{ $q(['by' => 'produk']) }}" class="{{ $tab }} {{ ! $byCustomer ? 'bg-[#15803d] text-white font-bold' : 'bg-white border border-gray-300 text-gray-800 hover:bg-gray-50' }}" @if (! $byCustomer) aria-current="page" @endif>Per produk</a>
-                <a href="{{ $q(['by' => 'customer']) }}" class="{{ $tab }} {{ $byCustomer ? 'bg-[#15803d] text-white font-bold' : 'bg-white border border-gray-300 text-gray-800 hover:bg-gray-50' }}" @if ($byCustomer) aria-current="page" @endif>Per customer</a>
+                <a href="{{ $q(['by' => 'produk']) }}" class="{{ $tab }} {{ ! $byCustomer ? 'bg-[#334155] text-white font-bold' : 'bg-white border border-gray-300 text-gray-800 hover:bg-gray-50' }}" @if (! $byCustomer) aria-current="page" @endif>Per produk</a>
+                <a href="{{ $q(['by' => 'customer']) }}" class="{{ $tab }} {{ $byCustomer ? 'bg-[#334155] text-white font-bold' : 'bg-white border border-gray-300 text-gray-800 hover:bg-gray-50' }}" @if ($byCustomer) aria-current="page" @endif>Per customer</a>
             </nav>
             <nav class="flex gap-2 text-sm" aria-label="Urutan">
-                <a href="{{ $q(['urut' => 'tertinggi']) }}" class="{{ $tab }} {{ $filters['urut'] === 'tertinggi' ? 'font-bold text-[#14532d] underline underline-offset-4' : 'text-gray-700 hover:text-gray-900' }}">Laba tertinggi</a>
-                <a href="{{ $q(['urut' => 'terendah']) }}" class="{{ $tab }} {{ $filters['urut'] === 'terendah' ? 'font-bold text-[#14532d] underline underline-offset-4' : 'text-gray-700 hover:text-gray-900' }}">Laba terendah / rugi</a>
+                <a href="{{ $q(['urut' => 'tertinggi']) }}" class="{{ $tab }} {{ $filters['urut'] === 'tertinggi' ? 'font-bold text-[#0f172a] underline underline-offset-4' : 'text-gray-700 hover:text-gray-900' }}">Laba tertinggi</a>
+                <a href="{{ $q(['urut' => 'terendah']) }}" class="{{ $tab }} {{ $filters['urut'] === 'terendah' ? 'font-bold text-[#0f172a] underline underline-offset-4' : 'text-gray-700 hover:text-gray-900' }}">Laba terendah / rugi</a>
             </nav>
         </div>
 

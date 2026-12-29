@@ -101,6 +101,9 @@ class LegacyMigrateV1 extends Command
             $steps[] = ["Master data {$source}", 'legacy:import-master-data', ['source' => $source, '--keep-existing-master' => $keepExistingMaster, '--pertahankan-v2' => $preserveV2, '--execute' => true]];
         }
         $steps[] = ['Arsip transaksi', 'legacy:import-transaction-archive', $sourceOpt];
+        foreach ($sources as $source) {
+            $steps[] = ["Akun user {$source}", 'legacy:import-users', ['source' => $source, '--execute' => true]];
+        }
         $steps[] = ['Permintaan barang (OR)', 'legacy:rehydrate-order-requests', $sourceOpt];
         $steps[] = ['Quotation', 'legacy:rehydrate-quotations', $sourceOpt];
         $steps[] = ['Sales Order', 'legacy:rehydrate-sales-orders', $sourceOpt];

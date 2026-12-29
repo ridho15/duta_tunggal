@@ -13,14 +13,14 @@
             padding: 24px;
         }
         .header {
-            border-bottom: 2px solid #15803d;
+            border-bottom: 2px solid #334155;
             padding-bottom: 12px;
             margin-bottom: 20px;
         }
         .company-name {
             font-size: 18px;
             font-weight: bold;
-            color: #15803d;
+            color: #334155;
             letter-spacing: 0.5px;
         }
         .company-subtitle {
@@ -137,7 +137,7 @@
     <table style="width: 100%;" class="header">
         <tr>
             <td style="width: 50%; vertical-align: middle;">
-                <div class="company-name">PT DUTA TUNGGAL</div>
+                <div class="company-name">PT DAYA TEKNIK UNGGUL</div>
                 <div class="company-subtitle">Enterprise Resource Planning System</div>
             </td>
             <td style="width: 50%; vertical-align: middle;">
@@ -188,7 +188,7 @@
                 <td style="font-weight: bold;">{{ $transfer->asset->name ?? '-' }}</td>
                 <td>{{ $transfer->asset->assetCoa->name ?? '-' }}</td>
                 <td style="text-align: right; font-family: monospace;">{{ \App\Helpers\MoneyHelper::rupiah($transfer->asset->purchase_cost ?? 0) }}</td>
-                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #15803d;">{{ \App\Helpers\MoneyHelper::rupiah($transfer->asset->book_value ?? 0) }}</td>
+                <td style="text-align: right; font-family: monospace; font-weight: bold; color: #334155;">{{ \App\Helpers\MoneyHelper::rupiah($transfer->asset->book_value ?? 0) }}</td>
             </tr>
         </tbody>
     </table>
@@ -202,7 +202,7 @@
         </tr>
         <tr>
             <td class="label">Cabang Penerima (Tujuan)</td>
-            <td class="value">: <strong style="color: #15803d;">{{ $transfer->toCabang->nama ?? '-' }}</strong> ({{ $transfer->toCabang->kode ?? '-' }})</td>
+            <td class="value">: <strong style="color: #334155;">{{ $transfer->toCabang->nama ?? '-' }}</strong> ({{ $transfer->toCabang->kode ?? '-' }})</td>
         </tr>
         <tr>
             <td class="label">Tanggal Rencana Mutasi</td>

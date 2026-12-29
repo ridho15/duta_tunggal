@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Permintaan Pembelian (Order Request) – Duta Tunggal ERP')
+@section('title', 'Permintaan Pembelian (Order Request) – Lima5C ERP')
 
 @section('content')
 <div class="space-y-6 max-w-7xl mx-auto">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <span>Pembelian</span>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#15803d] font-bold">Permintaan Barang (OR)</span>
+                <span class="text-[#334155] font-bold">Permintaan Barang (OR)</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Permintaan Pembelian</h1>
         </div>
@@ -18,7 +18,7 @@
             @accessRoute('pembelian.or.create')
             <a
                 href="{{ route('pembelian.or.create') }}"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#334155] hover:bg-[#1e293b] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition active:scale-[0.98]"
             >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -108,7 +108,7 @@
             @foreach ($tabs as $key => $tab)
                 <a
                     href="{{ request()->fullUrlWithQuery(['tab' => $key]) }}"
-                    class="py-3 px-3 text-xs font-bold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition {{ $activeTab === $key ? 'border-[#15803d] text-[#15803d]' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
+                    class="py-3 px-3 text-xs font-bold border-b-2 whitespace-nowrap flex items-center gap-1.5 transition {{ $activeTab === $key ? 'border-[#334155] text-[#334155]' : 'border-transparent text-gray-500 hover:text-gray-700' }}"
                 >
                     <span>{{ $tab['label'] }}</span>
                     <span class="font-normal">({{ formatNumber($tab['count']) }})</span>
@@ -129,7 +129,7 @@
                         name="search"
                         value="{{ $search }}"
                         placeholder="No. request, keperluan, atau produk"
-                        class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#15803d] focus:border-[#15803d]"
+                        class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-xs bg-white focus:ring-1 focus:ring-[#334155] focus:border-[#334155]"
                     />
                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -231,7 +231,7 @@
                         <tr class="hover:bg-gray-50/70 transition">
                             {{-- Nomor Request --}}
                             <td class="py-3 px-4 font-semibold text-gray-900">
-                                <a href="{{ route('pembelian.or.show', $or) }}" class="text-[#15803d] hover:underline font-bold">
+                                <a href="{{ route('pembelian.or.show', $or) }}" class="text-[#334155] hover:underline font-bold">
                                     {{ $or->request_number }}
                                 </a>
                                 @if ($or->purchaseOrders->isNotEmpty())

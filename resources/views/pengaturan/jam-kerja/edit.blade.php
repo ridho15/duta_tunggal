@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Jam Kerja Sistem · Duta Tunggal ERP')
+@section('title', 'Jam Kerja Sistem · Lima5C ERP')
 
 @section('content')
 <div class="space-y-5 max-w-4xl mx-auto">
@@ -18,7 +18,7 @@
                 <h2 id="jk-global" class="text-base font-semibold text-gray-900">Jadwal umum (semua peran)</h2>
                 <label class="inline-flex items-center gap-2 cursor-pointer min-h-11">
                     <input type="checkbox" name="enabled" value="1" @checked(old('enabled', $enabled))
-                        class="w-5 h-5 rounded border-gray-300 text-[#15803d] focus:ring-[#15803d]/40">
+                        class="w-5 h-5 rounded border-gray-300 text-[#334155] focus:ring-[#334155]/40">
                     <span class="text-sm font-bold text-gray-900">Aktifkan jam kerja</span>
                 </label>
             </div>
@@ -29,7 +29,7 @@
         </section>
 
         <div class="flex justify-end">
-            <button type="submit" class="cursor-pointer min-h-11 inline-flex items-center justify-center px-5 py-2 rounded-xl bg-[#15803d] text-white text-sm font-bold hover:bg-[#166534] active:bg-[#14532d] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40">
+            <button type="submit" class="cursor-pointer min-h-11 inline-flex items-center justify-center px-5 py-2 rounded-xl bg-[#334155] text-white text-sm font-bold hover:bg-[#1e293b] active:bg-[#0f172a] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40">
                 Simpan jam kerja
             </button>
         </div>
@@ -59,7 +59,7 @@
                         @endif
                     </div>
                     @unless ($isSuper)
-                        <a href="{{ route('settings.roles.edit', $r) }}#jam-kerja" class="min-h-11 inline-flex items-center text-sm font-semibold text-[#15803d] underline underline-offset-2 hover:text-[#14532d]">Atur jadwal / lembur</a>
+                        <a href="{{ route('settings.roles.edit', $r) }}#jam-kerja" class="min-h-11 inline-flex items-center text-sm font-semibold text-[#334155] underline underline-offset-2 hover:text-[#0f172a]">Atur jadwal / lembur</a>
                     @endunless
                 </li>
             @endforeach

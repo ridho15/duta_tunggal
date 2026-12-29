@@ -12,6 +12,9 @@
  */
 return [
     'v1' => [
+        // Prefiks nomor dokumen hasil migrasi agar tidak menampilkan kata "LEGACY" kepada pengguna.
+        'doc_prefix' => env('LEGACY_V1_DOC_PREFIX', 'LMC-'),
+        'archive_table' => 'transaction_archives',
         'sources' => [
             'inventory' => [
                 'label' => 'V1 pusat (inventory, knr_*)',
@@ -36,6 +39,14 @@ return [
                 'doc_tag' => 'DUA',
                 'cabang_id' => (int) env('LEGACY_V1_DUABELAS_CABANG_ID') ?: null,
                 'warehouse_id' => (int) env('LEGACY_V1_DUABELAS_GUDANG_ID') ?: null,
+            ],
+            'limac' => [
+                'label' => 'Lima5C V1 (limac_v1, dtm_*)',
+                'database' => env('LEGACY_V1_LIMAC_DB', 'limac_v1'),
+                'prefix' => 'dtm',
+                'doc_tag' => 'LMC',
+                'cabang_id' => (int) env('LEGACY_V1_LIMAC_CABANG_ID') ?: null,
+                'warehouse_id' => (int) env('LEGACY_V1_LIMAC_GUDANG_ID') ?: null,
             ],
         ],
         // Pemilik gudang V1 yang tidak tercatat (knr_warehouses tanpa store_id) bila data tidak memastikannya:

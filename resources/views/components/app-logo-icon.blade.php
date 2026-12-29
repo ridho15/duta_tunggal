@@ -1,1 +1,1 @@
-<img src="{{ asset('logo_duta_tunggal.png') }}" alt="Duta Tunggal" {{ $attributes->merge(['class' => 'object-contain']) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center justify-center rounded-lg bg-slate-800 text-white font-extrabold text-xs tracking-tight px-2 py-1']) }}>5C</span>

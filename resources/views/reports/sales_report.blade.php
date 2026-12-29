@@ -199,11 +199,11 @@
 <body>
     <div class="header">
         <div class="logo-section">
-            <img src="{{ asset('logo_duta_tunggal.png') }}" alt="Logo Perusahaan" onerror="this.style.display='none'">
+            <div style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">Lima<span style="color:#64748b;">5C</span> <span style="font-size:9px;font-weight:700;color:#334155;border:1px solid #cbd5e1;padding:1px 4px;border-radius:3px;">ERP</span></div>
         </div>
 
         <div class="company-info">
-            <h1>Duta Tunggal ERP</h1>
+            <h1>Lima5C ERP</h1>
             <p>Sistem Informasi Manajemen Terpadu</p>
             <p>Jl. Contoh No. 123, Jakarta</p>
             <p>Telp: (021) 12345678 | Email: info@dutatrading.com</p>
@@ -324,8 +324,8 @@
         </div>
         <div style="text-align: right;">
             <p>Halaman 1 dari 1</p>
-            <p>Duta Tunggal ERP v1.0</p>
-            <p>© {{ now()->format('Y') }} PT. Duta Tunggal</p>
+            <p>Lima5C ERP v1.0</p>
+            <p>© {{ now()->format('Y') }} PT. Daya Teknik Unggul</p>
         </div>
     </div>
 </body>
