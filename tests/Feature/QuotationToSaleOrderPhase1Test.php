@@ -98,7 +98,7 @@ it('Isu 1: pemetaan menyalin tempo, mata uang, kurs, alamat, dan catatan dari qu
 });
 
 it('Isu 1: tempo 0 (tunai) pada quotation TIDAK dianggap kosong', function () {
-    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 0]);   // customer punya tempo 30
+    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 0, 'tempo_khusus' => true]);   // customer punya tempo 30
 
     expect(app(SalesOrderService::class)->headerFromQuotation($ctx['quotation']->fresh())['tempo_pembayaran'])->toBe(0);
 });
@@ -131,7 +131,7 @@ it('Isu 1: alamat kirim = alamat quotation, lalu alamat customer, lalu null (buk
 });
 
 it('Isu 1: API getQuotation memakai pemetaan yang sama', function () {
-    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 0, 'currency_id' => null]);
+    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 0, 'tempo_khusus' => true, 'currency_id' => null]);
 
     $this->actingAs($ctx['user'])
         ->getJson("/api/v1/sales-orders/quotation/{$ctx['quotation']->id}")
@@ -166,7 +166,7 @@ function phase1SoPayload(array $ctx, array $header = []): array
     ];
 }
 
-it('Isu 1: API store menyimpan catatan dan menghormati tempo 0 eksplisit', function () {
+it('Isu 1: API store menyimpan catatan; tempo kiriman form diabaikan, ikut master (29 Des 2026)', function () {
     $ctx = phase1Context();
 
     $payload = phase1SoPayload($ctx, ['tempo_pembayaran' => 0, 'notes' => 'Kirim pagi hari', 'shipped_to' => 'Alamat SO']);
@@ -174,12 +174,12 @@ it('Isu 1: API store menyimpan catatan dan menghormati tempo 0 eksplisit', funct
 
     $so = SaleOrder::withoutGlobalScopes()->where('so_number', $payload['header']['so_number'])->firstOrFail();
     expect($so->notes)->toBe('Kirim pagi hari')
-        ->and((int) $so->tempo_pembayaran)->toBe(0)
+        ->and((int) $so->tempo_pembayaran)->toBe(30)
         ->and($so->shipped_to)->toBe('Alamat SO');
 });
 
-it('Isu 1: API store tanpa tempo memakai tempo quotation dan menyimpannya sebagai angka', function () {
-    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 60]);
+it('Isu 1: API store memakai tempo khusus quotation yang disetujui dan menyimpannya sebagai angka', function () {
+    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 60, 'tempo_khusus' => true]);
 
     $payload = phase1SoPayload($ctx);   // tempo_pembayaran tidak dikirim
     $this->actingAs($ctx['user'])->postJson('/api/v1/sales-orders', $payload)->assertOk();
@@ -247,7 +247,7 @@ function phase1ModalData(array $extra = []): array
 // ───────────────────────────── Backfill data lama ─────────────────────────────
 
 it('Backfill: dry-run tidak mengubah apa pun; --apply hanya mengisi kolom kosong dan tidak menyentuh invoice', function () {
-    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 45]);
+    $ctx = phase1Context(quotation: ['tempo_pembayaran' => 45, 'tempo_khusus' => true]);
 
     // SO lama dari quotation: semua kolom header kosong
     $legacy = SaleOrder::create([

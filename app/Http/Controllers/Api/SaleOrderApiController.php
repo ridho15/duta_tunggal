@@ -274,11 +274,7 @@ class SaleOrderApiController extends Controller
             ? Quotation::find($headerData['quotation_id'])
             : null;
 
-        return $this->salesOrderService->resolveTempoPembayaran(
-            $headerData['tempo_pembayaran'] ?? null,
-            $customer,
-            $quotation
-        );
+        return \App\Services\SalesOrderService::tempoFor($customer, $quotation);
     }
 
     /**

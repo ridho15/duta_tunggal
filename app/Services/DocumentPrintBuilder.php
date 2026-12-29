@@ -88,11 +88,14 @@ class DocumentPrintBuilder
         $creditNotes = $this->issuedCreditNotes($invoice);
         $creditTotal = round((float) $creditNotes->sum('total'), 2);
         // Tempo ikut termin kredit customer (Ko Handy 18 Des 2026); tanpa termin: selisih tanggal invoice ke jatuh tempo
-        $tempo = (int) ($customer?->tempo_kredit ?? 0) > 0
-            ? (int) $customer->tempo_kredit
-            : ($invoice->due_date && $invoice->invoice_date
-                ? (int) Carbon::parse($invoice->invoice_date)->diffInDays(Carbon::parse($invoice->due_date), false)
-                : null);
+        // Tempo khusus dari Penawaran yang disetujui didahulukan (29 Des 2026)
+        $quotation = $invoice->originSaleOrder()?->quotation;
+        $tempo = match (true) {
+            (bool) $quotation?->tempo_khusus => (int) $quotation->tempo_pembayaran,
+            (int) ($customer?->tempo_kredit ?? 0) > 0 => (int) $customer->tempo_kredit,
+            $invoice->due_date && $invoice->invoice_date => (int) Carbon::parse($invoice->invoice_date)->diffInDays(Carbon::parse($invoice->due_date), false),
+            default => null,
+        };
 
         $sjDisplay = $invoice->surat_jalans_display;
         if ($sjDisplay === '-') {
