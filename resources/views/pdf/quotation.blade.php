@@ -364,7 +364,7 @@
                         </p>
                         <div style="height: {{ ($paper ?? 'a4') === 'a5' ? '36px; margin: 4px 0' : '48px; margin: 6px 0' }};"></div>
                         <div class="signature-name">
-                            {{ $quotation->approveBy->name ?? 'PT DAYA TEKNIK UNGGUL' }}
+                            {{ $kop['name'] }}
                         </div>
                     </div>
                 </td>

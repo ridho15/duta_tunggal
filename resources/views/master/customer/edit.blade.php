@@ -66,9 +66,16 @@
                         <span class="font-bold text-amber-800">Customer Spesial</span>
                     </label>
                     <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer" title="Mendapat Diskon Tipe 2 sesuai kategori produk">
-                        <input type="checkbox" name="is_tipe_2" value="1" {{ old('is_tipe_2', $customer->is_tipe_2) ? 'checked' : '' }} class="w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-600">
+                        <input type="checkbox" name="is_tipe_2" value="1" onchange="if (this.checked) this.form.elements['is_tipe_3'].checked = false" {{ old('is_tipe_2', $customer->is_tipe_2) ? 'checked' : '' }} class="w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-600">
                         <span class="font-bold text-emerald-800">Tipe 2 (harga khusus)</span>
                     </label>
+                    <label class="flex items-center gap-2 text-sm font-medium text-gray-700 cursor-pointer" title="Mendapat Diskon Tipe 3 sesuai kategori produk">
+                        <input type="checkbox" name="is_tipe_3" value="1" onchange="if (this.checked) this.form.elements['is_tipe_2'].checked = false" {{ old('is_tipe_3', $customer->is_tipe_3) ? 'checked' : '' }} class="w-4 h-4 text-emerald-700 rounded border-gray-300 focus:ring-emerald-600">
+                        <span class="font-bold text-emerald-800">Tipe 3 (harga khusus)</span>
+                    </label>
+                    @error('is_tipe_3')
+                        <p class="basis-full text-right text-xs text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 

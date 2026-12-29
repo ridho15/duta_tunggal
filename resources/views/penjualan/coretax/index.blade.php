@@ -48,11 +48,11 @@
         </label>
         @if ($excludedKeywords !== [])
             <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer lg:col-span-4">
-                <input type="checkbox" name="tampilkan_dikecualikan" value="1" @checked($filters['tampilkan_dikecualikan']) class="w-4 h-4 rounded border-gray-400 text-[#334155] focus:ring-[#334155]">
+                <input type="checkbox" name="tampilkan_dikecualikan" value="1" @checked($filters['tampilkan_dikecualikan']) class="w-4 h-4 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]">
                 <span>Tampilkan yang dikecualikan @if ($excludedCount > 0)<span class="text-xs text-gray-600">({{ $excludedCount }} invoice)</span>@endif</span>
             </label>
         @endif
-        <button type="submit" class="{{ $btn }} bg-[#334155] text-white hover:bg-[#1e293b] active:bg-[#1e293b]">Tampilkan</button>
+        <button type="submit" class="{{ $btn }} bg-[#15803d] text-white hover:bg-[#166534] active:bg-[#14532d]">Tampilkan</button>
     </form>
 
     <details class="bg-white rounded-2xl border border-gray-200 p-4 group" @if (! $ongkirUnit) open @endif>
@@ -129,7 +129,7 @@
     </details>
 
     <details class="bg-white rounded-2xl border border-gray-200 px-4 py-3" @if ($errors->has('excluded_customers')) open @endif>
-        <summary class="cursor-pointer text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#334155]/40 rounded">
+        <summary class="cursor-pointer text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">
             Customer / Marketplace dikecualikan:
             @if ($excludedKeywords !== [])
                 <span class="text-gray-800 font-normal">{{ implode(', ', $excludedKeywords) }}</span>
@@ -182,7 +182,7 @@
             <section class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3" aria-labelledby="ringkas">
                 <p id="ringkas" class="text-sm text-gray-800">
                     {{ $period }}: <b>{{ $total }}</b> invoice kena PPN,
-                    <b class="text-[#1e293b]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif{!! (! $filters['tampilkan_dikecualikan'] && $excludedCount > 0) ? ' <span class="text-gray-600">(' . e($excludedCount) . ' invoice dikecualikan disembunyikan)</span>' : '' !!}.
+                    <b class="text-[#14532d]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif{!! (! $filters['tampilkan_dikecualikan'] && $excludedCount > 0) ? ' <span class="text-gray-600">(' . e($excludedCount) . ' invoice dikecualikan disembunyikan)</span>' : '' !!}.
                 </p>
                 <fieldset class="flex flex-col sm:flex-row gap-2 sm:gap-6">
                     <legend class="sr-only">Jenis file</legend>

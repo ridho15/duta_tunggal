@@ -160,8 +160,8 @@ class CustomerController extends Controller
             }
 
             $validated['isSpecial'] = $request->boolean('isSpecial', false);
-        $validated['is_tipe_2'] = $request->boolean('is_tipe_2');
             $validated['is_tipe_2'] = $request->boolean('is_tipe_2');
+            $validated['is_tipe_3'] = $request->boolean('is_tipe_3');
 
             $customer = $this->customerService->create($validated, $options);
 
@@ -235,6 +235,9 @@ class CustomerController extends Controller
 
         $validated = $request->validated();
         $validated['isSpecial'] = $request->boolean('isSpecial', false);
+        // Centang yang dicabut tidak dikirim browser, jadi nilainya diisi di sini supaya tersimpan.
+        $validated['is_tipe_2'] = $request->boolean('is_tipe_2');
+        $validated['is_tipe_3'] = $request->boolean('is_tipe_3');
 
         try {
             $customer->update($validated);

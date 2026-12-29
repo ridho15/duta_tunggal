@@ -149,7 +149,7 @@
         .signature-section {
             margin-top: 40px;
             width: 100%;
-            page-break-inside: avoid;
+            page-break-inside: avoid;   /* tanda tangan tidak terpisah ke halaman berikutnya */
         }
 
         .signature-table {
@@ -177,6 +177,7 @@
             width: 80%;
             margin: 0 auto;
         }
+
         @include('pdf.partials.compact-sales-doc')
     </style>
 </head>

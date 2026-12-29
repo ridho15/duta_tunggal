@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Approve otomatis Penawaran (Ko Handy 17 Des 2026): penawaran yang diajukan langsung Disetujui bila semua harga item
- * tidak di bawah batas (customer biasa: harga batas; Tipe 2: harga Tipe 2) dan nilainya tidak melebihi batas nominal
+ * tidak di bawah batas (customer biasa: harga batas; Tipe 2 / Tipe 3: harga tipenya) dan nilainya tidak melebihi batas nominal
  * pengaturan (0 = tanpa batas). Penawaran dengan harga di bawah batas tetap menunggu approval.
  */
 class QuotationAutoApproval
@@ -46,7 +46,7 @@ class QuotationAutoApproval
             return null;
         }
 
-        return 'Semua harga tidak di bawah batas' . ($quotation->customer?->is_tipe_2 ? ' (customer Tipe 2: batas harga Tipe 2)' : '')
+        return 'Semua harga tidak di bawah batas' . (($tipe = $quotation->customer?->tipeHarga()) ? " (customer Tipe {$tipe}: batas harga Tipe {$tipe})" : '')
             . ($max > 0 ? '; nilai Rp ' . number_format($totalIdr, 0, ',', '.') . ' di bawah batas approve otomatis Rp ' . number_format($max, 0, ',', '.') : '') . '.';
     }
 

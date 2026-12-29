@@ -191,7 +191,7 @@
                         @endphp
                         <tr class="hover:bg-gray-50/80 transition">
                             {{-- No. Dokumen --}}
-                            <td class="py-3 pl-4 pr-2 font-mono font-bold text-[#334155] whitespace-nowrap">
+                            <td class="py-3 pl-4 pr-2 font-mono font-bold text-[#15803d] whitespace-nowrap">
                                 <a href="{{ route('gudang.opname.show', $op) }}" class="hover:underline">
                                     {{ $op->opname_number }}
                                 </a>
@@ -208,7 +208,7 @@
                             {{-- Gudang --}}
                             <td class="py-3 px-2 font-medium text-gray-900">
                                 <div class="flex items-center gap-1.5 max-w-[155px]">
-                                    <span class="w-2 h-2 rounded-full bg-[#334155] shrink-0"></span>
+                                    <span class="w-2 h-2 rounded-full bg-[#15803d] shrink-0"></span>
                                     <span class="truncate" title="{{ $op->warehouse?->name ?? '-' }}">{{ $op->warehouse?->name ?? '-' }}</span>
                                 </div>
                             </td>
@@ -216,23 +216,23 @@
                             {{-- Status Badge --}}
                             <td class="py-3 px-2 text-center whitespace-nowrap">
                                 @if ($op->status === 'approved')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f8fafc] text-[#334155] border border-[#cbd5e1]">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-[#334155]"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#f0fdf4] text-[#15803d] border border-[#86efac] whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#15803d] shrink-0"></span>
                                         Disetujui
                                     </span>
                                 @elseif ($op->status === 'completed')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
                                         Selesai Hitung
                                     </span>
                                 @elseif ($op->status === 'in_progress')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse shrink-0"></span>
                                         Sedang Dihitung
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-50 text-gray-700 border border-gray-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-gray-50 text-gray-700 border border-gray-200 whitespace-nowrap">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-gray-400 shrink-0"></span>
                                         Draft
                                     </span>
                                 @endif
@@ -283,14 +283,14 @@
                             <td class="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                                 <div class="inline-flex items-center gap-1.5">
                                     <a href="{{ route('gudang.opname.show', $op) }}"
-                                       class="px-2.5 py-1 text-xs font-semibold text-[#334155] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm whitespace-nowrap shrink-0">
+                                       class="px-2.5 py-1 text-xs font-semibold text-[#15803d] bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100 transition shadow-sm whitespace-nowrap shrink-0">
                                         Workspace
                                     </a>
 
                                     @accessRoute('gudang.opname.pdf')
                                     <a href="{{ route('gudang.opname.pdf', $op) }}"
                                        target="_blank"
-                                       class="p-1 text-gray-500 hover:text-[#334155] transition shrink-0"
+                                       class="p-1 text-gray-500 hover:text-[#15803d] transition shrink-0"
                                        title="Cetak PDF">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2m2 4h6a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2zm8-12V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4h10z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
