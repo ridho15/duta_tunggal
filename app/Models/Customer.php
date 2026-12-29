@@ -39,6 +39,12 @@ class Customer extends Model
         'merged_into', // id customer survivor bila customer ini sudah digabung (T4.3)
     ];
 
+    /** Tempo (hari) yang dipakai transaksi: Tempo Kredit master, atau 30 hari bila belum diisi. */
+    public function tempoBerlaku(): int
+    {
+        return (int) $this->tempo_kredit > 0 ? (int) $this->tempo_kredit : \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN;
+    }
+
     /** Tipe harga khusus customer: 2, 3, atau null (harga biasa). */
     public function tipeHarga(): ?int
     {

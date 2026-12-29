@@ -175,6 +175,8 @@
                         <input
                             type="date"
                             name="invoice_date"
+                            id="invoiceDateInput"
+                            onchange="applyTempo()"
                             value="{{ date('Y-m-d') }}"
                             required
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
@@ -183,16 +185,18 @@
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">
-                            Tanggal Jatuh Tempo <span class="text-red-500">*</span>
+                            Tanggal Jatuh Tempo
                         </label>
                         <input
                             type="date"
-                            name="due_date"
                             id="dueDateInput"
-                            value="{{ date('Y-m-d', strtotime('+30 days')) }}"
-                            required
-                            class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#0f766e]"
+                            value="{{ date('Y-m-d', strtotime('+'.\App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN.' days')) }}"
+                            readonly
+                            tabindex="-1"
+                            aria-describedby="tempoHint"
+                            class="w-full px-3 py-2 border border-gray-200 bg-gray-50 rounded-xl text-sm font-medium text-gray-800 pointer-events-none"
                         >
+                        <p id="tempoHint" class="text-xs text-gray-600 mt-1" aria-live="polite"></p>
                     </div>
 
                     <div>
@@ -284,6 +288,27 @@
 <script>
     const soDataMap = @json($groupedSJs);
 
+    // Jatuh tempo = tanggal faktur + tempo SO: Master Customer, atau tempo khusus dari Penawaran yang disetujui
+    // (Ko Handy 29 Des 2026). Hanya tampilan; server menghitung ulang dengan aturan yang sama.
+    let activeSo = null;
+
+    function applyTempo() {
+        const hint = document.getElementById('tempoHint');
+        const [y, m, d] = document.getElementById('invoiceDateInput').value.split('-').map(Number);
+        if (!activeSo || !y || !m || !d) {
+            hint.innerText = '';
+            return;
+        }
+        document.getElementById('dueDateInput').value = new Date(Date.UTC(y, m - 1, d + activeSo.tempo)).toISOString().slice(0, 10);
+        const missing = !activeSo.tempo_khusus && activeSo.tempo_master_kosong;
+        hint.innerText = activeSo.tempo_khusus
+            ? `Tempo ${activeSo.tempo} hari, dari Penawaran yang disetujui.`
+            : (missing
+                ? `Tempo Kredit belum diisi di Master Customer, dipakai ${activeSo.tempo} hari.`
+                : `Tempo ${activeSo.tempo} hari, sesuai Master Customer.`);
+        hint.className = 'text-xs mt-1 ' + (missing ? 'text-amber-800 font-semibold' : 'text-gray-600');
+    }
+
     function selectSO(soId) {
         document.querySelectorAll('.so-sj-group').forEach(el => el.style.display = 'none');
         document.querySelectorAll('.sj-checkbox').forEach(cb => cb.checked = false);
@@ -296,6 +321,8 @@
             if (hint) hint.style.display = 'block';
             custName.innerText = '-';
             custTerms.innerText = 'Pilih SO dulu';
+            activeSo = null;
+            applyTempo();
             updateSelectedCount();
             return;
         }
@@ -305,7 +332,8 @@
         const data = soDataMap[soId];
         custName.innerText = data.customer ? data.customer.name : 'Customer';
         custTerms.innerText = `Tipe: ${data.customer ? (data.customer.tipe_pembayaran || 'Kredit') : 'Kredit'} · Pajak: ${data.tipe_pajak}`;
-
+        activeSo = data;
+        applyTempo();
 
         const targetGroup = document.getElementById(`so-sj-group-${soId}`);
         if (targetGroup) {
