@@ -46,6 +46,12 @@
             <input type="checkbox" name="belum" value="1" @checked($filters['belum']) class="w-4 h-4 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]">
             Hanya yang belum diekspor
         </label>
+        @if ($excludedKeywords !== [])
+            <label class="min-h-11 flex items-center gap-2 text-sm text-gray-800 cursor-pointer lg:col-span-4">
+                <input type="checkbox" name="tampilkan_dikecualikan" value="1" @checked($filters['tampilkan_dikecualikan']) class="w-4 h-4 rounded border-gray-400 text-[#15803d] focus:ring-[#15803d]">
+                <span>Tampilkan yang dikecualikan @if ($excludedCount > 0)<span class="text-xs text-gray-600">({{ $excludedCount }} invoice)</span>@endif</span>
+            </label>
+        @endif
         <button type="submit" class="{{ $btn }} bg-[#15803d] text-white hover:bg-[#166534] active:bg-[#14532d]">Tampilkan</button>
     </form>
 
@@ -122,10 +128,41 @@
         </div>
     </details>
 
+    <details class="bg-white rounded-2xl border border-gray-200 px-4 py-3" @if ($errors->has('excluded_customers')) open @endif>
+        <summary class="cursor-pointer text-sm font-semibold text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/40 rounded">
+            Customer / Marketplace dikecualikan:
+            @if ($excludedKeywords !== [])
+                <span class="text-gray-800 font-normal">{{ implode(', ', $excludedKeywords) }}</span>
+                @if ($excludedCount > 0)
+                    <span class="text-xs font-medium text-amber-800">({{ $excludedCount }} invoice disembunyikan)</span>
+                @endif
+            @else
+                <span class="text-gray-500 font-normal">tidak ada</span>
+            @endif
+        </summary>
+        <div class="mt-2 text-sm text-gray-700 space-y-2">
+            <p class="text-gray-600">Faktur yang nama/perusahaan/kode customernya mengandung kata kunci ini tidak ikut muncul atau terunduh di Ekspor Faktur Pajak. Invoice, stok, piutang, dan jurnal akuntansi tetap utuh dan tidak berubah.</p>
+            @if ($canSettings)
+                <form method="POST" action="{{ route('penjualan.coretax.exclusions') }}" class="space-y-2">
+                    @csrf
+                    <label class="block text-xs font-semibold text-gray-700">Kata kunci (pisahkan per baris atau koma, minimal 3 karakter; kosongkan untuk menonaktifkan)
+                        <textarea name="excluded_customers" rows="3" placeholder="SHOPEE&#10;TOKOPEDIA&#10;TOKPED" class="{{ $field }} font-mono">{{ old('excluded_customers', implode("\n", $excludedKeywords)) }}</textarea>
+                    </label>
+                    @error('excluded_customers')<p class="text-xs font-semibold text-red-700">{{ $message }}</p>@enderror
+                    <button type="submit" class="{{ $btn }} bg-white border border-gray-300 text-gray-900 hover:bg-gray-50">Simpan pengecualian</button>
+                </form>
+            @else
+                <p class="text-gray-600">Belum ada akses untuk mengubah daftar pengecualian ini.</p>
+            @endif
+        </div>
+    </details>
+
     @if ($total === 0)
         <div class="bg-white rounded-2xl border border-gray-200 p-6 text-sm text-gray-700">
             @if ($filters['belum'])
                 Semua invoice kena PPN pada {{ $period }} sudah pernah diekspor. Hapus centang "Hanya yang belum diekspor" untuk unduh ulang.
+            @elseif (! $filters['tampilkan_dikecualikan'] && $excludedCount > 0)
+                Tidak ada invoice non-pengecualian pada {{ $period }}. Ada <b>{{ $excludedCount }}</b> invoice yang disembunyikan oleh pengecualian ({{ implode(', ', $excludedKeywords) }}).
             @else
                 Tidak ada invoice penjualan kena PPN pada {{ $period }}. Coba ubah tanggal.
             @endif
@@ -140,11 +177,12 @@
             <input type="hidden" name="date_to" value="{{ $filters['date_to'] }}">
             @if ($filters['cabang_id'])<input type="hidden" name="cabang_id" value="{{ $filters['cabang_id'] }}">@endif
             @if ($filters['belum'])<input type="hidden" name="belum" value="1">@endif
+            @if ($filters['tampilkan_dikecualikan'])<input type="hidden" name="tampilkan_dikecualikan" value="1">@endif
 
             <section class="bg-white rounded-2xl border border-gray-200 p-4 space-y-3" aria-labelledby="ringkas">
                 <p id="ringkas" class="text-sm text-gray-800">
                     {{ $period }}: <b>{{ $total }}</b> invoice kena PPN,
-                    <b class="text-[#14532d]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif.
+                    <b class="text-[#14532d]">{{ $ready }} siap</b>@if ($total - $ready > 0), <b class="text-amber-800">{{ $total - $ready }} data kurang</b>@endif{!! (! $filters['tampilkan_dikecualikan'] && $excludedCount > 0) ? ' <span class="text-gray-600">(' . e($excludedCount) . ' invoice dikecualikan disembunyikan)</span>' : '' !!}.
                 </p>
                 <fieldset class="flex flex-col sm:flex-row gap-2 sm:gap-6">
                     <legend class="sr-only">Jenis file</legend>

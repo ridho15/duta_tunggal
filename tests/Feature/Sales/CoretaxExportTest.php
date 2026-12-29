@@ -406,3 +406,117 @@ it('diskon baris masuk kolom Total Diskon; Harga Satuan sebelum diskon (kasus IN
             ->and(round($price * (float) $det->getCell("G{$r}")->getValue() - $disc, 2))->toBe($dpp);
     }
 });
+
+it('pengecualian customer/marketplace: default SHOPEE/TOKOPEDIA/TOKPED menyembunyikan varian nama, NULL-safe, blokir unduh paksa, dan akuntansi utuh', function () {
+    $makeCustInv = function (string $invNum, string $custName, ?string $perusahaan = null, string $code = '', ?string $invCustomerName = null) {
+        $cust = Customer::factory()->create([
+            'cabang_id' => $this->ctx['cabang']->id,
+            'name' => $custName,
+            'perusahaan' => $perusahaan ?? '',
+            'code' => $code !== '' ? $code : null,
+            'tipe' => 'PKP',
+            'nik_npwp' => '1234567890123456',
+            'address' => 'Jl. Marketplace No. 1',
+            'email' => 'mp@contoh.test',
+        ]);
+        [$so] = stkSaleOrder($this->ctx, 5, ['customer_id' => $cust->id]);
+
+        return ctaxInvoice($this->ctx, $invNum, $so, 'Eksklusif', [
+            ['quantity' => 1, 'price' => 100000, 'subtotal' => 100000, 'tax_amount' => 11000, 'total' => 111000, 'tax_rate' => 11],
+        ], ['ppn_rate' => 11, 'customer_name' => $invCustomerName]);
+    };
+
+    $shopee = $makeCustInv('INV/MP/SHP-1', 'SHOPEE', null, 'OL002', 'SHOPEE - SHOPEE');
+    $shopeeIntl = $makeCustInv('INV/MP/SHP-2', 'PT Umum', null, 'CUST99', 'Shopee International Platfo');
+    $tokped = $makeCustInv('INV/MP/TKP-1', 'ONLINE_TOKPED', null, 'CUSTOL_T', null);
+    $tokopedia = $makeCustInv('INV/MP/TKP-2', 'TOKOPEDIA', 'TOKOPEDIA', 'OL001', 'TOKOPEDIA');
+    // NULL-safety: customer_name NULL & tanpa sale_order_id tidak boleh terbuang
+    $nullNameInv = ctaxInvoice($this->ctx, 'INV/NULL/001', $this->so, 'Eksklusif', [
+        ['quantity' => 1, 'price' => 50000, 'subtotal' => 50000, 'tax_amount' => 5500, 'total' => 55500, 'tax_rate' => 11],
+    ], ['ppn_rate' => 11, 'customer_name' => null]);
+
+    $journalsBefore = JournalEntry::withoutGlobalScopes()->count();
+    $mpBefore = DB::table('invoices')->whereIn('id', [$shopee->id, $shopeeIntl->id, $tokped->id, $tokopedia->id])->get(['id', 'total', 'tax', 'status']);
+
+    // Default (belum pernah disimpan): SHOPEE, TOKOPEDIA, TOKPED otomatis dikecualikan
+    expect(CoretaxFakturExport::excludedCustomers())->toBe(['SHOPEE', 'TOKOPEDIA', 'TOKPED']);
+
+    $this->actingAs($this->owner)
+        ->get(route('penjualan.coretax.index', $this->filter))
+        ->assertOk()
+        ->assertSee('INV/UJI/0001')
+        ->assertSee('INV/NULL/001')
+        ->assertSee('4 invoice disembunyikan')
+        ->assertDontSee('INV/MP/SHP-1')
+        ->assertDontSee('INV/MP/SHP-2')
+        ->assertDontSee('INV/MP/TKP-1')
+        ->assertDontSee('INV/MP/TKP-2');
+
+    // Unduh paksa ID Shopee/Tokopedia saat pengecualian aktif ditolak server-side
+    $this->post(route('penjualan.coretax.download'), $this->filter + [
+        'mode' => 'multi',
+        'ids' => [$shopee->id, $tokped->id],
+    ])->assertRedirect()->assertSessionHas('error', fn ($m) => str_contains($m, 'tidak ditemukan pada filter'));
+
+    // Unduh "semua yang siap" hanya mengekspor faktur non-marketplace (A, B, C, NULL/001 = 4 faktur)
+    AppSetting::set(CoretaxFakturExport::ONGKIR_UNIT_SETTING, 'UM.0030');
+    $resAll = $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'all' => 1])->assertOk();
+    [$fSheet] = ctaxSheet($resAll->baseResponse->getFile()->getPathname());
+    $refs = [];
+    for ($r = 4; $r <= 10; $r++) {
+        $val = $fSheet->getCell("G{$r}")->getValue();
+        if ($val !== null && $val !== '') {
+            $refs[] = $val;
+        }
+    }
+    expect($refs)->toContain('INV/UJI/0001', 'INV/UJI/0002', 'INV/UJI/0003', 'INV/NULL/001')
+        ->and($refs)->not->toContain('INV/MP/SHP-1', 'INV/MP/SHP-2', 'INV/MP/TKP-1', 'INV/MP/TKP-2');
+
+    // Override: tampilkan_dikecualikan=1 memunculkan kembali & mengizinkan unduh bila memang dibutuhkan
+    $this->get(route('penjualan.coretax.index', $this->filter + ['tampilkan_dikecualikan' => 1]))
+        ->assertOk()
+        ->assertSee('INV/MP/SHP-1')
+        ->assertSee('INV/MP/TKP-1');
+    $resOverride = $this->post(route('penjualan.coretax.download'), $this->filter + [
+        'mode' => 'multi',
+        'tampilkan_dikecualikan' => 1,
+        'ids' => [$shopee->id],
+    ])->assertOk();
+    [$fOv] = ctaxSheet($resOverride->baseResponse->getFile()->getPathname());
+    expect($fOv->getCell('G4')->getValue())->toBe('INV/MP/SHP-1');
+
+    // Akuntansi & nilai invoice marketplace tetap utuh
+    expect(JournalEntry::withoutGlobalScopes()->count())->toBe($journalsBefore)
+        ->and(DB::table('invoices')->whereIn('id', [$shopee->id, $shopeeIntl->id, $tokped->id, $tokopedia->id])->get(['id', 'total', 'tax', 'status'])->toArray())
+        ->toEqual($mpBefore->toArray());
+});
+
+it('pengecualian customer/marketplace: validasi input, normalisasi, kosongkan daftar, dan kontrol akses 403', function () {
+    $sales = ctaxUser($this->ctx, 'Sales');
+    $this->actingAs($sales)
+        ->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => 'SHOPEE'])
+        ->assertForbidden();
+
+    $this->actingAs($this->owner);
+
+    // Tolak kata kunci < 3 karakter
+    $this->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => "PT\nSHOPEE"])
+        ->assertSessionHasErrors('excluded_customers');
+
+    // Tolak karakter wildcard SQL
+    $this->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => 'SH%PEE'])
+        ->assertSessionHasErrors('excluded_customers');
+    $this->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => 'TOK_PED'])
+        ->assertSessionHasErrors('excluded_customers');
+
+    // Normalisasi lowercase, duplikat, campuran baris/koma
+    $this->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => "shopee, tiktok shop\nSHOPEE; lazada\n  "])
+        ->assertSessionHasNoErrors()
+        ->assertSessionHas('success');
+    expect(CoretaxFakturExport::excludedCustomers())->toBe(['SHOPEE', 'TIKTOK SHOP', 'LAZADA']);
+
+    // Kosongkan daftar → [] (TIDAK kembali ke default!)
+    $this->post(route('penjualan.coretax.exclusions'), ['excluded_customers' => '   '])
+        ->assertSessionHasNoErrors();
+    expect(CoretaxFakturExport::excludedCustomers())->toBe([]);
+});

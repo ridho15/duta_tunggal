@@ -150,7 +150,7 @@ return [
                     'actions' => [
                         'view' => ['Lihat', ['index'], ['view any invoice']],
                         'download' => ['Unduh file Coretax', ['download'], ['view any invoice']],
-                        'settings' => ['Atur kode satuan ongkir & kode PPN 0%', ['settings', 'facility'], ['update invoice']],
+                        'settings' => ['Atur kode satuan ongkir, kode PPN 0% & pengecualian', ['settings', 'facility', 'exclusions'], ['update invoice']],
                     ],
                 ],
                 'penjualan.receipts' => [
