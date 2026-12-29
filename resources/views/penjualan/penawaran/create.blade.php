@@ -755,8 +755,8 @@
                 shippedTo.value = c.address;
             }
             const tempoEl = document.getElementById('tempo_pembayaran');
-            if (tempoEl && c.tempo) {
-                tempoEl.value = c.tempo;
+            if (tempoEl) {
+                tempoEl.value = c.tempo || {{ \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN }};
             }
         }
     }

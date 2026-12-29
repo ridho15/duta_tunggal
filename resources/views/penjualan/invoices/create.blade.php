@@ -175,6 +175,8 @@
                         <input
                             type="date"
                             name="invoice_date"
+                            id="invoiceDateInput"
+                            onchange="invoiceDateChanged()"
                             value="{{ date('Y-m-d') }}"
                             required
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
@@ -189,10 +191,13 @@
                             type="date"
                             name="due_date"
                             id="dueDateInput"
-                            value="{{ date('Y-m-d', strtotime('+30 days')) }}"
+                            value="{{ date('Y-m-d', strtotime('+'.\App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN.' days')) }}"
                             required
+                            onchange="dueDateManual = true; showTempoHint()"
+                            aria-describedby="tempoHint"
                             class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:border-[#15803d]"
                         >
+                        <p id="tempoHint" class="text-xs text-gray-600 mt-1" aria-live="polite"></p>
                     </div>
 
                     <div>
@@ -284,6 +289,47 @@
 <script>
     const soDataMap = @json($groupedSJs);
 
+    // Jatuh tempo bawaan = tanggal faktur + Tempo Kredit di Master Customer (Ko Handy 29 Des 2026).
+    const DEFAULT_TEMPO = {{ \App\Services\SalesOrderService::DEFAULT_TEMPO_PEMBAYARAN }};
+    let masterTempo = null;      // null = belum pilih SO, 0 = belum diisi di master
+    let dueDateManual = false;
+
+    function toUtcDay(value) {
+        const [y, m, d] = String(value).split('-').map(Number);
+        return y && m && d ? Date.UTC(y, m - 1, d) / 86400000 : null;
+    }
+
+    function applyMasterTempo() {
+        const start = toUtcDay(document.getElementById('invoiceDateInput').value);
+        if (masterTempo !== null && start !== null) {
+            const due = new Date((start + (masterTempo || DEFAULT_TEMPO)) * 86400000);
+            document.getElementById('dueDateInput').value = due.toISOString().slice(0, 10);
+        }
+        showTempoHint();
+    }
+
+    function invoiceDateChanged() {
+        dueDateManual ? showTempoHint() : applyMasterTempo();
+    }
+
+    function showTempoHint() {
+        const hint = document.getElementById('tempoHint');
+        const start = toUtcDay(document.getElementById('invoiceDateInput').value);
+        const due = toUtcDay(document.getElementById('dueDateInput').value);
+        if (masterTempo === null || start === null || due === null) {
+            hint.innerText = '';
+            return;
+        }
+        const days = due - start;
+        const differs = masterTempo > 0 && days !== masterTempo;
+        hint.innerText = masterTempo === 0
+            ? `Tempo Kredit customer ini belum diisi di Master Customer. Jatuh tempo sekarang ${days} hari.`
+            : (differs
+                ? `Jatuh tempo ${days} hari, berbeda dari Master Customer (${masterTempo} hari).`
+                : `Tempo ${days} hari, sesuai Master Customer.`);
+        hint.className = 'text-xs mt-1 ' + (differs || masterTempo === 0 ? 'text-amber-800 font-semibold' : 'text-gray-600');
+    }
+
     function selectSO(soId) {
         document.querySelectorAll('.so-sj-group').forEach(el => el.style.display = 'none');
         document.querySelectorAll('.sj-checkbox').forEach(cb => cb.checked = false);
@@ -296,6 +342,8 @@
             if (hint) hint.style.display = 'block';
             custName.innerText = '-';
             custTerms.innerText = 'Pilih SO dulu';
+            masterTempo = null;
+            showTempoHint();
             updateSelectedCount();
             return;
         }
@@ -305,7 +353,9 @@
         const data = soDataMap[soId];
         custName.innerText = data.customer ? data.customer.name : 'Customer';
         custTerms.innerText = `Tipe: ${data.customer ? (data.customer.tipe_pembayaran || 'Kredit') : 'Kredit'} · Pajak: ${data.tipe_pajak}`;
-
+        masterTempo = Math.max(0, parseInt(data.customer?.tempo_kredit, 10) || 0);
+        dueDateManual = false;
+        applyMasterTempo();
 
         const targetGroup = document.getElementById(`so-sj-group-${soId}`);
         if (targetGroup) {
