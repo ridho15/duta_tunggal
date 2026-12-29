@@ -94,6 +94,7 @@
                             :required="true"
                         />
                         <p id="tipe2Badge" class="hidden text-[11px] font-semibold text-purple-700">Customer Tipe 2: diskon kategori produk terisi otomatis di kolom Diskon (bisa diubah).</p>
+                        <p id="tipe3Badge" class="hidden text-[11px] font-semibold text-sky-700">Customer Tipe 3: diskon kategori produk terisi otomatis di kolom Diskon (bisa diubah).</p>
                     </div>
 
                     <div class="flex flex-col gap-1.5">
@@ -369,27 +370,15 @@
     // Cache produk yang pernah dimuat (prefill dari server + hasil pencarian). Master produk TIDAK dikirim di halaman ini.
     const productsData = @json($products);
     const productSearchUrl = @json(route('penjualan.so.products.search'));
-    // Harga khusus Tipe 2: diskon % kategori produk otomatis untuk customer yang dicentang Tipe 2 (sales masih bisa ubah).
-    const tipe2CustomerIds = new Set(@json(\App\Models\Customer::query()->where('is_tipe_2', true)->pluck('id')));
-    function refreshTipe2Badge() {
-        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
-        document.getElementById('tipe2Badge')?.classList.toggle('hidden', !(cid && tipe2CustomerIds.has(cid)));
-    }
+    @include('penjualan.partials.tipe-harga-js')
+    // Batas harga di baris barang ikut tipe customer, jadi dihitung ulang saat customer diganti.
     document.addEventListener('change', (e) => {
-        if (e.target?.name !== 'customer_id') return;
-        refreshTipe2Badge();
-        if (typeof calculateTotals === 'function') calculateTotals();   // batas harga ikut tipe customer
+        if (e.target?.name === 'customer_id' && typeof calculateTotals === 'function') calculateTotals();
     });
-    document.addEventListener('DOMContentLoaded', refreshTipe2Badge);
-    document.addEventListener('alpine:initialized', refreshTipe2Badge);
-    /** Batas harga per customer: customer Tipe 2 boleh sampai harga Tipe 2 (Ko Handy 17 Des 2026). */
+    /** Batas harga per customer: Tipe 2 / Tipe 3 boleh sampai harga tipenya (Ko Handy 17 Des 2026). */
     function bottomPrice(prod) {
-        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
-        return (cid && tipe2CustomerIds.has(cid) ? prod?.bottom_price_tipe2 : prod?.bottom_price) || 0;
-    }
-    function tipe2Discount(prod) {
-        const cid = Number(document.querySelector('input[name="customer_id"]')?.value || 0);
-        return cid && tipe2CustomerIds.has(cid) ? (parseFloat(prod?.tipe2_discount) || 0) : 0;
+        const tipe = customerTipeHarga();
+        return (tipe ? prod?.[`bottom_price_tipe${tipe}`] : prod?.bottom_price) || 0;
     }
     let itemIndex = 0;
 
@@ -724,8 +713,8 @@
             priceDisplay.value = price > 0 ? Number(price).toLocaleString('id-ID') : '';
         }
         const discInput = document.getElementById(`discount-${idx}`);
-        if (resetPrice && discInput && !(parseFloat(discInput.value) > 0) && tipe2Discount(prod) > 0) {
-            discInput.value = tipe2Discount(prod);
+        if (resetPrice && discInput && !(parseFloat(discInput.value) > 0) && tipeHargaDiscount(prod) > 0) {
+            discInput.value = tipeHargaDiscount(prod);
         }
 
         document.getElementById(`item-floor-info-${idx}`).innerText = bottom > 0 ? `Min. ${formatRupiah(bottom)}` : 'Tanpa batas minimum';

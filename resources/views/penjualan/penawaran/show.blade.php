@@ -194,7 +194,7 @@
                 <span>Customer</span>
             </div>
             <div>
-                <div class="text-sm font-bold text-gray-900">{{ $quotation->customer->name ?? '-' }} <x-tipe2-badge :customer="$quotation->customer" /></div>
+                <div class="text-sm font-bold text-gray-900">{{ $quotation->customer->name ?? '-' }} <x-tipe-harga-badge :customer="$quotation->customer" /></div>
                 @if($quotation->customer->perusahaan)
                     <div class="text-xs text-gray-600 font-medium">{{ $quotation->customer->perusahaan }}</div>
                 @endif
@@ -314,7 +314,7 @@
                         <th class="py-2.5 px-3 text-right">Kuantitas</th>
                         <th class="py-2.5 px-2 text-center">Satuan</th>
                         @if ($showFloor)
-                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Batas{{ $quotation->customer?->is_tipe_2 ? ' (Tipe 2)' : '' }}</th>
+                            <th class="py-2.5 px-3 text-right whitespace-nowrap">Harga Batas{{ ($tipeHarga = $quotation->customer?->tipeHarga()) ? " (Tipe {$tipeHarga})" : '' }}</th>
                         @endif
                         <th class="py-2.5 px-3 text-right">Harga Satuan</th>
                         <th class="py-2.5 px-3 text-right">Diskon (%)</th>

@@ -13,6 +13,9 @@ class Customer extends Model
 {
     use SoftDeletes, HasFactory, LogsGlobalActivity;
     protected $table = 'customers';
+
+    public const PESAN_SATU_TIPE = 'Customer hanya boleh satu tipe harga. Solusi: pilih Tipe 2 atau Tipe 3, jangan keduanya.';
+
     protected $fillable = [
         'name',
         'code',
@@ -25,6 +28,7 @@ class Customer extends Model
         'fax',
         'isSpecial', // ya / tidak
         'is_tipe_2', // harga khusus Tipe 2: diskon kategori produk
+        'is_tipe_3', // harga khusus Tipe 3: sama, dengan diskon kategori sendiri
         'tempo_kredit', // harian
         'kredit_limit', // Rp
         'tipe_pembayaran', //'Bebas','COD (Bayar Lunas)','Kredit'
@@ -35,8 +39,21 @@ class Customer extends Model
         'merged_into', // id customer survivor bila customer ini sudah digabung (T4.3)
     ];
 
+    /** Tipe harga khusus customer: 2, 3, atau null (harga biasa). */
+    public function tipeHarga(): ?int
+    {
+        return $this->is_tipe_2 ? 2 : ($this->is_tipe_3 ? 3 : null);
+    }
+
     protected static function booted()
     {
+        // Satu customer hanya satu tipe harga; juga menjaga impor Excel yang tidak lewat form.
+        static::saving(function ($model) {
+            if ($model->is_tipe_2 && $model->is_tipe_3) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['is_tipe_3' => self::PESAN_SATU_TIPE]);
+            }
+        });
+
         // Removed CabangScope - customers are global entities that can buy from multiple branches
         // static::addGlobalScope(new CabangScope);
 
