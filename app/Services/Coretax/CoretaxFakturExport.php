@@ -29,6 +29,10 @@ class CoretaxFakturExport
     public const ONGKIR_UNIT_SETTING = 'coretax_ongkir_unit_code';
     public const MAX_PER_DOWNLOAD = 500;
     public const FACILITY_SETTING = 'coretax_facility_codes';
+    public const EXCLUDED_CUSTOMERS_SETTING = 'coretax_excluded_customers';
+
+    /** Kata kunci bawaan customer/marketplace yang tidak dibuatkan Faktur Pajak Keluaran di Coretax (bisa diubah/dikosongkan di UI). */
+    public const DEFAULT_EXCLUDED_CUSTOMERS = ['SHOPEE', 'TOKOPEDIA', 'TOKPED'];
 
     /** Kode Transaksi Coretax untuk faktur PPN 0% (fasilitas): penyerahan ke pemungut / tidak dipungut / dibebaskan. */
     public const FACILITY_TRANSACTION_CODES = [
@@ -41,10 +45,104 @@ class CoretaxFakturExport
     /** Bawaan kode transaksi per alasan PPN 0% (bisa diubah di halaman Ekspor Faktur Pajak). */
     public const FACILITY_DEFAULT_CODES = ['Kawasan Berikat' => '07', 'BUMN' => '03', 'Bendahara Negara' => '02'];
 
+    /**
+     * Daftar kata kunci customer/marketplace yang dikecualikan dari Ekspor Faktur Pajak (UPPERCASE, unik).
+     * Bila setting belum pernah disimpan → pakai bawaan; bila dikosongkan admin (`[]`) → tidak ada yang dikecualikan.
+     *
+     * @return list<string>
+     */
+    public static function excludedCustomers(): array
+    {
+        $raw = AppSetting::get(self::EXCLUDED_CUSTOMERS_SETTING, null);
+        if ($raw === null) {
+            return self::DEFAULT_EXCLUDED_CUSTOMERS;
+        }
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        return self::normalizeExcludedList($decoded);
+    }
+
+    /**
+     * @param  array<int, mixed>  $items
+     * @return list<string>
+     */
+    public static function normalizeExcludedList(array $items): array
+    {
+        $out = [];
+        foreach ($items as $item) {
+            $clean = mb_strtoupper(trim((string) $item));
+            if ($clean !== '' && ! in_array($clean, $out, true)) {
+                $out[] = $clean;
+            }
+        }
+
+        return $out;
+    }
+
+    private static function escapeLike(string $value): string
+    {
+        return str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value);
+    }
+
+    /**
+     * Terapkan pengecualian kata kunci customer/marketplace secara NULL-safe dan bebas SQL injection.
+     *
+     * @param  list<string>  $keywords
+     */
+    public static function applyExclusions(Builder $query, array $keywords, bool $onlyExcluded = false): Builder
+    {
+        if ($keywords === []) {
+            return $onlyExcluded ? $query->whereRaw('1 = 0') : $query;
+        }
+
+        $matchesKeyword = function (Builder $match) use ($keywords): void {
+            $match->where(function (Builder $invQ) use ($keywords) {
+                foreach ($keywords as $kw) {
+                    $pattern = '%' . self::escapeLike(mb_strtolower($kw)) . '%';
+                    $invQ->orWhereRaw("LOWER(COALESCE(invoices.customer_name, '')) LIKE ? ESCAPE '!'", [$pattern]);
+                }
+            })->orWhereHas('saleOrder.customer', function (Builder $custQ) use ($keywords) {
+                $custQ->where(function (Builder $or) use ($keywords) {
+                    foreach ($keywords as $kw) {
+                        $pattern = '%' . self::escapeLike(mb_strtolower($kw)) . '%';
+                        $or->orWhereRaw("LOWER(COALESCE(customers.name, '')) LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("LOWER(COALESCE(customers.perusahaan, '')) LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("LOWER(COALESCE(customers.code, '')) LIKE ? ESCAPE '!'", [$pattern]);
+                    }
+                });
+            });
+        };
+
+        if ($onlyExcluded) {
+            return $query->where($matchesKeyword);
+        }
+
+        return $query->where(function (Builder $outer) use ($keywords) {
+            $outer->where(function (Builder $invQ) use ($keywords) {
+                foreach ($keywords as $kw) {
+                    $pattern = '%' . self::escapeLike(mb_strtolower($kw)) . '%';
+                    $invQ->whereRaw("LOWER(COALESCE(invoices.customer_name, '')) NOT LIKE ? ESCAPE '!'", [$pattern]);
+                }
+            })->whereDoesntHave('saleOrder.customer', function (Builder $custQ) use ($keywords) {
+                $custQ->where(function (Builder $or) use ($keywords) {
+                    foreach ($keywords as $kw) {
+                        $pattern = '%' . self::escapeLike(mb_strtolower($kw)) . '%';
+                        $or->orWhereRaw("LOWER(COALESCE(customers.name, '')) LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("LOWER(COALESCE(customers.perusahaan, '')) LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("LOWER(COALESCE(customers.code, '')) LIKE ? ESCAPE '!'", [$pattern]);
+                    }
+                });
+            });
+        });
+    }
+
     /** Faktur penjualan kena PPN, atau PPN 0% karena fasilitas (bukan draf/batal) dalam filter. */
     public function query(array $filters): Builder
     {
-        return Invoice::query()->sales()
+        $query = Invoice::query()->sales()
             ->where(fn ($q) => $q->where('tax', '>', 0)->orWhereNotNull('ppn_exempt_reason'))
             ->whereNotIn('status', SalesReportService::EXCLUDED_INVOICE_STATUSES)
             ->whereDate('invoice_date', '>=', $filters['date_from'])
@@ -53,6 +151,13 @@ class CoretaxFakturExport
             ->when(! empty($filters['belum']), fn ($q) => $q->whereNull('coretax_exported_at'))
             ->with(['cabang', 'saleOrder.customer', 'invoiceItem.product.uom'])
             ->orderBy('invoice_date')->orderBy('id');
+
+        if (empty($filters['tampilkan_dikecualikan'])) {
+            $keywords = self::excludedCustomers();
+            self::applyExclusions($query, $keywords);
+        }
+
+        return $query;
     }
 
     /**
