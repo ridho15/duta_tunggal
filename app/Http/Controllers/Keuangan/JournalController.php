@@ -98,16 +98,23 @@ class JournalController extends Controller
             $filterQuery->where('date', '<=', $endDate);
         }
 
+        // Filter per referensi voucher agar SUM(debit)/SUM(credit) dan badge Balanced tetap menghitung seluruh baris voucher.
         if ($coaId) {
-            $filterQuery->where('coa_id', $coaId);
+            $refsByCoa = (clone $filterQuery)
+                ->where('coa_id', $coaId)
+                ->select('reference');
+            $filterQuery->whereIn('reference', $refsByCoa);
         }
 
         if ($search) {
-            $filterQuery->where(function ($q) use ($search) {
-                $q->where('reference', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%")
-                  ->orWhereHas('coa', fn($sub) => $sub->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
-            });
+            $refsBySearch = (clone $filterQuery)
+                ->where(function ($q) use ($search) {
+                    $q->where('reference', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%")
+                      ->orWhereHas('coa', fn($sub) => $sub->where('name', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+                })
+                ->select('reference');
+            $filterQuery->whereIn('reference', $refsBySearch);
         }
 
         // Grouping by Reference
