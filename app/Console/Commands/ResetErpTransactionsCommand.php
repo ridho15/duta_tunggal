@@ -201,7 +201,7 @@ class ResetErpTransactionsCommand extends Command
         'asset_transfers',
 
         // 13. Arsip & Log Transaksi
-        'transaction_archives',
+        'legacy_transaction_archives',
         'activity_log',
         'notifications',
     ];

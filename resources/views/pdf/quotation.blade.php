@@ -210,7 +210,7 @@
                 </div>
             </td>
             <td class="right">
-                <div class="logo" style="font-size:18px;font-weight:800;letter-spacing:-0.02em;color:#0f172a;">Lima<span style="color:#64748b;">5C</span> <span style="font-size:9px;font-weight:700;color:#334155;border:1px solid #cbd5e1;padding:1px 4px;border-radius:3px;">ERP</span></div>
+                <img src="{{ public_path('logo_duta_tunggal.png') }}" class="logo" alt="Logo">
             </td>
         </tr>
     </table>
@@ -247,7 +247,7 @@
         @if ($quotation->approve_at)
         <tr>
             <td class="label">Disetujui Oleh</td>
-            <td>: {{ $kop['name'] }}</td>
+            <td>: {{ $quotation->approveBy->name ?? '-' }}</td>
             <td class="label">Tgl. Approval</td>
             <td>: {{ \Carbon\Carbon::parse($quotation->approve_at)->format('d/m/Y H:i') }}</td>
         </tr>

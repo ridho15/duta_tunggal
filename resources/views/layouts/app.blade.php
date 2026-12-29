@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'ERP' }} – Lima5C ERP</title>
+    <title>{{ $title ?? 'ERP' }} – Duta Tunggal ERP</title>
 
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
     {{-- Typography: Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

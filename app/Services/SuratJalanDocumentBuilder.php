@@ -18,9 +18,9 @@ use Illuminate\Support\Collection;
  */
 class SuratJalanDocumentBuilder
 {
-    public const COMPANY_NAME = 'PT Daya Teknik Unggul';
+    public const COMPANY_NAME = 'PT DUTA TUNGGAL';
 
-    public const DEFAULT_COMPANY_EMAIL = '';
+    public const DEFAULT_COMPANY_EMAIL = 'admdt123@gmail.com';
 
     public const NOT_SCHEDULED_LABEL = 'Belum dijadwalkan';
 
@@ -114,11 +114,11 @@ class SuratJalanDocumentBuilder
         $cabang = $this->issuingBranch($suratJalan);
 
         return [
-            'name' => ($cabang->nama_legal ?: AppSetting::get('company_legal_name', self::COMPANY_NAME)),
+            'name' => self::COMPANY_NAME,
             'branch' => $cabang->nama ?: null,
             'address' => $cabang->alamat ?: null,
             'phone' => $cabang->telepon ?: null,
-            'email' => AppSetting::get('company_email') ?: null,
+            'email' => AppSetting::get('company_email', self::DEFAULT_COMPANY_EMAIL),
         ];
     }
 

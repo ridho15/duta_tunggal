@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Customer Baru – Lima5C ERP')
+@section('title', 'Tambah Customer Baru – Duta Tunggal ERP')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
@@ -10,7 +10,7 @@
             <div class="flex items-center gap-2 text-xs font-semibold text-gray-500 mb-1">
                 <a href="{{ route('master.customers.index') }}" class="hover:text-gray-700">Master Customer</a>
                 <span class="text-gray-300">/</span>
-                <span class="text-[#334155] font-bold">Pendaftaran Baru</span>
+                <span class="text-[#15803d] font-bold">Pendaftaran Baru</span>
             </div>
             <h1 class="text-xl font-semibold text-gray-900">Tambah Customer Baru</h1>
         </div>
@@ -99,7 +99,7 @@
                             id="customer_code"
                             value="{{ old('code', $generatedCode) }}"
                             required
-                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono uppercase bg-gray-50/50"
+                            class="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono uppercase bg-gray-50/50"
                         >
                         <button
                             type="button"
@@ -136,7 +136,7 @@
                         required
                         placeholder="Bpk. Hendra Gunawan"
                         oninput="debounceCheckDuplicates()"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
 
@@ -153,7 +153,7 @@
                         required
                         placeholder="PT Daya Teknik Medika"
                         oninput="debounceCheckDuplicates()"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
 
@@ -170,7 +170,7 @@
                         required
                         placeholder="16 digit"
                         oninput="debounceCheckDuplicates()"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
 
@@ -211,7 +211,7 @@
                         value="{{ old('address') }}"
                         required
                         placeholder="Jl. Raya Darmo 12, Surabaya 60241"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
 
@@ -228,7 +228,7 @@
                         required
                         placeholder="081234567890"
                         oninput="debounceCheckDuplicates()"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
 
@@ -242,7 +242,7 @@
                         name="telephone"
                         value="{{ old('telephone') }}"
                         placeholder="021-12345678"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
 
@@ -256,7 +256,7 @@
                         name="email"
                         value="{{ old('email') }}"
                         placeholder="finance@customer.com"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                     >
                 </div>
 
@@ -270,7 +270,7 @@
                         name="fax"
                         value="{{ old('fax') }}"
                         placeholder="Nomor Fax"
-                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-mono"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-mono"
                     >
                 </div>
             </div>
@@ -290,7 +290,7 @@
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         @foreach (['Bebas', 'COD (Bayar Lunas)', 'Kredit'] as $tb)
-                            <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-[#334155] has-[:checked]:bg-emerald-50 has-[:checked]:border-[#334155] has-[:checked]:text-[#334155] has-[:checked]:font-bold">
+                            <label class="flex items-center justify-center p-2.5 text-xs font-medium border rounded-lg cursor-pointer transition bg-white border-gray-200 text-gray-700 hover:bg-gray-50 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-offset-1 has-[:focus-visible]:ring-[#15803d] has-[:checked]:bg-emerald-50 has-[:checked]:border-[#15803d] has-[:checked]:text-[#15803d] has-[:checked]:font-bold">
                                 <input type="radio" name="tipe_pembayaran" value="{{ $tb }}" {{ old('tipe_pembayaran', 'Kredit') === $tb ? 'checked' : '' }} class="sr-only">
                                 <span>{{ $tb }}</span>
                             </label>
@@ -311,7 +311,7 @@
                             required
                             min="1"
                             placeholder="30"
-                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
                         >
                         <span class="absolute right-3 top-2.5 text-xs text-gray-400">Hari</span>
                     </div>
@@ -331,7 +331,7 @@
                             oninput="handleKreditLimitInput(this.value)"
                             required
                             placeholder="0"
-                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155] font-bold text-gray-900 font-mono"
+                            class="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d] font-bold text-gray-900 font-mono"
                         >
                         <input
                             type="hidden"
@@ -351,7 +351,7 @@
             <textarea
                 name="keterangan"
                 rows="2"
-                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#334155] focus:border-[#334155]"
+                class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#15803d] focus:border-[#15803d]"
             >{{ old('keterangan') }}</textarea>
 
             <div id="duplicate_reason_container" class="hidden pt-3 border-t border-gray-100">
@@ -377,7 +377,7 @@
             </a>
             <button
                 type="submit"
-                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#334155] hover:bg-[#1e293b] rounded-lg shadow-sm transition active:scale-[0.98]"
+                class="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803d] hover:bg-[#166534] rounded-lg shadow-sm transition active:scale-[0.98]"
             >
                 Simpan Customer
             </button>

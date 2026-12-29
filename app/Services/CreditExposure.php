@@ -45,11 +45,7 @@ class CreditExposure
             return $query;
         }
 
-        return $query->whereNotIn($invoiceIdColumn, DB::table('invoices')->where(function ($q) {
-            foreach (\App\Models\Invoice::migratedNumberPrefixes() as $prefix) {
-                $q->orWhere('invoice_number', 'like', $prefix . '%');
-            }
-        })->select('id'));
+        return $query->whereNotIn($invoiceIdColumn, DB::table('invoices')->where('invoice_number', 'like', 'LEGACY-%')->select('id'));
     }
 
     /**
