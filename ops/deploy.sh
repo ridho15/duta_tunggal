@@ -103,6 +103,7 @@ say "Kode: $(git rev-parse --short "$PREV") → $(git rev-parse --short HEAD)"
 git log --oneline "$PREV..HEAD" | head -30
 
 run_composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --no-scripts --quiet
+rm -f bootstrap/cache/packages.php bootstrap/cache/services.php
 "$PHP" artisan package:discover --ansi >/dev/null
 cleanup_stash
 if [ "$RUN_MIGRATE" = "1" ]; then
