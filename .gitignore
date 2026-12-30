@@ -45,6 +45,7 @@ storage/framework/lsp-*.php
 /id_rsa.pub
 *.ppk
 .deploy.env
+.deploy.servers.json
 storage/backups/
 storage/backups/
 storage/backups/
