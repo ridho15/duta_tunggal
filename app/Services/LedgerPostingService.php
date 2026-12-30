@@ -1416,6 +1416,43 @@ class LedgerPostingService
         }
     }
 
+    /** Pengembalian (refund) titip dana customer: Dr Deposit Pelanggan (2160.04) / Cr Kas-Bank pengembalian pada tanggal refund aktual. */
+    public function postDepositRefund(\App\Models\DepositRefund $refund, \App\Models\Deposit $deposit, int $liabilityCoaId): void
+    {
+        $alreadyPosted = \App\Models\JournalEntry::where('source_type', \App\Models\DepositRefund::class)
+            ->where('source_id', $refund->id)
+            ->exists();
+        if ($alreadyPosted) {
+            return;
+        }
+
+        $date = $refund->refund_date instanceof \DateTimeInterface
+            ? $refund->refund_date->format('Y-m-d')
+            : substr((string) $refund->refund_date, 0, 10);
+        $amount = round((float) $refund->amount, 2);
+        $customerName = $deposit->fromModel?->name ?? '';
+        $description = "Refund titip dana {$deposit->deposit_number} ({$refund->refund_number})"
+            . ($customerName ? " - {$customerName}" : '')
+            . ($refund->payment_reference ? " [{$refund->payment_reference}]" : '');
+        $branchId = $refund->cabang_id ?? $deposit->cabang_id;
+
+        foreach ([[$liabilityCoaId, $amount, 0], [(int) $refund->coa_id, 0, $amount]] as [$coaId, $debit, $credit]) {
+            $this->createJournalEntry([
+                'coa_id' => $coaId,
+                'date' => $date,
+                'reference' => $refund->refund_number,
+                'description' => $description,
+                'debit' => $debit,
+                'credit' => $credit,
+                'amounts_are_idr' => true,
+                'journal_type' => 'deposit_refund',
+                'cabang_id' => $branchId,
+                'source_type' => \App\Models\DepositRefund::class,
+                'source_id' => $refund->id,
+            ], null, 1.0);
+        }
+    }
+
     public function postReceiptAdjustment(\App\Models\CustomerReceipt $receipt, int $debitCoaId, int $creditCoaId, float $amount, string $date, string $description, string $type): void
     {
         foreach ([[$debitCoaId, $amount, 0], [$creditCoaId, 0, $amount]] as [$coaId, $debit, $credit]) {
