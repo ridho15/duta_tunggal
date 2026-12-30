@@ -8,6 +8,7 @@ use App\Models\MaterialIssue;
 use App\Models\Production;
 use App\Models\ProductionPlan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class ManufacturingJournalService
@@ -805,20 +806,20 @@ class ManufacturingJournalService
 
     protected function resolveDefaultManufacturingExpenseCoaId(): ?int
     {
-        return $this->resolveCoaByCodes(['5100.10', '6000', '6100.10', '6100'])?->id
-            ?? ChartOfAccount::where('type', 'Expense')->orderBy('code')->value('id');
+        return $this->resolveCoaByCodes(['5250', '5100.10', '6100.12', '6100.10'], true)?->id
+            ?? ChartOfAccount::where('type', 'Expense')->whereDoesntHave('children')->orderBy('code')->value('id');
     }
 
     protected function resolveDefaultManufacturingLaborCoaId(): ?int
     {
-        return $this->resolveCoaByCodes(['5230', '5120', '6-201', '6000'])?->id
+        return $this->resolveCoaByCodes(['5230', '5120', '6-201'], true)?->id
             ?? $this->resolveDefaultManufacturingExpenseCoaId();
     }
 
     protected function resolveDefaultManufacturingOverheadCoaId(): ?int
     {
-        return $this->resolveCoaByCodes(['5130', '5140', '5150', '5240', '6-202', '6100.10', '6100', '6000'])?->id
-            ?? ChartOfAccount::where('type', 'Expense')->where(function ($q) {
+        return $this->resolveCoaByCodes(['5250', '5240', '6-202', '6100.12', '5130', '5140', '5150', '6100.10'], true)?->id
+            ?? ChartOfAccount::where('type', 'Expense')->whereDoesntHave('children')->where(function ($q) {
                 $q->where('name', 'like', '%Overhead%')
                   ->orWhere('name', 'like', '%BOP%');
             })->orderBy('code')->value('id')
@@ -827,15 +828,28 @@ class ManufacturingJournalService
 
     protected function resolveManufacturingCreditCoaId(?\App\Models\BillOfMaterial $bom, ?\App\Models\Product $product, string $type): ?int
     {
-        if ($type === 'labor') {
-            return $bom?->labor_coa_id
-                ?? $product?->manufacturing_labor_coa_id
-                ?? $this->resolveDefaultManufacturingLaborCoaId();
+        $explicitId = $type === 'labor'
+            ? ($bom?->labor_coa_id ?? $product?->manufacturing_labor_coa_id)
+            : ($bom?->overhead_coa_id ?? $product?->manufacturing_overhead_coa_id);
+
+        if ($explicitId) {
+            $explicit = ChartOfAccount::find($explicitId);
+            if ($explicit && $explicit->isLeaf()) {
+                return $explicit->id;
+            }
+            if ($explicit) {
+                Log::warning("COA manufaktur '{$explicit->code}' adalah akun induk; dialihkan ke sub-akun leaf default.", [
+                    'type' => $type,
+                    'bom_id' => $bom?->id,
+                    'product_id' => $product?->id,
+                    'parent_coa_id' => $explicit->id,
+                ]);
+            }
         }
 
-        return $bom?->overhead_coa_id
-            ?? $product?->manufacturing_overhead_coa_id
-            ?? $this->resolveDefaultManufacturingOverheadCoaId();
+        return $type === 'labor'
+            ? $this->resolveDefaultManufacturingLaborCoaId()
+            : $this->resolveDefaultManufacturingOverheadCoaId();
     }
 
     protected function resolveFinishedGoodsInventoryCoa(?\App\Models\Product $product): ?ChartOfAccount
@@ -848,7 +862,7 @@ class ManufacturingJournalService
      * Resolve COA by trying multiple codes in order of preference
      * Returns the first COA found from the provided codes array
      */
-    protected function resolveCoaByCodes(array $codes): ?ChartOfAccount
+    protected function resolveCoaByCodes(array $codes, bool $leafOnly = false): ?ChartOfAccount
     {
         foreach ($codes as $code) {
             if (!$code) {
@@ -856,7 +870,7 @@ class ManufacturingJournalService
             }
 
             $coa = ChartOfAccount::where('code', $code)->first();
-            if ($coa) {
+            if ($coa && (! $leafOnly || $coa->isLeaf())) {
                 return $coa;
             }
         }

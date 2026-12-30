@@ -53,7 +53,7 @@ return [
         'unbilled_purchase_coa_id' => ['2100.10', '2190.10', '1180.01'],
         'temporary_procurement_coa_id' => ['1400.01', '1180.01'],
         'manufacturing_labor_coa_id' => ['5230', '6-201', '6-202'],
-        'manufacturing_overhead_coa_id' => ['6000', '6-301', '6-302'],
+        'manufacturing_overhead_coa_id' => ['5250', '5240', '6-202', '6100.12'],
     ],
 
     // --- Expenses ---
