@@ -64,10 +64,15 @@ if [ "${DEPLOY_SKIP_BACKUP:-0}" != "1" ]; then
     OUT="storage/backups/predeploy/$(date +%F-%H%M%S)-$(git rev-parse --short "$PREV").sql.gz"
     DB_HOST_V="$(envval DB_HOST)"; DB_PORT_V="$(envval DB_PORT)"; DB_NAME_V="$(envval DB_DATABASE)"
     IGNORE_OPTS=()
-    for tbl in ${DEPLOY_DUMP_IGNORE_TABLES:-legacy_transaction_archives}; do
+    for tbl in ${DEPLOY_DUMP_IGNORE_TABLES:-legacy_transaction_archives transaction_archives}; do
         IGNORE_OPTS+=(--ignore-table="${DB_NAME_V}.${tbl}")
     done
+    COL_STATS_OPT=()
+    if mysqldump --help 2>/dev/null | grep -q 'column-statistics'; then
+        COL_STATS_OPT=(--column-statistics=0)
+    fi
     MYSQL_PWD="$(envval DB_PASSWORD)" mysqldump --single-transaction --quick --no-tablespaces \
+        "${COL_STATS_OPT[@]}" \
         --max-allowed-packet="${DEPLOY_DUMP_MAX_PACKET:-512M}" \
         "${IGNORE_OPTS[@]}" \
         -h "${DB_HOST_V:-127.0.0.1}" -P "${DB_PORT_V:-3306}" -u "$(envval DB_USERNAME)" "$DB_NAME_V" | gzip -1 > "$OUT" \
