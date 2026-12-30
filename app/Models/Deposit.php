@@ -76,6 +76,16 @@ class Deposit extends Model
         return $this->hasOne(CustomerReceipt::class, 'deposit_id');
     }
 
+    public function refunds()
+    {
+        return $this->hasMany(DepositRefund::class, 'deposit_id')->orderByDesc('id');
+    }
+
+    public function pendingRefund()
+    {
+        return $this->hasOne(DepositRefund::class, 'deposit_id')->where('status', DepositRefund::STATUS_PENDING)->latestOfMany();
+    }
+
     /**
      * Titip dana customer: voucher penerimaan dicetak pencatatnya / Finance Manager / Owner / Super Admin.
      * Kelebihan bayar tidak punya voucher sendiri (sudah masuk voucher penerimaannya, agar kas tidak tercatat dobel).

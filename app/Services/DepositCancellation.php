@@ -36,6 +36,9 @@ class DepositCancellation
         if ($deposit->cancelled_at) {
             return "{$deposit->deposit_number} sudah dibatalkan.";
         }
+        if ($deposit->refunds()->where('status', \App\Models\DepositRefund::STATUS_PENDING)->exists()) {
+            return "{$deposit->deposit_number} sedang memiliki pengajuan pengembalian dana (refund). Selesaikan atau tolak pengajuan refund terlebih dahulu.";
+        }
         if ($deposit->sourceReceipt()->exists()) {
             return "{$deposit->deposit_number} berasal dari kelebihan bayar. Batalkan penerimaan asalnya, saldo ini ikut dibatalkan.";
         }
