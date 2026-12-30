@@ -128,7 +128,9 @@ class SaleOrderCashierVerification
         return Deposit::query()
             ->where('from_model_type', $saleOrder->customer::class)->where('from_model_id', $saleOrder->customer_id)
             ->where('status', 'active')->where('remaining_amount', '>', 0)
-            ->orderBy('id')->lockForUpdate()->get();
+            ->orderByRaw('COALESCE(payment_date, DATE(created_at)) ASC')
+            ->orderBy('created_at')->orderBy('id')
+            ->lockForUpdate()->get();
     }
 
     /**
