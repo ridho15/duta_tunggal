@@ -472,10 +472,8 @@ class CreditNoteController extends Controller
      */
     public function issue(Request $request, CreditNote $creditNote): RedirectResponse
     {
-        $this->authorizeAccess(
-            ['Sales Manager', 'Finance Manager', 'Accounting'],
-            'approve credit note'
-        );
+        abort_unless(app(\App\Policies\CreditNotePolicy::class)->mayIssue(Auth::user()), 403,
+            'Anda tidak memiliki akses: Nota Kredit > Setujui & Terbitkan. Solusi: minta Owner / Super Admin mencentangnya di Pengaturan → Peran & Hak Akses.');
         $request->validate([
             'tax_document_number' => 'nullable|string|max:100',
             'override_reason' => 'nullable|string|max:500',
@@ -522,10 +520,8 @@ class CreditNoteController extends Controller
      */
     public function updateTaxDocument(Request $request, CreditNote $creditNote): RedirectResponse
     {
-        $this->authorizeAccess(
-            ['Sales Manager', 'Finance Manager', 'Accounting'],
-            'approve credit note'
-        );
+        abort_unless(app(\App\Policies\CreditNotePolicy::class)->mayIssue(Auth::user()), 403,
+            'Anda tidak memiliki akses: Nota Kredit > Setujui & Terbitkan. Solusi: minta Owner / Super Admin mencentangnya di Pengaturan → Peran & Hak Akses.');
         $request->validate([
             'tax_document_number' => 'nullable|string|max:100',
         ]);

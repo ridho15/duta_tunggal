@@ -54,6 +54,8 @@ return [
         'laporan.bypass.view' => [],
         'gudang.opname.system-qty' => [],
         'penjualan.quotations.approve-below-floor' => [],
+        // Penyetuju Nota Kredit (Ko Handy 30 Des 2026): Sales Manager & Finance; peran lain ditunjuk lewat centang.
+        'penjualan.credit-notes.approve' => ['Sales Manager', 'Finance Manager'],
         // Export / Import Excel: Ko Handy 16 Des 2026 (akunting & finance via centang)
         'data.transfer.export' => ['Finance Manager', 'Accounting'],
         'data.transfer.import' => ['Finance Manager', 'Accounting'],
@@ -188,7 +190,8 @@ return [
                         'view' => ['Lihat', ['index', 'show', 'customerInvoices', 'invoiceDetails'], ['view any credit note', 'view credit note']],
                         'create' => ['Tambah', ['create', 'store', 'fromReturn'], ['create credit note']],
                         'delete' => ['Hapus Draft', ['destroy'], ['delete credit note']],
-                        'issue' => ['Terbitkan / Faktur Pajak', ['issue', 'updateTaxDocument'], ['update credit note']],
+                        // Tanpa izin teknis lama: CreditNotePolicy::mayIssue membaca centang ini ("approve credit note" juga membuka Void).
+                        'approve' => ['Setujui & Terbitkan', ['issue', 'updateTaxDocument'], []],
                         'void' => ['Void', ['void'], ['update credit note']],
                         'print' => ['Cetak', ['pdf', 'replacementPdf'], ['view credit note']],
                     ],
