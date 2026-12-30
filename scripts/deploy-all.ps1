@@ -264,7 +264,7 @@ try {
             $skipVal = if ($SkipBackup) { '1' } else { '0' }
             $qComp = $composerBin -replace "'", "'\\''"
             $qIgn = $ignoreTbls -replace "'", "'\\''"
-            $remoteCmd = "tr -d '\r' | APP_DIR='$qPath' BRANCH='$qBranch' DEPLOY_PHP='$qPhp' DEPLOY_COMPOSER='$qComp' DEPLOY_SKIP_BACKUP='$skipVal' DEPLOY_RUN_MIGRATE='$runMigrate' DEPLOY_DUMP_IGNORE_TABLES='$qIgn' bash -s"
+            $remoteCmd = "LC_ALL=C sed '1s/^\xEF\xBB\xBF//' | tr -d '\r' | APP_DIR='$qPath' BRANCH='$qBranch' DEPLOY_PHP='$qPhp' DEPLOY_COMPOSER='$qComp' DEPLOY_SKIP_BACKUP='$skipVal' DEPLOY_RUN_MIGRATE='$runMigrate' DEPLOY_DUMP_IGNORE_TABLES='$qIgn' bash -s"
 
             Write-Host "[$($srv.name)] Menjalankan ops/deploy.sh..." -ForegroundColor Cyan
             $deployScriptRaw | & ssh @sshArgs $target $remoteCmd
