@@ -12,6 +12,7 @@ use App\Support\CustomerPicker;
 use App\Models\CustomerReceipt;
 use App\Models\CustomerReceiptItem;
 use App\Models\Deposit;
+use App\Models\DepositRefund;
 use App\Models\Invoice;
 use App\Observers\CustomerReceiptObserver;
 use App\Services\CustomerReceiptAllocator;
@@ -19,6 +20,7 @@ use App\Services\CustomerReceiptCancellation;
 use App\Services\CustomerReceiptReference;
 use App\Services\DepositCancellation;
 use App\Services\DepositNumberGenerator;
+use App\Services\DepositRefundService;
 use App\Services\DocumentPrintBuilder;
 use App\Services\LedgerPostingService;
 use App\Support\CustomerReceiptAccounts;
@@ -139,11 +141,15 @@ class CustomerReceiptController extends Controller
         $deposits = null;
         $sisa = (string) $request->query('sisa', '');
         $depositRemainingTotal = null;
+        $refundAccountsByMethod = [];
         if ($tab === 'titip') {
             $depositRemainingTotal = (float) $this->depositListQuery($request)->where('status', 'active')->sum('remaining_amount');
             $deposits = $this->depositListQuery($request)
-                ->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy'])
+                ->with(['fromModel', 'paymentCoa', 'createdBy', 'sourceReceipt', 'cancelRequestedBy', 'cancelledBy', 'refunds.coa', 'refunds.requestedBy', 'refunds.approvedBy', 'refunds.rejectedBy'])
                 ->orderByDesc('id')->paginate(15)->withQueryString();
+            foreach (DepositRefundService::ALLOWED_METHODS as $method) {
+                $refundAccountsByMethod[$method] = CustomerReceiptAccounts::options($method);
+            }
         }
         $cabangs = Cabang::where('status', true)->get();
 
@@ -152,6 +158,7 @@ class CustomerReceiptController extends Controller
             'deposits',
             'sisa',
             'depositRemainingTotal',
+            'refundAccountsByMethod',
             'counts',
             'tab',
             'search',
@@ -238,12 +245,13 @@ class CustomerReceiptController extends Controller
     /** Excel Titip Dana mengikuti filter yang sedang dipakai di tab Titip Dana. */
     public function depositExcel(Request $request): \Symfony\Component\HttpFoundation\BinaryFileResponse
     {
-        $deposits = $this->depositListQuery($request)->with(['fromModel', 'paymentCoa', 'cabang'])->orderBy('id')->get();
+        $deposits = $this->depositListQuery($request)->with(['fromModel', 'paymentCoa', 'cabang', 'refunds'])->orderBy('id')->get();
         $statusLabel = ['active' => 'Aktif', 'closed' => 'Terpakai habis', 'cancelled' => 'Dibatalkan'];
 
         $rows = [];
         foreach ($deposits as $i => $d) {
             $received = $d->receivedDate();
+            $refunded = (float) $d->refunds->where('status', DepositRefund::STATUS_APPROVED)->sum('amount');
             $rows[] = [
                 $i + 1,
                 (string) $d->deposit_number,
@@ -255,16 +263,18 @@ class CustomerReceiptController extends Controller
                 $d->paymentCoa ? $d->paymentCoa->code.' '.$d->paymentCoa->name : '',
                 (float) $d->amount,
                 (float) $d->used_amount,
+                $refunded,
                 (float) $d->remaining_amount,
-                $statusLabel[$d->status] ?? (string) $d->status,
+                $d->cancelled_at ? 'Dibatalkan' : ($statusLabel[$d->status] ?? (string) $d->status),
                 (string) ($d->note ?? ''),
             ];
         }
         $rows[] = ['', 'TOTAL', '', '', '', '', '', '',
             (float) $deposits->sum('amount'),
             (float) $deposits->sum('used_amount'),
+            (float) $deposits->sum(fn ($d) => $d->refunds->where('status', DepositRefund::STATUS_APPROVED)->sum('amount')),
             (float) $deposits->sum('remaining_amount'), '', ''];
-        $headings = ['No', 'No. Titip', 'Tanggal Terima', 'Kode Customer', 'Customer', 'Cabang', 'Metode / Referensi', 'Akun Kas/Bank', 'Nominal', 'Sudah Terpakai', 'Sisa Saldo', 'Status', 'Catatan'];
+        $headings = ['No', 'No. Titip', 'Tanggal Terima', 'Kode Customer', 'Customer', 'Cabang', 'Metode / Referensi', 'Akun Kas/Bank', 'Nominal', 'Sudah Terpakai', 'Total Refund', 'Sisa Saldo', 'Status', 'Catatan'];
 
         return \Maatwebsite\Excel\Facades\Excel::download(
             new \App\Exports\ArrayReportExport($headings, $rows, 'Titip Dana'),
@@ -925,6 +935,57 @@ class CustomerReceiptController extends Controller
 
         return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
             "Pengajuan batal {$deposit->deposit_number} ditolak. Titip dana tetap berlaku.");
+    }
+
+    /** Mengajukan pengembalian (refund) sebagian/penuh titip dana customer; approver langsung memproses & menjurnal. */
+    public function depositRefundRequest(Request $request, Deposit $deposit, DepositRefundService $refundService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'refund_date' => ['required', 'date'],
+            'payment_method' => ['required', 'string', 'in:Cash,Transfer'],
+            'coa_id' => ['required', 'integer'],
+            'payment_reference' => ['nullable', 'string', 'max:100'],
+            'reason' => ['required', 'string', 'min:10', 'max:500'],
+        ], [
+            'amount.required' => 'Nominal pengembalian wajib diisi.',
+            'amount.min' => 'Nominal pengembalian harus lebih besar dari Rp 0.',
+            'refund_date.required' => 'Tanggal pengembalian wajib diisi.',
+            'payment_method.in' => 'Pilih metode pengembalian Tunai atau Transfer.',
+            'coa_id.required' => 'Pilih akun Kas/Bank pengembalian.',
+            'reason.min' => 'Isi alasan pengembalian minimal 10 karakter.',
+        ]);
+
+        $user = Auth::user();
+        $isApprover = DepositRefundService::isApprover($user);
+        $refund = $refundService->request($deposit, $validated, $user, autoApprove: $isApprover);
+
+        if ($refund->isApproved()) {
+            return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+                "Pengembalian {$refund->refund_number} sebesar Rp " . number_format((float) $refund->amount, 0, ',', '.')
+                . " untuk {$deposit->deposit_number} telah disetujui dan dijurnal.");
+        }
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "Pengajuan pengembalian {$refund->refund_number} terkirim. Menunggu persetujuan Owner atau Finance Manager.");
+    }
+
+    public function depositRefundApprove(DepositRefund $depositRefund, DepositRefundService $refundService): RedirectResponse
+    {
+        $refund = $refundService->approve($depositRefund, Auth::user());
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "Pengembalian {$refund->refund_number} sebesar Rp " . number_format((float) $refund->amount, 0, ',', '.')
+            . " telah disetujui, saldo titip disesuaikan, dan jurnal telah diposting.");
+    }
+
+    public function depositRefundReject(Request $request, DepositRefund $depositRefund, DepositRefundService $refundService): RedirectResponse
+    {
+        $reason = trim((string) $request->input('rejection_reason', ''));
+        $refund = $refundService->reject($depositRefund, Auth::user(), $reason !== '' ? $reason : null);
+
+        return redirect()->route('penjualan.receipts.index', ['tab' => 'titip'])->with('success',
+            "Pengajuan pengembalian {$refund->refund_number} ditolak. Saldo titip dana tetap tersedia.");
     }
 
     /** Voucher Penerimaan Kas/Bank untuk titip dana customer (deposit), format sama dengan voucher penerimaan biasa. */
