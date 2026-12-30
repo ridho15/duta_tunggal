@@ -469,3 +469,168 @@ it('uses only manufacturing order linked material issues for production wip cost
         ->and($entries->where('coa_id', $tempCoa->id))->toHaveCount(1)
         ->and($entries->where('coa_id', $wipCoa->id))->toHaveCount(1);
 });
+
+it('redirects production overhead away from parent account 6000 to leaf 5250', function () {
+    $branch = Cabang::create(['kode' => 'CBG-OH6K', 'nama' => 'Cabang OH 6K', 'alamat' => 'Jl. OH', 'status' => true]);
+    $user = User::factory()->create(['cabang_id' => $branch->id]);
+    $warehouse = Warehouse::factory()->create(['cabang_id' => $branch->id]);
+    $uom = UnitOfMeasure::factory()->create(['name' => 'Roll OH', 'abbreviation' => 'rol']);
+    $category = ProductCategory::factory()->create();
+
+    $parent6000 = ChartOfAccount::firstOrCreate(['code' => '6000'], ['name' => 'BIAYA', 'type' => 'Expense', 'is_active' => true]);
+    $child6100 = ChartOfAccount::firstOrCreate(['code' => '6100'], ['name' => 'BIAYA PENJUALAN', 'type' => 'Expense', 'is_active' => true]);
+    $child6100->update(['parent_id' => $parent6000->id]);
+    $bop5250 = ChartOfAccount::firstOrCreate(['code' => '5250'], ['name' => 'BIAYA OVERHEAD PRODUKSI (BOP)', 'type' => 'Expense', 'is_active' => true]);
+    $wipCoa = ChartOfAccount::firstOrCreate(['code' => '1-201'], ['name' => 'WIP', 'type' => 'Asset', 'is_active' => true]);
+    $tempCoa = ChartOfAccount::firstOrCreate(['code' => '1400.04'], ['name' => 'POS SEMENTARA', 'type' => 'Asset', 'is_active' => true]);
+
+    $fg = Product::factory()->create([
+        'sku' => 'FG-OH-PARENT',
+        'cabang_id' => $branch->id,
+        'product_category_id' => $category->id,
+        'uom_id' => $uom->id,
+        'is_manufacture' => true,
+        'manufacturing_overhead_coa_id' => $parent6000->id,
+    ]);
+
+    $bom = BillOfMaterial::create([
+        'code' => 'BOM-OH-6K',
+        'nama_bom' => 'BOM OH 6K',
+        'product_id' => $fg->id,
+        'quantity' => 1,
+        'uom_id' => $uom->id,
+        'labor_cost' => 0,
+        'overhead_cost' => 40000,
+        'is_active' => true,
+        'cabang_id' => $branch->id,
+        'created_by' => $user->id,
+    ]);
+
+    $plan = ProductionPlan::create([
+        'plan_number' => 'PLAN-OH-6K',
+        'name' => 'Plan OH 6K',
+        'source_type' => 'manual',
+        'product_id' => $fg->id,
+        'bill_of_material_id' => $bom->id,
+        'quantity' => 1,
+        'uom_id' => $uom->id,
+        'start_date' => now(),
+        'end_date' => now()->addDay(),
+        'status' => 'scheduled',
+        'warehouse_id' => $warehouse->id,
+        'cabang_id' => $branch->id,
+        'created_by' => $user->id,
+    ]);
+    $mo = ManufacturingOrder::create([
+        'mo_number' => 'MO-OH-6K',
+        'production_plan_id' => $plan->id,
+        'status' => 'in_progress',
+        'start_date' => now(),
+    ]);
+    MaterialIssue::withoutEvents(fn () => MaterialIssue::create([
+        'issue_number' => 'MI-OH-6K',
+        'production_plan_id' => $plan->id,
+        'manufacturing_order_id' => $mo->id,
+        'warehouse_id' => $warehouse->id,
+        'issue_date' => now(),
+        'type' => 'issue',
+        'status' => 'completed',
+        'total_cost' => 100000,
+        'created_by' => $user->id,
+    ]));
+    $prod = Production::withoutEvents(fn () => Production::create([
+        'production_number' => 'PRO-OH-6K',
+        'manufacturing_order_id' => $mo->id,
+        'production_date' => now(),
+        'status' => 'draft',
+    ]));
+
+    app(ManufacturingJournalService::class)->generateJournalForProductionInProgress($prod->fresh());
+
+    $entries = JournalEntry::where('journal_type', 'manufacturing_wip')->where('reference', 'PRO-OH-6K')->get();
+    expect((float) $entries->sum('debit'))->toBe((float) $entries->sum('credit'))
+        ->and($entries->where('coa_id', $parent6000->id)->count())->toBe(0)
+        ->and($entries->where('coa_id', $bop5250->id)->count())->toBe(1)
+        ->and((float) $entries->firstWhere('coa_id', $bop5250->id)->credit)->toBe(40000.0);
+
+    // Negative control: default product COA resolver must also pick leaf 5250, never parent 6000
+    expect(Product::resolveDefaultProductCoaId('manufacturing_overhead_coa_id'))->toBe($bop5250->id);
+});
+
+it('preserves explicit leaf overhead_coa_id on BOM or product', function () {
+    $branch = Cabang::create(['kode' => 'CBG-OHEXP', 'nama' => 'Cabang OH Exp', 'alamat' => 'Jl. OH', 'status' => true]);
+    $user = User::factory()->create(['cabang_id' => $branch->id]);
+    $warehouse = Warehouse::factory()->create(['cabang_id' => $branch->id]);
+    $uom = UnitOfMeasure::factory()->create(['name' => 'Roll OH2', 'abbreviation' => 'rl2']);
+    $category = ProductCategory::factory()->create();
+
+    ChartOfAccount::firstOrCreate(['code' => '1-201'], ['name' => 'WIP', 'type' => 'Asset', 'is_active' => true]);
+    ChartOfAccount::firstOrCreate(['code' => '1400.04'], ['name' => 'POS SEMENTARA', 'type' => 'Asset', 'is_active' => true]);
+    ChartOfAccount::firstOrCreate(['code' => '5250'], ['name' => 'BIAYA OVERHEAD PRODUKSI (BOP)', 'type' => 'Expense', 'is_active' => true]);
+    $explicit5240 = ChartOfAccount::firstOrCreate(['code' => '5240'], ['name' => 'BIAYA TENAGA KERJA LUAR PROSES PRODUKSI', 'type' => 'Expense', 'is_active' => true]);
+
+    $fg = Product::factory()->create([
+        'sku' => 'FG-OH-EXP',
+        'cabang_id' => $branch->id,
+        'product_category_id' => $category->id,
+        'uom_id' => $uom->id,
+        'is_manufacture' => true,
+        'manufacturing_overhead_coa_id' => $explicit5240->id,
+    ]);
+    $bom = BillOfMaterial::create([
+        'code' => 'BOM-OH-EXP',
+        'nama_bom' => 'BOM OH Exp',
+        'product_id' => $fg->id,
+        'quantity' => 1,
+        'uom_id' => $uom->id,
+        'labor_cost' => 0,
+        'overhead_cost' => 25000,
+        'is_active' => true,
+        'cabang_id' => $branch->id,
+        'created_by' => $user->id,
+    ]);
+    $plan = ProductionPlan::create([
+        'plan_number' => 'PLAN-OH-EXP',
+        'name' => 'Plan OH Exp',
+        'source_type' => 'manual',
+        'product_id' => $fg->id,
+        'bill_of_material_id' => $bom->id,
+        'quantity' => 1,
+        'uom_id' => $uom->id,
+        'start_date' => now(),
+        'end_date' => now()->addDay(),
+        'status' => 'scheduled',
+        'warehouse_id' => $warehouse->id,
+        'cabang_id' => $branch->id,
+        'created_by' => $user->id,
+    ]);
+    $mo = ManufacturingOrder::create([
+        'mo_number' => 'MO-OH-EXP',
+        'production_plan_id' => $plan->id,
+        'status' => 'in_progress',
+        'start_date' => now(),
+    ]);
+    MaterialIssue::withoutEvents(fn () => MaterialIssue::create([
+        'issue_number' => 'MI-OH-EXP',
+        'production_plan_id' => $plan->id,
+        'manufacturing_order_id' => $mo->id,
+        'warehouse_id' => $warehouse->id,
+        'issue_date' => now(),
+        'type' => 'issue',
+        'status' => 'completed',
+        'total_cost' => 100000,
+        'created_by' => $user->id,
+    ]));
+    $prod = Production::withoutEvents(fn () => Production::create([
+        'production_number' => 'PRO-OH-EXP',
+        'manufacturing_order_id' => $mo->id,
+        'production_date' => now(),
+        'status' => 'draft',
+    ]));
+
+    app(ManufacturingJournalService::class)->generateJournalForProductionInProgress($prod->fresh());
+
+    $entries = JournalEntry::where('journal_type', 'manufacturing_wip')->where('reference', 'PRO-OH-EXP')->get();
+    expect($entries->where('coa_id', $explicit5240->id)->count())->toBe(1)
+        ->and((float) $entries->firstWhere('coa_id', $explicit5240->id)->credit)->toBe(25000.0);
+});
