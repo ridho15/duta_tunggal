@@ -178,38 +178,80 @@
     {{-- Titip Dana customer (deposit): uang titipan sebelum ada invoice / kelebihan bayar --}}
     @php
         $depositCancellation = app(\App\Services\DepositCancellation::class);
+        $depositRefundService = app(\App\Services\DepositRefundService::class);
         $isDepositApprover = \App\Services\DepositCancellation::isApprover(auth()->user());
+        $refundAccountsJson = collect($refundAccountsByMethod ?? [])->map(function ($opts) {
+            return collect($opts)->map(fn ($label, $id) => ['id' => (string) $id, 'label' => $label])->values()->all();
+        })->all();
     @endphp
     <p class="text-xs text-gray-600">Total sisa titip dana belum terpakai (sesuai filter): <span class="font-bold text-[#0f766e]">{{ \App\Helpers\MoneyHelper::rupiah($depositRemainingTotal ?? 0) }}</span></p>
-    <div x-data="{ cancelDep: null }" class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <div x-data="{
+            cancelDep: null,
+            refundDep: null,
+            refundApprove: null,
+            refundSubmitting: false,
+            refundAccounts: @js($refundAccountsJson),
+            refundMethod: 'Transfer',
+            refundCoaId: '',
+            refundAmount: '',
+            refundDate: '{{ now()->toDateString() }}',
+            openRefund(data) {
+                this.refundDep = data;
+                this.refundMethod = 'Transfer';
+                this.refundAmount = data.maxAmount;
+                this.refundDate = data.defaultDate;
+                this.refundSubmitting = false;
+                const opts = this.refundAccounts['Transfer'] || [];
+                this.refundCoaId = opts.length === 1 ? opts[0].id : '';
+            },
+            switchRefundMethod(m) {
+                this.refundMethod = m;
+                const opts = this.refundAccounts[m] || [];
+                this.refundCoaId = opts.length === 1 ? opts[0].id : '';
+            }
+        }"
+         class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-gray-50/80 border-b border-gray-100 text-gray-500 font-semibold text-[11px]">
                     <tr>
-                        <th class="py-3 px-3">No. Titip</th>
-                        <th class="py-3 px-3">Tanggal</th>
-                        <th class="py-3 px-3">Customer</th>
-                        <th class="py-3 px-3">Metode &amp; Akun</th>
-                        <th class="py-3 px-3 text-right">Nominal</th>
-                        <th class="py-3 px-3 text-right">Sisa Saldo</th>
-                        <th class="py-3 px-3">Dicatat / Diedit</th>
-                        <th class="py-3 px-3 text-right">Aksi</th>
+                        <th class="py-3 px-2.5">No. Titip</th>
+                        <th class="py-3 px-2">Tanggal</th>
+                        <th class="py-3 px-2">Customer</th>
+                        <th class="py-3 px-2">Metode &amp; Akun</th>
+                        <th class="py-3 px-2 text-right">Nominal</th>
+                        <th class="py-3 px-2 text-right">Sisa Saldo</th>
+                        <th class="py-3 px-2">Dicatat</th>
+                        <th class="py-3 px-2.5 text-right w-56">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
                     @forelse ($deposits as $dep)
-                        <tr class="hover:bg-gray-50/60">
-                            <td class="py-3 px-3 font-bold text-gray-900">{{ $dep->deposit_number }}</td>
-                            <td class="py-3 px-3 text-gray-700">{{ ($d = $dep->receivedDate()) ? \Carbon\Carbon::parse($d)->format('d/m/Y') : '-' }}</td>
-                            <td class="py-3 px-3 text-gray-900">{{ $dep->fromModel?->name ?? '-' }}</td>
-                            <td class="py-3 px-3 text-gray-700">
-                                {{ $dep->payment_method ?: 'Titip Dana' }}{{ $dep->payment_reference ? ' · ' . $dep->payment_reference : '' }}
+                        @php
+                            $depReceived = $dep->receivedDate();
+                            $depReceivedStr = $depReceived ? \Carbon\Carbon::parse($depReceived)->toDateString() : now()->toDateString();
+                            $depMaxRefund = $dep->status === 'active' ? $depositRefundService->maxRefundable($dep) : 0.0;
+                            $approvedRefunds = $dep->refunds->where('status', \App\Models\DepositRefund::STATUS_APPROVED);
+                            $pendingRefunds = $dep->refunds->where('status', \App\Models\DepositRefund::STATUS_PENDING);
+                            $rejectedRefunds = $dep->refunds->where('status', \App\Models\DepositRefund::STATUS_REJECTED);
+                        @endphp
+                        <tr class="hover:bg-gray-50/60 align-top">
+                            <td class="py-3 px-2.5 font-bold text-gray-900 whitespace-nowrap">{{ $dep->deposit_number }}</td>
+                            <td class="py-3 px-2 text-gray-700 whitespace-nowrap">{{ $depReceived ? \Carbon\Carbon::parse($depReceived)->format('d/m/Y') : '-' }}</td>
+                            <td class="py-3 px-2 text-gray-900">{{ $dep->fromModel?->name ?? '-' }}</td>
+                            <td class="py-3 px-2 text-gray-700 max-w-44">
+                                <div class="truncate" title="{{ $dep->payment_method ?: 'Titip Dana' }}{{ $dep->payment_reference ? ' · ' . $dep->payment_reference : '' }}">{{ $dep->payment_method ?: 'Titip Dana' }}{{ $dep->payment_reference ? ' · ' . $dep->payment_reference : '' }}</div>
                                 <div class="text-[11px] text-gray-500">{{ $dep->paymentCoa?->code ? $dep->paymentCoa->code . ' ' . $dep->paymentCoa->name : '' }}</div>
                             </td>
-                            <td class="py-3 px-3 text-right font-semibold text-gray-900">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
-                            <td class="py-3 px-3 text-right {{ (float) $dep->remaining_amount > 0 ? 'text-[#0f766e] font-semibold' : 'text-gray-500' }}">{{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}</td>
-                            <td class="py-3 px-3"><x-ui.created-at :model="$dep" /></td>
-                            <td class="py-3 px-3 text-right">
+                            <td class="py-3 px-2 text-right font-semibold text-gray-900 whitespace-nowrap">{{ \App\Helpers\MoneyHelper::rupiah($dep->amount) }}</td>
+                            <td class="py-3 px-2 text-right whitespace-nowrap {{ (float) $dep->remaining_amount > 0 ? 'text-[#0f766e] font-semibold' : 'text-gray-500' }}">
+                                {{ \App\Helpers\MoneyHelper::rupiah($dep->remaining_amount) }}
+                                @if ((float) $dep->used_amount > 0 && ! $dep->cancelled_at)
+                                    <div class="text-[10px] text-gray-500 font-normal whitespace-normal">Terpakai/refund:<br>{{ \App\Helpers\MoneyHelper::rupiah($dep->used_amount) }}</div>
+                                @endif
+                            </td>
+                            <td class="py-3 px-2 text-xs leading-snug max-w-44"><x-ui.created-at :model="$dep" /></td>
+                            <td class="py-3 px-2.5 text-right space-y-1.5">
                                 @if ($dep->sourceReceipt)
                                     <a href="{{ route('penjualan.receipts.show', $dep->sourceReceipt) }}" class="text-[11px] font-semibold text-[#0f766e] underline underline-offset-2" title="Kelebihan bayar: uangnya sudah tercantum di voucher penerimaan ini">
                                         Ikut voucher KW-{{ str_pad((string) $dep->sourceReceipt->id, 6, '0', STR_PAD_LEFT) }}
@@ -222,15 +264,64 @@
                                 @else
                                     <span class="text-[11px] text-gray-500" title="Voucher dicetak oleh pencatatnya atau Finance Manager / Owner">Voucher oleh pencatat</span>
                                 @endif
+
+                                {{-- Riwayat refund yang sudah disetujui --}}
+                                @foreach ($approvedRefunds as $rfd)
+                                    <div class="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1 text-left w-52 ml-auto whitespace-normal break-words">
+                                        <span class="font-bold">Refund {{ $rfd->refund_number }}</span>
+                                        · {{ \App\Helpers\MoneyHelper::rupiah($rfd->amount) }}
+                                        <div class="text-sky-700">
+                                            {{ $rfd->refund_date?->format('d/m/Y') }} · {{ $rfd->payment_method }}
+                                            {{ $rfd->coa?->name ? '(' . $rfd->coa->name . ')' : '' }}
+                                        </div>
+                                        @if ($rfd->approvedBy)
+                                            <div class="text-sky-600 text-[10px]">Disetujui {{ $rfd->approvedBy->name }}</div>
+                                        @endif
+                                    </div>
+                                @endforeach
+
+                                {{-- Pengajuan refund yang masih menunggu approval --}}
+                                @foreach ($pendingRefunds as $rfd)
+                                    <div class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1.5 text-left w-52 ml-auto space-y-1">
+                                        <div class="font-bold">Diajukan refund {{ $rfd->refund_number }}</div>
+                                        <div class="whitespace-normal">
+                                            <span class="font-semibold">{{ \App\Helpers\MoneyHelper::rupiah($rfd->amount) }}</span>
+                                            · {{ $rfd->refund_date?->format('d/m/Y') }} · {{ $rfd->coa?->code ? $rfd->coa->code . ' ' . $rfd->coa->name : $rfd->payment_method }}
+                                        </div>
+                                        <div class="text-gray-600 whitespace-normal">{{ $rfd->reason }}</div>
+                                        @if ($rfd->requestedBy)
+                                            <div class="text-[10px] text-amber-700">Oleh {{ $rfd->requestedBy->name }}</div>
+                                        @endif
+                                        @if ($isDepositApprover)
+                                            @accessRoute('penjualan.receipts.deposit-refund-approve')
+                                                <div class="pt-1 flex flex-wrap justify-end gap-1.5">
+                                                    <form method="POST" action="{{ route('penjualan.receipts.deposit-refund-reject', $rfd) }}">
+                                                        @csrf
+                                                        <button type="submit" class="px-2 py-1 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-[11px]">Tolak</button>
+                                                    </form>
+                                                    <button type="button"
+                                                            @click="refundApprove = { number: @js($rfd->refund_number), depositNumber: @js($dep->deposit_number), amount: @js(\App\Helpers\MoneyHelper::rupiah($rfd->amount)), customer: @js($dep->fromModel?->name), bank: @js(trim(($rfd->coa?->code ? $rfd->coa->code . ' ' : '') . ($rfd->coa?->name ?? $rfd->payment_method))), date: @js($rfd->refund_date?->format('d/m/Y')), reason: @js($rfd->reason), url: @js(route('penjualan.receipts.deposit-refund-approve', $rfd)) }"
+                                                            class="px-2 py-1 rounded-lg bg-[#0f766e] hover:bg-[#115e59] text-white font-semibold text-[11px] whitespace-nowrap">Setujui refund</button>
+                                                </div>
+                                            @endaccessRoute
+                                        @endif
+                                    </div>
+                                @endforeach
+
+                                {{-- Catatan singkat pengajuan refund yang ditolak --}}
+                                @foreach ($rejectedRefunds->take(1) as $rfd)
+                                    <div class="text-[10px] text-gray-500">Refund {{ $rfd->refund_number }} ditolak{{ $rfd->rejectedBy ? ' oleh ' . $rfd->rejectedBy->name : '' }}</div>
+                                @endforeach
+
                                 @if ($dep->cancelled_at)
-                                    <div class="mt-1.5 text-[11px] text-rose-700 font-semibold">Dibatalkan {{ $dep->cancelled_at->format('d/m/Y') }}{{ $dep->cancelledBy ? ' oleh ' . $dep->cancelledBy->name : '' }}</div>
+                                    <div class="text-[11px] text-rose-700 font-semibold">Dibatalkan {{ $dep->cancelled_at->format('d/m/Y') }}{{ $dep->cancelledBy ? ' oleh ' . $dep->cancelledBy->name : '' }}</div>
                                     <div class="text-[11px] text-gray-500 whitespace-normal max-w-56 ml-auto">{{ $dep->cancel_reason }}</div>
                                 @elseif ($dep->cancel_requested_at)
-                                    <div class="mt-1.5 text-[11px] text-amber-700 font-semibold">Diajukan batal{{ $dep->cancelRequestedBy ? ' oleh ' . $dep->cancelRequestedBy->name : '' }}</div>
+                                    <div class="text-[11px] text-amber-700 font-semibold">Diajukan batal{{ $dep->cancelRequestedBy ? ' oleh ' . $dep->cancelRequestedBy->name : '' }}</div>
                                     <div class="text-[11px] text-gray-500 whitespace-normal max-w-56 ml-auto">{{ $dep->cancel_reason }}</div>
                                     @if ($isDepositApprover)
                                         @accessRoute('penjualan.receipts.deposit-cancel-approve')
-                                            <div class="mt-1.5 inline-flex gap-1.5">
+                                            <div class="inline-flex gap-1.5">
                                                 <form method="POST" action="{{ route('penjualan.receipts.deposit-cancel-reject', $dep) }}">
                                                     @csrf
                                                     <button type="submit" class="px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-semibold text-[11px]">Tolak</button>
@@ -241,12 +332,21 @@
                                             </div>
                                         @endaccessRoute
                                     @endif
-                                @elseif ($dep->status === 'active' && ! $depositCancellation->blocker($dep))
-                                    @accessRoute('penjualan.receipts.deposit-cancel-request')
-                                        <button type="button"
-                                                @click="cancelDep = { number: @js($dep->deposit_number), amount: @js(\App\Helpers\MoneyHelper::rupiah($dep->amount)), customer: @js($dep->fromModel?->name), url: @js(route('penjualan.receipts.deposit-cancel-request', $dep)), approve: false }"
-                                                class="mt-1.5 block ml-auto text-[11px] font-semibold text-rose-700 underline underline-offset-2">{{ $isDepositApprover ? 'Batalkan' : 'Ajukan batal' }}</button>
-                                    @endaccessRoute
+                                @else
+                                    @if ($dep->status === 'active' && ! $depositRefundService->blocker($dep))
+                                        @accessRoute('penjualan.receipts.deposit-refund-request')
+                                            <button type="button"
+                                                    @click="openRefund({ number: @js($dep->deposit_number), customer: @js($dep->fromModel?->name), maxAmount: @js(number_format($depMaxRefund, 2, '.', '')), maxFormatted: @js(\App\Helpers\MoneyHelper::rupiah($depMaxRefund)), minDate: @js($depReceivedStr), defaultDate: @js(max(now()->toDateString(), $depReceivedStr)), originAccount: @js(trim(($dep->paymentCoa?->code ? $dep->paymentCoa->code . ' ' : '') . ($dep->paymentCoa?->name ?? '-'))), url: @js(route('penjualan.receipts.deposit-refund-request', $dep)) })"
+                                                    class="block ml-auto text-[11px] font-semibold text-sky-700 hover:text-sky-800 underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded">{{ $isDepositApprover ? 'Kembalikan dana' : 'Ajukan refund' }}</button>
+                                        @endaccessRoute
+                                    @endif
+                                    @if ($dep->status === 'active' && ! $depositCancellation->blocker($dep))
+                                        @accessRoute('penjualan.receipts.deposit-cancel-request')
+                                            <button type="button"
+                                                    @click="cancelDep = { number: @js($dep->deposit_number), amount: @js(\App\Helpers\MoneyHelper::rupiah($dep->amount)), customer: @js($dep->fromModel?->name), url: @js(route('penjualan.receipts.deposit-cancel-request', $dep)), approve: false }"
+                                                    class="block ml-auto text-[11px] font-semibold text-rose-700 underline underline-offset-2">{{ $isDepositApprover ? 'Batalkan' : 'Ajukan batal' }}</button>
+                                        @endaccessRoute
+                                    @endif
                                 @endif
                             </td>
                         </tr>
@@ -266,6 +366,105 @@
         @if ($deposits->hasPages())
             <div class="p-4 border-t border-gray-100 bg-gray-50/50">{{ $deposits->links() }}</div>
         @endif
+
+        {{-- Modal pengajuan / proses refund titip dana (bank sama maupun berbeda) --}}
+        <div x-show="refundDep" x-cloak @keydown.escape.window="refundDep = null"
+             class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dep-refund-title">
+            <div @click.outside="refundDep = null" class="bg-white rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+                <h3 id="dep-refund-title" class="font-extrabold text-base text-gray-900"
+                    x-text="({{ $isDepositApprover ? 'true' : 'false' }} ? 'Kembalikan Dana ' : 'Ajukan Refund ') + (refundDep?.number || '')"></h3>
+                <p class="text-xs text-gray-600">
+                    Customer: <span class="font-bold text-gray-900" x-text="refundDep?.customer"></span> ·
+                    Saldo bebas maksimal: <span class="font-bold text-[#0f766e]" x-text="refundDep?.maxFormatted"></span> ·
+                    Asal dana: <span class="font-semibold text-gray-800" x-text="refundDep?.originAccount"></span>.
+                    <span class="block mt-1">Akun Kas/Bank pengembalian boleh sama atau berbeda dari bank asal (mis. masuk BCA, kembali via Bank Panin).
+                    @unless ($isDepositApprover)
+                        Pengembalian diposting ke jurnal setelah disetujui Owner atau Finance Manager.
+                    @endunless
+                    </span>
+                </p>
+                <form method="POST" :action="refundDep?.url" @submit="refundSubmitting = true" class="space-y-3">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label for="dep-refund-amount" class="block text-xs font-bold text-gray-700">Nominal Refund (Rp)</label>
+                            <input id="dep-refund-amount" name="amount" type="number" step="0.01" min="0.01"
+                                   :max="refundDep?.maxAmount" x-model="refundAmount" required
+                                   class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                        </div>
+                        <div class="space-y-1">
+                            <label for="dep-refund-date" class="block text-xs font-bold text-gray-700">Tanggal Pengembalian</label>
+                            <input id="dep-refund-date" name="refund_date" type="date"
+                                   :min="refundDep?.minDate" x-model="refundDate" required
+                                   class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label for="dep-refund-method" class="block text-xs font-bold text-gray-700">Metode Pengembalian</label>
+                            <select id="dep-refund-method" name="payment_method" x-model="refundMethod" @change="switchRefundMethod($event.target.value)" required
+                                    class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white">
+                                <option value="Transfer">Transfer Bank</option>
+                                <option value="Cash">Tunai (Kas)</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label for="dep-refund-coa" class="block text-xs font-bold text-gray-700">Akun Kas / Bank Pengembalian</label>
+                            <select id="dep-refund-coa" name="coa_id" x-model="refundCoaId" required
+                                    class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-white">
+                                <option value="">-- Pilih akun --</option>
+                                <template x-for="opt in (refundAccounts[refundMethod] || [])" :key="opt.id">
+                                    <option :value="opt.id" x-text="opt.label"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label for="dep-refund-ref" class="block text-xs font-bold text-gray-700">No. Referensi Transfer / Bukti <span class="font-normal text-gray-500">(opsional)</span></label>
+                        <input id="dep-refund-ref" name="payment_reference" type="text" maxlength="100"
+                               placeholder="Contoh: TRF-PANIN-001"
+                               class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500">
+                    </div>
+                    <div class="space-y-1">
+                        <label for="dep-refund-reason" class="block text-xs font-bold text-gray-700">Alasan Pengembalian <span class="font-normal text-gray-500">(min. 10 karakter)</span></label>
+                        <textarea id="dep-refund-reason" name="reason" rows="2" required minlength="10" maxlength="500"
+                                  placeholder="Sisa titip dana dikembalikan ke rekening customer via Bank Panin"
+                                  class="w-full text-xs p-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                        <button type="button" @click="refundDep = null" class="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl">Tutup</button>
+                        <button type="submit" :disabled="refundSubmitting"
+                                class="px-4 py-2 text-xs font-extrabold text-white bg-[#0f766e] hover:bg-[#115e59] disabled:opacity-60 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]"
+                                x-text="refundSubmitting ? 'Memproses...' : '{{ $isDepositApprover ? 'Proses & Jurnal Refund' : 'Kirim Pengajuan Refund' }}'"></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {{-- Modal konfirmasi persetujuan refund --}}
+        <div x-show="refundApprove" x-cloak @keydown.escape.window="refundApprove = null"
+             class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dep-refund-approve-title">
+            <div @click.outside="refundApprove = null" class="bg-white rounded-2xl max-w-md w-full p-5 space-y-4 shadow-xl border border-gray-100">
+                <h3 id="dep-refund-approve-title" class="font-extrabold text-base text-gray-900"
+                    x-text="'Setujui Refund ' + (refundApprove?.number || '')"></h3>
+                <p class="text-xs text-gray-600">
+                    Anda akan menyetujui pengembalian titip dana <span class="font-bold text-gray-900" x-text="refundApprove?.depositNumber"></span>
+                    milik <span class="font-bold text-gray-900" x-text="refundApprove?.customer"></span> sebesar
+                    <span class="font-bold text-[#0f766e]" x-text="refundApprove?.amount"></span> melalui
+                    <span class="font-bold text-gray-900" x-text="refundApprove?.bank"></span> pada tanggal
+                    <span class="font-bold text-gray-900" x-text="refundApprove?.date"></span>.
+                    <span class="block mt-1">Saldo titip customer akan berkurang dan jurnal (Dr Deposit Pelanggan / Cr Kas-Bank) langsung diposting.</span>
+                </p>
+                <div class="text-xs text-gray-700 bg-gray-50 rounded-xl p-2.5 border border-gray-100">
+                    <span class="font-semibold">Alasan:</span> <span x-text="refundApprove?.reason"></span>
+                </div>
+                <form method="POST" :action="refundApprove?.url" class="flex justify-end gap-2 pt-2 border-t border-gray-100">
+                    @csrf
+                    <button type="button" @click="refundApprove = null" class="px-4 py-2 text-xs font-bold text-gray-600 hover:bg-gray-100 rounded-xl">Tutup</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-extrabold text-white bg-[#0f766e] hover:bg-[#115e59] rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0f766e]">Setujui &amp; Jurnal Refund</button>
+                </form>
+            </div>
+        </div>
 
         {{-- Konfirmasi batal titip dana: jurnal dibalik (Dr Deposit Pelanggan / Cr Kas-Bank) setelah disetujui --}}
         <div x-show="cancelDep" x-cloak @keydown.escape.window="cancelDep = null"
@@ -464,7 +663,7 @@
                                     @accessRoute('penjualan.receipts.create')
                                     <a
                                         href="{{ route('penjualan.receipts.create') }}"
-                                        class="mt-4 px-4 py-2 bg-[#0f766e] hover:bg-[#134e4a] text-white text-xs font-bold rounded-xl transition shadow-xs"
+                                        class="mt-4 px-4 py-2 bg-[#0f766e] hover:bg-[#14532d] text-white text-xs font-bold rounded-xl transition shadow-xs"
                                     >
                                         Catat Penerimaan
                                     </a>

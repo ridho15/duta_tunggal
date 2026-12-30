@@ -279,6 +279,9 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/terima-pembayaran/titip-dana/{deposit}/ajukan-batal', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositCancelRequest'])->name('receipts.deposit-cancel-request');
         Route::post('/terima-pembayaran/titip-dana/{deposit}/setujui-batal', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositCancelApprove'])->name('receipts.deposit-cancel-approve');
         Route::post('/terima-pembayaran/titip-dana/{deposit}/tolak-batal', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositCancelReject'])->name('receipts.deposit-cancel-reject');
+        Route::post('/terima-pembayaran/titip-dana/{deposit}/ajukan-refund', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositRefundRequest'])->name('receipts.deposit-refund-request');
+        Route::post('/terima-pembayaran/refund-titip/{depositRefund}/setujui', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositRefundApprove'])->name('receipts.deposit-refund-approve');
+        Route::post('/terima-pembayaran/refund-titip/{depositRefund}/tolak', [\App\Http\Controllers\Penjualan\CustomerReceiptController::class, 'depositRefundReject'])->name('receipts.deposit-refund-reject');
 
         // Aliases for plural URL compatibility
         Route::get('/receipts', function () { return redirect()->route('penjualan.receipts.index'); });
