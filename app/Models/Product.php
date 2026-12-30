@@ -105,10 +105,10 @@ class Product extends Model
     public static function resolveDefaultProductCoaId(string $field, bool $isManufacture = false, bool $isRawMaterial = false): ?int
     {
         foreach (self::resolveDefaultProductCoaCodes($field, $isManufacture, $isRawMaterial) as $code) {
-            $coaId = ChartOfAccount::where('code', $code)->value('id');
+            $coa = ChartOfAccount::where('code', $code)->first();
 
-            if ($coaId) {
-                return $coaId;
+            if ($coa && $coa->isLeaf()) {
+                return $coa->id;
             }
         }
 
