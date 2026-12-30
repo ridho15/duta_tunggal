@@ -54,7 +54,9 @@ class CustomerReceiptItemObserver
             ->where('from_model_id', $customerId)
             ->where('status', 'active')
             ->where('remaining_amount', '>', 0)
-            ->orderBy('created_at')->orderBy('id')   // FIFO — setoran terlama dipakai lebih dulu
+            ->orderByRaw('COALESCE(payment_date, DATE(created_at)) ASC')
+            ->orderBy('created_at')
+            ->orderBy('id') // FIFO — tanggal terima/bayar terlama dipakai lebih dulu (fallback created_at bila payment_date kosong)
             ->lockForUpdate()
             ->get();
 
