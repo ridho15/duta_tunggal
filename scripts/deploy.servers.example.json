@@ -1,0 +1,18 @@
+[
+  {
+    "name": "main",
+    "domain": "v2.2belas.com",
+    "branch": "main",
+    "host": "YOUR_SERVER_HOST_OR_IP",
+    "port": 65002,
+    "user": "YOUR_SSH_USER",
+    "remotePath": "public_html/duta_tunggal",
+    "keyPath": ".\\id_rsa",
+    "passphraseEnv": "DEPLOY_SSH_PASSPHRASE",
+    "php": "/opt/alt/php84/usr/bin/php",
+    "composer": "composer",
+    "ciphers": "aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr",
+    "macs": "hmac-sha2-256,hmac-sha2-512",
+    "ignoreTables": "legacy_transaction_archives transaction_archives"
+  }
+]
