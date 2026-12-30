@@ -192,6 +192,7 @@ class ChartOfAccountSeeder extends Seeder
             '5220' => 'RETUR PEMBELIAN BARANG DAGANGAN',
             '5230' => 'BIAYA TENAGA KERJA PROSES PRODUKSI',
             '5240' => 'BIAYA TENAGA KERJA LUAR PROSES PRODUKSI',
+            '5250' => 'BIAYA OVERHEAD PRODUKSI (BOP)',
             // HPP Expense Accounts
             '5-101' => 'PEMBELIAN BAHAN BAKU - RAW MATERIAL PURCHASE',
             '5-102' => 'PEMBELIAN BAHAN BAKU - RAW MATERIAL PURCHASE 2',
