@@ -4,12 +4,16 @@ namespace App\Services\Coretax;
 
 use App\Models\AppSetting;
 use App\Models\CreditNote;
+use App\Models\CreditNoteItem;
 use App\Models\Currency;
 use App\Models\Customer;
+use App\Models\CustomerReturn;
+use App\Models\CustomerReturnItem;
 use App\Models\Invoice;
 use App\Models\SaleOrder;
 use App\Services\CreditNoteService;
 use App\Services\Reports\SalesReportService;
+use App\Services\SalesInvoiceLineBuilder;
 use App\Support\Access;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -153,7 +157,15 @@ class CoretaxFakturExport
             ->whereDate('invoice_date', '<=', $filters['date_to'])
             ->when($filters['cabang_id'] ?? null, fn ($q, $id) => $q->where('cabang_id', $id))
             ->when(! empty($filters['belum']), fn ($q) => $q->whereNull('coretax_exported_at'))
-            ->with(['cabang', 'saleOrder.customer', 'invoiceItem.product.uom', 'creditNotes'])
+            ->with([
+                'cabang',
+                'saleOrder.customer',
+                'invoiceItem.product.uom',
+                'creditNotes',
+                'customerReturns' => fn ($q) => $q
+                    ->with(['customerReturnItems', 'creditNotes'])
+                    ->withExists(['journalEntries as has_sales_return_journal' => fn ($j) => $j->where('description', 'like', '%Sales Return%')]),
+            ])
             ->orderBy('invoice_date')->orderBy('id');
 
         if (empty($filters['tampilkan_dikecualikan'])) {
@@ -227,30 +239,203 @@ class CoretaxFakturExport
     }
 
     /**
-     * Nilai faktur setelah retur sebulan. Null = pakai nilai asal: tidak ada retur, atau nomor Faktur Pajak sudah diisi
-     * (Faktur Pajak sudah terbit, koreksinya lewat Faktur Pajak Pengganti).
+     * Nilai faktur setelah retur sebulan. Null = pakai nilai asal: tidak ada retur yang sah secara buku besar,
+     * fitur net_sales mati, atau nomor Faktur Pajak sudah diisi (koreksi lewat Faktur Pajak Pengganti / Nota Retur).
+     *
+     * Sumber yang digabungkan tanpa double-count:
+     * 1. CreditNote berstatus issued dengan net_sales = true.
+     * 2. CustomerReturn berstatus approved/completed yang memiliki jurnal reversal '%Sales Return%'
+     *    (kasus decision = replace seperti CR-2026-0016, atau decision = credit tanpa CreditNote issued).
      */
     private function netAfterReturn(Invoice $invoice): ?array
     {
-        if (filled($invoice->tax_invoice_number)) {
-            return null;
-        }
-        $last = $invoice->creditNotes->filter(fn (CreditNote $note) => $note->isIssued() && $note->net_sales)->sortBy('id')->last();
-        if (! $last) {
+        if (filled($invoice->tax_invoice_number) || ! config('sales.controls.net_sales_same_period_return', true)) {
             return null;
         }
 
-        return app(CreditNoteService::class)->replacementInvoiceData($last) + [
+        if (! $invoice->relationLoaded('creditNotes')) {
+            $invoice->load('creditNotes');
+        }
+        if (! $invoice->relationLoaded('customerReturns')) {
+            $invoice->load([
+                'customerReturns' => fn ($q) => $q
+                    ->with(['customerReturnItems', 'creditNotes'])
+                    ->withExists(['journalEntries as has_sales_return_journal' => fn ($j) => $j->where('description', 'like', '%Sales Return%')]),
+            ]);
+        }
+
+        $netNotes = $invoice->creditNotes
+            ->filter(fn (CreditNote $note) => $note->isIssued() && $note->net_sales)
+            ->sortBy('id')
+            ->values();
+
+        // ID CustomerReturn yang sudah diwakili CreditNote issued agar tidak pernah terpotong dua kali
+        $issuedCnReturnIds = $invoice->creditNotes
+            ->filter(fn (CreditNote $note) => $note->isIssued() && $note->customer_return_id !== null)
+            ->pluck('customer_return_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $invoicePeriod = $invoice->invoice_date?->format('Y-m');
+        $invoiceItems = $invoice->invoiceItem->keyBy('id');
+        $dec = SalesInvoiceLineBuilder::invoiceDecimals();
+
+        $deductByItem = [];
+        $sources = [];
+        $latestReturnAt = null;
+        $trackLatest = function ($dt) use (&$latestReturnAt): void {
+            if ($dt === null) {
+                return;
+            }
+            $parsed = $dt instanceof Carbon ? $dt : Carbon::parse($dt);
+            if ($latestReturnAt === null || $parsed->gt($latestReturnAt)) {
+                $latestReturnAt = $parsed;
+            }
+        };
+
+        $shippingCreditedDpp = 0.0;
+        $shippingCreditedTax = 0.0;
+        $shippingCreditedTotal = 0.0;
+
+        if ($netNotes->isNotEmpty()) {
+            $cnService = app(CreditNoteService::class);
+            $noteIds = $netNotes->pluck('id');
+            $cnItems = CreditNoteItem::query()
+                ->whereIn('credit_note_id', $noteIds)
+                ->whereNotNull('invoice_item_id')
+                ->selectRaw('invoice_item_id, SUM(quantity) qty, SUM(subtotal) subtotal, SUM(tax_amount) tax, SUM(total) total')
+                ->groupBy('invoice_item_id')
+                ->get();
+
+            foreach ($cnItems as $ci) {
+                $id = (int) $ci->invoice_item_id;
+                $deductByItem[$id] = [
+                    'qty' => (float) ($deductByItem[$id]['qty'] ?? 0) + (float) $ci->qty,
+                    'subtotal' => (float) ($deductByItem[$id]['subtotal'] ?? 0) + (float) $ci->subtotal,
+                    'tax' => (float) ($deductByItem[$id]['tax'] ?? 0) + (float) $ci->tax,
+                    'total' => (float) ($deductByItem[$id]['total'] ?? 0) + (float) $ci->total,
+                ];
+            }
+
+            foreach ($netNotes as $note) {
+                $sources[] = (string) $note->credit_note_number;
+                $trackLatest($note->issued_at ?? $note->credit_date);
+            }
+            $cnRep = $cnService->replacementInvoiceData($netNotes->last());
+            $shippingCreditedDpp = max(0.0, round((float) $invoice->shipping_dpp - (float) $cnRep['shipping_dpp'], 2));
+            $shippingCreditedTax = max(0.0, round((float) $invoice->shipping_tax - (float) $cnRep['shipping_tax'], 2));
+            $shippingCreditedTotal = (float) $netNotes->sum('other_fee_amount');
+        }
+
+        $contributingCrCount = 0;
+        foreach ($invoice->customerReturns->sortBy('id') as $cr) {
+            if (! in_array($cr->status, [CustomerReturn::STATUS_APPROVED, CustomerReturn::STATUS_COMPLETED], true)) {
+                continue;
+            }
+            $crPeriodDate = $cr->completed_at ?? $cr->return_date;
+            if (! $invoicePeriod || ! $crPeriodDate || Carbon::parse($crPeriodDate)->format('Y-m') !== $invoicePeriod) {
+                continue;
+            }
+            $hasJournal = array_key_exists('has_sales_return_journal', $cr->getAttributes())
+                ? (bool) $cr->getAttribute('has_sales_return_journal')
+                : $cr->journalEntries()->where('description', 'like', '%Sales Return%')->exists();
+            if (! $hasJournal) {
+                continue;
+            }
+
+            $crHasIssuedCn = in_array((int) $cr->id, $issuedCnReturnIds, true)
+                || ($cr->relationLoaded('creditNotes') && $cr->creditNotes->contains(fn (CreditNote $n) => $n->isIssued()));
+
+            $contributed = false;
+            foreach ($cr->customerReturnItems as $ri) {
+                if (! $ri->invoice_item_id) {
+                    continue;
+                }
+                if (in_array($ri->decision, [CustomerReturnItem::DECISION_REPAIR, CustomerReturnItem::DECISION_REJECT], true)) {
+                    continue;
+                }
+                if ($ri->decision === CustomerReturnItem::DECISION_CREDIT && $crHasIssuedCn) {
+                    continue;
+                }
+                $invItem = $invoiceItems->get((int) $ri->invoice_item_id);
+                if (! $invItem) {
+                    continue;
+                }
+                $retQty = (float) $ri->quantity;
+                if ($retQty <= 0) {
+                    continue;
+                }
+                $invQty = max(0.0001, (float) $invItem->quantity);
+                $retDpp = round($retQty * ((float) $invItem->subtotal / $invQty), $dec);
+                $retTax = round($retQty * ((float) $invItem->tax_amount / $invQty), $dec);
+                $id = (int) $invItem->id;
+                $deductByItem[$id] = [
+                    'qty' => (float) ($deductByItem[$id]['qty'] ?? 0) + $retQty,
+                    'subtotal' => (float) ($deductByItem[$id]['subtotal'] ?? 0) + $retDpp,
+                    'tax' => (float) ($deductByItem[$id]['tax'] ?? 0) + $retTax,
+                    'total' => (float) ($deductByItem[$id]['total'] ?? 0) + round($retDpp + $retTax, 2),
+                ];
+                $contributed = true;
+            }
+
+            if ($contributed) {
+                $contributingCrCount++;
+                $sources[] = (string) $cr->return_number;
+                $trackLatest($cr->completed_at ?? $cr->approved_at ?? $cr->return_date);
+            }
+        }
+
+        if ($netNotes->isEmpty() && $contributingCrCount === 0) {
+            return null;
+        }
+
+        $items = collect();
+        $totalDeductedTax = 0.0;
+        foreach ($invoice->invoiceItem as $item) {
+            $d = $deductByItem[$item->id] ?? null;
+            $qty = (float) $item->quantity;
+            $netQty = round($qty - (float) ($d['qty'] ?? 0), 4);
+            if ($netQty <= 0.0001) {
+                $totalDeductedTax += (float) $item->tax_amount;
+
+                continue;
+            }
+            $totalDeductedTax += (float) ($d['tax'] ?? 0);
+            $ratio = $qty > 0 ? $netQty / $qty : 1.0;
+            $line = $item->replicate();
+            $line->id = $item->id;
+            $line->quantity = $netQty;
+            $line->subtotal = max(0.0, round((float) $item->subtotal - (float) ($d['subtotal'] ?? 0), 2));
+            $line->tax_amount = max(0.0, round((float) $item->tax_amount - (float) ($d['tax'] ?? 0), 2));
+            $line->total = max(0.0, round((float) $item->total - (float) ($d['total'] ?? 0), 2));
+            if ($item->gross_amount !== null) {
+                $line->gross_amount = round((float) $item->gross_amount * $ratio, 2);
+            }
+            if ($item->discount_amount !== null) {
+                $line->discount_amount = round((float) $item->discount_amount * $ratio, 2);
+            }
+            $line->setRelation('product', $item->product);
+            $line->setRelation('invoice', $invoice);
+            $items->push($line);
+        }
+
+        return [
+            'items' => $items,
+            'shipping_credited' => $shippingCreditedTotal > 0.05,
+            'shipping_dpp' => max(0.0, round((float) $invoice->shipping_dpp - $shippingCreditedDpp, 2)),
+            'shipping_tax' => max(0.0, round((float) $invoice->shipping_tax - $shippingCreditedTax, 2)),
+            'tax' => max(0.0, round((float) $invoice->tax - $totalDeductedTax - $shippingCreditedTax, 2)),
+            'sources' => array_values(array_unique(array_filter($sources))),
             // Pernah diunduh sebelum retur terbit: bisa jadi nilai asalnya sudah diunggah ke Coretax
-            'exported_before' => $invoice->coretax_exported_at !== null && $last->issued_at !== null
-                && Carbon::parse($invoice->coretax_exported_at)->lt($last->issued_at),
+            'exported_before' => $invoice->coretax_exported_at !== null && $latestReturnAt !== null
+                && Carbon::parse($invoice->coretax_exported_at)->lt($latestReturnAt),
         ];
     }
 
     /**
      * Susun satu faktur atau alasan pemblokirannya. `net` = nilai setelah retur bila itu yang diekspor.
      *
-     * @return array{faktur: ?array, reasons: list<array{text: string, fix: string, url: ?string, label: ?string}>, net: ?array{dpp: float, ppn: float, exported_before: bool}}
+     * @return array{faktur: ?array, reasons: list<array{text: string, fix: string, url: ?string, label: ?string}>, net: ?array{dpp: float, ppn: float, exported_before: bool, sources: list<string>}}
      */
     public function build(Invoice $invoice): array
     {
@@ -427,7 +612,7 @@ class CoretaxFakturExport
             );
         }
 
-        $netInfo = $net ? ['dpp' => $sumDpp, 'ppn' => $sumPpn, 'exported_before' => $net['exported_before']] : null;
+        $netInfo = $net ? ['dpp' => $sumDpp, 'ppn' => $sumPpn, 'exported_before' => $net['exported_before'], 'sources' => $net['sources']] : null;
         if ($reasons !== []) {
             return ['faktur' => null, 'reasons' => $reasons, 'net' => $netInfo];
         }
