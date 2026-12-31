@@ -222,7 +222,10 @@ class ApprovalControlService
         // Penyetuju yang ditunjuk Owner lewat centang "Setujui harga / tempo di luar batas" tidak perlu ada di daftar peran aturan
         $designated = $type === ApprovalRule::TYPE_QUOTATION && app(\App\Policies\QuotationPolicy::class)->mayApproveBelowFloor($user);
 
-        if (! $designated && ! $user->hasPermissionTo($permission)) {
+        $mayApprove = $designated || ($type === ApprovalRule::TYPE_CREDIT_NOTE
+            ? app(\App\Policies\CreditNotePolicy::class)->mayIssue($user)
+            : $user->hasPermissionTo($permission));
+        if (! $mayApprove) {
             return $deny("Anda tidak memiliki hak akses persetujuan {$label}.");
         }
 
@@ -243,6 +246,12 @@ class ApprovalControlService
             : ($amount > self::TIER_1_MAX_AMOUNT
                 ? [self::TOP_TIER_ROLES, 'Direktur / Owner / Finance Manager', self::TIER_1_MAX_AMOUNT]
                 : [self::SALES_TIER_1_ROLES, 'Sales Manager / Direktur', null]);
+
+        // Nota Kredit: peran yang ditunjuk lewat centang tetapi tidak disebut di aturan nominal mana pun tidak dibatasi nominal;
+        // peran yang disebut (mis. Sales Manager sampai Rp 10 juta) tetap ikut batasnya.
+        if ($type === ApprovalRule::TYPE_CREDIT_NOTE && ! $user->hasRole($this->rolesInRules($type))) {
+            $designated = true;
+        }
 
         // Kasir (UAT B2/B5): boleh menyetujui SO HANYA bila semua harga item sesuai batas harga master produk.
         // Bila ada harga di bawah batas dan Kasir adalah satu-satunya peran yang lolos, SO naik ke atasan (Sales Manager / Direktur).
@@ -287,6 +296,17 @@ class ApprovalControlService
                 $this->rulesCache = [];
             }
         }
+    }
+
+    /** @return array<int, string> semua peran yang disebut aturan aktif jenis dokumen ini (atau konstanta lama bila tanpa aturan) */
+    private function rolesInRules(string $type): array
+    {
+        self::$hasApprovalRulesTable ??= Schema::hasTable('approval_rules');
+        $roles = self::$hasApprovalRulesTable
+            ? ApprovalRule::query()->where('document_type', $type)->where('is_active', true)->get()->flatMap(fn (ApprovalRule $rule) => (array) $rule->roles)->unique()->values()->all()
+            : [];
+
+        return $roles ?: [...self::SALES_TIER_1_ROLES, ...self::TOP_TIER_ROLES];
     }
 
     private function ruleFor(string $type, float $amount): ?ApprovalRule
