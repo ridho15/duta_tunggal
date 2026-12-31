@@ -253,7 +253,7 @@
                                     </ul>
                                 @endif
                                 @if ($check['net'])
-                                    <span class="block text-xs text-gray-800 mt-0.5">Nilai setelah retur.</span>
+                                    <span class="block text-xs text-gray-800 mt-0.5">Nilai setelah retur{{ ! empty($check['net']['sources']) ? ' (' . implode(', ', $check['net']['sources']) . ')' : '' }}.</span>
                                     @if ($check['net']['exported_before'])
                                         <span class="block text-xs font-semibold text-amber-800 mt-0.5">Pernah diekspor sebelum retur. Kalau sudah diunggah ke Coretax, jangan unggah lagi: isi No. Faktur Pajak di invoice, lalu buat FP pengganti.</span>
                                     @endif
