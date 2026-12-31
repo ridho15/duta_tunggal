@@ -65,6 +65,9 @@ class SalesReportService
     /** Ada Nota Kredit terbit di sistem? (satu kueri per instance; tanpa Nota Kredit laporan tidak menambah kueri apa pun.) */
     private ?bool $hasIssuedCreditNotes = null;
 
+    /** Ada CustomerReturn approved/completed di sistem? */
+    private ?bool $hasCompletedCustomerReturns = null;
+
     /** Batas id per kueri IN saat memuat sekaligus (jauh di bawah batas placeholder MySQL 65.535). */
     private const PRIME_CHUNK = 5000;
 
@@ -352,39 +355,144 @@ class SalesReportService
         })->values();
     }
 
-    /** Σ Nota Kredit TERBIT atas invoice ini (total termasuk biaya pengiriman). */
+    /** Σ Nota Kredit TERBIT + CustomerReturn berjurnal '%Sales Return%' atas invoice ini (anti double-count). */
     private function creditNoteTotal(Invoice $invoice): float
     {
-        if (! $this->creditNotesExist()) {
-            return 0.0;
-        }
-
         if (array_key_exists($invoice->id, $this->primedCreditTotals)) {
             return $this->primedCreditTotals[$invoice->id];
         }
 
-        return round((float) \App\Models\CreditNote::query()->where('invoice_id', $invoice->id)->where('status', \App\Models\CreditNote::STATUS_ISSUED)->sum('total'), 2);
+        $total = 0.0;
+        if ($this->creditNotesExist()) {
+            $total += (float) \App\Models\CreditNote::query()
+                ->where('invoice_id', $invoice->id)
+                ->where('status', \App\Models\CreditNote::STATUS_ISSUED)
+                ->sum('total');
+        }
+
+        $crData = $this->customerReturnDataFor([$invoice->id]);
+        $total += (float) ($crData['totals'][$invoice->id] ?? 0.0);
+
+        return round($total, 2);
     }
 
     /**
-     * Nota Kredit terbit per baris invoice: DPP, PPN, kuantitas, dan kuantitas RETUR FISIK (tipe retur) untuk pengurang HPP.
+     * Pengurang retur terbit per baris invoice (CreditNote issued + CustomerReturn berjurnal '%Sales Return%'):
+     * DPP, PPN, kuantitas, dan kuantitas RETUR FISIK untuk pengurang HPP.
      *
      * @return array<int, array{subtotal: float, tax: float, quantity: float, returned_qty: float}>
      */
     private function creditAdjustments(Invoice $invoice): array
     {
-        if (! $this->creditNotesExist()) {
-            return [];
-        }
-
         if (array_key_exists($invoice->id, $this->primedCreditAdjustments)) {
             return $this->primedCreditAdjustments[$invoice->id];
         }
 
-        return $this->creditAdjustmentQuery([$invoice->id])
-            ->get()
-            ->mapWithKeys(fn ($row) => [(int) $row->item_id => $this->creditAdjustmentValues($row)])
-            ->all();
+        $merged = [];
+        if ($this->creditNotesExist()) {
+            foreach ($this->creditAdjustmentQuery([$invoice->id])->get() as $row) {
+                $merged[(int) $row->item_id] = $this->creditAdjustmentValues($row);
+            }
+        }
+
+        $crItems = $this->customerReturnDataFor([$invoice->id])['items'][$invoice->id] ?? [];
+        foreach ($crItems as $itemId => $adj) {
+            $merged[$itemId] = [
+                'subtotal' => (float) ($merged[$itemId]['subtotal'] ?? 0) + $adj['subtotal'],
+                'tax' => (float) ($merged[$itemId]['tax'] ?? 0) + $adj['tax'],
+                'quantity' => (float) ($merged[$itemId]['quantity'] ?? 0) + $adj['quantity'],
+                'returned_qty' => (float) ($merged[$itemId]['returned_qty'] ?? 0) + $adj['returned_qty'],
+            ];
+        }
+
+        return $merged;
+    }
+
+    /**
+     * Hitung pengurang dari CustomerReturn approved/completed yang memiliki jurnal '%Sales Return%'
+     * (tidak double-count terhadap CreditNote issued yang menautkan customer_return_id).
+     *
+     * @param  array<int>  $invoiceIds
+     * @return array{totals: array<int, float>, items: array<int, array<int, array{subtotal: float, tax: float, quantity: float, returned_qty: float}>>}
+     */
+    private function customerReturnDataFor(array $invoiceIds): array
+    {
+        $totals = [];
+        $items = [];
+        if ($invoiceIds === [] || ! $this->customerReturnsExist()) {
+            return compact('totals', 'items');
+        }
+
+        $issuedCnReturnIds = [];
+        if ($this->creditNotesExist()) {
+            $issuedCnReturnIds = $this->inChunks($invoiceIds, fn (array $chunk) => \App\Models\CreditNote::query()
+                ->whereIn('invoice_id', $chunk)
+                ->where('status', \App\Models\CreditNote::STATUS_ISSUED)
+                ->whereNotNull('customer_return_id')
+                ->pluck('customer_return_id'))
+                ->map(fn ($id) => (int) $id)
+                ->flip()
+                ->all();
+        }
+
+        $returns = $this->inChunks($invoiceIds, fn (array $chunk) => \App\Models\CustomerReturn::query()
+            ->whereIn('invoice_id', $chunk)
+            ->whereIn('status', [\App\Models\CustomerReturn::STATUS_APPROVED, \App\Models\CustomerReturn::STATUS_COMPLETED])
+            ->with(['customerReturnItems.invoiceItem'])
+            ->withExists(['journalEntries as has_sales_return_journal' => fn ($j) => $j->where('description', 'like', '%Sales Return%')])
+            ->get());
+
+        $dec = \App\Services\SalesInvoiceLineBuilder::invoiceDecimals();
+
+        foreach ($returns as $cr) {
+            if (! $cr->has_sales_return_journal) {
+                continue;
+            }
+            $crHasIssuedCn = isset($issuedCnReturnIds[(int) $cr->id]);
+            $invId = (int) $cr->invoice_id;
+
+            foreach ($cr->customerReturnItems as $ri) {
+                if (! $ri->invoice_item_id) {
+                    continue;
+                }
+                if (in_array($ri->decision, [\App\Models\CustomerReturnItem::DECISION_REPAIR, \App\Models\CustomerReturnItem::DECISION_REJECT], true)) {
+                    continue;
+                }
+                if ($ri->decision === \App\Models\CustomerReturnItem::DECISION_CREDIT && $crHasIssuedCn) {
+                    continue;
+                }
+                $invItem = $ri->invoiceItem;
+                if (! $invItem || ! $invItem->exists) {
+                    continue;
+                }
+                $retQty = (float) $ri->quantity;
+                if ($retQty <= 0) {
+                    continue;
+                }
+                $invQty = max(0.0001, (float) $invItem->quantity);
+                $dpp = round($retQty * ((float) $invItem->subtotal / $invQty), $dec);
+                $tax = round($retQty * ((float) $invItem->tax_amount / $invQty), $dec);
+                $itemId = (int) $invItem->id;
+
+                $totals[$invId] = round((float) ($totals[$invId] ?? 0) + $dpp + $tax, 2);
+                $items[$invId][$itemId] = [
+                    'subtotal' => (float) ($items[$invId][$itemId]['subtotal'] ?? 0) + $dpp,
+                    'tax' => (float) ($items[$invId][$itemId]['tax'] ?? 0) + $tax,
+                    'quantity' => (float) ($items[$invId][$itemId]['quantity'] ?? 0) + $retQty,
+                    'returned_qty' => (float) ($items[$invId][$itemId]['returned_qty'] ?? 0) + $retQty,
+                ];
+            }
+        }
+
+        return compact('totals', 'items');
+    }
+
+    private function customerReturnsExist(): bool
+    {
+        return $this->hasCompletedCustomerReturns ??= \Illuminate\Support\Facades\Schema::hasTable('customer_returns')
+            && \App\Models\CustomerReturn::query()
+                ->whereIn('status', [\App\Models\CustomerReturn::STATUS_APPROVED, \App\Models\CustomerReturn::STATUS_COMPLETED])
+                ->exists();
     }
 
     /** Nota Kredit terbit per (faktur, baris faktur) untuk satu atau banyak faktur. */
@@ -658,19 +766,38 @@ class SalesReportService
             }
         }
 
-        if (! $this->creditNotesExist()) {
+        $hasCn = $this->creditNotesExist();
+        $hasCr = $this->customerReturnsExist();
+        if (! $hasCn && ! $hasCr) {
             return;
         }
 
         $ids = $invoices->pluck('id')->all();
-        $totals = $this->inChunks($ids, fn (array $chunk) => \App\Models\CreditNote::query()->whereIn('invoice_id', $chunk)
-            ->where('status', \App\Models\CreditNote::STATUS_ISSUED)->groupBy('invoice_id')->selectRaw('invoice_id, SUM(total) as total')->get())
-            ->pluck('total', 'invoice_id');
-        $adjustments = $this->inChunks($ids, fn (array $chunk) => $this->creditAdjustmentQuery($chunk)->get())->groupBy('invoice_id');
+        $cnTotals = collect();
+        $cnAdjustments = collect();
+        if ($hasCn) {
+            $cnTotals = $this->inChunks($ids, fn (array $chunk) => \App\Models\CreditNote::query()->whereIn('invoice_id', $chunk)
+                ->where('status', \App\Models\CreditNote::STATUS_ISSUED)->groupBy('invoice_id')->selectRaw('invoice_id, SUM(total) as total')->get())
+                ->pluck('total', 'invoice_id');
+            $cnAdjustments = $this->inChunks($ids, fn (array $chunk) => $this->creditAdjustmentQuery($chunk)->get())->groupBy('invoice_id');
+        }
+
+        $crData = $hasCr ? $this->customerReturnDataFor($ids) : ['totals' => [], 'items' => []];
+
         foreach ($ids as $id) {
-            $this->primedCreditTotals[$id] = round((float) ($totals[$id] ?? 0), 2);
-            $this->primedCreditAdjustments[$id] = collect($adjustments->get($id, []))
-                ->mapWithKeys(fn ($row) => [(int) $row->item_id => $this->creditAdjustmentValues($row)])->all();
+            $this->primedCreditTotals[$id] = round((float) ($cnTotals[$id] ?? 0) + (float) ($crData['totals'][$id] ?? 0), 2);
+            $merged = collect($cnAdjustments->get($id, []))
+                ->mapWithKeys(fn ($row) => [(int) $row->item_id => $this->creditAdjustmentValues($row)])
+                ->all();
+            foreach ($crData['items'][$id] ?? [] as $itemId => $adj) {
+                $merged[$itemId] = [
+                    'subtotal' => (float) ($merged[$itemId]['subtotal'] ?? 0) + $adj['subtotal'],
+                    'tax' => (float) ($merged[$itemId]['tax'] ?? 0) + $adj['tax'],
+                    'quantity' => (float) ($merged[$itemId]['quantity'] ?? 0) + $adj['quantity'],
+                    'returned_qty' => (float) ($merged[$itemId]['returned_qty'] ?? 0) + $adj['returned_qty'],
+                ];
+            }
+            $this->primedCreditAdjustments[$id] = $merged;
         }
     }
 
