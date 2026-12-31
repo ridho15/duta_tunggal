@@ -58,9 +58,17 @@ class CreditNotePolicy
         return false;
     }
 
-    /** Terbitkan: izin `approve credit note` (aturan bertingkat T3.1 ditegakkan lagi oleh layanan saat terbit). */
+    /** Penyetuju Nota Kredit: Owner/Super Admin, peran yang dicentang "Setujui & Terbitkan", atau pemegang izin lama. */
+    public function mayIssue(User $user): bool
+    {
+        return \App\Support\MenuAccess::isSuper($user)
+            || (! \App\Support\Access::unmanaged($user) && \App\Support\Access::allows('penjualan.credit-notes.approve', $user))
+            || $user->checkPermissionTo('approve credit note');
+    }
+
+    /** Terbitkan (aturan bertingkat T3.1 ditegakkan lagi oleh layanan saat terbit). */
     public function issue(User $user, CreditNote $creditNote): bool
     {
-        return CreditNoteService::enabled() && $creditNote->isDraft() && $user->hasPermissionTo('approve credit note');
+        return CreditNoteService::enabled() && $creditNote->isDraft() && $this->mayIssue($user);
     }
 }
