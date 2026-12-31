@@ -135,6 +135,11 @@ class CustomerReturn extends Model
         return $this->hasMany(CreditNote::class, 'customer_return_id');
     }
 
+    public function journalEntries()
+    {
+        return $this->morphMany(JournalEntry::class, 'source');
+    }
+
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------

@@ -449,3 +449,151 @@ it('Isu 9: PDF laporan invoice memuat kolom baru, ringkasan HPP/margin, rekonsil
 
 // ───────────────────────────── Widget SO Belum Selesai ─────────────────────────────
 
+function p6SeedCustomerReturn(array $ctx, Invoice $invoice, int $itemId, float $qty, string $decision, bool $withSalesReturnJournal = true, string $returnNumber = 'CR-P6-001'): \App\Models\CustomerReturn
+{
+    $cr = \App\Models\CustomerReturn::withoutEvents(fn () => \App\Models\CustomerReturn::forceCreate([
+        'return_number' => $returnNumber,
+        'invoice_id' => $invoice->id,
+        'customer_id' => $ctx['customer']->id,
+        'cabang_id' => $ctx['cabang']->id,
+        'warehouse_id' => $ctx['warehouse']->id,
+        'return_date' => now()->toDateString(),
+        'reason' => 'Retur uji laporan penjualan',
+        'status' => \App\Models\CustomerReturn::STATUS_COMPLETED,
+        'stock_restored_at' => now(),
+        'completed_at' => now(),
+    ]));
+    \App\Models\CustomerReturnItem::withoutEvents(fn () => \App\Models\CustomerReturnItem::create([
+        'customer_return_id' => $cr->id,
+        'product_id' => $ctx['product']->id,
+        'invoice_item_id' => $itemId,
+        'quantity' => $qty,
+        'problem_description' => 'Retur uji',
+        'qc_result' => \App\Models\CustomerReturnItem::QC_RESULT_PASS,
+        'decision' => $decision,
+    ]));
+    if ($withSalesReturnJournal) {
+        $coa = ChartOfAccount::query()->firstOrCreate(
+            ['code' => '4120.10'],
+            ['name' => 'RETUR PENJUALAN BARANG DAGANGAN', 'type' => 'Revenue']
+        );
+        JournalEntry::withoutEvents(fn () => JournalEntry::create([
+            'coa_id' => $coa->id,
+            'date' => now()->toDateString(),
+            'reference' => $returnNumber,
+            'description' => "Customer Return: {$returnNumber} - Sales Return (DPP)",
+            'debit' => 1000,
+            'credit' => 0,
+            'journal_type' => 'customer_return',
+            'source_type' => \App\Models\CustomerReturn::class,
+            'source_id' => $cr->id,
+            'cabang_id' => $ctx['cabang']->id,
+        ]));
+    }
+
+    return $cr;
+}
+
+it('SR-01: Laporan Penjualan otomatis nett untuk CustomerReturn (replace) berjurnal Sales Return (kasus INV-20261217-0022 / CR-2026-0016)', function () {
+    config(['sales.invoice_rounding_decimals' => 0]);
+    $ctx = p6Context();
+    [$so] = p6SaleOrder($ctx);
+    $inv = Invoice::withoutEvents(fn () => Invoice::create([
+        'invoice_number' => 'INV-20261217-0022',
+        'from_model_type' => \App\Models\SuratJalan::class,
+        'from_model_id' => 999,
+        'sale_order_id' => $so->id,
+        'customer_name' => $ctx['customer']->name,
+        'invoice_date' => now()->toDateString(),
+        'due_date' => now()->addDays(30)->toDateString(),
+        'status' => 'sent',
+        'cabang_id' => $ctx['cabang']->id,
+        'currency_id' => $ctx['currency']->id,
+        'subtotal' => 166422,
+        'dpp' => 166422,
+        'tax' => 18307,
+        'total' => 184729,
+        'tipe_pajak' => 'Inklusif',
+        'ppn_rate' => 11,
+    ]));
+    $item1Id = DB::table('invoice_items')->insertGetId([
+        'invoice_id' => $inv->id, 'product_id' => $ctx['product']->id, 'quantity' => 200, 'price' => 688, 'discount' => 7,
+        'gross_amount' => 137600, 'discount_amount' => 9632, 'tax_rate' => 11, 'tax_amount' => 12682,
+        'subtotal' => 115286, 'total' => 127968, 'cogs_amount' => 32432, 'cogs_source' => 'jurnal',
+        'created_at' => now(), 'updated_at' => now(),
+    ]);
+    DB::table('invoice_items')->insert([
+        ['invoice_id' => $inv->id, 'product_id' => $ctx['product']->id, 'quantity' => 4, 'price' => 8779, 'discount' => 10,
+            'gross_amount' => 35116, 'discount_amount' => 3512, 'tax_rate' => 11, 'tax_amount' => 3132,
+            'subtotal' => 28472, 'total' => 31604, 'cogs_amount' => 8446.84, 'cogs_source' => 'jurnal',
+            'created_at' => now(), 'updated_at' => now()],
+        ['invoice_id' => $inv->id, 'product_id' => $ctx['product']->id, 'quantity' => 4, 'price' => 6988, 'discount' => 10,
+            'gross_amount' => 27952, 'discount_amount' => 2795, 'tax_rate' => 11, 'tax_amount' => 2493,
+            'subtotal' => 22664, 'total' => 25157, 'cogs_amount' => 5200, 'cogs_source' => 'jurnal',
+            'created_at' => now(), 'updated_at' => now()],
+    ]);
+
+    p6SeedCustomerReturn($ctx, $inv, $item1Id, 104, \App\Models\CustomerReturnItem::DECISION_REPLACE, true, 'CR-2026-0016');
+
+    $service = new SalesReportService();
+    $service->primeInvoices(collect([$inv->fresh()]));
+    $row = $service->invoiceRow($inv->fresh());
+
+    expect($row['dpp'])->toBe(106473.0)
+        ->and($row['ppn'])->toBe(11712.0)
+        ->and($row['total'])->toBe(118185.0)
+        ->and($row['credit_note_total'])->toBe(66544.0)
+        ->and($row['other_fees'])->toBe(0.0)
+        ->and((float) $row['lines'][0]['quantity'])->toBe(96.0)
+        ->and((float) $row['lines'][0]['dpp'])->toBe(55337.0)
+        ->and((float) $row['lines'][0]['ppn'])->toBe(6087.0)
+        ->and((float) $row['lines'][0]['hpp'])->toBe(round(32432 * (96 / 200), 2));
+});
+
+it('SR-02 & SR-03: CustomerReturn tanpa jurnal atau repair/reject diabaikan; CR(credit) + CN(issued) tidak double-count', function () {
+    config(['sales.invoice_rounding_decimals' => 0]);
+    $ctx = p6Context();
+    $inv1 = p6Invoice($ctx);
+    $item1 = $inv1->invoiceItem()->first();
+    // Tanpa jurnal Sales Return -> tetap bruto
+    p6SeedCustomerReturn($ctx, $inv1, $item1->id, 5, \App\Models\CustomerReturnItem::DECISION_REPLACE, false, 'CR-NOJE-01');
+    // repair & reject dengan jurnal -> tetap bruto
+    p6SeedCustomerReturn($ctx, $inv1, $item1->id, 2, \App\Models\CustomerReturnItem::DECISION_REPAIR, true, 'CR-REP-01');
+    p6SeedCustomerReturn($ctx, $inv1, $item1->id, 2, \App\Models\CustomerReturnItem::DECISION_REJECT, true, 'CR-REJ-01');
+
+    $row1 = (new SalesReportService())->invoiceRow($inv1->fresh());
+    expect($row1['credit_note_total'])->toBe(0.0)
+        ->and((float) $row1['total'])->toBe((float) $inv1->total);
+
+    // Anti double-counting: CR(credit) + CN(issued) dengan customer_return_id sama hanya terpotong 1x
+    $inv2 = p6Invoice($ctx);
+    $item2 = $inv2->invoiceItem()->first();
+    $cr = p6SeedCustomerReturn($ctx, $inv2, $item2->id, 4, \App\Models\CustomerReturnItem::DECISION_CREDIT, true, 'CR-DUP-01');
+    $cn = \App\Models\CreditNote::withoutEvents(fn () => \App\Models\CreditNote::forceCreate([
+        'credit_note_number' => 'CN-DUP-01',
+        'invoice_id' => $inv2->id,
+        'customer_id' => $ctx['customer']->id,
+        'cabang_id' => $ctx['cabang']->id,
+        'customer_return_id' => $cr->id,
+        'type' => \App\Models\CreditNote::TYPE_RETURN,
+        'status' => \App\Models\CreditNote::STATUS_ISSUED,
+        'credit_date' => now()->toDateString(),
+        'issued_at' => now(),
+        'reason' => 'Retur uji anti double count',
+        'subtotal' => 33011,
+        'tax_amount' => 3631,
+        'other_fee_amount' => 0,
+        'total' => 36642,
+    ]));
+    $cn->items()->create([
+        'invoice_item_id' => $item2->id, 'product_id' => $ctx['product']->id, 'description' => 'Uji',
+        'quantity' => 4, 'unit_price' => 8252.75, 'subtotal' => 33011, 'tax_amount' => 3631, 'total' => 36642,
+    ]);
+
+    $svc = new SalesReportService();
+    $svc->primeInvoices(collect([$inv2->fresh()]));
+    $row2 = $svc->invoiceRow($inv2->fresh());
+    expect($row2['credit_note_total'])->toBe(36642.0)
+        ->and((float) $row2['lines'][0]['quantity'])->toBe((float) $item2->quantity - 4.0);
+});
+

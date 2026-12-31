@@ -559,10 +559,10 @@ it('retur sebulan sebelum Faktur Pajak terbit: ekspor memakai nilai netto (kasus
         ['quantity' => 34, 'price' => 70500, 'subtotal' => 2159459, 'tax_amount' => 237541, 'total' => 2397000],
         ['quantity' => 3, 'price' => 70500, 'subtotal' => 190541, 'tax_amount' => 20959, 'total' => 211500],
     ]);
-    ctaxReturn($inv, [1 => [3, 190541, 20959]]);
+    $cn = ctaxReturn($inv, [1 => [3, 190541, 20959]]);
 
     $html = $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
-        ->assertSee('Nilai setelah retur.')->assertSee('Rp 2.159.459')->assertSee('Rp 237.541')->assertDontSee('Rp 2.350.000')->assertDontSee('Pernah diekspor sebelum retur');
+        ->assertSee('Nilai setelah retur (' . $cn->credit_note_number . ').')->assertSee('Rp 2.159.459')->assertSee('Rp 237.541')->assertDontSee('Rp 2.350.000')->assertDontSee('Pernah diekspor sebelum retur');
     if ($dump = getenv('DUMP_HTML')) {
         DB::table('invoices')->where('id', $inv->id)->update(['coretax_exported_at' => '2026-11-30 10:00:00']);
         file_put_contents("$dump/c.html", $this->get(route('penjualan.coretax.index', $this->filter))->getContent());
@@ -597,4 +597,162 @@ it('semua barang diretur: faktur diblokir dengan alasan; pernah diekspor sebelum
     ctaxReturn($this->c, [0 => [1, 100000, 11000]]);
     $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
         ->assertSee('Pernah diekspor sebelum retur')->assertSee('Semua barang di faktur ini sudah diretur.');
+});
+
+/** Retur Penjualan (customer_returns) dengan opsi jurnal reversal 'Sales Return' untuk uji Coretax. */
+function ctaxCustomerReturn(array $ctx, Invoice $inv, array $items, array $extra = [], bool $withSalesReturnJournal = true): \App\Models\CustomerReturn
+{
+    $invItems = $inv->invoiceItem()->orderBy('id')->get();
+    $cr = \App\Models\CustomerReturn::withoutEvents(fn () => \App\Models\CustomerReturn::forceCreate(array_merge([
+        'return_number' => 'CR-UJI-' . uniqid(),
+        'invoice_id' => $inv->id,
+        'customer_id' => $inv->saleOrder->customer_id,
+        'cabang_id' => $inv->cabang_id,
+        'warehouse_id' => $ctx['warehouse']->id,
+        'return_date' => '2026-11-30',
+        'reason' => 'Ganti ketebalan 0.51mm',
+        'status' => \App\Models\CustomerReturn::STATUS_COMPLETED,
+        'stock_restored_at' => '2026-11-30 14:38:10',
+        'completed_at' => '2026-11-30 14:38:10',
+    ], $extra)));
+    foreach ($items as [$itemIdx, $qty, $decision]) {
+        $line = $invItems[$itemIdx];
+        \App\Models\CustomerReturnItem::withoutEvents(fn () => \App\Models\CustomerReturnItem::create([
+            'customer_return_id' => $cr->id,
+            'product_id' => $line->product_id,
+            'invoice_item_id' => $line->id,
+            'quantity' => $qty,
+            'problem_description' => 'Retur uji',
+            'qc_result' => \App\Models\CustomerReturnItem::QC_RESULT_PASS,
+            'decision' => $decision,
+        ]));
+    }
+    if ($withSalesReturnJournal) {
+        $coa = \App\Models\ChartOfAccount::query()->firstOrCreate(
+            ['code' => '4120.10'],
+            ['name' => 'RETUR PENJUALAN BARANG DAGANGAN', 'type' => 'Revenue']
+        );
+        JournalEntry::withoutEvents(fn () => JournalEntry::create([
+            'coa_id' => $coa->id,
+            'date' => $cr->completed_at ?? $cr->return_date,
+            'reference' => $cr->return_number,
+            'description' => "Customer Return: {$cr->return_number} - Sales Return (DPP)",
+            'debit' => 1000,
+            'credit' => 0,
+            'journal_type' => 'customer_return',
+            'source_type' => \App\Models\CustomerReturn::class,
+            'source_id' => $cr->id,
+            'cabang_id' => $cr->cabang_id,
+        ]));
+    }
+
+    return $cr;
+}
+
+it('CTX-R01: retur penggantian (replace) sebulan dengan jurnal Sales Return otomatis nett di Coretax (kasus INV-20261217-0022 / CR-2026-0016)', function () {
+    $inv = ctaxInvoice($this->ctx, 'INV-20261217-0022', $this->so, 'Inklusif', [
+        ['quantity' => 200, 'price' => 688, 'discount' => 7, 'gross_amount' => 137600, 'discount_amount' => 9632, 'subtotal' => 115286, 'tax_rate' => 11, 'tax_amount' => 12682, 'total' => 127968],
+        ['quantity' => 4, 'price' => 8779, 'discount' => 10, 'gross_amount' => 35116, 'discount_amount' => 3512, 'subtotal' => 28472, 'tax_rate' => 11, 'tax_amount' => 3132, 'total' => 31604],
+        ['quantity' => 4, 'price' => 6988, 'discount' => 10, 'gross_amount' => 27952, 'discount_amount' => 2795, 'subtotal' => 22664, 'tax_rate' => 11, 'tax_amount' => 2493, 'total' => 25157],
+    ], ['ppn_rate' => 11]);
+    $cr = ctaxCustomerReturn($this->ctx, $inv, [[0, 104, \App\Models\CustomerReturnItem::DECISION_REPLACE]], [
+        'return_number' => 'CR-2026-0016',
+    ], true);
+
+    $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
+        ->assertSee('Nilai setelah retur (CR-2026-0016).')
+        ->assertSee('Rp 106.473')
+        ->assertSee('Rp 11.712')
+        ->assertDontSee('Rp 166.422');
+
+    $res = $this->post(route('penjualan.coretax.download'), $this->filter + ['mode' => 'multi', 'ids' => [$inv->id]])->assertOk();
+    [, $det] = ctaxSheet($res->baseResponse->getFile()->getPathname());
+
+    expect((float) $det->getCell('G2')->getValue())->toBe(96.0)
+        ->and((float) $det->getCell('I2')->getValue())->toBe(55337.0)
+        ->and((float) $det->getCell('J2')->getValue())->toBe(50726.0)
+        ->and((float) $det->getCell('L2')->getValue())->toBe(6087.0)
+        ->and((float) $det->getCell('I3')->getValue())->toBe(28472.0)
+        ->and((float) $det->getCell('I4')->getValue())->toBe(22664.0);
+
+    // Total nett dan rumus Coretax tetap eksak
+    $sumDpp = 0.0;
+    $sumPpn = 0.0;
+    for ($r = 2; $r <= 4; $r++) {
+        $price = (float) $det->getCell("F{$r}")->getValue();
+        $qty = (float) $det->getCell("G{$r}")->getValue();
+        $disc = (float) $det->getCell("H{$r}")->getValue();
+        $dpp = (float) $det->getCell("I{$r}")->getValue();
+        expect(round($price * $qty - $disc, 2))->toBe($dpp);
+        $sumDpp += $dpp;
+        $sumPpn += (float) $det->getCell("L{$r}")->getValue();
+    }
+    expect($sumDpp)->toBe(106473.0)
+        ->and($sumPpn)->toBe(11712.0)
+        ->and($sumDpp + $sumPpn)->toBe(118185.0)
+        ->and((float) $inv->fresh()->subtotal)->toBe(166422.0)
+        ->and((float) $inv->fresh()->tax)->toBe(18307.0);
+    expect($cr->fresh()->status)->toBe(\App\Models\CustomerReturn::STATUS_COMPLETED);
+});
+
+it('CTX-R02 & CTX-R03: CustomerReturn tanpa jurnal Sales Return atau berkeputusan repair/reject tidak memotong ekspor', function () {
+    // Pola CR-2026-0007: completed replace tapi tanpa jurnal Sales Return
+    ctaxCustomerReturn($this->ctx, $this->a, [[1, 3, \App\Models\CustomerReturnItem::DECISION_REPLACE]], [], false);
+    expect(array_sum(array_column(ctaxDetail($this, $this->a), 'dpp')))->toBe(1386486.0);
+
+    // Keputusan repair dan reject walau ada jurnal tidak ikut memotong
+    ctaxCustomerReturn($this->ctx, $this->c, [[0, 1, \App\Models\CustomerReturnItem::DECISION_REPAIR]], [], true);
+    ctaxCustomerReturn($this->ctx, $this->c, [[0, 1, \App\Models\CustomerReturnItem::DECISION_REJECT]], [], true);
+    expect(array_sum(array_column(ctaxDetail($this, $this->c), 'dpp')))->toBe(100000.0);
+});
+
+it('CTX-R04: anti double-counting ketika CustomerReturn (credit) sudah punya CreditNote issued net_sales', function () {
+    $cr = ctaxCustomerReturn($this->ctx, $this->a, [[1, 1, \App\Models\CustomerReturnItem::DECISION_CREDIT]], [], true);
+    ctaxReturn($this->a, [1 => [1, 33333, 3667]], ['customer_return_id' => $cr->id]);
+
+    $rows = ctaxDetail($this, $this->a);
+    // Hanya dipotong 1x (qty 3 -> 2), bukan 2x (qty 3 -> 1)
+    expect($rows[1]['qty'])->toBe(2.0)
+        ->and($rows[1]['dpp'])->toBe(66667.0)
+        ->and($rows[1]['ppn'])->toBe(7333.0);
+});
+
+it('CTX-R05: CustomerReturn dengan FP sudah terbit atau beda bulan tetap memakai nilai asal invoice', function (array $invUpdate, array $crExtra) {
+    if ($invUpdate) {
+        DB::table('invoices')->where('id', $this->a->id)->update($invUpdate);
+    }
+    ctaxCustomerReturn($this->ctx, $this->a, [[1, 3, \App\Models\CustomerReturnItem::DECISION_REPLACE]], $crExtra, true);
+    expect(array_sum(array_column(ctaxDetail($this, $this->a), 'dpp')))->toBe(1386486.0);
+})->with([
+    'FP sudah terbit' => [['tax_invoice_number' => '04002600000000099'], []],
+    'beda bulan' => [[], ['return_date' => '2026-12-05', 'completed_at' => '2026-12-05 10:00:00']],
+]);
+
+it('CTX-R06 & CTX-R07: retur penuh via CustomerReturn diblokir; pernah diekspor sebelum retur menampilkan peringatan', function () {
+    DB::table('invoices')->where('id', $this->a->id)->update(['coretax_exported_at' => '2026-11-30 10:00:00']);
+    ctaxCustomerReturn($this->ctx, $this->a, [[1, 3, \App\Models\CustomerReturnItem::DECISION_REPLACE]], ['return_number' => 'CR-WARN-01'], true);
+    ctaxCustomerReturn($this->ctx, $this->c, [[0, 1, \App\Models\CustomerReturnItem::DECISION_REPLACE]], ['return_number' => 'CR-FULL-01'], true);
+
+    $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
+        ->assertSee('Nilai setelah retur (CR-WARN-01).')
+        ->assertSee('Pernah diekspor sebelum retur')
+        ->assertSee('Nilai setelah retur (CR-FULL-01).')
+        ->assertSee('Semua barang di faktur ini sudah diretur.');
+});
+
+it('CTX-R08: kombinasi CustomerReturn (item 0) dan CreditNote net_sales (item 1) terpisah di 1 invoice keduanya dipotong bersih', function () {
+    ctaxCustomerReturn($this->ctx, $this->a, [[0, 1, \App\Models\CustomerReturnItem::DECISION_REPLACE]], ['return_number' => 'CR-COMB-01'], true);
+    $cn = ctaxReturn($this->a, [1 => [1, 33333, 3667]], ['credit_note_number' => 'CN-COMB-01']);
+
+    $rows = ctaxDetail($this, $this->a);
+    expect($rows[0]['qty'])->toBe(2.0)
+        ->and($rows[0]['dpp'])->toBe(857657.0)
+        ->and($rows[0]['ppn'])->toBe(94343.0)
+        ->and($rows[1]['qty'])->toBe(2.0)
+        ->and($rows[1]['dpp'])->toBe(66667.0)
+        ->and($rows[1]['ppn'])->toBe(7333.0);
+
+    $this->actingAs($this->owner)->get(route('penjualan.coretax.index', $this->filter))->assertOk()
+        ->assertSee('CR-COMB-01')
+        ->assertSee('CN-COMB-01');
 });

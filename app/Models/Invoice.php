@@ -510,6 +510,91 @@ class Invoice extends Model
         return $this->hasMany(CreditNote::class, 'invoice_id');
     }
 
+    public function customerReturns()
+    {
+        return $this->hasMany(CustomerReturn::class, 'invoice_id');
+    }
+
+    /** Cache per-instance agar pemanggilan returnTotalAmount() + netTotalAmount() saat export tidak mengulang query. */
+    private ?float $cachedReturnTotal = null;
+
+    /**
+     * Total pengurang retur (CreditNote issued + CustomerReturn approved/completed berjurnal '%Sales Return%',
+     * tanpa double-counting). Dipakai kolom extra `nilai_retur` di DataTransfer (read-only).
+     */
+    public function returnTotalAmount(): float
+    {
+        if ($this->cachedReturnTotal !== null) {
+            return $this->cachedReturnTotal;
+        }
+
+        $total = 0.0;
+        $issuedCnReturnIds = [];
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('credit_notes')) {
+            $issuedNotes = $this->creditNotes()
+                ->where('status', CreditNote::STATUS_ISSUED)
+                ->get(['id', 'total', 'customer_return_id']);
+            $total += (float) $issuedNotes->sum('total');
+            $issuedCnReturnIds = $issuedNotes
+                ->pluck('customer_return_id')
+                ->filter()
+                ->map(fn ($id) => (int) $id)
+                ->all();
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('customer_returns')) {
+            $invItems = $this->relationLoaded('invoiceItem')
+                ? $this->invoiceItem->keyBy('id')
+                : $this->invoiceItem()->get()->keyBy('id');
+            $dec = \App\Services\SalesInvoiceLineBuilder::invoiceDecimals();
+
+            $crs = $this->customerReturns()
+                ->whereIn('status', [CustomerReturn::STATUS_APPROVED, CustomerReturn::STATUS_COMPLETED])
+                ->with('customerReturnItems')
+                ->withExists(['journalEntries as has_sales_return_journal' => fn ($j) => $j->where('description', 'like', '%Sales Return%')])
+                ->get();
+
+            foreach ($crs as $cr) {
+                if (! $cr->has_sales_return_journal) {
+                    continue;
+                }
+                $crHasIssuedCn = in_array((int) $cr->id, $issuedCnReturnIds, true);
+                foreach ($cr->customerReturnItems as $ri) {
+                    if (! $ri->invoice_item_id) {
+                        continue;
+                    }
+                    if (in_array($ri->decision, [CustomerReturnItem::DECISION_REPAIR, CustomerReturnItem::DECISION_REJECT], true)) {
+                        continue;
+                    }
+                    if ($ri->decision === CustomerReturnItem::DECISION_CREDIT && $crHasIssuedCn) {
+                        continue;
+                    }
+                    $invItem = $invItems->get((int) $ri->invoice_item_id);
+                    if (! $invItem) {
+                        continue;
+                    }
+                    $retQty = (float) $ri->quantity;
+                    if ($retQty <= 0) {
+                        continue;
+                    }
+                    $invQty = max(0.0001, (float) $invItem->quantity);
+                    $dpp = round($retQty * ((float) $invItem->subtotal / $invQty), $dec);
+                    $tax = round($retQty * ((float) $invItem->tax_amount / $invQty), $dec);
+                    $total += round($dpp + $tax, 2);
+                }
+            }
+        }
+
+        return $this->cachedReturnTotal = round($total, 2);
+    }
+
+    /** Total tagihan bersih setelah retur (`total - nilai_retur`, minimal 0). Kolom extra `total_bersih` di DataTransfer. */
+    public function netTotalAmount(): float
+    {
+        return max(0.0, round((float) $this->total - $this->returnTotalAmount(), 2));
+    }
+
     public function journalEntries()
     {
         return $this->morphMany(JournalEntry::class, 'source');
