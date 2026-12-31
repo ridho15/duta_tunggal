@@ -106,3 +106,86 @@ it('export data transaksi & stok diberi keterangan "data per tanggal", data mast
         ->and($export->headings()[1])->toBe(DataTransfer::headings('gudang.stok'));
     expect((new \App\Exports\PageDataExport('master.customers'))->headings())->toBe(DataTransfer::headings('master.customers'));
 });
+
+it('DT-01 & DT-02: export penjualan.invoices memuat extra nilai_retur & total_bersih tanpa mengubah total bruto asli', function () {
+    config(['sales.invoice_rounding_decimals' => 0]);
+    [$so] = stkSaleOrder($this->ctx, 10);
+    $inv = \App\Models\Invoice::withoutEvents(fn () => \App\Models\Invoice::create([
+        'invoice_number' => 'INV-DT-0022',
+        'from_model_type' => \App\Models\SuratJalan::class,
+        'from_model_id' => 777,
+        'sale_order_id' => $so->id,
+        'customer_name' => $this->ctx['customer']->name,
+        'invoice_date' => '2026-12-17',
+        'due_date' => '2027-01-16',
+        'status' => 'sent',
+        'cabang_id' => $this->ctx['cabang']->id,
+        'currency_id' => $this->ctx['idr']->id,
+        'subtotal' => 166422,
+        'dpp' => 166422,
+        'tax' => 18307,
+        'total' => 184729,
+        'tipe_pajak' => 'Inklusif',
+        'ppn_rate' => 11,
+    ]));
+    $item1 = \Illuminate\Support\Facades\DB::table('invoice_items')->insertGetId([
+        'invoice_id' => $inv->id, 'product_id' => $this->ctx['product']->id, 'quantity' => 200, 'price' => 688, 'discount' => 7,
+        'gross_amount' => 137600, 'discount_amount' => 9632, 'tax_rate' => 11, 'tax_amount' => 12682,
+        'subtotal' => 115286, 'total' => 127968, 'created_at' => now(), 'updated_at' => now(),
+    ]);
+    $cr = \App\Models\CustomerReturn::withoutEvents(fn () => \App\Models\CustomerReturn::forceCreate([
+        'return_number' => 'CR-DT-0016',
+        'invoice_id' => $inv->id,
+        'customer_id' => $this->ctx['customer']->id,
+        'cabang_id' => $this->ctx['cabang']->id,
+        'warehouse_id' => $this->ctx['warehouse']->id,
+        'return_date' => '2026-12-17',
+        'reason' => 'Ganti ketebalan',
+        'status' => \App\Models\CustomerReturn::STATUS_COMPLETED,
+        'stock_restored_at' => '2026-12-17 14:38:10',
+        'completed_at' => '2026-12-17 14:38:10',
+    ]));
+    \App\Models\CustomerReturnItem::withoutEvents(fn () => \App\Models\CustomerReturnItem::create([
+        'customer_return_id' => $cr->id,
+        'product_id' => $this->ctx['product']->id,
+        'invoice_item_id' => $item1,
+        'quantity' => 104,
+        'problem_description' => 'Ganti ketebalan',
+        'qc_result' => \App\Models\CustomerReturnItem::QC_RESULT_PASS,
+        'decision' => \App\Models\CustomerReturnItem::DECISION_REPLACE,
+    ]));
+    $coa = \App\Models\ChartOfAccount::query()->firstOrCreate(
+        ['code' => '4120.10'],
+        ['name' => 'RETUR PENJUALAN', 'type' => 'Revenue']
+    );
+    \App\Models\JournalEntry::withoutEvents(fn () => \App\Models\JournalEntry::create([
+        'coa_id' => $coa->id, 'date' => '2026-12-17', 'reference' => 'CR-DT-0016',
+        'description' => 'Customer Return: CR-DT-0016 - Sales Return (DPP)',
+        'debit' => 59949, 'credit' => 0, 'journal_type' => 'customer_return',
+        'source_type' => \App\Models\CustomerReturn::class, 'source_id' => $cr->id, 'cabang_id' => $this->ctx['cabang']->id,
+    ]));
+
+    $headings = DataTransfer::headings('penjualan.invoices');
+    expect($headings)->toContain('total', 'nilai_retur', 'total_bersih');
+
+    $row = DataTransfer::row('penjualan.invoices', $inv->fresh(), DataTransfer::relations('penjualan.invoices'));
+    $mapped = array_combine($headings, $row);
+    expect((float) $mapped['total'])->toBe(184729.0)
+        ->and((float) $mapped['nilai_retur'])->toBe(66544.0)
+        ->and((float) $mapped['total_bersih'])->toBe(118185.0);
+
+    // Pastikan export XLSX lewat controller benar-benar memuat kolom & nilai tersebut
+    $raw = \Maatwebsite\Excel\Facades\Excel::raw(new \App\Exports\PageDataExport('penjualan.invoices', '2026-12-17', '2026-12-17', \App\Exports\PageDataExport::stampFor('penjualan.invoices', '2026-12-17', '2026-12-17', now())), \Maatwebsite\Excel\Excel::XLSX);
+    $tmp = sys_get_temp_dir() . '/dt-inv-qa-' . uniqid() . '.xlsx';
+    file_put_contents($tmp, $raw);
+    try {
+        $rows = \PhpOffice\PhpSpreadsheet\IOFactory::load($tmp)->getActiveSheet()->toArray();
+        // Baris 0 = stamp "data per tanggal", baris 1 = header kolom, baris 2 = data invoice
+        $sheetMap = array_combine($rows[1], $rows[2]);
+        expect((float) $sheetMap['total'])->toBe(184729.0)
+            ->and((float) $sheetMap['nilai_retur'])->toBe(66544.0)
+            ->and((float) $sheetMap['total_bersih'])->toBe(118185.0);
+    } finally {
+        @unlink($tmp);
+    }
+});
