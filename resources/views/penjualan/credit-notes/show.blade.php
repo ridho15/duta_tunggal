@@ -109,6 +109,8 @@
                     </svg>
                     Terbitkan Nota Kredit
                 </button>
+                @else
+                <p class="text-sm text-gray-700">Menunggu diterbitkan oleh Sales Manager, Finance Manager, Owner, atau peran yang ditunjuk.</p>
                 @endaccessRoute
 
                 {{-- Hapus Draf --}}

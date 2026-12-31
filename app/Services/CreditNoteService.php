@@ -180,7 +180,7 @@ class CreditNoteService
     public function setTaxDocumentNumber(CreditNote $creditNote, ?string $number, ?User $actor = null): CreditNote
     {
         $actor ??= Auth::user();
-        if (! $actor || ! $actor->hasPermissionTo('approve credit note')) {
+        if (! $actor || ! app(\App\Policies\CreditNotePolicy::class)->mayIssue($actor)) {
             throw ValidationException::withMessages(['approval' => 'Anda tidak memiliki hak akses mengisi nomor Nota Retur Pajak.']);
         }
         if (! $creditNote->isIssued()) {
@@ -325,7 +325,7 @@ class CreditNoteService
         $this->assertEnabled();
         $actor ??= Auth::user();
 
-        if (! $actor || ! $actor->hasPermissionTo('approve credit note')) {
+        if (! $actor || ! app(\App\Policies\CreditNotePolicy::class)->mayIssue($actor)) {
             throw ValidationException::withMessages(['approval' => 'Anda tidak memiliki hak akses menerbitkan Nota Kredit.']);
         }
 
